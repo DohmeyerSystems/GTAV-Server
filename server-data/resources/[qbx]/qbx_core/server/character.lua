@@ -2,6 +2,9 @@ local config = require 'config.server'
 local logger = require 'modules.logger'
 local storage = require 'server.storage.main'
 local starterItems = require 'config.shared'.starterItems
+-- [ds_multichar] Bei externer Charakterverwaltung dürfen Clients nicht mehr direkt über
+-- qbx_core Charaktere erstellen/löschen (sonst Umgehung von Prüfung + Einreise)
+local externalCharacters = require 'config.client'.characters.useExternalCharacters
 
 ---@param license2 string
 ---@param license? string
@@ -102,6 +105,7 @@ end
 ---@param data unknown
 ---@return table? newData
 lib.callback.register('qbx_core:server:createCharacter', function(source, data)
+    if externalCharacters then return end -- [ds_multichar]
     if type(data) ~= 'table' then return end
 
     local license2, license = GetPlayerIdentifierByType(source, 'license2'), GetPlayerIdentifierByType(source, 'license')
@@ -133,6 +137,7 @@ end)
 
 --- Deprecated. This event is kept for backward compatibility only and is no longer used internally.
 RegisterNetEvent('qbx_core:server:deleteCharacter', function(citizenId)
+    if externalCharacters then return end -- [ds_multichar]
     local src = source
     DeleteCharacter(src --[[@as number]], citizenId)
     Notify(src, locale('success.character_deleted'), 'success')
