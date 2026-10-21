@@ -17,7 +17,9 @@ Ablauf:
   3. Die Upstream-Configs (server.cfg, ox.cfg, ...) landen in
      recipe/upstream/ zum Vergleichen – die eigenen Configs in
      server-data/ werden NICHT überschrieben.
-  4. recipe/resources.lock.json hält fest, welche Version jeder
+  4. Dateien aus overrides/ ersetzen die gleichnamigen Upstream-Dateien
+     (eigene Config-Anpassungen überleben so jedes Update).
+  5. recipe/resources.lock.json hält fest, welche Version jeder
      Download hatte (Commit-SHA bzw. Release-Tag).
 
 Aufruf:  python3 scripts/fetch_resources.py [recipe/qbox-stable.yaml]
@@ -42,6 +44,7 @@ SERVER_DATA = REPO / "server-data"
 SQL_DIR = REPO / "sql"
 UPSTREAM_DIR = REPO / "recipe" / "upstream"
 LOCK_FILE = REPO / "recipe" / "resources.lock.json"
+OVERRIDES_DIR = REPO / "overrides"
 
 lock = {"generated": None, "recipe": None, "github": {}, "files": {}}
 sql_files = []
@@ -187,6 +190,22 @@ def query_database(base, task):
     sql_files.append((task["file"], src.read_text(encoding="utf-8")))
 
 
+def apply_overrides(res_out):
+    """overrides/<pfad> ersetzt server-data/resources/<pfad> (z. B. Configs)."""
+    if not OVERRIDES_DIR.exists():
+        return
+    for src in sorted(OVERRIDES_DIR.rglob("*")):
+        if not src.is_file() or src.name == "README.md":
+            continue
+        rel = src.relative_to(OVERRIDES_DIR)
+        dest = res_out / rel
+        if not dest.parent.exists():
+            log(f"WARNUNG: Override ohne Ziel-Resource: overrides/{rel}")
+            continue
+        shutil.copy2(src, dest)
+        log(f"Override: {rel}")
+
+
 def main():
     recipe_path = Path(sys.argv[1] if len(sys.argv) > 1 else REPO / "recipe" / "qbox-stable.yaml")
     recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
@@ -226,6 +245,9 @@ def main():
                 shutil.rmtree(target)
             shutil.copytree(category, target)
             log(f"Kategorie aktualisiert: resources/{category.name}")
+
+        # Eigene Anpassungen an Upstream-Dateien wieder drüberlegen
+        apply_overrides(res_out)
 
         # Eigenes Logo für den Loadscreen übernehmen
         logo = SERVER_DATA / "myLogo.png"

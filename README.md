@@ -8,7 +8,9 @@ Alles, was den Server ausmacht, liegt in diesem Repo:
 |---|---|
 | Server-Konfiguration (`server.cfg`, `ox.cfg`, `voice.cfg`, …) | `server-data/` |
 | Alle Resources (Qbox, ox, Standalone, Voice, Handy) – **eingecheckt** | `server-data/resources/` |
-| Eigene Resources | `server-data/resources/[custom]/` |
+| **Eigenentwicklungen (`ds_*`)** | `server-data/resources/[ds]/` – siehe [README](server-data/resources/%5Bds%5D/README.md) |
+| Resources von Dritten | `server-data/resources/[custom]/` |
+| Eigene Änderungen an Upstream-Dateien | `overrides/` (überleben Updates) |
 | Datenbank-Schema (Ausführungsreihenfolge) | `sql/` |
 | Quelle der Resource-Liste (txAdmin-Recipe „Qbox Stable“) | `recipe/qbox-stable.yaml` |
 | Exakte Versionen jeder Resource | `recipe/resources.lock.json` |
@@ -85,5 +87,7 @@ Ohne txAdmin (zum Debuggen): `./scripts/start.sh --direct`
 - Sprache: `qb_locale`, `ox:locale`, `illenium-appearance:locale` = **de**
 - Geheimnisse aus `server.cfg` nach `secrets.cfg` ausgelagert
 - `sv_maxclients 48`, Endpoints `0.0.0.0:30120`
-- Zusätzliche Kategorie `[custom]` für eigene Resources
+- Zusätzliche Kategorien `[ds]` (Eigenentwicklungen) und `[custom]` (Dritte)
+- Charakterauswahl aus qbx_core deaktiviert (`useExternalCharacters`) → `ds_multichar` + `ds_einreise`
+- Neue Charaktere: keine Tier-/NPC-Modelle (illenium-appearance)
 - Unveränderte Upstream-Configs zum Vergleich: `recipe/upstream/`

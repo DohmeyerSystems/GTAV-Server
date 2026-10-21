@@ -51,7 +51,7 @@ Config.TrackerClothingOptions = {
 }
 
 Config.NewCharacterSections = {
-    Ped = true,
+    Ped = false, -- [ds_einreise] keine Tier-/NPC-Modelle bei der Charaktererstellung
     HeadBlend = true,
     FaceFeatures = true,
     HeadOverlays = true,

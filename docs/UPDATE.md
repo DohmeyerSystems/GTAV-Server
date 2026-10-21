@@ -29,7 +29,8 @@ git add -A && git commit -m "Resources aktualisiert"
 - Ersetzt **nur** die Kategorien, die das Recipe liefert: `[cfx-default]`, `[ox]`, `[qbx]`, `[standalone]`, `[voice]`, `[npwd]`, `[npwd-apps]`.
 - `[custom]` und alle anderen eigenen Ordner bleiben unangetastet.
 - `server-data/*.cfg` werden **nicht** überschrieben. Neue Upstream-Configs landen in `recipe/upstream/`.
-- **Achtung:** Hast du Dateien *innerhalb* einer verwalteten Resource geändert (z. B. `[qbx]/qbx_core/config/*.lua`), werden diese Änderungen überschrieben. `git diff` zeigt sie – übernimm sie danach wieder (z. B. mit `git checkout -p`). Besser: Configs, die du anpasst, in `docs/CUSTOMIZING.md` notieren.
+- Danach werden alle Dateien aus `overrides/` wieder drübergelegt (siehe `overrides/README.md`).
+- **Achtung:** Hast du Dateien *innerhalb* einer verwalteten Resource geändert, ohne sie in `overrides/` abzulegen (z. B. `[qbx]/qbx_core/config/*.lua`), werden diese Änderungen überschrieben. `git diff` zeigt sie – übernimm sie danach wieder (z. B. mit `git checkout -p`). Besser: Configs, die du anpasst, in `docs/CUSTOMIZING.md` notieren.
 - Versionen mit `latest` im Recipe ziehen immer das neueste Release. Die tatsächlich geladene Version steht danach im Lockfile.
 
 ## Datenbank-Migrationen
