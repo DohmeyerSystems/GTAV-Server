@@ -1,0 +1,17 @@
+# Geheimnisse
+server-data/secrets.cfg
+.env
+
+# Laufzeitdaten von FXServer / txAdmin
+server-data/cache/
+txData/
+fxserver/
+*.log
+
+# Backups (gehören nicht ins Repo)
+backups/
+
+# Temporär
+__pycache__/
+*.zip
+!server-data/resources/**/*.zip

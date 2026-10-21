@@ -1,0 +1,191 @@
+{
+  "generated": "2026-10-21T23:24:03+00:00",
+  "recipe": "recipe/qbox-stable.yaml",
+  "github": {
+    "./tmp/qbox": {
+      "src": "https://github.com/qbox-project/txAdminRecipe",
+      "ref": "0a12aa7c3e023b9d22264db4fb200d5183321b56",
+      "commit": "0a12aa7c3e023b9d22264db4fb200d5183321b56"
+    },
+    "./resources/[cfx-default]": {
+      "src": "https://github.com/citizenfx/cfx-server-data",
+      "ref": "HEAD",
+      "commit": "c6afa3909c763e3327ed76825e78453286c99f05"
+    },
+    "./resources/[standalone]/bob74_ipl": {
+      "src": "https://github.com/Bob74/bob74_ipl",
+      "ref": "master",
+      "commit": "037dd6c71f6894be771e9343008223d7a3305d79"
+    },
+    "./resources/[standalone]/safecracker": {
+      "src": "https://github.com/qbox-project/safecracker",
+      "ref": "main",
+      "commit": "9252ee803fbc7efd834e14d1b4334f6c3db084ee"
+    },
+    "./resources/[standalone]/mhacking": {
+      "src": "https://github.com/qbox-project/mhacking",
+      "ref": "main",
+      "commit": "3b7013a1063a5acce7f3a19b66fcd8451d007223"
+    },
+    "./resources/[standalone]/scully_emotemenu": {
+      "src": "https://github.com/Scullyy/scully_emotemenu",
+      "ref": "main",
+      "commit": "ed70967ad387efb7c30c6be009e5c54677ef2d0b"
+    },
+    "./resources/[standalone]/ultra-voltlab": {
+      "src": "https://github.com/ultrahacx/ultra-voltlab",
+      "ref": "main",
+      "commit": "f673755f710f6b1d3ef392979b0c71b98825de76"
+    },
+    "./resources/[standalone]/MugShotBase64": {
+      "src": "https://github.com/BaziForYou/MugShotBase64",
+      "ref": "main",
+      "commit": "9fac1e8783f447666710a6518d4adef08f9cf300"
+    },
+    "./resources/[voice]/pma-voice": {
+      "src": "https://github.com/AvarianKnight/pma-voice",
+      "ref": "main",
+      "commit": "6c9d96ed7a02e30912f1a0ce92629bf9afbbca8c"
+    },
+    "./resources/[ox]/ox_fuel": {
+      "src": "https://github.com/overextended/ox_fuel",
+      "ref": "main",
+      "commit": "84f93ba2a3e24a663514c65cb9b3965c703ffed1"
+    },
+    "./resources/[npwd]/qbx_npwd": {
+      "src": "https://github.com/Qbox-project/qbx_npwd",
+      "ref": "main",
+      "commit": "c0e54a8560b26256b55e010b6ea71dcf003192c7"
+    }
+  },
+  "files": {
+    "./tmp/screencapture.zip": {
+      "url": "https://github.com/itschip/screencapture/releases/latest/download/screencapture.zip",
+      "tag": "v0.17.2"
+    },
+    "./tmp/Renewed-Banking.zip": {
+      "url": "https://github.com/Renewed-Scripts/Renewed-Banking/releases/latest/download/Renewed-Banking.zip",
+      "tag": "v2.1.4"
+    },
+    "./tmp/illenium-appearance.zip": {
+      "url": "https://github.com/iLLeniumStudios/illenium-appearance/releases/latest/download/illenium-appearance.zip",
+      "tag": "v5.7.0"
+    },
+    "./resources/[standalone]/MugShotBase64/README.md": {
+      "url": "https://raw.githubusercontent.com/BaziForYou/MugShotBase64/main/README.md",
+      "tag": null
+    },
+    "./resources/[standalone]/MugShotBase64/LICENSE.md": {
+      "url": "https://raw.githubusercontent.com/BaziForYou/MugShotBase64/main/LICENSE.md",
+      "tag": null
+    },
+    "./tmp/loadscreen.zip": {
+      "url": "https://github.com/D4isDAVID/loadscreen/releases/latest/download/loadscreen.zip",
+      "tag": "v2.2.1"
+    },
+    "./tmp/mana_audio.zip": {
+      "url": "https://github.com/Manason/mana_audio/releases/latest/download/mana_audio.zip",
+      "tag": "v1.1.1"
+    },
+    "./tmp/qbx_radio.zip": {
+      "url": "https://github.com/qbox-project/qbx_radio/releases/latest/download/qbx_radio.zip",
+      "tag": "v1.0.0"
+    },
+    "./tmp/qbx_core.zip": {
+      "url": "https://github.com/qbox-project/qbx_core/releases/latest/download/qbx_core.zip",
+      "tag": "v1.24.0"
+    },
+    "./tmp/qbx_vehicles.zip": {
+      "url": "https://github.com/qbox-project/qbx_vehicles/releases/latest/download/qbx_vehicles.zip",
+      "tag": "v1.4.2"
+    },
+    "./tmp/qbx_management.zip": {
+      "url": "https://github.com/qbox-project/qbx_management/releases/latest/download/qbx_management.zip",
+      "tag": "v1.4.0"
+    },
+    "./tmp/qbx_diving.zip": {
+      "url": "https://github.com/qbox-project/qbx_diving/releases/latest/download/qbx_diving.zip",
+      "tag": "v1.1.1"
+    },
+    "./tmp/qbx_divegear.zip": {
+      "url": "https://github.com/qbox-project/qbx_divegear/releases/latest/download/qbx_divegear.zip",
+      "tag": "v1.0.1"
+    },
+    "./tmp/qbx_binoculars.zip": {
+      "url": "https://github.com/qbox-project/qbx_binoculars/releases/latest/download/qbx_binoculars.zip",
+      "tag": "v1.1.1"
+    },
+    "./tmp/qbx_truckrobbery.zip": {
+      "url": "https://github.com/qbox-project/qbx_truckrobbery/releases/latest/download/qbx_truckrobbery.zip",
+      "tag": "v1.1.1"
+    },
+    "./tmp/Renewed-Weathersync.zip": {
+      "url": "https://github.com/Renewed-Scripts/Renewed-Weathersync/releases/latest/download/Renewed-Weathersync.zip",
+      "tag": "v1.1.8"
+    },
+    "./tmp/xt-prison.zip": {
+      "url": "https://github.com/xT-Development/xt-prison/releases/latest/download/xt-prison.zip",
+      "tag": "v1.4.9"
+    },
+    "./tmp/vehiclehandler.zip": {
+      "url": "https://github.com/QuantumMalice/vehiclehandler/releases/latest/download/vehiclehandler.zip",
+      "tag": "v1.4.7"
+    },
+    "./tmp/qbx_garages.zip": {
+      "url": "https://github.com/qbox-project/qbx_garages/releases/latest/download/qbx_garages.zip",
+      "tag": "v1.1.4"
+    },
+    "./tmp/qbx_smallresources.zip": {
+      "url": "https://github.com/qbox-project/qbx_smallresources/releases/latest/download/qbx_smallresources.zip",
+      "tag": "v0.2.0"
+    },
+    "./tmp/qbx_density.zip": {
+      "url": "https://github.com/Qbox-project/qbx_density/releases/latest/download/qbx_density.zip",
+      "tag": "v1.0.1"
+    },
+    "./tmp/qbx_adminmenu.zip": {
+      "url": "https://github.com/qbox-project/qbx_adminmenu/releases/latest/download/qbx_adminmenu.zip",
+      "tag": "v0.1.0"
+    },
+    "./tmp/qbx_hud.zip": {
+      "url": "https://github.com/qbox-project/qbx_hud/releases/latest/download/qbx_hud.zip",
+      "tag": "v0.1.0"
+    },
+    "./tmp/qbx_spawn.zip": {
+      "url": "https://github.com/qbox-project/qbx_spawn/releases/latest/download/qbx_spawn.zip",
+      "tag": "v0.1.1"
+    },
+    "./tmp/qbx_customs.zip": {
+      "url": "https://github.com/qbox-project/qbx_customs/releases/latest/download/qbx_customs.zip",
+      "tag": "v0.1.0"
+    },
+    "./tmp/ox_lib.zip": {
+      "url": "https://github.com/overextended/ox_lib/releases/latest/download/ox_lib.zip",
+      "tag": "v3.40.3"
+    },
+    "./tmp/ox_target.zip": {
+      "url": "https://github.com/overextended/ox_target/releases/latest/download/ox_target.zip",
+      "tag": "v1.18.1"
+    },
+    "./tmp/oxmysql.zip": {
+      "url": "https://github.com/overextended/oxmysql/releases/latest/download/oxmysql.zip",
+      "tag": "v2.14.3"
+    },
+    "./tmp/ox_doorlock.zip": {
+      "url": "https://github.com/overextended/ox_doorlock/releases/latest/download/ox_doorlock.zip",
+      "tag": "v1.23.0"
+    },
+    "./tmp/ox_inventory.zip": {
+      "url": "https://github.com/overextended/ox_inventory/releases/latest/download/ox_inventory.zip",
+      "tag": "v2.48.0"
+    },
+    "./tmp/npwd.zip": {
+      "url": "https://github.com/project-error/npwd/releases/download/3.14.3/npwd.zip",
+      "tag": "3.14.3"
+    },
+    "./tmp/npwd_qbx_mail.zip": {
+      "url": "https://github.com/Qbox-project/npwd_qbx_mail/releases/latest/download/npwd_qbx_mail.zip",
+      "tag": "v1.0.0"
+    }
+  }
+}

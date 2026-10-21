@@ -1,0 +1,20 @@
+# Wird von scripts/install-linux.sh nach /etc/systemd/system/fivem.service kopiert
+# (@REPO_DIR@ / @FIVEM_DIR@ werden dabei ersetzt).
+[Unit]
+Description=FiveM Qbox Server (txAdmin)
+After=network-online.target mariadb.service
+Wants=network-online.target
+Requires=mariadb.service
+
+[Service]
+Type=simple
+User=fivem
+Group=fivem
+WorkingDirectory=@FIVEM_DIR@
+ExecStart=@REPO_DIR@/scripts/start.sh
+Restart=on-failure
+RestartSec=10
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
