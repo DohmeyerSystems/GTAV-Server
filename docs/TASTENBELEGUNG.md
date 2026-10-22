@@ -72,11 +72,16 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **E** an der Stempeluhr | Dienst beginnen/beenden, Aufträge, Verwaltung (Chef) | ds_mechaniker |
-| **E** am Lager / Fahrzeugpunkt | Werkstatt-Lager · Abschleppwagen/Servicewagen | ds_mechaniker |
-| **Linke Alt-Taste** am Fahrzeug | Diagnose / Reparatur (Diagnosegerät) · Auf Abschleppwagen laden | ds_mechaniker |
+| **F4** | Werkstatt-Tablet: Übersicht, Diagnose, Aufträge, Teile bestellen (Lieferung/Abholung), Lagerbestand, Rechnung (alle Mitarbeiter, Funktionen im Dienst) | ds_mechaniker |
+| **E** an der Stempeluhr | Dienst beginnen/beenden, Werkstatt-Tablet, Verwaltung (Chef) | ds_mechaniker |
+| **E** am Spind | Eigener Spind, Umziehen, Werkzeugausgabe (Werkzeugkasten + OBD-Diagnosegerät) | ds_mechaniker |
+| **E** am Lager / Fahrzeugpunkt | Werkstatt-Lager (Teile entnehmen) · Abschleppwagen/Servicewagen | ds_mechaniker |
+| **Linke Alt-Taste** am Fahrzeug | Diagnosegerät anschließen (öffnet das Tablet) · Auf Abschleppwagen laden | ds_mechaniker |
 | **Linke Alt-Taste** am Abschleppwagen | Fahrzeug abladen | ds_mechaniker |
-| **Z** → Werkstatt-Aufträge | Pannenhilfe-Rufe annehmen (Route), erledigt melden | ds_mechaniker |
+| **Linke Alt-Taste** am Großhändler (Hafen) | Teile sofort kaufen · Bestellung abholen | ds_mechaniker |
+| **E** an der Markierung (Arbeitsschritte) | Nächsten Arbeitsschritt ausführen; **X** bricht die Arbeit ab | ds_mechaniker |
+| **1–5** / Klick · **Leertaste** halten · **Enter** | Minispiele: Radmuttern über Kreuz · Öl/Kühlmittel einfüllen · Messstab prüfen | ds_mechaniker |
+| **Z** → Werkstatt-Aufträge | Öffnet das Tablet bei den Aufträgen | ds_mechaniker |
 | **E** am Fahrzeug in LS Customs | Tuning (Teile zahlt das Firmenkonto, Kunde bekommt eine Rechnung) | qbx_customs |
 
 ## Team

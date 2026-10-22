@@ -1,8 +1,23 @@
-// Diagnosegerät: nur textContent, keine HTML-Strings aus Spieldaten.
+// Werkstatt-Tablet + Minispiele + Checkliste. Nur textContent, keine HTML-Strings aus Spieldaten.
 const resource = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_mechaniker';
 const $ = (id) => document.getElementById(id);
 const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('de-DE');
+
+const TABS = {
+    uebersicht: ['Werkstatt', 'Übersicht'],
+    diagnose: ['OBD-Diagnose', 'Fahrzeugdiagnose'],
+    auftraege: ['Pannenhilfe & Abschleppen', 'Aufträge'],
+    teile: ['Autoteile-Großhandel', 'Teile bestellen'],
+    lager: ['Werkstatt-Lager', 'Lagerbestand'],
+    rechnung: ['Abrechnung', 'Rechnung stellen'],
+};
+
 let open = false;
+let tab = 'uebersicht';
+let basis = {};
+let katalog = null;
+const cart = new Map();
+let art = 'lieferung';
 
 function post(name, data) {
     return fetch(`https://${resource}/${name}`, {
@@ -15,15 +30,77 @@ function post(name, data) {
 function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
+    if (text !== undefined && text !== null) e.textContent = text;
     return e;
 }
 
 function toast(text, kind) {
     const t = el('div', 'toast ' + (kind || ''), text);
     $('toasts').appendChild(t);
-    setTimeout(() => t.remove(), 3500);
+    setTimeout(() => t.remove(), 4200);
 }
+
+function row(title, sub, right) {
+    const r = el('div', 'row');
+    const left = el('div');
+    left.append(el('div', 't', title));
+    if (sub) left.append(el('div', 's', sub));
+    r.append(left);
+    if (right) r.append(right);
+    return r;
+}
+
+/* ---------------- Rahmen ---------------- */
+
+function renderBasis() {
+    $('firm').textContent = basis.werkstatt || 'Werkstatt';
+    $('me-name').textContent = basis.name || '–';
+    $('me-rang').textContent = basis.rang || '';
+    const d = $('me-dienst');
+    d.textContent = basis.dienst ? 'Im Dienst' : 'Nicht im Dienst';
+    d.className = 'chip ' + (basis.dienst ? 'ok' : 'no');
+    const ba = $('badge-auftraege');
+    ba.textContent = basis.auftraege || 0;
+    ba.classList.toggle('hidden', !basis.auftraege);
+    const bt = $('badge-teile');
+    bt.textContent = basis.bestellungen || 0;
+    bt.classList.toggle('hidden', !basis.bestellungen);
+}
+
+function setTab(name) {
+    if (!TABS[name]) name = 'uebersicht';
+    tab = name;
+    document.querySelectorAll('.nav').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === name));
+    $('tab-eyebrow').textContent = TABS[name][0];
+    $('tab-title').textContent = TABS[name][1];
+    ({ uebersicht: loadUebersicht, diagnose: loadDiagnose, auftraege: loadAuftraege, teile: loadTeile, lager: loadLager, rechnung: loadInvoice })[name]();
+}
+
+function tick() {
+    const d = new Date();
+    $('clock').textContent = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+setInterval(tick, 10000);
+tick();
+
+/* ---------------- Übersicht ---------------- */
+
+async function loadUebersicht() {
+    const b = await post('basis');
+    if (b && b.name) { basis = b; renderBasis(); }
+    $('ov-konto').textContent = money(basis.konto);
+    $('ov-auftraege').textContent = basis.auftraege || 0;
+    $('ov-bestellungen').textContent = basis.bestellungen || 0;
+    const k = basis.kollegen || [];
+    $('ov-kollegen-anzahl').textContent = k.length;
+    const list = $('ov-kollegen');
+    list.replaceChildren();
+    if (!k.length) list.append(el('div', 'empty', 'Niemand im Dienst.'));
+    k.forEach((n) => list.append(row(n, 'Mechaniker')));
+}
+
+/* ---------------- Diagnose ---------------- */
 
 function color(v) {
     if (v >= 60) return 'var(--good)';
@@ -39,6 +116,12 @@ function statusText(v) {
     return 'Defekt';
 }
 
+function bestellenFuer(item, anzahl) {
+    cart.set(item, Math.max(cart.get(item) || 0, anzahl));
+    setTab('teile');
+    toast('In den Warenkorb gelegt.', 'good');
+}
+
 function partCard(p, i, elektro) {
     const card = el('div', 'part');
     card.style.animationDelay = i * 0.05 + 's';
@@ -51,7 +134,6 @@ function partCard(p, i, elektro) {
     const top = el('div', 'top');
     const gauge = el('div', 'gauge');
     gauge.style.setProperty('--c', off ? 'var(--muted)' : color(v));
-    gauge.style.setProperty('--p', 0);
     requestAnimationFrame(() => setTimeout(() => gauge.style.setProperty('--p', off ? 0 : v), 50));
     gauge.append(el('b', '', off ? '–' : v + '%'));
     top.append(gauge);
@@ -62,30 +144,230 @@ function partCard(p, i, elektro) {
     card.append(top);
 
     const need = el('div', 'need');
-    const btn = el('button', 'fix', 'Reparieren');
+    const btns = el('div', 'btns');
+    const btn = el('button', 'fix', 'Arbeit beginnen');
+    btns.append(btn);
     if (off) {
         btn.disabled = true;
         btn.textContent = 'Nicht nötig';
     } else if (p.aktion) {
         need.append(document.createTextNode(p.aktion));
-        btn.textContent = p.grund ? p.grund : 'Abpumpen';
+        btn.textContent = p.grund || 'Abpumpen';
         btn.disabled = !!p.grund;
         btn.addEventListener('click', () => post('reparieren', { key: p.key }));
     } else if (p.menge) {
-        need.append(document.createTextNode(`Benötigt: `));
+        need.append(document.createTextNode('Benötigt: '));
         need.append(el('b', '', `${p.menge}× ${p.itemLabel}`));
-        need.append(el('span', p.vorhanden < p.menge ? 'miss' : '', ` (${p.vorhanden} dabei)`));
+        need.append(el('span', p.vorhanden < p.menge ? 'miss' : 'ok', ` (${p.vorhanden} dabei)`));
+        if (p.lager !== undefined) need.append(document.createTextNode(` · Lager: ${p.lager}`));
         if (p.ziel < 100) need.append(document.createTextNode(` · unterwegs bis ${p.ziel} %`));
-        btn.textContent = p.grund ? p.grund : 'Reparieren';
+        btn.textContent = p.grund || 'Arbeit beginnen';
         btn.disabled = !!p.grund;
         btn.addEventListener('click', () => post('reparieren', { key: p.key }));
+        if (p.vorhanden < p.menge) {
+            const fehlt = p.menge - p.vorhanden;
+            if ((p.lager || 0) >= fehlt) {
+                need.append(el('div', 'ok', '→ Teile liegen im Lager – am Lagerregal entnehmen.'));
+            } else if (basis.darfBestellen) {
+                const o = el('button', 'order', 'Bestellen');
+                o.addEventListener('click', () => bestellenFuer(p.item, fehlt - (p.lager || 0)));
+                btns.append(o);
+            }
+        }
     } else {
         btn.textContent = p.grund || 'In Ordnung';
         btn.disabled = true;
     }
-    card.append(need, btn);
+    card.append(need, btns);
     return card;
 }
+
+async function loadDiagnose() {
+    const d = await post('diagnose');
+    const empty = $('dg-empty');
+    const veh = $('dg-veh');
+    if (!d || d.keins || d.fehler) {
+        empty.classList.remove('hidden');
+        veh.classList.add('hidden');
+        $('dg-fehler').textContent = (d && d.fehler) || '';
+        return;
+    }
+    empty.classList.add('hidden');
+    veh.classList.remove('hidden');
+    $('veh-name').textContent = d.fahrzeug.name;
+    $('veh-plate').textContent = d.fahrzeug.kennzeichen;
+    $('veh-km').textContent = Math.round(d.daten.km).toLocaleString('de-DE') + ' km';
+    const ort = $('chip-ort');
+    ort.textContent = d.daten.werkstatt ? 'In der Werkstatt' : 'Unterwegs (mobile Reparatur)';
+    ort.className = 'chip ' + (d.daten.werkstatt ? 'ok' : '');
+    const tools = $('chip-tools');
+    tools.textContent = d.daten.werkzeug ? 'Werkzeugkasten ✓' : 'Werkzeugkasten fehlt';
+    tools.className = 'chip ' + (d.daten.werkzeug ? 'ok' : 'no');
+    const hu = $('btn-hu');
+    hu.disabled = !basis.darfHU || !d.daten.werkstatt;
+    hu.title = !basis.darfHU ? 'Erst ab Rang 2' : (!d.daten.werkstatt ? 'Nur in der Werkstatt' : '');
+    const parts = $('parts');
+    parts.replaceChildren();
+    d.daten.teile.forEach((p, i) => parts.append(partCard(p, i, d.fahrzeug.elektro)));
+}
+
+$('btn-verbinden').addEventListener('click', async () => {
+    $('btn-verbinden').disabled = true;
+    const r = await post('verbinden');
+    $('btn-verbinden').disabled = false;
+    if (r && r.ok) loadDiagnose();
+    else $('dg-fehler').textContent = (r && r.fehler) || 'Nicht möglich.';
+});
+$('btn-trennen').addEventListener('click', async () => { await post('trennen'); loadDiagnose(); });
+$('btn-hu').addEventListener('click', () => post('hu'));
+
+/* ---------------- Aufträge ---------------- */
+
+async function loadAuftraege() {
+    const r = await post('auftraege');
+    const list = $('au-list');
+    list.replaceChildren();
+    const a = (r && r.liste) || [];
+    if (!a.length) list.append(el('div', 'empty', 'Keine offenen Aufträge. Neue Rufe (/pannenhilfe) erscheinen hier.'));
+    a.forEach((x) => {
+        const acts = el('div', 'acts');
+        const take = el('button', 'ghost accent', x.mechaniker ? 'Route setzen' : 'Annehmen');
+        take.addEventListener('click', async () => {
+            const res = await post('annehmen', { id: x.id });
+            toast((res && res.message) || 'Fehler', res && res.ok ? 'good' : 'bad');
+            loadAuftraege();
+        });
+        const done = el('button', 'ghost', 'Erledigt');
+        done.addEventListener('click', async () => {
+            const res = await post('erledigt', { id: x.id });
+            toast((res && res.message) || 'Erledigt.', 'good');
+            loadAuftraege();
+        });
+        acts.append(take, done);
+        const sub = [x.strasse || 'Unbekannt', x.text, `vor ${x.minuten} Min.`, x.telefon ? `Tel. ${x.telefon}` : null, x.mechaniker ? `übernommen: ${x.mechaniker}` : null]
+            .filter(Boolean).join(' · ');
+        list.append(row(`#${x.id} ${x.art === 'abschleppen' ? 'Abschleppen' : 'Pannenhilfe'} – ${x.name}`, sub, acts));
+    });
+}
+
+/* ---------------- Teile bestellen ---------------- */
+
+function artikel(item) {
+    return ((katalog && katalog.artikel) || []).find((a) => a.item === item);
+}
+
+function renderKatalog() {
+    const box = $('kat');
+    box.replaceChildren();
+    (katalog.artikel || []).forEach((a, i) => {
+        const c = el('div', 'item' + (cart.get(a.item) ? ' in' : ''));
+        c.style.animationDelay = i * 0.03 + 's';
+        c.append(el('div', 'n', a.label), el('div', 'd', a.beschreibung || ''), el('div', 'p', money(a.preis)));
+        const st = el('div', 'stepper');
+        const minus = el('button', '', '−');
+        const inp = el('input');
+        inp.value = cart.get(a.item) || 0;
+        inp.inputMode = 'numeric';
+        const plus = el('button', '', '+');
+        const set = (n) => {
+            n = Math.max(0, Math.min(katalog.maxMenge || 50, n | 0));
+            if (n) cart.set(a.item, n); else cart.delete(a.item);
+            inp.value = n;
+            c.classList.toggle('in', n > 0);
+            renderCart();
+        };
+        minus.addEventListener('click', () => set((cart.get(a.item) || 0) - 1));
+        plus.addEventListener('click', () => set((cart.get(a.item) || 0) + 1));
+        inp.addEventListener('change', () => set(parseInt(inp.value, 10) || 0));
+        st.append(minus, inp, plus);
+        c.append(st);
+        box.append(c);
+    });
+}
+
+function renderCart() {
+    const lines = $('cart');
+    lines.replaceChildren();
+    let teile = 0;
+    cart.forEach((n, item) => {
+        const a = artikel(item);
+        if (!a) return;
+        teile += a.preis * n;
+        const l = el('div', 'line');
+        l.append(el('span', '', `${n}× ${a.label}`), el('b', '', money(a.preis * n)));
+        lines.append(l);
+    });
+    if (!lines.children.length) lines.append(el('div', 'empty', 'Noch nichts ausgewählt.'));
+    const gebuehr = art === 'lieferung' ? (katalog.gebuehr || 0) : 0;
+    $('sum-teile').textContent = money(teile);
+    $('sum-gebuehr').textContent = money(gebuehr);
+    $('sum-total').textContent = money(teile + gebuehr);
+    $('sum-konto').textContent = money(katalog.konto);
+    $('art-lieferung').textContent = `${money(katalog.gebuehr)} · ins Werkstatt-Lager · ca. ${katalog.lieferMin} Min.`;
+    $('art-abholung').textContent = `kostenlos · am Großhandel (Hafen) · bereit in ca. ${katalog.abholMin} Min.`;
+    document.querySelectorAll('.art-opt').forEach((b) => b.classList.toggle('active', b.dataset.art === art));
+    const btn = $('btn-bestellen');
+    const hint = $('cart-hint');
+    btn.disabled = !katalog.darf || cart.size === 0 || teile + gebuehr > katalog.konto;
+    if (!katalog.darf) hint.textContent = 'Bestellen dürfen Gesellen und höher im Dienst.';
+    else if (cart.size > (katalog.maxPositionen || 10)) hint.textContent = `Höchstens ${katalog.maxPositionen} Positionen.`;
+    else if (teile + gebuehr > katalog.konto) hint.textContent = 'Das Firmenkonto reicht nicht.';
+    else hint.textContent = art === 'lieferung'
+        ? 'Die Ware wird ins Werkstatt-Lager geliefert. Alle Mechaniker im Dienst werden benachrichtigt.'
+        : 'Abholung beim Großhändler am Hafen – dort „Bestellung abholen“. Große Bestellungen ggf. in mehreren Fahrten.';
+}
+
+function renderBestellungen() {
+    const list = $('best-list');
+    list.replaceChildren();
+    const b = katalog.bestellungen || [];
+    if (!b.length) list.append(el('div', 'empty', 'Noch keine Bestellungen.'));
+    b.forEach((x) => {
+        let st = x.statusText;
+        if (x.restSek) st += ` · noch ${Math.max(1, Math.ceil(x.restSek / 60))} Min.`;
+        list.append(row(`#${x.id} · ${x.art === 'lieferung' ? 'Lieferung' : 'Abholung'} · ${money(x.summe)}`, `${x.text} · ${x.name}`, el('span', 'status ' + x.status, st)));
+    });
+}
+
+async function loadTeile() {
+    const k = await post('katalog');
+    if (!k || !k.artikel) return;
+    katalog = k;
+    cart.forEach((_, item) => { if (!artikel(item)) cart.delete(item); });
+    renderKatalog();
+    renderCart();
+    renderBestellungen();
+}
+
+document.querySelectorAll('.art-opt').forEach((b) => b.addEventListener('click', () => { art = b.dataset.art; renderCart(); }));
+$('btn-bestellen').addEventListener('click', async () => {
+    const posten = [];
+    cart.forEach((anzahl, item) => posten.push({ item, anzahl }));
+    $('btn-bestellen').disabled = true;
+    const r = await post('bestellen', { posten, art });
+    if (r && r.ok) {
+        toast(r.message, 'good');
+        cart.clear();
+    } else toast((r && r.message) || 'Bestellung fehlgeschlagen.', 'bad');
+    loadTeile();
+});
+
+/* ---------------- Lager ---------------- */
+
+async function loadLager() {
+    const r = await post('lager');
+    const box = $('lg-list');
+    box.replaceChildren();
+    const l = (r && r.liste) || [];
+    if (!l.length) box.append(el('div', 'empty', 'Das Lager ist leer. Unter „Teile bestellen“ nachbestellen.'));
+    l.forEach((x) => {
+        const r2 = row(x.label, x.teil ? 'Ersatzteil' : 'Sonstiges', el('b', '', x.anzahl));
+        if (x.teil && x.anzahl < 3) r2.classList.add('low');
+        box.append(r2);
+    });
+}
+
+/* ---------------- Rechnung ---------------- */
 
 async function loadInvoice() {
     const data = (await post('rechnungDaten')) || { arbeiten: [], leute: [] };
@@ -94,9 +376,9 @@ async function loadInvoice() {
     let sum = 0;
     (data.arbeiten || []).forEach((a) => {
         sum += a.betrag;
-        const row = el('div', 'line');
-        row.append(el('span', '', a.text), el('b', '', money(a.betrag)));
-        lines.append(row);
+        const l = el('div', 'line');
+        l.append(el('span', '', a.text), el('b', '', money(a.betrag)));
+        lines.append(l);
     });
     if (!lines.children.length) lines.append(el('div', 'empty', 'Noch keine Arbeiten erfasst.'));
     $('sum').textContent = money(sum);
@@ -117,40 +399,6 @@ async function loadInvoice() {
     $('btn-bill').disabled = !sel.value;
 }
 
-function render(d) {
-    open = true;
-    $('app').classList.remove('hidden');
-    $('veh-name').textContent = d.fahrzeug.name;
-    $('veh-plate').textContent = d.fahrzeug.kennzeichen;
-    $('veh-km').textContent = Math.round(d.daten.km).toLocaleString('de-DE') + ' km';
-    const ort = $('chip-ort');
-    ort.textContent = d.daten.werkstatt ? 'In der Werkstatt' : 'Unterwegs (mobile Reparatur)';
-    ort.className = 'chip ' + (d.daten.werkstatt ? 'ok' : '');
-    const tools = $('chip-tools');
-    tools.textContent = d.daten.werkzeug ? 'Werkzeugkasten ✓' : 'Werkzeugkasten fehlt';
-    tools.className = 'chip ' + (d.daten.werkzeug ? 'ok' : 'no');
-    const parts = $('parts');
-    parts.replaceChildren();
-    d.daten.teile.forEach((p, i) => parts.append(partCard(p, i, d.fahrzeug.elektro)));
-    loadInvoice();
-}
-
-function close(notify) {
-    if (!open) return;
-    open = false;
-    $('app').classList.add('hidden');
-    if (notify) post('close');
-}
-
-window.addEventListener('message', (e) => {
-    const d = e.data || {};
-    if (d.action === 'open') render(d);
-    else if (d.action === 'close') { open = false; $('app').classList.add('hidden'); }
-});
-
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) close(true); });
-$('btn-close').addEventListener('click', () => close(true));
-$('btn-hu').addEventListener('click', () => post('hu'));
 $('in-amount').addEventListener('input', (e) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
     e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';
@@ -167,4 +415,245 @@ $('btn-bill').addEventListener('click', async () => {
         toast((res && res.message) || 'Fehlgeschlagen.', 'bad');
         $('btn-bill').disabled = false;
     }
+});
+
+/* ---------------- Tablet öffnen/schließen ---------------- */
+
+function closeTablet(notify) {
+    if (!open) return;
+    open = false;
+    $('app').classList.add('hidden');
+    if (notify) post('close');
+}
+
+document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('btn-close').addEventListener('click', () => closeTablet(true));
+
+/* ---------------- Minispiel: Muttern über Kreuz ---------------- */
+
+let mini = null; // { typ, ... }
+
+function miniEnde(result) {
+    if (!mini) return;
+    if (mini.raf) cancelAnimationFrame(mini.raf);
+    mini = null;
+    $('mini').classList.add('hidden');
+    post('mini', result);
+}
+
+function miniStatus(text, kind) {
+    const s = $('mini-status');
+    s.textContent = text || '';
+    s.className = kind || '';
+}
+
+function shake() {
+    const c = document.querySelector('.mini-card');
+    c.classList.remove('shake');
+    void c.offsetWidth;
+    c.classList.add('shake');
+}
+
+function startKreuz(d) {
+    const n = d.muttern || 5;
+    mini = { typ: 'kreuz', n, folge: [], richtung: 0 };
+    $('mini-hint').textContent = 'Zieh die Radmuttern über Kreuz an: nach jeder Mutter die gegenüberliegende – nie die direkt daneben. Klicken oder Zifferntasten.';
+    const wheel = $('wheel');
+    wheel.querySelectorAll('.nut').forEach((x) => x.remove());
+    for (let i = 0; i < n; i++) {
+        const a = (-90 + (360 / n) * i) * Math.PI / 180;
+        const nut = el('button', 'nut', String(i + 1));
+        nut.style.left = 140 + Math.cos(a) * 82 + 'px';
+        nut.style.top = 140 + Math.sin(a) * 82 + 'px';
+        nut.addEventListener('click', () => kreuzKlick(i));
+        wheel.append(nut);
+    }
+    miniStatus(`0 / ${n} fest`);
+}
+
+function kreuzKlick(i) {
+    if (!mini || mini.typ !== 'kreuz' || mini.fertig) return;
+    const { n, folge } = mini;
+    const nuts = $('wheel').querySelectorAll('.nut');
+    if (folge.includes(i)) return;
+    if (folge.length) {
+        const prev = folge[folge.length - 1];
+        const diff = (i - prev + n) % n;
+        const erlaubt = n === 4 ? [2] : n === 6 ? [3, 2, 4] : [2, n - 2];
+        const ok = erlaubt.includes(diff) && (!mini.richtung || mini.richtung === diff || n !== 5);
+        if (!ok) {
+            mini.fertig = true;
+            nuts[i].classList.add('falsch');
+            shake();
+            miniStatus('Falsche Reihenfolge – das Rad sitzt schief!', 'bad');
+            setTimeout(() => miniEnde({ ok: false }), 1100);
+            return;
+        }
+        if (!mini.richtung) mini.richtung = diff;
+    }
+    folge.push(i);
+    nuts[i].classList.add('fest');
+    miniStatus(`${folge.length} / ${n} fest`, folge.length === n ? 'good' : '');
+    if (folge.length === n) {
+        mini.fertig = true;
+        setTimeout(() => miniEnde({ ok: true }), 700);
+    }
+}
+
+/* ---------------- Minispiel: Einfüllen bis zur Markierung ---------------- */
+
+function startFuellen(d) {
+    const max = Number(d.max) || 5;
+    let band;
+    let level = 0.04;
+    if (d.start && typeof d.start === 'object') {
+        band = { min: d.start.min, max: d.start.max };
+        level = d.start.stand;
+    } else {
+        const min = 0.6 + Math.random() * 0.1;
+        band = { min, max: min + 0.1 + Math.random() * 0.05 };
+    }
+    mini = { typ: 'fuellen', max, band, level, flow: 0, holding: false, holdTime: 0, last: performance.now() };
+    $('mini-hint').textContent = 'Halten zum Einfüllen. Es läuft nach dem Loslassen noch etwas nach – rechtzeitig aufhören! Dann den Messstab prüfen.';
+    $('tube').classList.toggle('kuehl', /kühl/i.test(d.label || ''));
+    $('einheit').textContent = d.einheit || 'L';
+    $('soll').textContent = `${d.label}: Sollmenge ${(band.min * max).toFixed(1).replace('.', ',')} – ${(band.max * max).toFixed(1).replace('.', ',')} ${d.einheit || 'L'}`;
+    const b = $('band');
+    b.style.bottom = band.min * 100 + '%';
+    b.style.height = (band.max - band.min) * 100 + '%';
+    miniStatus('');
+    mini.raf = requestAnimationFrame(fuellenLoop);
+}
+
+function fuellenLoop(t) {
+    if (!mini || mini.typ !== 'fuellen') return;
+    const dt = Math.min(0.05, (t - mini.last) / 1000);
+    mini.last = t;
+    if (mini.holding) {
+        mini.holdTime += dt;
+        mini.flow = Math.min(0.2, 0.035 + mini.holdTime * 0.13);
+    } else {
+        mini.flow *= Math.pow(0.02, dt); // Nachlauf klingt ab
+        if (mini.flow < 0.002) mini.flow = 0;
+    }
+    mini.level += mini.flow * dt;
+    $('level').style.height = Math.min(100, mini.level * 100) + '%';
+    $('liter').textContent = (mini.level * mini.max).toFixed(1).replace('.', ',');
+    if (mini.level >= 1) {
+        shake();
+        miniStatus('Übergelaufen!', 'bad');
+        const b = mini.band;
+        mini.holding = false;
+        setTimeout(() => miniEnde({ ok: false, ablassen: { stand: b.min - 0.12, min: b.min, max: b.max } }), 900);
+        mini.typ = 'ende';
+        return;
+    }
+    mini.raf = requestAnimationFrame(fuellenLoop);
+}
+
+function giessen(an) {
+    if (!mini || mini.typ !== 'fuellen') return;
+    mini.holding = an;
+    if (an) mini.holdTime = 0;
+    $('btn-pour').classList.toggle('on', an);
+}
+
+function messstab() {
+    if (!mini || mini.typ !== 'fuellen') return;
+    if (mini.holding || mini.flow > 0.004) return miniStatus('Warte, bis nichts mehr nachläuft.', 'bad');
+    const { level, band } = mini;
+    if (level < band.min) return miniStatus('Messstab: unter MIN – noch nachfüllen.', 'bad');
+    if (level > band.max) {
+        shake();
+        miniStatus('Messstab: über MAX – zu viel!', 'bad');
+        mini.typ = 'ende';
+        setTimeout(() => miniEnde({ ok: false, ablassen: { stand: band.min - 0.12, min: band.min, max: band.max } }), 900);
+        return;
+    }
+    miniStatus('Messstab: zwischen MIN und MAX – perfekt.', 'good');
+    mini.typ = 'ende';
+    setTimeout(() => miniEnde({ ok: true }), 800);
+}
+
+const pour = $('btn-pour');
+pour.addEventListener('mousedown', () => giessen(true));
+document.addEventListener('mouseup', () => giessen(false));
+$('btn-check').addEventListener('click', messstab);
+
+function startMini(d) {
+    $('mini-title').textContent = d.titel || 'Arbeitsschritt';
+    $('mini-kreuz').classList.toggle('hidden', d.typ !== 'kreuz');
+    $('mini-fuellen').classList.toggle('hidden', d.typ !== 'fuellen');
+    $('mini').classList.remove('hidden');
+    if (d.typ === 'kreuz') startKreuz(d);
+    else startFuellen(d);
+}
+
+/* ---------------- Checkliste ---------------- */
+
+let schritte = [];
+function renderSchritte(aktuell) {
+    const list = $('st-list');
+    list.replaceChildren();
+    const von = Math.max(0, aktuell - 3);
+    const bis = Math.min(schritte.length, von + 7);
+    for (let i = von; i < bis; i++) {
+        const li = el('li', i < aktuell - 1 ? 'done' : i === aktuell - 1 ? 'cur' : '', schritte[i]);
+        list.append(li);
+    }
+    $('st-count').textContent = `Schritt ${aktuell} / ${schritte.length}`;
+    $('st-bar').style.width = ((aktuell - 1) / schritte.length) * 100 + '%';
+}
+
+/* ---------------- Nachrichten & Tasten ---------------- */
+
+window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    switch (d.action) {
+        case 'open':
+            open = true;
+            basis = d.basis || {};
+            renderBasis();
+            $('app').classList.remove('hidden', 'invisible');
+            setTab(d.tab || 'uebersicht');
+            break;
+        case 'close':
+            open = false;
+            $('app').classList.add('hidden');
+            break;
+        case 'hide': $('app').classList.add('invisible'); break;
+        case 'show': $('app').classList.remove('invisible'); break;
+        case 'mini': startMini(d.daten || {}); break;
+        case 'schritte':
+            if (!d.liste) { $('schritte').classList.add('hidden'); break; }
+            schritte = d.liste;
+            $('st-title').textContent = d.titel || 'Reparatur';
+            $('st-fehler').textContent = 'Fehler: 0';
+            $('st-fehler').className = '';
+            $('schritte').classList.remove('hidden');
+            renderSchritte(d.aktuell || 1);
+            break;
+        case 'schritteAktuell': renderSchritte(d.aktuell); break;
+        case 'schritteFehler':
+            $('st-fehler').textContent = `Fehler: ${d.fehler}`;
+            $('st-fehler').className = 'bad';
+            break;
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (mini) {
+        if (e.key === 'Escape') return mini.fertig || mini.typ === 'ende' ? null : miniEnde({ abbruch: true });
+        if (mini.typ === 'kreuz' && /^[1-9]$/.test(e.key)) return kreuzKlick(Number(e.key) - 1);
+        if (mini.typ === 'fuellen') {
+            if (e.code === 'Space' && !e.repeat) { e.preventDefault(); giessen(true); }
+            if (e.key === 'Enter') messstab();
+        }
+        return;
+    }
+    if (open && (e.key === 'Escape' || e.key === 'F4')) closeTablet(true);
+});
+
+document.addEventListener('keyup', (e) => {
+    if (mini && e.code === 'Space') giessen(false);
 });

@@ -32,20 +32,38 @@ Config.Startkapital = 15000
 --   menge      = Teile pro Reparatur ('prozent' = 1 Teil je angefangene 25 %, 'raeder' = 1 je Rad, 'achsen' = 1 je Achse)
 --   werkstatt  = nur in der Werkstatt möglich (sonst auch unterwegs mit Werkzeugkasten)
 --   mobilMax   = unterwegs nur bis zu diesem Wert (Rest in der Werkstatt)
---   dauer      = Arbeitszeit in ms
+--   minZeit    = Mindestdauer der Arbeitsschritte in Sekunden (Server-Prüfung), proRad = zusätzlich je Rad
 --   lohn       = vorgeschlagener Arbeitslohn für die Rechnung
+-- Die Arbeitsschritte selbst (Minigame) stehen in client/arbeit.lua.
 Config.Teile = {
-    { key = 'motor', label = 'Motor', item = 'motorteile', menge = 'prozent', werkstatt = false, mobilMax = 60, dauer = 20000, lohn = 400, anim = 'haube' },
-    { key = 'karosserie', label = 'Karosserie', item = 'karosserieteile', menge = 'prozent', werkstatt = true, dauer = 25000, lohn = 300, anim = 'schweissen' },
-    { key = 'oel', label = 'Motoröl', item = 'motoroel', menge = 1, werkstatt = false, dauer = 10000, lohn = 80, anim = 'haube' },
-    { key = 'kuehlung', label = 'Kühlsystem', item = 'kuehlerteile', menge = 1, werkstatt = false, dauer = 12000, lohn = 150, anim = 'haube' },
-    { key = 'bremsen', label = 'Bremsen', item = 'bremsbelaege', menge = 'achsen', werkstatt = true, dauer = 15000, lohn = 200, anim = 'rad' },
-    { key = 'reifen', label = 'Reifen', item = 'reifen', menge = 'raeder', werkstatt = false, dauer = 12000, lohn = 120, anim = 'rad' },
-    { key = 'getriebe', label = 'Getriebe & Kupplung', item = 'getriebeteile', menge = 1, werkstatt = true, dauer = 25000, lohn = 500, anim = 'unten' },
+    { key = 'motor', label = 'Motor', item = 'motorteile', menge = 'prozent', werkstatt = false, mobilMax = 60, minZeit = 30, lohn = 400 },
+    { key = 'karosserie', label = 'Karosserie', item = 'karosserieteile', menge = 'prozent', werkstatt = true, minZeit = 35, lohn = 300 },
+    { key = 'oel', label = 'Motoröl', item = 'motoroel', menge = 1, werkstatt = false, minZeit = 30, lohn = 80 },
+    { key = 'kuehlung', label = 'Kühlsystem', item = 'kuehlerteile', menge = 1, werkstatt = false, minZeit = 30, lohn = 150 },
+    { key = 'bremsen', label = 'Bremsen', item = 'bremsbelaege', menge = 'achsen', werkstatt = true, minZeit = 10, proRad = 10, lohn = 200 },
+    { key = 'reifen', label = 'Reifen', item = 'reifen', menge = 'raeder', werkstatt = false, minZeit = 8, proRad = 9, lohn = 120 },
+    { key = 'getriebe', label = 'Getriebe & Kupplung', item = 'getriebeteile', menge = 1, werkstatt = true, minZeit = 45, lohn = 500 },
 }
 
 -- Nach Fehlbetankung (ds_tankstelle): Tank abpumpen, auch unterwegs, ohne Ersatzteile
-Config.TankAbpumpen = { key = 'tank', label = 'Tank abpumpen (Fehlbetankung)', dauer = 20000, lohn = 250, anim = 'unten' }
+Config.TankAbpumpen = { key = 'tank', label = 'Tank abpumpen (Fehlbetankung)', minZeit = 15, lohn = 250 }
+
+-- Arbeitsschritte (Minigame): pro Fehler ab dem zweiten sinkt die erreichte Qualität um `fehlerAbzug` %, höchstens `maxAbzug`
+Config.Arbeit = {
+    fehlerAbzug = 3,
+    maxAbzug = 15,
+    abbrechenTaste = 73, -- X
+    -- Props (werden nur benutzt, wenn das Modell existiert)
+    props = {
+        reifen = 'prop_wheel_tyre',
+        kiste = 'hei_prop_heist_box',
+        kanister = 'w_am_jerrycan',
+        werkzeug = 'prop_tool_box_04',
+        wanne = 'prop_cs_bucket_s',
+        wagenheber = 'prop_carjack',
+        tablet = 'prop_cs_tablet',
+    },
+}
 
 -- Hauptuntersuchung (HU): in der Werkstatt durch Mechaniker ab Rang `minRang`, oder an der Prüfstelle (NPC) in LS Customs.
 -- Bestanden, wenn kein Bauteil unter `minimum` liegt. Gültigkeit stellt ds_zulassung ein.
@@ -55,11 +73,17 @@ Config.HU = {
 }
 
 -- Werkzeugausgabe am Spind (kostenlos, Firmeneigentum; nur wenn man das Teil noch nicht dabeihat)
-Config.Ausruestung = { { item = 'werkzeugkasten', anzahl = 1 } }
+Config.Ausruestung = { { item = 'werkzeugkasten', anzahl = 1 }, { item = 'diagnosegeraet', anzahl = 1 } }
 Config.Spind = { slots = 20, gewicht = 60000 }
 
 -- Werkzeug, das Mechaniker für jede Reparatur dabeihaben müssen (wird nicht verbraucht)
 Config.Werkzeug = 'werkzeugkasten'
+
+-- OBD-Diagnosegerät: nötig, um ein Fahrzeug ans Werkstatt-Tablet anzuschließen
+Config.Diagnosegeraet = 'diagnosegeraet'
+
+-- Werkstatt-Tablet (nur Mitarbeiter)
+Config.Tablet = { taste = 'F4' }
 
 -- Rechnungsvorschlag: Teilepreis (Einkauf) × Aufschlag + Arbeitslohn
 Config.Aufschlag = 1.6
@@ -105,7 +129,18 @@ Config.Grosshandel = {
         karosserieteile = 300,
         werkzeugkasten = 350,
         notfallkit = 150,
+        diagnosegeraet = 400,
     },
+}
+
+-- Teile-Bestellung über das Werkstatt-Tablet (Firmenkonto): Lieferung ins Werkstatt-Lager oder Abholung am Großhandel
+Config.Bestellung = {
+    minRang = 1,              -- ab Geselle
+    liefergebuehr = 250,      -- pauschal je Lieferung
+    lieferzeit = 10 * 60,     -- Sekunden bis die Lieferung im Lager ist
+    abholzeit = 3 * 60,       -- Sekunden bis die Ware im Großhandel bereitliegt
+    maxPositionen = 10,
+    maxMenge = 50,            -- je Position
 }
 
 ---------------------------------------------------------------------------

@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_mechaniker'
-description 'Mechaniker: Bauteile mit Verschleiß, Diagnosegerät, Ersatzteile aus dem Großhandel, Abschleppen, Pannenhilfe, NPC-Notdienst'
-version '1.0.0'
+description 'Mechaniker: Werkstatt-Tablet, Bauteile mit Verschleiß, Reparatur in echten Arbeitsschritten, Teilebestellung, Abschleppen, Pannenhilfe, NPC-Notdienst'
+version '1.1.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -13,7 +13,9 @@ shared_scripts {
 
 client_scripts {
     'client/main.lua',
+    'client/arbeit.lua',
     'client/werkstatt.lua',
+    'client/tablet.lua',
 }
 
 server_scripts {

@@ -347,58 +347,105 @@ end
 
 lib.callback.register('ds_mechaniker:server:diagnose', function(src, netId, raeder)
     if not isMechanic(src) then return end
+    if itemCount(src, Config.Diagnosegeraet) < 1 then return { fehler = 'Du hast kein Diagnosegerät dabei (Spind → Werkzeugausgabe).' } end
     local veh = vehicleFromNet(netId)
-    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return end
-    return diagnose(src, veh, clamp(math.floor(tonumber(raeder) or 4), 2, 6))
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return { fehler = 'Fahrzeug nicht mehr in der Nähe.' } end
+    local d = diagnose(src, veh, clamp(math.floor(tonumber(raeder) or 4), 2, 6))
+    for _, t in ipairs(d.teile) do
+        if t.item then t.lager = exports.ox_inventory:Search('ds_werkstatt_lager', 'count', t.item) or 0 end
+    end
+    return d
 end)
 
-lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, key, raeder)
-    local ok = isMechanic(src)
-    if not ok then return false, 'Nur Mechaniker im Dienst.' end
-    local teil = TEILE[key]
-    local veh = vehicleFromNet(netId)
-    if not (teil or key == 'tank') or not veh then return false, 'Fahrzeug nicht gefunden.' end
-    if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return false, 'Zu weit vom Fahrzeug entfernt.' end
-    if itemCount(src, Config.Werkzeug) < 1 then return false, 'Du brauchst einen Werkzeugkasten.' end
-    if key == 'tank' then
-        if not Entity(veh).state.ds_fehlbetankung or GetResourceState('ds_tankstelle') ~= 'started' then return false, 'Hier gibt es nichts abzupumpen.' end
-        exports.ds_tankstelle:TankAbpumpen(veh)
-        arbeit[src] = arbeit[src] or {}
-        table.insert(arbeit[src], { text = Config.TankAbpumpen.label, betrag = Config.TankAbpumpen.lohn })
-        log(('%s pumpt den Tank ab (Fehlbetankung) – %s'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
-        return true, 'Tank abgepumpt. Jetzt mit dem richtigen Kraftstoff tanken.'
-    end
-    raeder = clamp(math.floor(tonumber(raeder) or 4), 2, 6)
+local laufend = {} -- source -> { netId, key, start, raeder } laufende Arbeitsschritte
 
+local function minZeit(teil, raeder)
+    return (teil.minZeit or 0) + (teil.proRad or 0) * raeder
+end
+
+---Prüft, ob eine Reparatur möglich ist
+---@return table|false info, string? fehler
+local function pruefen(src, netId, key, raeder)
+    if not isMechanic(src) then return false, 'Nur Mechaniker im Dienst.' end
+    local teil = TEILE[key] or (key == 'tank' and Config.TankAbpumpen) or nil
+    local veh = vehicleFromNet(netId)
+    if not teil or not veh then return false, 'Fahrzeug nicht gefunden.' end
+    if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 15.0 then return false, 'Zu weit vom Fahrzeug entfernt.' end
+    if itemCount(src, Config.Werkzeug) < 1 then return false, 'Du brauchst einen Werkzeugkasten.' end
+    raeder = clamp(math.floor(tonumber(raeder) or 4), 2, 6)
+    if key == 'tank' then
+        if not Entity(veh).state.ds_fehlbetankung or not started('ds_tankstelle') then return false, 'Hier gibt es nichts abzupumpen.' end
+        return { veh = veh, teil = teil, raeder = raeder }
+    end
     local state = ensureZustand(veh)
     local ziel = zielVon(teil, inWerkstatt(src))
     if not ziel then return false, ('%s geht nur in der Werkstatt.'):format(teil.label) end
     local wert = wertVon(veh, state, key)
     if wert >= ziel then return false, 'Hier gibt es nichts zu reparieren.' end
-
     local anzahl = menge(teil, ziel - wert, raeder)
-    if itemCount(src, teil.item) < anzahl then return false, 'Dir fehlen Ersatzteile.' end
+    if itemCount(src, teil.item) < anzahl then
+        return false, ('Dir fehlen Ersatzteile: %dx %s (hol sie aus dem Lager).'):format(anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item)
+    end
+    return { veh = veh, teil = teil, raeder = raeder, state = state, ziel = ziel, wert = wert, anzahl = anzahl }
+end
+
+lib.callback.register('ds_mechaniker:server:arbeitStart', function(src, netId, key, raeder)
+    local info, err = pruefen(src, netId, key, raeder)
+    if not info then return { fehler = err } end
+    laufend[src] = { netId = netId, key = key, start = os.time(), raeder = info.raeder }
+    return { ok = true, anzahl = info.anzahl, ziel = info.ziel, werkstatt = inWerkstatt(src), raeder = info.raeder }
+end)
+
+lib.callback.register('ds_mechaniker:server:arbeitAbbruch', function(src)
+    laufend[src] = nil
+    return true
+end)
+
+lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, key, raeder, fehler)
+    local job = laufend[src]
+    laufend[src] = nil
+    if not job or job.netId ~= netId or job.key ~= key then return false, 'Keine laufende Arbeit an diesem Fahrzeug.' end
+    local info, err = pruefen(src, netId, key, job.raeder)
+    if not info then return false, err end
+    local veh, teil = info.veh, info.teil
+    if os.time() - job.start < minZeit(teil, info.raeder) then return false, 'So schnell geht das nicht – Arbeit nicht ordentlich erledigt.' end
+
+    if key == 'tank' then
+        exports.ds_tankstelle:TankAbpumpen(veh)
+        arbeit[src] = arbeit[src] or {}
+        table.insert(arbeit[src], { text = teil.label, betrag = teil.lohn })
+        log(('%s pumpt den Tank ab (Fehlbetankung) – %s'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
+        return true, 'Tank abgepumpt. Jetzt mit dem richtigen Kraftstoff tanken.'
+    end
+
+    local anzahl = info.anzahl
     if not exports.ox_inventory:RemoveItem(src, teil.item, anzahl) then return false, 'Teile konnten nicht entnommen werden.' end
+
+    -- Sorgfalt: der erste Fehler ist frei, danach sinkt die Qualität
+    fehler = clamp(math.floor(tonumber(fehler) or 0), 0, 50)
+    local abzug = math.min(Config.Arbeit.maxAbzug, math.max(0, fehler - 1) * Config.Arbeit.fehlerAbzug)
+    local ziel = math.max(info.wert + 1, info.ziel - abzug)
 
     if key == 'motor' then
         applyOwner(veh, src, 'motor', ziel * 10)
     elseif key == 'karosserie' then
-        applyOwner(veh, src, 'karosserie', 1000)
+        applyOwner(veh, src, 'karosserie', ziel * 10)
         verformungLoeschen(veh)
     else
-        local neu = table.clone(state)
+        local neu = table.clone(info.state)
         neu[key] = ziel
-        neu.v = state.v + 1
+        neu.v = info.state.v + 1
         setZustand(veh, neu)
         if key == 'reifen' then applyOwner(veh, src, 'reifen') end
     end
 
-    if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'reparatur') end
+    if started('ds_karriere') then exports.ds_karriere:Aufgabe(src, 'reparatur') end
     local preis = (Config.Grosshandel.preise[teil.item] or 0) * anzahl * Config.Aufschlag + teil.lohn
     arbeit[src] = arbeit[src] or {}
     table.insert(arbeit[src], { text = ('%s (%dx %s)'):format(teil.label, anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item), betrag = math.floor(preis) })
-    log(('%s repariert: %s auf %d %% (%dx %s) – %s'):format(charName(src), teil.label, ziel, anzahl, teil.item, GetVehicleNumberPlateText(veh)), { source = src })
-    return true, ('%s repariert.'):format(teil.label)
+    log(('%s repariert: %s auf %d %% (%dx %s, %d Fehler) – %s'):format(charName(src), teil.label, ziel, anzahl, teil.item, fehler, GetVehicleNumberPlateText(veh)), { source = src })
+    if abzug > 0 then return true, ('%s repariert – nicht ganz sauber gearbeitet (%d %% statt %d %%).'):format(teil.label, ziel, info.ziel) end
+    return true, ('%s repariert (%d %%).'):format(teil.label, ziel)
 end)
 
 ---------------------------------------------------------------------------
@@ -541,6 +588,222 @@ lib.callback.register('ds_mechaniker:server:kaufen', function(src, item, anzahl)
     exports.ox_inventory:AddItem(src, item, anzahl)
     log(('%s kauft %dx %s für %s (Firmenkonto)'):format(charName(src), anzahl, label, money(total)), { source = src })
     return true, ('%dx %s gekauft (%s vom Firmenkonto).'):format(anzahl, label, money(total))
+end)
+
+---------------------------------------------------------------------------
+-- Teile-Bestellung (Werkstatt-Tablet): Lieferung ins Lager oder Abholung am Großhandel
+---------------------------------------------------------------------------
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_werkstatt_bestellungen` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `job` varchar(50) NOT NULL,
+            `citizenid` varchar(50) NOT NULL,
+            `name` varchar(100) NOT NULL,
+            `posten` longtext NOT NULL,
+            `art` varchar(16) NOT NULL,
+            `summe` int(11) NOT NULL DEFAULT 0,
+            `gebuehr` int(11) NOT NULL DEFAULT 0,
+            `status` varchar(20) NOT NULL,
+            `faellig` int(11) NOT NULL DEFAULT 0,
+            `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+            PRIMARY KEY (`id`),
+            KEY `job_status` (`job`, `status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local STATUS = {
+    unterwegs = 'Lieferung unterwegs',
+    geliefert = 'Im Lager eingetroffen',
+    kommissionierung = 'Wird zusammengestellt',
+    abholbereit = 'Abholbereit am Großhandel',
+    abgeholt = 'Abgeholt',
+}
+
+local function itemLabel(item) return exports.ox_inventory:Items(item)?.label or item end
+
+local function postenText(posten)
+    local parts = {}
+    for _, p in ipairs(posten) do
+        local offen = p.offen and p.offen < p.anzahl and p.offen > 0 and (' (noch %d offen)'):format(p.offen) or ''
+        parts[#parts + 1] = ('%dx %s%s'):format(p.anzahl, itemLabel(p.item), offen)
+    end
+    return table.concat(parts, ', ')
+end
+
+local function mechanikerBenachrichtigen(msg, kind)
+    for _, m in ipairs(mechanicsOnDuty()) do notify(m, msg, kind or 'inform', 'Teile-Bestellung') end
+end
+
+lib.callback.register('ds_mechaniker:server:katalog', function(src)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.name ~= Config.Job then return end
+    local artikel = {}
+    for item, preis in pairs(Config.Grosshandel.preise) do
+        local def = exports.ox_inventory:Items(item)
+        artikel[#artikel + 1] = { item = item, label = def and def.label or item, preis = preis, gewicht = def and def.weight or 0, beschreibung = def and def.description or '' }
+    end
+    table.sort(artikel, function(a, b) return a.preis < b.preis end)
+    local now = os.time()
+    local rows = MySQL.query.await('SELECT id, name, posten, art, summe, gebuehr, status, faellig, UNIX_TIMESTAMP(erstellt) AS erstellt FROM ds_werkstatt_bestellungen WHERE job = ? ORDER BY id DESC LIMIT 15', { Config.Job }) or {}
+    local bestellungen = {}
+    for _, r in ipairs(rows) do
+        local posten = json.decode(r.posten) or {}
+        bestellungen[#bestellungen + 1] = {
+            id = r.id, name = r.name, text = postenText(posten), art = r.art, summe = r.summe + r.gebuehr,
+            status = r.status, statusText = STATUS[r.status] or r.status,
+            restSek = (r.status == 'unterwegs' or r.status == 'kommissionierung') and math.max(0, r.faellig - now) or nil,
+        }
+    end
+    return {
+        artikel = artikel, bestellungen = bestellungen,
+        gebuehr = Config.Bestellung.liefergebuehr, lieferMin = math.ceil(Config.Bestellung.lieferzeit / 60), abholMin = math.ceil(Config.Bestellung.abholzeit / 60),
+        maxMenge = Config.Bestellung.maxMenge, maxPositionen = Config.Bestellung.maxPositionen,
+        darf = p.PlayerData.job.grade.level >= Config.Bestellung.minRang and p.PlayerData.job.onduty,
+        konto = started('Renewed-Banking') and exports['Renewed-Banking']:getAccountMoney(Config.Job) or 0,
+    }
+end)
+
+lib.callback.register('ds_mechaniker:server:bestellen', function(src, posten, art)
+    local ok, player = isMechanic(src)
+    if not ok then return false, 'Nur Mechaniker im Dienst.' end
+    if player.PlayerData.job.grade.level < Config.Bestellung.minRang then return false, 'Bestellen dürfen erst Gesellen.' end
+    if art ~= 'lieferung' and art ~= 'abholung' then return false, 'Lieferart wählen.' end
+    if type(posten) ~= 'table' or #posten == 0 then return false, 'Der Warenkorb ist leer.' end
+    if #posten > Config.Bestellung.maxPositionen then return false, ('Höchstens %d Positionen je Bestellung.'):format(Config.Bestellung.maxPositionen) end
+    local clean, summe, seen = {}, 0, {}
+    for _, p in ipairs(posten) do
+        local item, anzahl = type(p) == 'table' and p.item, type(p) == 'table' and math.floor(tonumber(p.anzahl) or 0)
+        local preis = item and Config.Grosshandel.preise[item]
+        if not preis or seen[item] or anzahl < 1 or anzahl > Config.Bestellung.maxMenge then return false, 'Ungültige Position im Warenkorb.' end
+        seen[item] = true
+        summe = summe + preis * anzahl
+        clean[#clean + 1] = { item = item, anzahl = anzahl, offen = anzahl }
+    end
+    local gebuehr = art == 'lieferung' and Config.Bestellung.liefergebuehr or 0
+    local total = summe + gebuehr
+    local bank = exports['Renewed-Banking']
+    if not bank:removeAccountMoney(Config.Job, total) then return false, ('Das Firmenkonto reicht nicht (%s).'):format(money(total)) end
+    local text = postenText(clean)
+    bank:handleTransaction(Config.Job, Config.Grosshandel.label, total, ('Teilebestellung (%s): %s'):format(art == 'lieferung' and 'Lieferung' or 'Abholung', text):sub(1, 250),
+        charName(src), Config.Grosshandel.label, 'withdraw')
+    local faellig = os.time() + (art == 'lieferung' and Config.Bestellung.lieferzeit or Config.Bestellung.abholzeit)
+    local id = MySQL.insert.await('INSERT INTO ds_werkstatt_bestellungen (job, citizenid, name, posten, art, summe, gebuehr, status, faellig) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', {
+        Config.Job, player.PlayerData.citizenid, charName(src), json.encode(clean), art, summe, gebuehr,
+        art == 'lieferung' and 'unterwegs' or 'kommissionierung', faellig,
+    })
+    log(('%s bestellt %s (%s) für %s'):format(charName(src), text, art, money(total)), { source = src })
+    if art == 'lieferung' then
+        return true, ('Bestellung #%d aufgegeben (%s inkl. Liefergebühr). Lieferung ins Werkstatt-Lager in ca. %d Min.'):format(id, money(total), math.ceil(Config.Bestellung.lieferzeit / 60))
+    end
+    return true, ('Bestellung #%d aufgegeben (%s). Abholbereit am Großhandel in ca. %d Min.'):format(id, money(total), math.ceil(Config.Bestellung.abholzeit / 60))
+end)
+
+local lagerVoll = {} -- Bestell-ID -> true (nur einmal melden)
+
+local function lieferungenPruefen()
+    local rows = MySQL.query.await("SELECT id, posten, art, status FROM ds_werkstatt_bestellungen WHERE status IN ('unterwegs', 'kommissionierung') AND faellig <= ?", { os.time() }) or {}
+    for _, r in ipairs(rows) do
+        local posten = json.decode(r.posten) or {}
+        if r.status == 'kommissionierung' then
+            MySQL.update.await('UPDATE ds_werkstatt_bestellungen SET status = ? WHERE id = ?', { 'abholbereit', r.id })
+            mechanikerBenachrichtigen(('Bestellung #%d liegt am %s zur Abholung bereit.'):format(r.id, Config.Grosshandel.label), 'success')
+        else
+            local passt = true
+            for _, p in ipairs(posten) do
+                if not exports.ox_inventory:CanCarryItem('ds_werkstatt_lager', p.item, p.anzahl) then passt = false break end
+            end
+            if passt then
+                for _, p in ipairs(posten) do exports.ox_inventory:AddItem('ds_werkstatt_lager', p.item, p.anzahl) end
+                MySQL.update.await('UPDATE ds_werkstatt_bestellungen SET status = ? WHERE id = ?', { 'geliefert', r.id })
+                lagerVoll[r.id] = nil
+                mechanikerBenachrichtigen(('Lieferung #%d ist eingetroffen und liegt im Werkstatt-Lager: %s'):format(r.id, postenText(posten)), 'success')
+                log(('Teilelieferung #%d ins Werkstatt-Lager: %s'):format(r.id, postenText(posten)))
+            elseif not lagerVoll[r.id] then
+                lagerVoll[r.id] = true
+                mechanikerBenachrichtigen(('Lieferung #%d wartet vor der Tür – im Werkstatt-Lager ist kein Platz.'):format(r.id), 'error')
+            end
+        end
+    end
+end
+
+CreateThread(function()
+    Wait(15000)
+    while true do
+        lieferungenPruefen()
+        Wait(20000)
+    end
+end)
+
+lib.callback.register('ds_mechaniker:server:abholbereit', function(src)
+    if not isMechanic(src) then return end
+    local rows = MySQL.query.await("SELECT id, name, posten FROM ds_werkstatt_bestellungen WHERE job = ? AND status = 'abholbereit' ORDER BY id", { Config.Job }) or {}
+    local list = {}
+    for _, r in ipairs(rows) do list[#list + 1] = { id = r.id, name = r.name, text = postenText(json.decode(r.posten) or {}) } end
+    return list
+end)
+
+lib.callback.register('ds_mechaniker:server:abholen', function(src, id)
+    if not isMechanic(src) then return false, 'Nur Mechaniker im Dienst.' end
+    if not near(src, Config.Grosshandel.npc.coords.xyz, 6.0) then return false, 'Zu weit entfernt.' end
+    local row = MySQL.single.await("SELECT id, posten FROM ds_werkstatt_bestellungen WHERE id = ? AND job = ? AND status = 'abholbereit'", { tonumber(id) or 0, Config.Job })
+    if not row then return false, 'Bestellung nicht gefunden oder schon abgeholt.' end
+    local posten = json.decode(row.posten) or {}
+    local erhalten, rest = {}, 0
+    for _, p in ipairs(posten) do
+        local offen = p.offen or p.anzahl
+        local n = math.min(offen, exports.ox_inventory:CanCarryAmount(src, p.item) or 0)
+        if n > 0 and exports.ox_inventory:AddItem(src, p.item, n) then
+            offen = offen - n
+            erhalten[#erhalten + 1] = ('%dx %s'):format(n, itemLabel(p.item))
+        end
+        p.offen = offen
+        rest = rest + offen
+    end
+    if #erhalten == 0 then return false, 'Du kannst nichts mehr tragen. Inventar leeren oder mit Kollegen kommen.' end
+    MySQL.update.await('UPDATE ds_werkstatt_bestellungen SET posten = ?, status = ? WHERE id = ?', { json.encode(posten), rest > 0 and 'abholbereit' or 'abgeholt', row.id })
+    log(('%s holt Bestellung #%d ab: %s'):format(charName(src), row.id, table.concat(erhalten, ', ')), { source = src })
+    if rest > 0 then return true, ('Erhalten: %s. Rest (%d Teile) bleibt zur Abholung liegen.'):format(table.concat(erhalten, ', '), rest) end
+    return true, ('Bestellung #%d vollständig abgeholt: %s'):format(row.id, table.concat(erhalten, ', '))
+end)
+
+---------------------------------------------------------------------------
+-- Werkstatt-Tablet: Übersicht und Lager
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_mechaniker:server:tablet', function(src)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.name ~= Config.Job then return end
+    local job = p.PlayerData.job
+    local kollegen = {}
+    for _, m in ipairs(mechanicsOnDuty()) do kollegen[#kollegen + 1] = charName(m) end
+    local offen, now = 0, os.time()
+    for _, a in pairs(auftraege) do
+        if now - a.zeit <= Config.Ruf.ablauf then offen = offen + 1 end
+    end
+    local unterwegs = MySQL.scalar.await("SELECT COUNT(*) FROM ds_werkstatt_bestellungen WHERE job = ? AND status IN ('unterwegs', 'kommissionierung', 'abholbereit')", { Config.Job }) or 0
+    return {
+        name = charName(src), rang = job.grade.name, level = job.grade.level, dienst = job.onduty, chef = job.isboss,
+        werkstatt = Config.Werkstatt.label,
+        konto = started('Renewed-Banking') and exports['Renewed-Banking']:getAccountMoney(Config.Job) or 0,
+        kollegen = kollegen, auftraege = offen, bestellungen = unterwegs,
+        darfBestellen = job.grade.level >= Config.Bestellung.minRang, darfHU = job.grade.level >= Config.HU.minRang,
+    }
+end)
+
+lib.callback.register('ds_mechaniker:server:lager', function(src)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.name ~= Config.Job then return end
+    local summe = {}
+    for _, item in pairs(exports.ox_inventory:GetInventoryItems('ds_werkstatt_lager') or {}) do
+        if item and item.name then summe[item.name] = (summe[item.name] or 0) + (item.count or 0) end
+    end
+    local list = {}
+    for name, count in pairs(summe) do list[#list + 1] = { name = name, label = itemLabel(name), anzahl = count, teil = Config.Grosshandel.preise[name] ~= nil } end
+    table.sort(list, function(a, b) return a.label < b.label end)
+    return list
 end)
 
 -- Startkapital einmalig
@@ -793,7 +1056,7 @@ end)
 AddEventHandler('playerDropped', function()
     local src = source
     deleteFirmenwagen(src)
-    arbeit[src], letzterRuf[src], notdienst[src] = nil, nil, nil
+    arbeit[src], letzterRuf[src], notdienst[src], laufend[src] = nil, nil, nil, nil
     for id, a in pairs(auftraege) do
         if a.src == src then auftraege[id] = nil elseif a.mechaniker == src then a.mechaniker, a.mechanikerName = nil, nil end
     end

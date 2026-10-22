@@ -30,7 +30,7 @@ Regeln:
 | `[standalone]/Renewed-Banking/server/main.lua` | Überweisung sucht den **Empfänger** (`getPlayerData(false, stateid)`), Überweisung an sich selbst gesperrt | Original übergab `source` → Geld landete beim Absender, Log „Konto nicht gefunden (…)“ |
 | `[qbx]/qbx_customs/config/shared.lua`, `client/zones.lua`, `client/menus/main.lua`, `server/main.lua` | Tuning nur für Mechaniker im Dienst (auch serverseitig geprüft); Teile zahlt das Firmenkonto; Reparatur-Option entfernt | Reparaturen laufen über `ds_mechaniker` (Diagnose + Ersatzteile) |
 | `[qbx]/qbx_core/shared/jobs.lua` | Mechaniker: deutsche Ränge, `defaultDuty = false` | Dienst über die Stempeluhr (`ds_mechaniker`) |
-| `[ox]/ox_inventory/data/items.lua`, `shops.lua` | Ersatzteile, Werkzeugkasten, Pannen-Notfallset (im 24/7) | `ds_mechaniker` |
+| `[ox]/ox_inventory/data/items.lua`, `shops.lua` | Ersatzteile, Werkzeugkasten, OBD-Diagnosegerät, Pannen-Notfallset (im 24/7) | `ds_mechaniker` |
 | `[ox]/ox_inventory/data/items.lua` | Lebensmittel/Getränke ergänzt (Brezel, Käsetoast, Hotdog, Döner, Pommes, Donut, Schokoriegel, eCola, Orangensaft, Energy-Drink), Labels deutsch | Realistische Läden; vorher verkaufte der 24/7 das nicht existierende Item `cola` |
 | `[ox]/ox_inventory/data/shops.lua` | Sortimente: 24/7 (Supermarkt), Getränkemarkt, Getränke-/Snack-/Kaffeeautomat, Imbiss; Preise wie im echten Leben | Realismus |
 | `[ox]/ox_inventory/modules/shops/server.lua` | Kartenzahlung: reicht das Bargeld nicht, wird vom Bankkonto bezahlt | Realismus |

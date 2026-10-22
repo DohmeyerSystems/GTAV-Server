@@ -662,6 +662,7 @@ return {
     ['motorteile'] = { label = 'Motor-Ersatzteile', weight = 8000, description = 'Kolben, Dichtungen, Zündkerzen, Riemen' },
     ['karosserieteile'] = { label = 'Karosserieteile', weight = 10000, description = 'Bleche, Stoßfänger, Scheiben, Lack' },
     ['werkzeugkasten'] = { label = 'Werkzeugkasten', weight = 7000, stack = false, description = 'Werkzeug für Reparaturen (Mechaniker)' },
+    ['diagnosegeraet'] = { label = 'OBD-Diagnosegerät', weight = 900, stack = false, description = 'Wird ans Fahrzeug angeschlossen und liest den Zustand aus (Werkstatt-Tablet)' },
     ['notfallkit'] = {
         label = 'Pannen-Notfallset', weight = 3000,
         description = 'Notreparatur: macht ein liegengebliebenes Fahrzeug fahrbereit bis zur Werkstatt',

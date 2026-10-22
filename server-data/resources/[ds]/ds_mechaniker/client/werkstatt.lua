@@ -1,7 +1,6 @@
--- Für Mechaniker: Stempeluhr, Lager, Firmenfahrzeuge, Großhandel, Diagnosegerät (NUI), Abschleppen, Aufträge
+-- Für Mechaniker: Stempeluhr, Lager, Firmenfahrzeuge, Spind, Großhandel (Kauf und Abholung), Abschleppen.
+-- Tablet und Diagnose: client/tablet.lua, Arbeitsschritte: client/arbeit.lua
 
-local TEILE = {}
-for _, t in ipairs(Config.Teile) do TEILE[t.key] = t end
 local FLATBEDS = {}
 for model in pairs(Config.Abschleppen.modelle) do FLATBEDS[joaat(model)] = true end
 
@@ -51,59 +50,14 @@ local function interactionPoint(coords, label, icon, visible, onSelect)
 end
 
 ---------------------------------------------------------------------------
--- Aufträge
+-- Aufträge (im Tablet, Radialmenü als Abkürzung)
 ---------------------------------------------------------------------------
-
-local auftragBlip
-
-local function openAuftraege()
-    local list = lib.callback.await('ds_mechaniker:server:auftraege', false)
-    if not list then return end
-    local options = {}
-    if #list == 0 then options[1] = { title = 'Keine offenen Aufträge', icon = 'check', readOnly = true } end
-    for _, a in ipairs(list) do
-        options[#options + 1] = {
-            title = ('#%d %s – %s'):format(a.id, a.art == 'abschleppen' and 'Abschleppen' or 'Pannenhilfe', a.name),
-            description = ('%s%s · vor %d Min.%s'):format(a.strasse ~= '' and a.strasse or 'Unbekannt', a.text ~= '' and (' · ' .. a.text) or '', a.minuten,
-                a.mechaniker and (' · übernommen: ' .. a.mechaniker) or ''),
-            icon = a.art == 'abschleppen' and 'truck-pickup' or 'wrench',
-            onSelect = function()
-                local sub = {
-                    { title = 'Annehmen & Route setzen', icon = 'route', onSelect = function()
-                        local ok, coords = lib.callback.await('ds_mechaniker:server:annehmen', false, a.id)
-                        if not ok then return wNotify(coords or 'Nicht möglich.', 'error') end
-                        if auftragBlip and DoesBlipExist(auftragBlip) then RemoveBlip(auftragBlip) end
-                        auftragBlip = AddBlipForCoord(coords.x, coords.y, coords.z)
-                        SetBlipSprite(auftragBlip, 446)
-                        SetBlipColour(auftragBlip, 5)
-                        SetBlipRoute(auftragBlip, true)
-                        wNotify(('Auftrag #%d angenommen. Kunde: %s (Tel. %s)'):format(a.id, a.name, a.telefon or '-'), 'success')
-                    end },
-                    { title = 'Als erledigt markieren', icon = 'check', onSelect = function()
-                        lib.callback.await('ds_mechaniker:server:erledigt', false, a.id)
-                        if auftragBlip and DoesBlipExist(auftragBlip) then RemoveBlip(auftragBlip) end
-                        auftragBlip = nil
-                        wNotify(('Auftrag #%d erledigt.'):format(a.id), 'success')
-                    end },
-                }
-                lib.registerContext({ id = 'ds_mech_auftrag', title = ('Auftrag #%d'):format(a.id), menu = 'ds_mech_auftraege', options = sub })
-                lib.showContext('ds_mech_auftrag')
-            end,
-        }
-    end
-    lib.registerContext({ id = 'ds_mech_auftraege', title = 'Werkstatt-Aufträge', options = options })
-    lib.showContext('ds_mech_auftraege')
-end
-
-RegisterNetEvent('ds_mechaniker:client:neuerAuftrag', function(a)
-    PlaySoundFrontend(-1, 'Text_Arrive_Tone', 'Phone_SoundSet_Default', true)
-    wNotify(('Neuer Auftrag #%d: %s – %s (%s). Radialmenü [Z] → Werkstatt-Aufträge'):format(a.id,
-        a.art == 'abschleppen' and 'Abschleppen' or 'Pannenhilfe', a.name, a.strasse ~= '' and a.strasse or 'Unbekannt'), 'warning')
-end)
 
 local function updateRadial()
     if IsMechanicOnDuty() then
-        lib.addRadialItem({ id = 'ds_mech_auftraege', label = 'Werkstatt-Aufträge', icon = 'clipboard-list', onSelect = function() CreateThread(openAuftraege) end })
+        lib.addRadialItem({ id = 'ds_mech_auftraege', label = 'Werkstatt-Aufträge', icon = 'clipboard-list', onSelect = function()
+            CreateThread(function() OpenWerkstattTablet('auftraege') end)
+        end })
     else
         lib.removeRadialItem('ds_mech_auftraege')
     end
@@ -127,7 +81,8 @@ local function openStempeluhr()
         end },
     }
     if j.onduty then
-        options[#options + 1] = { title = 'Offene Aufträge', icon = 'clipboard-list', onSelect = openAuftraege }
+        options[#options + 1] = { title = 'Werkstatt-Tablet', description = ('Aufträge, Diagnose, Teile bestellen, Lager – auch mit [%s]'):format(Config.Tablet.taste),
+            icon = 'tablet-screen-button', onSelect = function() OpenWerkstattTablet() end }
     end
     if j.isboss then
         options[#options + 1] = { title = 'Verwaltung (Mitarbeiter, Ränge, Firmenkonto)', icon = 'briefcase', onSelect = function()
@@ -171,7 +126,7 @@ local function openSpind()
             { title = 'Umziehen', description = 'Eigene gespeicherte Outfits (z. B. Arbeitskleidung) anziehen', icon = 'shirt', onSelect = function()
                 TriggerEvent('illenium-appearance:client:openOutfitMenu')
             end },
-            { title = 'Werkzeugausgabe', description = 'Werkzeugkasten holen (Firmeneigentum)', icon = 'toolbox', disabled = not IsMechanicOnDuty(), onSelect = function()
+            { title = 'Werkzeugausgabe', description = 'Werkzeugkasten und OBD-Diagnosegerät holen (Firmeneigentum)', icon = 'toolbox', disabled = not IsMechanicOnDuty(), onSelect = function()
                 local ok, msg = lib.callback.await('ds_mechaniker:server:ausruestung', false)
                 wNotify(msg, ok and 'success' or 'error')
             end },
@@ -188,14 +143,24 @@ interactionPoint(Config.Werkstatt.spind, 'Umkleide & Spind', 'shirt', isEmployee
 local function openGrosshandel()
     if not IsMechanicOnDuty() then return wNotify('Verkauf nur an Gewerbekunden (Mechaniker im Dienst).', 'error') end
     local options = {}
+    local bereit = lib.callback.await('ds_mechaniker:server:abholbereit', false) or {}
+    for _, b in ipairs(bereit) do
+        options[#options + 1] = {
+            title = ('Bestellung #%d abholen'):format(b.id), description = ('%s · bestellt von %s'):format(b.text, b.name), icon = 'box-open',
+            onSelect = function()
+                local ok, msg = lib.callback.await('ds_mechaniker:server:abholen', false, b.id)
+                wNotify(msg, ok and 'success' or 'error')
+            end,
+        }
+    end
     local items = exports.ox_inventory:Items()
-    local order = { 'motoroel', 'kuehlerteile', 'bremsbelaege', 'reifen', 'getriebeteile', 'motorteile', 'karosserieteile', 'werkzeugkasten', 'notfallkit' }
+    local order = { 'motoroel', 'kuehlerteile', 'bremsbelaege', 'reifen', 'getriebeteile', 'motorteile', 'karosserieteile', 'werkzeugkasten', 'diagnosegeraet', 'notfallkit' }
     for _, item in ipairs(order) do
         local preis = Config.Grosshandel.preise[item]
         if preis then
             local label = items[item] and items[item].label or item
             options[#options + 1] = {
-                title = label, description = ('%s pro Stück (Firmenkonto)'):format(money(preis)), icon = 'cart-shopping',
+                title = label, description = ('Sofort kaufen: %s pro Stück (Firmenkonto)'):format(money(preis)), icon = 'cart-shopping',
                 onSelect = function()
                     local input = lib.inputDialog(label, { { type = 'number', label = 'Menge', default = 1, min = 1, max = 50, required = true } })
                     if not input then return end
@@ -236,100 +201,6 @@ do
     interactionPoint(npc.coords.xyz, Config.Grosshandel.label, 'boxes-stacked', isEmployee, openGrosshandel)
     addBlip(npc.coords, Config.Grosshandel.blip.sprite, Config.Grosshandel.blip.color, Config.Grosshandel.label)
 end
-
----------------------------------------------------------------------------
--- Diagnosegerät (NUI)
----------------------------------------------------------------------------
-
-local diag = nil -- { veh, netId, raeder }
-
-local function vehicleName(veh)
-    local model = GetEntityModel(veh)
-    local make = GetLabelText(GetMakeNameFromVehicleModel(model))
-    local name = GetLabelText(GetDisplayNameFromVehicleModel(model))
-    if make == 'NULL' then make = '' end
-    if name == 'NULL' then name = GetDisplayNameFromVehicleModel(model) end
-    return (make ~= '' and (make .. ' ') or '') .. name
-end
-
-local function loadDiagnose()
-    if not diag or not DoesEntityExist(diag.veh) then return end
-    return lib.callback.await('ds_mechaniker:server:diagnose', false, diag.netId, diag.raeder)
-end
-
-local function showDiagnose(data)
-    SetNuiFocus(true, true)
-    SendNUIMessage({
-        action = 'open',
-        fahrzeug = { name = vehicleName(diag.veh), kennzeichen = GetVehicleNumberPlateText(diag.veh), elektro = diag.elektro },
-        daten = data,
-    })
-end
-
-local function openDiagnose(veh)
-    if not IsMechanicOnDuty() or not NetworkGetEntityIsNetworked(veh) then return end
-    diag = { veh = veh, netId = VehToNet(veh), raeder = GetVehicleNumberOfWheels(veh), elektro = GetIsVehicleElectric(GetEntityModel(veh)) }
-    if not lib.progressBar({ duration = 4000, label = 'Diagnosegerät wird angeschlossen …', canCancel = true,
-        disable = { move = true, car = true, combat = true }, anim = { dict = 'amb@world_human_clipboard@male@idle_a', clip = 'idle_c', flag = 49 } }) then
-        diag = nil
-        return
-    end
-    local data = loadDiagnose()
-    if not data then diag = nil return wNotify('Diagnose nicht möglich.', 'error') end
-    showDiagnose(data)
-end
-
-local function closeDiagnose()
-    SetNuiFocus(false, false)
-    SendNUIMessage({ action = 'close' })
-end
-
-RegisterNUICallback('close', function(_, cb)
-    closeDiagnose()
-    diag = nil
-    cb(true)
-end)
-
-RegisterNUICallback('reparieren', function(data, cb)
-    cb(true)
-    local key = data and data.key
-    local teil = diag and (TEILE[key] or (key == 'tank' and Config.TankAbpumpen))
-    if not teil then return end
-    closeDiagnose()
-    CreateThread(function()
-        if WorkOnVehicle(diag.veh, teil.anim, teil.dauer, ('%s wird repariert …'):format(teil.label)) then
-            local ok, msg = lib.callback.await('ds_mechaniker:server:reparieren', false, diag.netId, teil.key, diag.raeder)
-            wNotify(msg, ok and 'success' or 'error')
-            Wait(800) -- Owner-Client setzt Motor-/Karosseriewerte
-        end
-        local fresh = loadDiagnose()
-        if fresh then showDiagnose(fresh) else diag = nil end
-    end)
-end)
-
-RegisterNUICallback('hu', function(_, cb)
-    cb(true)
-    if not diag then return end
-    closeDiagnose()
-    CreateThread(function()
-        if lib.progressBar({ duration = Config.HU.dauer, label = 'Hauptuntersuchung: Bremsen, Licht, Fahrwerk, Abgase …', canCancel = true,
-            disable = { move = true, car = true, combat = true }, anim = { dict = 'amb@world_human_clipboard@male@idle_a', clip = 'idle_c', flag = 49 } }) then
-            local ok, msg = lib.callback.await('ds_mechaniker:server:hu', false, diag.netId)
-            lib.notify({ title = 'Hauptuntersuchung', description = msg, type = ok and 'success' or 'error', duration = 12000 })
-        end
-        local fresh = loadDiagnose()
-        if fresh then showDiagnose(fresh) else diag = nil end
-    end)
-end)
-
-RegisterNUICallback('rechnungDaten', function(_, cb)
-    cb(lib.callback.await('ds_mechaniker:server:rechnungDaten', false) or { arbeiten = {}, leute = {} })
-end)
-
-RegisterNUICallback('rechnung', function(data, cb)
-    local ok, msg = lib.callback.await('ds_mechaniker:server:rechnung', false, data.target, data.amount, data.reason)
-    cb({ ok = ok, message = msg })
-end)
 
 ---------------------------------------------------------------------------
 -- Abschleppen
@@ -384,9 +255,9 @@ end
 
 exports.ox_target:addGlobalVehicle({
     {
-        name = 'ds_mech_diagnose', icon = 'fa-solid fa-laptop-medical', label = 'Diagnose / Reparatur', distance = 3.0,
-        canInteract = function() return IsMechanicOnDuty() and not cache.vehicle end,
-        onSelect = function(data) openDiagnose(data.entity) end,
+        name = 'ds_mech_diagnose', icon = 'fa-solid fa-laptop-medical', label = 'Diagnosegerät anschließen', distance = 3.0,
+        canInteract = function() return IsMechanicOnDuty() and not cache.vehicle and not ArbeitAktiv() end,
+        onSelect = function(data) WerkstattDiagnose(data.entity) end,
     },
     {
         name = 'ds_mech_aufladen', icon = 'fa-solid fa-truck-ramp-box', label = 'Auf Abschleppwagen laden', distance = 3.0,
@@ -410,6 +281,5 @@ end)(), {
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end
     lib.removeRadialItem('ds_mech_auftraege')
-    if diag then SetNuiFocus(false, false) end
     exports.ox_target:removeGlobalVehicle({ 'ds_mech_diagnose', 'ds_mech_aufladen' })
 end)

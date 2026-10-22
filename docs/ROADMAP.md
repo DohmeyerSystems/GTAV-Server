@@ -47,6 +47,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Arbeitsamt und zivile Jobs: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer (`ds_arbeitsamt`)
 - [ ] Koordinaten Arbeitsamt und Depots ingame prüfen, Löhne nach ersten Tests feinjustieren
 - [x] Mechaniker: Verschleiß, Diagnose, Ersatzteile, Abschleppen, Pannenhilfe, Tuning nur durch Mechaniker (`ds_mechaniker`)
+- [x] Werkstatt-Tablet (F4), Teilebestellung mit Lieferung/Abholung, Reparatur als Arbeitsschritte-Minigame (`ds_mechaniker`)
+- [ ] Eigene Job-Tablets für Polizei, Rettungsdienst/Krankenhaus, Taxi, Autohaus, Immobilien
 - [ ] Koordinaten Werkstatt (Stempeluhr, Lager, Fahrzeugpunkt) und Großhandel ingame prüfen
 - [x] Bewerbung, Ausbildung, Prüfungen und Beförderungen für Firmen-Jobs (`ds_karriere`)
 - [x] Realistische Läden, Tanken, Kleidung/Friseur/Tattoo, Fahrzeugpapiere (Zulassung, Versicherung, HU)
