@@ -10,6 +10,9 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren | `config/shared.lua` |
 | `ds_tablet` | Spieler-Tablet (OOC, Taste F6): Charakter, Rechnungen bezahlen, Server-Status, Support-Anfragen, Einstellungen. Team: `/reports` | `config/shared.lua` |
 | `ds_logs` | Zentrale Logs: Konsole + **ein** Discord-Kanal (Webhook in `secrets.cfg`), gebündelt und mit Rate-Limit-Schutz | `config.lua` |
+| `ds_vehiclekeys` | Fahrzeugschlüssel als Item, [L] auf/ab, Motor nur mit Schlüssel, [J] kurzschließen, Aufbrechen mit Dietrich, NPC-Autos abgeschlossen, Carjacking nur bewaffnet | `config/shared.lua` |
+| `ds_vehicleshop` | Autohaus (PDM): Katalog, Vorschau, Probefahrt, Kauf beim NPC oder über Autohändler (Rabatt + Provision) | `config/shared.lua` |
+| `ds_zulassung` | Zulassungsstelle & Schlüsseldienst: Wunschkennzeichen, Nachschlüssel, Halterwechsel, Halterabfrage | `config/shared.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -35,6 +38,8 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `/einreise bereich` | Support+ | Einreisebereich betreten/verlassen |
 | `/reports` | Support+ | Offene Support-Anfragen: übernehmen, zum Spieler teleportieren, erledigen |
 | `/reportstats` | Support+ | Statistik: erledigte Anfragen pro Teammitglied (7/30 Tage, gesamt, Ø Bearbeitungszeit) |
+| `/halterabfrage <Kennzeichen>` | Support+ | Halter und Modell zu einem Kennzeichen |
+| `/givekey <id> [Kennzeichen]` | Admin | Schlüssel-Item geben (ohne Kennzeichen: Fahrzeug, in dem der Spieler sitzt) |
 | `/revive [id]` | Mod+ | Spieler (oder sich selbst) wiederbeleben |
 | `/charakterkill <Bürger-ID>` | Admin | Character Kill vorbereiten, Bestätigung mit `/charakterkill <Bürger-ID> ja <Grund>` – Charakter wird in `ds_charakterkills` archiviert und gelöscht |
 
@@ -90,6 +95,27 @@ Jeder Eintrag zeigt Spielername, Server-ID, Charakter + Bürger-ID, Discord (als
 Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks → Neuer Webhook → URL kopieren, dann in `server-data/secrets.cfg`:
 `set ds_logs:webhook "https://discord.com/api/webhooks/..."`. Ohne Webhook wird nur in die Konsole geloggt.
 
+## Fahrzeuge (`ds_vehiclekeys`, `ds_vehicleshop`, `ds_zulassung`)
+
+**Schlüssel**
+- Schlüssel sind Items (`fahrzeugschluessel`, Kennzeichen in den Metadaten): weitergeben, verlieren, stehlen möglich.
+- **[L]** auf-/abschließen (Fahrzeug in der Nähe oder in dem man sitzt). **Ohne Schlüssel springt der Motor nicht an.**
+- **[J]** kurzschließen auf dem Fahrersitz (Skillcheck + 8 s, bei Fehlschlag 15 s Sperre).
+- **Aufbrechen:** ox_target an der Fahrertür oder Dietrich im Inventar benutzen. Skillcheck, Alarm möglich, Dietrich kann abbrechen.
+- **Geparkte NPC-Autos** sind zu 85 % abgeschlossen. **NPC-Fahrer** lassen sich nur mit Schusswaffe in der Hand herausziehen; danach läuft der Motor (Schlüssel steckt).
+- Admin-Fahrzeuge (`/car`, Admin-Menü) und Probefahrten bekommen **temporäre** Schlüssel ohne Item.
+
+**Autohaus (PDM)**
+- Verkäufer-NPC → „Fahrzeugkatalog“: Kategorien → Fahrzeug → **Vorschau** (dreht sich im Showroom), **Probefahrt** (90 s, `/probefahrt` beendet), **Kaufen** (Bankkonto).
+- Gekaufte Fahrzeuge stehen direkt draußen, der Schlüssel liegt im Inventar. Danach normal in jeder Garage einparken.
+- **Autohändler** (Job `cardealer`, im Dienst) verkaufen per ox_target am Kunden: Fahrzeug wählen, bis 10 % Rabatt, Kunde bestätigt. Händler erhält 5 % Provision, Rest aufs Firmenkonto `cardealer`.
+- Käufe direkt beim NPC: Geld verschwindet aus der Wirtschaft (`Config.NpcSaleToSociety = 0.0`).
+- Preise = Listenpreise aus `qbx_core/shared/vehicles.lua` × `Config.PriceMultiplier`.
+
+**Zulassungsstelle & Schlüsseldienst**
+- Sachbearbeiter-NPC → eigene Fahrzeuge → **Wunschkennzeichen** ($2.500, Fahrzeug muss in der Garage stehen; alte Schlüssel werden ungültig, neuer Schlüssel kommt), **Nachschlüssel** ($250), **Halterwechsel** (Käufer muss dabei sein, bestätigt, zahlt Preis + $500 Ummeldung; Verkäufer gibt seine Schlüssel ab, Käufer bekommt einen).
+- Halterwechsel stehen in `ds_halterwechsel`. Halterabfrage: Export `GetVehicleOwner(plate)` (für die Polizei) und `/halterabfrage` fürs Team.
+
 ## Testcheckliste nach dem Deploy
 
 - [ ] Server-Konsole: keine Fehler beim Start von `ds_whitelist`, `ds_multichar`, `ds_einreise`
@@ -118,3 +144,10 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - [ ] Interne Notiz ist für den Spieler **nicht** sichtbar
 - [ ] `/reportstats` zeigt erledigte Anfragen pro Teammitglied
 - [ ] Webhook gesetzt → Einträge erscheinen im Discord-Kanal (z. B. Charakter laden, Rechnung ausstellen)
+- [ ] Autohaus: Vorschau dreht sich, Probefahrt endet nach 90 s mit Rückteleport, Kauf zieht Geld ab und liefert Fahrzeug + Schlüssel
+- [ ] Mit Schlüssel: [L] schließt auf/ab, Motor läuft. Schlüssel ablegen → Motor geht nicht an
+- [ ] Ohne Schlüssel: [J] kurzschließen funktioniert, Aufbrechen mit Dietrich funktioniert
+- [ ] Geparkte NPC-Autos meist abgeschlossen; NPC-Fahrer ohne Waffe nicht rausziehbar, mit Waffe schon
+- [ ] Gekauftes Auto in Garage einparken und wieder ausparken
+- [ ] Zulassungsstelle: Wunschkennzeichen (alter Schlüssel geht nicht mehr, neuer schon), Nachschlüssel, Halterwechsel zwischen zwei Spielern
+- [ ] `/car <modell>` als Admin: man kann sofort losfahren

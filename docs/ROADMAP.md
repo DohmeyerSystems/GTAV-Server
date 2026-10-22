@@ -24,7 +24,10 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Spieler-Tablet (F6) mit Charakter, Rechnungen, Server-Status, Einstellungen (`ds_tablet`)
 - [x] Support-Anfragen aus dem Tablet + `/reports` fürs Team (`ds_tablet`)
 - [x] Support ausbauen: Gesprächsverlauf Spieler/Team, interne Notizen, Spieler holen, Statistik pro Teammitglied
-- [ ] Fahrzeuge: Autohaus, Schlüssel, Kennzeichen/Zulassung
+- [x] Fahrzeugschlüssel als Item, Aufbrechen, Kurzschließen, NPC-Autos (`ds_vehiclekeys`)
+- [x] Autohaus mit NPC- und Händlerverkauf (`ds_vehicleshop`)
+- [x] Zulassungsstelle: Wunschkennzeichen, Halterwechsel, Nachschlüssel (`ds_zulassung`)
+- [ ] Koordinaten Autohaus/Zulassungsstelle ingame prüfen, Fahrzeugpreise an die Wirtschaft anpassen
 - [ ] Polizei (LSPD): Dienst, Handschellen, Durchsuchen, Mitnehmen, Asservaten, Gefängnis-Anbindung
 
 ## Stufe 2 – damit eine Stadt entsteht

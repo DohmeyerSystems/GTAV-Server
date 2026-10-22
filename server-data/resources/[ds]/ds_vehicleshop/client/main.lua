@@ -1,0 +1,287 @@
+local catalog
+local previewVehicle, previewCam
+local testDriveEndsAt
+
+local function notify(msg, kind)
+    lib.notify({ title = Config.Shop.label, description = msg, type = kind or 'inform', duration = 8000 })
+end
+
+local function formatMoney(amount)
+    return ('$%s'):format(lib.math.groupdigits(amount, '.'))
+end
+
+local function label(entry)
+    return entry.brand and ('%s %s'):format(entry.brand, entry.name) or entry.name
+end
+
+local function getCatalog()
+    catalog = catalog or lib.callback.await('ds_vehicleshop:server:getCatalog', false)
+    return catalog
+end
+
+---@return table<string, table[]> category -> sortierte Fahrzeugliste
+local function byCategory()
+    local result = {}
+    for _, entry in pairs(getCatalog()) do
+        result[entry.category] = result[entry.category] or {}
+        table.insert(result[entry.category], entry)
+    end
+    for _, list in pairs(result) do
+        table.sort(list, function(a, b) return a.price < b.price end)
+    end
+    return result
+end
+
+---------------------------------------------------------------------------
+-- Vorschau
+---------------------------------------------------------------------------
+
+local function clearPreview()
+    if previewVehicle and DoesEntityExist(previewVehicle) then DeleteEntity(previewVehicle) end
+    previewVehicle = nil
+    if previewCam then
+        RenderScriptCams(false, true, 500, true, true)
+        DestroyCam(previewCam, true)
+        previewCam = nil
+    end
+end
+
+local function showPreview(model)
+    clearPreview()
+    local hash = joaat(model)
+    if not IsModelInCdimage(hash) then return end
+    lib.requestModel(hash, 10000)
+
+    local p = Config.Shop.preview
+    previewVehicle = CreateVehicle(hash, p.x, p.y, p.z, p.w, false, false) -- nur lokal
+    SetModelAsNoLongerNeeded(hash)
+    SetEntityInvincible(previewVehicle, true)
+    SetVehicleDoorsLocked(previewVehicle, 2)
+    FreezeEntityPosition(previewVehicle, true)
+    SetVehicleDirtLevel(previewVehicle, 0.0)
+
+    local c = Config.Shop.previewCam
+    previewCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, 0.0, 0.0, 0.0, 50.0, false, 0)
+    PointCamAtCoord(previewCam, p.x, p.y, p.z + 0.5)
+    SetCamActive(previewCam, true)
+    RenderScriptCams(true, true, 500, true, true)
+
+    CreateThread(function()
+        local vehicle = previewVehicle
+        while previewVehicle == vehicle and DoesEntityExist(vehicle) do
+            SetEntityHeading(vehicle, (GetEntityHeading(vehicle) + 0.3) % 360)
+            Wait(0)
+        end
+    end)
+end
+
+---------------------------------------------------------------------------
+-- Katalog (Kunde)
+---------------------------------------------------------------------------
+
+local openCatalog
+
+local function openVehicle(entry, category)
+    showPreview(entry.model)
+    lib.registerContext({
+        id = 'ds_vehicleshop_vehicle',
+        title = label(entry),
+        menu = 'ds_vehicleshop_category',
+        onBack = clearPreview,
+        onExit = clearPreview,
+        options = {
+            { title = 'Preis', description = formatMoney(entry.price), icon = 'tag', readOnly = true },
+            {
+                title = 'Probefahrt',
+                description = ('%d Sekunden, kostenlos'):format(Config.TestDrive.duration),
+                icon = 'road',
+                onSelect = function()
+                    clearPreview()
+                    local ok, duration = lib.callback.await('ds_vehicleshop:server:testDrive', false, entry.model)
+                    if not ok then return notify('Probefahrt gerade nicht möglich.', 'error') end
+                    testDriveEndsAt = GetGameTimer() + duration * 1000
+                    CreateThread(function()
+                        while testDriveEndsAt do
+                            local left = math.max(0, math.ceil((testDriveEndsAt - GetGameTimer()) / 1000))
+                            lib.showTextUI(('Probefahrt: %02d:%02d · /probefahrt zum Beenden'):format(left // 60, left % 60), { icon = 'road' })
+                            Wait(1000)
+                        end
+                        lib.hideTextUI()
+                    end)
+                end,
+            },
+            {
+                title = 'Kaufen',
+                description = 'Bezahlung per Bankkonto, Schlüssel und Zulassung inklusive',
+                icon = 'cart-shopping',
+                onSelect = function()
+                    local confirm = lib.alertDialog({
+                        header = ('%s kaufen?'):format(label(entry)),
+                        content = ('Preis: **%s** (Bankkonto)'):format(formatMoney(entry.price)),
+                        centered = true,
+                        cancel = true,
+                        labels = { confirm = 'Kaufen', cancel = 'Abbrechen' },
+                    })
+                    if confirm ~= 'confirm' then return openVehicle(entry, category) end
+                    clearPreview()
+                    local ok, result = lib.callback.await('ds_vehicleshop:server:buy', false, entry.model)
+                    notify(ok and ('Gekauft! Kennzeichen %s – der Schlüssel ist in deinem Inventar.'):format(result) or result, ok and 'success' or 'error')
+                end,
+            },
+        },
+    })
+    lib.showContext('ds_vehicleshop_vehicle')
+end
+
+local function openCategory(category, list, onVehicle, menuId)
+    local options = {}
+    for _, entry in ipairs(list) do
+        options[#options + 1] = {
+            title = label(entry),
+            description = formatMoney(entry.price),
+            icon = 'car',
+            arrow = true,
+            onSelect = function() onVehicle(entry, category) end,
+        }
+    end
+    lib.registerContext({ id = 'ds_vehicleshop_category', title = Config.Categories[category], menu = menuId, options = options })
+    lib.showContext('ds_vehicleshop_category')
+end
+
+openCatalog = function(onVehicle, title)
+    local grouped = byCategory()
+    local options = {}
+    for category, name in pairs(Config.Categories) do
+        local list = grouped[category]
+        if list then
+            options[#options + 1] = {
+                title = name,
+                description = ('%d Fahrzeuge ab %s'):format(#list, formatMoney(list[1].price)),
+                icon = category == 'motorcycles' and 'motorcycle' or category == 'cycles' and 'bicycle' or 'car-side',
+                arrow = true,
+                onSelect = function() openCategory(category, list, onVehicle, 'ds_vehicleshop_main') end,
+            }
+        end
+    end
+    table.sort(options, function(a, b) return a.title < b.title end)
+    lib.registerContext({ id = 'ds_vehicleshop_main', title = title, options = options })
+    lib.showContext('ds_vehicleshop_main')
+end
+
+RegisterCommand('probefahrt', function()
+    if testDriveEndsAt then TriggerServerEvent('ds_vehicleshop:server:endTestDrive') end
+end, false)
+
+RegisterNetEvent('ds_vehicleshop:client:testDriveEnded', function(reason)
+    if GetInvokingResource() then return end
+    testDriveEndsAt = nil
+    notify(('Probefahrt %s.'):format(reason))
+end)
+
+---------------------------------------------------------------------------
+-- Händler: Verkauf an Spieler
+---------------------------------------------------------------------------
+
+local function isDealerOnDuty()
+    local job = exports.qbx_core:GetPlayerData()?.job
+    return job and job.name == Config.Dealer.job and job.onduty
+end
+
+local function dealerSell(targetId)
+    openCatalog(function(entry)
+        local input = lib.inputDialog(('%s verkaufen'):format(label(entry)), {
+            { type = 'number', label = ('Rabatt in %% (max. %d)'):format(Config.Dealer.maxDiscount), default = 0, min = 0, max = Config.Dealer.maxDiscount, icon = 'percent' },
+        })
+        if not input then return end
+        local discount = math.floor(input[1] or 0)
+        local price = math.floor(entry.price * (100 - discount) / 100)
+        notify(('Angebot über %s gesendet – warte auf den Kunden …'):format(formatMoney(price)))
+        local ok, msg = lib.callback.await('ds_vehicleshop:server:dealerSell', false, targetId, entry.model, discount)
+        notify(msg, ok and 'success' or 'error')
+    end, 'Fahrzeug für Kunden wählen')
+end
+
+exports.ox_target:addGlobalPlayer({
+    {
+        name = 'ds_vehicleshop_sell',
+        icon = 'fa-solid fa-car',
+        label = 'Fahrzeug verkaufen',
+        distance = 3.0,
+        canInteract = function()
+            return isDealerOnDuty() and #(GetEntityCoords(cache.ped) - Config.Shop.blip.coords) < Config.Shop.dealerRadius
+        end,
+        onSelect = function(data)
+            dealerSell(GetPlayerServerId(NetworkGetPlayerIndexFromPed(data.entity)))
+        end,
+    },
+})
+
+-- Angebot eines Händlers annehmen/ablehnen (30 Sekunden Zeit)
+lib.callback.register('ds_vehicleshop:client:offer', function(offer)
+    local open = true
+    SetTimeout(30000, function() if open then lib.closeAlertDialog() end end)
+    local discountText = offer.price < offer.listPrice and (' (statt %s)'):format(formatMoney(offer.listPrice)) or ''
+    local answer = lib.alertDialog({
+        header = 'Angebot vom Autohaus',
+        content = ('%s bietet dir einen **%s** für **%s**%s an.\n\nBezahlung per Bankkonto.'):format(offer.dealer, offer.label, formatMoney(offer.price), discountText),
+        centered = true,
+        cancel = true,
+        labels = { confirm = 'Kaufen', cancel = 'Ablehnen' },
+    })
+    open = false
+    return answer == 'confirm'
+end)
+
+---------------------------------------------------------------------------
+-- Blip und Verkäufer-NPC
+---------------------------------------------------------------------------
+
+CreateThread(function()
+    local b = Config.Shop.blip
+    local blip = AddBlipForCoord(b.coords.x, b.coords.y, b.coords.z)
+    SetBlipSprite(blip, b.sprite)
+    SetBlipColour(blip, b.color)
+    SetBlipScale(blip, b.scale)
+    SetBlipAsShortRange(blip, true)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentSubstringPlayerName(Config.Shop.label)
+    EndTextCommandSetBlipName(blip)
+end)
+
+local salesman
+local point = lib.points.new({ coords = Config.Shop.salesman.coords.xyz, distance = 60.0 })
+
+function point:onEnter()
+    local s = Config.Shop.salesman
+    local model = joaat(s.model)
+    lib.requestModel(model, 10000)
+    salesman = CreatePed(4, model, s.coords.x, s.coords.y, s.coords.z, s.coords.w, false, true)
+    SetModelAsNoLongerNeeded(model)
+    FreezeEntityPosition(salesman, true)
+    SetEntityInvincible(salesman, true)
+    SetBlockingOfNonTemporaryEvents(salesman, true)
+    exports.ox_target:addLocalEntity(salesman, {
+        {
+            name = 'ds_vehicleshop_catalog',
+            icon = 'fa-solid fa-book-open',
+            label = 'Fahrzeugkatalog ansehen',
+            distance = 2.5,
+            onSelect = function() openCatalog(openVehicle, Config.Shop.label) end,
+        },
+    })
+end
+
+function point:onExit()
+    if salesman and DoesEntityExist(salesman) then
+        exports.ox_target:removeLocalEntity(salesman)
+        DeleteEntity(salesman)
+    end
+    salesman = nil
+    clearPreview()
+end
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= cache.resource then return end
+    clearPreview()
+    if salesman and DoesEntityExist(salesman) then DeleteEntity(salesman) end
+end)
