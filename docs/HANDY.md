@@ -1,0 +1,157 @@
+# Handy – Plan (Entwurf)
+
+Ziel: ein Handy, das sich wie ein echtes Smartphone verhält. Ein Gerät ist ein Gegenstand, eine **SIM-Karte** bringt Nummer, Tarif und Datenvolumen. Es gibt Netzabdeckung, einen Akku und Apps. Das Design ist ein modernes iPhone (Dynamic Island, iOS-Optik).
+
+Status: **Plan** – noch nichts gebaut. Offene Entscheidungen stehen am Ende.
+
+---
+
+## 1. Grundidee: Gerät + SIM statt „Handy = Nummer“
+
+| | Heute (npwd) | Neu |
+|---|---|---|
+| Nummer | hängt fest am Charakter | hängt an der **SIM-Karte** |
+| Handy verloren/geklaut | Nummer und Daten sind weg | Gerät weg, Nummer bleibt: neue SIM mit derselben Nummer beim Anbieter (Ersatzkarte) |
+| Zweithandy | nicht möglich | zweites Gerät + zweite SIM = zweite Nummer (z. B. für Kriminelle) |
+| Ohne SIM | – | Handy startet, WLAN-Apps zu Hause, **nur Notruf** |
+
+### Gegenstände
+- **Smartphone** („iFruit 18“, siehe Entscheidung 5), Metadaten:
+  - Geräte-ID (IMEI), Farbe
+  - Akkustand
+  - Code/Face-ID-Sperre, Besitzer
+  - eingelegte SIM
+- **SIM-Karte**, Metadaten:
+  - Rufnummer, Anbieter, Tarif
+  - Guthaben bzw. Vertragsende
+  - Datenvolumen (Rest, Ablaufdatum)
+  - PIN
+- **Ladekabel / Powerbank / Aufladekarte** (Prepaid-Guthaben im 24/7)
+
+### Handy und SIM kaufen
+- **Mobilfunkladen** (NPC-Laden oder Firma in Spielerhand über `ds_firmen`): Geräte, SIM-Karten, Zubehör.
+- **SIM nur mit Personalausweis**, wie in Deutschland (Ausweispflicht). Die SIM wird auf den Charakter registriert, die Polizei sieht im MDT, auf wen eine Nummer läuft.
+- **Nummer:** zufällig (Format z. B. `0151 2345678`) oder Wunschnummer gegen Aufpreis.
+- **Prepaid:** Guthaben aufladen per Aufladekarte (24/7) oder Banking-App. **Vertrag:** monatliche Abbuchung vom Bankkonto, Kündigung im Laden.
+- **SIM sperren/ersetzen:** im Laden mit Ausweis. Die alte SIM wird ungültig, die Nummer bleibt.
+
+### Tarife (Beispiel, alles einstellbar)
+
+| Tarif | Preis | Daten | Telefonie/SMS |
+|---|---|---|---|
+| Prepaid Basic | $10 + Guthaben | 1 GB / 30 Tage | 9 ¢/Min, 9 ¢/SMS |
+| Prepaid Smart | $25 / 30 Tage | 8 GB | Flat |
+| Vertrag Unlimited | $60 / Monat | unbegrenzt | Flat |
+| Datenpaket | $5 / $12 | +2 GB / +10 GB | – |
+
+**Datenverbrauch** (Richtwerte):
+- Nachrichten ≈ 0,1 MB je Nachricht
+- Foto senden/hochladen ≈ 1–2 MB
+- Karte/Navi ≈ 1 MB pro Minute
+- Social-Feed ≈ 0,5 MB je Aktualisierung
+- Banking ≈ 0,2 MB
+
+Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein Nachkauf-Hinweis. Telefonate und SMS brauchen kein Datenvolumen. **WLAN** zu Hause (`ds_immobilien`) und in Firmen verbraucht kein Volumen.
+
+---
+
+## 2. Realismus-Funktionen
+
+- **Netzabdeckung:**
+  - Signalbalken in der Statusleiste
+  - Stadt voll, Land schwächer, Berge/Wüste stellenweise kein Netz
+  - Tunnel, Tiefgaragen und Innenräume schwach bis kein Netz
+  - Ohne Netz: keine Anrufe, keine Daten. Ein laufendes Gespräch bricht ab, wenn man ins Funkloch fährt.
+- **Akku:**
+  - Verbrauch durch Bildschirmzeit, Anrufe, Navi, Kamera, Taschenlampe
+  - Laden zu Hause (Steckdose = Möbel/Immobilie), im Auto (Ladekabel im Fahrzeug) oder per Powerbank
+  - Akku leer: Handy aus, Anrufe gehen auf die Mailbox
+- **Sperre:**
+  - 4- oder 6-stelliger Code oder Face ID (nur der Besitzer)
+  - Gestohlenes Handy: gesperrt, aber SIM entnehmbar
+  - Polizei kann ein Handy beschlagnahmen und mit Beschluss entsperren (RP)
+- **Flugmodus, Nicht stören, Lautlos:** wirken wirklich. Lautlos = kein hörbarer Klingelton für Umstehende.
+- **Klingelton für Umstehende hörbar** (3D-Sound). Das Handy-Modell ist in der Hand sichtbar, mit Animationen: tippen, telefonieren, Foto machen.
+- **Notruf 112/110 (oder 911)**
+  - geht immer, auch ohne SIM, Guthaben oder Netz des eigenen Anbieters
+  - landet in der Leitstelle (`ds_police` / `ds_medical`) mit Standort
+- **iCloud-Ersatz („iFruit-Konto“):** Kontakte, Fotos und Notizen werden gesichert. Neues Gerät + Anmeldung = Daten wieder da. Ohne Konto sind die Daten mit dem Gerät weg.
+
+---
+
+## 3. Design (iOS-Stil)
+
+- **Gehäuse:** Rahmen mit abgerundeten Ecken, **Dynamic Island** oben. Sie zeigt laufende Anrufe, Timer, Navi und Musik live.
+- **Sperrbildschirm:** große Uhr, Datum, Mitteilungen gestapelt, Taschenlampe/Kamera unten.
+- **Home-Bildschirm:** App-Raster, Dock (Telefon, Nachrichten, Safari-Ersatz, Kamera), Seiten zum Wischen, Widgets (Wetter aus `Renewed-Weathersync`, Kalender, Kontostand).
+- **Kontrollzentrum** (von oben rechts wischen): Flugmodus, WLAN, Lautstärke, Helligkeit, Taschenlampe, Nicht stören.
+- **Mitteilungen** als Banner von oben, auch bei geschlossenem Handy als kleine Vorschau (statt ox_lib-Notify).
+- **Einstellungen:**
+  - Hintergrundbild (auch eigenes Foto), Klingelton, Hell/Dunkel
+  - Textgröße, Code
+  - Mobilfunk mit Datenverbrauch je App, wie beim echten iPhone
+  - Akku-Statistik
+- Bedienung mit Maus und Tastatur. Öffnen mit **M** oder per Item im Inventar. Handy halb hochziehen = „Blick aufs Handy“, ohne die Spielsteuerung zu sperren.
+
+---
+
+## 4. Apps
+
+**Phase 1 – Grundgerät**
+
+| App | Inhalt |
+|---|---|
+| Telefon | Anrufen über pma-voice, Anrufliste, Favoriten, Mailbox (Sprachnachricht als Text), Nummer unterdrücken, Konferenz (3 Personen), Sperrliste |
+| Nachrichten | SMS (kein Datenvolumen) und „iMessage“ (Daten, mit Fotos und Standort), Gruppen, Lesebestätigung |
+| Kontakte | Name, Nummer, Foto, Notiz; Kontakt per AirDrop-Ersatz an Person neben dir senden |
+| Einstellungen | siehe oben, inkl. SIM-Infos und Datenverbrauch |
+| Notruf | im Sperrbildschirm und in der Telefon-App |
+
+**Phase 2 – Alltag**
+
+| App | Inhalt |
+|---|---|
+| Kamera + Fotos | Foto/Selfie über `screencapture`, verkleinert in der eigenen Datenbank gespeichert (kein externer Hoster); Alben; teilen kostet Daten |
+| Banking | Renewed-Banking: Kontostand, Überweisung, Auszüge, Firmenkonto (ersetzt den Weg zum Automaten nicht ganz: kein Bargeld) |
+| Rechnungen | `ds_billing`: offene Rechnungen bezahlen |
+| Karten | Navi mit Route (Daten), Standort teilen, gespeicherte Orte (Zuhause, Firma) |
+| Mail | bestehende npwd-Mail-Idee: Mails von Behörden, Firmen, Jobs |
+| Notizen, Uhr/Wecker/Timer, Rechner, Wetter, Kalender | |
+
+**Phase 3 – Stadtleben**
+
+| App | Inhalt |
+|---|---|
+| Social („Birdy“) | Kurzbeiträge, Bilder, Profile |
+| Marktplatz | Anzeigen (Fahrzeuge, Immobilien, Dienstleistungen) |
+| News | Artikel des Reporter-Jobs |
+| Taxi / Fahrdienst | NPC-Taxi rufen (`ds_nahverkehr`) und Taxi-Unternehmen in Spielerhand |
+| Garage | Fahrzeuge, Standort, Versicherung/HU (`ds_zulassung`) |
+| Arbeit | Karriere (`ds_karriere`), Firma (`ds_firmen`: Dienst, Bestellungen), Immobilien (`ds_immobilien`) |
+| Dienste | Polizei/Rettungsdienst/Mechaniker: Leitstelle mobil, Statusmeldungen |
+| App Store | Apps installieren und löschen (Speicherplatz, Datenvolumen) |
+| Darknet (später) | nur mit Spezial-SIM/VPN, für Kriminalität (Stufe 3) |
+
+---
+
+## 5. Technik
+
+- **Neue Resource `ds_handy`** (eigene Oberfläche, Vanilla-JS oder React wie das Inventar), ersetzt npwd.
+- **Datenbank:** Geräte, SIM-Karten, Kontakte, Nachrichten, Anrufliste, Fotos (WebP, 720 px), Konten/Backups, App-Daten.
+- **Anrufe:** pma-voice `setCallChannel`, Klingeln/Annehmen/Auflegen serverseitig. Abbruch bei Funkloch, Akku leer oder Entfernung zum Mast.
+- **Netz:**
+  - Funkmasten als Punkte in der Config, Signal = Abstand zum nächsten Mast
+  - Abzug in Innenräumen, Tunneln und unter einer Höhe X
+- **Sicherheit:** Alles serverseitig prüfen (Guthaben, Volumen, Netz, Besitz des Geräts). Der Client zeigt nur an.
+- **Übernahme:** Der Server ist noch nicht öffentlich, also keine Datenübernahme aus npwd nötig. npwd und qbx_npwd werden entfernt.
+- **Aufwand (grob):** Phase 1 ist das größte Paket (Oberfläche, Gerät/SIM, Anrufe, Nachrichten). Phase 2 und 3 lassen sich App für App anhängen.
+
+---
+
+## 6. Offene Entscheidungen
+
+1. **Basis:** eigenes Handy (`ds_handy`, empfohlen) oder npwd umbauen?
+2. **Notrufnummern:** deutsch (110 Polizei, 112 Rettung) oder US (911)?
+3. **Spieler-Tablet (F6):** bleibt es zusätzlich, oder übernimmt das Handy dessen Funktionen?
+4. **Mobilfunk-Anbieter:** nur NPC-Läden, oder auch als Firma in Spielerhand (Tarife selbst festlegen)?
+5. **Name im Spiel:** „iFruit 18“ (GTA-Marke, rechtlich unbedenklich) statt „iPhone 18“. Das Design bleibt im iPhone-Stil.
