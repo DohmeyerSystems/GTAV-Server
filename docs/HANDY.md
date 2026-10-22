@@ -2,7 +2,7 @@
 
 Ziel: ein Handy, das sich wie ein echtes Smartphone verhält. Ein Gerät ist ein Gegenstand, eine **SIM-Karte** bringt Nummer, Tarif und Datenvolumen. Es gibt Netzabdeckung, einen Akku und Apps. Das Design ist ein modernes iPhone (Dynamic Island, iOS-Optik).
 
-Status: **Plan** – noch nichts gebaut. Offene Entscheidungen stehen am Ende.
+Status: **Plan** – noch nichts gebaut. Entscheidungen stehen am Ende.
 
 ---
 
@@ -148,10 +148,10 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 
 ---
 
-## 6. Offene Entscheidungen
+## 6. Entscheidungen
 
-1. **Basis:** eigenes Handy (`ds_handy`, empfohlen) oder npwd umbauen?
-2. **Notrufnummern:** deutsch (110 Polizei, 112 Rettung) oder US (911)?
-3. **Spieler-Tablet (F6):** bleibt es zusätzlich, oder übernimmt das Handy dessen Funktionen?
-4. **Mobilfunk-Anbieter:** nur NPC-Läden, oder auch als Firma in Spielerhand (Tarife selbst festlegen)?
-5. **Name im Spiel:** „iFruit 18“ (GTA-Marke, rechtlich unbedenklich) statt „iPhone 18“. Das Design bleibt im iPhone-Stil.
+1. **Basis:** eigenes Handy `ds_handy`; npwd wird entfernt.
+2. **Notruf:** 911 **und** 110/112 funktionieren (110 → Polizei, 112 → Rettungsdienst, 911 → Leitstelle fragt nach).
+3. **Spieler-Tablet (F6)** bleibt zusätzlich. Handy für Kommunikation und Alltag, Tablet für Ausführliches. Rechnungen gibt es in beiden.
+4. **Verkauf:** NPC-Mobilfunkladen immer vorhanden; zusätzlich kann eine Spielerfirma (`ds_firmen`) Geräte und Zubehör verkaufen. Tarife bleiben beim (NPC-)Netzbetreiber.
+5. **Name im Spiel:** „iFruit 18“ (GTA-Marke), Design im iPhone-Stil. Einwände bitte melden.
