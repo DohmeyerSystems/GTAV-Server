@@ -188,7 +188,7 @@ Hinweise:
 
 ## Fahrzeug-Steuerung (`ds_fahrzeug`, `ds_vehiclekeys`, Qbox)
 
-Alle Tasten kann jeder Spieler selbst ändern: **GTA-Einstellungen → Tastenbelegung → FiveM**.
+Alle Tasten kann jeder Spieler selbst ändern: **GTA-Einstellungen → Tastenbelegung → FiveM**. Gesamtliste aller Server-Tasten: [`docs/TASTENBELEGUNG.md`](../../../docs/TASTENBELEGUNG.md).
 
 | Taste | Wo | Wirkung |
 |---|---|---|
@@ -202,7 +202,7 @@ Alle Tasten kann jeder Spieler selbst ändern: **GTA-Einstellungen → Tastenbel
 | **O** | im Fahrzeug | Sitz wechseln (Qbox) |
 | **Y** | am Steuer | Tempomat (Qbox) |
 | **Z** | im Fahrzeug | Radialmenü → **Fahrzeug**: Motor, Türen & Klappen (jede Tür, Motorhaube, Kofferraum), Fenster (einzeln/alle), Sitzplatz wählen, Blinker & Innenlicht, Anschnallen |
-| **TAB** | im Fahrzeug / am Heck | Handschuhfach / Kofferraum-Inventar (ox_inventory) |
+| **K** | im Fahrzeug / am Heck | Handschuhfach / Kofferraum-Inventar (ox_inventory; F2 = eigenes Inventar) |
 | **L-ALT** | außen am Fahrzeug | ox_target an Tür, Motorhaube oder Kofferraum: öffnen/schließen (nur aufgeschlossen). Abgeschlossen + Dietrich: Aufbrechen |
 | **F** | – | Ein-/Aussteigen; mit Waffe NPC-Fahrer herausziehen (Carjacking: Schlüssel steckt, Motor läuft weiter) |
 

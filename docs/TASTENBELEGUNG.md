@@ -1,0 +1,78 @@
+# Tastenbelegung
+
+Standardtasten des Servers. **Jeder Spieler kann sie ändern:** Pause → Einstellungen → Tastenbelegung → FiveM.
+Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM seine Belegung – Änderungen am Server-Standard greifen dann nicht automatisch.
+
+## Allgemein
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **F2** | Inventar | ox_inventory |
+| **K** | Zweites Inventar: Kofferraum (am Heck), Handschuhfach (im Auto), Kisten, Spieler … | ox_inventory |
+| **TAB** | Hotbar einblenden | ox_inventory |
+| **1 – 5** | Hotbar-Platz benutzen | ox_inventory |
+| **R** | Nachladen | ox_inventory |
+| **Linke Alt-Taste** (halten) | Interagieren (ox_target): Personen, Fahrzeuge, NPCs, Schalter | ox_target |
+| **E** | Interaktion an Markierungen (Schalter, Stationen, Taxi überspringen …) | verschiedene |
+| **Z** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
+| **M** | Handy | NPWD |
+| **F6** | Spieler-Tablet (Charakter, Rechnungen, Support, Tasten) | ds_tablet |
+| **I** | HUD-Einstellungen | qbx_hud |
+| **N** (halten) | Sprechen (GTA-Einstellung „Push-to-Talk“) | pma-voice |
+| **Feststelltaste** (halten) | Über Funk sprechen | pma-voice |
+| **F11** | Sprechlautstärke (Flüstern / Normal / Rufen) | pma-voice |
+| **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
+| `/taxi` | NPC-Taxi rufen (nochmal = stornieren) | ds_nahverkehr |
+| `/rechnungen` | Offene Rechnungen | ds_billing |
+
+## Bewegung & Emotes
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **F5** | Emote-Menü (auch `/e name`, `/em`) | scully_emotemenu |
+| **X** | Emote abbrechen | scully_emotemenu |
+| **Strg** | Ducken / Schleichen | scully_emotemenu |
+| **H** | Hände hoch | scully_emotemenu |
+| **B** | Zeigen (zu Fuß) | scully_emotemenu |
+| **U** | Hinfallen (Ragdoll) | scully_emotemenu |
+| **E** beim Sprinten | Person umrennen (Tackle) | qbx_tackle |
+
+## Fahrzeug
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **F** | Ein-/Aussteigen; mit Waffe NPC-Fahrer herausziehen (Schlüssel steckt, Motor läuft) | GTA / ds_vehiclekeys |
+| **L** | Auf-/Abschließen (Schlüssel nötig) | ds_vehiclekeys |
+| **G** | Motor an/aus (am Steuer) | ds_fahrzeug |
+| **J** | Kurzschließen (am Steuer, ohne Schlüssel) | ds_vehiclekeys |
+| **B** | Anschnallen/Abschnallen (ohne Gurt: Herausschleudern bei Unfall) | ds_fahrzeug |
+| **← / →** | Blinker links/rechts (nochmal = aus) | ds_fahrzeug |
+| **↓** | Warnblinker | ds_fahrzeug |
+| **↑** | Eigenes Fenster hoch/runter | ds_fahrzeug |
+| **O** | Sitz wechseln | qbx_noshuff |
+| **Y** | Tempomat | qbx_cruise |
+| **Z** → Fahrzeug | Motor, jede Tür, Motorhaube, Kofferraum, Fenster, Sitzplatz, Blinker, Innenlicht, Gurt | ds_fahrzeug |
+| **K** | Im Auto: Handschuhfach. Am Heck: Kofferraum-Inventar | ox_inventory |
+| **Linke Alt-Taste** außen | Tür/Motorhaube/Kofferraum öffnen (aufgeschlossen) · Aufbrechen (abgeschlossen, mit Dietrich) | ds_fahrzeug / ds_vehiclekeys |
+
+## Polizei & Rettungsdienst (im Dienst)
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **F7** | Polizei-Computer (MDT) | ds_mdt |
+| **F9** | Notfallknopf | ds_police |
+| **Linke Alt-Taste** an Person | Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
+
+## Team
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **F10** | Admin-Tablet (`/admintablet`) | ds_admin |
+| `/admin` | Qbox-Adminmenü | qbx_adminmenu |
+| `/reports` | Support-Anfragen (auch im Admin-Tablet) | ds_tablet |
+
+## Bekannte Doppelbelegungen (bewusst, je nach Situation)
+
+- **G**: Motor (am Steuer) · Notruf (nur bewusstlos) · Partikel-Effekt (nur während bestimmter Emotes)
+- **B**: Gurt (im Auto) · Zeigen (zu Fuß). Nach dem Aussteigen kann der erste B-Druck einmal ins Leere gehen.
+- **E**: allgemeine Interaktion · Tackle (nur beim Sprinten auf eine Person)

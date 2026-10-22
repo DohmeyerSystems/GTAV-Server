@@ -13,6 +13,9 @@ AddStateBagChangeHandler('crouch', ('player:%s'):format(cache.serverId), functio
   RemoveAnimSet('move_Ped_crouched')
 end)
 
+-- [ds] Keybind entfernt: K ist bei ox_inventory "Kofferraum/Handschuhfach öffnen" und
+-- Ducken gibt es schon über scully_emotemenu (Strg). Sonst duckt man sich beim Öffnen des Kofferraums.
+--[[
 lib.addKeybind({
   name = 'crouch',
   description = 'Crouch',
@@ -22,4 +25,5 @@ lib.addKeybind({
       LocalPlayer.state:set("crouch", not LocalPlayer.state.crouch, false)
   end
 })
+]]
   
