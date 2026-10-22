@@ -262,9 +262,10 @@ exports.ox_target:addGlobalPlayer({
     },
 })
 
-RegisterNetEvent('ds_medical:client:dispatch', function(coords, location)
+RegisterNetEvent('ds_medical:client:dispatch', function(coords, location, info)
     if GetInvokingResource() then return end
-    lib.notify({ title = 'Rettungsdienst', description = Config.Text.dispatchReceived:format(location), type = 'warning', duration = 15000 })
+    local text = info and ('%s\n%s\n%s'):format(info.titel, location, info.text) or Config.Text.dispatchReceived:format(location)
+    lib.notify({ title = 'Rettungsdienst', description = text, type = 'warning', duration = info and 25000 or 15000 })
     PlaySoundFrontend(-1, 'Event_Start_Text', 'GTAO_FM_Events_Soundset', false)
 
     local blip = AddBlipForCoord(coords.x, coords.y, coords.z)
@@ -273,7 +274,7 @@ RegisterNetEvent('ds_medical:client:dispatch', function(coords, location)
     SetBlipScale(blip, 1.1)
     SetBlipFlashes(blip, true)
     BeginTextCommandSetBlipName('STRING')
-    AddTextComponentSubstringPlayerName('Notruf: bewusstlose Person')
+    AddTextComponentSubstringPlayerName(info and 'Notruf 112' or 'Notruf: bewusstlose Person')
     EndTextCommandSetBlipName(blip)
     SetNewWaypoint(coords.x, coords.y)
 

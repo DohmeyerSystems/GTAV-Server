@@ -173,6 +173,20 @@ lib.callback.register('ds_medical:server:dispatch', function(src, street)
     return true, #ems
 end)
 
+---Notruf 112 vom Handy (ds_handy): alarmiert alle Rettungskräfte im Dienst
+---@return number Anzahl alarmierter Rettungskräfte
+exports('Notruf', function(src, text, strasse, nummer)
+    local coords = GetEntityCoords(GetPlayerPed(src))
+    local location = type(strasse) == 'string' and strasse ~= '' and strasse:sub(1, 80) or 'Unbekannter Ort'
+    local info = { titel = ('Notruf 112 – %s'):format(nummer or 'ohne SIM'), text = tostring(text or ''):sub(1, 300) }
+    local ems = getEmsOnDuty()
+    for _, medic in ipairs(ems) do
+        TriggerClientEvent('ds_medical:client:dispatch', medic, coords, location, info)
+    end
+    log('medizin', ('Notruf 112 (%s): %s'):format(location, info.text), { source = src })
+    return #ems
+end)
+
 ---------------------------------------------------------------------------
 -- Rettungsdienst
 ---------------------------------------------------------------------------

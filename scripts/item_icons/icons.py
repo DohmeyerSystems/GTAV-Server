@@ -413,6 +413,39 @@ ICONS['bierfass'] = svg('<path d="M62 56 q66 -16 132 0 q14 72 0 144 q-66 16 -132
     '<path d="M54 92 q74 -12 148 0 M50 128 q78 -10 156 0 M54 164 q74 12 148 0" stroke="#78350f" stroke-width="10" fill="none"/>'
     '<rect x="112" y="40" width="32" height="16" rx="4" fill="#9ca3af"/>', lg('bf', '#d6a76c', '#92400e', '1', '0'))
 
+# ---------- Handy (ds_handy) ----------
+ICONS['phone'] = svg('''<g transform="rotate(-10 128 128)">
+<rect x="70" y="22" width="116" height="214" rx="26" fill="url(#rahmen)"/>
+<rect x="76" y="28" width="104" height="202" rx="21" fill="#0b0b10"/>
+<rect x="80" y="32" width="96" height="194" rx="18" fill="url(#disp)"/>
+<rect x="110" y="40" width="36" height="10" rx="5" fill="#000"/>
+<text x="128" y="96" text-anchor="middle" ''' + FONT + ''' font-size="30" font-weight="600" fill="#fff">21:07</text>
+<rect x="92" y="176" width="16" height="16" rx="4" fill="#30d158"/><rect x="113" y="176" width="16" height="16" rx="4" fill="#30d158"/><rect x="134" y="176" width="16" height="16" rx="4" fill="#d1d5db"/><rect x="155" y="176" width="16" height="16" rx="4" fill="#8e8e93"/>
+<rect x="104" y="214" width="48" height="4" rx="2" fill="#fff" opacity=".8"/>
+<rect x="80" y="32" width="96" height="70" rx="18" fill="url(#gloss)" opacity=".35"/>
+</g>''', lg('rahmen', '#c9c6bf', '#7d7a74', '1', '1') + '<radialGradient id="disp" cx=".2" cy=".1" r="1.1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".55" stop-color="#1b1640"/><stop offset=".8" stop-color="#22d3ee"/><stop offset="1" stop-color="#ff5c8a"/></radialGradient>')
+
+ICONS['simkarte'] = svg('''<g transform="rotate(-12 128 128)">
+<path d="M70 40 h86 l30 30 v136 a10 10 0 0 1 -10 10 h-106 a10 10 0 0 1 -10 -10 v-156 a10 10 0 0 1 10 -10z" fill="url(#simk)"/>
+<rect x="88" y="104" width="80" height="64" rx="10" fill="url(#chip)"/>
+<path d="M88 126 h80 M88 146 h80 M114 104 v64 M142 104 v64" stroke="#8a6a1f" stroke-width="3"/>
+<text x="128" y="200" text-anchor="middle" ''' + FONT + ''' font-size="17" font-weight="800" fill="#fff">LS MOBILE</text>
+<path d="M70 40 h86 l30 30 v20 h-126 v-40 a10 10 0 0 1 10 -10z" fill="url(#gloss)" opacity=".5"/>
+</g>''', lg('simk', '#7c5cff', '#22d3ee', '1', '1') + lg('chip', '#ffe9a3', '#c9a13c', '1', '1'))
+
+ICONS['ladekabel'] = svg('''
+<path d="M88 70 C 30 120, 60 200, 128 170 S 220 120, 176 200" stroke="#f1f5f9" stroke-width="11" fill="none" stroke-linecap="round"/>
+<g transform="rotate(-25 92 60)"><rect x="70" y="30" width="40" height="52" rx="8" fill="url(#st)"/><rect x="80" y="14" width="20" height="18" rx="3" fill="#9ca3af"/></g>
+<g transform="rotate(20 176 204)"><rect x="160" y="190" width="32" height="44" rx="8" fill="url(#st)"/><rect x="168" y="232" width="16" height="12" rx="3" fill="#9ca3af"/></g>''', lg('st', '#ffffff', '#cbd5e1'))
+
+ICONS['powerbank'] = svg('''<g transform="rotate(-8 128 128)">
+<rect x="56" y="54" width="144" height="160" rx="24" fill="url(#pb)"/>
+<rect x="56" y="54" width="144" height="60" rx="24" fill="url(#gloss)" opacity=".35"/>
+<path d="M136 94 l-30 46 h22 l-8 40 l32 -50 h-22z" fill="#fff"/>
+<circle cx="100" cy="196" r="5" fill="#22d3ee"/><circle cx="116" cy="196" r="5" fill="#22d3ee"/><circle cx="132" cy="196" r="5" fill="#22d3ee"/><circle cx="148" cy="196" r="5" fill="#22d3ee" opacity=".3"/>
+<rect x="110" y="44" width="36" height="12" rx="4" fill="#1f2937"/>
+</g>''', lg('pb', '#3b3b46', '#111118', '1', '1'))
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

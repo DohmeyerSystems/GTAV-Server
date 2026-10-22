@@ -16,7 +16,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Linke Alt-Taste** (halten) | Interagieren (ox_target): Personen, Fahrzeuge, NPCs, Schalter | ox_target |
 | **E** | Interaktion an Markierungen, NPCs und Objekten: Autohaus, Zulassungsstelle, Fahrschule, Bürgeramt, Waffenschein, Arbeitsamt, Mietwagen, Polizeirevier (Dienst, Umkleide, Fuhrpark, MDT), Werkstatt, Taxistand, Bushaltestelle, Geldautomat, Bank, Getränkeautomat, Hinsetzen/Aufstehen, Taxi überspringen … | verschiedene |
 | **Z** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
-| **M** | Handy | NPWD |
+| **M** | Handy „iFruit 18“ öffnen/schließen (auch per Item im Inventar). Im Handy: Ziffern tippen, **Enter** wählt, **Esc** schließt | ds_handy |
 | **F6** | Spieler-Tablet (Charakter, Rechnungen, Jobs & Karriere, Support, Tasten) | ds_tablet |
 | `/karriere` | Stellenmarkt, Bewerbungen, eigene Laufbahn/Prüfungen, Team & Personal (auch **[E] am Empfang** einer Firma) | ds_karriere |
 | **I** | HUD-Einstellungen | qbx_hud |

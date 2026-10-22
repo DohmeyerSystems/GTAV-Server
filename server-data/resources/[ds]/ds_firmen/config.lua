@@ -54,6 +54,7 @@ Config.Typen = {
     baeckerei = { label = 'Bäckerei', regal = true, station = 'Backstube', rezepte = 'baeckerei', katalog = 'baeckerei', preis = 80000, pacht = 1000, blip = { sprite = 106, color = 44 } },
     brauerei = { label = 'Brauerei', regal = true, station = 'Sudhaus', rezepte = 'brauerei', katalog = 'brauerei', preis = 110000, pacht = 1300, blip = { sprite = 93, color = 46 } },
     weingut = { label = 'Weingut', regal = true, station = 'Kelterei', rezepte = 'weingut', katalog = 'weingut', preis = 100000, pacht = 1100, blip = { sprite = 85, color = 27 } },
+    elektronik = { label = 'Elektronik / Handyladen', regal = true, katalog = 'elektronik', preis = 75000, pacht = 950, blip = { sprite = 521, color = 3 } },
     dienstleister = { label = 'Dienstleister', regal = false, garage = true, preis = 40000, pacht = 600, blip = { sprite = 475, color = 3 } },
 }
 
@@ -119,6 +120,8 @@ Config.Grosshandel = {
     baeckerei = { { item = 'mehl', menge = 10, preis = 8 }, { item = 'zucker', menge = 10, preis = 5 }, { item = 'kaese', menge = 10, preis = 4 }, { item = 'milch', menge = 10, preis = 6 } },
     brauerei = { { item = 'hopfen', menge = 10, preis = 15 }, { item = 'malz', menge = 10, preis = 10 } },
     weingut = { { item = 'trauben', menge = 20, preis = 16 } },
+    -- Geräte und Zubehör (ds_handy). SIM-Karten und Tarife gibt es nur beim Netzbetreiber (iFruit Store)
+    elektronik = { { item = 'phone', menge = 1, preis = 520 }, { item = 'ladekabel', menge = 10, preis = 95 }, { item = 'powerbank', menge = 5, preis = 130 } },
 }
 
 ---------------------------------------------------------------------------

@@ -1,0 +1,367 @@
+/* iFruit 18 – iOS-Stil. Kein backdrop-filter (Leistung in CEF). 1em ≈ 1 iOS-Punkt × 17 */
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; }
+input, textarea { -webkit-user-select: text; user-select: text; font-family: inherit; }
+button { font-family: inherit; border: 0; background: none; color: inherit; cursor: pointer; }
+
+/* ------------------------------------------------------------------ Gerät */
+#handy {
+    --rahmen: #2b2b2e;
+    position: fixed; right: 3.2vw; bottom: 3vh;
+    font-size: 1.52vh;
+    width: 23.6em; height: 50.4em;
+    border-radius: 3.9em;
+    background: #050506;
+    padding: 0.62em;
+    box-shadow: 0 0 0 0.32em var(--rahmen), 0 0 0 0.4em rgba(255,255,255,0.18), 0 2.2em 4em rgba(0,0,0,0.55);
+    transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.05), opacity 0.3s;
+}
+#handy.zu { transform: translateY(115%); opacity: 0; pointer-events: none; }
+#handy.farbe-Weiß { --rahmen: #e3e1db; }
+#handy.farbe-Blau { --rahmen: #4b5f7c; }
+#handy.farbe-Pink { --rahmen: #e9b9c6; }
+#handy.farbe-Titan { --rahmen: #8f8b84; }
+.taste { position: absolute; width: 0.3em; background: var(--rahmen); border-radius: 0.2em; filter: brightness(0.85); }
+.taste.links { left: -0.62em; }
+.taste.rechts { right: -0.62em; top: 11em; height: 5.6em; }
+.t1 { top: 7.4em; height: 1.9em; } .t2 { top: 11em; height: 3.4em; } .t3 { top: 15.2em; height: 3.4em; }
+
+#bildschirm {
+    --blau: #0a84ff; --gruen: #30d158; --rot: #ff453a; --orange: #ff9f0a; --gelb: #ffd60a; --lila: #bf5af2;
+    --bg: #000; --gruppe: #1c1c1e; --gruppe2: #2c2c2e; --text: #fff; --text2: rgba(235,235,245,0.6); --text3: rgba(235,235,245,0.3);
+    --trenner: rgba(84,84,88,0.65); --leiste: rgba(22,22,24,0.97); --feld: #1c1c1e; --blase: #26252a;
+    position: relative; width: 100%; height: 100%; border-radius: 3.3em; overflow: hidden; background: var(--bg); color: var(--text);
+    font-size: 1em; letter-spacing: -0.01em;
+}
+#bildschirm.hell {
+    --bg: #f2f2f7; --gruppe: #fff; --gruppe2: #e5e5ea; --text: #000; --text2: rgba(60,60,67,0.6); --text3: rgba(60,60,67,0.3);
+    --trenner: rgba(60,60,67,0.29); --leiste: rgba(249,249,249,0.97); --feld: #fff; --blase: #e9e9eb; --blau: #007aff; --gruen: #34c759; --rot: #ff3b30;
+}
+#dimmer { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 90; }
+#wallpaper { position: absolute; inset: 0; transition: transform 0.5s, filter 0.4s; }
+#wallpaper.unscharf { filter: blur(1.4em) brightness(0.55); transform: scale(1.15); }
+
+.wp-1 { background: radial-gradient(120% 70% at 20% 10%, #7c5cff 0%, transparent 60%), radial-gradient(90% 60% at 90% 80%, #22d3ee 0%, transparent 60%), radial-gradient(80% 60% at 10% 95%, #ff5c8a 0%, transparent 55%), #0d0b1e; }
+.wp-2 { background: linear-gradient(160deg, #1d2b64 0%, #f8cdda 100%); }
+.wp-3 { background: radial-gradient(100% 80% at 50% 0%, #ff9f0a 0%, #ff453a 45%, #3a0d2e 100%); }
+.wp-4 { background: linear-gradient(200deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
+.wp-5 { background: radial-gradient(120% 90% at 80% 10%, #30d158 0%, #0b3d2e 55%, #03140f 100%); }
+.wp-6 { background: linear-gradient(180deg, #e0c3fc 0%, #8ec5fc 100%); }
+
+/* ------------------------------------------------------------------ Statusleiste + Dynamic Island */
+#statusleiste {
+    position: absolute; top: 0; left: 0; right: 0; height: 3.3em; z-index: 60;
+    display: flex; justify-content: space-between; align-items: center; padding: 0.55em 1.9em 0 2.3em;
+    font-weight: 600; font-size: 0.98em; pointer-events: none; color: var(--sl, var(--text));
+}
+#statusleiste.weiss { --sl: #fff; }
+.sl-rechts { display: flex; align-items: center; gap: 0.32em; pointer-events: auto; cursor: pointer; padding: 0.4em 0 0.4em 1em; }
+.balken { display: inline-flex; align-items: flex-end; gap: 0.13em; height: 0.75em; }
+.balken i { width: 0.2em; border-radius: 0.06em; background: currentColor; opacity: 0.3; }
+.balken i:nth-child(1) { height: 30%; } .balken i:nth-child(2) { height: 52%; } .balken i:nth-child(3) { height: 76%; } .balken i:nth-child(4) { height: 100%; }
+.balken i.an { opacity: 1; }
+#sl-typ { font-size: 0.86em; font-weight: 600; }
+#sl-netz { font-size: 0.78em; font-weight: 500; opacity: 0.9; }
+.akku { position: relative; width: 1.62em; height: 0.8em; border-radius: 0.26em; border: 0.08em solid currentColor; opacity: 1; display: inline-flex; align-items: center; padding: 0.08em; margin-left: 0.1em; }
+.akku::after { content: ''; position: absolute; right: -0.2em; top: 0.24em; width: 0.1em; height: 0.28em; border-radius: 0 0.1em 0.1em 0; background: currentColor; opacity: 0.5; }
+.akku-fuell { display: block; height: 100%; border-radius: 0.14em; background: currentColor; }
+.akku b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.58em; font-weight: 700; color: var(--bg); mix-blend-mode: normal; }
+.akku.niedrig .akku-fuell { background: var(--rot); }
+.akku.laedt .akku-fuell { background: var(--gruen); }
+
+#island {
+    position: absolute; top: 0.68em; left: 50%; transform: translateX(-50%); z-index: 70;
+    width: 7.4em; height: 2.15em; border-radius: 1.2em; background: #000;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 0.9em;
+    transition: width 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), height 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+    color: #fff; font-size: 0.85em; font-weight: 600; cursor: default;
+}
+#island.aktiv { width: 12.4em; cursor: pointer; }
+#island.gross { width: 21em; height: 4.6em; border-radius: 2.4em; }
+#island .is-links, #island .is-rechts { display: flex; align-items: center; gap: 0.4em; opacity: 0; transition: opacity 0.2s; }
+#island.aktiv .is-links, #island.aktiv .is-rechts { opacity: 1; }
+.is-gruen { color: var(--gruen); }
+.welle { display: inline-flex; gap: 0.12em; align-items: center; height: 0.9em; }
+.welle i { width: 0.14em; background: var(--gruen); border-radius: 0.1em; animation: welle 0.9s ease-in-out infinite; }
+.welle i:nth-child(2) { animation-delay: 0.15s; } .welle i:nth-child(3) { animation-delay: 0.3s; } .welle i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes welle { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+
+#homebar { position: absolute; bottom: 0.5em; left: 50%; transform: translateX(-50%); width: 8.4em; height: 0.32em; border-radius: 0.2em; background: var(--text); opacity: 0.85; z-index: 65; cursor: pointer; }
+#homebar::before { content: ''; position: absolute; inset: -0.8em -1em; }
+
+/* ------------------------------------------------------------------ Ansichten */
+#app { position: absolute; inset: 0; }
+.ansicht { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+.ansicht.transparent { background: transparent; }
+.ansicht.rein { animation: rein 0.32s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.ansicht.zurueck { animation: zurueck 0.32s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.ansicht.auf { animation: auf 0.38s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes rein { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes zurueck { from { transform: translateX(-30%); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@keyframes auf { from { transform: scale(0.35); opacity: 0; border-radius: 3em; } to { transform: none; opacity: 1; } }
+
+.kopf { padding: 3.6em 1.1em 0.5em; flex-shrink: 0; }
+.kopf .zeile { display: flex; justify-content: space-between; align-items: center; min-height: 2.2em; }
+.kopf h1 { font-size: 2.02em; font-weight: 700; letter-spacing: -0.02em; margin-top: 0.15em; }
+.kopf .titel { font-weight: 600; font-size: 1em; position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.link { color: var(--blau); font-size: 1em; display: inline-flex; align-items: center; gap: 0.2em; cursor: pointer; background: none; }
+.link.rot { color: var(--rot); }
+.link:disabled { opacity: 0.35; cursor: default; }
+.chev { display: inline-block; width: 0.62em; height: 0.62em; border-left: 0.16em solid currentColor; border-bottom: 0.16em solid currentColor; transform: rotate(45deg); margin-right: 0.1em; }
+.inhalt { flex: 1; overflow-y: auto; padding: 0 1em 2.6em; }
+.inhalt::-webkit-scrollbar { width: 0; }
+
+.suche { display: flex; align-items: center; gap: 0.4em; background: var(--gruppe2); border-radius: 0.65em; padding: 0.45em 0.6em; margin: 0.3em 0 0.8em; color: var(--text2); }
+.suche input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font-size: 1em; }
+
+.gruppe { background: var(--gruppe); border-radius: 0.65em; overflow: hidden; margin-bottom: 1.6em; }
+.gruppe-titel { font-size: 0.78em; text-transform: uppercase; color: var(--text2); padding: 0 1.1em 0.4em; letter-spacing: 0.02em; }
+.gruppe-fuss { font-size: 0.78em; color: var(--text2); padding: 0 1.1em; margin: -1.2em 0 1.6em; line-height: 1.35; }
+.reihe { display: flex; align-items: center; gap: 0.75em; min-height: 2.75em; padding: 0.35em 1em; position: relative; cursor: pointer; }
+.reihe:not(:last-child)::after { content: ''; position: absolute; bottom: 0; right: 0; left: var(--einzug, 1em); height: 1px; background: var(--trenner); transform: scaleY(0.5); }
+.reihe.mit-icon { --einzug: 3.4em; }
+.reihe:active { background: var(--gruppe2); }
+.reihe .label { flex: 1; min-width: 0; }
+.reihe .label small { display: block; color: var(--text2); font-size: 0.82em; margin-top: 0.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reihe .wert { color: var(--text2); white-space: nowrap; }
+.reihe .pfeil { width: 0.5em; height: 0.5em; border-right: 0.13em solid var(--text3); border-top: 0.13em solid var(--text3); transform: rotate(45deg); margin-left: 0.2em; }
+.reihe.blau { color: var(--blau); } .reihe.rot { color: var(--rot); }
+.reihe.aus { opacity: 0.4; pointer-events: none; }
+.icon-q { width: 1.75em; height: 1.75em; border-radius: 0.42em; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+.icon-q svg { width: 1.1em; height: 1.1em; }
+
+.schalter { width: 3.1em; height: 1.9em; border-radius: 1em; background: var(--gruppe2); position: relative; transition: background 0.2s; flex-shrink: 0; }
+.schalter::after { content: ''; position: absolute; top: 0.12em; left: 0.12em; width: 1.66em; height: 1.66em; border-radius: 50%; background: #fff; box-shadow: 0 0.15em 0.4em rgba(0,0,0,0.25); transition: transform 0.22s; }
+.schalter.an { background: var(--gruen); }
+.schalter.an::after { transform: translateX(1.2em); }
+
+.regler { -webkit-appearance: none; appearance: none; width: 100%; height: 0.3em; border-radius: 0.2em; background: var(--gruppe2); outline: 0; }
+.regler::-webkit-slider-thumb { -webkit-appearance: none; width: 1.6em; height: 1.6em; border-radius: 50%; background: #fff; box-shadow: 0 0.1em 0.4em rgba(0,0,0,0.3); cursor: pointer; }
+
+.leer { text-align: center; color: var(--text2); padding: 4em 1.5em; line-height: 1.4; }
+.leer b { display: block; color: var(--text); font-size: 1.3em; margin-bottom: 0.3em; }
+
+/* ------------------------------------------------------------------ Tab-Leiste */
+.tabs { display: flex; justify-content: space-around; background: var(--leiste); border-top: 1px solid var(--trenner); padding: 0.45em 0 2em; flex-shrink: 0; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 0.15em; font-size: 0.62em; color: var(--text2); cursor: pointer; font-weight: 500; min-width: 5em; }
+.tab svg { width: 2.4em; height: 2.4em; }
+.tab.an { color: var(--blau); }
+
+/* ------------------------------------------------------------------ Sperrbildschirm */
+.sperre { color: #fff; align-items: center; text-align: center; cursor: pointer; }
+.sperre .schloss { margin-top: 3.6em; height: 1.6em; display: flex; align-items: center; justify-content: center; }
+.sperre .schloss svg { width: 1.3em; height: 1.3em; transition: transform 0.3s; }
+.sperre .schloss.offen svg { transform: translateY(-0.1em) rotate(-8deg); }
+.sperre .datum { margin-top: 0.4em; font-size: 1.15em; font-weight: 500; opacity: 0.9; }
+.sperre .uhr { font-size: 5.6em; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 0.02em; }
+.sperre .mitteilungen { width: 100%; padding: 0 0.7em; margin-top: auto; display: flex; flex-direction: column; gap: 0.45em; max-height: 45%; overflow: hidden; }
+.sperre .unten { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 1em 2.8em 2.8em; }
+.rund-knopf { width: 3.1em; height: 3.1em; border-radius: 50%; background: rgba(40,40,45,0.72); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; }
+.rund-knopf.an { background: #fff; color: #000; }
+.rund-knopf svg { width: 1.3em; height: 1.3em; }
+.sperre .hinweis { font-size: 0.82em; opacity: 0.75; animation: puls 2.4s ease-in-out infinite; }
+@keyframes puls { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+.faceid { width: 2.6em; height: 2.6em; color: #fff; animation: faceid 0.9s ease-in-out; }
+@keyframes faceid { 0% { transform: scale(0.6); opacity: 0; } 40% { transform: scale(1); opacity: 1; } 100% { opacity: 1; } }
+
+.mitteilung { display: flex; gap: 0.6em; align-items: flex-start; text-align: left; background: rgba(38,38,42,0.82); color: #fff; border-radius: 1.2em; padding: 0.75em 0.85em; }
+#bildschirm.hell .mitteilung { background: rgba(245,245,247,0.9); color: #000; }
+.mitteilung .app-mini { width: 2.1em; height: 2.1em; border-radius: 0.55em; flex-shrink: 0; }
+.mitteilung .m-text { flex: 1; min-width: 0; font-size: 0.9em; line-height: 1.3; }
+.mitteilung .m-kopf { display: flex; justify-content: space-between; gap: 0.4em; }
+.mitteilung .m-kopf b { font-weight: 600; }
+.mitteilung .m-kopf span { opacity: 0.55; font-size: 0.9em; }
+.mitteilung .m-body { opacity: 0.92; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* Code-Eingabe */
+.code { color: #fff; align-items: center; background: transparent; }
+.code h2 { margin-top: 5.2em; font-weight: 400; font-size: 1.2em; }
+.code .info { font-size: 0.85em; opacity: 0.75; margin-top: 0.4em; min-height: 1.2em; text-align: center; padding: 0 2em; }
+.punkte { display: flex; gap: 1.1em; margin: 1.3em 0 2.4em; }
+.punkte i { width: 0.8em; height: 0.8em; border-radius: 50%; border: 0.08em solid #fff; }
+.punkte i.voll { background: #fff; }
+.punkte.wackeln { animation: wackeln 0.4s; }
+@keyframes wackeln { 20% { transform: translateX(-1em); } 40% { transform: translateX(0.9em); } 60% { transform: translateX(-0.6em); } 80% { transform: translateX(0.4em); } }
+.tasten { display: grid; grid-template-columns: repeat(3, 4.65em); gap: 1em 1.45em; }
+.taste-z { width: 4.65em; height: 4.65em; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: background 0.1s; }
+.taste-z:active { background: rgba(255,255,255,0.45); }
+.taste-z b { font-size: 2.05em; font-weight: 400; line-height: 1; }
+.taste-z small { font-size: 0.6em; font-weight: 600; letter-spacing: 0.14em; margin-top: 0.1em; }
+.taste-z.leer { background: none; cursor: default; }
+.code .fuss { display: flex; justify-content: space-between; width: 100%; padding: 0 2.6em; margin-top: auto; margin-bottom: 2.6em; font-size: 1em; }
+.code .fuss button { color: #fff; }
+
+/* Einrichten */
+.einrichten { align-items: center; justify-content: center; text-align: center; padding: 2em; background: var(--bg); }
+.einrichten .hallo { font-size: 3.4em; font-weight: 300; letter-spacing: -0.02em; background: linear-gradient(90deg, #7c5cff, #22d3ee, #ff5c8a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.einrichten p { color: var(--text2); margin-top: 1em; line-height: 1.4; }
+.knopf { display: block; width: 100%; padding: 0.9em; border-radius: 0.85em; background: var(--blau); color: #fff; font-size: 1em; font-weight: 600; margin-top: 0.6em; cursor: pointer; }
+.knopf.grau { background: var(--gruppe2); color: var(--blau); }
+.knopf.rot { background: var(--rot); }
+.knopf.gruen { background: var(--gruen); }
+.knopf:disabled { opacity: 0.4; cursor: default; }
+
+/* ------------------------------------------------------------------ Home */
+.home { background: transparent; color: #fff; padding: 3.8em 1.45em 0; }
+.widget { background: rgba(28,28,30,0.62); border-radius: 1.4em; padding: 1em 1.1em; display: flex; justify-content: space-between; gap: 0.8em; }
+.widget .w-tag { font-size: 0.75em; text-transform: uppercase; color: var(--rot); font-weight: 600; letter-spacing: 0.04em; }
+.widget .w-gross { font-size: 2.4em; font-weight: 300; line-height: 1.1; }
+.widget .w-klein { font-size: 0.82em; opacity: 0.8; margin-top: 0.15em; }
+.widget .w-rechts { text-align: right; display: flex; flex-direction: column; justify-content: space-between; }
+.w-name { font-size: 0.7em; opacity: 0.6; text-align: center; margin-top: 0.35em; }
+.raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.45em 0.9em; margin-top: 1.5em; }
+.app-icon { display: flex; flex-direction: column; align-items: center; gap: 0.35em; cursor: pointer; position: relative; }
+.app-icon .ico { width: 3.75em; height: 3.75em; border-radius: 0.95em; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.2em 0.6em rgba(0,0,0,0.25); transition: transform 0.12s; }
+.app-icon:active .ico { transform: scale(0.9); filter: brightness(0.8); }
+.app-icon .ico svg { width: 2.2em; height: 2.2em; color: #fff; }
+.app-icon span { font-size: 0.7em; font-weight: 500; text-shadow: 0 0.05em 0.3em rgba(0,0,0,0.4); }
+.badge { position: absolute; top: -0.4em; right: 0.15em; min-width: 1.45em; height: 1.45em; border-radius: 0.75em; background: var(--rot); color: #fff; font-size: 0.8em; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 0.35em; }
+.dock { position: absolute; left: 0.7em; right: 0.7em; bottom: 0.7em; height: 6.2em; border-radius: 2.4em; background: rgba(40,40,45,0.55); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 0.7em; }
+.dock .app-icon span { display: none; }
+.seitenpunkte { display: flex; justify-content: center; gap: 0.5em; position: absolute; bottom: 7.4em; left: 0; right: 0; }
+.seitenpunkte i { width: 0.45em; height: 0.45em; border-radius: 50%; background: #fff; }
+
+.g-telefon { background: linear-gradient(180deg, #5cf777, #1ec337); }
+.g-nachrichten { background: linear-gradient(180deg, #5cf777, #1ec337); }
+.g-kontakte { background: linear-gradient(180deg, #e4e4e8, #b9b9c0); }
+.g-kontakte svg { color: #6b6b72 !important; }
+.g-einstellungen { background: linear-gradient(180deg, #a3a3ab, #6e6e76); }
+.g-notruf { background: linear-gradient(180deg, #ff6b61, #e0261b); }
+.g-uhr { background: #000; }
+
+/* ------------------------------------------------------------------ Telefon */
+.nummernanzeige { text-align: center; font-size: 2.3em; font-weight: 400; min-height: 1.4em; margin-top: 3.4em; letter-spacing: 0.02em; padding: 0 0.6em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nummer-kontakt { text-align: center; color: var(--blau); min-height: 1.4em; font-size: 0.95em; }
+.zifferblock { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: center; gap: 1.3em; }
+.zifferblock .taste-z { background: var(--gruppe2); color: var(--text); }
+.zifferblock .taste-z:active { background: var(--text3); }
+.zifferblock .reihe-unten { display: grid; grid-template-columns: repeat(3, 4.65em); gap: 1.45em; align-items: center; justify-items: center; }
+.anruf-knopf { width: 4.65em; height: 4.65em; border-radius: 50%; background: var(--gruen); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; }
+.anruf-knopf svg { width: 2em; height: 2em; }
+.anruf-knopf.rot { background: var(--rot); }
+.anruf-knopf.rot svg { transform: rotate(135deg); }
+.loesch { color: var(--text2); cursor: pointer; }
+.loesch svg { width: 1.9em; height: 1.9em; }
+
+.avatar { width: 2.6em; height: 2.6em; border-radius: 50%; background: linear-gradient(180deg, #a5a9b4, #858994); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.95em; flex-shrink: 0; }
+.avatar.gross { width: 5.8em; height: 5.8em; font-size: 2.4em; }
+.anrufzeile .label b { font-weight: 500; }
+.anrufzeile.verpasst .label b { color: var(--rot); }
+.info-i { width: 1.45em; height: 1.45em; border-radius: 50%; border: 0.1em solid var(--blau); color: var(--blau); font-size: 0.8em; font-weight: 700; font-style: italic; display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; }
+
+/* Anrufbildschirm */
+.anruf { background: linear-gradient(180deg, #3b3b46 0%, #17171c 100%); color: #fff; align-items: center; padding-top: 5.5em; }
+.anruf .a-name { font-size: 2.2em; font-weight: 400; margin-top: 0.5em; text-align: center; padding: 0 0.5em; }
+.anruf .a-status { opacity: 0.7; margin-top: 0.3em; font-size: 1.05em; }
+.anruf .a-knoepfe { margin-top: auto; margin-bottom: 4.5em; display: flex; gap: 5.5em; }
+.anruf .a-knopf { display: flex; flex-direction: column; align-items: center; gap: 0.5em; font-size: 0.85em; }
+.anruf .a-knopf .anruf-knopf { width: 5em; height: 5em; }
+.anruf.notruf { background: linear-gradient(180deg, #6b0d0d 0%, #1a0505 100%); }
+
+/* Notruf-Dialog */
+.notruf-box { padding: 4.2em 1.4em 2em; display: flex; flex-direction: column; gap: 0.8em; flex: 1; }
+.notruf-box h2 { font-size: 1.5em; }
+.notruf-box textarea { width: 100%; min-height: 8em; border-radius: 0.8em; background: var(--feld); color: var(--text); border: 1px solid var(--trenner); padding: 0.7em; font-size: 1em; outline: 0; resize: none; }
+
+/* ------------------------------------------------------------------ Nachrichten */
+.chatzeile { align-items: flex-start; padding-top: 0.7em; padding-bottom: 0.7em; --einzug: 4.2em; }
+.chatzeile .label b { font-weight: 600; }
+.chatzeile .label small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.chatzeile .zeit { color: var(--text2); font-size: 0.85em; }
+.punkt-blau { width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--blau); margin-top: 1em; flex-shrink: 0; }
+.punkt-leer { width: 0.65em; flex-shrink: 0; }
+
+.chat-kopf { padding: 3.3em 0.8em 0.6em; background: var(--leiste); border-bottom: 1px solid var(--trenner); display: grid; grid-template-columns: 4em 1fr 4em; align-items: center; flex-shrink: 0; }
+.chat-kopf .mitte { display: flex; flex-direction: column; align-items: center; gap: 0.2em; font-size: 0.75em; }
+.chat-kopf .mitte .avatar { width: 3.2em; height: 3.2em; font-size: 1.2em; }
+.verlauf { flex: 1; overflow-y: auto; padding: 0.8em 0.8em 0.6em; display: flex; flex-direction: column-reverse; gap: 0.18em; }
+.verlauf::-webkit-scrollbar { width: 0; }
+.blase { max-width: 76%; padding: 0.45em 0.8em; border-radius: 1.15em; line-height: 1.3; font-size: 1em; word-wrap: break-word; white-space: pre-wrap; }
+.blase.ich { align-self: flex-end; background: var(--blau); color: #fff; }
+.blase.ich.sms { background: var(--gruen); }
+.blase.du { align-self: flex-start; background: var(--blase); }
+.zeitstempel { text-align: center; font-size: 0.72em; color: var(--text2); margin: 0.8em 0 0.3em; }
+.zustellung { align-self: flex-end; font-size: 0.68em; color: var(--text2); margin-right: 0.4em; }
+.eingabe { display: flex; align-items: flex-end; gap: 0.5em; padding: 0.55em 0.8em 2.2em; background: var(--leiste); flex-shrink: 0; }
+.eingabe input { flex: 1; border: 1px solid var(--trenner); background: var(--feld); border-radius: 1.2em; padding: 0.5em 0.9em; color: var(--text); font-size: 1em; outline: 0; }
+.senden { width: 2em; height: 2em; border-radius: 50%; background: var(--blau); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+.senden.sms { background: var(--gruen); }
+.senden svg { width: 1.1em; height: 1.1em; }
+.an-feld { display: flex; align-items: center; gap: 0.5em; padding: 0.6em 1em; border-bottom: 1px solid var(--trenner); color: var(--text2); }
+.an-feld input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font-size: 1em; }
+
+/* ------------------------------------------------------------------ Kontakte */
+.buchstabe { font-size: 0.8em; font-weight: 600; color: var(--text2); padding: 0.6em 0.2em 0.25em; }
+.kontaktkarte { display: flex; flex-direction: column; align-items: center; gap: 0.6em; padding: 0.4em 0 1.4em; }
+.kontaktkarte h2 { font-size: 1.7em; font-weight: 600; }
+.aktionen { display: flex; gap: 0.6em; width: 100%; }
+.aktion { flex: 1; background: var(--gruppe); border-radius: 0.65em; padding: 0.6em 0; display: flex; flex-direction: column; align-items: center; gap: 0.25em; font-size: 0.72em; color: var(--blau); cursor: pointer; }
+.aktion svg { width: 1.7em; height: 1.7em; }
+.feld { display: flex; flex-direction: column; padding: 0.55em 1em; position: relative; }
+.feld:not(:last-child)::after { content: ''; position: absolute; bottom: 0; right: 0; left: 1em; height: 1px; background: var(--trenner); transform: scaleY(0.5); }
+.feld label { font-size: 0.78em; color: var(--text2); }
+.feld input, .feld textarea { background: none; border: 0; outline: 0; color: var(--text); font-size: 1em; padding: 0.15em 0; resize: none; }
+.feld .wert-b { color: var(--blau); }
+
+/* ------------------------------------------------------------------ Einstellungen */
+.profil { display: flex; align-items: center; gap: 0.85em; padding: 0.7em 1em; }
+.profil .avatar { width: 3.7em; height: 3.7em; font-size: 1.4em; }
+.profil b { font-size: 1.25em; font-weight: 400; }
+.profil small { color: var(--text2); font-size: 0.8em; display: block; margin-top: 0.15em; }
+.balken-gross { height: 0.55em; border-radius: 0.3em; background: var(--gruppe2); overflow: hidden; margin-top: 0.5em; }
+.balken-gross i { display: block; height: 100%; background: var(--gruen); border-radius: 0.3em; }
+.hintergruende { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7em; }
+.hintergruende div { aspect-ratio: 9 / 19.5; border-radius: 0.8em; cursor: pointer; border: 0.18em solid transparent; }
+.hintergruende div.an { border-color: var(--blau); }
+.haken { color: var(--blau); font-weight: 700; }
+
+/* ------------------------------------------------------------------ Kontrollzentrum */
+#kontrollzentrum { position: absolute; inset: 0; z-index: 80; background: rgba(10,10,14,0.88); display: none; padding: 4.4em 1.5em 1.5em; color: #fff; }
+#kontrollzentrum.offen { display: block; animation: kcz 0.28s ease-out; }
+@keyframes kcz { from { opacity: 0; transform: translateY(-1.5em); } to { opacity: 1; transform: none; } }
+.kz-raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em; }
+.kz-block { background: rgba(60,60,66,0.75); border-radius: 1.25em; padding: 0.85em; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; grid-column: span 2; grid-row: span 2; }
+.kz-kreis { width: 3.4em; height: 3.4em; border-radius: 50%; background: rgba(110,110,118,0.6); display: flex; align-items: center; justify-content: center; cursor: pointer; justify-self: center; align-self: center; }
+.kz-kreis svg { width: 1.45em; height: 1.45em; }
+.kz-kreis.orange { background: var(--orange); } .kz-kreis.blau { background: #0a84ff; } .kz-kreis.gruen { background: #30d158; } .kz-kreis.lila { background: #5e5ce6; } .kz-kreis.weiss { background: #fff; color: #000; }
+.kz-kachel { background: rgba(60,60,66,0.75); border-radius: 1.25em; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; cursor: pointer; }
+.kz-kachel.an { background: #fff; color: #000; }
+.kz-kachel.lila.an { background: #5e5ce6; color: #fff; }
+.kz-kachel svg { width: 1.6em; height: 1.6em; }
+.kz-hell { grid-column: span 4; height: 3.4em; background: rgba(60,60,66,0.75); border-radius: 1.25em; position: relative; overflow: hidden; cursor: pointer; }
+.kz-hell i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
+.kz-hell svg { position: absolute; top: 50%; left: 1em; transform: translateY(-50%); width: 1.4em; height: 1.4em; color: #888; }
+.kz-info { grid-column: span 2; background: rgba(60,60,66,0.75); border-radius: 1.25em; padding: 0.8em 1em; font-size: 0.82em; line-height: 1.45; }
+.kz-info b { font-weight: 600; }
+
+/* ------------------------------------------------------------------ Banner im Handy + außen */
+#banner { position: absolute; top: 3.3em; left: 0.55em; right: 0.55em; z-index: 85; display: flex; flex-direction: column; gap: 0.4em; pointer-events: none; }
+#banner .mitteilung { pointer-events: auto; cursor: pointer; animation: bannerRein 0.4s cubic-bezier(0.2, 1.2, 0.4, 1); box-shadow: 0 0.6em 1.6em rgba(0,0,0,0.35); }
+#banner .mitteilung.weg { animation: bannerRaus 0.3s forwards; }
+@keyframes bannerRein { from { transform: translateY(-120%); } to { transform: none; } }
+@keyframes bannerRaus { to { transform: translateY(-120%); opacity: 0; } }
+
+#aussen { position: fixed; right: 3.2vw; bottom: 3vh; font-size: 1.52vh; width: 23.6em; display: flex; flex-direction: column-reverse; gap: 0.5em; }
+#aussen .mitteilung { background: rgba(28,28,32,0.94); color: #fff; box-shadow: 0 0.6em 1.8em rgba(0,0,0,0.45); animation: aussenRein 0.4s cubic-bezier(0.2, 1.1, 0.4, 1); }
+#aussen .mitteilung.weg { animation: aussenRaus 0.35s forwards; }
+#aussen .mitteilung.anruf-m { border: 1px solid rgba(48,209,88,0.5); }
+#aussen .vibriert { animation: aussenRein 0.4s, vibrieren 0.35s 0.4s 6; }
+.taste-hinweis { display: inline-block; padding: 0.05em 0.45em; border-radius: 0.35em; background: rgba(255,255,255,0.18); font-weight: 600; font-size: 0.85em; margin-right: 0.25em; }
+@keyframes aussenRein { from { transform: translateX(120%); } to { transform: none; } }
+@keyframes aussenRaus { to { transform: translateX(120%); opacity: 0; } }
+@keyframes vibrieren { 25% { transform: translateX(-0.25em); } 75% { transform: translateX(0.25em); } }
+
+/* Hinweis-Dialog (Alert) */
+.alert-hg { position: absolute; inset: 0; z-index: 95; background: rgba(0,0,0,0.42); display: flex; align-items: center; justify-content: center; }
+.alert { width: 16.5em; background: rgba(40,40,44,0.97); border-radius: 0.9em; text-align: center; overflow: hidden; animation: alertRein 0.22s ease-out; }
+#bildschirm.hell .alert { background: rgba(242,242,247,0.98); }
+.alert .a-text { padding: 1.1em 1em 1em; }
+.alert .a-text b { display: block; font-weight: 600; margin-bottom: 0.25em; }
+.alert .a-text span { font-size: 0.85em; line-height: 1.35; }
+.alert .a-text input { width: 100%; margin-top: 0.8em; padding: 0.45em 0.5em; border-radius: 0.4em; border: 1px solid var(--trenner); background: var(--feld); color: var(--text); outline: 0; font-size: 0.95em; }
+.alert .a-knoepfe { display: flex; border-top: 1px solid var(--trenner); }
+.alert .a-knoepfe button { flex: 1; padding: 0.75em; color: var(--blau); font-size: 1em; }
+.alert .a-knoepfe button + button { border-left: 1px solid var(--trenner); font-weight: 600; }
+.alert .a-knoepfe button.rot { color: var(--rot); }
+@keyframes alertRein { from { transform: scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }

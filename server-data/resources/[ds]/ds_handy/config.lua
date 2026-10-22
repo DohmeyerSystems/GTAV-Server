@@ -1,0 +1,81 @@
+Config = {}
+
+Config.Modell = 'iFruit 18'
+Config.Taste = 'M'
+Config.GeraetItem = 'phone'      -- bleibt „phone“, damit andere Scripts (Einreise …) weiter funktionieren
+Config.SimItem = 'simkarte'
+Config.Farben = { 'Schwarz', 'Weiß', 'Blau', 'Pink', 'Titan' }
+
+-- Rufnummern: deutsches Mobilfunkformat (Vorwahl + 7 Ziffern)
+Config.Vorwahlen = { '0151', '0157', '0160', '0162', '0170', '0172', '0176', '0177' }
+Config.Wunschnummer = 250        -- Aufpreis für eine Wunschnummer
+
+-- Notruf (geht immer – ohne SIM, ohne Guthaben, auch im Funkloch des eigenen Anbieters)
+Config.Notruf = {
+    ['110'] = 'polizei',
+    ['112'] = 'rettung',
+    ['911'] = 'frage', -- Leitstelle fragt: Polizei oder Rettungsdienst?
+}
+
+---------------------------------------------------------------------------
+-- Tarife (Preise in $; Minuten/SMS in Cent). periode = Tage
+---------------------------------------------------------------------------
+Config.Tarife = {
+    prepaid = {
+        label = 'Prepaid Basic', art = 'prepaid', simPreis = 10, startguthaben = 5,
+        minute = 9, sms = 9, startdaten = 1024, beschreibung = '9 ¢/Min., 9 ¢/SMS, 1 GB Startpaket',
+    },
+    smart = {
+        label = 'Prepaid Smart', art = 'prepaid', simPreis = 10, startguthaben = 25, abo = 25, periode = 30,
+        minute = 0, sms = 0, daten = 8192, beschreibung = '$25 / 30 Tage vom Guthaben: Flat + 8 GB',
+    },
+    vertrag = {
+        label = 'Vertrag Unlimited', art = 'vertrag', simPreis = 0, abo = 60, periode = 30,
+        minute = 0, sms = 0, daten = -1, beschreibung = '$60 / 30 Tage vom Bankkonto: Flat + unbegrenzt Daten',
+    },
+}
+
+-- Datenpakete (zubuchbar in Einstellungen → Mobilfunk, vom Guthaben)
+Config.Datenpakete = {
+    { mb = 2048, preis = 5, label = '2 GB / 30 Tage' },
+    { mb = 10240, preis = 12, label = '10 GB / 30 Tage' },
+}
+
+-- Datenverbrauch in MB
+Config.Daten = { imessage = 0.1, imessageMitStandort = 0.3 }
+
+---------------------------------------------------------------------------
+-- Mobilfunkladen (NPC). Koordinaten bitte ingame prüfen.
+---------------------------------------------------------------------------
+Config.Laden = {
+    label = 'iFruit Store & Mobilfunk',
+    npc = { model = 'a_f_y_business_02', coords = vec4(-657.8, -857.6, 24.5, 0.0) }, -- Digital Den, Little Seoul
+    blip = { sprite = 521, color = 3 },
+    preise = { phone = 899, ladekabel = 19, powerbank = 49 },
+    aufladen = { 10, 25, 50, 100 },
+}
+
+---------------------------------------------------------------------------
+-- Netz: Funkmasten { x, y, Reichweite in m }. Signal = bester Mast; Innenräume dämpfen.
+---------------------------------------------------------------------------
+Config.Funkmasten = {
+    { -100, -850, 1400 }, { 300, 200, 1400 }, { -1300, -1000, 1300 }, { -1050, -2700, 1500 }, { 900, -3000, 1400 },
+    { 200, -1700, 1300 }, { 1200, -500, 1300 }, { -1600, -300, 1300 }, { -800, -100, 1300 }, { -300, 900, 1100 },
+    { 450, 5560, 4200 }, -- Mount Chiliad (großer Sendemast)
+    { -150, 6300, 1800 }, { 1900, 4900, 1800 }, { 1900, 3750, 2000 }, { 600, 2700, 1800 }, { 2400, 3000, 1600 },
+    { -3100, 1000, 1500 }, { -2200, 1800, 1300 }, { -2300, 3200, 1600 }, { 2600, 500, 1700 }, { 1800, 1200, 1400 },
+    { -1500, 5000, 1600 }, { 300, 4300, 1500 },
+}
+
+---------------------------------------------------------------------------
+-- Akku (Prozent). Verbrauch je Minute, Laden je Minute
+---------------------------------------------------------------------------
+Config.Akku = {
+    standby = 0.2,   -- ~8 Stunden Standby
+    bildschirm = 1.5,
+    anruf = 1.0,     -- zusätzlich während eines Gesprächs
+    ladenAuto = 4,   -- Ladekabel im Fahrzeug (Motor an)
+    ladenZuhause = 6, -- Ladekabel in der eigenen Wohnung
+    powerbank = 3,   -- je Minute, solange Powerbank-Ladung da ist
+    powerbankKapazitaet = 150, -- 1,5 volle Ladungen
+}

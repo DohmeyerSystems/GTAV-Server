@@ -21,7 +21,14 @@ local function charName(pd)
     return ('%s %s'):format(pd.charinfo.firstname, pd.charinfo.lastname)
 end
 
+---Nachricht an den Charakter: als SMS an alle seine Handynummern (ds_handy), sonst npwd-Mail
 local function mail(citizenid, sender, subject, message)
+    if GetResourceState('ds_handy') == 'started' then
+        for _, nummer in ipairs(exports.ds_handy:GetNummern(citizenid) or {}) do
+            exports.ds_handy:Nachricht(sender, nummer, ('%s\n%s'):format(subject, message))
+        end
+        return
+    end
     if GetResourceState('npwd_qbx_mail') ~= 'started' then return end
     TriggerEvent('qb-phone:server:sendNewMailToOffline', citizenid, { sender = sender, subject = subject, message = message })
 end

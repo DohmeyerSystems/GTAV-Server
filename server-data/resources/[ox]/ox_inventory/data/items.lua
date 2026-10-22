@@ -121,24 +121,38 @@ return {
         weight = 160,
     },
 
+    -- Handy (ds_handy): Gerät, Nummer steckt in der SIM-Karte
     ['phone'] = {
-        label = 'Phone',
+        label = 'iFruit 18',
         weight = 190,
         stack = false,
         consume = 0,
-        client = {
-            add = function(total)
-                if total > 0 then
-                    pcall(function() return exports.npwd:setPhoneDisabled(false) end)
-                end
-            end,
+        description = 'Smartphone. Ohne SIM-Karte nur Notrufe.',
+        client = { export = 'ds_handy.benutzen' },
+    },
 
-            remove = function(total)
-                if total < 1 then
-                    pcall(function() return exports.npwd:setPhoneDisabled(true) end)
-                end
-            end
-        }
+    ['simkarte'] = {
+        label = 'SIM-Karte',
+        weight = 2,
+        stack = false,
+        consume = 0,
+        description = 'Benutzen: ins Handy einlegen.',
+        client = { export = 'ds_handy.simEinlegen' },
+    },
+
+    ['ladekabel'] = {
+        label = 'Ladekabel',
+        weight = 60,
+        description = 'Lädt das Handy im Fahrzeug (Motor an) und zu Hause.',
+    },
+
+    ['powerbank'] = {
+        label = 'Powerbank',
+        weight = 220,
+        stack = false,
+        consume = 0,
+        description = 'Benutzen: Handy anstecken / abstecken.',
+        client = { export = 'ds_handy.powerbank' },
     },
 
     ['mustard'] = {

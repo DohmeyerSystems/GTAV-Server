@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>iFruit 18</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Mitteilungen bei geschlossenem Handy -->
+    <div id="aussen"></div>
+
+    <div id="handy" class="zu">
+        <div class="taste links t1"></div>
+        <div class="taste links t2"></div>
+        <div class="taste links t3"></div>
+        <div class="taste rechts"></div>
+        <div id="bildschirm" class="dunkel">
+            <div id="wallpaper"></div>
+            <div id="app"></div>
+            <div id="statusleiste">
+                <div class="sl-links"><span id="sl-zeit">09:41</span></div>
+                <div class="sl-rechts" data-act="kontrollzentrum">
+                    <span id="sl-netz"></span>
+                    <span id="sl-balken" class="balken"><i></i><i></i><i></i><i></i></span>
+                    <span id="sl-typ"></span>
+                    <span id="sl-akku" class="akku"><span class="akku-fuell"></span><b></b></span>
+                </div>
+            </div>
+            <div id="island" data-act="islandTipp"><div class="is-links"></div><div class="is-rechts"></div></div>
+            <div id="banner"></div>
+            <div id="kontrollzentrum"></div>
+            <div id="homebar" data-act="home"></div>
+            <div id="dimmer"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

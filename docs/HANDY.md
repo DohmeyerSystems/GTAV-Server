@@ -2,7 +2,7 @@
 
 Ziel: ein Handy, das sich wie ein echtes Smartphone verhält. Ein Gerät ist ein Gegenstand, eine **SIM-Karte** bringt Nummer, Tarif und Datenvolumen. Es gibt Netzabdeckung, einen Akku und Apps. Das Design ist ein modernes iPhone (Dynamic Island, iOS-Optik).
 
-Status: **Plan** – noch nichts gebaut. Entscheidungen stehen am Ende.
+Status: **Phase 1 gebaut** (`ds_handy`, siehe unten „Umsetzung Phase 1“). Phase 2 und 3 sind noch Plan. Entscheidungen stehen am Ende.
 
 ---
 
@@ -155,3 +155,36 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 3. **Spieler-Tablet (F6)** bleibt zusätzlich. Handy für Kommunikation und Alltag, Tablet für Ausführliches. Rechnungen gibt es in beiden.
 4. **Verkauf:** NPC-Mobilfunkladen immer vorhanden; zusätzlich kann eine Spielerfirma (`ds_firmen`) Geräte und Zubehör verkaufen. Tarife bleiben beim (NPC-)Netzbetreiber.
 5. **Name im Spiel:** „iFruit 18“ (GTA-Marke), Design im iPhone-Stil. Einwände bitte melden.
+
+---
+
+## 7. Umsetzung Phase 1 (`ds_handy`)
+
+**Gebaut:**
+- Items: `phone` (= iFruit 18, IMEI/Farbe/Akku in den Metadaten), `simkarte` (Nummer, ICCID), `ladekabel`, `powerbank`.
+- **Mobilfunkladen** „iFruit Store & Mobilfunk“ (NPC, Blip): Gerät in 5 Farben ($899), Zubehör, SIM-Karte nur mit Personalausweis, Wunschnummer (+$250), Aufladen, Ersatz-SIM ($10, alte Karte gesperrt, Nummer bleibt), Kündigung, Gerät zurücksetzen (mit Aktivierungssperre).
+- **Tarife:** Prepaid Basic (9 ¢/Min., 9 ¢/SMS, 1 GB), Prepaid Smart ($25/30 Tage vom Guthaben, Flat + 8 GB), Vertrag ($60/30 Tage vom Bankkonto, unbegrenzt). Datenpakete 2 GB/$5 und 10 GB/$12. Bei fehlender Zahlung: Abo ruht (Prepaid) bzw. SIM gesperrt (Vertrag).
+- **Netz:** 23 Funkmasten (`Config.Funkmasten`), Signal 0–4 Balken, Innenräume/Tunnel −1, ohne Netz keine Anrufe/Daten, laufendes Gespräch bricht nach 5 s Funkloch ab. In Immobilien WLAN (keine Datenkosten).
+- **Akku:** Standby, Bildschirm, Gespräche, Taschenlampe. Laden mit Ladekabel im Auto (Motor an) oder zu Hause, unterwegs mit Powerbank. Leer = aus und nicht erreichbar.
+- **Sperre:** Einrichtungsassistent (Code 4/6-stellig), Face ID nur für den Besitzer, Code für alle anderen, 5 Fehlversuche = 60 s Sperre.
+- **Telefon:** Ziffernblock, Anrufliste, Favoriten, Kontakte. Gesprächskanal über pma-voice (serverseitig gesetzt), Freizeichen und Besetztton (425 Hz), Anrufer-ID unterdrücken, verpasste Anrufe.
+- **Klingelton** für Umstehende im Umkreis von 20 m hörbar (lauter, je näher), 4 Klingeltöne, Lautlos = nur Vibration.
+- **Nachrichten:** iMessage (blau, kostet 0,1 MB) oder automatisch SMS (grün, kostet beim Basic-Tarif 9 ¢), Mitteilungen als Banner, auch bei geschlossenem Handy.
+- **Kontakte** im iFruit-Konto (gehören dem Charakter, nicht dem Gerät: neues Handy = Kontakte wieder da).
+- **Einstellungen:** Flugmodus, Mobilfunk (Guthaben, Datenvolumen, Pakete, Aufladen, Verbrauch je App), Töne, Nicht stören, Hell/Dunkel, Helligkeit, 6 Hintergründe, Code ändern, Batterie, Info (IMEI), SIM entnehmen. Kontrollzentrum über die Statusleiste oben rechts.
+- **Notruf** vom Sperrbildschirm und aus der Telefon-App, auch ohne SIM: 110 → Leitstelle Polizei (`ds_police`), 112 → Rettungsdienst (`ds_medical`, Blip + Text für alle im Dienst), 911 → Leitstelle fragt nach.
+- **Firmen:** neuer Typ „Elektronik / Handyladen“ in `ds_firmen` mit Großhandel für Geräte und Zubehör. SIM-Karten bleiben beim Netzbetreiber.
+- **Karriere-Nachrichten** (`ds_karriere`) kommen jetzt als SMS auf alle Nummern des Charakters.
+- npwd, qbx_npwd und `[npwd-apps]` werden nicht mehr gestartet.
+
+**Bewusste Vereinfachungen (Phase 1):**
+- Uhrzeit in der Statusleiste = Spielzeit. Zeitstempel von Nachrichten und Anrufen = echte Zeit.
+- Taschenlampe ist nur für den eigenen Spieler sichtbar.
+- Mailbox, Konferenz, Sperrliste, Gruppen-Chats, Fotos/Standort in Nachrichten und AirDrop folgen später.
+- SIM entnehmen nur am entsperrten Handy (ein gestohlenes Handy kann man also noch nicht „ausschlachten“).
+- Verbrauch/Laden gilt für das zuletzt geöffnete Handy. Weitere Handys in der Tasche verlieren keinen Akku.
+
+**Ingame prüfen:**
+- Koordinaten des Ladens (`Config.Laden.npc`, geschätzt: Digital Den, Little Seoul).
+- Funkmasten-Abdeckung (geschätzt, Berge/Wüste sollen Löcher haben).
+- Klingeln und Gespräch mit zwei Spielern (pma-voice-Kanal 2000 + Anruf-ID).

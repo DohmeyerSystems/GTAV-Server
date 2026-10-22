@@ -59,6 +59,10 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Wohnungen/Immobilien mit Möbeln, Bildern, Garten, Garage, Makler und Einbruch (`ds_immobilien`)
 - [ ] Immobilien: Türen, Innenraum-Ausgänge (`/immo_ausgang`) und Möbelhaus-Koordinaten ingame prüfen, erste Objekte anlegen
 - [x] Wirtschaft: Gehälter, Startgeld, Fahrzeugpreise, Staatskasse, Kfz-Steuer (`docs/WIRTSCHAFT.md`)
+- [x] Handy Phase 1 „iFruit 18“: Gerät + SIM, Tarife, Datenvolumen, Netz, Akku, Anrufe, Nachrichten, Kontakte, Notruf 110/112/911, Mobilfunkladen (`ds_handy`, Plan: `docs/HANDY.md`)
+- [ ] Handy: Koordinaten Mobilfunkladen und Funkmasten ingame prüfen, Anruf/Klingeln mit zwei Spielern testen
+- [ ] Handy Phase 2: Kamera/Fotos, Banking, Rechnungen, Karten, Mail, Notizen, Uhr, Rechner
+- [ ] Handy Phase 3: Social, Marktplatz, News, Taxi, Garage, Arbeit, Dienste, App Store
 
 ## Stufe 3 – erst wenn Polizei und Rettungsdienst stehen
 - [ ] Kriminalität: Drogen, Raubüberfälle, Schwarzmarkt (mit Mindestanzahl Polizei im Dienst)

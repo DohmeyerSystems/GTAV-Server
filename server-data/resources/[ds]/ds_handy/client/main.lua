@@ -1,0 +1,418 @@
+-- Handy „iFruit 18“: Öffnen, Animation, Netz, Akku, Anrufe, Klingeln, Brücke zur Oberfläche
+
+local GERAET = Config.GeraetItem
+local offen = false
+local imei        -- aktives Gerät (zuletzt geöffnet)
+local akku        -- Akkustand des aktiven Geräts (Kommazahl)
+local anruf       -- { id, nummer, status = 'raus'|'rein'|'aktiv' }
+local prop
+local tippt = false
+local taschenlampe = false
+local powerbankSlot
+
+local function notify(msg, kind) lib.notify({ title = Config.Modell, description = msg, type = kind or 'inform' }) end
+
+local function strasse()
+    local c = GetEntityCoords(cache.ped)
+    local s, k = GetStreetNameAtCoord(c.x, c.y, c.z)
+    local name = GetStreetNameFromHashKey(s)
+    if k ~= 0 then name = ('%s / %s'):format(name, GetStreetNameFromHashKey(k)) end
+    return name
+end
+
+local function playerData() return exports.qbx_core:GetPlayerData() or {} end
+local function zuHause() return (playerData().metadata or {}).ds_immo_drin ~= nil end
+local function hat(item) return exports.ox_inventory:Search('count', item) > 0 end
+
+---Alle Handys im Inventar (Slot-Tabellen mit Metadaten)
+local function handys()
+    local list = {}
+    for _, h in pairs(exports.ox_inventory:Search('slots', GERAET) or {}) do list[#list + 1] = h end
+    table.sort(list, function(a, b) return a.slot < b.slot end)
+    return list
+end
+
+---Aktives Handy: das zuletzt geöffnete (per IMEI), sonst das erste
+local function aktivesHandy()
+    local list = handys()
+    for _, h in ipairs(list) do
+        if imei and h.metadata and h.metadata.imei == imei then return h end
+    end
+    local h = list[1]
+    if h and h.metadata then imei, akku = h.metadata.imei, h.metadata.akku or 100 end
+    return h
+end
+
+local function gesperrt()
+    return LocalPlayer.state.dead or LocalPlayer.state.ds_cuffed or IsPedSwimmingUnderWater(cache.ped) or IsPauseMenuActive()
+end
+
+---------------------------------------------------------------------------
+-- Netz (Anzeige; der Server prüft selbst)
+---------------------------------------------------------------------------
+
+local function signal()
+    if zuHause() then return 2, true end
+    local c = GetEntityCoords(cache.ped)
+    local best = 0
+    for _, m in ipairs(Config.Funkmasten) do
+        local q = 1 - #(vec2(c.x, c.y) - vec2(m[1], m[2])) / m[3]
+        if q > best then best = q end
+    end
+    local stufe = best > 0.6 and 4 or best > 0.4 and 3 or best > 0.2 and 2 or best > 0 and 1 or 0
+    if GetInteriorFromEntity(cache.ped) ~= 0 then stufe = stufe - 1 end -- Innenräume, Tunnel, Tiefgaragen
+    if IsEntityInWater(cache.ped) and IsPedSwimmingUnderWater(cache.ped) then stufe = 0 end
+    return math.max(0, stufe), false
+end
+
+---------------------------------------------------------------------------
+-- Requisite + Animation
+---------------------------------------------------------------------------
+
+local function animDict() return cache.vehicle and 'anim@cellphone@in_car@ps' or 'cellphone@' end
+
+local function propAn()
+    if prop and DoesEntityExist(prop) then return end
+    local model = lib.requestModel(`prop_npc_phone_02`)
+    prop = CreateObject(model, 0.0, 0.0, 0.0, true, true, false)
+    AttachEntityToEntity(prop, cache.ped, GetPedBoneIndex(cache.ped, 28422), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, true, true, false, true, 1, true)
+    SetModelAsNoLongerNeeded(model)
+end
+
+local function propAus()
+    if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
+    prop = nil
+end
+
+local function anim(clip, loop)
+    local dict = lib.requestAnimDict(animDict())
+    TaskPlayAnim(cache.ped, dict, clip, 3.0, 3.0, -1, loop and 49 or 48, 0, false, false, false)
+    RemoveAnimDict(dict)
+end
+
+local function amOhr() return anruf and (anruf.status == 'aktiv' or anruf.status == 'raus') end
+
+local function haltung()
+    if amOhr() then
+        propAn()
+        anim('cellphone_call_listen_base', true)
+    elseif offen then
+        propAn()
+        anim('cellphone_text_in', false)
+        SetTimeout(300, function() if offen and not amOhr() then anim('cellphone_text_read_base', true) end end)
+    else
+        anim('cellphone_text_out', false)
+        SetTimeout(500, function()
+            if offen or amOhr() or taschenlampe then return end
+            StopAnimTask(cache.ped, animDict(), 'cellphone_text_out', 1.0)
+            propAus()
+        end)
+    end
+end
+
+---------------------------------------------------------------------------
+-- Öffnen / Schließen
+---------------------------------------------------------------------------
+
+local function uhr()
+    return { h = GetClockHours(), m = GetClockMinutes(), tag = GetClockDayOfMonth(), monat = GetClockMonth(), wochentag = GetClockDayOfWeek() }
+end
+
+local function status()
+    local s, wlan = signal()
+    return { aktion = 'status', signal = s, wlan = wlan, akku = akku or 100, laden = powerbankSlot ~= nil or (hat('ladekabel') and (zuHause() or (cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle)))) or false, uhr = uhr() }
+end
+
+local function fokus(an)
+    SetNuiFocus(an, an)
+    SetNuiFocusKeepInput(an and not tippt)
+end
+
+local geschlossenAm = 0
+
+local function schliessen()
+    if not offen then return end
+    offen, tippt, geschlossenAm = false, false, GetGameTimer()
+    fokus(false)
+    SendNUIMessage({ aktion = 'schliessen' })
+    haltung()
+end
+
+local function steuerungSperren()
+    CreateThread(function()
+        while offen do
+            if not tippt then
+                DisableControlAction(0, 1, true)   -- Umsehen
+                DisableControlAction(0, 2, true)
+                DisableControlAction(0, 24, true)  -- Angriff
+                DisableControlAction(0, 25, true)
+                DisableControlAction(0, 140, true)
+                DisableControlAction(0, 141, true)
+                DisableControlAction(0, 142, true)
+                DisableControlAction(0, 257, true)
+                DisableControlAction(0, 263, true)
+                DisableControlAction(0, 37, true)  -- Waffenrad
+                DisableControlAction(0, 199, true) -- Pause
+                DisableControlAction(0, 200, true)
+                DisableControlAction(0, 245, true) -- Chat
+                DisableControlAction(0, 14, true)  -- Mausrad
+                DisableControlAction(0, 15, true)
+                DisableControlAction(0, 16, true)
+                DisableControlAction(0, 17, true)
+            end
+            if gesperrt() then schliessen() end
+            Wait(0)
+        end
+    end)
+end
+
+local function oeffnen(slot)
+    if offen then return schliessen() end
+    if gesperrt() then return end
+    local daten = lib.callback.await('ds_handy:server:oeffnen', false, slot)
+    if not daten then return notify('Du hast kein Handy dabei.', 'error') end
+    if imei ~= daten.imei then imei, akku = daten.imei, daten.akku end
+    if (akku or 0) <= 0 then return notify('Der Akku ist leer – das Handy lässt sich nicht einschalten.', 'error') end
+    offen = true
+    daten.akku = akku
+    SendNUIMessage({ aktion = 'oeffnen', geraet = daten, anruf = anruf, config = {
+        modell = Config.Modell, notruf = Config.Notruf, datenpakete = Config.Datenpakete, vorwahlen = Config.Vorwahlen,
+    } })
+    SendNUIMessage(status())
+    fokus(true)
+    haltung()
+    steuerungSperren()
+end
+
+exports('benutzen', function(_, slot) oeffnen(slot and slot.slot) end)
+
+lib.addKeybind({
+    name = 'ds_handy',
+    description = ('Handy (%s) öffnen/schließen'):format(Config.Modell),
+    defaultKey = Config.Taste,
+    onPressed = function()
+        if offen then return schliessen() end
+        if GetGameTimer() - geschlossenAm < 400 then return end -- M wurde gerade in der Oberfläche zum Schließen benutzt
+        oeffnen()
+    end,
+})
+
+-- Status (Uhr, Netz, Akku) während das Handy offen ist
+CreateThread(function()
+    while true do
+        if offen then SendNUIMessage(status()) end
+        Wait(2000)
+    end
+end)
+
+---------------------------------------------------------------------------
+-- Akku
+---------------------------------------------------------------------------
+
+local function akkuLeer()
+    if anruf then lib.callback.await('ds_handy:server:auflegen', false, anruf.id) end
+    schliessen()
+    notify('Akku leer – das Handy hat sich ausgeschaltet.', 'error')
+end
+
+CreateThread(function()
+    while true do
+        Wait(60000)
+        local h = aktivesHandy()
+        if h then
+            if akku == nil or h.metadata.imei ~= imei then akku = h.metadata.akku or 100 end
+            local A = Config.Akku
+            local verbrauch = A.standby + (offen and A.bildschirm or 0) + (anruf and anruf.status == 'aktiv' and A.anruf or 0) + (taschenlampe and 1.0 or 0)
+            local laden, pbVerbrauch = 0, nil
+            if hat('ladekabel') then
+                if zuHause() then laden = A.ladenZuhause
+                elseif cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle) then laden = A.ladenAuto end
+            end
+            if laden == 0 and powerbankSlot then
+                local pb
+                for _, x in pairs(exports.ox_inventory:Search('slots', 'powerbank') or {}) do if x.slot == powerbankSlot then pb = x end end
+                local rest = pb and (pb.metadata and pb.metadata.ladung or A.powerbankKapazitaet) or 0
+                if rest <= 0 or akku >= 100 then
+                    if pb and rest <= 0 then notify('Die Powerbank ist leer.') elseif pb then notify('Handy voll geladen – Powerbank abgesteckt.') end
+                    powerbankSlot = nil
+                else
+                    laden = math.min(A.powerbank, rest)
+                    pbVerbrauch = math.min(laden, 100 - akku + verbrauch)
+                end
+            end
+            local alt = akku
+            akku = math.max(0, math.min(100, akku - verbrauch + laden))
+            if math.floor(alt * 10) ~= math.floor(akku * 10) then
+                TriggerServerEvent('ds_handy:server:akku', h.slot, akku, pbVerbrauch and powerbankSlot, pbVerbrauch)
+            end
+            if alt > 20 and akku <= 20 and akku > 0 then notify('Akku schwach: 20 % verbleibend.', 'warning') end
+            if akku <= 0 and alt > 0 then akkuLeer() end
+        end
+    end
+end)
+
+exports('powerbank', function(_, slot)
+    if powerbankSlot then
+        powerbankSlot = nil
+        return notify('Powerbank abgesteckt.')
+    end
+    if not aktivesHandy() then return notify('Du hast kein Handy dabei.', 'error') end
+    if ((slot.metadata or {}).ladung or Config.Akku.powerbankKapazitaet) <= 0 then return notify('Die Powerbank ist leer.', 'error') end
+    powerbankSlot = slot.slot
+    notify('Powerbank angesteckt – das Handy lädt.', 'success')
+end)
+
+exports('simEinlegen', function(_, slot)
+    local ok, msg = lib.callback.await('ds_handy:server:simEinlegen', false, slot.slot)
+    notify(msg or (ok and 'SIM eingelegt.' or 'Nicht möglich.'), ok and 'success' or 'error')
+end)
+
+---------------------------------------------------------------------------
+-- Taschenlampe (Kontrollzentrum)
+---------------------------------------------------------------------------
+
+local function lampe(an)
+    taschenlampe = an
+    if not an then return end
+    CreateThread(function()
+        while taschenlampe do
+            if not prop or not DoesEntityExist(prop) then propAn() end
+            local c = GetOffsetFromEntityInWorldCoords(cache.ped, 0.0, 0.4, 0.2)
+            local f = GetEntityForwardVector(cache.ped)
+            DrawSpotLight(c.x, c.y, c.z, f.x, f.y, -0.15, 255, 250, 235, 18.0, 6.0, 0.0, 28.0, 30.0)
+            if gesperrt() or (akku or 0) <= 0 then taschenlampe = false end
+            Wait(0)
+        end
+        if not offen and not anruf then propAus() end
+        SendNUIMessage({ aktion = 'lampe', an = false })
+    end)
+end
+
+---------------------------------------------------------------------------
+-- Anrufe
+---------------------------------------------------------------------------
+
+local function anrufBeenden(grund)
+    anruf = nil
+    SendNUIMessage({ aktion = 'anrufEnde', grund = grund })
+    haltung()
+end
+
+RegisterNetEvent('ds_handy:client:eingehend', function(a)
+    anruf = { id = a.id, nummer = a.von, status = 'rein' }
+    SendNUIMessage({ aktion = 'eingehend', anruf = anruf, lautlos = a.lautlos, offen = offen })
+    if not a.lautlos then TriggerServerEvent('ds_handy:server:klingeln', a.klingelton) end
+end)
+
+RegisterNetEvent('ds_handy:client:verbunden', function(id)
+    if not anruf or anruf.id ~= id then anruf = { id = id, nummer = '?', status = 'aktiv' } end
+    anruf.status = 'aktiv'
+    SendNUIMessage({ aktion = 'verbunden', id = id })
+    haltung()
+    -- Funkloch (Tunnel, Tiefgarage): nach 5 s ohne Netz bricht das Gespräch ab
+    CreateThread(function()
+        local ohne = 0
+        while anruf and anruf.id == id do
+            ohne = signal() == 0 and ohne + 1 or 0
+            if ohne >= 5 then
+                lib.callback.await('ds_handy:server:auflegen', false, id)
+                break
+            end
+            Wait(1000)
+        end
+    end)
+end)
+
+RegisterNetEvent('ds_handy:client:anrufEnde', function(id, grund)
+    if anruf and anruf.id ~= id then return end
+    anrufBeenden(grund)
+end)
+
+RegisterNetEvent('ds_handy:client:nachricht', function(n, stumm)
+    SendNUIMessage({ aktion = 'nachricht', nachricht = n, stumm = stumm, offen = offen })
+end)
+
+-- Klingelton hörbar für alle in der Nähe (Lautstärke nach Entfernung)
+local klingelnde = {}
+
+RegisterNetEvent('ds_handy:client:klingeln', function(von, ton)
+    klingelnde[von] = true
+    SendNUIMessage({ aktion = 'klingeln', id = von, ton = ton, lautstaerke = 0 })
+    CreateThread(function()
+        local ende = GetGameTimer() + 35000
+        while klingelnde[von] and GetGameTimer() < ende do
+            local ply = GetPlayerFromServerId(von)
+            local v = 0.0
+            if von == cache.serverId then
+                v = 1.0
+            elseif ply ~= -1 then
+                local d = #(GetEntityCoords(GetPlayerPed(ply)) - GetEntityCoords(cache.ped))
+                v = math.max(0.0, 1.0 - d / 20.0) ^ 2
+            end
+            SendNUIMessage({ aktion = 'klingeln', id = von, ton = ton, lautstaerke = v })
+            Wait(250)
+        end
+        klingelnde[von] = nil
+        SendNUIMessage({ aktion = 'klingelnAus', id = von })
+    end)
+end)
+
+RegisterNetEvent('ds_handy:client:klingelnAus', function(von) klingelnde[von] = nil end)
+
+---------------------------------------------------------------------------
+-- Brücke Oberfläche → Server (nur freigegebene Aufrufe)
+---------------------------------------------------------------------------
+
+local ERLAUBT = {
+    einrichten = true, entsperren = true, aktualisieren = true, einstellung = true, codeAendern = true, simEntnehmen = true,
+    kontakt = true, verlauf = true, senden = true, anrufen = true, annehmen = true, auflegen = true, notruf = true,
+    datenpaket = true, aufladen = true,
+}
+
+RegisterNUICallback('server', function(d, cb)
+    local name, args = d.name, d.args or {}
+    if not ERLAUBT[name] then return cb({ false }) end
+    local h = aktivesHandy()
+    if name == 'einrichten' or name == 'entsperren' or name == 'simEntnehmen' then
+        table.insert(args, 1, h and h.slot or -1)
+    elseif name == 'notruf' then
+        args[3] = strasse()
+    end
+    local res = table.pack(lib.callback.await('ds_handy:server:' .. name, false, table.unpack(args, 1, #args)))
+    if name == 'anrufen' and res[1] and type(res[2]) == 'table' and res[2].id then
+        anruf = { id = res[2].id, nummer = res[2].an, status = 'raus' }
+        haltung()
+    elseif name == 'auflegen' and res[1] then
+        anruf = nil -- die Oberfläche beendet die Anzeige selbst
+        haltung()
+    elseif name == 'annehmen' and res[1] and anruf then
+        anruf.status = 'aktiv'
+    elseif name == 'simEntnehmen' and res[1] then
+        SetTimeout(100, schliessen)
+    end
+    cb({ table.unpack(res, 1, res.n) })
+end)
+
+RegisterNUICallback('schliessen', function(_, cb) schliessen() cb(1) end)
+
+RegisterNUICallback('tippen', function(d, cb)
+    tippt = d.an == true
+    if offen then SetNuiFocusKeepInput(not tippt) end
+    cb(1)
+end)
+
+RegisterNUICallback('lampe', function(d, cb)
+    lampe(d.an == true)
+    cb(1)
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    if offen then SetNuiFocus(false, false) end
+    propAus()
+end)
+
+RegisterNetEvent('qbx_core:client:playerLoggedOut', function()
+    schliessen()
+    imei, akku, anruf, powerbankSlot, taschenlampe = nil, nil, nil, nil, false
+end)
