@@ -112,6 +112,24 @@ CreateThread(function()
     EndTextCommandSetBlipName(blip)
 end)
 
+---[E]-Interaktion zusätzlich zu ox_target (Alt). `visible` optional.
+local function interactionPoint(coords, label, icon, onSelect, visible)
+    local shown = false
+    lib.points.new({
+        coords = coords,
+        distance = 3.0,
+        nearby = function(self)
+            local show = self.currentDistance < 2.2 and not cache.vehicle and (not visible or visible())
+            if show and not shown then lib.showTextUI(('[E] %s'):format(label), { icon = icon }) shown = true end
+            if not show and shown then lib.hideTextUI() shown = false end
+            if show and IsControlJustReleased(0, 38) then CreateThread(onSelect) end
+        end,
+        onExit = function() if shown then lib.hideTextUI() shown = false end end,
+    })
+end
+
+interactionPoint(Config.Office.clerk.coords.xyz, Config.Office.label, 'id-card', openOffice)
+
 local clerk
 local point = lib.points.new({ coords = Config.Office.clerk.coords.xyz, distance = 50.0 })
 

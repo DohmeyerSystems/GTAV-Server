@@ -495,6 +495,21 @@ spawnNpc(Config.CitizenOffice.npc, {
     { name = 'ds_dok_office', icon = 'fa-solid fa-id-card', label = 'Bürgeramt: Ersatzdokumente', distance = 3.0, onSelect = openCitizenOffice },
 }, { label = 'Bürgeramt', icon = 'id-card', onSelect = openCitizenOffice })
 
+do
+    local shown = false
+    lib.points.new({
+        coords = Config.WeaponOffice.coords,
+        distance = 3.0,
+        nearby = function(self)
+            local show = self.currentDistance < 2.2 and not cache.vehicle
+            if show and not shown then lib.showTextUI(('[E] Waffenschein beantragen (%s)'):format(formatMoney(Config.Fees.weapon)), { icon = 'gun' }) shown = true end
+            if not show and shown then lib.hideTextUI() shown = false end
+            if show and IsControlJustReleased(0, 38) then CreateThread(function() runExam('weapon') end) end
+        end,
+        onExit = function() if shown then lib.hideTextUI() shown = false end end,
+    })
+end
+
 exports.ox_target:addSphereZone({
     coords = Config.WeaponOffice.coords,
     radius = 1.2,

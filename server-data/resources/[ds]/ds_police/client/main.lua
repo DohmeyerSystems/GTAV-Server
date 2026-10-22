@@ -293,6 +293,29 @@ local function isCopAny()
     return job ~= nil and job.type == Config.JobType
 end
 
+---[E]-Interaktion zusätzlich zu ox_target (Alt). `visible` optional.
+local function interactionPoint(coords, label, icon, onSelect, visible)
+    local shown = false
+    lib.points.new({
+        coords = coords,
+        distance = 3.0,
+        nearby = function(self)
+            local show = self.currentDistance < 2.2 and not cache.vehicle and (not visible or visible())
+            if show and not shown then lib.showTextUI(('[E] %s'):format(label), { icon = icon }) shown = true end
+            if not show and shown then lib.hideTextUI() shown = false end
+            if show and IsControlJustReleased(0, 38) then CreateThread(onSelect) end
+        end,
+        onExit = function() if shown then lib.hideTextUI() shown = false end end,
+    })
+end
+
+for index, station in ipairs(Config.Stations) do
+    interactionPoint(station.duty, 'Dienst an/aus', 'clipboard-user', function() TriggerServerEvent('ds_police:server:toggleDuty', index) end, isCopAny)
+    interactionPoint(station.cloakroom, 'Umkleide', 'shirt', openCloakroom, isCopAny)
+    interactionPoint(station.garage.menu, 'Fuhrpark', 'warehouse', function() openGarage(index) end, isCopOnDuty)
+    interactionPoint(station.laptop, 'Polizei-Computer (MDT)', 'laptop', function() TriggerEvent('ds_mdt:client:open') end, isCopOnDuty)
+end
+
 for index, station in ipairs(Config.Stations) do
     exports.ox_target:addSphereZone({ coords = station.duty, radius = 1.2, options = {
         { name = 'ds_police_duty', icon = 'fa-solid fa-clipboard-user', label = 'Dienst an/aus', canInteract = isCopAny,
