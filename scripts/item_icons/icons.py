@@ -185,6 +185,21 @@ ICONS['repairkit'] = svg('''
 <circle cx="200" cy="108" r="14" fill="#3ee08f"/><path d="M193 108 l5 5 9 -10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>''',
     lg('case', '#7c5cff', '#3b2a9b') + lg('steel', '#f1f5f9', '#94a3b8', '1', '1'))
 
+ICONS['autoscheibe'] = svg('''
+<path d="M36 176 L74 82 Q128 70 182 82 L220 176 Q128 188 36 176z" fill="url(#glas)" stroke="#1f2937" stroke-width="8" stroke-linejoin="round"/>
+<path d="M72 150 q16 -54 56 -66" stroke="#fff" stroke-opacity=".7" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M100 160 q10 -26 30 -36" stroke="#fff" stroke-opacity=".4" stroke-width="6" fill="none" stroke-linecap="round"/>
+''', lg('glas', '#a5f3fc', '#0e7490', '1', '1'))
+
+ICONS['autoshampoo'] = svg('''
+<path d="M60 96 h96 l-8 112 a10 10 0 0 1 -10 9 h-60 a10 10 0 0 1 -10 -9z" fill="url(#eimer)"/>
+<path d="M58 96 q50 -56 100 0" stroke="#94a3b8" stroke-width="6" fill="none"/>
+<ellipse cx="108" cy="96" rx="48" ry="10" fill="#e0f2fe"/>
+''' + ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" opacity=".9"/>' for x, y, r in [(90, 86, 12), (108, 80, 15), (128, 86, 11), (118, 70, 8)]) + '''
+<rect x="150" y="128" width="70" height="48" rx="16" fill="url(#schwamm)"/>
+''' + ''.join(f'<circle cx="{160+i*14}" cy="{142+(i%2)*14}" r="3" fill="#a16207" opacity=".5"/>' for i in range(4)) + '''
+<path d="M63 140 h90 l-2 24 h-86z" fill="#22d3ee" opacity=".55"/>''', lg('eimer', '#7c5cff', '#3b2a9b') + lg('schwamm', '#fde047', '#eab308'))
+
 # ---------- Medizin ----------
 def kreuz(cx, cy, s, fill='#fff'):
     return f'<rect x="{cx-s/6}" y="{cy-s/2}" width="{s/3}" height="{s}" rx="3" fill="{fill}"/><rect x="{cx-s/2}" y="{cy-s/6}" width="{s}" height="{s/3}" rx="3" fill="{fill}"/>'

@@ -309,8 +309,10 @@ for _, door in ipairs(DOORS) do
         name = 'ds_fz_tuer_' .. door.index,
         icon = door.index == 5 and 'fa-solid fa-box-open' or door.index == 4 and 'fa-solid fa-car-burst' or 'fa-solid fa-door-open',
         label = ('%s öffnen/schließen'):format(door.label),
-        bones = { door.bone },
-        distance = Config.OutsideDistance,
+        -- Haube/Kofferraum über Position (vorne/hinten), nicht jedes Modell hat die Bones
+        bones = door.index < 4 and { door.bone } or nil,
+        offset = door.index == 4 and vec3(0.5, 1.0, 0.5) or door.index == 5 and vec3(0.5, 0.0, 0.5) or nil,
+        distance = door.index >= 4 and 2.0 or Config.OutsideDistance,
         canInteract = function(entity)
             return not cache.vehicle and GetIsDoorValid(entity, door.index) and GetVehicleDoorLockStatus(entity) ~= 2
         end,

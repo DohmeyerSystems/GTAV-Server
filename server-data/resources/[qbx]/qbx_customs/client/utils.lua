@@ -28,6 +28,10 @@ function InstallMod(duplicate, mod, props, level)
     end
 
     local success = lib.callback.await('qbx_customs:server:pay', false, mod, level)
+    if success and mod ~= 'repair' and cache.vehicle then
+        -- [ds_mechaniker] gekaufte Teile müssen noch eingebaut werden (Arbeitsschritte, bis dahin Motor gesperrt)
+        TriggerServerEvent('ds_mechaniker:server:tuningOffen', VehToNet(cache.vehicle), mod)
+    end
     if success then
         exports.qbx_core:Notify(
             props?.title or locale('notifications.props.installTitle'),

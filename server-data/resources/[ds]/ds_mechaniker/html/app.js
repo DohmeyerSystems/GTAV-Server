@@ -155,7 +155,7 @@ function partCard(p, i, elektro) {
         btn.textContent = 'Nicht nötig';
     } else if (p.aktion) {
         need.append(document.createTextNode(p.aktion));
-        btn.textContent = p.grund || 'Abpumpen';
+        btn.textContent = p.grund || p.knopf || 'Arbeit beginnen';
         btn.disabled = !!p.grund;
         btn.addEventListener('click', () => post('reparieren', { key: p.key }));
     } else if (p.menge) {

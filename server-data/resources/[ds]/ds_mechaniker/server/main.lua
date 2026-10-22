@@ -317,14 +317,36 @@ local function itemCount(src, item)
     return exports.ox_inventory:Search(src, 'count', item) or 0
 end
 
-local function diagnose(src, veh, raeder)
+local function tuningText(gruppen)
+    local t = {}
+    for key, label in pairs(Config.TuningGruppen) do
+        if gruppen[key] then t[#t + 1] = label end
+    end
+    table.sort(t)
+    return table.concat(t, ', ')
+end
+
+local function diagnose(src, veh, raeder, scheiben)
     local state = ensureZustand(veh)
     local werkstatt = inWerkstatt(src) ~= nil
     local hasTools = itemCount(src, Config.Werkzeug) > 0
     local teile = {}
     if Entity(veh).state.ds_fehlbetankung then
-        teile[1] = { key = 'tank', label = 'Kraftstoff', wert = 0, aktion = 'Falscher Kraftstoff im Tank – abpumpen',
+        teile[1] = { key = 'tank', label = 'Kraftstoff', wert = 0, aktion = 'Falscher Kraftstoff im Tank – abpumpen', knopf = 'Abpumpen',
             grund = not hasTools and 'Werkzeugkasten fehlt' or nil }
+    end
+    local tuning = Entity(veh).state.ds_tuning
+    if tuning then
+        teile[#teile + 1] = { key = 'tuning', label = 'Tuning-Einbau', wert = 0, aktion = ('Bestellte Teile: %s – Einbau ausstehend, Motor gesperrt'):format(tuningText(tuning)),
+            knopf = 'Einbauen', grund = not hasTools and 'Werkzeugkasten fehlt' or nil }
+    end
+    scheiben = clamp(math.floor(tonumber(scheiben) or 0), 0, 6)
+    if scheiben > 0 then
+        local c = Config.Scheiben
+        local entry = { key = c.key, label = c.label, wert = math.max(0, 100 - scheiben * 25), item = c.item, ziel = 100, menge = scheiben,
+            vorhanden = itemCount(src, c.item), itemLabel = exports.ox_inventory:Items(c.item)?.label or c.item }
+        if not hasTools then entry.grund = 'Werkzeugkasten fehlt' elseif entry.vorhanden < entry.menge then entry.grund = 'Teile fehlen' end
+        teile[#teile + 1] = entry
     end
     for _, teil in ipairs(Config.Teile) do
         local wert = wertVon(veh, state, teil.key)
@@ -348,12 +370,13 @@ local function diagnose(src, veh, raeder)
     return { teile = teile, km = state.km, werkstatt = werkstatt, werkzeug = hasTools }
 end
 
-lib.callback.register('ds_mechaniker:server:diagnose', function(src, netId, raeder)
+lib.callback.register('ds_mechaniker:server:diagnose', function(src, netId, raeder, scheiben)
     if not isMechanic(src) then return end
     if itemCount(src, Config.Diagnosegeraet) < 1 then return { fehler = 'Du hast kein Diagnosegerät dabei (Spind → Werkzeugausgabe).' } end
     local veh = vehicleFromNet(netId)
     if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return { fehler = 'Fahrzeug nicht mehr in der Nähe.' } end
-    local d = diagnose(src, veh, clamp(math.floor(tonumber(raeder) or 4), 2, 6))
+    local d = diagnose(src, veh, clamp(math.floor(tonumber(raeder) or 4), 2, 6), scheiben)
+    d.probefahrt = Entity(veh).state.ds_probefahrt
     local w = inWerkstatt(src)
     if w then
         for _, t in ipairs(d.teile) do
@@ -371,9 +394,11 @@ end
 
 ---Prüft, ob eine Reparatur möglich ist
 ---@return table|false info, string? fehler
-local function pruefen(src, netId, key, raeder)
+local SONDER = { tank = Config.TankAbpumpen, scheiben = Config.Scheiben, tuning = Config.TuningEinbau }
+
+local function pruefen(src, netId, key, raeder, scheiben)
     if not isMechanic(src) then return false, 'Nur Mechaniker im Dienst.' end
-    local teil = TEILE[key] or (key == 'tank' and Config.TankAbpumpen) or nil
+    local teil = TEILE[key] or SONDER[key]
     local veh = vehicleFromNet(netId)
     if not teil or not veh then return false, 'Fahrzeug nicht gefunden.' end
     if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 15.0 then return false, 'Zu weit vom Fahrzeug entfernt.' end
@@ -382,6 +407,19 @@ local function pruefen(src, netId, key, raeder)
     if key == 'tank' then
         if not Entity(veh).state.ds_fehlbetankung or not started('ds_tankstelle') then return false, 'Hier gibt es nichts abzupumpen.' end
         return { veh = veh, teil = teil, raeder = raeder }
+    end
+    if key == 'tuning' then
+        local gruppen = Entity(veh).state.ds_tuning
+        if not gruppen then return false, 'Hier ist kein Tuning-Einbau offen.' end
+        return { veh = veh, teil = teil, raeder = raeder, gruppen = gruppen }
+    end
+    if key == 'scheiben' then
+        local anzahl = clamp(math.floor(tonumber(scheiben) or 0), 0, 6)
+        if anzahl == 0 then return false, 'Alle Scheiben sind heil.' end
+        if itemCount(src, teil.item) < anzahl then
+            return false, ('Dir fehlen Ersatzteile: %dx %s (Lager/Großhandel).'):format(anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item)
+        end
+        return { veh = veh, teil = teil, raeder = raeder, anzahl = anzahl, scheiben = anzahl }
     end
     local state = ensureZustand(veh)
     local ziel = zielVon(teil, inWerkstatt(src) ~= nil)
@@ -395,11 +433,11 @@ local function pruefen(src, netId, key, raeder)
     return { veh = veh, teil = teil, raeder = raeder, state = state, ziel = ziel, wert = wert, anzahl = anzahl }
 end
 
-lib.callback.register('ds_mechaniker:server:arbeitStart', function(src, netId, key, raeder)
-    local info, err = pruefen(src, netId, key, raeder)
+lib.callback.register('ds_mechaniker:server:arbeitStart', function(src, netId, key, raeder, scheiben)
+    local info, err = pruefen(src, netId, key, raeder, scheiben)
     if not info then return { fehler = err } end
-    laufend[src] = { netId = netId, key = key, start = os.time(), raeder = info.raeder }
-    return { ok = true, anzahl = info.anzahl, ziel = info.ziel, werkstatt = inWerkstatt(src) ~= nil, raeder = info.raeder }
+    laufend[src] = { netId = netId, key = key, start = os.time(), raeder = info.raeder, scheiben = info.scheiben }
+    return { ok = true, anzahl = info.anzahl, ziel = info.ziel, werkstatt = inWerkstatt(src) ~= nil, raeder = info.raeder, gruppen = info.gruppen }
 end)
 
 lib.callback.register('ds_mechaniker:server:arbeitAbbruch', function(src)
@@ -411,7 +449,7 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
     local job = laufend[src]
     laufend[src] = nil
     if not job or job.netId ~= netId or job.key ~= key then return false, 'Keine laufende Arbeit an diesem Fahrzeug.' end
-    local info, err = pruefen(src, netId, key, job.raeder)
+    local info, err = pruefen(src, netId, key, job.raeder, job.scheiben)
     if not info then return false, err end
     local veh, teil = info.veh, info.teil
     if os.time() - job.start < minZeit(teil, info.raeder) then return false, 'So schnell geht das nicht – Arbeit nicht ordentlich erledigt.' end
@@ -424,8 +462,25 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
         return true, 'Tank abgepumpt. Jetzt mit dem richtigen Kraftstoff tanken.'
     end
 
+    if key == 'tuning' then
+        Entity(veh).state:set('ds_tuning', nil, true)
+        arbeit[src] = arbeit[src] or {}
+        table.insert(arbeit[src], { text = ('Tuning-Einbau (%s)'):format(tuningText(info.gruppen)), betrag = teil.lohn })
+        log(('%s baut Tuningteile ein (%s) – %s'):format(charName(src), tuningText(info.gruppen), GetVehicleNumberPlateText(veh)), { source = src })
+        return true, 'Tuningteile eingebaut – der Motor lässt sich wieder starten.'
+    end
+
     local anzahl = info.anzahl
     if not exports.ox_inventory:RemoveItem(src, teil.item, anzahl) then return false, 'Teile konnten nicht entnommen werden.' end
+
+    if key == 'scheiben' then
+        applyOwner(veh, src, 'scheiben')
+        arbeit[src] = arbeit[src] or {}
+        table.insert(arbeit[src], { text = ('Scheiben (%dx %s)'):format(anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item),
+            betrag = math.floor((Config.Grosshandel.preise[teil.item] or 0) * anzahl * Config.Aufschlag + teil.lohn) })
+        log(('%s tauscht %d Scheibe(n) – %s'):format(charName(src), anzahl, GetVehicleNumberPlateText(veh)), { source = src })
+        return true, ('%d Scheibe(n) erneuert.'):format(anzahl)
+    end
 
     -- Sorgfalt: der erste Fehler ist frei, danach sinkt die Qualität
     fehler = clamp(math.floor(tonumber(fehler) or 0), 0, 50)
@@ -1253,6 +1308,40 @@ exports('notfallkit', function(event, _, inventory)
     if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 6.0 then return false end
     mindestens(veh, src, Config.Notreparatur, true)
     log(('%s nutzt ein Pannen-Notfallset (%s)'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
+end)
+
+lib.callback.register('ds_mechaniker:server:waschStart', function(src, netId)
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return false, 'Fahrzeug nicht gefunden.' end
+    if itemCount(src, Config.Waschen.item) < 1 then return false, 'Du brauchst Autoshampoo.' end
+    laufend[src] = { netId = netId, key = 'waschen', start = os.time() }
+    return true
+end)
+
+lib.callback.register('ds_mechaniker:server:waschen', function(src, netId)
+    local job = laufend[src]
+    laufend[src] = nil
+    local veh = vehicleFromNet(netId)
+    if not job or job.key ~= 'waschen' or job.netId ~= netId or not veh then return false, 'Nicht möglich.' end
+    if os.time() - job.start < Config.Waschen.minZeit then return false, 'So schnell wird kein Auto sauber.' end
+    if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return false, 'Zu weit vom Fahrzeug entfernt.' end
+    if not exports.ox_inventory:RemoveItem(src, Config.Waschen.item, 1) then return false, 'Kein Autoshampoo mehr.' end
+    applyOwner(veh, src, 'waschen')
+    return true, 'Fahrzeug glänzt wieder.'
+end)
+
+-- qbx_customs (Override) meldet gekaufte Tuningteile: Einbau steht aus, bis dahin springt der Motor nicht an
+local TUNING_MOD = { [11] = 'motor', [18] = 'motor', [12] = 'bremsen', [13] = 'getriebe', [15] = 'fahrwerk', colors = 'lack', cosmetic = 'anbau' }
+RegisterNetEvent('ds_mechaniker:server:tuningOffen', function(netId, mod)
+    local src = source
+    if not isMechanic(src) then return end
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return end
+    local gruppe = TUNING_MOD[mod] or (type(mod) == 'number' and 'anbau') or nil
+    if not gruppe then return end
+    local offen = Entity(veh).state.ds_tuning or {}
+    offen[gruppe] = true
+    Entity(veh).state:set('ds_tuning', offen, true)
 end)
 
 exports('reparaturkit', function(event, _, inventory)

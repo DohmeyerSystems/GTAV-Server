@@ -108,7 +108,8 @@ end
 local function reparieren(key)
     local d = diag
     if not d or not DoesEntityExist(d.veh) then diag = nil return wNotify('Kein Fahrzeug angeschlossen.', 'error') end
-    local info = lib.callback.await('ds_mechaniker:server:arbeitStart', false, d.netId, key, d.raeder)
+    local scheiben = KaputteScheiben(d.veh)
+    local info = lib.callback.await('ds_mechaniker:server:arbeitStart', false, d.netId, key, d.raeder, scheiben)
     if not info or info.fehler then
         wNotify(info and info.fehler or 'Nicht möglich.', 'error')
         return OpenWerkstattTablet('diagnose')
@@ -151,7 +152,7 @@ end)
 RegisterNUICallback('diagnose', function(_, cb)
     pruefeVerbindung()
     if not diag then return cb({ keins = true }) end
-    local daten = lib.callback.await('ds_mechaniker:server:diagnose', false, diag.netId, diag.raeder)
+    local daten = lib.callback.await('ds_mechaniker:server:diagnose', false, diag.netId, diag.raeder, KaputteScheiben(diag.veh))
     if not daten or daten.fehler then return cb({ fehler = daten and daten.fehler or 'Diagnose nicht möglich.' }) end
     local kraftstoff = GetResourceState('ds_tankstelle') == 'started' and exports.ds_tankstelle:KraftstoffInfo(diag.veh) or nil
     cb({ fahrzeug = { name = vehicleName(diag.veh), kennzeichen = GetVehicleNumberPlateText(diag.veh), elektro = diag.elektro, kraftstoff = kraftstoff }, daten = daten })

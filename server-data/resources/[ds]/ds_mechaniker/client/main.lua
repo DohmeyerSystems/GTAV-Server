@@ -28,6 +28,17 @@ end
 
 ---Arbeitsanimation am Fahrzeug mit Fortschrittsbalken
 ---@return boolean fertig
+local SCHEIBEN = { [0] = 'window_lf', [1] = 'window_rf', [2] = 'window_lr', [3] = 'window_rr', [6] = 'windscreen', [7] = 'windscreen_r' }
+
+---Anzahl zerbrochener Scheiben (heruntergelassene Fenster zählen nicht)
+function KaputteScheiben(veh)
+    local n, offen = 0, Entity(veh).state.ds_fenster or {}
+    for i, bone in pairs(SCHEIBEN) do
+        if GetEntityBoneIndexByName(veh, bone) ~= -1 and not IsVehicleWindowIntact(veh, i) and not offen[tostring(i)] then n = n + 1 end
+    end
+    return n
+end
+
 function WorkOnVehicle(veh, art, dauer, label)
     TaskTurnPedToFaceEntity(cache.ped, veh, 800)
     Wait(800)
@@ -71,6 +82,14 @@ RegisterNetEvent('ds_mechaniker:client:anwenden', function(netId, art, wert)
             if b then SetVehicleTyreBurst(veh, i, true, 1000.0) end
         end
         if wert < 1000 then SetVehicleBodyHealth(veh, wert + 0.0) end
+    elseif art == 'waschen' then
+        SetVehicleDirtLevel(veh, 0.0)
+        WashDecalsFromVehicle(veh, 1.0)
+    elseif art == 'scheiben' then
+        for i = 0, 7 do FixVehicleWindow(veh, i) end
+        if Entity(veh).state.ds_fenster then
+            for i = 0, 3 do if Entity(veh).state.ds_fenster[tostring(i)] then RollDownWindow(veh, i) end end
+        end
     elseif art == 'reifen' or art == 'reifenFlicken' then
         for i = 0, 7 do SetVehicleTyreFixed(veh, i) end
     end
@@ -299,7 +318,9 @@ end)
 
 ---Für ds_fahrzeug: Springt der Motor an?
 exports('CanStartEngine', function(veh)
-    if not veh or exempt(veh) then return true end
+    if not veh then return true end
+    if Entity(veh).state.ds_tuning then return false, 'Die bestellten Tuningteile sind noch nicht eingebaut (Werkstatt).' end
+    if exempt(veh) then return true end
     local engine = GetVehicleEngineHealth(veh)
     if engine <= 100 then return false, 'Der Motor springt nicht an – Motorschaden.' end
     if engine < 300 and math.random() < 0.5 then return false, 'Der Motor stottert und geht wieder aus. Nochmal versuchen …' end

@@ -14,6 +14,7 @@ shared_scripts {
 client_scripts {
     'client/main.lua',
     'client/arbeit.lua',
+    'client/fahrzeug.lua',
     'client/werkstatt.lua',
     'client/tablet.lua',
 }

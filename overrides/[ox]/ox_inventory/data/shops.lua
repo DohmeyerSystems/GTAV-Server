@@ -24,6 +24,7 @@ return {
 			{ name = 'brandsalbe', price = 9 },
 			{ name = 'medikit', price = 45 },
 			{ name = 'notfallkit', price = 450 }, -- [ds_mechaniker]
+			{ name = 'autoshampoo', price = 8 },
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
 			vec3(-3038.71, 585.9, 7.9),

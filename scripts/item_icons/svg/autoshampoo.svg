@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="eimer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#3b2a9b"/></linearGradient><linearGradient id="schwamm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#eab308"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+
+<path d="M60 96 h96 l-8 112 a10 10 0 0 1 -10 9 h-60 a10 10 0 0 1 -10 -9z" fill="url(#eimer)"/>
+<path d="M58 96 q50 -56 100 0" stroke="#94a3b8" stroke-width="6" fill="none"/>
+<ellipse cx="108" cy="96" rx="48" ry="10" fill="#e0f2fe"/>
+<circle cx="90" cy="86" r="12" fill="#fff" opacity=".9"/><circle cx="108" cy="80" r="15" fill="#fff" opacity=".9"/><circle cx="128" cy="86" r="11" fill="#fff" opacity=".9"/><circle cx="118" cy="70" r="8" fill="#fff" opacity=".9"/>
+<rect x="150" y="128" width="70" height="48" rx="16" fill="url(#schwamm)"/>
+<circle cx="160" cy="142" r="3" fill="#a16207" opacity=".5"/><circle cx="174" cy="156" r="3" fill="#a16207" opacity=".5"/><circle cx="188" cy="142" r="3" fill="#a16207" opacity=".5"/><circle cx="202" cy="156" r="3" fill="#a16207" opacity=".5"/>
+<path d="M63 140 h90 l-2 24 h-86z" fill="#22d3ee" opacity=".55"/>
+</svg>

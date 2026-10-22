@@ -89,6 +89,16 @@ Config.Teile = {
 -- Nach Fehlbetankung (ds_tankstelle): Tank abpumpen, auch unterwegs, ohne Ersatzteile
 Config.TankAbpumpen = { key = 'tank', label = 'Tank abpumpen (Fehlbetankung)', minZeit = 15, lohn = 250 }
 
+-- Scheiben (zerbrochene Fenster/Front-/Heckscheibe): 1 Autoscheibe je kaputter Scheibe, auch unterwegs
+Config.Scheiben = { key = 'scheiben', label = 'Scheiben', item = 'autoscheibe', minZeit = 20, lohn = 150 }
+
+-- Tuning (qbx_customs): gekaufte Teile müssen erst eingebaut werden, bis dahin springt der Motor nicht an
+Config.TuningEinbau = { key = 'tuning', label = 'Tuning-Einbau', minZeit = 25, lohn = 250 }
+Config.TuningGruppen = { motor = 'Motor/Turbo', bremsen = 'Bremsen', getriebe = 'Getriebe', fahrwerk = 'Fahrwerk', anbau = 'Anbauteile/Felgen', lack = 'Lack' }
+
+-- Waschen (alle Spieler, Item aus dem 24/7)
+Config.Waschen = { item = 'autoshampoo', minZeit = 18 }
+
 -- Arbeitsschritte (Minigame): pro Fehler ab dem zweiten sinkt die erreichte Qualität um `fehlerAbzug` %, höchstens `maxAbzug`
 Config.Arbeit = {
     fehlerAbzug = 3,
@@ -172,6 +182,7 @@ Config.Grosshandel = {
         notfallkit = 150,
         diagnosegeraet = 400,
         repairkit = 2500,
+        autoscheibe = 220,
     },
 }
 

@@ -522,8 +522,88 @@ ABLAUF.tank = function()
     }
 end
 
+ABLAUF.waschen = function()
+    local list = {
+        { ziel = 'ablage', text = 'Eimer mit Wasser und Autoshampoo bereitstellen', anim = 'heben', dauer = 1500, objekt = 'wanne' },
+    }
+    for _, s in ipairs({ { 'vorne', 'Front' }, { 'links', 'linke Seite' }, { 'hinten', 'Heck' }, { 'rechts', 'rechte Seite' } }) do
+        list[#list + 1] = { ziel = s[1], text = ('Einschäumen und schrubben (%s)'):format(s[2]), anim = 'schleifen', dauer = 3500 }
+    end
+    list[#list + 1] = { ziel = 'links', text = 'Mit klarem Wasser abspülen', anim = 'schleifen', warten = 4000 }
+    list[#list + 1] = { ziel = 'rechts', text = 'Trockenledern – keine Wasserflecken', anim = 'schleifen', dauer = 3000, check = { 'easy' }, fehlerText = 'Schlieren – nochmal nachwischen.' }
+    list[#list + 1] = { ziel = 'ablage', text = 'Eimer wegräumen', anim = 'heben', dauer = 1200, objektWeg = 'wanne' }
+    return list
+end
+
+ABLAUF.scheiben = function()
+    local list = {}
+    bereitlegen(list)
+    list[#list + 1] = { ziel = 'links', text = 'Glassplitter entfernen, Innenraum absaugen', anim = 'schleifen', dauer = 3500 }
+    list[#list + 1] = { ziel = 'vorne', text = 'Alte Kleberaupe abschneiden', anim = 'haube', dauer = 3000, check = { 'easy' }, fehlerText = 'Lack angeritzt – vorsichtiger schneiden.' }
+    list[#list + 1] = { ziel = 'ablage', text = 'Neue Scheibe(n) holen', anim = 'heben', dauer = 1200, tragen = 'kiste' }
+    list[#list + 1] = { ziel = 'vorne', text = 'Kleber in einer durchgehenden Raupe auftragen', anim = 'haube', dauer = 3000, ablegen = true, check = { 'medium' },
+        fehlerText = 'Kleberaupe unterbrochen – würde undicht. Nochmal.' }
+    list[#list + 1] = { ziel = 'vorne', text = 'Scheibe einsetzen und gleichmäßig andrücken', anim = 'haube', dauer = 3500, check = { 'medium' }, fehlerText = 'Scheibe sitzt schief – neu ausrichten.' }
+    list[#list + 1] = { ziel = 'vorne', text = 'Kleber aushärten lassen', anim = 'pruefen', warten = 8000 }
+    einpacken(list)
+    return list
+end
+
+local TUNING = {
+    motor = function(list)
+        list[#list + 1] = { ziel = 'ablage', text = 'Tuningteile für den Motor holen', anim = 'heben', dauer = 1200, tragen = 'kiste' }
+        list[#list + 1] = { ziel = 'motor', text = 'Haube öffnen, Ansaugung und Turbolader montieren', anim = 'haube', dauer = 5000, ablegen = true, haube = 'auf',
+            check = { 'medium', 'medium' }, fehlerText = 'Ladeluftschlauch nicht dicht – nochmal.' }
+        list[#list + 1] = { ziel = 'motor', text = 'Steuergerät neu programmieren', anim = 'pruefen', warten = 5000 }
+        list[#list + 1] = { ziel = 'motor', text = 'Probelauf, Haube schließen', anim = 'pruefen', warten = 4000, motorAn = true, haube = 'zu' }
+    end,
+    bremsen = function(list, ctx)
+        for i = 1, math.min(2, #ctx.raeder) do
+            local b = ctx.raeder[i]
+            list[#list + 1] = { ziel = b, text = 'Sportbremsanlage montieren', anim = 'rad', dauer = 3500, check = { 'medium' }, fehlerText = 'Sattel nicht fest – nochmal.' }
+        end
+    end,
+    getriebe = function(list)
+        list[#list + 1] = { ziel = 'unten', text = 'Sportgetriebe und Kupplung einbauen', anim = 'unten', dauer = 6000, check = { 'medium', 'hard' }, fehlerText = 'Getriebe verkantet – neu ausrichten.' }
+    end,
+    fahrwerk = function(list, ctx)
+        for _, b in ipairs(ctx.raeder) do
+            list[#list + 1] = { ziel = b, text = 'Gewindefahrwerk einbauen', anim = 'rad', dauer = 3000, check = { 'easy' } }
+        end
+        list[#list + 1] = { ziel = 'vorne', text = 'Spur und Sturz einstellen', anim = 'pruefen', dauer = 3000, check = { 'medium' }, fehlerText = 'Spur stimmt nicht – nachjustieren.' }
+    end,
+    lack = function(list)
+        list[#list + 1] = { ziel = 'vorne', text = 'Fahrzeug abkleben', anim = 'schleifen', dauer = 3000 }
+        list[#list + 1] = { ziel = 'links', text = 'Anschleifen', anim = 'schleifen', dauer = 3500 }
+        list[#list + 1] = { ziel = 'rechts', text = 'Lackieren – gleichmäßig, ohne Läufer', anim = 'schleifen', dauer = 4000, check = { 'medium' }, fehlerText = 'Läufer im Lack – anschleifen und nochmal.' }
+        list[#list + 1] = { ziel = 'hinten', text = 'Klarlack auftragen und trocknen lassen', anim = 'pruefen', warten = 6000 }
+    end,
+    anbau = function(list)
+        list[#list + 1] = { ziel = 'ablage', text = 'Anbauteile holen', anim = 'heben', dauer = 1200, tragen = 'kiste' }
+        list[#list + 1] = { ziel = 'vorne', text = 'Anbauteile montieren', anim = 'haube', dauer = 4000, ablegen = true, check = { 'easy' } }
+        list[#list + 1] = { ziel = 'rechts', text = 'Ausrichten und festschrauben', anim = 'rad', dauer = 3000, check = { 'easy' } }
+    end,
+}
+local TUNING_REIHENFOLGE = { 'motor', 'getriebe', 'bremsen', 'fahrwerk', 'anbau', 'lack' }
+
+ABLAUF.tuning = function(ctx)
+    local list = {}
+    bereitlegen(list)
+    local hoch = ctx.gruppen.bremsen or ctx.gruppen.getriebe or ctx.gruppen.fahrwerk
+    if hoch then anhebenSchritt(list, ctx) end
+    for _, g in ipairs(TUNING_REIHENFOLGE) do
+        if ctx.gruppen[g] and g ~= 'lack' and g ~= 'anbau' then TUNING[g](list, ctx) end
+    end
+    if hoch then absenkenSchritt(list, ctx) end
+    if ctx.gruppen.anbau then TUNING.anbau(list, ctx) end
+    if ctx.gruppen.lack then TUNING.lack(list, ctx) end
+    einpacken(list)
+    return list
+end
+
 local TITEL = { reifen = 'Reifenwechsel', oel = 'Ölwechsel', bremsen = 'Bremsen erneuern', motor = 'Motor instand setzen', kuehlung = 'Kühlsystem erneuern',
-    karosserie = 'Karosserie instand setzen', getriebe = 'Getriebe & Kupplung tauschen', tank = 'Tank abpumpen' }
+    karosserie = 'Karosserie instand setzen', getriebe = 'Getriebe & Kupplung tauschen', tank = 'Tank abpumpen',
+    waschen = 'Fahrzeug waschen', scheiben = 'Scheiben erneuern', tuning = 'Tuning einbauen' }
 
 ---------------------------------------------------------------------------
 -- Einstieg
@@ -538,7 +618,7 @@ function StarteArbeit(veh, key, info)
         notify('Im Fahrzeug darf niemand sitzen.', 'error')
         return false, 0
     end
-    local ctx = { werkstatt = info.werkstatt, raeder = raeder(veh), zweirad = GetVehicleClass(veh) == 8 }
+    local ctx = { werkstatt = info.werkstatt, raeder = raeder(veh), zweirad = GetVehicleClass(veh) == 8, gruppen = info.gruppen or {} }
     if #ctx.raeder == 0 then ctx.raeder = { 'wheel_lf' } end
     aktiv = { veh = veh, fehler = 0, objekte = {} }
     if RequestVehicleControl(veh) then SetVehicleEngineOn(veh, false, true, true) end
