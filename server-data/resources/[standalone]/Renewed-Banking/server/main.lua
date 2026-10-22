@@ -611,17 +611,29 @@ local function CreateJobAccount(job, initialBalance)
         creator = nil
     }
 
-    local success, errorMsg = MySQL.insert("INSERT INTO bank_accounts_new (id, amount, transactions, auth, isFrozen, creator) VALUES (?, ?, ?, ?, ?, NULL)", {
+    -- [ds] Upstream rief MySQL.insert ohne await: Rückgabe war immer nil → Fehler, Konto fehlte im Speicher,
+    -- der Datensatz lag aber schon in der Datenbank. Jetzt: vorhandenen Datensatz übernehmen, sonst anlegen (await).
+    local vorhanden = MySQL.single.await('SELECT amount, transactions, auth, isFrozen FROM bank_accounts_new WHERE id = ?', { job.name })
+    if vorhanden then
+        local konto = cachedAccounts[job.name]
+        konto.amount = tonumber(vorhanden.amount) or 0
+        konto.frozen = vorhanden.isFrozen == 1
+        konto.transactions = json.decode(vorhanden.transactions or '[]') or {}
+        for _, cid in ipairs(json.decode(vorhanden.auth or '[]') or {}) do konto.auth[cid] = true end
+        return konto
+    end
+
+    local ok, errorMsg = pcall(MySQL.insert.await, "INSERT INTO bank_accounts_new (id, amount, transactions, auth, isFrozen, creator) VALUES (?, ?, ?, ?, ?, NULL)", {
         job.name,
         cachedAccounts[job.name].amount,
         json.encode(cachedAccounts[job.name].transactions), -- Convert transactions to JSON
-        json.encode(cachedAccounts[job.name].auth), -- Convert auth list to JSON
+        json.encode({}), -- Convert auth list to JSON
         cachedAccounts[job.name].frozen
     })
 
     -- Handle potential database errors
-    if not success then
-	cachedAccounts[job.name] = nil
+    if not ok then
+        cachedAccounts[job.name] = nil
         error(("^5[%s]^7-^1[ERROR]^7 %s"):format(currentResourceName, "Database error: " .. tostring(errorMsg)))
     end
 

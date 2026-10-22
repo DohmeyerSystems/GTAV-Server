@@ -109,7 +109,7 @@ end
 
 local function anStaat(betrag, titel, text, von)
     if betrag <= 0 or not started('Renewed-Banking') then return end
-    if bank:getAccountMoney(Config.Staatskonto) == false then bank:CreateJobAccount({ name = Config.Staatskonto, label = 'Staatskasse' }, 0) end
+    if bank:getAccountMoney(Config.Staatskonto) == false then pcall(function() bank:CreateJobAccount({ name = Config.Staatskonto, label = 'Staatskasse' }, 0) end) end
     bank:addAccountMoney(Config.Staatskonto, betrag)
     bank:handleTransaction(Config.Staatskonto, titel, betrag, text, von or titel, 'Staatskasse', 'deposit')
 end
@@ -353,7 +353,8 @@ local function firmaEinrichten(f)
     ox:RegisterStash(lagerId(f), ('Lager – %s'):format(f.name), Config.Lager.slots, Config.Lager.gewicht, nil, GRUPPE)
     if typ.regal then ox:RegisterStash(regalId(f), ('Regal – %s'):format(f.name), Config.Regal.slots, Config.Regal.gewicht, nil, GRUPPE) end
     if started('Renewed-Banking') and bank:getAccountMoney(konto(f)) == false then
-        bank:CreateJobAccount({ name = konto(f), label = f.name }, 0)
+        local ok, err = pcall(function() bank:CreateJobAccount({ name = konto(f), label = f.name }, 0) end)
+        if not ok then log(('Firmenkonto für „%s“ konnte nicht angelegt werden: %s'):format(f.name, tostring(err))) end
     end
     local s = standortVon(f)
     if s and s.shop then uebernommen[s.shop] = f.id end

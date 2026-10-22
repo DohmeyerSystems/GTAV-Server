@@ -40,7 +40,10 @@ end
 
 local function startkapital()
     -- Staatskasse anlegen und einmalig ausstatten
-    if not kontostand(STAAT) then bank:CreateJobAccount({ name = STAAT, label = Config.Staat.label }, 0) end
+    if not kontostand(STAAT) then
+        local ok, err = pcall(function() return bank:CreateJobAccount({ name = STAAT, label = Config.Staat.label }, 0) end)
+        if not ok or not kontostand(STAAT) then return log(('Staatskasse konnte nicht angelegt werden: %s'):format(tostring(err))) end
+    end
     if not hatteStartkapital(STAAT) and (Config.StaatStartkapital or 0) > 0 then
         bank:addAccountMoney(STAAT, Config.StaatStartkapital)
         bank:handleTransaction(STAAT, 'Startkapital', Config.StaatStartkapital, 'Haushalt der Stadt Los Santos', 'Stadt Los Santos', STAAT, 'deposit')
