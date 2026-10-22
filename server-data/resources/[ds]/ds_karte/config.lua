@@ -10,8 +10,8 @@ Config.Scan = {
     recht = 'group.admin',
     strassenRaster = 20,  -- m: Abstand der Abfragepunkte für Straßenknoten
     rasterFein = 50,      -- m: Raster für Zonen, Land/Wasser und Höhe
-    block = 800,          -- m: Blockgröße für das Laden der Straßendaten
-    timeout = 6000,       -- ms: so lange auf Straßendaten eines Blocks warten
+    block = 500,          -- m: Blockgröße für das Laden der Straßendaten
+    timeout = 4000,       -- ms: so lange auf Straßendaten eines Blocks warten (danach wird der Block angeflogen)
 }
 
 -- Hausnummern (aus den Scandaten): je Straßenseite alle „abstand“ Meter eine Nummer, links ungerade, rechts gerade.

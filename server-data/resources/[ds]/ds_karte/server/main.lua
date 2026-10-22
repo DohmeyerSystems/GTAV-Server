@@ -19,8 +19,14 @@ local letzterScan -- bleibt im Speicher, falls das Speichern scheitert (/kartesp
 local function speichern(daten)
     local inhalt = json.encode(daten)
     if SaveResourceFile(RES, 'data/karte.json', inhalt, -1) then return true end
-    local pfad = ('%s/data/karte.json'):format(GetResourcePath(RES))
+    local ordner = ('%s/data'):format(GetResourcePath(RES))
+    local pfad = ordner .. '/karte.json'
     local f, err = io.open(pfad, 'w')
+    if not f then
+        -- Ordner fehlt (unvollständiges Deploy?): anlegen und erneut versuchen
+        pcall(os.execute, ('mkdir -p "%s"'):format(ordner))
+        f, err = io.open(pfad, 'w')
+    end
     if f then
         f:write(inhalt)
         f:close()

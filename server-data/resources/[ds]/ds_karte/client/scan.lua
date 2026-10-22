@@ -4,6 +4,30 @@
 -- Modus „teleport“: fliegt jeden Block an, falls Straßendaten aus der Ferne nicht laden.
 
 local laeuft = false
+local versteckt -- Startposition, solange der Spieler zum Anfliegen unsichtbar ist
+
+local function verstecken(ped)
+    if versteckt then return end
+    versteckt = GetEntityCoords(ped)
+    FreezeEntityPosition(ped, true)
+    SetEntityVisible(ped, false, false)
+    SetEntityInvincible(ped, true)
+end
+
+local function zurueck(ped)
+    if not versteckt then return end
+    SetEntityCoordsNoOffset(ped, versteckt.x, versteckt.y, versteckt.z, false, false, false)
+    FreezeEntityPosition(ped, false)
+    SetEntityVisible(ped, true, false)
+    SetEntityInvincible(ped, false)
+    versteckt = nil
+end
+
+local function strassenLaden(bx, by, x2, y2, timeout)
+    local ende = GetGameTimer() + timeout
+    while not RequestPathsPreferAccurateBoundingstruct(bx, by, x2, y2) and GetGameTimer() < ende do Wait(50) end
+    return AreNodesLoadedForArea(bx, by, x2, y2)
+end
 
 local function notify(msg, kind) lib.notify({ title = 'Kartenscan', description = msg, type = kind or 'inform', duration = 10000 }) end
 local function fortschritt(text) lib.showTextUI(text, { icon = 'map', position = 'top-center' }) end
@@ -68,13 +92,16 @@ local function strassenScan(B, S, teleport, raster)
             local x2, y2 = bx + S.block, by + S.block
             if not blockHatLand(raster, B, bx, by, x2, y2) then goto weiter end
             fortschritt(('Kartenscan 2/2: Straßen, Block %d/%d (%d Knoten)'):format(bloecke, anzahl, gesamt))
-            if teleport then
-                SetEntityCoordsNoOffset(ped, bx + S.block / 2, by + S.block / 2, 800.0, false, false, false)
-                Wait(400)
+            -- erst aus der Ferne laden; klappt das nicht, den Block anfliegen (unsichtbar, eingefroren) und erneut laden
+            local geladen = not teleport and strassenLaden(bx, by, x2, y2, S.timeout)
+            if not geladen then
+                verstecken(ped)
+                local cx, cy = bx + S.block / 2, by + S.block / 2
+                SetEntityCoordsNoOffset(ped, cx, cy, GetHeightmapTopZForPosition(cx, cy) + 250.0, false, false, false)
+                Wait(300)
+                geladen = strassenLaden(bx, by, x2, y2, S.timeout * 2)
             end
-            local ende = GetGameTimer() + S.timeout
-            while not RequestPathsPreferAccurateBoundingstruct(bx, by, x2, y2) and GetGameTimer() < ende do Wait(50) end
-            if not AreNodesLoadedForArea(bx, by, x2, y2) then fehl += 1 end
+            if not geladen then fehl += 1 end
             local knoten = {}
             for x = bx, x2 - 1, S.strassenRaster do
                 for y = by, y2 - 1, S.strassenRaster do
@@ -125,21 +152,12 @@ RegisterNetEvent('ds_karte:client:scan', function(modus)
         local ped = cache.ped
         local start = GetEntityCoords(ped)
         local B, S = Config.Bereich, Config.Scan
-        notify(('Scan gestartet%s. Nochmal /kartescan bricht ab.'):format(teleport and ' (Teleport-Modus, Spieler unsichtbar)' or ''))
-        if teleport then
-            FreezeEntityPosition(ped, true)
-            SetEntityVisible(ped, false, false)
-            SetEntityInvincible(ped, true)
-        end
+        notify('Scan gestartet. Blöcke, deren Straßen aus der Ferne nicht laden, fliegt dein Charakter unsichtbar an. Nochmal /kartescan bricht ab.')
         TriggerServerEvent('ds_karte:server:scanStart')
         local raster = rasterScan(B, S.rasterFein)
         local strassen = raster and laeuft and strassenScan(B, S, teleport, raster)
-        if teleport then
-            SetEntityCoordsNoOffset(ped, start.x, start.y, start.z, false, false, false)
-            FreezeEntityPosition(ped, false)
-            SetEntityVisible(ped, true, false)
-            SetEntityInvincible(ped, false)
-        end
+        zurueck(ped)
+        if #(GetEntityCoords(ped) - start) > 5.0 then SetEntityCoordsNoOffset(ped, start.x, start.y, start.z, false, false, false) end
         lib.hideTextUI()
         if not laeuft or not strassen then
             laeuft = false
@@ -152,6 +170,6 @@ RegisterNetEvent('ds_karte:client:scan', function(modus)
             info = { bloecke = strassen.bloecke, fehl = strassen.fehl, knoten = strassen.knoten },
         })
         notify(('Scan fertig: %d Straßenknoten, %d Straßen. %s Wird gespeichert …'):format(strassen.knoten, #strassen.strassen,
-            strassen.fehl > 0 and ('%d Blöcke ohne geladene Straßendaten – ggf. /kartescan teleport.'):format(strassen.fehl) or ''), 'success')
+            strassen.fehl > 0 and ('%d Blöcke ohne Straßendaten (auch nach Anfliegen).'):format(strassen.fehl) or ''), 'success')
     end)
 end)

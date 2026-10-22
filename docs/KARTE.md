@@ -167,9 +167,11 @@ Die Straßenkarte wird nicht mitgeliefert, sondern aus den Spieldaten erzeugt (k
    - alle Straßenknoten mit Straßennamen (blockweise geladen, Fortschritt oben)
 
    Dauer: einige Minuten. Nochmal `/kartescan` bricht ab.
-2. Meldet der Scan „Blöcke ohne geladene Straßendaten“, mit `/kartescan teleport` wiederholen. Dann fliegt der eigene Charakter unsichtbar jeden Block an und kommt am Ende zurück.
+2. Blöcke, deren Straßendaten aus der Ferne nicht laden, fliegt der eigene Charakter automatisch an (unsichtbar, eingefroren) und kommt am Ende zurück. `/kartescan teleport` fliegt gleich jeden Block an (langsamer, aber am zuverlässigsten).
 3. Der Server speichert `ds_karte/data/karte.json`. Danach `restart ds_karte` in der Konsole (oder Server-Neustart), damit die Spieler die Karte herunterladen.
 4. **Wichtig:** `data/karte.json` vom Server ins Repository kopieren und committen. Sonst überschreibt das nächste Deploy die Datei mit dem leeren Platzhalter.
+
+**„No such file or directory“:** Auf dem Server fehlt der Ordner `ds_karte/data` (dann fehlt auch `plz.json` – PLZ funktionieren nicht). Der Server versucht ihn anzulegen; prüfen mit `ls -la "/opt/fivem/GTAV-Server/server-data/resources/[ds]/ds_karte/"` und ggf. `git status` / `git pull` im Repo.
 
 **„Speichern fehlgeschlagen“:** Der Server (Benutzer `fivem`) darf nicht in den Resource-Ordner schreiben, meist weil Dateien per `git pull` als root angelegt wurden. Abhilfe:
 ```
