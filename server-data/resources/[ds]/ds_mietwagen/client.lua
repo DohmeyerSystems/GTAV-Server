@@ -120,17 +120,17 @@ local function openMenu()
         }
     else
         for i, offer in ipairs(Config.Vehicles) do
-            local blocked = offer.licence and not info.licence
+            local blocked = offer.klasse and not (info.klassen or {})[offer.klasse]
             options[#options + 1] = {
                 title = offer.label,
-                description = blocked and 'Nur mit Führerschein' or ('ab %s / 30 Min. · Kaution %s'):format(money(offer.price), money(offer.deposit)),
-                icon = offer.licence and 'car' or 'motorcycle',
+                description = blocked and ('Nur mit Führerschein Klasse %s'):format(offer.klasse) or ('ab %s / 30 Min. · Kaution %s'):format(money(offer.price), money(offer.deposit)),
+                icon = offer.klasse == 'AM' and 'motorcycle' or 'car',
                 disabled = blocked,
                 onSelect = function() rent(i, offer) end,
             }
         end
-        if not info.licence then
-            options[#options + 1] = { title = 'Kein Führerschein?', description = 'Roller geht ohne. Sonst Taxi oder Bus nehmen – die Fahrschule ist in Strawberry.', icon = 'circle-info', readOnly = true }
+        if not next(info.klassen or {}) then
+            options[#options + 1] = { title = 'Kein Führerschein?', description = 'Nimm Taxi oder Bus – die Fahrschule ist in Strawberry (Roller: Klasse AM).', icon = 'circle-info', readOnly = true }
         end
     end
     lib.registerContext({ id = 'ds_mietwagen', title = 'Mietwagen', options = options })

@@ -148,6 +148,7 @@ lib.callback.register('ds_police:server:checkId', function(src, target)
         nationality = pd.charinfo.nationality,
         citizenid = pd.citizenid,
         licences = pd.metadata.licences or {},
+        klassen = GetResourceState('ds_dokumente') == 'started' and exports.ds_dokumente:KlassenText(pd.metadata) or nil,
     }
     if GetResourceState('ds_mdt') == 'started' then
         info.warrant = exports.ds_mdt:GetActiveWarrant('person', pd.citizenid)

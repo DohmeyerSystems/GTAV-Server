@@ -384,7 +384,7 @@ local function openOffice()
         local cfg = Config.Jobs[job.name]
         options[#options + 1] = {
             title = job.label .. (data.current.name == job.name and ' (dein Job)' or ''),
-            description = job.licenceOk and job.description or 'Nur mit Führerschein (Fahrschule in Strawberry).',
+            description = job.licenceOk and ('%s (Klasse %s)'):format(job.description, job.klasse) or ('Nur mit Führerschein Klasse %s (Fahrschule in Strawberry).'):format(job.klasse),
             icon = job.icon,
             disabled = not job.licenceOk or data.current.name == job.name,
             onSelect = function()

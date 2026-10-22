@@ -40,7 +40,7 @@ Config.Jobs = {
         label = 'Müllabfuhr',
         icon = 'trash',
         description = 'Mit dem Müllwagen Tonnen leeren: Säcke aus der Tonne holen und hinten in den Wagen werfen.',
-        licence = 'driver',
+        klasse = 'C',           -- Führerscheinklasse (ds_dokumente)
         depot = { coords = vec3(-313.84, -1522.82, 27.56), spawn = vec4(-341.39, -1567.71, 25.23, 58.0) },
         blip = { sprite = 318, color = 25 },
         vehicle = 'trash',
@@ -55,7 +55,7 @@ Config.Jobs = {
         label = 'Paketdienst',
         icon = 'box',
         description = 'Transporter mit Paketen beladen und an Haustüren zustellen. Paket hinten aus dem Wagen nehmen und zur Tür tragen.',
-        licence = 'driver',
+        klasse = 'B',           -- Führerscheinklasse (ds_dokumente)
         depot = { coords = vec3(-463.5, -808.2, 30.54), spawn = vec4(-472.24, -813.61, 30.3, 179.88) },
         blip = { sprite = 478, color = 5 },
         vehicle = 'boxville2',
@@ -70,7 +70,7 @@ Config.Jobs = {
         label = 'Busfahrer',
         icon = 'bus',
         description = 'Eine Buslinie durch die Stadt fahren. An jeder Haltestelle anhalten und warten, bis die Fahrgäste ein- und ausgestiegen sind.',
-        licence = 'driver',
+        klasse = 'D',           -- Führerscheinklasse (ds_dokumente)
         depot = { coords = vec3(462.22, -641.15, 28.45), spawn = vec4(462.0, -620.0, 28.5, 215.0) },
         blip = { sprite = 513, color = 3 },
         vehicle = 'bus',
@@ -85,7 +85,7 @@ Config.Jobs = {
         label = 'LKW-Fahrer',
         icon = 'truck',
         description = 'Auflieger im Hafen ankuppeln (rückwärts heranfahren), quer durchs Land liefern und zurückkommen. Lange Fahrten, gut bezahlt.',
-        licence = 'driver',
+        klasse = 'CE',           -- Führerscheinklasse (ds_dokumente)
         depot = { coords = vec3(153.68, -3211.88, 5.91), spawn = vec4(141.12, -3204.31, 5.85, 267.0), trailer = vec4(170.0, -3180.0, 5.85, 270.0) },
         blip = { sprite = 477, color = 21 },
         vehicle = 'phantom',

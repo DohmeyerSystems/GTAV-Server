@@ -1,4 +1,6 @@
 local DS = Config.DrivingSchool
+local KLASSEN = {}
+for _, k in ipairs(Config.Klassen) do KLASSEN[k.key] = k end
 
 local function notify(msg, kind, title)
     lib.notify({ title = title or 'Dokumente', description = msg, type = kind or 'inform', duration = 8000 })
@@ -44,8 +46,8 @@ end)
 -- Prüfungen
 ---------------------------------------------------------------------------
 
-local function runExam(exam)
-    local data, err = lib.callback.await('ds_dokumente:server:startExam', false, exam)
+local function runExam(exam, klasse)
+    local data, err = lib.callback.await('ds_dokumente:server:startExam', false, exam, klasse)
     if not data then return notify(err or 'Prüfung gerade nicht möglich.', 'error') end
 
     local fields = {}
@@ -59,7 +61,7 @@ local function runExam(exam)
     local result = lib.callback.await('ds_dokumente:server:submitExam', false, answers)
     if not result then return end
     if result.passed then
-        local nextStep = result.exam == 'theory' and '\n\nAls Nächstes: praktische Prüfung hier in der Fahrschule.'
+        local nextStep = result.exam == 'theory' and ('\n\nAls Nächstes: praktische Prüfung Klasse %s hier in der Fahrschule.'):format(result.klasse)
             or '\n\nDein Waffenschein ist in deinem Inventar. Registrierte Waffen gibt es bei Ammu-Nation.'
         lib.alertDialog({ header = 'Bestanden!', content = ('%d von %d richtig.%s'):format(result.correct, result.total, nextStep), centered = true })
     else
@@ -89,7 +91,7 @@ end
 
 local function say(text)
     BeginTextCommandPrint('STRING')
-    AddTextComponentSubstringPlayerName(('~b~Prüfer:~s~ %s'):format(text))
+    AddTextComponentSubstringPlayerName(('~b~Prüfer%s:~s~ %s'):format(exam and not exam.klasse.pruefer and ' (Funk)' or '', text))
     EndTextCommandPrint(6000, true)
 end
 
@@ -163,7 +165,7 @@ local function nextTask()
     exam.stopSince, exam.target, exam.snapped = nil, nil, false
     if exam.task > #exam.tasks then
         exam.parking = true
-        local p = DS.vehicle.spawn
+        local p = exam.klasse.spawn or DS.vehicle.spawn
         exam.target = vec3(p.x, p.y, p.z)
         exam.snapped = true
         setRoute(exam.target, 'Fahrschule: Einparken')
@@ -214,7 +216,7 @@ local function examLoop(vehicle)
             local kmh = GetEntitySpeed(vehicle) * 3.6
 
             -- Gurt
-            if hasBlinker and not exam.beltChecked and kmh > 10 then
+            if hasBlinker and not exam.beltChecked and kmh > 10 and not exam.bike then
                 exam.beltChecked = true
                 if LocalPlayer.state.seatbelt ~= true then mistake('Nicht angeschnallt') end
             end
@@ -230,6 +232,11 @@ local function examLoop(vehicle)
                 end
             else
                 overSince = nil
+            end
+
+            -- Sattelzug: Auflieger muss angekuppelt bleiben
+            if exam.trailer and now - exam.started > 20000 and not IsVehicleAttachedToTrailer(vehicle) then
+                mistake('Auflieger verloren', true)
             end
 
             -- Schaden / Kollision
@@ -284,7 +291,7 @@ local function examLoop(vehicle)
             -- Fahraufgabe am Ziel
             local dist = exam.target and #(coords - exam.target) or 9999.0
             if exam.parking then
-                if dist < 4.0 then
+                if dist < exam.klasse.parkRadius then
                     if kmh < 1.0 then
                         if GetIsVehicleEngineRunning(vehicle) then
                             status('Eingeparkt – jetzt Motor aus ([G])', 'square-parking')
@@ -314,38 +321,58 @@ local function examLoop(vehicle)
             if exam.stopAnnounced and exam.stopAnnounced ~= exam.task then exam.stopAnnounced = nil end
 
             local limitColor = kmh > DS.speedLimit + DS.speedTolerance and '⚠ ' or ''
-            if not (exam.parking and dist < 4.0 and kmh < 1.0) then
-                status(('Fahrprüfung · Auftrag %d/%d · Fehler %d/%d · %s%d/%d km/h'):format(
-                    math.min(exam.task, #exam.tasks), #exam.tasks, #exam.mistakes, DS.maxErrors, limitColor, math.floor(kmh), DS.speedLimit))
+            if not (exam.parking and dist < exam.klasse.parkRadius and kmh < 1.0) then
+                status(('Fahrprüfung %s · Auftrag %d/%d · Fehler %d/%d · %s%d/%d km/h'):format(
+                    exam.klasse.key, math.min(exam.task, #exam.tasks), #exam.tasks, #exam.mistakes, DS.maxErrors, limitColor, math.floor(kmh), DS.speedLimit))
             end
             Wait(0)
         end
     end
 end
 
-local function runPractical()
+local function waitForNet(netId)
+    local entity, timeout = 0, GetGameTimer() + 5000
+    while entity == 0 and GetGameTimer() < timeout do
+        if NetworkDoesEntityExistWithNetworkId(netId) then entity = NetToVeh(netId) end
+        Wait(50)
+    end
+    return entity
+end
+
+local function runPractical(klasse)
     if exam then return end
-    local ok, netIdOrErr = lib.callback.await('ds_dokumente:server:startPractical', false)
+    local k = KLASSEN[klasse]
+    local ok, netIdOrErr, trailerNet = lib.callback.await('ds_dokumente:server:startPractical', false, klasse)
     if not ok then return notify(netIdOrErr or 'Gerade nicht möglich.', 'error', 'Fahrprüfung') end
 
-    local vehicle = 0
-    local timeout = GetGameTimer() + 5000
-    while vehicle == 0 and GetGameTimer() < timeout do vehicle = NetToVeh(netIdOrErr) Wait(50) end
+    local vehicle = waitForNet(netIdOrErr)
     if vehicle == 0 then return notify('Prüfungsfahrzeug nicht gefunden.', 'error', 'Fahrprüfung') end
 
     -- GetGameTimer statt os.time: die os-Bibliothek gibt es auf dem FiveM-Client nicht
-    exam = { running = true, started = GetGameTimer(), task = 0, tasks = pickTasks(), mistakes = {} }
+    exam = { running = true, started = GetGameTimer(), task = 0, tasks = pickTasks(), mistakes = {}, klasse = k,
+        bike = IsThisModelABike(GetEntityModel(vehicle)) }
 
-    -- Prüfer auf den Beifahrersitz
-    local hash = lib.requestModel(DS.examiner)
-    exam.examiner = CreatePedInsideVehicle(vehicle, 26, hash, 0, true, false)
-    SetModelAsNoLongerNeeded(hash)
-    SetBlockingOfNonTemporaryEvents(exam.examiner, true)
-    SetEntityInvincible(exam.examiner, true)
-    SetPedCanBeDraggedOut(exam.examiner, false)
+    -- Sattelzug: Auflieger ankuppeln
+    if trailerNet then
+        local trailer = waitForNet(trailerNet)
+        if trailer ~= 0 then
+            exam.trailer = trailer
+            AttachVehicleToTrailer(vehicle, trailer, 1.0)
+        end
+    end
 
-    say(('Guten Tag! Bitte schnallen Sie sich an%s, stellen Sie den Motor an und fahren Sie los. Innerorts gilt %d km/h.'):format(
-        GetResourceState('ds_fahrzeug') == 'started' and ' ([B])' or '', DS.speedLimit))
+    -- Prüfer auf den Beifahrersitz (Motorrad/Roller: Anweisungen per Funk)
+    if k.pruefer then
+        local hash = lib.requestModel(DS.examiner)
+        exam.examiner = CreatePedInsideVehicle(vehicle, 26, hash, 0, true, false)
+        SetModelAsNoLongerNeeded(hash)
+        SetBlockingOfNonTemporaryEvents(exam.examiner, true)
+        SetEntityInvincible(exam.examiner, true)
+        SetPedCanBeDraggedOut(exam.examiner, false)
+    end
+
+    local start = exam.bike and 'Setzen Sie den Helm auf' or ('Bitte schnallen Sie sich an%s'):format(GetResourceState('ds_fahrzeug') == 'started' and ' ([B])' or '')
+    say(('Guten Tag! Prüfung %s. %s, stellen Sie den Motor an und fahren Sie los. Innerorts gilt %d km/h.'):format(k.label, start, DS.speedLimit))
     nextTask()
     CreateThread(function() examLoop(vehicle) end)
 end
@@ -442,44 +469,70 @@ local function addBlip(coords, sprite, color, label)
     EndTextCommandSetBlipName(blip)
 end
 
----Fahrschule: Ablauf wie im echten Leben – erst Theorie, dann Praxis
+---Fahrschule: je Klasse wie im echten Leben – erst Theorie, dann Praxis
+local function openKlasse(k, st, grundstoff)
+    local options = {}
+    if st.has then
+        options[1] = { title = ('%s bestanden (seit %s)'):format(k.label, st.seit or '–'), icon = 'circle-check', readOnly = true }
+    elseif not st.voraussetzungOk then
+        options[1] = { title = ('Voraussetzung: Klasse %s'):format(k.voraussetzung), description = 'Mach zuerst diese Klasse.', icon = 'lock', readOnly = true }
+    else
+        local theoryText
+        if st.theory then
+            theoryText = 'Bestanden ✓'
+        elseif st.theoryCooldown > 0 then
+            theoryText = ('Neuer Versuch in %d Sekunden'):format(st.theoryCooldown)
+        else
+            theoryText = ('Gebühr %s · %s'):format(formatMoney(k.gebuehr.theorie), grundstoff and 'Grundstoff (Verkehrsregeln) + Fragen zur Klasse' or 'Fragen zur Klasse')
+        end
+        options[#options + 1] = {
+            title = '1. Theorieprüfung', description = theoryText,
+            icon = st.theory and 'circle-check' or 'book',
+            disabled = st.theory or st.theoryCooldown > 0,
+            onSelect = function() runExam('theory', k.key) end,
+        }
+        options[#options + 1] = {
+            title = '2. Praktische Prüfung',
+            description = st.theory
+                and ('Gebühr %s · Fahrzeug: %s · Fahraufträge, max. %d km/h, höchstens %d Fehler'):format(formatMoney(k.gebuehr.praxis),
+                    GetLabelText(GetDisplayNameFromVehicleModel(joaat(k.fahrzeug))), DS.speedLimit, DS.maxErrors)
+                or 'Erst nach bestandener Theorieprüfung möglich',
+            icon = st.theory and 'car' or 'lock',
+            disabled = not st.theory,
+            onSelect = function() runPractical(k.key) end,
+        }
+    end
+    lib.registerContext({ id = 'ds_dokumente_klasse', title = ('%s – %s'):format(k.label, k.beschreibung), menu = 'ds_dokumente_fahrschule', options = options })
+    lib.showContext('ds_dokumente_klasse')
+end
+
 local function openDrivingSchool()
     local status = lib.callback.await('ds_dokumente:server:schoolStatus', false)
     if not status then return end
     local options = {
         {
             title = 'Ablauf',
-            description = '1. Theorieprüfung bestehen  →  2. Praktische Fahrprüfung  →  Führerschein ins Inventar',
+            description = 'Klasse wählen → Theorieprüfung → Praktische Prüfung → neuer Führerschein mit allen Klassen ins Inventar',
             icon = 'circle-info',
             readOnly = true,
         },
     }
-    if status.licence then
-        options[#options + 1] = { title = 'Du hast bereits einen Führerschein.', icon = 'circle-check', readOnly = true }
-    else
-        local theoryText
-        if status.theory then
-            theoryText = 'Bestanden ✓'
-        elseif status.theoryCooldown > 0 then
-            theoryText = ('Neuer Versuch in %d Sekunden'):format(status.theoryCooldown)
-        else
-            theoryText = ('Gebühr %s · Fragen zu Verkehrsregeln'):format(formatMoney(Config.Fees.theory))
-        end
+    if status.practicalRunning then
+        options[#options + 1] = { title = 'Eine Prüfungsfahrt läuft gerade', description = 'Abbrechen mit /fahrpruefungabbrechen', icon = 'road', readOnly = true }
+    end
+    for _, st in ipairs(status.klassen) do
+        local k = KLASSEN[st.key]
+        local state
+        if st.has then state = '✓ vorhanden'
+        elseif not st.voraussetzungOk then state = ('erst nach Klasse %s'):format(k.voraussetzung)
+        elseif st.theory then state = 'Theorie bestanden – Praxis offen'
+        else state = ('Theorie %s · Praxis %s'):format(formatMoney(k.gebuehr.theorie), formatMoney(k.gebuehr.praxis)) end
         options[#options + 1] = {
-            title = '1. Theorieprüfung',
-            description = theoryText,
-            icon = status.theory and 'circle-check' or 'book',
-            disabled = status.theory or status.theoryCooldown > 0,
-            onSelect = function() runExam('theory') end,
-        }
-        options[#options + 1] = {
-            title = '2. Praktische Fahrprüfung',
-            description = status.theory
-                and ('Gebühr %s · Strecke abfahren, max. %d km/h, höchstens %d Fehler'):format(formatMoney(Config.Fees.practical), DS.speedLimit, DS.maxErrors)
-                or 'Erst nach bestandener Theorieprüfung möglich',
-            icon = status.theory and 'car' or 'lock',
-            disabled = not status.theory or status.practicalRunning,
-            onSelect = runPractical,
+            title = ('%s – %s'):format(k.label, k.beschreibung), description = state,
+            icon = st.has and 'circle-check' or (st.voraussetzungOk and 'id-card' or 'lock'),
+            arrow = not st.has and st.voraussetzungOk and not status.practicalRunning,
+            disabled = status.practicalRunning and not st.has,
+            onSelect = function() openKlasse(k, st, status.grundstoff) end,
         }
     end
     lib.registerContext({ id = 'ds_dokumente_fahrschule', title = DS.label, options = options })

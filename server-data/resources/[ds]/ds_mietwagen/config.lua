@@ -28,15 +28,15 @@ Config.Stations = {
 
 Config.Blip = { sprite = 225, color = 5, scale = 0.75 }
 
--- price = Mietpreis je 30 Minuten, deposit = Kaution, licence = Führerschein nötig
+-- price = Mietpreis je 30 Minuten, deposit = Kaution, klasse = nötige Führerscheinklasse (false = keine)
 Config.Vehicles = {
-    { model = 'faggio', label = 'Pegassi Faggio (Roller)', price = 40, deposit = 250, licence = false },
-    { model = 'panto', label = 'Benefactor Panto', price = 90, deposit = 1000, licence = true },
-    { model = 'blista', label = 'Dinka Blista', price = 120, deposit = 1500, licence = true },
-    { model = 'asea', label = 'Declasse Asea', price = 150, deposit = 2000, licence = true },
-    { model = 'premier', label = 'Declasse Premier', price = 170, deposit = 2500, licence = true },
-    { model = 'speedo', label = 'Vapid Speedo (Transporter)', price = 250, deposit = 4000, licence = true },
-    { model = 'baller', label = 'Gallivanter Baller (SUV)', price = 300, deposit = 5000, licence = true },
+    { model = 'faggio', label = 'Pegassi Faggio (Roller)', price = 40, deposit = 250, klasse = 'AM' },
+    { model = 'panto', label = 'Benefactor Panto', price = 90, deposit = 1000, klasse = 'B' },
+    { model = 'blista', label = 'Dinka Blista', price = 120, deposit = 1500, klasse = 'B' },
+    { model = 'asea', label = 'Declasse Asea', price = 150, deposit = 2000, klasse = 'B' },
+    { model = 'premier', label = 'Declasse Premier', price = 170, deposit = 2500, klasse = 'B' },
+    { model = 'speedo', label = 'Vapid Speedo (Transporter)', price = 250, deposit = 4000, klasse = 'B' },
+    { model = 'baller', label = 'Gallivanter Baller (SUV)', price = 300, deposit = 5000, klasse = 'B' },
 }
 
 -- Mietdauer: Preis = price × factor (längere Miete wird pro Minute günstiger)

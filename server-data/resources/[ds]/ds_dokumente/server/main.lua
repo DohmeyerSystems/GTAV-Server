@@ -1,6 +1,7 @@
 -- Lizenzen stehen in metadata.licences (id, driver, weapon) – die Dokument-Items sind nur der "Ausdruck".
 -- Ist eine Lizenz eingezogen, wird das Dokument beim Vorzeigen als UNGÜLTIG angezeigt.
--- Fahrschul-Fortschritt: metadata.ds_fahrschule = 'theorie' (Theorie bestanden)
+-- Führerscheinklassen: metadata.fahrerlaubnis = { B = '01.02.2026', ... } (gültig nur, solange licences.driver = true)
+-- Fahrschul-Fortschritt: metadata.ds_fahrschule = { [Klasse] = 'theorie' } (Theorie bestanden)
 
 local issued = {}      -- source -> { exam = 'theory'|'weapon', questions = { [index] = true } }
 local cooldowns = {}   -- citizenid .. exam -> os.time()
@@ -25,6 +26,41 @@ local function formatMoney(v) return ('$%s'):format(lib.math.groupdigits(v, '.')
 local function licences(src)
     local l = getPlayer(src).PlayerData.metadata.licences or {}
     return { id = l.id ~= false, driver = l.driver == true, weapon = l.weapon == true, business = l.business }
+end
+
+local KLASSEN = {}
+for _, k in ipairs(Config.Klassen) do KLASSEN[k.key] = k end
+
+---Gültige Führerscheinklassen aus den Metadaten eines Charakters
+local function klassenAus(metadata)
+    local l = metadata and metadata.licences or {}
+    if l.driver ~= true then return {} end
+    local fe = metadata.fahrerlaubnis
+    if type(fe) ~= 'table' or not next(fe) then return { B = '–' } end -- Führerscheine von vor den Klassen = B
+    return fe
+end
+
+local function klassen(src) return klassenAus(getPlayer(src).PlayerData.metadata) end
+
+local function klassenText(list)
+    local keys = {}
+    for _, k in ipairs(Config.Klassen) do
+        if list[k.key] then keys[#keys + 1] = k.key end
+    end
+    return #keys > 0 and table.concat(keys, ', ') or 'keine'
+end
+
+---Fahrschul-Fortschritt je Klasse
+local function fahrschule(src)
+    local v = getPlayer(src).PlayerData.metadata.ds_fahrschule
+    if v == 'theorie' then return { B = 'theorie' } end -- Stand von vor den Klassen
+    return type(v) == 'table' and table.clone(v) or {}
+end
+
+local function setFahrschule(src, klasse, value)
+    local f = fahrschule(src)
+    f[klasse] = value
+    exports.qbx_core:SetMetadata(src, 'ds_fahrschule', next(f) and f or nil)
 end
 
 local function setLicence(src, name, value)
@@ -78,6 +114,37 @@ local function grantLicence(src, name, reason)
     log('charakter', ('Lizenz erteilt: %s (%s)'):format(name, reason or '-'), { source = src })
 end
 
+---Führerscheinklasse erteilen; der alte Führerschein wird gegen einen neuen mit allen Klassen getauscht
+local function grantKlasse(src, klasse, reason)
+    local md = getPlayer(src).PlayerData.metadata
+    local fe = (md.licences or {}).driver == true and table.clone(klassenAus(md)) or {}
+    fe[klasse] = os.date('%d.%m.%Y')
+    exports.qbx_core:SetMetadata(src, 'fahrerlaubnis', fe)
+    setLicence(src, 'driver', true)
+    local count = exports.ox_inventory:Search(src, 'count', 'driver_license') or 0
+    if count > 0 then exports.ox_inventory:RemoveItem(src, 'driver_license', count) end
+    giveDocument(src, 'driver_license')
+    log('charakter', ('Führerschein Klasse %s erteilt (%s) – jetzt: %s'):format(klasse, reason or '-', klassenText(fe)), { source = src })
+end
+
+local function removeKlasse(src, klasse)
+    local md = getPlayer(src).PlayerData.metadata
+    local fe = table.clone(klassenAus(md))
+    fe[klasse] = nil
+    exports.qbx_core:SetMetadata(src, 'fahrerlaubnis', fe)
+    if not next(fe) then setLicence(src, 'driver', false) end
+end
+
+exports('HasKlasse', function(src, klasse)
+    local player = getPlayer(src)
+    return player ~= nil and klassenAus(player.PlayerData.metadata)[klasse] ~= nil
+end)
+exports('GetKlassen', function(src)
+    local player = getPlayer(src)
+    return player and klassenAus(player.PlayerData.metadata) or {}
+end)
+exports('KlassenText', function(metadata) return klassenText(klassenAus(metadata)) end)
+
 -- Neue Charaktere: Startlizenzen (ohne Führerschein)
 AddEventHandler('ds_multichar:server:characterCreated', function(src)
     local start = {}
@@ -89,21 +156,22 @@ end)
 -- Vorzeigen (Item benutzen)
 ---------------------------------------------------------------------------
 
----Ist die Lizenz des Dokument-Inhabers aktuell gültig?
+---Ist die Lizenz des Dokument-Inhabers aktuell gültig? Gibt zusätzlich seine Metadaten zurück.
 local function isValid(metadata, docType)
     local licence = Config.Documents[docType].licence
     if not metadata or not metadata.citizenid then return false end
     local owner = exports.qbx_core:GetPlayerByCitizenId(metadata.citizenid)
-    local l
+    local md
     if owner then
-        l = owner.PlayerData.metadata.licences or {}
+        md = owner.PlayerData.metadata
     else
         local row = MySQL.single.await('SELECT metadata FROM players WHERE citizenid = ?', { metadata.citizenid })
         if not row then return false end -- Charakter existiert nicht mehr
-        l = (json.decode(row.metadata) or {}).licences or {}
+        md = json.decode(row.metadata) or {}
     end
-    if licence == 'id' then return l.id ~= false end
-    return l[licence] == true
+    local l = md.licences or {}
+    if licence == 'id' then return l.id ~= false, md end
+    return l[licence] == true, md
 end
 
 local function showDocument(src, docType, item)
@@ -120,8 +188,10 @@ local function showDocument(src, docType, item)
         birthdate = m.birthdate, nationality = m.nationality,
         gender = m.gender == 1 and 'W' or 'M',
         citizenid = m.citizenid, issued = m.ausgestellt,
-        valid = isValid(m, docType),
     }
+    local valid, ownerMeta = isValid(m, docType)
+    payload.valid = valid
+    if docType == 'driver_license' then payload.extra = klassenText(klassenAus(ownerMeta)) end
 
     local myCoords = GetEntityCoords(GetPlayerPed(src))
     local count = 0
@@ -175,16 +245,33 @@ local function weaponChecks(src)
     return true
 end
 
-lib.callback.register('ds_dokumente:server:startExam', function(src, exam)
+---Fragen mischen; Antworten in zufälliger Reihenfolge (Wert = Nummer der Antwort im Pool)
+local function buildQuestions(entries)
+    local questions, correct = {}, {}
+    local order = shuffled(#entries)
+    for i, n in ipairs(order) do
+        local e = entries[n]
+        local options = {}
+        for _, a in ipairs(shuffled(#e.q.answers)) do options[#options + 1] = { value = tostring(a), label = e.q.answers[a] } end
+        questions[i] = { id = e.id, question = e.q.question, options = options }
+        correct[e.id] = e.q.correct
+    end
+    return questions, correct
+end
+
+lib.callback.register('ds_dokumente:server:startExam', function(src, exam, klasse)
     local cfg = ServerConfig.Exams[exam]
     local player = getPlayer(src)
     if not cfg or not player then return nil end
     local l = licences(src)
+    local k = exam == 'theory' and KLASSEN[klasse]
 
     if exam == 'theory' then
-        if not near(src, Config.DrivingSchool.npc.coords, 5.0) then return nil end
-        if l.driver then return nil, 'Du hast bereits einen Führerschein.' end
-        if player.PlayerData.metadata.ds_fahrschule == 'theorie' then return nil, 'Theorie bereits bestanden – jetzt fehlt die praktische Prüfung.' end
+        if not k or not near(src, Config.DrivingSchool.npc.coords, 5.0) then return nil end
+        local own = klassen(src)
+        if own[klasse] then return nil, ('Du hast %s bereits.'):format(k.label) end
+        if k.voraussetzung and not own[k.voraussetzung] then return nil, ('Für %s brauchst du zuerst Klasse %s.'):format(k.label, k.voraussetzung) end
+        if fahrschule(src)[klasse] == 'theorie' then return nil, 'Theorie bereits bestanden – jetzt fehlt die praktische Prüfung.' end
     elseif exam == 'weapon' then
         if not near(src, Config.WeaponOffice.coords, 5.0) then return nil end
         if l.weapon then return nil, 'Du hast bereits einen Waffenschein.' end
@@ -192,26 +279,33 @@ lib.callback.register('ds_dokumente:server:startExam', function(src, exam)
         if not ok then return nil, err end
     end
 
-    local key = player.PlayerData.citizenid .. exam
+    local key = player.PlayerData.citizenid .. exam .. (klasse or '')
     if cooldowns[key] and cooldowns[key] > os.time() then
         return nil, ('Neuer Versuch in %d Sekunden möglich.'):format(cooldowns[key] - os.time())
     end
 
-    local fee = exam == 'theory' and Config.Fees.theory or Config.Fees.weapon
-    if not pay(src, fee, cfg.label) then return nil, ('Nicht genug Geld auf dem Konto (%s).'):format(formatMoney(fee)) end
-
-    local order = shuffled(#cfg.pool)
-    local questions, set = {}, {}
-    for i = 1, math.min(cfg.questions, #order) do
-        local idx = order[i]
-        local q = cfg.pool[idx]
-        local options = {}
-        for a = 1, #q.answers do options[a] = { value = tostring(a), label = q.answers[a] } end
-        set[idx] = true
-        questions[i] = { id = idx, question = q.question, options = options }
+    -- Fragen: Grundstoff (Waffenschein bzw. erster Führerschein) + Zusatzstoff der Klasse
+    local entries, erlaubt = {}, 0
+    local label = cfg.label
+    if exam == 'weapon' or not next(klassen(src)) then
+        local order = shuffled(#cfg.pool)
+        local count = math.min(cfg.questions, #order)
+        for i = 1, count do entries[#entries + 1] = { id = 'g' .. order[i], q = cfg.pool[order[i]] } end
+        erlaubt = count - math.min(cfg.required, count)
     end
-    issued[src] = { exam = exam, questions = set }
-    return { label = cfg.label, questions = questions }
+    if k then
+        local extra = ServerConfig.KlassenFragen[klasse]
+        for i, q in ipairs(extra and extra.pool or {}) do entries[#entries + 1] = { id = 'k' .. i, q = q } end
+        erlaubt = erlaubt + (extra and extra.fehler or 0)
+        label = ('Theorieprüfung %s'):format(k.label)
+    end
+
+    local fee = k and k.gebuehr.theorie or Config.Fees.weapon
+    if not pay(src, fee, label) then return nil, ('Nicht genug Geld auf dem Konto (%s).'):format(formatMoney(fee)) end
+
+    local questions, correct = buildQuestions(entries)
+    issued[src] = { exam = exam, klasse = klasse, correct = correct, required = #entries - erlaubt, key = key }
+    return { label = label, questions = questions }
 end)
 
 lib.callback.register('ds_dokumente:server:submitExam', function(src, answers)
@@ -221,24 +315,22 @@ lib.callback.register('ds_dokumente:server:submitExam', function(src, answers)
     local cfg = ServerConfig.Exams[current.exam]
 
     local total, correct = 0, 0
-    for idx in pairs(current.questions) do
+    for id, right in pairs(current.correct) do
         total = total + 1
-        local given = answers[idx] or answers[tostring(idx)]
-        if tonumber(given) == cfg.pool[idx].correct then correct = correct + 1 end
+        if tonumber(answers[id]) == right then correct = correct + 1 end
     end
-    local required = math.min(cfg.required, total)
+    local required = current.required
     local passed = correct >= required
-    local player = getPlayer(src)
 
     if not passed then
-        cooldowns[player.PlayerData.citizenid .. current.exam] = os.time() + cfg.cooldown
+        cooldowns[current.key] = os.time() + cfg.cooldown
     elseif current.exam == 'theory' then
-        exports.qbx_core:SetMetadata(src, 'ds_fahrschule', 'theorie')
-        log('charakter', 'Führerschein: Theorie bestanden', { source = src })
+        setFahrschule(src, current.klasse, 'theorie')
+        log('charakter', ('Führerschein Klasse %s: Theorie bestanden'):format(current.klasse), { source = src })
     elseif current.exam == 'weapon' then
         grantLicence(src, 'weapon', 'Sachkundeprüfung bestanden')
     end
-    return { passed = passed, correct = correct, total = total, required = required, cooldown = cfg.cooldown, exam = current.exam }
+    return { passed = passed, correct = correct, total = total, required = required, cooldown = cfg.cooldown, exam = current.exam, klasse = current.klasse }
 end)
 
 ---------------------------------------------------------------------------
@@ -249,43 +341,63 @@ local function endPractical(src)
     local test = practical[src]
     practical[src] = nil
     if test and DoesEntityExist(test.vehicle) then DeleteEntity(test.vehicle) end
+    if test and test.trailer and DoesEntityExist(test.trailer) then DeleteEntity(test.trailer) end
     return test
 end
 
--- Stand der Fahrschule für das Menü (Theorie -> Praxis)
+local function spawnFor(k)
+    return k.spawn or Config.DrivingSchool.vehicle.spawn
+end
+
+-- Stand der Fahrschule für das Menü (je Klasse: Theorie -> Praxis)
 lib.callback.register('ds_dokumente:server:schoolStatus', function(src)
     local player = getPlayer(src)
     if not player then return nil end
-    local wait = cooldowns[player.PlayerData.citizenid .. 'theory']
-    return {
-        licence = licences(src).driver == true,
-        theory = player.PlayerData.metadata.ds_fahrschule == 'theorie',
-        theoryCooldown = wait and wait > os.time() and (wait - os.time()) or 0,
-        practicalRunning = practical[src] ~= nil,
-    }
+    local own, schule, list = klassen(src), fahrschule(src), {}
+    for _, k in ipairs(Config.Klassen) do
+        local wait = cooldowns[player.PlayerData.citizenid .. 'theory' .. k.key]
+        list[#list + 1] = {
+            key = k.key, has = own[k.key] ~= nil, seit = own[k.key],
+            theory = schule[k.key] == 'theorie',
+            theoryCooldown = wait and wait > os.time() and (wait - os.time()) or 0,
+            voraussetzungOk = not k.voraussetzung or own[k.voraussetzung] ~= nil,
+        }
+    end
+    return { klassen = list, grundstoff = next(own) == nil, practicalRunning = practical[src] ~= nil }
 end)
 
-lib.callback.register('ds_dokumente:server:startPractical', function(src)
+lib.callback.register('ds_dokumente:server:startPractical', function(src, klasse)
     local player = getPlayer(src)
-    if not player or practical[src] or not near(src, Config.DrivingSchool.npc.coords, 5.0) then return false end
-    if licences(src).driver then return false, 'Du hast bereits einen Führerschein.' end
-    if player.PlayerData.metadata.ds_fahrschule ~= 'theorie' then return false, 'Zuerst die Theorieprüfung bestehen.' end
-    if not pay(src, Config.Fees.practical, 'Praktische Fahrprüfung') then
-        return false, ('Nicht genug Geld auf dem Konto (%s).'):format(formatMoney(Config.Fees.practical))
+    local k = KLASSEN[klasse]
+    if not player or not k or practical[src] or not near(src, Config.DrivingSchool.npc.coords, 5.0) then return false end
+    if klassen(src)[klasse] then return false, ('Du hast %s bereits.'):format(k.label) end
+    if fahrschule(src)[klasse] ~= 'theorie' then return false, 'Zuerst die Theorieprüfung bestehen.' end
+    local fee = k.gebuehr.praxis
+    if not pay(src, fee, ('Praktische Fahrprüfung %s'):format(k.label)) then
+        return false, ('Nicht genug Geld auf dem Konto (%s).'):format(formatMoney(fee))
     end
 
-    local v = Config.DrivingSchool.vehicle
+    local spawn = spawnFor(k)
     local ok, _, vehicle = pcall(qbx.spawnVehicle, {
-        model = v.model, spawnSource = v.spawn, props = { plate = ('FAHR%04d'):format(math.random(0, 9999)) },
+        model = k.fahrzeug, spawnSource = spawn, props = { plate = ('FAHR%04d'):format(math.random(0, 9999)) },
         warp = GetPlayerPed(src),
     })
     if not ok or not vehicle then
-        exports.qbx_core:AddMoney(src, 'bank', Config.Fees.practical, 'Erstattung Fahrprüfung')
+        exports.qbx_core:AddMoney(src, 'bank', fee, 'Erstattung Fahrprüfung')
         return false, 'Prüfungsfahrzeug konnte nicht bereitgestellt werden.'
     end
+    Entity(vehicle).state:set('ds_init', true, true)
     exports.ds_vehiclekeys:GiveTempKey(src, GetVehicleNumberPlateText(vehicle))
-    practical[src] = { vehicle = vehicle, started = os.time() }
-    return true, NetworkGetNetworkIdFromEntity(vehicle)
+    local test = { vehicle = vehicle, started = os.time(), klasse = klasse }
+
+    if k.anhaenger then
+        local h = math.rad(spawn.w)
+        local behind = vec4(spawn.x + math.sin(h) * 11.0, spawn.y - math.cos(h) * 11.0, spawn.z, spawn.w)
+        local okT, _, trailer = pcall(qbx.spawnVehicle, { model = k.anhaenger, spawnSource = behind })
+        if okT and trailer then test.trailer = trailer end
+    end
+    practical[src] = test
+    return true, NetworkGetNetworkIdFromEntity(vehicle), test.trailer and NetworkGetNetworkIdFromEntity(test.trailer) or nil
 end)
 
 lib.callback.register('ds_dokumente:server:finishPractical', function(src, clientPassed, errors, clientReason, summary)
@@ -302,20 +414,20 @@ lib.callback.register('ds_dokumente:server:finishPractical', function(src, clien
         reason = 'Du musst die Prüfung im Prüfungsfahrzeug beenden.'
     elseif GetVehicleBodyHealth(vehicle) < 1000.0 - Config.DrivingSchool.maxDamage then
         reason = 'Das Fahrzeug ist beschädigt.'
-    elseif not near(src, Config.DrivingSchool.vehicle.spawn, 15.0) then
+    elseif not near(src, spawnFor(KLASSEN[test.klasse]), KLASSEN[test.klasse].parkRadius + 12.0) then
         reason = 'Du hast nicht an der Fahrschule eingeparkt.'
     end
 
     endPractical(src)
     if reason then
         notify(src, ('Nicht bestanden: %s Die Theorie bleibt gültig.'):format(reason), 'error', 'Fahrprüfung')
-        log('charakter', ('Führerschein: Praxis nicht bestanden (%s)'):format(reason), { source = src })
+        log('charakter', ('Führerschein Klasse %s: Praxis nicht bestanden (%s)'):format(test.klasse, reason), { source = src })
         return false, reason
     end
 
-    exports.qbx_core:SetMetadata(src, 'ds_fahrschule', nil)
-    grantLicence(src, 'driver', ('Fahrprüfung bestanden (Fehler: %s)'):format(type(summary) == 'string' and summary:sub(1, 200) or '-'))
-    notify(src, 'Bestanden! Dein Führerschein ist in deinem Inventar.', 'success', 'Fahrprüfung')
+    setFahrschule(src, test.klasse, nil)
+    grantKlasse(src, test.klasse, ('Fahrprüfung bestanden (Fehler: %s)'):format(type(summary) == 'string' and summary:sub(1, 200) or '-'))
+    notify(src, ('Bestanden! Dein Führerschein (jetzt mit Klasse %s) ist in deinem Inventar.'):format(test.klasse), 'success', 'Fahrprüfung')
     return true
 end)
 
@@ -360,6 +472,7 @@ lib.addCommand('lizenz', {
         { name = 'id', type = 'playerId', help = 'Spieler-ID' },
         { name = 'lizenz', type = 'string', help = 'driver | weapon' },
         { name = 'aktion', type = 'string', help = 'geben | nehmen' },
+        { name = 'klasse', type = 'string', help = 'Führerscheinklasse (AM, A, B, C, CE, D) – ohne Angabe: geben = B, nehmen = alle', optional = true },
     },
 }, function(src, args)
     local allowed = src == 0 or IsPlayerAceAllowed(src, 'command')
@@ -370,9 +483,17 @@ lib.addCommand('lizenz', {
     if not allowed then return notify(src, 'Keine Berechtigung.', 'error') end
     if args.lizenz ~= 'driver' and args.lizenz ~= 'weapon' then return notify(src, 'Lizenz: driver oder weapon', 'error') end
 
+    local klasse = args.klasse and args.klasse:upper()
+    if klasse and args.lizenz == 'driver' and not KLASSEN[klasse] then return notify(src, 'Klasse: AM, A, B, C, CE oder D', 'error') end
+
     if args.aktion == 'geben' then
-        grantLicence(args.id, args.lizenz, ('manuell durch %s'):format(src == 0 and 'Konsole' or GetPlayerName(src)))
+        local reason = ('manuell durch %s'):format(src == 0 and 'Konsole' or GetPlayerName(src))
+        if args.lizenz == 'driver' then grantKlasse(args.id, klasse or 'B', reason) else grantLicence(args.id, args.lizenz, reason) end
         notify(args.id, 'Dir wurde eine Lizenz erteilt – das Dokument ist im Inventar.', 'success')
+    elseif args.aktion == 'nehmen' and args.lizenz == 'driver' and klasse then
+        removeKlasse(args.id, klasse)
+        notify(args.id, ('Deine Fahrerlaubnis der Klasse %s wurde entzogen.'):format(klasse), 'error')
+        log('team', ('Führerschein Klasse %s entzogen'):format(klasse), { source = src ~= 0 and src or nil, target = args.id })
     elseif args.aktion == 'nehmen' then
         setLicence(args.id, args.lizenz, false)
         notify(args.id, 'Eine deiner Lizenzen wurde entzogen.', 'error')

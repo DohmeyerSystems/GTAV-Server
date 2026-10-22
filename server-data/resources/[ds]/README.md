@@ -261,7 +261,20 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - **Vorzeigen:** Ausweis, Führerschein oder Waffenschein im Inventar **benutzen** → alle Spieler im Umkreis von 3 m (und man selbst) sehen die Karte 8 Sekunden lang. Foto = aktuelles Gesicht des Vorzeigenden, wenn es sein eigenes Dokument ist; bei fremden Dokumenten bleibt das Foto leer (gestohlene Papiere fallen auf).
 - **Gültigkeit:** Die Lizenz steht im Charakter. Wird sie eingezogen (Polizei), zeigt jedes alte Dokument den Stempel **UNGÜLTIG**.
 - **Neue Charaktere** haben **keinen Führerschein** mehr (vorher automatisch). Bestehende Charaktere behalten ihren.
-- **Fahrschule (Strawberry):** Fahrlehrer oben an der Treppe ansprechen – **[E]** oder Linke Alt-Taste. Erst **Theorie** ($500, 6 Fragen, 5 richtig), dann **Praxis** ($1.500) wie im echten Leben: Prüfer sitzt auf dem Beifahrersitz und gibt **3 Fahraufträge** (Ziele in der Innenstadt, GPS-Linie auf der Minikarte, keine Checkpoints, Autobahnen ausgeschlossen) mit Abbiege-Ansagen. Am Ziel am Straßenrand anhalten, am Ende auf dem Fahrschulparkplatz einparken und Motor aus ([G]). **Fehlerpunkte** (3 = durchgefallen): nicht angeschnallt, zu schnell (50 km/h, Toleranz +5), Abbiegen ohne Blinker, Kollision. **Sofort durchgefallen:** >25 km/h zu schnell, schwerer Schaden, Fahrzeug verlassen, 15 Min. überschritten. `/fahrpruefungabbrechen` bricht ab, die Theorie bleibt gültig.
+- **Fahrschule (Strawberry):** Fahrlehrer oben an der Treppe ansprechen – **[E]** oder Linke Alt-Taste. **Führerscheinklassen** wie im echten Leben (vereinfacht):
+
+  | Klasse | Fahrzeuge | Voraussetzung | Prüfungsfahrzeug | Theorie / Praxis |
+  |---|---|---|---|---|
+  | AM | Roller, Mopeds bis 45 km/h | – | Faggio | $250 / $800 |
+  | A | Motorräder | – | PCJ 600 | $400 / $1.500 |
+  | B | Pkw bis 3,5 t, Transporter | – | Blista | $500 / $1.500 |
+  | C | Lkw über 3,5 t | B | Mule | $600 / $3.000 |
+  | CE | Sattelzug / Lkw mit Anhänger | C | Hauler + Auflieger | $800 / $4.000 |
+  | D | Busse | B | Bus | $800 / $4.000 |
+
+  Je Klasse erst **Theorie**, dann **Praxis**. Beim ersten Führerschein enthält die Theorie zusätzlich den Grundstoff (Verkehrsregeln), danach nur die Fragen der Klasse. Praxis wie im echten Leben: Prüfer auf dem Beifahrersitz (Motorrad/Roller: per Funk), **3 Fahraufträge** mit GPS-Linie und Abbiege-Ansagen, am Ziel am Straßenrand halten, am Ende einparken und Motor aus ([G]). **Fehlerpunkte** (3 = durchgefallen): nicht angeschnallt (nicht bei Zweirädern), zu schnell (50 km/h, +5 Toleranz), Abbiegen ohne Blinker, Kollision. **Sofort durchgefallen:** >25 km/h zu schnell, schwerer Schaden, Fahrzeug verlassen, Auflieger verloren (CE), 15 Min. überschritten. Nach bestandener Prüfung gibt es einen **neuen Führerschein mit allen Klassen** (der alte wird eingezogen). Ältere Führerscheine von vor den Klassen zählen als **Klasse B**. `/fahrpruefungabbrechen` bricht ab, die Theorie bleibt gültig.
+- **Wo die Klassen gebraucht werden:** Mietwagen (Roller = AM, Autos = B), Arbeitsamt (Paketdienst B, Müllabfuhr C, Bus D, LKW-Fahrer CE). Fahren ohne passende Klasse ist technisch möglich – die Polizei sieht die Klassen bei der Kontrolle und im MDT. Autohaus: Kauf ohne Führerschein möglich (wie im echten Leben).
+- **Team/Polizei:** `/lizenz [id] driver geben [Klasse]` (ohne Klasse = B), `/lizenz [id] driver nehmen [Klasse]` (ohne Klasse = ganze Fahrerlaubnis).
 - **Waffenschein (Empfang Mission Row):** $5.000 + Sachkundeprüfung (5/5 richtig). Nur ohne aktive Fahndung und ohne Strafregister-Einträge für Gewalt/Waffen/Drogen in den letzten 14 Tagen. Danach registrierte Waffen bei Ammu-Nation kaufbar; der direkte Lizenzkauf bei Ammu-Nation ist abgeschaltet.
 - **Bürgeramt** (neben der Zulassungsstelle): Ersatzdokumente gegen Gebühr – nur für gültige Lizenzen.
 - **Krankenhaus-Respawn:** Wer einen Waffenschein hat, behält registrierte Waffen und Munition.

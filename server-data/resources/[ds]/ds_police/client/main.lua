@@ -150,7 +150,8 @@ local function showIdCheck(entity)
     lib.alertDialog({
         header = 'Personenkontrolle',
         content = ('**%s**  \nGeburtsdatum: %s  \nNationalität: %s  \nBürger-ID: %s\n\nFührerschein: %s  \nWaffenschein: %s%s')
-            :format(info.name, info.birthdate, info.nationality, info.citizenid, lic('driver'), lic('weapon'), warrant),
+            :format(info.name, info.birthdate, info.nationality, info.citizenid,
+                info.licences.driver and info.klassen and ('✅ Klassen %s'):format(info.klassen) or lic('driver'), lic('weapon'), warrant),
         centered = true,
     })
 end

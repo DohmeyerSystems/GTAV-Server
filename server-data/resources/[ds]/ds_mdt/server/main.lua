@@ -244,6 +244,7 @@ copCallback('getPerson', function(_, citizenid)
         phone = c.phone,
         job = job.label or 'Arbeitslos',
         licences = metadata.licences or {},
+        klassen = GetResourceState('ds_dokumente') == 'started' and exports.ds_dokumente:KlassenText(metadata) or nil,
         online = exports.qbx_core:GetPlayerByCitizenId(citizenid) ~= nil,
         warrant = getActiveWarrant('person', citizenid),
         vehicles = vehicles,

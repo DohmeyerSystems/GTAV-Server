@@ -37,7 +37,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Strafkatalog und Rangstruktur an euer Regelwerk anpassen, Revier-Koordinaten ingame prüfen
 
 ## Stufe 2 – damit eine Stadt entsteht
-- [x] Ausweis zeigen, Führerschein (Fahrschule), Waffenschein (`ds_dokumente`)
+- [x] Ausweis zeigen, Führerschein (Fahrschule, Klassen AM/A/B/C/CE/D), Waffenschein (`ds_dokumente`)
+- [ ] Startplätze für Lkw/Bus/Sattelzug an der Fahrschule ingame prüfen (`Config.Klassen[].spawn`)
 - [ ] Fahrschul-Strecke ingame abfahren und anpassen, Prüfungsfragen ans Regelwerk anpassen
 - [x] Fahrzeug-Interaktion: Motor, Gurt, Blinker, Fenster, Türen, Motorhaube, Kofferraum, Sitzplatz (`ds_fahrzeug`)
 - [x] Mietwagen am Flughafen + Stadt, Kaution mit Schadensabrechnung (`ds_mietwagen`)

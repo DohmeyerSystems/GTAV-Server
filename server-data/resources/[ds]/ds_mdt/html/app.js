@@ -247,7 +247,7 @@ async function openPerson(citizenid) {
     const banner = p.warrant ? el('div', 'banner red', `⚠ FAHNDUNG #${p.warrant.id}: ${p.warrant.grund} (${p.warrant.autor}, ${p.warrant.datum})`) : null;
 
     const licChips = append(el('div', 'row'),
-        tag((lic.driver ? '✓' : '✕') + ' Führerschein', lic.driver ? 'green' : ''),
+        tag((lic.driver ? '✓' : '✕') + ' Führerschein' + (lic.driver && p.klassen ? ` (${p.klassen})` : ''), lic.driver ? 'green' : ''),
         tag((lic.weapon ? '✓' : '✕') + ' Waffenschein', lic.weapon ? 'green' : ''));
 
     const vehicles = el('div', 'list');

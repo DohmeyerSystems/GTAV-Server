@@ -124,8 +124,13 @@ end
 lib.callback.register('ds_mietwagen:server:info', function(src)
     local player = exports.qbx_core:GetPlayer(src)
     if not player then return nil end
-    local licences = player.PlayerData.metadata.licences or {}
-    return { rental = summary(rentals[player.PlayerData.citizenid]), licence = licences.driver == true }
+    local klassen = {}
+    if GetResourceState('ds_dokumente') == 'started' then
+        klassen = exports.ds_dokumente:GetKlassen(src)
+    elseif (player.PlayerData.metadata.licences or {}).driver then
+        klassen = { B = true }
+    end
+    return { rental = summary(rentals[player.PlayerData.citizenid]), klassen = klassen }
 end)
 
 lib.callback.register('ds_mietwagen:server:rent', function(src, vehicleIndex, durationIndex)
@@ -136,8 +141,10 @@ lib.callback.register('ds_mietwagen:server:rent', function(src, vehicleIndex, du
 
     local citizenid = player.PlayerData.citizenid
     if rentals[citizenid] then return false, 'Du hast bereits einen Mietwagen. Bitte zuerst zurückgeben.' end
-    if offer.licence and not (player.PlayerData.metadata.licences or {}).driver then
-        return false, 'Für dieses Fahrzeug brauchst du einen Führerschein. Den Roller kannst du ohne mieten – oder nimm Taxi/Bus.'
+    if offer.klasse then
+        local ok = GetResourceState('ds_dokumente') == 'started' and exports.ds_dokumente:HasKlasse(src, offer.klasse)
+            or (GetResourceState('ds_dokumente') ~= 'started' and (player.PlayerData.metadata.licences or {}).driver)
+        if not ok then return false, ('Für dieses Fahrzeug brauchst du den Führerschein Klasse %s – oder nimm Taxi/Bus.'):format(offer.klasse) end
     end
 
     local spawn = freeSpawn(station)

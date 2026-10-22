@@ -18,9 +18,12 @@ local function getPlayer(src) return exports.qbx_core:GetPlayer(src) end
 local function coordsOf(src) return GetEntityCoords(GetPlayerPed(src)) end
 local function near(src, coords, dist) return #(coordsOf(src) - vec3(coords.x, coords.y, coords.z)) <= dist end
 
-local function hasLicence(player, licence)
-    if not licence then return true end
-    return (player.PlayerData.metadata.licences or {})[licence] == true
+local function hasLicence(player, klasse)
+    if not klasse then return true end
+    if GetResourceState('ds_dokumente') == 'started' then
+        return exports.ds_dokumente:HasKlasse(player.PlayerData.source, klasse)
+    end
+    return (player.PlayerData.metadata.licences or {}).driver == true
 end
 
 local function pay(src, amount, reason)
@@ -80,7 +83,7 @@ lib.callback.register('ds_arbeitsamt:server:office', function(src)
     if not player then return nil end
     local list = {}
     for name, job in pairs(Config.Jobs) do
-        list[#list + 1] = { name = name, label = job.label, icon = job.icon, description = job.description, licenceOk = hasLicence(player, job.licence) }
+        list[#list + 1] = { name = name, label = job.label, icon = job.icon, description = job.description, licenceOk = hasLicence(player, job.klasse), klasse = job.klasse }
     end
     table.sort(list, function(a, b) return a.label < b.label end)
     local job = player.PlayerData.job
@@ -91,7 +94,7 @@ lib.callback.register('ds_arbeitsamt:server:take', function(src, name)
     local player = getPlayer(src)
     local job = Config.Jobs[name]
     if not player or not job or not near(src, Config.Office.npc.coords, 6.0) then return false, 'Ungültige Anfrage.' end
-    if not hasLicence(player, job.licence) then return false, 'Für diesen Job brauchst du einen Führerschein (Fahrschule in Strawberry).' end
+    if not hasLicence(player, job.klasse) then return false, ('Für diesen Job brauchst du den Führerschein Klasse %s (Fahrschule in Strawberry).'):format(job.klasse) end
     local current = player.PlayerData.job
     if current.name == name then return false, 'Diesen Job hast du bereits.' end
     if current.type == 'leo' or current.type == 'ems' then return false, 'Als Polizei/Rettungsdienst bitte zuerst bei deiner Dienststelle kündigen.' end
@@ -122,7 +125,7 @@ lib.callback.register('ds_arbeitsamt:server:startShift', function(src, name)
     if not player or not job or player.PlayerData.job.name ~= name then return false, 'Das ist nicht dein Job.' end
     if not near(src, job.depot.coords, 8.0) then return false, 'Du bist nicht am Depot.' end
     if shifts[src] then return false, 'Deine Schicht läuft bereits.' end
-    if not hasLicence(player, job.licence) then return false, 'Ohne Führerschein keine Schicht.' end
+    if not hasLicence(player, job.klasse) then return false, ('Ohne Führerschein Klasse %s keine Schicht.'):format(job.klasse) end
     if not spawnFree(job.depot.spawn) or (job.depot.trailer and not spawnFree(job.depot.trailer)) then
         return false, 'Der Stellplatz ist belegt. Bitte kurz warten.'
     end

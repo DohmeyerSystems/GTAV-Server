@@ -3,7 +3,7 @@ Config = {}
 -- Dokumente (Items aus ox_inventory) und die zugehörige Lizenz in metadata.licences
 Config.Documents = {
     id_card = { label = 'Personalausweis', licence = 'id', color = '#2563eb' },
-    driver_license = { label = 'Führerschein', licence = 'driver', color = '#db2777', extra = 'Klasse B (Pkw)' },
+    driver_license = { label = 'Führerschein', licence = 'driver', color = '#db2777' }, -- Klassen werden beim Vorzeigen eingesetzt
     weaponlicense = { label = 'Waffenschein', licence = 'weapon', color = '#b45309', extra = 'Kurzwaffen, Jagdwaffen' },
 }
 
@@ -14,10 +14,24 @@ Config.ShowDuration = 8000
 -- Neue Charaktere: Startlizenzen (Führerschein muss in der Fahrschule gemacht werden)
 Config.StartLicences = { id = true, driver = false, weapon = false }
 
--- Gebühren
+-- Führerscheinklassen (vereinfacht nach EU-Recht). Jede Klasse: Theorie + Praxis.
+-- Beim ersten Führerschein enthält die Theorie zusätzlich den Grundstoff (Verkehrsregeln).
+--   voraussetzung = Klasse, die man vorher haben muss
+--   fahrzeug      = Prüfungsfahrzeug, anhaenger = Auflieger (wird angekuppelt)
+--   pruefer       = Prüfer sitzt mit im Fahrzeug (sonst Anweisungen per Funk, z. B. Motorrad)
+--   parkRadius    = so genau muss am Ende eingeparkt werden (Meter)
+--   spawn         = abweichender Startplatz (sonst Config.DrivingSchool.vehicle.spawn)
+Config.Klassen = {
+    { key = 'AM', label = 'Klasse AM', beschreibung = 'Roller und Mopeds bis 45 km/h', fahrzeug = 'faggio', pruefer = false, parkRadius = 4.0, gebuehr = { theorie = 250, praxis = 800 } },
+    { key = 'A', label = 'Klasse A', beschreibung = 'Motorräder', fahrzeug = 'pcj', pruefer = false, parkRadius = 4.0, gebuehr = { theorie = 400, praxis = 1500 } },
+    { key = 'B', label = 'Klasse B', beschreibung = 'Pkw bis 3,5 t (inkl. Transporter)', fahrzeug = 'blista', pruefer = true, parkRadius = 4.0, gebuehr = { theorie = 500, praxis = 1500 } },
+    { key = 'C', label = 'Klasse C', beschreibung = 'Lkw über 3,5 t', voraussetzung = 'B', fahrzeug = 'mule', pruefer = true, parkRadius = 8.0, gebuehr = { theorie = 600, praxis = 3000 } },
+    { key = 'CE', label = 'Klasse CE', beschreibung = 'Sattelzüge und Lkw mit Anhänger', voraussetzung = 'C', fahrzeug = 'hauler', anhaenger = 'trailers', pruefer = true, parkRadius = 15.0, gebuehr = { theorie = 800, praxis = 4000 } },
+    { key = 'D', label = 'Klasse D', beschreibung = 'Busse', voraussetzung = 'B', fahrzeug = 'bus', pruefer = true, parkRadius = 10.0, gebuehr = { theorie = 800, praxis = 4000 } },
+}
+
+-- Gebühren (Führerschein: siehe Config.Klassen)
 Config.Fees = {
-    theory = 500,        -- Führerschein Theorie
-    practical = 1500,    -- Führerschein Praxis (inkl. Fahrzeug)
     weapon = 5000,       -- Waffenschein
     duplicate = { id_card = 100, driver_license = 250, weaponlicense = 500 },
 }
