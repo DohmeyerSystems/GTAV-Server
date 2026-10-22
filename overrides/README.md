@@ -31,3 +31,7 @@ Regeln:
 | `[qbx]/qbx_customs/config/shared.lua`, `client/zones.lua`, `client/menus/main.lua`, `server/main.lua` | Tuning nur für Mechaniker im Dienst (auch serverseitig geprüft); Teile zahlt das Firmenkonto; Reparatur-Option entfernt | Reparaturen laufen über `ds_mechaniker` (Diagnose + Ersatzteile) |
 | `[qbx]/qbx_core/shared/jobs.lua` | Mechaniker: deutsche Ränge, `defaultDuty = false` | Dienst über die Stempeluhr (`ds_mechaniker`) |
 | `[ox]/ox_inventory/data/items.lua`, `shops.lua` | Ersatzteile, Werkzeugkasten, Pannen-Notfallset (im 24/7) | `ds_mechaniker` |
+| `[ox]/ox_inventory/data/items.lua` | Lebensmittel/Getränke ergänzt (Brezel, Käsetoast, Hotdog, Döner, Pommes, Donut, Schokoriegel, eCola, Orangensaft, Energy-Drink), Labels deutsch | Realistische Läden; vorher verkaufte der 24/7 das nicht existierende Item `cola` |
+| `[ox]/ox_inventory/data/shops.lua` | Sortimente: 24/7 (Supermarkt), Getränkemarkt, Getränke-/Snack-/Kaffeeautomat, Imbiss; Preise wie im echten Leben | Realismus |
+| `[ox]/ox_inventory/modules/shops/server.lua` | Kartenzahlung: reicht das Bargeld nicht, wird vom Bankkonto bezahlt | Realismus |
+| `[qbx]/qbx_smallresources/qbx_consumables/config.lua` | Alle Lebensmittel/Getränke verzehrbar (Sättigung, Animation, Stress, Alkohol-Wirkung) | Kaffee, Bier usw. waren vorher nicht benutzbar |

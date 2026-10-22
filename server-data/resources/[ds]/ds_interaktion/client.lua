@@ -2,7 +2,9 @@
 
 local atms, vending, seats = {}, {}, {}
 for _, m in ipairs(Config.Atms) do atms[joaat(m)] = true end
-for _, m in ipairs(Config.Vending.models) do vending[joaat(m)] = true end
+for _, v in ipairs(Config.Vending) do
+    for _, m in ipairs(v.models) do vending[joaat(m)] = v end
+end
 for m, data in pairs(Config.Seats) do seats[joaat(m)] = data end
 
 local nearby = nil   -- { kind, entity, label }
@@ -38,8 +40,8 @@ local function openBank(bank)
     lib.showContext('ds_interaktion_bank')
 end
 
-local function openVending()
-    exports.ox_inventory:openInventory('shop', { type = Config.Vending.shop })
+local function openVending(entry)
+    exports.ox_inventory:openInventory('shop', { type = entry.shop })
 end
 
 ---Freier Sitzplatz am Objekt (bei Bänken der Platz, an dem man steht)
@@ -97,7 +99,7 @@ CreateThread(function()
                     local dist = #(GetEntityCoords(obj) - me)
                     if dist < best then
                         best = dist
-                        found = { kind = kind, entity = obj }
+                        found = { kind = kind, entity = obj, vending = vending[model] or nil }
                     end
                 end
             end
@@ -128,12 +130,12 @@ CreateThread(function()
             end
         elseif nearby then
             sleep = 0
-            showHint(LABELS[nearby.kind])
+            showHint(nearby.vending and ('[E] %s'):format(nearby.vending.label) or LABELS[nearby.kind])
             if IsControlJustReleased(0, 38) then
                 local target = nearby
                 showHint(nil)
                 if target.kind == 'atm' then openAtm()
-                elseif target.kind == 'vending' then openVending()
+                elseif target.kind == 'vending' then openVending(target.vending)
                 elseif target.kind == 'seat' then sit(target.entity)
                 elseif target.kind == 'bank' then openBank(target.bank) end
                 Wait(500)

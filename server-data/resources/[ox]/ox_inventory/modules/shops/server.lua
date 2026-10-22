@@ -171,8 +171,15 @@ lib.callback.register('ox_inventory:openShop', function(source, data)
 	return { label = playerInv.label, type = playerInv.type, slots = playerInv.slots, weight = playerInv.weight, maxWeight = playerInv.maxWeight }, shop
 end)
 
+---[ds] Kartenzahlung: reicht das Bargeld nicht, wird mit der Bankkarte (Bankkonto) bezahlt
+local function bankBalance(inv)
+	if type(inv.id) ~= 'number' or GetResourceState('qbx_core') ~= 'started' then return 0 end
+	return exports.qbx_core:GetMoney(inv.id, 'bank') or 0
+end
+
 local function canAffordItem(inv, currency, price)
 	local canAfford = price >= 0 and Inventory.GetItemCount(inv, currency) >= price
+	if not canAfford and currency == 'money' and price >= 0 then canAfford = bankBalance(inv) >= price end
 
 	return canAfford or {
 		type = 'error',
@@ -181,6 +188,11 @@ local function canAffordItem(inv, currency, price)
 end
 
 local function removeCurrency(inv, currency, price)
+	if currency == 'money' and Inventory.GetItemCount(inv, currency) < price and bankBalance(inv) >= price then
+		exports.qbx_core:RemoveMoney(inv.id, 'bank', price, 'Kartenzahlung')
+		lib.notify(inv.id, { title = 'Kartenzahlung', description = ('$%s mit der Karte bezahlt.'):format(math.groupdigits(price)), type = 'inform' })
+		return
+	end
 	Inventory.RemoveItem(inv, currency, price)
 end
 

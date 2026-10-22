@@ -66,7 +66,7 @@ return {
             anim = 'eating',
             prop = 'burger',
             usetime = 2500,
-            notification = 'You ate a delicious burger'
+            notification = 'Lecker – satt.'
         },
     },
 
@@ -78,7 +78,7 @@ return {
             anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
             prop = { model = `prop_ld_can_01`, pos = vec3(0.01, 0.01, 0.06), rot = vec3(5.0, 5.0, -180.5) },
             usetime = 2500,
-            notification = 'You quenched your thirst with a sprunk'
+            notification = 'Erfrischend.'
         }
     },
 
@@ -154,7 +154,7 @@ return {
     },
 
     ['water'] = {
-        label = 'Water',
+        label = 'Wasser',
         weight = 500,
         client = {
             status = { thirst = 200000 },
@@ -162,7 +162,7 @@ return {
             prop = { model = `prop_ld_flow_bottle`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
             usetime = 2500,
             cancel = true,
-            notification = 'You drank some refreshing water'
+            notification = 'Erfrischend.'
         }
     },
 
@@ -565,7 +565,7 @@ return {
     },
 
     ['wine'] = {
-        label = 'Wine',
+        label = 'Wein',
         weight = 500,
     },
 
@@ -575,17 +575,17 @@ return {
     },
 
     ['grapejuice'] = {
-        label = 'Grape Juice',
+        label = 'Traubensaft',
         weight = 200,
     },
 
     ['coffee'] = {
-        label = 'Coffee',
+        label = 'Kaffee',
         weight = 200,
     },
 
     ['vodka'] = {
-        label = 'Vodka',
+        label = 'Wodka',
         weight = 500,
     },
 
@@ -595,12 +595,12 @@ return {
     },
 
     ['beer'] = {
-        label = 'Beer',
+        label = 'Bier',
         weight = 200,
     },
 
     ['sandwich'] = {
-        label = 'Sandwich',
+        label = 'Belegtes Brötchen',
         weight = 200,
     },
 
@@ -667,4 +667,16 @@ return {
         description = 'Notreparatur: macht ein liegengebliebenes Fahrzeug fahrbereit bis zur Werkstatt',
         server = { export = 'ds_mechaniker.notfallkit' },
     },
+
+    -- [ds] Lebensmittel und Getränke (verzehrbar über qbx_consumables)
+    ['brezel'] = { label = 'Brezel', weight = 120 },
+    ['kaesetoast'] = { label = 'Käsetoast', weight = 180 },
+    ['hotdog'] = { label = 'Hotdog', weight = 200 },
+    ['doener'] = { label = 'Döner', weight = 450 },
+    ['pommes'] = { label = 'Pommes', weight = 250 },
+    ['donut'] = { label = 'Donut', weight = 90 },
+    ['schokoriegel'] = { label = 'Schokoriegel', weight = 60 },
+    ['ecola'] = { label = 'eCola', weight = 350 },
+    ['orangensaft'] = { label = 'Orangensaft', weight = 500 },
+    ['energydrink'] = { label = 'Energy-Drink', weight = 300 },
 }

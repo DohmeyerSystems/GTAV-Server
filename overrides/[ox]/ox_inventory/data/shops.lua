@@ -4,9 +4,20 @@ return {
 		blip = {
 			id = 59, colour = 69, scale = 0.8
 		}, inventory = {
-			{ name = 'burger', price = 10 },
-			{ name = 'water', price = 10 },
-			{ name = 'cola', price = 10 },
+			-- [ds] Supermarkt-Sortiment, Preise wie im echten Leben (Kartenzahlung möglich)
+			{ name = 'water', price = 1 },
+			{ name = 'sprunk', price = 2 },
+			{ name = 'ecola', price = 2 },
+			{ name = 'orangensaft', price = 3 },
+			{ name = 'energydrink', price = 2 },
+			{ name = 'coffee', price = 2 },
+			{ name = 'sandwich', price = 4 },
+			{ name = 'brezel', price = 1 },
+			{ name = 'kaesetoast', price = 3 },
+			{ name = 'donut', price = 2 },
+			{ name = 'schokoriegel', price = 1 },
+			{ name = 'beer', price = 2 },
+			{ name = 'bandage', price = 5 },
 			{ name = 'notfallkit', price = 450 }, -- [ds_mechaniker]
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
@@ -38,9 +49,17 @@ return {
 		blip = {
 			id = 93, colour = 69, scale = 0.8
 		}, inventory = {
-			{ name = 'water', price = 10 },
-			{ name = 'cola', price = 10 },
-			{ name = 'burger', price = 15 },
+			-- [ds] Getränkemarkt
+			{ name = 'water', price = 1 },
+			{ name = 'sprunk', price = 2 },
+			{ name = 'ecola', price = 2 },
+			{ name = 'orangensaft', price = 3 },
+			{ name = 'grapejuice', price = 3 },
+			{ name = 'beer', price = 2 },
+			{ name = 'wine', price = 9 },
+			{ name = 'vodka', price = 15 },
+			{ name = 'whiskey', price = 25 },
+			{ name = 'schokoriegel', price = 1 },
 		}, locations = {
 			vec3(1135.808, -982.281, 46.415),
 			vec3(-1222.915, -906.983, 12.326),
@@ -165,11 +184,42 @@ return {
 	VendingMachineDrinks = {
 		name = 'Vending Machine',
 		inventory = {
-			{ name = 'water', price = 10 },
-			{ name = 'cola', price = 10 },
+			{ name = 'water', price = 2 },
+			{ name = 'sprunk', price = 2 },
+			{ name = 'ecola', price = 2 },
 		},
 		model = {
 			`prop_vend_soda_02`, `prop_vend_fridge01`, `prop_vend_water_01`, `prop_vend_soda_01`
 		}
-	}
+	},
+
+	-- [ds] Weitere Automaten und Imbissbuden (Objekte in der Welt, geöffnet per [E] über ds_interaktion)
+	VendingMachineSnacks = {
+		name = 'Snackautomat',
+		inventory = {
+			{ name = 'schokoriegel', price = 2 },
+			{ name = 'brezel', price = 2 },
+			{ name = 'donut', price = 2 },
+		},
+	},
+
+	VendingMachineCoffee = {
+		name = 'Kaffeeautomat',
+		inventory = {
+			{ name = 'coffee', price = 2 },
+		},
+	},
+
+	Imbiss = {
+		name = 'Imbiss',
+		inventory = {
+			{ name = 'hotdog', price = 4 },
+			{ name = 'burger', price = 7 },
+			{ name = 'doener', price = 7 },
+			{ name = 'pommes', price = 3 },
+			{ name = 'ecola', price = 3 },
+			{ name = 'sprunk', price = 3 },
+			{ name = 'water', price = 2 },
+		},
+	},
 }

@@ -6,8 +6,13 @@ Config.Distance = 1.8       -- so nah muss man an einem Objekt stehen
 -- Geldautomaten (öffnen Renewed-Banking)
 Config.Atms = { 'prop_atm_01', 'prop_atm_02', 'prop_atm_03', 'prop_fleeca_atm' }
 
--- Getränkeautomaten (ox_inventory-Shop "VendingMachineDrinks")
-Config.Vending = { shop = 'VendingMachineDrinks', models = { 'prop_vend_soda_02', 'prop_vend_fridge01', 'prop_vend_water_01', 'prop_vend_soda_01' } }
+-- Automaten und Imbissbuden in der Welt → ox_inventory-Shop (Sortiment/Preise in ox_inventory/data/shops.lua)
+Config.Vending = {
+    { shop = 'VendingMachineDrinks', label = 'Getränkeautomat', models = { 'prop_vend_soda_02', 'prop_vend_fridge01', 'prop_vend_water_01', 'prop_vend_soda_01' } },
+    { shop = 'VendingMachineSnacks', label = 'Snackautomat', models = { 'prop_vend_snak_01', 'prop_vend_snak_01_tu' } },
+    { shop = 'VendingMachineCoffee', label = 'Kaffeeautomat', models = { 'prop_vend_coffe_01' } },
+    { shop = 'Imbiss', label = 'Imbiss: Essen kaufen', models = { 'prop_hotdogstand_01', 'prop_burgerstand_01' } },
+}
 
 -- Bankschalter (gleiche Orte wie in Renewed-Banking/config.lua; manage = Konten verwalten möglich)
 Config.Banks = {
