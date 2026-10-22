@@ -1,3 +1,16 @@
+diff --git a/web/index.html b/web/index.html
+index 3b2eaef..575fa8f 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -5,7 +5,7 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <link rel="preconnect" href="https://fonts.googleapis.com" />
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
++    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+     <title>Ox Inventory</title>
+   </head>
+   <body>
 diff --git a/web/src/components/inventory/BodyPanel.tsx b/web/src/components/inventory/BodyPanel.tsx
 new file mode 100644
 index 0000000..5fdcc98
@@ -177,38 +190,166 @@ index b2226b1..5950841 100644
            <InventoryControl />
            <RightInventory />
 diff --git a/web/src/index.scss b/web/src/index.scss
-index c19acc2..4eb2b21 100644
+index c19acc2..4c3c0b8 100644
 --- a/web/src/index.scss
 +++ b/web/src/index.scss
-@@ -562,3 +562,31 @@ body.inv-dragging {
+@@ -9,7 +9,7 @@ $secondaryColorDark: rgba(12, 12, 12, 0.8);
+ 
+ $gridCols: 5;
+ $gridRows: 5;
+-$gridSize: 10.2vh;
++$gridSize: 9.2vh; // [ds] etwas kleiner, damit Körper-Panel + Karten auf den Bildschirm passen
+ $gridGap: 2px;
+ $containerSize: calc(#{$gridRows} * #{$gridSize + 0.22vh} + #{$gridRows} * #{$gridGap});
+ 
+@@ -562,3 +562,150 @@ body.inv-dragging {
    transform: translateY(200px);
    transition: all 200ms;
  }
 +
++// =============================================================================
++// [ds] Glass & Motion – eigenes Inventar-Design (überschreibt die Standardstile oben)
++// =============================================================================
++$a1: #7c5cff;
++$a2: #22d3ee;
++$a3: #ff5c8a;
++$glass: rgba(255, 255, 255, 0.06);
++$glass2: rgba(255, 255, 255, 0.11);
++$stroke: rgba(255, 255, 255, 0.14);
++$card: linear-gradient(150deg, rgba(30, 24, 66, 0.82), rgba(10, 14, 32, 0.86));
++$dsFont: 'Outfit', 'Roboto', 'Segoe UI', sans-serif;
++$radius: 1.6vh;
++
++@keyframes ds-rise { from { opacity: 0; transform: translateY(2.5vh) scale(0.98); } }
++@keyframes ds-glow { 50% { box-shadow: 0 0 0 1px rgba($a2, 0.55), 0 0 2vh rgba($a2, 0.35); } }
++
++body, p, .app-wrapper { font-family: $dsFont; }
++
++.inventory-wrapper {
++  gap: 1.8vh;
++  position: relative;
++  &::before {
++    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
++    background:
++      radial-gradient(60vh 50vh at 18% 20%, rgba($a1, 0.22), transparent 70%),
++      radial-gradient(60vh 50vh at 85% 85%, rgba($a2, 0.16), transparent 70%),
++      radial-gradient(ellipse at center, rgba(8, 6, 24, 0.35), rgba(4, 3, 14, 0.78));
++  }
++}
++
++// Karten (Taschen, Kofferraum, Boden, Läden …)
++.inventory-grid-wrapper {
++  padding: 1.6vh; gap: 1.2vh;
++  background: $card; border: 1px solid $stroke; border-radius: 2.4vh;
++  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
++  backdrop-filter: blur(1.8vh) saturate(140%);
++  animation: ds-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
++}
++.inventory-grid-header-wrapper {
++  align-items: baseline; margin-bottom: 0.8vh;
++  p { font-size: 1.9vh; font-weight: 800; color: #fff; letter-spacing: 0.02em; }
++  p:last-child { font-size: 1.35vh; font-weight: 500; color: rgba(244, 246, 251, 0.6); }
++}
++.weight-bar {
++  height: 0.7vh; border: none; border-radius: 1vh; background: rgba(255, 255, 255, 0.08);
++  > div { border-radius: 1vh; transition: width 0.5s, background-color 0.5s; } // Farbe (grün → rot) kommt aus der Füllmenge
++}
++.inventory-grid-container { gap: 0.6vh; padding: 0.2vh; }
++
++// Slots
++.inventory-slot {
++  background-color: $glass; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.2vh;
++  overflow: hidden; color: #e9ebf5; background-size: 6.4vh;
++  transition: background-color 150ms, border-color 150ms, transform 150ms, box-shadow 150ms;
++  &:hover { background-color: $glass2; border-color: rgba($a2, 0.6); transform: translateY(-0.2vh); box-shadow: 0 1vh 2.4vh rgba(0, 0, 0, 0.35); }
++}
++.inventory-slot-label-box {
++  background: linear-gradient(0deg, rgba(8, 6, 24, 0.9), rgba(8, 6, 24, 0.55));
++  border-top: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0;
++}
++.inventory-slot-label-text { font-family: $dsFont; text-transform: none; font-size: 1.2vh; font-weight: 500; color: #f4f6fb; padding: 0.35vh 0.5vh; }
++.inventory-slot-number {
++  background: linear-gradient(120deg, $a1, $a3); color: #fff; font-weight: 600; height: auto; font-size: 1.1vh;
++  padding: 0.2vh 0.6vh; border-radius: 0 0 1vh 0;
++}
++.item-slot-info-wrapper p, .item-slot-wrapper p { font-size: 1.15vh; color: rgba(244, 246, 251, 0.8); }
++.item-slot-price-wrapper p, .item-slot-currency-wrapper p { color: #3ee08f; font-weight: 600; font-size: 1.4vh; }
++.durability-bar { height: 0.35vh; background: rgba(0, 0, 0, 0.45); }
++
++// Steuerung (Menge, Benutzen, Geben, Schließen)
++.inventory-control .inventory-control-wrapper {
++  padding: 2vh 1.6vh; gap: 1.2vh; border-radius: 2.4vh;
++  background: $card; border: 1px solid $stroke; backdrop-filter: blur(1.8vh);
++  animation: ds-rise 0.5s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
++}
++.inventory-control .inventory-control-input {
++  width: 12vh; border-radius: 1.2vh; background: rgba(0, 0, 0, 0.3); border: 1px solid $stroke;
++  font-family: $dsFont; font-size: 2vh; font-weight: 800; padding: 1.2vh 0.8vh;
++  &:focus-within { border-color: $a2; box-shadow: 0 0 0 0.3vh rgba($a2, 0.18); background: rgba(0, 0, 0, 0.4); }
++}
++.inventory-control .inventory-control-button {
++  font-family: $dsFont; font-weight: 600; text-transform: none; font-size: 1.5vh; letter-spacing: 0.03em;
++  border-radius: 1.2vh; padding: 1.2vh 1vh; background: $glass2; border: 1px solid $stroke;
++  &:hover { background: linear-gradient(120deg, $a1, $a3); border-color: transparent; box-shadow: 0 1vh 2.4vh rgba($a1, 0.35); }
++}
++
++// Tooltip & Kontextmenü
++.tooltip-wrapper, .context-menu-list {
++  background: linear-gradient(150deg, rgba(34, 26, 74, 0.96), rgba(12, 16, 36, 0.96));
++  border: 1px solid $stroke; border-radius: 1.4vh; color: #e9ebf5; font-family: $dsFont;
++  box-shadow: 0 2vh 5vh rgba(0, 0, 0, 0.5); backdrop-filter: blur(1.4vh);
++}
++.tooltip-wrapper { padding: 1.2vh; .divider { background: linear-gradient(90deg, $a1, $a2); height: 2px; border-radius: 2px; margin: 0.4vh 0; } }
++.tooltip-header-wrapper p { font-weight: 800; font-size: 1.7vh; color: #fff; }
++.context-menu-item { border-radius: 1vh; color: #e9ebf5; font-family: $dsFont; &:hover { background: $glass2; } }
++
++// Hotbar und Item-Meldungen
++.hotbar-container { gap: 0.8vh; bottom: 2.4vh; }
++.hotbar-item-slot, .item-notification-item-box {
++  background-color: rgba(14, 12, 34, 0.72); border: 1px solid $stroke; border-radius: 1.4vh; backdrop-filter: blur(1.2vh);
++  box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.45);
++}
++.item-notification-container { gap: 0.8vh; }
++.item-notification-action-box { background: linear-gradient(120deg, $a1, $a3); color: #fff; border-radius: 1vh 1vh 0 0; p { font-weight: 600; text-transform: none; } }
++
++// Dialoge (Tastenhilfe) und Info-Knopf
++.useful-controls-dialog { background: linear-gradient(150deg, rgba(34, 26, 74, 0.97), rgba(12, 16, 36, 0.97)); border: 1px solid $stroke; border-radius: 2vh; color: #e9ebf5; font-family: $dsFont; }
++.useful-controls-button { border-radius: 1.4vh !important; background: $card !important; border: 1px solid $stroke !important; &:hover { background: linear-gradient(120deg, $a1, $a3) !important; } }
++
++// Ziehen
++.item-drag-preview { filter: drop-shadow(0 1vh 1.6vh rgba($a1, 0.55)); }
++
 +// [ds_koerper] Körper-Panel
 +.ds-body {
-+  width: 40vh; height: $containerSize; display: flex; flex-direction: column; gap: 0.8vh;
-+  color: $textColor; font-family: $mainFont; font-size: 1.35vh;
-+  .ds-head { display: flex; justify-content: space-between; padding: 0.6vh 1vh; background: $secondaryColor; color: #fff; font-weight: 500;
-+    .warn { color: #ff6b6b; } }
-+  .ds-main { display: grid; grid-template-columns: 1fr 15vh 1fr; gap: 0.6vh; flex: 1; min-height: 0; align-items: center; }
-+  .ds-col { display: flex; flex-direction: column; gap: 0.4vh; }
-+  .ds-kl { background: $secondaryColor; padding: 0.5vh 0.7vh; cursor: pointer; border-left: 0.3vh solid transparent; transition: 150ms;
-+    .n { display: block; color: #fff; font-size: 1.2vh; } .s { font-size: 1vh; opacity: .6; }
-+    &.an { border-left-color: #3ee08f; } &:hover { background: $secondaryColorHighlight; } &.over { background: rgba(62, 224, 143, .25); } }
-+  .ds-svg { width: 100%; height: 100%; max-height: 38vh; }
-+  .ds-neck { fill: rgba(255, 255, 255, .12); }
-+  .ds-zone { fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .25); stroke-width: 1.2; cursor: pointer; transition: fill 200ms;
-+    &:hover, &.over { stroke: #22d3ee; stroke-width: 2.4; } &.sel { stroke: #fff; stroke-width: 2.4; }
-+    &.s1 { fill: rgba(255, 209, 102, .6); } &.s2 { fill: rgba(255, 159, 67, .7); } &.s3 { fill: rgba(255, 77, 94, .8); }
++  width: 36vh; height: calc(#{$containerSize} + 6vh); display: flex; flex-direction: column; gap: 1vh;
++  padding: 1.6vh; border-radius: 2.4vh; background: $card; border: 1px solid $stroke; backdrop-filter: blur(1.8vh);
++  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
++  animation: ds-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
++  color: #e9ebf5; font-family: $dsFont; font-size: 1.35vh;
++  .ds-head { display: flex; justify-content: space-between; align-items: baseline;
++    span:first-child { font-size: 1.9vh; font-weight: 800; color: #fff; }
++    span:last-child { font-size: 1.35vh; color: rgba(244, 246, 251, 0.65); }
++    .warn { color: #ff6b7b !important; font-weight: 600; } }
++  .ds-main { display: grid; grid-template-columns: 1fr 15vh 1fr; gap: 0.8vh; flex: 1; min-height: 0; align-items: center; }
++  .ds-col { display: flex; flex-direction: column; gap: 0.5vh; }
++  .ds-kl { background: $glass; padding: 0.6vh 0.8vh; cursor: pointer; border-radius: 1vh; border: 1px solid rgba(255, 255, 255, 0.06); transition: 150ms;
++    .n { display: block; color: #fff; font-size: 1.2vh; font-weight: 500; } .s { font-size: 1vh; color: rgba(244, 246, 251, 0.5); }
++    &.an { border-color: rgba(62, 224, 143, 0.45); .s { color: #3ee08f; } }
++    &:hover { background: $glass2; border-color: rgba($a2, 0.6); }
++    &.over { background: rgba($a2, 0.2); animation: ds-glow 1s infinite; } }
++  .ds-svg { width: 100%; height: 100%; max-height: 40vh; filter: drop-shadow(0 1.5vh 2.5vh rgba(0, 0, 0, 0.45)); }
++  .ds-neck { fill: rgba(255, 255, 255, 0.12); }
++  .ds-zone { fill: rgba(255, 255, 255, 0.1); stroke: rgba(255, 255, 255, 0.25); stroke-width: 1.2; cursor: pointer; transition: fill 200ms, stroke 200ms;
++    &:hover, &.over { stroke: $a2; stroke-width: 2.4; fill: rgba($a2, 0.18); } &.sel { stroke: #fff; stroke-width: 2.4; }
++    &.s1 { fill: rgba(255, 209, 102, 0.6); } &.s2 { fill: rgba(255, 159, 67, 0.7); } &.s3 { fill: rgba(255, 77, 94, 0.8); }
 +    &.blutet { animation: ds-bleed 1.4s ease-in-out infinite; } }
-+  .ds-info { background: $secondaryColor; padding: 0.8vh; max-height: 16vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6vh; }
-+  .ds-zt { color: #fff; font-weight: 500; }
-+  .ds-empty { opacity: .6; font-size: 1.15vh; }
-+  .ds-inj { border-left: 0.3vh solid #ffd166; padding-left: 0.6vh; &.s2 { border-color: #ff9f43; } &.s3 { border-color: #ff4d5e; }
-+    .t { font-size: 1.2vh; margin-bottom: 0.3vh; } }
-+  .acts { display: flex; flex-wrap: wrap; gap: 0.4vh; }
-+  .acts button { font-size: 1.1vh; padding: 0.4vh 0.7vh; border: none; color: #fff; background: $secondaryColorHighlight; cursor: pointer;
-+    &:disabled { opacity: .35; cursor: default; } &:hover:not(:disabled) { background: #3d6b8a; } }
++  .ds-info { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 1.2vh; padding: 1vh; max-height: 16vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7vh; }
++  .ds-zt { color: #fff; font-weight: 600; }
++  .ds-empty { color: rgba(244, 246, 251, 0.55); font-size: 1.15vh; }
++  .ds-inj { border-left: 0.3vh solid #ffd166; padding-left: 0.7vh; &.s2 { border-color: #ff9f43; } &.s3 { border-color: #ff4d5e; }
++    .t { font-size: 1.2vh; margin-bottom: 0.4vh; } }
++  .acts { display: flex; flex-wrap: wrap; gap: 0.5vh; }
++  .acts button { font-family: $dsFont; font-size: 1.1vh; font-weight: 600; padding: 0.5vh 0.8vh; border-radius: 0.8vh; border: 1px solid $stroke; color: #fff; background: $glass2; cursor: pointer; transition: 150ms;
++    &:disabled { opacity: 0.35; cursor: default; } &:hover:not(:disabled) { background: linear-gradient(120deg, $a1, $a3); border-color: transparent; } }
 +}
-+@keyframes ds-bleed { 50% { fill: rgba(200, 0, 30, .9); } }
++@keyframes ds-bleed { 50% { fill: rgba(200, 0, 30, 0.9); } }

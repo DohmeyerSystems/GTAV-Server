@@ -10,7 +10,7 @@ VERSION=$(grep -oP "^version '\K[^']+" "server-data/resources/[ox]/ox_inventory/
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 git clone -q --depth 1 --branch "v$VERSION" https://github.com/overextended/ox_inventory "$TMP/src"
-git -C "$TMP/src" apply "$PWD/scripts/ox_inventory_koerper/koerper-panel.patch"
+git -C "$TMP/src" apply "$PWD/scripts/ox_inventory_koerper/koerper-panel.patch" # Körper-Panel + Glass-&-Motion-Design
 (cd "$TMP/src/web" && pnpm install --silent && pnpm build)
 for target in "overrides/[ox]/ox_inventory/web/build" "server-data/resources/[ox]/ox_inventory/web/build"; do
     lizenz=$(cat "$target/LICENSE" 2>/dev/null || true)
