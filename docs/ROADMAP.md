@@ -39,7 +39,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Mechaniker (Reparatur nur durch Spieler)
 - [ ] Firmen/Läden in Spielerhand (Lager, Kasse, Mitarbeiter)
 - [ ] Wohnungen/Immobilien
-- [ ] Wirtschafts-Tabelle: Gehälter, Preise, Strafen festlegen
+- [ ] Wirtschafts-Tabelle: Gehälter, Preise, Strafen festlegen – Vorschlag in `docs/WIRTSCHAFT.md`, Freigabe offen
 
 ## Stufe 3 – erst wenn Polizei und Rettungsdienst stehen
 - [ ] Kriminalität: Drogen, Raubüberfälle, Schwarzmarkt (mit Mindestanzahl Polizei im Dienst)
