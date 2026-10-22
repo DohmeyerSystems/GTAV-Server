@@ -171,6 +171,13 @@ Die Straßenkarte wird nicht mitgeliefert, sondern aus den Spieldaten erzeugt (k
 3. Der Server speichert `ds_karte/data/karte.json`. Danach `restart ds_karte` in der Konsole (oder Server-Neustart), damit die Spieler die Karte herunterladen.
 4. **Wichtig:** `data/karte.json` vom Server ins Repository kopieren und committen. Sonst überschreibt das nächste Deploy die Datei mit dem leeren Platzhalter.
 
+**„Speichern fehlgeschlagen“:** Der Server (Benutzer `fivem`) darf nicht in den Resource-Ordner schreiben, meist weil Dateien per `git pull` als root angelegt wurden. Abhilfe:
+```
+sudo chown -R fivem:fivem /opt/fivem/GTAV-Server/server-data
+```
+Danach ingame `/kartespeichern`: Das speichert den letzten Scan aus dem Speicher, ohne neu zu scannen. Nach einem Server-Neustart ist er weg, dann `/kartescan` wiederholen. Die Meldung nennt den genauen Pfad und Grund.
+Reine Meeresblöcke werden beim Scan übersprungen. Die Warnung „Blöcke ohne geladene Straßendaten“ betrifft daher nur Land.
+
 Bis zum ersten Scan zeigt die Karten-App einen Hinweis. PLZ, `/plz`, `/adresse`, HUD und Notruf-Adressen funktionieren auch ohne Scan.
 
 ## Optional: Pausemenü-Karte ersetzen

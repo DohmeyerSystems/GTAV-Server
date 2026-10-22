@@ -13,6 +13,22 @@ local function datenLaden()
     return ok and type(d) == 'table' and d or nil
 end
 
+local letzterScan -- bleibt im Speicher, falls das Speichern scheitert (/kartespeichern)
+
+---data/karte.json schreiben; bei Fehler mit Grund (z. B. fehlende Schreibrechte)
+local function speichern(daten)
+    local inhalt = json.encode(daten)
+    if SaveResourceFile(RES, 'data/karte.json', inhalt, -1) then return true end
+    local pfad = ('%s/data/karte.json'):format(GetResourcePath(RES))
+    local f, err = io.open(pfad, 'w')
+    if f then
+        f:write(inhalt)
+        f:close()
+        return true
+    end
+    return false, ('%s – %s'):format(pfad, tostring(err))
+end
+
 ---Abstände entlang der Straßen berechnen und in karte.json schreiben
 local function hausnummernBerechnen(daten)
     if not Hausnummern.laden(daten, true) then return false, 'Keine Scandaten – zuerst /kartescan.' end
@@ -20,9 +36,25 @@ local function hausnummernBerechnen(daten)
     daten.abstand = Hausnummern.berechnen(Config.Hausnummern.zentren, function() Wait(0) end)
     daten.hausAbstand = Config.Hausnummern.abstand
     Hausnummern.laden(daten, true)
-    local ok = SaveResourceFile(RES, 'data/karte.json', json.encode(daten), -1)
-    return ok, ('Hausnummern berechnet (%d Knoten, %.1f s).'):format(#daten.knoten // 4, os.clock() - start)
+    letzterScan = daten
+    local ok, fehler = speichern(daten)
+    if not ok then
+        local text = ('Speichern fehlgeschlagen: %s. Schreibrechte prüfen (Linux: sudo chown -R fivem:fivem <Repo>/server-data), dann /kartespeichern – ohne neuen Scan.'):format(fehler)
+        print('[ds_karte] ' .. text)
+        return false, text
+    end
+    return true, ('Hausnummern berechnet (%d Knoten, %.1f s).'):format(#daten.knoten // 4, os.clock() - start)
 end
+
+lib.addCommand('kartespeichern', {
+    help = 'Letzten Kartenscan erneut speichern (nach behobenem Schreibfehler)',
+    restricted = Config.Scan.recht,
+}, function(src)
+    local ok, fehler
+    if letzterScan then ok, fehler = speichern(letzterScan) else fehler = 'Kein Scan im Speicher (Server neu gestartet?) – /kartescan wiederholen.' end
+    local msg = ok and 'Karte gespeichert. Jetzt „restart ds_karte“.' or ('Speichern fehlgeschlagen: %s'):format(fehler)
+    if src == 0 then print('[ds_karte] ' .. msg) else lib.notify(src, { title = 'Karte', description = msg, type = ok and 'success' or 'error', duration = 20000 }) end
+end)
 
 CreateThread(function()
     local d = datenLaden()
@@ -103,11 +135,11 @@ RegisterNetEvent('ds_karte:server:scanEnde', function(d)
         version = 1, erstellt = os.date('%Y-%m-%d %H:%M'), bereich = d.bereich,
         raster = d.raster, strassen = d.strassen, knoten = flach, info = d.info,
     }
-    local ok = hausnummernBerechnen(daten)
-    local text = ('Kartenscan gespeichert: %d Knoten, %d Straßen, Raster %dx%d. Jetzt „restart ds_karte“ (oder Server-Neustart), damit die Spieler die Karte bekommen.')
-        :format(#s.knoten, #(d.strassen or {}), d.raster.nx or 0, d.raster.ny or 0)
+    local ok, fehler = hausnummernBerechnen(daten)
+    local text = ok and ('Kartenscan gespeichert: %d Knoten, %d Straßen, Raster %dx%d. Jetzt „restart ds_karte“ (oder Server-Neustart), damit die Spieler die Karte bekommen.')
+        :format(#s.knoten, #(d.strassen or {}), d.raster.nx or 0, d.raster.ny or 0) or fehler
     log(text, { source = src })
-    lib.notify(src, { title = 'Kartenscan', description = ok and text or 'Speichern fehlgeschlagen (Schreibrechte im Resource-Ordner?).', type = ok and 'success' or 'error', duration = 20000 })
+    lib.notify(src, { title = 'Kartenscan', description = text, type = ok and 'success' or 'error', duration = 30000 })
 end)
 
 AddEventHandler('playerDropped', function() scans[source] = nil end)

@@ -42,7 +42,20 @@ local function rasterScan(B, schritt)
     return { nx = nx, ny = ny, schritt = schritt, zonen = zonen, zone = zone, hoehe = hoehe }
 end
 
-local function strassenScan(B, S, teleport)
+---Liegt im Block überhaupt Land? (reine Meeresblöcke überspringen)
+local function blockHatLand(raster, B, bx, by, x2, y2)
+    local s = raster.schritt
+    for x = bx, x2, s do
+        for y = by, y2, s do
+            local i = math.floor((x - B.x0) / s + 0.5)
+            local j = math.floor((y - B.y0) / s + 0.5)
+            if i >= 0 and j >= 0 and i < raster.nx and j < raster.ny and raster.hoehe[j * raster.nx + i + 1] ~= -9999 then return true end
+        end
+    end
+    return false
+end
+
+local function strassenScan(B, S, teleport, raster)
     local gesehen, strassen, strassenIndex = {}, {}, {}
     local bloecke, fehl, gesamt = 0, 0, 0
     local bx0 = B.x0
@@ -53,6 +66,7 @@ local function strassenScan(B, S, teleport)
             if not laeuft then return end
             bloecke += 1
             local x2, y2 = bx + S.block, by + S.block
+            if not blockHatLand(raster, B, bx, by, x2, y2) then goto weiter end
             fortschritt(('Kartenscan 2/2: Straßen, Block %d/%d (%d Knoten)'):format(bloecke, anzahl, gesamt))
             if teleport then
                 SetEntityCoordsNoOffset(ped, bx + S.block / 2, by + S.block / 2, 800.0, false, false, false)
@@ -93,6 +107,7 @@ local function strassenScan(B, S, teleport)
             end
             gesamt += #knoten
             if #knoten > 0 then TriggerLatentServerEvent('ds_karte:server:scanKnoten', 250000, knoten) end
+            ::weiter::
         end
     end
     return { strassen = strassen, bloecke = bloecke, fehl = fehl, knoten = gesamt }
@@ -118,7 +133,7 @@ RegisterNetEvent('ds_karte:client:scan', function(modus)
         end
         TriggerServerEvent('ds_karte:server:scanStart')
         local raster = rasterScan(B, S.rasterFein)
-        local strassen = raster and laeuft and strassenScan(B, S, teleport)
+        local strassen = raster and laeuft and strassenScan(B, S, teleport, raster)
         if teleport then
             SetEntityCoordsNoOffset(ped, start.x, start.y, start.z, false, false, false)
             FreezeEntityPosition(ped, false)
