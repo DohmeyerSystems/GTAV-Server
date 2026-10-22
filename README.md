@@ -67,6 +67,7 @@ Ohne txAdmin (zum Debuggen): `./scripts/start.sh --direct`
 | Server starten/stoppen | `sudo systemctl start\|stop\|restart fivem` (oder im txAdmin) |
 | Logs | `journalctl -u fivem -f` |
 | DB-Backup | `./scripts/backup-db.sh` (Cron-Beispiel im Script) |
+| Änderungen vom Server hochladen + neue holen | `sudo ./scripts/sync.sh "Was ich geändert habe"` (nur holen: `--nur-holen`) |
 | FXServer aktualisieren | `sudo -u fivem ./scripts/update-fxserver.sh` |
 | Resources aktualisieren | siehe [docs/UPDATE.md](docs/UPDATE.md) |
 | Eigene Scripts hinzufügen | siehe [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md) |
