@@ -66,6 +66,11 @@ function partCard(p, i, elektro) {
     if (off) {
         btn.disabled = true;
         btn.textContent = 'Nicht nötig';
+    } else if (p.aktion) {
+        need.append(document.createTextNode(p.aktion));
+        btn.textContent = p.grund ? p.grund : 'Abpumpen';
+        btn.disabled = !!p.grund;
+        btn.addEventListener('click', () => post('reparieren', { key: p.key }));
     } else if (p.menge) {
         need.append(document.createTextNode(`Benötigt: `));
         need.append(el('b', '', `${p.menge}× ${p.itemLabel}`));

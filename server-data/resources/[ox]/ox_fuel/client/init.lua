@@ -101,6 +101,9 @@ RegisterCommand('startfueling', function()
 			end
 
 			return lib.notify({ type = 'error', description = locale('petrolcan_cannot_afford') })
+		elseif GetResourceState('ds_tankstelle') == 'started' then
+			-- [ds_tankstelle] Sorte, Literpreis, Bar/Karte und Zapfsäulen-Anzeige
+			return TriggerEvent('ds_tankstelle:client:zapfen', state.lastVehicle)
 		elseif moneyAmount >= config.priceTick then
 			return fuel.startFueling(state.lastVehicle, true)
 		else

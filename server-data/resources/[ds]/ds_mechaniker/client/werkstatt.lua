@@ -272,7 +272,8 @@ end)
 
 RegisterNUICallback('reparieren', function(data, cb)
     cb(true)
-    local teil = diag and TEILE[data and data.key]
+    local key = data and data.key
+    local teil = diag and (TEILE[key] or (key == 'tank' and Config.TankAbpumpen))
     if not teil then return end
     closeDiagnose()
     CreateThread(function()

@@ -35,3 +35,6 @@ Regeln:
 | `[ox]/ox_inventory/data/shops.lua` | Sortimente: 24/7 (Supermarkt), Getränkemarkt, Getränke-/Snack-/Kaffeeautomat, Imbiss; Preise wie im echten Leben | Realismus |
 | `[ox]/ox_inventory/modules/shops/server.lua` | Kartenzahlung: reicht das Bargeld nicht, wird vom Bankkonto bezahlt | Realismus |
 | `[qbx]/qbx_smallresources/qbx_consumables/config.lua` | Alle Lebensmittel/Getränke verzehrbar (Sättigung, Animation, Stress, Alkohol-Wirkung) | Kaffee, Bier usw. waren vorher nicht benutzbar |
+| `[ox]/ox_fuel/client/init.lua` | [E] an der Zapfsäule öffnet `ds_tankstelle` (Sorte, Literpreis, Bar/Karte) | Realismus |
+| `[ox]/ox_fuel/server.lua` | `ox_fuel:pay` deaktiviert, wenn `ds_tankstelle` läuft; Kanisterpreis serverseitig | Preis kam vorher vom Client (Betrug möglich) |
+| `[ox]/ox_fuel/config.lua` | Kanister $45 / Nachfüllen $36 | Realistische Preise |

@@ -265,6 +265,10 @@ local function diagnose(src, veh, raeder)
     local werkstatt = inWerkstatt(src)
     local hasTools = itemCount(src, Config.Werkzeug) > 0
     local teile = {}
+    if Entity(veh).state.ds_fehlbetankung then
+        teile[1] = { key = 'tank', label = 'Kraftstoff', wert = 0, aktion = 'Falscher Kraftstoff im Tank – abpumpen',
+            grund = not hasTools and 'Werkzeugkasten fehlt' or nil }
+    end
     for _, teil in ipairs(Config.Teile) do
         local wert = wertVon(veh, state, teil.key)
         local ziel = zielVon(teil, werkstatt)
@@ -299,9 +303,17 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
     if not ok then return false, 'Nur Mechaniker im Dienst.' end
     local teil = TEILE[key]
     local veh = vehicleFromNet(netId)
-    if not teil or not veh then return false, 'Fahrzeug nicht gefunden.' end
+    if not (teil or key == 'tank') or not veh then return false, 'Fahrzeug nicht gefunden.' end
     if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return false, 'Zu weit vom Fahrzeug entfernt.' end
     if itemCount(src, Config.Werkzeug) < 1 then return false, 'Du brauchst einen Werkzeugkasten.' end
+    if key == 'tank' then
+        if not Entity(veh).state.ds_fehlbetankung or GetResourceState('ds_tankstelle') ~= 'started' then return false, 'Hier gibt es nichts abzupumpen.' end
+        exports.ds_tankstelle:TankAbpumpen(veh)
+        arbeit[src] = arbeit[src] or {}
+        table.insert(arbeit[src], { text = Config.TankAbpumpen.label, betrag = Config.TankAbpumpen.lohn })
+        log(('%s pumpt den Tank ab (Fehlbetankung) – %s'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
+        return true, 'Tank abgepumpt. Jetzt mit dem richtigen Kraftstoff tanken.'
+    end
     raeder = clamp(math.floor(tonumber(raeder) or 4), 2, 6)
 
     local state = ensureZustand(veh)
@@ -613,6 +625,9 @@ lib.callback.register('ds_mechaniker:server:notdienstFertig', function(src)
     if os.time() - job.start < job.dauer / 1000 - 3 then return false, 'Zu schnell.' end
     if #(GetEntityCoords(job.vehicle) - GetEntityCoords(GetPlayerPed(src))) > 20.0 then return false, 'Du bist nicht beim Fahrzeug.' end
     if not bezahlen(src, job.preis, job.art == 'panne' and 'Pannendienst' or 'Notdienst-Werkstatt') then return false, 'Du hast nicht genug Geld.' end
+    if Entity(job.vehicle).state.ds_fehlbetankung and GetResourceState('ds_tankstelle') == 'started' then
+        exports.ds_tankstelle:TankAbpumpen(job.vehicle) -- Pannendienst/Notdienst pumpt falschen Kraftstoff ab
+    end
     if job.art == 'panne' then
         mindestens(job.vehicle, src, Config.Notreparatur, true)
     else

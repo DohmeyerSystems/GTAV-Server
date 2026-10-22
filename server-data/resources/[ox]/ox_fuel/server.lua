@@ -45,6 +45,8 @@ end)
 RegisterNetEvent('ox_fuel:pay', function(price, fuel, netid)
 	assert(type(price) == 'number', ('Price expected a number, received %s'):format(type(price)))
 	local source = source
+	-- [ds_tankstelle] Zapfsäulen laufen über ds_tankstelle (Preis serverseitig). Der Preis kam hier vom Client.
+	if GetResourceState('ds_tankstelle') == 'started' then return end
 	if not payMoney(source, price) then return end
 
 	fuel = math.floor(fuel)
@@ -58,6 +60,7 @@ end)
 
 RegisterNetEvent('ox_fuel:fuelCan', function(hasCan, price)
 	local source = source
+	price = hasCan and config.petrolCan.refillPrice or config.petrolCan.price -- [ds] Preis nicht vom Client übernehmen
 	if hasCan then
 		local item = ox_inventory:GetCurrentWeapon(source)
 

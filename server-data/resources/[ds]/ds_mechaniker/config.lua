@@ -43,6 +43,9 @@ Config.Teile = {
     { key = 'getriebe', label = 'Getriebe & Kupplung', item = 'getriebeteile', menge = 1, werkstatt = true, dauer = 25000, lohn = 500, anim = 'unten' },
 }
 
+-- Nach Fehlbetankung (ds_tankstelle): Tank abpumpen, auch unterwegs, ohne Ersatzteile
+Config.TankAbpumpen = { key = 'tank', label = 'Tank abpumpen (Fehlbetankung)', dauer = 20000, lohn = 250, anim = 'unten' }
+
 -- Werkzeug, das Mechaniker für jede Reparatur dabeihaben müssen (wird nicht verbraucht)
 Config.Werkzeug = 'werkzeugkasten'
 
