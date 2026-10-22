@@ -321,7 +321,9 @@ lib.callback.register('Renewed-Banking:server:transfer', function(source, data)
                 return false
             end
         else
-            local Player2 = getPlayerData(source, data.stateid)
+            -- [ds_bank] Empfänger suchen, nicht den Absender (Original übergab source → Geld landete beim Absender)
+            local Player2 = data.stateid and getPlayerData(false, tostring(data.stateid))
+            if Player2 and GetIdentifier(Player2) == GetIdentifier(Player) and not cachedAccounts[data.fromAccount] then Player2 = nil end
             if not Player2 then
                 TriggerClientEvent('Renewed-Banking:client:sendNotification', source, locale("fail_transfer"))
                 return false
@@ -349,7 +351,9 @@ lib.callback.register('Renewed-Banking:server:transfer', function(source, data)
                 return false
             end
         else
-            local Player2 = getPlayerData(source, data.stateid)
+            -- [ds_bank] Empfänger suchen, nicht den Absender (Original übergab source → Geld landete beim Absender)
+            local Player2 = data.stateid and getPlayerData(false, tostring(data.stateid))
+            if Player2 and GetIdentifier(Player2) == GetIdentifier(Player) and not cachedAccounts[data.fromAccount] then Player2 = nil end
             if not Player2 then
                 TriggerClientEvent('Renewed-Banking:client:sendNotification', source, locale("fail_transfer"))
                 return false

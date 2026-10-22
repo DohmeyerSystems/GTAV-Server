@@ -24,6 +24,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_arbeitsamt` | Arbeitsamt (Rathaus Rockford Hills): Job annehmen/kündigen. Jobs mit Schicht am Depot, Firmenfahrzeug gegen Kaution und Lohn pro Tour: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer | `config.lua` |
 | `ds_loadscreen` | Ladebildschirm „Glass & Motion“: Begrüßung mit Spielername, Fortschritt mit Stufen und fahrendem Auto, Tipps, Mini-Spiel „Sterne fangen“. Der Standard-`loadscreen` wird in `server.cfg` gestoppt | `html/app.js` (Tipps oben) |
 | `ds_interaktion` | Umgebung per **[E]** (und Linke Alt-Taste): Geldautomaten und Bankschalter (Renewed-Banking), Getränkeautomaten (ox_inventory), Hinsetzen auf Bänke, Bushaltestellen und Stühle | `config.lua` |
+| `ds_bank` | Bank-Oberfläche (Glass & Motion) für Renewed-Banking: Bankschalter (Einzahlen, Abheben, Überweisen an Bürger-ID/Firmenkonto, Kontoauszug mit Suche, Konten verwalten) und Geldautomat (Einzahlen, Abheben, Kontoauszug, Karten-Animation). Konten und Buchungen bleiben in Renewed-Banking | – |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Charakterauswahl (`ds_multichar`)

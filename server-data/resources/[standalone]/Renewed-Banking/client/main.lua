@@ -12,6 +12,8 @@ local function nuiHandler(val)
 end
 
 local function openBankUI(isAtm)
+    -- [ds_bank] eigene Oberfläche (Einzahlen auch am Geldautomaten)
+    if GetResourceState('ds_bank') == 'started' then return TriggerEvent('ds_bank:client:open', isAtm) end
     SendNUIMessage({action = 'setLoading', status = true})
     nuiHandler(true)
     lib.callback('renewed-banking:server:initalizeBanking', false, function(accounts)

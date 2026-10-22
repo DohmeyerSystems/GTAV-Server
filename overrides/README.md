@@ -26,3 +26,5 @@ Regeln:
 | `[qbx]/qbx_smallresources/qbx_crouch/client.lua` | Ducken-Taste (K) entfernt | K öffnet in ox_inventory Kofferraum/Handschuhfach; Ducken gibt es über scully_emotemenu (Strg) |
 | `[qbx]/qbx_hud/config/client.lua`, `[qbx]/qbx_hud/html/styles.css` | km/h statt MPH; Stress ohne Gurt ab 80 km/h | Deutsche Einheiten |
 | `[qbx]/qbx_garages/config/client.lua` | `engineOn = false` | Realismus: Motor startet man selbst mit [G] |
+| `[standalone]/Renewed-Banking/client/main.lua` | `openBankUI` öffnet `ds_bank`, wenn gestartet | Eigene Bank-Oberfläche; Renewed blendete Einzahlen am Geldautomaten aus |
+| `[standalone]/Renewed-Banking/server/main.lua` | Überweisung sucht den **Empfänger** (`getPlayerData(false, stateid)`), Überweisung an sich selbst gesperrt | Original übergab `source` → Geld landete beim Absender, Log „Konto nicht gefunden (…)“ |

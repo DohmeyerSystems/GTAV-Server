@@ -1,0 +1,270 @@
+// Bank-Oberfläche: nur textContent, keine HTML-Strings aus Spieldaten.
+const resource = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_bank';
+const $ = (id) => document.getElementById(id);
+const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('de-DE');
+
+const state = { open: false, atm: false, accounts: [], selected: null, tab: 'deposit', busy: false, shown: 0 };
+
+const TEXT = {
+    deposit: { button: 'Einzahlen', hint: 'Bargeld auf das ausgewählte Konto einzahlen.' },
+    withdraw: { button: 'Abheben', hint: 'Geld vom ausgewählten Konto als Bargeld auszahlen.' },
+    transfer: { button: 'Überweisen', hint: 'Geld an eine Bürger-ID oder ein Firmenkonto überweisen. Die Bürger-ID steht im Personalausweis.' },
+};
+
+function post(name, data) {
+    return fetch(`https://${resource}/${name}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(data || {}),
+    }).then((r) => r.json()).catch(() => null);
+}
+
+function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+}
+
+function toast(text, kind) {
+    const t = el('div', 'toast ' + (kind || ''), text);
+    $('toasts').appendChild(t);
+    setTimeout(() => t.classList.add('bye'), 3200);
+    setTimeout(() => t.remove(), 3600);
+}
+
+function current() {
+    return state.accounts.find((a) => a.id === state.selected) || state.accounts[0];
+}
+
+function personal() {
+    return state.accounts[0];
+}
+
+// Kontostand hochzählen
+function animateBalance(target) {
+    const from = state.shown, start = performance.now(), dur = 600;
+    state.shown = target;
+    const step = (now) => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        $('balance').textContent = money(from + (target - from) * eased);
+        if (p < 1 && state.shown === target) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+}
+
+function renderAccounts() {
+    const box = $('accounts');
+    box.replaceChildren();
+    state.accounts.forEach((acc, i) => {
+        const b = el('button', 'acc' + (acc.id === state.selected ? ' active' : ''));
+        b.style.animationDelay = (i * 0.05) + 's';
+        b.append(el('div', 't', i === 0 ? 'Privatkonto' : (acc.type || 'Firmenkonto')));
+        b.append(el('div', 'n', acc.name || acc.id));
+        b.append(el('div', 'a', money(acc.amount)));
+        if (acc.frozen) b.append(el('div', 'lock', 'Gesperrt'));
+        b.addEventListener('click', () => select(acc.id));
+        box.append(b);
+    });
+    $('cash').textContent = money(personal() ? personal().cash : 0);
+}
+
+function txRow(tx, i) {
+    const incoming = tx.trans_type === 'deposit';
+    const row = el('div', 'tx ' + (incoming ? 'in' : 'out'));
+    row.style.animationDelay = Math.min(i, 12) * 0.03 + 's';
+    row.append(el('div', 'ic', incoming ? '+' : '−'));
+    const mid = el('div');
+    mid.append(el('div', 'ti', tx.title || (incoming ? 'Gutschrift' : 'Belastung')));
+    const who = incoming ? tx.issuer : tx.receiver;
+    mid.append(el('div', 'me', [tx.message, who].filter(Boolean).join(' · ')));
+    row.append(mid);
+    const right = el('div', 'am', (incoming ? '+' : '−') + money(tx.amount));
+    const d = tx.time ? new Date(tx.time * 1000) : null;
+    right.append(el('div', 'da', d ? d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''));
+    row.append(right);
+    return row;
+}
+
+function renderTx(target, list, limit) {
+    target.replaceChildren();
+    const items = (list || []).slice(0, limit);
+    if (!items.length) {
+        target.append(el('div', 'empty', 'Keine Buchungen vorhanden.'));
+        return;
+    }
+    items.forEach((tx, i) => target.append(txRow(tx, i)));
+}
+
+function renderHistory() {
+    const acc = current();
+    const q = $('in-search').value.trim().toLowerCase();
+    let list = (acc && acc.transactions) || [];
+    if (q) {
+        list = list.filter((t) => [t.title, t.message, t.issuer, t.receiver, String(t.amount)]
+            .some((v) => v && String(v).toLowerCase().includes(q)));
+    }
+    renderTx($('tx-full'), list, 200);
+}
+
+function renderAccount() {
+    const acc = current();
+    if (!acc) return;
+    const isPersonal = acc === personal();
+    $('acc-type').textContent = isPersonal ? 'Privatkonto' : (acc.type || 'Firmenkonto');
+    $('acc-name').textContent = acc.name || acc.id;
+    $('acc-id').textContent = isPersonal ? 'Bürger-ID ' + acc.id : 'Konto ' + acc.id;
+    $('frozen').classList.toggle('hidden', !acc.frozen);
+    animateBalance(Number(acc.amount) || 0);
+    renderTx($('tx-recent'), acc.transactions, 8);
+    if (state.tab === 'history') renderHistory();
+    $('btn-submit').disabled = !!acc.frozen;
+}
+
+function select(id) {
+    state.selected = id;
+    renderAccounts();
+    renderAccount();
+}
+
+function moveInk() {
+    const active = document.querySelector('.tab.active');
+    if (!active) return;
+    $('tab-ink').style.left = active.offsetLeft + 'px';
+    $('tab-ink').style.width = active.offsetWidth + 'px';
+}
+
+function setTab(tab) {
+    if (state.atm && tab === 'transfer') tab = 'deposit';
+    state.tab = tab;
+    document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    moveInk();
+    const history = tab === 'history';
+    $('form').classList.toggle('hidden', history);
+    $('recent').classList.toggle('hidden', history);
+    $('history-full').classList.toggle('hidden', !history);
+    document.querySelector('.content').classList.toggle('wide', history);
+    if (history) {
+        $('in-search').value = '';
+        renderHistory();
+        return;
+    }
+    $('btn-submit').textContent = TEXT[tab].button;
+    $('form-hint').textContent = TEXT[tab].hint;
+    $('field-recipient').classList.toggle('hidden', tab !== 'transfer');
+    $('in-amount').value = '';
+    $('in-amount').focus();
+}
+
+function maxFor(tab) {
+    const acc = current();
+    if (tab === 'deposit') return personal() ? personal().cash || 0 : 0;
+    return acc ? acc.amount || 0 : 0;
+}
+
+async function submit(e) {
+    e.preventDefault();
+    if (state.busy) return;
+    const acc = current();
+    const amount = parseInt($('in-amount').value.replace(/\D/g, ''), 10) || 0;
+    if (amount < 1) return toast('Bitte einen Betrag eingeben.', 'bad');
+    if (amount > maxFor(state.tab)) {
+        return toast(state.tab === 'deposit' ? 'So viel Bargeld hast du nicht dabei.' : 'Der Kontostand reicht nicht aus.', 'bad');
+    }
+    const recipient = $('in-recipient').value.trim();
+    if (state.tab === 'transfer' && !recipient) return toast('Bitte einen Empfänger angeben.', 'bad');
+
+    state.busy = true;
+    $('btn-submit').classList.add('busy');
+    const res = await post('action', {
+        type: state.tab,
+        fromAccount: acc.id,
+        amount,
+        comment: $('in-comment').value.trim(),
+        stateid: recipient,
+    });
+    state.busy = false;
+    $('btn-submit').classList.remove('busy');
+
+    if (!res || !res.ok) {
+        if (res && res.message) toast(res.message, 'bad');
+        return;
+    }
+    state.accounts = res.accounts || state.accounts;
+    const done = { deposit: 'eingezahlt', withdraw: 'abgehoben', transfer: 'überwiesen' }[state.tab];
+    toast(`${money(amount)} ${done}.`, 'good');
+    $('in-amount').value = '';
+    $('in-comment').value = '';
+    $('in-recipient').value = '';
+    renderAccounts();
+    renderAccount();
+}
+
+function open(data) {
+    state.open = true;
+    state.atm = !!data.atm;
+    state.accounts = Array.isArray(data.accounts) ? data.accounts : [];
+    state.selected = state.accounts[0] ? state.accounts[0].id : null;
+    state.shown = 0;
+
+    const app = $('app');
+    app.classList.remove('hidden');
+    app.classList.toggle('atm', state.atm);
+    $('brand-eyebrow').textContent = 'Fleeca Bank';
+    $('brand-title').textContent = state.atm ? 'Geldautomat' : 'Bankschalter';
+    $('tab-transfer').classList.toggle('hidden', state.atm);
+    $('btn-manage').classList.toggle('hidden', state.atm);
+    $('panel').classList.remove('out');
+
+    const show = () => {
+        $('card-reader').classList.add('hidden');
+        $('panel').classList.remove('hidden');
+        renderAccounts();
+        renderAccount();
+        setTab('deposit');
+    };
+    if (state.atm) {
+        $('panel').classList.add('hidden');
+        $('card-reader').classList.remove('hidden');
+        setTimeout(() => { if (state.open) show(); }, 1500);
+    } else {
+        show();
+    }
+}
+
+function close(notify) {
+    if (!state.open) return;
+    state.open = false;
+    $('panel').classList.add('out');
+    setTimeout(() => {
+        if (!state.open) $('app').classList.add('hidden');
+    }, 250);
+    if (notify) post('close');
+}
+
+window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action === 'open') open(d);
+    else if (d.action === 'close') close(false);
+    else if (d.action === 'notify' && d.text) toast(d.text, 'bad');
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.open) close(true);
+});
+
+$('form').addEventListener('submit', submit);
+$('btn-close').addEventListener('click', () => close(true));
+$('btn-manage').addEventListener('click', () => { state.open = false; $('app').classList.add('hidden'); post('manage'); });
+$('in-search').addEventListener('input', renderHistory);
+$('in-amount').addEventListener('input', (e) => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+    e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';
+});
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('#chips button').forEach((b) => b.addEventListener('click', () => {
+    const v = b.dataset.v === 'all' ? Math.floor(maxFor(state.tab)) : Number(b.dataset.v);
+    $('in-amount').value = v > 0 ? v.toLocaleString('de-DE') : '';
+}));
+window.addEventListener('resize', moveInk);
