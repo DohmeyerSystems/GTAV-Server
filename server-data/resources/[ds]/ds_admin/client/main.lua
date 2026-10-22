@@ -469,3 +469,9 @@ AddEventHandler('onResourceStop', function(resource)
     clearBlips()
     if spectate then NetworkSetInSpectatorMode(false, cache.ped) end
 end)
+
+-- Admin-Menü → eigenes Inventar (nach dem Schließen des Menüs, damit der Fokus beim Inventar landet)
+RegisterNetEvent('ds_admin:client:eigenesInventar', function()
+    if GetInvokingResource() then return end
+    SetTimeout(350, function() exports.ox_inventory:openInventory() end)
+end)

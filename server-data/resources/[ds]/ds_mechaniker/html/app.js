@@ -19,6 +19,7 @@ let katalog = null;
 const cart = new Map();
 let art = 'lieferung';
 let ziel = null;
+let rechnungFuer = null; // citizenid aus einem Auftrag vorauswählen
 
 function post(name, data) {
     return fetch(`https://${resource}/${name}`, {
@@ -247,7 +248,7 @@ async function loadWerkstattAuftraege() {
         if (x.status === 'offen' || x.status === 'arbeit') knopf('Fertig melden', 'fertig', x.status === 'arbeit' ? 'ghost accent' : 'ghost');
         if (x.status === 'fertig') {
             const rb = el('button', 'ghost accent', 'Rechnung');
-            rb.addEventListener('click', () => setTab('rechnung'));
+            rb.addEventListener('click', () => { rechnungFuer = x.cid || null; setTab('rechnung'); });
             acts.append(rb);
             knopf('Abschließen', 'abschliessen');
         }
@@ -525,8 +526,10 @@ async function loadInvoice() {
     (data.leute || []).forEach((p) => {
         const o = el('option', '', p.name);
         o.value = p.id;
+        if (rechnungFuer && p.cid === rechnungFuer) o.selected = true;
         sel.append(o);
     });
+    rechnungFuer = null;
     if (!sel.children.length) {
         const o = el('option', '', 'Niemand in der Nähe');
         o.value = '';
@@ -543,7 +546,8 @@ $('btn-bill').addEventListener('click', async () => {
     const amount = parseInt($('in-amount').value.replace(/\D/g, ''), 10) || 0;
     if (amount < 1) return toast('Bitte einen Betrag eingeben.', 'bad');
     $('btn-bill').disabled = true;
-    const res = await post('rechnung', { target: Number($('in-target').value), amount, reason: $('in-reason').value.trim() });
+    const t = $('in-target').value;
+    const res = await post('rechnung', { target: /^\d+$/.test(t) ? Number(t) : t, amount, reason: $('in-reason').value.trim() });
     if (res && res.ok) {
         toast(res.message, 'good');
         loadInvoice();

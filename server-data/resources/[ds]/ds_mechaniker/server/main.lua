@@ -458,14 +458,29 @@ end)
 -- Rechnung
 ---------------------------------------------------------------------------
 
+---Kunden aus offenen Werkstatt-Aufträgen (auch wenn sie nicht vor Ort oder offline sind)
+local function auftragsKunden()
+    return MySQL.query.await("SELECT id, kunde, citizenid FROM ds_werkstatt_auftraege WHERE job = ? AND status <> 'abgeschlossen' AND citizenid IS NOT NULL ORDER BY id DESC LIMIT 30", { Config.Job }) or {}
+end
+
 lib.callback.register('ds_mechaniker:server:rechnungDaten', function(src)
-    if not isMechanic(src) then return end
+    local ok, p = isMechanic(src)
+    if not ok then return end
     local ped = GetPlayerPed(src)
-    local leute = {}
+    -- man selbst zuerst (eigenes Auto), dann Leute in der Nähe, dann Auftragskunden
+    local leute, gesehen = { { id = src, cid = p.PlayerData.citizenid, name = ('%s (ich selbst)'):format(charName(src)) } }, { [p.PlayerData.citizenid] = true }
     for _, other in ipairs(GetPlayers()) do
         other = tonumber(other)
-        if other ~= src and #(GetEntityCoords(GetPlayerPed(other)) - GetEntityCoords(ped)) < 10.0 and getPlayer(other) then
-            leute[#leute + 1] = { id = other, name = charName(other) }
+        local op = other ~= src and getPlayer(other)
+        if op and #(GetEntityCoords(GetPlayerPed(other)) - GetEntityCoords(ped)) < 10.0 then
+            leute[#leute + 1] = { id = other, cid = op.PlayerData.citizenid, name = ('%s (in der Nähe)'):format(charName(other)) }
+            gesehen[op.PlayerData.citizenid] = true
+        end
+    end
+    for _, a in ipairs(auftragsKunden()) do
+        if not gesehen[a.citizenid] then
+            gesehen[a.citizenid] = true
+            leute[#leute + 1] = { id = 'cid:' .. a.citizenid, cid = a.citizenid, name = ('%s (Auftrag #%d)'):format(a.kunde, a.id) }
         end
     end
     return { arbeiten = arbeit[src] or {}, leute = leute }
@@ -475,22 +490,35 @@ lib.callback.register('ds_mechaniker:server:rechnung', function(src, target, amo
     local ok, player = isMechanic(src)
     if not ok then return false, 'Nur Mechaniker im Dienst.' end
     if not started('ds_billing') then return false, 'Rechnungssystem nicht gestartet.' end
-    target, amount = tonumber(target), math.floor(tonumber(amount) or 0)
-    local recipient = target and getPlayer(target)
-    if not recipient or target == src then return false, 'Empfänger nicht gefunden.' end
-    if #(GetEntityCoords(GetPlayerPed(target)) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return false, 'Empfänger ist zu weit weg.' end
+    amount = math.floor(tonumber(amount) or 0)
     if amount < 1 or amount > 50000 then return false, 'Betrag ungültig (1–50.000).' end
+    local citizenid, name
+    if type(target) == 'string' and target:sub(1, 4) == 'cid:' then
+        -- Kunde aus einem offenen Werkstatt-Auftrag
+        local cid = target:sub(5)
+        for _, a in ipairs(auftragsKunden()) do
+            if a.citizenid == cid then citizenid, name = cid, a.kunde break end
+        end
+        if not citizenid then return false, 'Kein offener Auftrag für diesen Kunden.' end
+    else
+        local id = tonumber(target)
+        local recipient = id and getPlayer(id)
+        if not recipient then return false, 'Empfänger nicht gefunden.' end
+        if id ~= src and #(GetEntityCoords(GetPlayerPed(id)) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return false, 'Empfänger ist zu weit weg.' end
+        citizenid, name = recipient.PlayerData.citizenid, charName(id)
+    end
     reason = type(reason) == 'string' and reason:sub(1, 250) or ''
     if #reason < 3 then reason = 'Werkstattleistung' end
     local id = exports.ds_billing:CreateBill({
-        recipient = recipient.PlayerData.citizenid, recipientName = charName(target),
+        recipient = citizenid, recipientName = name,
         issuer = player.PlayerData.citizenid, issuerName = charName(src),
         job = Config.Job, jobLabel = player.PlayerData.job.label, typ = 'rechnung',
         amount = amount, reason = reason,
     })
     if not id then return false, 'Rechnung konnte nicht erstellt werden.' end
     arbeit[src] = nil
-    return true, ('Rechnung #%d über %s an %s gestellt.'):format(id, money(amount), charName(target))
+    log(('%s stellt Rechnung #%d über %s an %s'):format(charName(src), id, money(amount), name), { source = src })
+    return true, ('Rechnung #%d über %s an %s gestellt.'):format(id, money(amount), name)
 end)
 
 ---------------------------------------------------------------------------
@@ -1033,7 +1061,7 @@ end)
 lib.callback.register('ds_mechaniker:server:werkstattAuftraege', function(src)
     local p = getPlayer(src)
     if not p or p.PlayerData.job.name ~= Config.Job then return end
-    local rows = MySQL.query.await("SELECT id, werkstatt, kunde, telefon, kennzeichen, arbeiten, notiz, termin, status, ersteller, mechaniker, UNIX_TIMESTAMP(erstellt) AS erstellt FROM ds_werkstatt_auftraege WHERE job = ? AND status <> 'abgeschlossen' ORDER BY FIELD(status, 'arbeit', 'offen', 'fertig'), id DESC LIMIT 40", { Config.Job }) or {}
+    local rows = MySQL.query.await("SELECT id, werkstatt, kunde, citizenid, telefon, kennzeichen, arbeiten, notiz, termin, status, ersteller, mechaniker, UNIX_TIMESTAMP(erstellt) AS erstellt FROM ds_werkstatt_auftraege WHERE job = ? AND status <> 'abgeschlossen' ORDER BY FIELD(status, 'arbeit', 'offen', 'fertig'), id DESC LIMIT 40", { Config.Job }) or {}
     local labels = {}
     for _, t in ipairs(Config.Teile) do labels[t.key] = t.label end
     labels.hu, labels.tuning, labels.abschleppen = 'Hauptuntersuchung', 'Tuning', 'Abschleppen'
@@ -1043,7 +1071,7 @@ lib.callback.register('ds_mechaniker:server:werkstattAuftraege', function(src)
         for _, k in ipairs(json.decode(r.arbeiten) or {}) do arbeiten[#arbeiten + 1] = labels[k] or k end
         local w = Config.WerkstattById(r.werkstatt)
         list[#list + 1] = {
-            id = r.id, werkstatt = w and w.label or r.werkstatt, kunde = r.kunde, telefon = r.telefon, kennzeichen = r.kennzeichen,
+            id = r.id, werkstatt = w and w.label or r.werkstatt, kunde = r.kunde, cid = r.citizenid, telefon = r.telefon, kennzeichen = r.kennzeichen,
             arbeiten = arbeiten, notiz = r.notiz, termin = r.termin, status = r.status, statusText = AUFTRAG_STATUS[r.status] or r.status,
             ersteller = r.ersteller, mechaniker = r.mechaniker, tage = math.floor((os.time() - (r.erstellt or os.time())) / 86400),
         }

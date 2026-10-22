@@ -148,7 +148,8 @@ lib.callback.register('ds_billing:server:pay', function(src, id)
     end
 
     local jobConfig = Config.Jobs[bill.job]
-    local commission = math.floor(bill.betrag * (jobConfig and jobConfig.commission or 0))
+    -- keine Provision auf die eigene Rechnung (z. B. Mechaniker repariert sein eigenes Auto)
+    local commission = bill.aussteller == bill.empfaenger and 0 or math.floor(bill.betrag * (jobConfig and jobConfig.commission or 0))
     local toCompany = bill.betrag - commission
 
     -- Zielkonto: Firmenkonto des Jobs oder abweichendes Konto (z. B. Bußgelder -> Staatskasse)

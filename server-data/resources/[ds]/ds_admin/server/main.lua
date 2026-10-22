@@ -310,7 +310,12 @@ end
 
 function handlers.openInventory(src, data)
     local target = onlineTarget(data)
-    if not target or target == src then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, 'Spieler nicht gefunden.' end
+    if target == src then
+        -- eigenes Inventar: ox_inventory öffnet das eigene nicht als Fremd-Inventar
+        TriggerClientEvent('ds_admin:client:eigenesInventar', src)
+        return true
+    end
     exports.ox_inventory:forceOpenInventory(src, 'player', target)
     log(('Inventar von %s geöffnet'):format(label(target)), { source = src, target = target })
     return true
