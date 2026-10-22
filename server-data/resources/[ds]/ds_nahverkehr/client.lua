@@ -125,25 +125,13 @@ local function startRide()
     drive()
 end
 
-local function board(seat)
-    if seat == nil then -- Bus: ersten freien Sitz suchen
-        seat = 0
-        for i = 0, GetVehicleMaxNumberOfPassengers(ride.vehicle) - 1 do
-            if IsVehicleSeatFree(ride.vehicle, i) then seat = i break end
-        end
-    end
-    TaskWarpPedIntoVehicle(cache.ped, ride.vehicle, seat)
-    Wait(300)
-    startRide()
-end
-
 ---Ziel wählen. cb(destination, target, label)
-local function chooseDestination(kind, exclude, cb)
+local function chooseDestination(kind, exclude, cb, onCancel)
     local options = {}
-    local list = kind == 'bus' and Config.Bus.stops or nil
+    local me = GetEntityCoords(cache.ped)
     local function add(index)
         local d = Config.Destinations[index]
-        if not d or index == exclude then return end
+        if not d or index == exclude or #(me - d.coords) < 400.0 then return end -- Ziele direkt nebenan ausblenden
         options[#options + 1] = {
             title = d.label,
             description = kind == 'bus' and money(Config.Bus.price) or ('ca. %s'):format(money(estimate(kind, d.coords))),
@@ -151,7 +139,7 @@ local function chooseDestination(kind, exclude, cb)
             onSelect = function() cb(index, d.coords, d.label) end,
         }
     end
-    if list then for _, index in ipairs(list) do add(index) end else for index in ipairs(Config.Destinations) do add(index) end end
+    for index in ipairs(Config.Destinations) do add(index) end
     if kind == 'taxi' and Config.Taxi.waypoint then
         local blip = GetFirstBlipInfoId(8)
         if DoesBlipExist(blip) then
@@ -163,7 +151,7 @@ local function chooseDestination(kind, exclude, cb)
             })
         end
     end
-    lib.registerContext({ id = 'ds_nahverkehr_ziel', title = kind == 'bus' and 'Bus – Ziel wählen' or 'Taxi – Ziel wählen', options = options })
+    lib.registerContext({ id = 'ds_nahverkehr_ziel', title = kind == 'bus' and 'Bus – Ziel wählen' or 'Taxi – Wohin soll es gehen?', options = options, onExit = onCancel })
     lib.showContext('ds_nahverkehr_ziel')
 end
 
@@ -175,80 +163,122 @@ local function available(kind)
 end
 
 ---------------------------------------------------------------------------
--- Taxi: am Taxistand (sofort) oder per /taxi (kommt angefahren)
+-- Fahrzeug kommt angefahren (Taxi rufen/heranwinken, Bus an der Haltestelle)
 ---------------------------------------------------------------------------
 
-local function taxiFromStand(stand)
-    if not available('taxi') then return end
+---Im Fahrzeug Ziel wählen (Taxi) und losfahren; ohne Ziel steigt man wieder aus
+local function askDestinationInside()
     chooseDestination('taxi', nil, function(destination, target, label)
-        local vehicle, driver = spawnService('taxi', roadNode(stand.coords))
-        ride = { kind = 'taxi', vehicle = vehicle, driver = driver, destination = destination, target = target, label = label }
-        board(2)
+        if not ride then return end
+        ride.destination, ride.target, ride.label = destination, target, label
+        startRide()
+    end, function()
+        if ride and not ride.destination then
+            notify('Kein Ziel genannt – du steigst wieder aus.')
+            TaskLeaveVehicle(cache.ped, ride.vehicle, 0)
+            SetTimeout(2000, function() endRide(true) end)
+        end
     end)
 end
 
-local function callTaxi()
-    if ride and ride.kind == 'taxi' and ride.waiting then
-        notify('Taxi storniert.')
-        return endRide(true)
-    end
-    if not available('taxi') then return end
-    chooseDestination('taxi', nil, function(destination, target, label)
-        local me = GetEntityCoords(cache.ped)
-        local pickup = roadNode(me)
-        local found, pos, heading = GetNthClosestVehicleNodeWithHeading(me.x, me.y, me.z, 30, 1, 3.0, 2.5)
-        local spawn = found and vec4(pos.x, pos.y, pos.z, heading) or pickup
-        local vehicle, driver = spawnService('taxi', spawn)
-        local r = { kind = 'taxi', vehicle = vehicle, driver = driver, destination = destination, target = target, label = label, waiting = true }
-        ride = r
-        r.blip = AddBlipForEntity(vehicle)
-        SetBlipSprite(r.blip, 198)
-        SetBlipColour(r.blip, 5)
-        TaskVehicleDriveToCoordLongrange(driver, vehicle, pickup.x, pickup.y, pickup.z, Config.Taxi.speed, 786603, 8.0)
-        notify('Ein Taxi ist unterwegs zu dir. Erneut /taxi = stornieren.')
-        lib.showTextUI('Taxi kommt  ·  [E] Wartezeit überspringen', { position = 'bottom-center' })
+---@param kind 'taxi'|'bus'
+---@param opts { spawnNth: integer, text: string, destination?: any, target?: vector3, label?: string }
+local function callService(kind, opts)
+    local me = GetEntityCoords(cache.ped)
+    local pickup = roadNode(me)
+    local found, pos, heading = GetNthClosestVehicleNodeWithHeading(me.x, me.y, me.z, opts.spawnNth, 1, 3.0, 2.5)
+    local spawn = found and vec4(pos.x, pos.y, pos.z, heading) or pickup
+    local vehicle, driver = spawnService(kind, spawn)
+    local cfg = kind == 'taxi' and Config.Taxi or Config.Bus
+    local name = kind == 'taxi' and 'Taxi' or 'Bus'
+    local r = { kind = kind, vehicle = vehicle, driver = driver, destination = opts.destination, target = opts.target, label = opts.label, waiting = true }
+    ride = r
+    r.blip = AddBlipForEntity(vehicle)
+    SetBlipSprite(r.blip, kind == 'taxi' and 198 or 513)
+    SetBlipColour(r.blip, 5)
+    TaskVehicleDriveToCoordLongrange(driver, vehicle, pickup.x, pickup.y, pickup.z, cfg.speed, 786603, 8.0)
+    notify(opts.text)
 
-        CreateThread(function()
-            local hint = 'wait'
-            local function setHint(kind, text)
-                if hint ~= kind then hint = kind lib.showTextUI(text, { position = 'bottom-center' }) end
-            end
-            while ride == r and r.waiting do
-                if not DoesEntityExist(vehicle) then return endRide(false) end
-                local here = GetEntityCoords(cache.ped)
-                local dist = #(GetEntityCoords(vehicle) - here)
+    CreateThread(function()
+        local hint
+        local function setHint(key, text)
+            if hint ~= key then hint = key lib.showTextUI(text, { position = 'bottom-center' }) end
+        end
+        while ride == r and r.waiting do
+            if not DoesEntityExist(vehicle) then return endRide(false) end
+            local here = GetEntityCoords(cache.ped)
+            local dist = #(GetEntityCoords(vehicle) - here)
+            if dist < 20.0 and GetEntitySpeed(vehicle) < 1.0 then
+                setHint('board', '[E] Einsteigen')
+                if IsControlJustReleased(0, Config.SkipKey) then
+                    r.waiting = false
+                    lib.hideTextUI()
+                    if r.blip then RemoveBlip(r.blip) r.blip = nil end
+                    local seat = 2 -- Taxi: hinten rechts
+                    if kind == 'bus' then
+                        seat = 0
+                        for i = 0, GetVehicleMaxNumberOfPassengers(vehicle) - 1 do
+                            if IsVehicleSeatFree(vehicle, i) then seat = i break end
+                        end
+                    end
+                    TaskWarpPedIntoVehicle(cache.ped, vehicle, seat)
+                    Wait(300)
+                    if r.destination then return startRide() end
+                    return askDestinationInside()
+                end
+            else
+                setHint('wait', ('%s kommt  ·  [E] Wartezeit überspringen'):format(name))
                 if IsControlJustReleased(0, Config.SkipKey) and dist > 25.0 then
                     teleportVehicle(vehicle, roadNode(here))
                     TaskVehicleTempAction(driver, vehicle, 27, 3000)
                 end
-                if dist < 20.0 and GetEntitySpeed(vehicle) < 1.0 then
-                    setHint('board', '[E] Einsteigen')
-                    if IsControlJustReleased(0, Config.SkipKey) then
-                        r.waiting = false
-                        lib.hideTextUI()
-                        if r.blip then RemoveBlip(r.blip) r.blip = nil end
-                        return board(2)
-                    end
-                elseif dist >= 20.0 then
-                    setHint('wait', 'Taxi kommt  ·  [E] Wartezeit überspringen')
-                end
-                if dist > 250.0 and #(here - pickup.xyz) > 150.0 then
-                    notify('Du hast dich zu weit entfernt – Taxi storniert.', 'error')
-                    return endRide(true)
-                end
-                Wait(0)
             end
-        end)
+            if dist > 250.0 and #(here - pickup.xyz) > 150.0 then
+                notify(('Du hast dich zu weit entfernt – %s storniert.'):format(name), 'error')
+                return endRide(true)
+            end
+            Wait(0)
+        end
     end)
 end
 
+---------------------------------------------------------------------------
+-- Taxi: heranwinken (an der Straße) bzw. rufen (/taxi, Radialmenü)
+---------------------------------------------------------------------------
+
+local function nearRoad()
+    local me = GetEntityCoords(cache.ped)
+    local found, pos = GetClosestVehicleNode(me.x, me.y, me.z, 0, 3.0, 0)
+    return found and #(pos - me) < 12.0
+end
+
+local function hailTaxi()
+    if ride and ride.kind == 'taxi' and ride.waiting then
+        notify('Taxi storniert.')
+        return endRide(true)
+    end
+    if cache.vehicle then return notify('Erst aussteigen.', 'error') end
+    if not available('taxi') then return end
+    local hail = nearRoad()
+    if hail then
+        lib.requestAnimDict('taxi_hail')
+        TaskPlayAnim(cache.ped, 'taxi_hail', 'hail_taxi', 8.0, -8.0, 1600, 48, 0, false, false, false)
+        RemoveAnimDict('taxi_hail')
+    end
+    callService('taxi', {
+        spawnNth = hail and 18 or 35,
+        text = hail and 'Du winkst – ein Taxi hat dich gesehen und hält gleich an.' or 'Ein Taxi ist unterwegs zu dir (nächste Straße). Erneut /taxi = stornieren.',
+    })
+end
+
 if Config.Taxi.enabled then
-    RegisterCommand(Config.Taxi.command, callTaxi, false)
-    TriggerEvent('chat:addSuggestion', '/' .. Config.Taxi.command, 'NPC-Taxi rufen (erneut = stornieren)')
+    RegisterCommand(Config.Taxi.command, hailTaxi, false)
+    TriggerEvent('chat:addSuggestion', '/' .. Config.Taxi.command, 'Taxi heranwinken bzw. rufen (erneut = stornieren)')
+    lib.addRadialItem({ id = 'ds_taxi', label = 'Taxi heranwinken', icon = 'taxi', onSelect = hailTaxi })
 end
 
 ---------------------------------------------------------------------------
--- Haltestellen, Taxistände, Blips
+-- Taxistände: echte, wartende Taxis am Bordstein
 ---------------------------------------------------------------------------
 
 local function addBlip(coords, sprite, color, label)
@@ -262,86 +292,129 @@ local function addBlip(coords, sprite, color, label)
     EndTextCommandSetBlipName(blip)
 end
 
-local zones = {}
+local standTaxis = {} -- index -> { vehicle, driver } (nur lokal sichtbar, Dekoration bis zum Einsteigen)
 
----[E]-Hinweis an einem Punkt (zusätzlich zu ox_target)
-local function pressPoint(coords, label, icon, onSelect)
-    local shown = false
-    lib.points.new({
-        coords = coords,
-        distance = 2.8,
-        nearby = function()
-            if cache.vehicle or ride then
-                if shown then lib.hideTextUI() shown = false end
-                return
-            end
-            if not shown then lib.showTextUI(('[E] %s'):format(label), { icon = icon }) shown = true end
-            if IsControlJustReleased(0, 38) then
-                lib.hideTextUI()
-                shown = false
-                CreateThread(onSelect)
-            end
-        end,
-        onExit = function() if shown then lib.hideTextUI() shown = false end end,
+local function removeStandTaxi(index)
+    local t = standTaxis[index]
+    if not t then return end
+    if DoesEntityExist(t.vehicle) then exports.ox_target:removeLocalEntity(t.vehicle) DeleteEntity(t.vehicle) end
+    if DoesEntityExist(t.driver) then DeleteEntity(t.driver) end
+    standTaxis[index] = nil
+end
+
+local function takeStandTaxi(index, stand)
+    if not available('taxi') then return end
+    removeStandTaxi(index)
+    local vehicle, driver = spawnService('taxi', stand.coords)
+    ride = { kind = 'taxi', vehicle = vehicle, driver = driver, fromStand = index }
+    TaskWarpPedIntoVehicle(cache.ped, vehicle, 2)
+    Wait(300)
+    askDestinationInside()
+end
+
+local function spawnStandTaxi(index, stand)
+    local c = stand.coords
+    local vehicleModel = lib.requestModel(Config.Taxi.model)
+    local driverModel = lib.requestModel(Config.Taxi.driver)
+    local vehicle = CreateVehicle(vehicleModel, c.x, c.y, c.z, c.w, false, false)
+    SetVehicleOnGroundProperly(vehicle)
+    SetVehicleDoorsLocked(vehicle, 2) -- nur über "Taxi nehmen"
+    SetVehicleNumberPlateText(vehicle, 'TAXI')
+    FreezeEntityPosition(vehicle, true)
+    local driver = CreatePedInsideVehicle(vehicle, 26, driverModel, -1, false, false)
+    SetBlockingOfNonTemporaryEvents(driver, true)
+    SetEntityInvincible(driver, true)
+    SetModelAsNoLongerNeeded(vehicleModel)
+    SetModelAsNoLongerNeeded(driverModel)
+    exports.ox_target:addLocalEntity(vehicle, {
+        { name = 'ds_taxi_stand', icon = 'fa-solid fa-taxi', label = 'Taxi nehmen', distance = 3.0, onSelect = function() takeStandTaxi(index, stand) end },
     })
+    standTaxis[index] = { vehicle = vehicle, driver = driver }
 end
 
 if Config.Taxi.enabled then
-    for _, stand in ipairs(Config.Taxi.stands) do
+    for index, stand in ipairs(Config.Taxi.stands) do
         addBlip(stand.coords, 198, 5, stand.label)
-        zones[#zones + 1] = exports.ox_target:addSphereZone({
-            coords = stand.coords.xyz, radius = 2.5, debug = false,
-            options = { { name = 'ds_taxi', icon = 'fa-solid fa-taxi', label = 'Taxi nehmen', onSelect = function() taxiFromStand(stand) end } },
+        local shown = false
+        lib.points.new({
+            coords = stand.coords.xyz,
+            distance = 80.0,
+            nearby = function(self)
+                local busy = ride and ride.fromStand == index
+                if not standTaxis[index] and not busy then spawnStandTaxi(index, stand) end
+                local close = standTaxis[index] and not cache.vehicle and not ride
+                    and #(GetEntityCoords(cache.ped) - GetEntityCoords(standTaxis[index].vehicle)) < 3.5
+                if close and not shown then lib.showTextUI('[E] Taxi nehmen', { icon = 'taxi' }) shown = true end
+                if not close and shown then lib.hideTextUI() shown = false end
+                if close and IsControlJustReleased(0, 38) then
+                    lib.hideTextUI()
+                    shown = false
+                    CreateThread(function() takeStandTaxi(index, stand) end)
+                end
+            end,
+            onExit = function()
+                removeStandTaxi(index)
+                if shown then lib.hideTextUI() shown = false end
+            end,
         })
-        pressPoint(stand.coords.xyz, 'Taxi nehmen', 'taxi', function() taxiFromStand(stand) end)
     end
 end
 
-if Config.Bus.enabled then
-    for _, index in ipairs(Config.Bus.stops) do
-        local stop = Config.Destinations[index]
-        if stop then
-            addBlip(stop.coords, 513, 3, 'Bushaltestelle ' .. stop.label)
-            local function takeBus()
-                if not available('bus') then return end
-                chooseDestination('bus', index, function(destination, target, label)
-                    local vehicle, driver = spawnService('bus', roadNode(stop.coords))
-                    ride = { kind = 'bus', vehicle = vehicle, driver = driver, destination = destination, target = target, label = label }
-                    board(nil) -- erster freier Sitz
-                end)
-            end
-            zones[#zones + 1] = exports.ox_target:addSphereZone({
-                coords = stop.coords, radius = 2.5, debug = false,
-                options = { { name = 'ds_bus', icon = 'fa-solid fa-bus', label = ('Bus nehmen (%s)'):format(money(Config.Bus.price)), onSelect = takeBus } },
-            })
-            pressPoint(stop.coords, ('Bus nehmen (%s)'):format(money(Config.Bus.price)), 'bus', takeBus)
-        end
-    end
+---------------------------------------------------------------------------
+-- Bus: jede echte Bushaltestelle in GTA wird erkannt
+---------------------------------------------------------------------------
+
+local busStopModels = {}
+for _, model in ipairs(Config.Bus.stopModels) do busStopModels[joaat(model)] = true end
+
+local nearStop = nil
+
+local function openBusStop()
+    if not available('bus') then return end
+    chooseDestination('bus', nil, function(destination, target, label)
+        callService('bus', {
+            spawnNth = 25, destination = destination, target = target, label = label,
+            text = ('Bus nach %s kommt gleich. Warte an der Haltestelle.'):format(label),
+        })
+    end)
 end
 
--- Taxistände und Haltestellen in der Nähe sichtbar machen
 CreateThread(function()
-    local points = {}
-    for _, stand in ipairs(Config.Taxi.enabled and Config.Taxi.stands or {}) do points[#points + 1] = { coords = stand.coords.xyz, color = { 250, 204, 21 } } end
-    for _, index in ipairs(Config.Bus.enabled and Config.Bus.stops or {}) do
-        local stop = Config.Destinations[index]
-        if stop then points[#points + 1] = { coords = stop.coords, color = { 59, 130, 246 } } end
-    end
-    while true do
-        local sleep = 1000
-        local me = GetEntityCoords(cache.ped)
-        for _, p in ipairs(points) do
-            if #(me - p.coords) < 25.0 then
-                sleep = 0
-                DrawMarker(1, p.coords.x, p.coords.y, p.coords.z - 1.0, 0, 0, 0, 0, 0, 0, 2.0, 2.0, 0.4, p.color[1], p.color[2], p.color[3], 120, false, false, 2, false, nil, nil, false)
+    while Config.Bus.enabled do
+        local found
+        if not cache.vehicle and not ride then
+            local me = GetEntityCoords(cache.ped)
+            for _, obj in ipairs(GetGamePool('CObject')) do
+                if busStopModels[GetEntityModel(obj)] and #(GetEntityCoords(obj) - me) < 3.5 then found = obj break end
             end
         end
-        Wait(sleep)
+        nearStop = found
+        Wait(500)
+    end
+end)
+
+CreateThread(function()
+    local shown = false
+    while Config.Bus.enabled do
+        if nearStop and not ride and not cache.vehicle then
+            if not shown then lib.showTextUI(('[E] Bushaltestelle – Fahrplan (%s)  ·  Sitzen: Alt-Taste'):format(money(Config.Bus.price)), { icon = 'bus' }) shown = true end
+            if IsControlJustReleased(0, 38) then
+                lib.hideTextUI()
+                shown = false
+                openBusStop()
+                Wait(500)
+            end
+            Wait(0)
+        else
+            if shown then lib.hideTextUI() shown = false end
+            Wait(250)
+        end
     end
 end)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end
     endRide(false)
-    for _, id in ipairs(zones) do exports.ox_target:removeZone(id) end
+    for index in pairs(standTaxis) do removeStandTaxi(index) end
+    lib.removeRadialItem('ds_taxi')
 end)

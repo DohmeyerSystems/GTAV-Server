@@ -22,7 +22,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Feststelltaste** (halten) | Über Funk sprechen | pma-voice |
 | **F11** | Sprechlautstärke (Flüstern / Normal / Rufen) | pma-voice |
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
-| `/taxi` | NPC-Taxi rufen (nochmal = stornieren) | ds_nahverkehr |
+| `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
 
 ## Bewegung & Emotes

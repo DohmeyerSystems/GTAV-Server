@@ -30,8 +30,11 @@ Config.Seats = {
     prop_bench_05 = { z = 0.5, bench = true }, prop_bench_06 = { z = 0.5, bench = true }, prop_bench_07 = { z = 0.5, bench = true },
     prop_bench_08 = { z = 0.5, bench = true }, prop_bench_09 = { z = 0.5, bench = true }, prop_bench_10 = { z = 0.5, bench = true },
     prop_bench_11 = { z = 0.5, bench = true }, prop_fib_3b_bench = { z = 0.5, bench = true }, prop_ld_bench01 = { z = 0.5, bench = true },
-    prop_wait_bench_01 = { z = 0.5, bench = true }, prop_busstop_02 = { z = 0.5, y = -0.3, bench = true },
-    prop_busstop_04 = { z = 0.5, y = -0.3, bench = true }, prop_busstop_05 = { z = 0.5, y = -0.3, bench = true },
+    prop_wait_bench_01 = { z = 0.5, bench = true },
+    -- Bushaltestellen: [E] gehört dort dem Fahrplan (ds_nahverkehr), Hinsetzen per Linker Alt-Taste
+    prop_busstop_02 = { z = 0.5, y = -0.3, bench = true, noPrompt = true },
+    prop_busstop_04 = { z = 0.5, y = -0.3, bench = true, noPrompt = true },
+    prop_busstop_05 = { z = 0.5, y = -0.3, bench = true, noPrompt = true },
     prop_table_01_chr_a = { z = 0.5 }, prop_table_02_chr = { z = 0.5 }, prop_table_03_chr = { z = 0.5 },
     prop_table_04_chr = { z = 0.5 }, prop_table_05_chr = { z = 0.5 }, prop_table_06_chr = { z = 0.5 },
     -- Stühle

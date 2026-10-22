@@ -92,7 +92,7 @@ CreateThread(function()
             local best = Config.Distance
             for _, obj in ipairs(GetGamePool('CObject')) do
                 local model = GetEntityModel(obj)
-                local kind = atms[model] and 'atm' or vending[model] and 'vending' or seats[model] and 'seat'
+                local kind = atms[model] and 'atm' or vending[model] and 'vending' or seats[model] and not seats[model].noPrompt and 'seat'
                 if kind then
                     local dist = #(GetEntityCoords(obj) - me)
                     if dist < best then

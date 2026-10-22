@@ -24,7 +24,7 @@ Config.Taxi = {
     perKm = 35,                   -- je Kilometer Luftlinie
     speed = 22.0,                 -- m/s (~80 km/h)
     waypoint = true,              -- auch "zum Wegpunkt" erlauben
-    -- Taxistände (Fahrzeug steht sofort bereit)
+    -- Taxistände: hier wartet ein Taxi mit Fahrer am Bordstein (Position = Parkplatz des Taxis)
     stands = {
         { label = 'Taxistand Flughafen', coords = vec4(-1041.5, -2723.5, 20.17, 240.0) },
         { label = 'Taxistand Legion Square', coords = vec4(198.5, -845.0, 30.7, 250.0) },
@@ -39,8 +39,8 @@ Config.Bus = {
     driver = 's_m_m_gentransport',
     price = 25,                   -- Einheitspreis
     speed = 15.0,
-    -- Haltestellen = Ziele mit diesen Nummern aus Config.Destinations
-    stops = { 1, 2, 3, 4, 5, 6, 7, 8, 9 },
+    -- Bushaltestellen = diese Objekte in der GTA-Welt (Wartehäuschen). Davorstellen, [E] Fahrplan.
+    stopModels = { 'prop_busstop_02', 'prop_busstop_04', 'prop_busstop_05' },
 }
 
 Config.SkipKey = 38           -- E: Wartezeit / Fahrt überspringen

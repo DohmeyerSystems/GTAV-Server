@@ -247,7 +247,7 @@ Zielwert laut `docs/WIRTSCHAFT.md`: zusammen mit dem Grundlohn **$2.000–3.000 
 - **Ablauf:** 5 Min. vorher Erinnerung. Danach wird der Wagen abgeholt, sobald er leer ist – spätestens nach 30 Min. Verspätung.
 - **Serverneustart:** offene Mieten bekommen die Kaution voll zurück.
 
-**Taxi:** an den Taxiständen (Flughafen, Legion Square) steht sofort eins bereit, oder überall `/taxi` – dann kommt eins angefahren (erneut `/taxi` = stornieren). Preis: $40 + $35/km (Luftlinie), auch „Zum Wegpunkt“. **Bus:** an den Haltestellen (blaue Markierung, Blips), Einheitspreis $25.
+**Taxi:** An den Taxiständen (Flughafen, Legion Square) wartet ein echtes Taxi mit Fahrer am Bordstein – hingehen, **[E] Taxi nehmen**, Ziel im Taxi wählen. Überall sonst: **`/taxi`** oder Radialmenü (**Z**) → „Taxi heranwinken“: Steht man an einer Straße, winkt die Figur und ein Taxi hält kurz darauf; sonst kommt es zur nächsten Straße (erneut `/taxi` = stornieren). Preis: $40 + $35/km (Luftlinie), auch „Zum Wegpunkt“. **Bus:** Jedes echte Bushaltestellen-Wartehäuschen in GTA wird erkannt – davorstellen, **[E] Fahrplan**, Ziel wählen, der Bus fährt vor, [E] einsteigen. Einheitspreis $25. Keine Bodenmarkierungen mehr.
 **[E]** überspringt die Wartezeit und die Fahrt (Abblenden, Ankunft am Ziel). Aussteigen mit [F] beendet die Fahrt. Steckt das Fahrzeug 25 s fest, wird automatisch übersprungen.
 
 Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen/config.lua`, `ds_nahverkehr/config.lua`).
@@ -325,5 +325,5 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - [ ] Blinker/Warnblinker und Fenster sieht ein zweiter Spieler; Z → Fahrzeug → Türen/Fenster/Sitzplatz funktionieren; von außen per L-ALT Kofferraum öffnen
 - [ ] Arbeitsamt: Job annehmen (ohne Führerschein gesperrt), Depot-Wegpunkt, Schicht starten (Kaution), je Job eine Tour abschließen, Schicht beenden → Kaution zurück
 - [ ] Charakterauswahl: Karten, Drehen per Maus, Spielen; neuer Charakter (Fehler bei ungültigem Namen); Löschen nur mit korrektem Namen, danach `/chararchiv` zeigt ihn, `/charwiederherstellen` holt ihn zurück
-- [ ] Am Flughafen: [E] am Mietwagen-Mitarbeiter, am Taxistand (gelb) und an der Bushaltestelle (blau)
+- [ ] Am Flughafen: [E] am Mietwagen-Mitarbeiter und am wartenden Taxi; irgendwo an der Straße `/taxi` → Winken → Taxi hält; an einem Bushaltestellen-Häuschen [E] Fahrplan → Bus kommt
 - [ ] [E] am Geldautomaten öffnet das Konto; Bankschalter; Getränkeautomat; auf eine Parkbank setzen und mit [E] aufstehen
