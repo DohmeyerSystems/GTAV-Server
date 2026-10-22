@@ -16,7 +16,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Rettungsdienst: Notruf, Wiederbeleben, Dienst an/aus (`ds_medical`)
 - [x] Character Kill durch das Team mit Archiv (`ds_multichar`)
 - [ ] Rettungsdienst ausbauen: Behandeln von Verletzungen, Trage/Tragen, Fahrzeuge, Kleiderschrank, Lager
-- [ ] Rechnungen und Bußgelder (Grundlage für alle Dienstleister)
+- [x] Rechnungen und Bußgelder (`ds_billing`)
+- [ ] Bußgeldkatalog und Rettungsdienst-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`)
 - [ ] Logs auf Discord (Geld, Items, Tode, Admin-Aktionen, Charaktere)
 - [ ] Support-/Report-System (`/report`, Warteschlange fürs Team)
 - [ ] Fahrzeuge: Autohaus, Schlüssel, Kennzeichen/Zulassung

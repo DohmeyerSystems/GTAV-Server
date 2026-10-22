@@ -7,6 +7,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_whitelist` | Account-Whitelist (DB). Abgelehnte Spieler sehen ihre Discord-ID zum Bewerben. | `config.lua` |
 | `ds_multichar` | Charakterauswahl und -erstellung (ersetzt die Auswahl aus qbx_core) | `config/shared.lua`, `config/server.lua` |
 | `ds_einreise` | Einreise neuer Charaktere: Aussehen → Regelwerk-Befragung → (Team-Freigabe) → Ausweis + Handy | `config/shared.lua`, `config/server.lua` |
+| `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren | `config/shared.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -44,6 +45,14 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 
 Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin`). Admins: `add_principal identifier.fivem:<id> group.admin` in `secrets.cfg`.
 
+## Rechnungen und Bußgelder (`ds_billing`)
+
+- **Ausstellen:** Wer einen Job aus `Config.Jobs` hat und **im Dienst** ist, sieht am Spieler (ox_target, max. 3 m) „Rechnung / Bußgeld ausstellen“. Polizei und Rettungsdienst wählen zuerst eine Vorlage aus dem Katalog oder „Freier Betrag“.
+- **Bezahlen:** `/rechnungen` zeigt alle offenen Posten; bezahlt wird vom Bankkonto (nur mit Deckung).
+- **Geld:** geht auf das Firmenkonto des Jobs (Renewed-Banking, sichtbar im Kontoauszug). Optional erhält der Aussteller eine Provision (`commission`, z. B. Rettungsdienst 10 %, Polizei 0 %), auch wenn er offline ist.
+- **Stornieren:** unter `/rechnungen` → „Rechnungen von <Firma> verwalten“ – der Aussteller selbst oder der Chef.
+- Alles steht in der Tabelle `ds_rechnungen` (inkl. bezahlt/storniert, von wem, wann).
+
 ## Testcheckliste nach dem Deploy
 
 - [ ] Server-Konsole: keine Fehler beim Start von `ds_whitelist`, `ds_multichar`, `ds_einreise`
@@ -60,3 +69,7 @@ Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin
 - [ ] Nach Ablauf: Respawn im nächsten Krankenhaus, nur illegale Items weg
 - [ ] Bewusstlos ausloggen und wieder einloggen → wieder bewusstlos, Restzeit läuft weiter
 - [ ] `/charakterkill` fragt erst nach Bestätigung, danach Eintrag in `ds_charakterkills`
+- [ ] Polizist im Dienst stellt Bußgeld aus Katalog aus → Empfänger bekommt Hinweis
+- [ ] `/rechnungen` zeigt den Posten, Bezahlen zieht Bankgeld ab, Firmenkonto `police` steigt
+- [ ] Ohne Deckung: Bezahlen wird abgelehnt
+- [ ] Aussteller storniert eine offene Rechnung → verschwindet beim Empfänger
