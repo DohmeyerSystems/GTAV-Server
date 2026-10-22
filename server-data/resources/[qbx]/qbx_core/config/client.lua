@@ -83,7 +83,7 @@ return {
 
     --- Only used by QB bridge
     hasKeys = function(plate, vehicle)
-        return GetResourceState('qbx_vehiclekeys') ~= 'started' or exports.qbx_vehiclekeys:HasKeys(vehicle)
+        return GetResourceState('ds_vehiclekeys') ~= 'started' or exports.ds_vehiclekeys:HasKeys(vehicle) -- [ds_vehiclekeys]
     end,
 
     teleport = {

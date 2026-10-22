@@ -643,4 +643,13 @@ return {
         label = 'Handcuffs',
         weight = 200,
     },
+
+    -- [ds_vehiclekeys] Fahrzeugschlüssel, metadata.plate = Kennzeichen
+    ['fahrzeugschluessel'] = {
+        label = 'Fahrzeugschlüssel',
+        weight = 50,
+        stack = false,
+        close = true,
+        description = 'Schlüssel für ein Fahrzeug',
+    },
 }

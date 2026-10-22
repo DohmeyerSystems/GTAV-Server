@@ -116,12 +116,13 @@ return {
         lockState = 'lock', -- 'lock' : vehicle will be locked when spawned, 'unlock' : vehicle will be unlocked when spawned
     },
 
+    -- [ds_vehiclekeys] qbx_vehiclekeys ist nicht installiert; Schlüssel kommen aus ds_vehiclekeys
     giveVehicleKeys = function(src, plate, vehicle)
-        return exports.qbx_vehiclekeys:GiveKeys(src, vehicle)
+        return exports.ds_vehiclekeys:GiveKeys(src, vehicle)
     end,
 
     setVehicleLock = function(vehicle, state)
-        exports.qbx_vehiclekeys:SetLockState(vehicle, state)
+        exports.ds_vehiclekeys:SetLockState(vehicle, state)
     end,
 
     getSocietyAccount = function(accountName)

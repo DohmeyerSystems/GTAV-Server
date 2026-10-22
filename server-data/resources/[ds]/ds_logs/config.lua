@@ -20,6 +20,7 @@ Config.Categories = {
     rechnung  = { label = 'Rechnung', color = 15844367 },   -- gelb
     support   = { label = 'Support', color = 3066993 },     -- grün
     team      = { label = 'Team-Aktion', color = 15105570 },-- orange
+    fahrzeug  = { label = 'Fahrzeug', color = 9936031 },    -- graublau
 }
 
 -- Diese Kategorien werden NICHT nach Discord geschickt (nur Konsole), z. B. bei viel Spam

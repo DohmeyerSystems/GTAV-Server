@@ -16,3 +16,7 @@ Regeln:
 | `[qbx]/qbx_core/config/shared.lua` | `starterItems = {}` | Upstream setzt `qbx_idcard` voraus (nicht installiert → SCRIPT ERROR); Ausweis + Handy vergibt `ds_einreise` |
 | `[qbx]/qbx_core/server/character.lua` | `createCharacter`-Callback und `deleteCharacter`-Event bei `useExternalCharacters` gesperrt | Sonst könnten Clients an `ds_multichar` (Prüfung, Einreise) vorbei Charaktere erstellen |
 | `[ox]/ox_inventory/data/shops.lua` | Medizinschrank (EMS): `firstaid` statt nicht existentem `medikit`, Target-Zone ergänzt | Sanitäter brauchen `firstaid` zum Wiederbeleben (`ds_medical`) |
+| `[ox]/ox_inventory/data/items.lua` | Item `fahrzeugschluessel` ergänzt | Schlüssel als Item (`ds_vehiclekeys`) |
+| `[qbx]/qbx_core/config/server.lua` | `giveVehicleKeys`/`setVehicleLock` → `ds_vehiclekeys` | `qbx_vehiclekeys` ist nicht installiert (`/car` warf einen Fehler) |
+| `[qbx]/qbx_core/config/client.lua` | zusätzlich `hasKeys` → `ds_vehiclekeys` | QB-Bridge fragt Schlüssel ab |
+| `[qbx]/qbx_adminmenu/server/main.lua` | Fahrzeug-Spawn gibt temporären Schlüssel über `ds_vehiclekeys` | wie oben |
