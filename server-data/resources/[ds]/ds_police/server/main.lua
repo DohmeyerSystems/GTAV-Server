@@ -310,6 +310,8 @@ local function setStatus(src, status)
 end
 
 exports('SetStatus', setStatus)
+exports('GetStatuses', function() return Config.Statuses end)
+exports('GetMaxJail', function() return Config.MaxJailMinutes end)
 
 ---Für das MDT: alle Beamten im Dienst
 exports('GetOfficers', function()

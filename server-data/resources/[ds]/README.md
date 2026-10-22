@@ -13,6 +13,8 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_vehiclekeys` | Fahrzeugschlüssel als Item, [L] auf/ab, Motor nur mit Schlüssel, [J] kurzschließen, Aufbrechen mit Dietrich, NPC-Autos abgeschlossen, Carjacking nur bewaffnet | `config/shared.lua` |
 | `ds_vehicleshop` | Autohaus (PDM): Katalog, Vorschau, Probefahrt, Kauf beim NPC oder über Autohändler (Rabatt + Provision) | `config/shared.lua` |
 | `ds_zulassung` | Zulassungsstelle & Schlüsseldienst: Wunschkennzeichen, Nachschlüssel, Halterwechsel, Halterabfrage | `config/shared.lua` |
+| `ds_police` | Polizei im Spiel: Handschellen, Durchsuchen, Eskortieren, Fahrzeug rein/raus, Kontrolle, Lizenz einziehen, Haft (xt-prison), Abschleppen, Dienst, Umkleide, Fuhrpark, `/notruf`, Notfallknopf, Kollegen auf der Karte | `config/shared.lua` |
+| `ds_mdt` | Polizei-Computer (F7 / Laptop im Revier): Leitstelle, Personenakten, Fahrzeuge, Fahndungen, Berichte, Strafkatalog | `config/shared.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -116,6 +118,29 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - Sachbearbeiter-NPC → eigene Fahrzeuge → **Wunschkennzeichen** ($2.500, Fahrzeug muss in der Garage stehen; alte Schlüssel werden ungültig, neuer Schlüssel kommt), **Nachschlüssel** ($250), **Halterwechsel** (Käufer muss dabei sein, bestätigt, zahlt Preis + $500 Ummeldung; Verkäufer gibt seine Schlüssel ab, Käufer bekommt einen).
 - Halterwechsel stehen in `ds_halterwechsel`. Halterabfrage: Export `GetVehicleOwner(plate)` (für die Polizei) und `/halterabfrage` fürs Team.
 
+## Polizei (`ds_police`, `ds_mdt`)
+
+![MDT](../../../docs/images/mdt-3-akte.png)
+
+**Im Revier (Mission Row)** – alles per ox_target:
+- **Dienst an/aus** am Empfang · **Umkleide** (Dienstkleidung/Outfits/Zivil) · **Waffenkammer** (ox_inventory, kostenlos nach Rang: Rang 0 Taser/Schlagstock/Handschellen/Funk, ab 1 Pistole, ab 2 Karabiner) · **Spinde** und **Asservatenkammer** (ox_inventory) · **Fuhrpark** (Fahrzeuge nach Rang, temporärer Schlüssel, Rückgabe) · **MDT-Laptop**.
+
+**Am Spieler** (nur im Dienst):
+- Handschellen anlegen/abnehmen (Item `handcuffs`, gemeinsame Animation) – Gefesselte können nicht rennen, springen, kämpfen oder ins Inventar.
+- Eskortieren, in Fahrzeug setzen / herausholen, **durchsuchen** (Inventar des Gefesselten/Bewusstlosen, Beweise in die Asservatenkammer legen).
+- **Ausweis kontrollieren** (Daten, Lizenzen, Fahndungshinweis), **Lizenz einziehen** (Führer-/Waffenschein), **Inhaftieren** (xt-prison, max. 120 Min.).
+
+**Am Fahrzeug:** Halter abfragen (mit Fahndungshinweis), Person herausholen, **abschleppen lassen** (Spielerfahrzeug → Abschlepphof, $500 Gebühr beim Auslösen; NPC-Fahrzeug wird entfernt).
+
+**Leitstelle:** Bürger rufen mit `/notruf <Text>` die Polizei (Standort, Telefonnummer). **F9** = Notfallknopf (Wegpunkt für alle). Kollegen im Dienst sind auf der Karte sichtbar.
+
+**MDT (F7 im Dienst oder Laptop im Revier):**
+- **Leitstelle:** eigene Einheit mit Rufname und Funkstatus 1–6, alle Beamten im Dienst (Status, Funkkanal), Notrufe mit Wegpunkt/Übernehmen, aktive Fahndungen.
+- **Personen:** Suche nach Name, Bürger-ID oder Telefonnummer → Akte mit Stammdaten, Lizenzen, Fahrzeugen, offenen Bußgeldern, Strafregister, Notizen.
+- **Strafe verhängen:** Delikte aus dem Strafkatalog anhaken → Summe Bußgeld + Haft. Bußgeld wird über `ds_billing` ausgestellt (auch offline), Haft sofort vollstreckt, wenn die Person in der Nähe ist, sonst als „ausstehend“ vermerkt.
+- **Fahrzeuge:** Halterabfrage mit Halterwechsel-Historie · **Fahndungen:** Personen/Fahrzeuge ausschreiben (geht sofort an alle Streifen) und erledigen · **Berichte:** Einsatzberichte mit Beteiligten.
+- Beträge und Haftzeiten kommen ausschließlich aus dem serverseitigen Strafkatalog (`ds_mdt/config/shared.lua`).
+
 ## Testcheckliste nach dem Deploy
 
 - [ ] Server-Konsole: keine Fehler beim Start von `ds_whitelist`, `ds_multichar`, `ds_einreise`
@@ -151,3 +176,10 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - [ ] Gekauftes Auto in Garage einparken und wieder ausparken
 - [ ] Zulassungsstelle: Wunschkennzeichen (alter Schlüssel geht nicht mehr, neuer schon), Nachschlüssel, Halterwechsel zwischen zwei Spielern
 - [ ] `/car <modell>` als Admin: man kann sofort losfahren
+- [ ] Polizei: `/setjob <id> police 2`, Dienst an, Waffenkammer gibt Ausrüstung kostenlos, Fuhrpark gibt Fahrzeug nach Rang
+- [ ] Handschellen anlegen (beide Animationen), Gefesselter kann nicht rennen/kämpfen, Durchsuchen öffnet sein Inventar
+- [ ] Eskortieren, in Fahrzeug setzen, herausholen
+- [ ] Ausweis kontrollieren, Lizenz einziehen, Inhaftieren (landet im Gefängnis)
+- [ ] `/notruf Test` als Bürger → Polizei bekommt Meldung + Blip, MDT zeigt sie; F9 löst Notfallknopf aus
+- [ ] MDT: Person suchen, Notiz, Fahndung, Bericht, Strafe verhängen (Bußgeld erscheint bei der Person unter /rechnungen)
+- [ ] Abschleppen eines Spielerfahrzeugs → steht im Abschlepphof

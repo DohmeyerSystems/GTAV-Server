@@ -28,7 +28,9 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Autohaus mit NPC- und Händlerverkauf (`ds_vehicleshop`)
 - [x] Zulassungsstelle: Wunschkennzeichen, Halterwechsel, Nachschlüssel (`ds_zulassung`)
 - [ ] Koordinaten Autohaus/Zulassungsstelle ingame prüfen, Fahrzeugpreise an die Wirtschaft anpassen
-- [ ] Polizei (LSPD): Dienst, Handschellen, Durchsuchen, Mitnehmen, Asservaten, Gefängnis-Anbindung
+- [x] Polizei: Festnahme, Kontrolle, Haft, Abschleppen, Revier, Fuhrpark, Notruf (`ds_police`)
+- [x] Polizei-Computer: Leitstelle, Akten, Fahndungen, Berichte, Strafkatalog (`ds_mdt`)
+- [ ] Strafkatalog und Rangstruktur an euer Regelwerk anpassen, Revier-Koordinaten ingame prüfen
 
 ## Stufe 2 – damit eine Stadt entsteht
 - [ ] Ausweis zeigen, Führerschein (Fahrschule), Waffenschein
@@ -41,7 +43,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 ## Stufe 3 – erst wenn Polizei und Rettungsdienst stehen
 - [ ] Kriminalität: Drogen, Raubüberfälle, Schwarzmarkt (mit Mindestanzahl Polizei im Dienst)
 - [ ] Gangs und Gebiete
-- [ ] MDT (Akten, Fahndungen, Strafregister)
+- [x] MDT (Akten, Fahndungen, Strafregister) – siehe `ds_mdt`
 
 ## Infrastruktur
 - [ ] Server von außen erreichbar (Port 30120 TCP/UDP, Firewall beim Hoster)

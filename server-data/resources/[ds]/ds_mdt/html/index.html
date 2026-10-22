@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>MDT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="mdt" class="hidden">
+        <div class="laptop">
+            <header class="topbar">
+                <div class="brand"><span class="badge-icon">★</span><span id="mdt-title">MDT</span></div>
+                <div class="topbar-right">
+                    <span id="me-label"></span>
+                    <span id="clock">--:--</span>
+                    <button class="icon-btn" id="btn-close" title="Schließen (ESC)">✕</button>
+                </div>
+            </header>
+            <div class="layout">
+                <nav class="sidebar">
+                    <button class="nav-item active" data-tab="dashboard">📡 Leitstelle</button>
+                    <button class="nav-item" data-tab="personen">👤 Personen</button>
+                    <button class="nav-item" data-tab="fahrzeuge">🚓 Fahrzeuge</button>
+                    <button class="nav-item" data-tab="fahndungen">🚨 Fahndungen</button>
+                    <button class="nav-item" data-tab="berichte">📝 Berichte</button>
+                    <button class="nav-item" data-tab="strafkatalog">⚖️ Strafkatalog</button>
+                </nav>
+                <main class="content" id="content"></main>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="modal-title"></h2>
+                <button class="icon-btn" id="modal-close">✕</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
