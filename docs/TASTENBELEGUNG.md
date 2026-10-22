@@ -99,8 +99,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **TAB** | Inventar – der getragene Rucksack öffnet sich automatisch daneben | ds_rucksack |
-| **Rechtsklick** auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager | Rucksack direkt öffnen | ds_rucksack |
+| **TAB** | Inventar – der getragene Rucksack erscheint als drittes Fenster (rechts unten) | ds_rucksack |
+| **Rechtsklick** auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager | Rucksack im dritten Fenster zeigen (Kofferraum bleibt offen) | ds_rucksack |
 
 ## Immobilien
 
