@@ -381,7 +381,7 @@ RegisterNetEvent('ds_police:server:citizenCall', function(text, street)
         text = text,
         caller = charName(src),
         phone = getPlayer(src).PlayerData.charinfo.phone,
-        street = type(street) == 'string' and street:sub(1, 80) or '',
+        street = type(street) == 'string' and street:sub(1, 120) or '',
         coords = GetEntityCoords(GetPlayerPed(src)),
     })
     local count = #copsOnDuty()
@@ -397,7 +397,7 @@ RegisterNetEvent('ds_police:server:panic', function(street)
         title = '!!! NOTFALLKNOPF !!!',
         text = ('%s braucht sofort Unterstützung!'):format(charName(src)),
         caller = charName(src),
-        street = type(street) == 'string' and street:sub(1, 80) or '',
+        street = type(street) == 'string' and street:sub(1, 120) or '',
         coords = GetEntityCoords(GetPlayerPed(src)),
     })
     log('team', ('Notfallknopf ausgelöst (#%d)'):format(data.id), { source = src })

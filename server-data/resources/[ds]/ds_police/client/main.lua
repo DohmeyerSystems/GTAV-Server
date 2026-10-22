@@ -20,6 +20,8 @@ local function targetState(ped)
 end
 
 local function currentStreet()
+    -- Adresse mit PLZ (ds_karte), z. B. „Strawberry Ave / Davis Ave · 20095 Strawberry“
+    if GetResourceState('ds_karte') == 'started' then return exports.ds_karte:Adresse().kurz end
     local c = GetEntityCoords(cache.ped)
     local street, crossing = GetStreetNameAtCoord(c.x, c.y, c.z)
     local name = GetStreetNameFromHashKey(street)

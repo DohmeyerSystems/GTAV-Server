@@ -15,3 +15,4 @@ backups/
 __pycache__/
 *.zip
 !server-data/resources/**/*.zip
+scripts/karte/ausgabe/

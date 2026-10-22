@@ -60,6 +60,40 @@ RegisterNUICallback('close', function(_, cb)
     cb(true)
 end)
 
+-- Karte: Position und Wegpunkt an die eingebettete Karte, solange der Reiter offen ist
+local karteAn = false
+RegisterNUICallback('karte', function(data, cb)
+    cb(true)
+    if data.an and not karteAn then
+        karteAn = true
+        CreateThread(function()
+            while karteAn and isOpen do
+                local c = GetEntityCoords(cache.ped)
+                local blip = GetFirstBlipInfoId(8)
+                local w = DoesBlipExist(blip) and GetBlipInfoIdCoord(blip) or nil
+                SendNUIMessage({ action = 'karte', x = c.x, y = c.y, h = GetEntityHeading(cache.ped), wx = w and w.x, wy = w and w.y })
+                Wait(500)
+            end
+            karteAn = false
+        end)
+    elseif not data.an then
+        karteAn = false
+    end
+end)
+
+RegisterNUICallback('karteWegpunkt', function(data, cb)
+    cb(true)
+    local x, y = tonumber(data.x), tonumber(data.y)
+    if data.plz and GetResourceState('ds_karte') == 'started' then
+        local m = exports.ds_karte:PlzMitte(data.plz)
+        if m then x, y = m.x, m.y end
+    end
+    if x and y then
+        SetNewWaypoint(x, y)
+        lib.notify({ title = 'Karte', description = 'Wegpunkt gesetzt.', type = 'success' })
+    end
+end)
+
 RegisterNUICallback('refresh', function(_, cb)
     refresh()
     cb(true)

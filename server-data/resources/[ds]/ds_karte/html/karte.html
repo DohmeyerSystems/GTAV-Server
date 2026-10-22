@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Karte</title>
+    <link rel="stylesheet" href="karte.css">
+</head>
+<body>
+    <canvas id="karte"></canvas>
+    <div id="suche-box">
+        <div class="suchfeld"><span class="lupe">⌕</span><input id="suche" placeholder="Straße, PLZ oder Stadtteil" autocomplete="off"><button id="suche-x" class="weg">✕</button></div>
+        <div id="treffer" class="weg"></div>
+    </div>
+    <div id="knoepfe">
+        <button id="plus" title="Vergrößern">+</button>
+        <button id="minus" title="Verkleinern">−</button>
+        <button id="ich" title="Meine Position"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/></svg></button>
+    </div>
+    <div id="karte-info" class="weg"></div>
+    <div id="leer" class="weg"><b>Noch keine Straßenkarte</b><span>Das Team liest die Karte einmal mit <code>/kartescan</code> aus. PLZ-Suche und Wegpunkte funktionieren schon.</span></div>
+    <script src="karte.js"></script>
+</body>
+</html>

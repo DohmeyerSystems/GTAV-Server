@@ -148,8 +148,9 @@ function baseplate(d) {
     $('kompass').classList.toggle('hidden', !d.show);
     if (d.street1 !== undefined) $('strasse1').textContent = d.street1 || '';
     if (d.street2 !== undefined) $('strasse2').textContent = d.street2 || '';
+    if (d.plz !== undefined) $('plz').textContent = d.plz || '';
     document.querySelector('.kompass-band').classList.toggle('weg', d.showCompass === false);
-    $('strasse1').parentElement.querySelectorAll('#strasse1, #strasse2, .trenner').forEach((e) => e.classList.toggle('weg', d.showStreets === false));
+    $('strasse1').parentElement.querySelectorAll('#strasse1, #strasse2, #plz, .trenner').forEach((e) => e.classList.toggle('weg', d.showStreets === false));
 }
 
 // ---------------------------------------------------------------------------

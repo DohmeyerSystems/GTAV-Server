@@ -57,6 +57,7 @@ const APPS = {
     nachrichten: { name: 'Nachrichten', klasse: 'g-nachrichten', icon: I.nachricht },
     kontakte: { name: 'Kontakte', klasse: 'g-kontakte', icon: I.kontakt },
     einstellungen: { name: 'Einstellungen', klasse: 'g-einstellungen', icon: I.zahnrad },
+    karten: { name: 'Karten', klasse: 'g-karten', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>' },
 };
 
 // ------------------------------------------------------------------ Hilfen
@@ -148,6 +149,7 @@ function rendern(animation) {
     if (!top) return;
     const fn = ANSICHTEN[top.name];
     const res = fn(top.p || {});
+    if (aktuelleAnsicht === 'karten' && top.name !== 'karten') post('karte', { an: false });
     const el = document.createElement('div');
     el.className = `ansicht ${res.klasse || ''} ${animation || ''}`;
     el.innerHTML = res.html;
@@ -327,7 +329,7 @@ ANSICHTEN.home = () => {
         html: `<div class="widget"><div><div class="w-tag">${esc(TAGE[S.status.uhr.wochentag] || '')}</div><div class="w-gross">${S.status.uhr.tag}</div><div class="w-klein">${esc(MONATE[(S.status.uhr.monat || 0) % 12])}</div></div>
                 <div class="w-rechts"><div class="w-klein">${esc(sim ? nummerHuebsch(sim.nummer) : 'Keine SIM')}</div><div><div style="font-size:1.35em;font-weight:500">${esc(daten)}</div><div class="w-klein">${sim ? (sim.art === 'prepaid' ? `Guthaben ${esc(sim.guthabenText)}` : esc(sim.tarif)) : ''}</div></div></div></div>
             <div class="w-name">Mobilfunk</div>
-            <div class="raster">${icon('kontakte')}${icon('einstellungen')}</div>
+            <div class="raster">${icon('karten')}${icon('kontakte')}${icon('einstellungen')}</div>
             <div class="seitenpunkte"><i></i></div>
             <div class="dock">${icon('telefon', S.verpasst)}${icon('nachrichten', ungelesen)}${icon('kontakte')}${icon('einstellungen')}</div>`,
     };
@@ -426,6 +428,37 @@ ANSICHTEN.notruf = (p) => {
         nachher(el) { el.style.background = '#000'; },
     };
 };
+
+// Karten (ds_karte als iframe). Kostet mobile Daten, über WLAN nicht
+let karteFrame = null; let karteTimer = null;
+ANSICHTEN.karten = (p) => {
+    if (p.fehler) return { html: `<div class="leer" style="margin-top:6em"><b>Keine Internetverbindung</b>${esc(p.fehler)}</div>` };
+    const em = parseFloat(getComputedStyle($('#handy')).fontSize);
+    return {
+        klasse: 'karten',
+        html: `<iframe class="karte-frame" src="https://cfx-nui-ds_karte/html/karte.html?oben=${Math.round(em * 3.2)}&unten=${Math.round(em * 1.2)}&dunkel=${E().dunkel === false ? 0 : 1}"></iframe>`,
+        nachher(el) { karteFrame = el.querySelector('iframe'); },
+    };
+};
+async function kartenOeffnen() {
+    const [ok, msg] = await server('karteDaten');
+    S.stapel.push({ name: 'karten', p: ok ? {} : { fehler: msg || 'Keine mobilen Daten.' } }); rendern('auf');
+    if (!ok) return;
+    post('karte', { an: true });
+    clearInterval(karteTimer);
+    karteTimer = setInterval(async () => {
+        if (aktuelleAnsicht !== 'karten' || !S.offen) { clearInterval(karteTimer); post('karte', { an: false }); return; }
+        const [weiter, m] = await server('karteDaten');
+        if (!weiter) { clearInterval(karteTimer); post('karte', { an: false }); ersetze('karten', { fehler: m || 'Datenvolumen aufgebraucht.' }); }
+    }, 60000);
+}
+window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.quelle !== 'ds_karte') return;
+    if (d.typ === 'wegpunkt') post('wegpunkt', { x: d.x, y: d.y });
+    else if (d.typ === 'plzWegpunkt') post('wegpunkt', { plz: d.plz });
+    else if (d.typ === 'tippen') post('tippen', { an: d.an });
+});
 
 // Nachrichten
 ANSICHTEN.nachrichten = () => {
@@ -715,7 +748,9 @@ async function chatOeffnen(partner, ersetzen) {
 }
 
 const aktionen = {
-    app(k) { S.stapel.push({ name: k === 'telefon' ? 'telefon' : k, p: {} }); if (k === 'telefon') S.verpasst = 0; rendern('auf'); },
+    app(k) {
+        if (k === 'karten') return kartenOeffnen();
+        S.stapel.push({ name: k === 'telefon' ? 'telefon' : k, p: {} }); if (k === 'telefon') S.verpasst = 0; rendern('auf'); },
     home() { if (S.entsperrt) heim(); else entsperrenStart(); },
     zurueck,
     kontrollzentrum() { kontrollzentrum(!$('#kontrollzentrum').classList.contains('offen')); },
@@ -974,6 +1009,11 @@ const handler = {
     },
     klingeln(d) { klingelnStart(d.id, d.ton || 1, d.lautstaerke); },
     klingelnAus(d) { klingelnStop(d.id); },
+    karte(d) {
+        if (aktuelleAnsicht !== 'karten' || !karteFrame || !karteFrame.contentWindow) return;
+        karteFrame.contentWindow.postMessage({ typ: 'position', x: d.x, y: d.y, h: d.h }, '*');
+        karteFrame.contentWindow.postMessage({ typ: 'wegpunkt', x: d.wx, y: d.wy }, '*');
+    },
     lampe(d) { S.lampe = !!d.an; },
 };
 

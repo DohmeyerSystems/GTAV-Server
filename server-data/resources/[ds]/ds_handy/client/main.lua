@@ -13,6 +13,8 @@ local powerbankSlot
 local function notify(msg, kind) lib.notify({ title = Config.Modell, description = msg, type = kind or 'inform' }) end
 
 local function strasse()
+    -- Adresse mit PLZ (ds_karte), z. B. „Strawberry Ave / Davis Ave · 20095 Strawberry“
+    if GetResourceState('ds_karte') == 'started' then return exports.ds_karte:Adresse().kurz end
     local c = GetEntityCoords(cache.ped)
     local s, k = GetStreetNameAtCoord(c.x, c.y, c.z)
     local name = GetStreetNameFromHashKey(s)
@@ -366,7 +368,7 @@ RegisterNetEvent('ds_handy:client:klingelnAus', function(von) klingelnde[von] = 
 local ERLAUBT = {
     einrichten = true, entsperren = true, aktualisieren = true, einstellung = true, codeAendern = true, simEntnehmen = true,
     kontakt = true, verlauf = true, senden = true, anrufen = true, annehmen = true, auflegen = true, notruf = true,
-    datenpaket = true, aufladen = true,
+    datenpaket = true, aufladen = true, karteDaten = true,
 }
 
 RegisterNUICallback('server', function(d, cb)
@@ -399,6 +401,37 @@ RegisterNUICallback('tippen', function(d, cb)
     tippt = d.an == true
     if offen then SetNuiFocusKeepInput(not tippt) end
     cb(1)
+end)
+
+-- Karten-App: Position und Wegpunkt an die Oberfläche, solange die App offen ist
+local karteAn = false
+RegisterNUICallback('karte', function(d, cb)
+    cb(1)
+    if d.an and not karteAn then
+        karteAn = true
+        CreateThread(function()
+            while karteAn and offen do
+                local c = GetEntityCoords(cache.ped)
+                local blip = GetFirstBlipInfoId(8)
+                local w = DoesBlipExist(blip) and GetBlipInfoIdCoord(blip) or nil
+                SendNUIMessage({ aktion = 'karte', x = c.x, y = c.y, h = GetEntityHeading(cache.ped), wx = w and w.x, wy = w and w.y })
+                Wait(500)
+            end
+            karteAn = false
+        end)
+    elseif not d.an then
+        karteAn = false
+    end
+end)
+
+RegisterNUICallback('wegpunkt', function(d, cb)
+    cb(1)
+    local x, y = tonumber(d.x), tonumber(d.y)
+    if d.plz and GetResourceState('ds_karte') == 'started' then
+        local m = exports.ds_karte:PlzMitte(d.plz)
+        if m then x, y = m.x, m.y end
+    end
+    if x and y then SetNewWaypoint(x, y) end
 end)
 
 RegisterNUICallback('lampe', function(d, cb)

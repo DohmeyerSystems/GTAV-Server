@@ -345,7 +345,27 @@ $('modal-confirm').addEventListener('click', () => {
 function switchTab(name) {
     document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
+    karteAktiv(name === 'karte');
 }
+
+// Karte (ds_karte als iframe): Position kommt vom Client, Wegpunkte gehen zurück
+let karteFrame = null;
+function karteAktiv(an) {
+    if (an && !karteFrame) {
+        karteFrame = document.createElement('iframe');
+        karteFrame.src = 'https://cfx-nui-ds_karte/html/karte.html?dunkel=1';
+        karteFrame.className = 'karte-frame';
+        $('karte-rahmen').innerHTML = '';
+        $('karte-rahmen').appendChild(karteFrame);
+    }
+    post('karte', { an });
+}
+window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.quelle !== 'ds_karte') return;
+    if (d.typ === 'wegpunkt') post('karteWegpunkt', { x: d.x, y: d.y, text: d.text });
+    else if (d.typ === 'plzWegpunkt') post('karteWegpunkt', { plz: d.plz });
+});
 
 document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 $('btn-karriere').addEventListener('click', () => post('openKarriere'));
@@ -408,7 +428,13 @@ window.addEventListener('message', (event) => {
     } else if (msg.action === 'update' && state) {
         state = normalize(msg.data);
         renderAll();
+    } else if (msg.action === 'karte') {
+        if (karteFrame && karteFrame.contentWindow) {
+            karteFrame.contentWindow.postMessage({ typ: 'position', x: msg.x, y: msg.y, h: msg.h }, '*');
+            karteFrame.contentWindow.postMessage({ typ: 'wegpunkt', x: msg.wx, y: msg.wy }, '*');
+        }
     } else if (msg.action === 'close') {
+        post('karte', { an: false });
         closeModal();
         closeThread();
         $('tablet').classList.add('hidden');

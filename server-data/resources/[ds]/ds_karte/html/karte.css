@@ -1,0 +1,40 @@
+/* Karte (eingebettet in Handy und Tablet). Kein backdrop-filter. Größen relativ zur Fensterbreite */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --text: #1c1c1e; --text2: #6b6b70; --karte: #f2efe9; --panel: rgba(255,255,255,0.97); --rand: rgba(0,0,0,0.08); --akzent: #0a84ff;
+    --gr: clamp(11px, 3.4vw, 16px);
+}
+body.dunkel { --text: #f2f2f7; --text2: #a1a1a8; --karte: #1d1f24; --panel: rgba(36,36,40,0.97); --rand: rgba(255,255,255,0.1); }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--karte); font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; font-size: var(--gr); color: var(--text); user-select: none; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+canvas.ziehen { cursor: grabbing; }
+.weg { display: none !important; }
+
+#suche-box { position: absolute; top: calc(var(--oben, 0px) + 0.7em); left: 0.7em; right: 0.7em; z-index: 5; }
+.suchfeld { display: flex; align-items: center; gap: 0.4em; background: var(--panel); border-radius: 0.8em; padding: 0.55em 0.8em; box-shadow: 0 0.2em 1em rgba(0,0,0,0.18); }
+.suchfeld input { flex: 1; border: 0; outline: 0; background: none; color: var(--text); font-size: 1em; font-family: inherit; }
+.suchfeld .lupe { color: var(--text2); }
+.suchfeld button { border: 0; background: none; color: var(--text2); cursor: pointer; font-size: 0.9em; }
+#treffer { margin-top: 0.4em; background: var(--panel); border-radius: 0.8em; overflow: hidden; box-shadow: 0 0.2em 1em rgba(0,0,0,0.18); max-height: 55vh; overflow-y: auto; }
+.treffer { padding: 0.6em 0.9em; cursor: pointer; border-bottom: 1px solid var(--rand); display: flex; gap: 0.6em; align-items: center; }
+.treffer:last-child { border-bottom: 0; }
+.treffer:hover { background: var(--rand); }
+.treffer .t-icon { width: 1.8em; height: 1.8em; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75em; font-weight: 700; flex-shrink: 0; }
+.treffer small { display: block; color: var(--text2); font-size: 0.82em; }
+
+#knoepfe { position: absolute; right: 0.7em; bottom: calc(var(--unten, 0px) + 0.8em); display: flex; flex-direction: column; gap: 0; background: var(--panel); border-radius: 0.8em; overflow: hidden; box-shadow: 0 0.2em 1em rgba(0,0,0,0.18); z-index: 4; }
+#knoepfe button { width: 2.6em; height: 2.6em; border: 0; background: none; color: var(--akzent); font-size: 1.2em; cursor: pointer; border-bottom: 1px solid var(--rand); display: flex; align-items: center; justify-content: center; }
+#knoepfe button:last-child { border-bottom: 0; }
+#knoepfe svg { width: 0.9em; height: 0.9em; }
+#ich.folgt { color: #fff; background: var(--akzent); }
+
+#karte-info { position: absolute; left: 0.7em; right: 0.7em; bottom: calc(var(--unten, 0px) + 0.8em); margin-right: 3.6em; background: var(--panel); border-radius: 1em; padding: 0.8em 0.95em; box-shadow: 0 0.3em 1.4em rgba(0,0,0,0.22); z-index: 6; }
+#karte-info b { display: block; font-size: 1.12em; font-weight: 600; }
+#karte-info span { display: block; color: var(--text2); font-size: 0.88em; margin-top: 0.15em; }
+#karte-info .k-knoepfe { display: flex; gap: 0.5em; margin-top: 0.7em; }
+#karte-info button { flex: 1; border: 0; border-radius: 0.6em; padding: 0.55em; font-size: 0.92em; font-family: inherit; font-weight: 600; cursor: pointer; background: var(--rand); color: var(--akzent); }
+#karte-info button.primaer { background: var(--akzent); color: #fff; }
+
+#leer { position: absolute; left: 0.7em; right: 0.7em; top: calc(var(--oben, 0px) + 4em); background: var(--panel); border-radius: 0.8em; padding: 0.8em 0.9em; font-size: 0.85em; line-height: 1.4; box-shadow: 0 0.2em 1em rgba(0,0,0,0.15); z-index: 3; }
+#leer b { display: block; margin-bottom: 0.2em; }
+#leer code { background: var(--rand); padding: 0 0.3em; border-radius: 0.3em; }

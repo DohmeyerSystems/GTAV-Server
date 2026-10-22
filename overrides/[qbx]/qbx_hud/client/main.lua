@@ -977,6 +977,7 @@ local function updateBaseplateHud(data)
             showStreets = data[5],
             showPointer = data[6],
             showDegrees = data[7],
+            plz = data[8],
         })
     end
 end
@@ -990,7 +991,13 @@ local function getCrossroads(player)
         local pos = GetEntityCoords(player)
         local street1, street2 = GetStreetNameAtCoord(pos.x, pos.y, pos.z)
         lastCrossroadUpdate = updateTick
-        lastCrossroadCheck = {GetStreetNameFromHashKey(street1), GetStreetNameFromHashKey(street2)}
+        -- [ds] PLZ und Stadtteil aus ds_karte
+        local plz = ''
+        if GetResourceState('ds_karte') == 'started' then
+            local p = exports.ds_karte:PLZ(pos)
+            if p then plz = ('%s %s'):format(p.plz, p.teil) end
+        end
+        lastCrossroadCheck = {GetStreetNameFromHashKey(street1), GetStreetNameFromHashKey(street2), plz}
     end
     return lastCrossroadCheck
 end
@@ -1029,6 +1036,7 @@ CreateThread(function()
                     sharedConfig.menu.isShowStreetsChecked,
                     sharedConfig.menu.isPointerShowChecked,
                     sharedConfig.menu.isDegreesShowChecked,
+                    crossroads[3],
                 })
             else
                 if sharedConfig.menu.isOutCompassChecked then

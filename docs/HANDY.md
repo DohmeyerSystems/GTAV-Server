@@ -176,6 +176,7 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 - **Firmen:** neuer Typ „Elektronik / Handyladen“ in `ds_firmen` mit Großhandel für Geräte und Zubehör. SIM-Karten bleiben beim Netzbetreiber.
 - **Karriere-Nachrichten** (`ds_karriere`) kommen jetzt als SMS auf alle Nummern des Charakters.
 - npwd, qbx_npwd und `[npwd-apps]` werden nicht mehr gestartet.
+- **Karten-App** (aus `ds_karte`, vorgezogen aus Phase 2): eigene Straßenkarte mit PLZ, Suche, Wegpunkt; ca. 1 MB/Minute, über WLAN kostenlos. Siehe `docs/KARTE.md`.
 
 **Bewusste Vereinfachungen (Phase 1):**
 - Uhrzeit in der Statusleiste = Spielzeit. Zeitstempel von Nachrichten und Anrufen = echte Zeit.

@@ -719,7 +719,7 @@ lib.callback.register('ds_handy:server:notruf', function(src, art, text, strasse
     local s = meta.sim and sims[meta.sim]
     local nummer = s and s.status == 'aktiv' and s.nummer or 'ohne SIM'
     local coords = pos(src)
-    strasse = type(strasse) == 'string' and strasse:sub(1, 80) or ''
+    strasse = type(strasse) == 'string' and strasse:sub(1, 120) or ''
     if art == 'polizei' then
         if GetResourceState('ds_police') ~= 'started' then return false, 'Leitstelle nicht erreichbar.' end
         exports.ds_police:AddDispatch({ type = 'notruf', title = 'Notruf 110', text = text, caller = charName(src), phone = nummer, street = strasse, coords = coords })
@@ -731,6 +731,21 @@ lib.callback.register('ds_handy:server:notruf', function(src, art, text, strasse
     local n = exports.ds_medical:Notruf(src, text, strasse, nummer)
     log(('Notruf 112 von %s (%s): %s'):format(charName(src), nummer, text), { source = src })
     return true, n > 0 and 'Rettungsleitstelle: „Der Rettungsdienst ist alarmiert.“' or 'Rettungsleitstelle: „Kein Rettungswagen frei – Notaufnahme im Krankenhaus ist besetzt.“'
+end)
+
+-- Karten-App: je Minute ca. 1 MB (über WLAN kostenlos)
+lib.callback.register('ds_handy:server:karteDaten', function(src)
+    local item, meta, g = gueltigeSitzung(src)
+    if not item then return false end
+    if g.einstellungen.flugmodus then return false, 'Flugmodus ist an.' end
+    local stufe, wlan = netz(src)
+    if wlan then return true end
+    local s, fehler = simVon(meta)
+    if not s then return false, fehler end
+    if stufe == 0 then return false, 'Kein Netz.' end
+    if not datenVerfuegbar(s, 1) then return false, 'Kein Datenvolumen. Buche ein Datenpaket unter Einstellungen → Mobilfunk.' end
+    datenVerbrauchen(s, 1, 'Karten')
+    return true
 end)
 
 ---------------------------------------------------------------------------

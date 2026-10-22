@@ -1,0 +1,437 @@
+{
+ "PBOX": {
+  "plz": "10115",
+  "ort": "Los Santos",
+  "teil": "Pillbox Hill"
+ },
+ "LEGSQU": {
+  "plz": "10117",
+  "ort": "Los Santos",
+  "teil": "Legion Square"
+ },
+ "DOWNT": {
+  "plz": "10119",
+  "ort": "Los Santos",
+  "teil": "Downtown"
+ },
+ "SKID": {
+  "plz": "10178",
+  "ort": "Los Santos",
+  "teil": "Mission Row"
+ },
+ "TEXTI": {
+  "plz": "10179",
+  "ort": "Los Santos",
+  "teil": "Textile City"
+ },
+ "KOREAT": {
+  "plz": "10243",
+  "ort": "Los Santos",
+  "teil": "Little Seoul"
+ },
+ "ALTA": {
+  "plz": "10245",
+  "ort": "Los Santos",
+  "teil": "Alta"
+ },
+ "STRAW": {
+  "plz": "20095",
+  "ort": "Los Santos",
+  "teil": "Strawberry"
+ },
+ "DAVIS": {
+  "plz": "20097",
+  "ort": "Los Santos",
+  "teil": "Davis"
+ },
+ "CHAMH": {
+  "plz": "20099",
+  "ort": "Los Santos",
+  "teil": "Chamberlain Hills"
+ },
+ "RANCHO": {
+  "plz": "20144",
+  "ort": "Los Santos",
+  "teil": "Rancho"
+ },
+ "BANNING": {
+  "plz": "20146",
+  "ort": "Los Santos",
+  "teil": "Banning"
+ },
+ "STAD": {
+  "plz": "20148",
+  "ort": "Los Santos",
+  "teil": "Maze Bank Arena"
+ },
+ "LMESA": {
+  "plz": "20249",
+  "ort": "Los Santos",
+  "teil": "La Mesa"
+ },
+ "CYPRE": {
+  "plz": "20251",
+  "ort": "Los Santos",
+  "teil": "Cypress Flats"
+ },
+ "EBURO": {
+  "plz": "20253",
+  "ort": "Los Santos",
+  "teil": "El Burro Heights"
+ },
+ "MURRI": {
+  "plz": "20255",
+  "ort": "Los Santos",
+  "teil": "Murrieta Heights"
+ },
+ "ZP_ORT": {
+  "plz": "20457",
+  "ort": "Los Santos",
+  "teil": "Hafen Süd"
+ },
+ "ELYSIAN": {
+  "plz": "20459",
+  "ort": "Los Santos",
+  "teil": "Elysian Island"
+ },
+ "TERMINA": {
+  "plz": "20537",
+  "ort": "Los Santos",
+  "teil": "Terminal"
+ },
+ "AIRP": {
+  "plz": "22335",
+  "ort": "Los Santos",
+  "teil": "Flughafen LSIA"
+ },
+ "VESP": {
+  "plz": "30159",
+  "ort": "Los Santos",
+  "teil": "Vespucci"
+ },
+ "VCANA": {
+  "plz": "30161",
+  "ort": "Los Santos",
+  "teil": "Vespucci Canals"
+ },
+ "BEACH": {
+  "plz": "30163",
+  "ort": "Los Santos",
+  "teil": "Vespucci Beach"
+ },
+ "DELPE": {
+  "plz": "30165",
+  "ort": "Los Santos",
+  "teil": "Del Perro"
+ },
+ "DELBE": {
+  "plz": "30167",
+  "ort": "Los Santos",
+  "teil": "Del Perro Beach"
+ },
+ "LOSPUER": {
+  "plz": "30169",
+  "ort": "Los Santos",
+  "teil": "La Puerta"
+ },
+ "DELSOL": {
+  "plz": "30171",
+  "ort": "Los Santos",
+  "teil": "Puerto Del Sol"
+ },
+ "MORN": {
+  "plz": "30173",
+  "ort": "Los Santos",
+  "teil": "Morningwood"
+ },
+ "RICHM": {
+  "plz": "30175",
+  "ort": "Los Santos",
+  "teil": "Richman"
+ },
+ "RGLEN": {
+  "plz": "30177",
+  "ort": "Los Santos",
+  "teil": "Richman Glen"
+ },
+ "ROCKF": {
+  "plz": "30179",
+  "ort": "Los Santos",
+  "teil": "Rockford Hills"
+ },
+ "BURTON": {
+  "plz": "30181",
+  "ort": "Los Santos",
+  "teil": "Burton"
+ },
+ "MOVIE": {
+  "plz": "30183",
+  "ort": "Los Santos",
+  "teil": "Richards Majestic"
+ },
+ "PBLUFF": {
+  "plz": "30185",
+  "ort": "Los Santos",
+  "teil": "Pacific Bluffs"
+ },
+ "GOLF": {
+  "plz": "30187",
+  "ort": "Los Santos",
+  "teil": "Golfclub"
+ },
+ "VINE": {
+  "plz": "40210",
+  "ort": "Los Santos",
+  "teil": "Vinewood"
+ },
+ "DTVINE": {
+  "plz": "40212",
+  "ort": "Los Santos",
+  "teil": "Downtown Vinewood"
+ },
+ "WVINE": {
+  "plz": "40213",
+  "ort": "Los Santos",
+  "teil": "West Vinewood"
+ },
+ "EAST_V": {
+  "plz": "40215",
+  "ort": "Los Santos",
+  "teil": "East Vinewood"
+ },
+ "HAWICK": {
+  "plz": "40217",
+  "ort": "Los Santos",
+  "teil": "Hawick"
+ },
+ "MIRR": {
+  "plz": "40219",
+  "ort": "Los Santos",
+  "teil": "Mirror Park"
+ },
+ "CHIL": {
+  "plz": "40221",
+  "ort": "Los Santos",
+  "teil": "Vinewood Hills"
+ },
+ "HORS": {
+  "plz": "40223",
+  "ort": "Los Santos",
+  "teil": "Vinewood Racetrack"
+ },
+ "LACT": {
+  "plz": "40225",
+  "ort": "Los Santos County",
+  "teil": "Land Act Reservoir"
+ },
+ "LDAM": {
+  "plz": "40227",
+  "ort": "Los Santos County",
+  "teil": "Land Act Dam"
+ },
+ "TONGVAH": {
+  "plz": "40229",
+  "ort": "Los Santos County",
+  "teil": "Tongva Hills"
+ },
+ "TONGVAV": {
+  "plz": "40231",
+  "ort": "Los Santos County",
+  "teil": "Tongva Valley"
+ },
+ "BANHAMC": {
+  "plz": "40233",
+  "ort": "Los Santos County",
+  "teil": "Banham Canyon Drive"
+ },
+ "BHAMCA": {
+  "plz": "40235",
+  "ort": "Los Santos County",
+  "teil": "Banham Canyon"
+ },
+ "NOOSE": {
+  "plz": "40237",
+  "ort": "Los Santos County",
+  "teil": "N.O.O.S.E."
+ },
+ "PALHIGH": {
+  "plz": "40239",
+  "ort": "Los Santos County",
+  "teil": "Palomino Highlands"
+ },
+ "TATAMO": {
+  "plz": "40241",
+  "ort": "Los Santos County",
+  "teil": "Tataviam Mountains"
+ },
+ "CHU": {
+  "plz": "50667",
+  "ort": "Chumash",
+  "teil": "Chumash"
+ },
+ "NCHU": {
+  "plz": "50668",
+  "ort": "Chumash",
+  "teil": "North Chumash"
+ },
+ "ZANCUDO": {
+  "plz": "50670",
+  "ort": "Blaine County",
+  "teil": "Zancudo River"
+ },
+ "LAGO": {
+  "plz": "50672",
+  "ort": "Blaine County",
+  "teil": "Lago Zancudo"
+ },
+ "ARMYB": {
+  "plz": "50674",
+  "ort": "Blaine County",
+  "teil": "Fort Zancudo"
+ },
+ "GREATC": {
+  "plz": "50676",
+  "ort": "Blaine County",
+  "teil": "Great Chaparral"
+ },
+ "DESRT": {
+  "plz": "50678",
+  "ort": "Blaine County",
+  "teil": "Grand Senora Desert"
+ },
+ "HARMO": {
+  "plz": "50680",
+  "ort": "Harmony",
+  "teil": "Harmony"
+ },
+ "RTRAK": {
+  "plz": "50682",
+  "ort": "Blaine County",
+  "teil": "Redwood Lights Track"
+ },
+ "JAIL": {
+  "plz": "50684",
+  "ort": "Blaine County",
+  "teil": "Bolingbroke Penitentiary"
+ },
+ "PALMPOW": {
+  "plz": "50686",
+  "ort": "Blaine County",
+  "teil": "Palmer-Taylor Kraftwerk"
+ },
+ "WINDF": {
+  "plz": "50688",
+  "ort": "Blaine County",
+  "teil": "Windpark"
+ },
+ "ZQ_UAR": {
+  "plz": "50690",
+  "ort": "Blaine County",
+  "teil": "Davis Quartz"
+ },
+ "SANCHIA": {
+  "plz": "50692",
+  "ort": "Blaine County",
+  "teil": "San Chianski"
+ },
+ "HUMLAB": {
+  "plz": "50694",
+  "ort": "Blaine County",
+  "teil": "Humane Labs"
+ },
+ "CANNY": {
+  "plz": "50696",
+  "ort": "Blaine County",
+  "teil": "Raton Canyon"
+ },
+ "CCREAK": {
+  "plz": "50698",
+  "ort": "Blaine County",
+  "teil": "Cassidy Creek"
+ },
+ "MTJOSE": {
+  "plz": "50699",
+  "ort": "Blaine County",
+  "teil": "Mount Josiah"
+ },
+ "SANDY": {
+  "plz": "60311",
+  "ort": "Sandy Shores",
+  "teil": "Sandy Shores"
+ },
+ "ALAMO": {
+  "plz": "60313",
+  "ort": "Blaine County",
+  "teil": "Alamo Sea"
+ },
+ "SLAB": {
+  "plz": "60315",
+  "ort": "Sandy Shores",
+  "teil": "Stab City"
+ },
+ "GRAPES": {
+  "plz": "60317",
+  "ort": "Grapeseed",
+  "teil": "Grapeseed"
+ },
+ "GALFISH": {
+  "plz": "60319",
+  "ort": "Galilee",
+  "teil": "Galilee"
+ },
+ "MTGORDO": {
+  "plz": "60321",
+  "ort": "Blaine County",
+  "teil": "Mount Gordo"
+ },
+ "ELGORL": {
+  "plz": "60323",
+  "ort": "Blaine County",
+  "teil": "El Gordo Leuchtturm"
+ },
+ "BRADP": {
+  "plz": "60325",
+  "ort": "Blaine County",
+  "teil": "Braddock Pass"
+ },
+ "BRADT": {
+  "plz": "60327",
+  "ort": "Blaine County",
+  "teil": "Braddock Tunnel"
+ },
+ "MTCHIL": {
+  "plz": "60329",
+  "ort": "Blaine County",
+  "teil": "Mount Chiliad"
+ },
+ "CMSW": {
+  "plz": "60331",
+  "ort": "Blaine County",
+  "teil": "Chiliad Wilderness"
+ },
+ "PALETO": {
+  "plz": "60333",
+  "ort": "Paleto Bay",
+  "teil": "Paleto Bay"
+ },
+ "PALFOR": {
+  "plz": "60335",
+  "ort": "Paleto Bay",
+  "teil": "Paleto Forest"
+ },
+ "PALCOV": {
+  "plz": "60337",
+  "ort": "Paleto Bay",
+  "teil": "Paleto Cove"
+ },
+ "PROCOB": {
+  "plz": "60339",
+  "ort": "Paleto Bay",
+  "teil": "Procopio Beach"
+ },
+ "CALAFB": {
+  "plz": "60341",
+  "ort": "Blaine County",
+  "teil": "Calafia Bridge"
+ }
+}

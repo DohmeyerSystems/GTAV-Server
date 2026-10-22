@@ -165,7 +165,7 @@ lib.callback.register('ds_medical:server:dispatch', function(src, street)
     lastDispatch[src] = now
 
     local coords = GetEntityCoords(GetPlayerPed(src))
-    local location = type(street) == 'string' and street:sub(1, 80) or 'Unbekannter Ort'
+    local location = type(street) == 'string' and street:sub(1, 120) or 'Unbekannter Ort'
     local ems = getEmsOnDuty()
     for _, medic in ipairs(ems) do
         TriggerClientEvent('ds_medical:client:dispatch', medic, coords, location)
@@ -177,7 +177,7 @@ end)
 ---@return number Anzahl alarmierter Rettungskräfte
 exports('Notruf', function(src, text, strasse, nummer)
     local coords = GetEntityCoords(GetPlayerPed(src))
-    local location = type(strasse) == 'string' and strasse ~= '' and strasse:sub(1, 80) or 'Unbekannter Ort'
+    local location = type(strasse) == 'string' and strasse ~= '' and strasse:sub(1, 120) or 'Unbekannter Ort'
     local info = { titel = ('Notruf 112 – %s'):format(nummer or 'ohne SIM'), text = tostring(text or ''):sub(1, 300) }
     local ems = getEmsOnDuty()
     for _, medic in ipairs(ems) do

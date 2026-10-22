@@ -81,6 +81,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
 .trenner { color: var(--muted); }
 #strasse2 { color: var(--muted); }
 #strasse2:not(:empty)::before { content: '/ '; }
+#plz { color: #b9a9ff; font-weight: 700; }
+#plz:not(:empty)::before { content: '· '; color: var(--muted); font-weight: 600; }
 
 /* ---------- Geld (oben rechts) ---------- */
 #geld { position: absolute; top: 3vh; right: 2vw; display: flex; flex-direction: column; align-items: flex-end; gap: .7vh; }
