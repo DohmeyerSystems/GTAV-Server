@@ -1,3 +1,12 @@
+-- Logs: Konsole + Discord über ds_logs (falls gestartet)
+local function log(category, message, opts)
+    if GetResourceState('ds_logs') == 'started' then
+        exports.ds_logs:Log(category, message, opts)
+    else
+        print(('[%s] %s'):format(category, message))
+    end
+end
+
 ---@type table<number, table<string, boolean>> source -> citizenids, die diesem Spieler gehören
 local ownedCharacters = {}
 
@@ -92,7 +101,7 @@ lib.callback.register('ds_multichar:server:loadCharacter', function(src, citizen
     if not (ownedCharacters[src] and ownedCharacters[src][citizenid]) then return end
 
     if not exports.qbx_core:Login(src, citizenid) then return end
-    lib.print.info(('%s hat Charakter %s geladen'):format(GetPlayerName(src), citizenid))
+    log('charakter', 'Charakter geladen', { source = src })
     return resolveSpawn(src)
 end)
 
@@ -118,8 +127,13 @@ lib.callback.register('ds_multichar:server:createCharacter', function(src, data)
     end
 
     local player = exports.qbx_core:GetPlayer(src)
-    lib.print.info(('%s hat Charakter %s %s (%s) erstellt'):format(
-        GetPlayerName(src), charinfo.firstname, charinfo.lastname, player.PlayerData.citizenid))
+    log('charakter', 'Neuer Charakter erstellt', {
+        source = src,
+        fields = {
+            { name = 'Geburtsdatum', value = charinfo.birthdate, inline = true },
+            { name = 'Nationalität', value = charinfo.nationality, inline = true },
+        },
+    })
 
     -- Andere Resources (z. B. ds_einreise) reagieren hierauf, BEVOR der Spawnpunkt bestimmt wird
     TriggerEvent('ds_multichar:server:characterCreated', src, player.PlayerData.citizenid)
@@ -134,7 +148,7 @@ lib.callback.register('ds_multichar:server:deleteCharacter', function(src, citiz
 
     exports.qbx_core:DeleteCharacter(citizenid)
     ownedCharacters[src][citizenid] = nil
-    lib.print.info(('%s hat Charakter %s gelöscht'):format(GetPlayerName(src), citizenid))
+    log('charakter', ('Charakter %s selbst gelöscht'):format(citizenid), { source = src })
     return true
 end)
 
@@ -205,5 +219,7 @@ lib.addCommand('charakterkill', {
     -- Ist der Spieler online, trennt qbx_core ihn mit einer Meldung
     exports.qbx_core:DeleteCharacter(citizenid)
     ckReply(src, ('%s (%s) wurde getötet und archiviert.'):format(name, citizenid), 'success')
-    lib.print.info(('CHARACTER KILL: %s (%s) durch %s – Grund: %s'):format(name, citizenid, actor, args.grund or '-'))
+    log('team', ('CHARACTER KILL: %s (%s)'):format(name, citizenid), {
+        source = src, fields = { { name = 'Grund', value = args.grund or '-' }, { name = 'Archiv', value = 'Tabelle ds_charakterkills' } },
+    })
 end)

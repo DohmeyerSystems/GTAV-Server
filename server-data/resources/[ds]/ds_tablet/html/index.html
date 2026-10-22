@@ -148,6 +148,24 @@
         </div>
     </div>
 
+    <div id="thread" class="modal hidden">
+        <div class="thread-box">
+            <div class="thread-head">
+                <div>
+                    <h2 id="thread-title"></h2>
+                    <p class="meta" id="thread-meta"></p>
+                </div>
+                <button class="icon-btn" id="thread-close" title="Schließen">✕</button>
+            </div>
+            <div class="thread-messages" id="thread-messages"></div>
+            <div class="thread-reply" id="thread-reply">
+                <textarea id="thread-text" rows="3" maxlength="500" placeholder="Antwort an das Team …"></textarea>
+                <button class="btn primary" id="thread-send">Senden</button>
+            </div>
+            <p class="hint" id="thread-feedback"></p>
+        </div>
+    </div>
+
     <div id="modal" class="modal hidden">
         <div class="modal-box">
             <h2 id="modal-title"></h2>

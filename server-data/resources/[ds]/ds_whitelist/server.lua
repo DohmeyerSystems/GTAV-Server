@@ -1,3 +1,12 @@
+-- Logs: Konsole + Discord über ds_logs (falls gestartet)
+local function log(category, message, opts)
+    if GetResourceState('ds_logs') == 'started' then
+        exports.ds_logs:Log(category, message, opts)
+    else
+        print(('[%s] %s'):format(category, message))
+    end
+end
+
 local cache = {} -- identifier -> true
 
 local function loadCache()
@@ -66,7 +75,7 @@ AddEventHandler('playerConnecting', function(_, _, deferrals)
     -- Discord bevorzugt anzeigen, sonst die erste gefundene Kennung
     local shown = GetPlayerIdentifierByType(src, 'discord') or ids[1]
     deferrals.done(Config.Messages.denied:format(shown))
-    lib.print.info(('Whitelist: %s abgelehnt (%s)'):format(GetPlayerName(src), table.concat(ids, ', ')))
+    log('whitelist', ('Verbindung abgelehnt: %s'):format(GetPlayerName(src)), { fields = { { name = 'Kennungen', value = table.concat(ids, '\n') } } })
 end)
 
 local function reply(src, msg, kind)
@@ -88,10 +97,12 @@ local actions = {
             { identifier, actorName(src), note })
         cache[identifier] = true
         reply(src, ('%s hinzugefügt'):format(identifier), 'success')
+        log('whitelist', ('%s freigeschaltet'):format(identifier), { source = src, fields = { { name = 'Notiz', value = note or '-' } } })
     end,
     remove = function(src, identifier)
         local affected = MySQL.update.await('DELETE FROM ds_whitelist WHERE identifier = ?', { identifier })
         cache[identifier] = nil
+        if affected > 0 then log('whitelist', ('%s von der Whitelist entfernt'):format(identifier), { source = src }) end
         reply(src, affected > 0 and ('%s entfernt'):format(identifier) or ('%s war nicht eingetragen'):format(identifier),
             affected > 0 and 'success' or 'error')
     end,

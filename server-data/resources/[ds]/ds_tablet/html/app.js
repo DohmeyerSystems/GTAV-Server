@@ -179,17 +179,77 @@ function renderServer() {
         list.appendChild(el('div', 'empty', 'Noch keine Anfragen.'));
     }
     for (const r of state.reports) {
-        const item = el('div', 'list-item');
+        const item = el('div', 'list-item clickable');
         const main = el('div', 'main');
         const title = el('div', 'title', `#${r.id} · ${r.kategorie}`);
         title.appendChild(el('span', 'tag ' + (r.status === 'erledigt' ? 'erledigt' : 'offen'), r.status));
+        if (r.letzter === 'team' && r.status !== 'erledigt') title.appendChild(el('span', 'tag neu', 'Antwort vom Team'));
         main.appendChild(title);
-        main.appendChild(el('div', 'meta', `${r.datum}${r.bearbeiter ? ' · ' + r.bearbeiter : ''}`));
+        const count = Number(r.nachrichten || 0);
+        main.appendChild(el('div', 'meta', `${r.datum}${r.bearbeiter ? ' · ' + r.bearbeiter : ''}${count ? ` · ${count} Nachricht${count === 1 ? '' : 'en'}` : ''}`));
         main.appendChild(el('div', 'reason', r.text));
         item.appendChild(main);
+        item.addEventListener('click', () => openThread(r.id));
         list.appendChild(item);
     }
 }
+
+// ---------------------------------------------------------------------------
+// Support-Verlauf
+// ---------------------------------------------------------------------------
+
+let threadId = null;
+
+async function openThread(id) {
+    const thread = await post('getReportThread', { id });
+    if (!thread) return infoDialog('Nicht gefunden', 'Die Anfrage konnte nicht geladen werden.');
+    threadId = id;
+
+    $('thread-title').textContent = `Anfrage #${thread.id} · ${thread.kategorie}`;
+    $('thread-meta').textContent = `Status: ${thread.status}${thread.bearbeiter ? ' · Bearbeiter: ' + thread.bearbeiter : ''}`;
+    $('thread-feedback').textContent = '';
+
+    const box = $('thread-messages');
+    box.replaceChildren();
+    const first = el('div', 'bubble spieler');
+    first.appendChild(el('span', 'who', 'Deine Anfrage'));
+    first.appendChild(document.createTextNode(thread.text));
+    box.appendChild(first);
+
+    for (const m of asArray(thread.messages)) {
+        const bubble = el('div', 'bubble ' + (m.autor_typ === 'team' ? 'team' : 'spieler'));
+        bubble.appendChild(el('span', 'who', `${m.autor_typ === 'team' ? 'Team · ' : ''}${m.autor} · ${m.datum}`));
+        bubble.appendChild(document.createTextNode(m.text));
+        box.appendChild(bubble);
+    }
+
+    $('thread-reply').classList.toggle('hidden', thread.status === 'erledigt');
+    $('thread').classList.remove('hidden');
+    box.scrollTop = box.scrollHeight;
+}
+
+function closeThread() {
+    $('thread').classList.add('hidden');
+    threadId = null;
+}
+
+$('thread-close').addEventListener('click', closeThread);
+$('thread-send').addEventListener('click', async () => {
+    const text = $('thread-text').value.trim();
+    const feedback = $('thread-feedback');
+    if (text.length < 2 || threadId === null) return;
+    $('thread-send').disabled = true;
+    const res = await post('replyReport', { id: threadId, text });
+    $('thread-send').disabled = false;
+    if (res && res.ok) {
+        $('thread-text').value = '';
+        openThread(threadId);
+        post('refresh');
+    } else {
+        feedback.className = 'hint error';
+        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen.';
+    }
+});
 
 function renderSettings() {
     const s = state.settings;
@@ -322,6 +382,7 @@ $('report-send').addEventListener('click', async () => {
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || $('tablet').classList.contains('hidden')) return;
     if (!$('modal').classList.contains('hidden')) return closeModal();
+    if (!$('thread').classList.contains('hidden')) return closeThread();
     post('close');
 });
 
@@ -348,6 +409,7 @@ window.addEventListener('message', (event) => {
         renderAll();
     } else if (msg.action === 'close') {
         closeModal();
+        closeThread();
         $('tablet').classList.add('hidden');
     }
 });

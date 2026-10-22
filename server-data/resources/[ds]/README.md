@@ -9,6 +9,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_einreise` | Einreise neuer Charaktere: Aussehen → Regelwerk-Befragung → (Team-Freigabe) → Ausweis + Handy | `config/shared.lua`, `config/server.lua` |
 | `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren | `config/shared.lua` |
 | `ds_tablet` | Spieler-Tablet (OOC, Taste F6): Charakter, Rechnungen bezahlen, Server-Status, Support-Anfragen, Einstellungen. Team: `/reports` | `config/shared.lua` |
+| `ds_logs` | Zentrale Logs: Konsole + **ein** Discord-Kanal (Webhook in `secrets.cfg`), gebündelt und mit Rate-Limit-Schutz | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -33,6 +34,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `/einreise zuruecksetzen <id>` | Support+ | Zurück in die Befragung |
 | `/einreise bereich` | Support+ | Einreisebereich betreten/verlassen |
 | `/reports` | Support+ | Offene Support-Anfragen: übernehmen, zum Spieler teleportieren, erledigen |
+| `/reportstats` | Support+ | Statistik: erledigte Anfragen pro Teammitglied (7/30 Tage, gesamt, Ø Bearbeitungszeit) |
 | `/revive [id]` | Mod+ | Spieler (oder sich selbst) wiederbeleben |
 | `/charakterkill <Bürger-ID>` | Admin | Character Kill vorbereiten, Bestätigung mit `/charakterkill <Bürger-ID> ja <Grund>` – Charakter wird in `ds_charakterkills` archiviert und gelöscht |
 
@@ -64,8 +66,29 @@ Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin
 - **Rechnungen:** offene Rechnungen/Bußgelder aus `ds_billing` direkt bezahlen (Badge zeigt die Anzahl).
 - **Server & Support:** Spieler online, Polizei/Rettungsdienst im Dienst (nur Anzahl), Discord/Regelwerk, Support-Anfrage mit Kategorie (Team wird sofort benachrichtigt), Status der eigenen Anfragen.
 - **Einstellungen:** Streamer-Modus (blendet Geld, Telefon- und Kontonummer aus), Größe, Akzentfarbe, Tastenübersicht, HUD-Einstellungen. Gespeichert lokal pro PC.
-- Team bearbeitet Anfragen mit `/reports`. Alles steht in `ds_reports`.
+- **Support-Gespräch:** Spieler klicken im Tablet auf ihre Anfrage und sehen den Verlauf; solange sie offen ist, können sie antworten. Neue Team-Antworten sind markiert („Antwort vom Team“) und kommen zusätzlich als Benachrichtigung.
+- **Team (`/reports`):** Anfrage öffnen → Verlauf inkl. interner Notizen (🔒, nur Team sichtbar) → Übernehmen, Antworten, Notiz, zum Spieler teleportieren, Spieler holen, erledigen. Antwortet der Spieler, wird der Bearbeiter benachrichtigt (sonst das ganze Team).
+- **Statistik (`/reportstats`):** erledigte Anfragen pro Teammitglied, auch in der Server-Konsole nutzbar.
+- Tabellen: `ds_reports`, `ds_report_nachrichten`.
 - Texte von Spielern werden im Tablet nur als Text dargestellt (kein HTML), damit niemand über Rechnungsgründe o. Ä. Code einschleusen kann.
+
+## Logs (`ds_logs`)
+
+Alle `ds_*`-Resources loggen in **einen** Discord-Kanal (und immer in die Server-Konsole):
+
+| Kategorie | Was |
+|---|---|
+| Charakter | erstellt, geladen, selbst gelöscht |
+| Whitelist | abgelehnte Verbindungen (mit Kennungen), freigeschaltet, entfernt |
+| Einreise | abgeschlossen bzw. vom Team freigegeben |
+| Medizin | bewusstlos (inkl. Verursacher, falls Spieler), Wiederbelebung, Krankenhaus-Respawn |
+| Rechnung | ausgestellt, bezahlt (Firma/Provision), storniert |
+| Support | neue Anfrage, übernommen, Antwort, abgeschlossen |
+| Team-Aktion | `/revive`, Character Kill, Teleport/Holen aus dem Support |
+
+Jeder Eintrag zeigt Spielername, Server-ID, Charakter + Bürger-ID, Discord (als Erwähnung, ohne Ping) und License.
+Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks → Neuer Webhook → URL kopieren, dann in `server-data/secrets.cfg`:
+`set ds_logs:webhook "https://discord.com/api/webhooks/..."`. Ohne Webhook wird nur in die Konsole geloggt.
 
 ## Testcheckliste nach dem Deploy
 
@@ -91,3 +114,7 @@ Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin
 - [ ] Rechnung im Tablet bezahlen → Liste und Kontostand aktualisieren sich
 - [ ] Support-Anfrage senden → Teammitglied bekommt Benachrichtigung, `/reports` zeigt sie
 - [ ] Streamer-Modus blendet Geld/Nummern aus und bleibt nach Neustart erhalten
+- [ ] Team antwortet über `/reports` → Spieler bekommt Benachrichtigung, sieht die Antwort im Tablet-Verlauf und kann antworten
+- [ ] Interne Notiz ist für den Spieler **nicht** sichtbar
+- [ ] `/reportstats` zeigt erledigte Anfragen pro Teammitglied
+- [ ] Webhook gesetzt → Einträge erscheinen im Discord-Kanal (z. B. Charakter laden, Rechnung ausstellen)

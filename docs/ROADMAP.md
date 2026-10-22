@@ -18,10 +18,12 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Rettungsdienst ausbauen: Behandeln von Verletzungen, Trage/Tragen, Fahrzeuge, Kleiderschrank, Lager
 - [x] Rechnungen und Bußgelder (`ds_billing`)
 - [ ] Bußgeldkatalog und Rettungsdienst-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`)
-- [ ] Logs auf Discord (Geld, Items, Tode, Admin-Aktionen, Charaktere)
+- [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)
+- [ ] Discord-Webhook in `secrets.cfg` eintragen
+- [ ] Logs erweitern: Items/Geld außerhalb der ds-Resources (ox_inventory, Bank), Admin-Menü
 - [x] Spieler-Tablet (F6) mit Charakter, Rechnungen, Server-Status, Einstellungen (`ds_tablet`)
 - [x] Support-Anfragen aus dem Tablet + `/reports` fürs Team (`ds_tablet`)
-- [ ] Support ausbauen: Antworten an den Spieler, Notizen, Statistik pro Teammitglied
+- [x] Support ausbauen: Gesprächsverlauf Spieler/Team, interne Notizen, Spieler holen, Statistik pro Teammitglied
 - [ ] Fahrzeuge: Autohaus, Schlüssel, Kennzeichen/Zulassung
 - [ ] Polizei (LSPD): Dienst, Handschellen, Durchsuchen, Mitnehmen, Asservaten, Gefängnis-Anbindung
 

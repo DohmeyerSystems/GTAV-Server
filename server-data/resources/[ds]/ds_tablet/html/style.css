@@ -270,3 +270,30 @@ kbd {
 .modal-box h2 { color: var(--text); font-size: 16px; text-transform: none; letter-spacing: 0; }
 .modal-box p { color: var(--muted); font-size: 14px; line-height: 1.5; white-space: pre-line; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+/* Support-Verlauf */
+.list-item.clickable { cursor: pointer; }
+.list-item.clickable:hover { border-color: var(--accent); }
+.tag.neu { background: var(--accent); color: #fff; }
+.thread-box {
+    width: 620px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+.thread-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.thread-head h2 { color: var(--text); font-size: 16px; text-transform: none; letter-spacing: 0; margin-bottom: 4px; }
+.thread-head .meta { color: var(--muted); font-size: 12px; }
+.thread-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; min-height: 120px; }
+.bubble { max-width: 80%; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-break: break-word; white-space: pre-line; }
+.bubble .who { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.bubble.spieler { align-self: flex-end; background: var(--accent-soft); border: 1px solid var(--accent); }
+.bubble.team { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--border); }
+.thread-reply { display: flex; gap: 10px; align-items: flex-end; margin-top: 14px; }
+.thread-reply textarea { flex: 1; }
+.list-item .title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.list-item .title .tag { margin-left: 0; white-space: nowrap; }

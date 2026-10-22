@@ -101,10 +101,91 @@ end)
 RegisterNetEvent('qbx_core:client:playerLoggedOut', close)
 
 ---------------------------------------------------------------------------
--- Team: /reports (ox_lib-Menü, kein Tablet nötig)
+-- Support im Tablet (Spieler)
 ---------------------------------------------------------------------------
 
-local function openReports()
+RegisterNUICallback('getReportThread', function(data, cb)
+    cb(lib.callback.await('ds_tablet:server:getReportThread', false, data.id) or false)
+end)
+
+RegisterNUICallback('replyReport', function(data, cb)
+    local ok, err = lib.callback.await('ds_tablet:server:replyReport', false, data.id, data.text)
+    cb({ ok = ok, error = err })
+end)
+
+---------------------------------------------------------------------------
+-- Team: /reports und /reportstats (ox_lib-Menüs, kein Tablet nötig)
+---------------------------------------------------------------------------
+
+local openReports
+
+local function staffAction(id, action, text)
+    local ok = lib.callback.await('ds_tablet:server:updateReport', false, id, action, text)
+    lib.notify({ title = 'Support', description = ok and 'Erledigt.' or 'Nicht möglich (Spieler offline oder Anfrage geschlossen?)', type = ok and 'success' or 'error' })
+    return ok
+end
+
+local function askText(title, label)
+    local input = lib.inputDialog(title, {
+        { type = 'textarea', label = label, required = true, min = 2, max = Config.Report.maxLength, autosize = true },
+    })
+    return input and input[1]
+end
+
+local function openReportDetail(id)
+    local r = lib.callback.await('ds_tablet:server:getReportDetail', false, id)
+    if not r then return openReports() end
+
+    local options = {
+        {
+            title = ('%s · %s'):format(r.kategorie, r.status),
+            description = ('%s%s · %s\n\n%s'):format(r.spieler, r.source and (' [ID ' .. r.source .. ']') or ' (offline)', r.datum, r.text),
+            icon = 'circle-info',
+            readOnly = true,
+        },
+    }
+
+    for _, m in ipairs(r.messages or {}) do
+        local internal = m.intern == 1 or m.intern == true
+        options[#options + 1] = {
+            title = ('%s%s · %s'):format(internal and '🔒 Notiz – ' or '', m.autor, m.datum),
+            description = m.text,
+            icon = m.autor_typ == 'team' and (internal and 'note-sticky' or 'headset') or 'user',
+            iconColor = internal and '#f59e0b' or (m.autor_typ == 'team' and '#3b82f6' or nil),
+            readOnly = true,
+        }
+    end
+
+    local actions = {
+        { title = 'Übernehmen', icon = 'hand', action = 'uebernehmen' },
+        { title = 'Antworten (Spieler sieht es)', icon = 'reply', action = 'antworten', ask = 'Antwort an den Spieler' },
+        { title = 'Interne Notiz (nur Team)', icon = 'note-sticky', action = 'notiz', ask = 'Interne Notiz' },
+        { title = 'Zum Spieler teleportieren', icon = 'location-arrow', action = 'teleport', needsOnline = true },
+        { title = 'Spieler zu mir holen', icon = 'person-walking-arrow-loop-left', action = 'holen', needsOnline = true },
+        { title = 'Als erledigt markieren', icon = 'check', action = 'erledigt' },
+    }
+    for _, a in ipairs(actions) do
+        options[#options + 1] = {
+            title = a.title,
+            icon = a.icon,
+            disabled = (a.needsOnline and not r.source) or (r.status == 'erledigt' and not a.needsOnline),
+            onSelect = function()
+                local text
+                if a.ask then
+                    text = askText(('#%d – %s'):format(id, a.title), a.ask)
+                    if not text then return openReportDetail(id) end
+                end
+                staffAction(id, a.action, text)
+                if a.action == 'erledigt' then openReports() elseif not a.needsOnline then openReportDetail(id) end
+            end,
+        }
+    end
+
+    lib.registerContext({ id = 'ds_tablet_report', title = ('Anfrage #%d'):format(id), menu = 'ds_tablet_reports', options = options })
+    lib.showContext('ds_tablet_report')
+end
+
+openReports = function()
     local reports = lib.callback.await('ds_tablet:server:getOpenReports', false)
     if not reports then return end
 
@@ -113,36 +194,40 @@ local function openReports()
         options[#options + 1] = {
             title = ('#%d · %s · %s'):format(r.id, r.kategorie, r.status),
             description = ('%s%s\n%s'):format(r.spieler, r.source and (' [ID ' .. r.source .. ']') or ' (offline)', r.text),
-            metadata = { { label = 'Erstellt', value = r.datum }, { label = 'Bearbeiter', value = r.bearbeiter or '-' } },
-            icon = 'life-ring',
+            metadata = {
+                { label = 'Erstellt', value = r.datum },
+                { label = 'Bearbeiter', value = r.bearbeiter or '-' },
+                { label = 'Nachrichten', value = r.nachrichten or 0 },
+            },
+            icon = r.status == 'offen' and 'circle-exclamation' or 'life-ring',
+            iconColor = r.status == 'offen' and '#ef4444' or '#f59e0b',
             arrow = true,
-            onSelect = function()
-                local function act(action)
-                    local ok = lib.callback.await('ds_tablet:server:updateReport', false, r.id, action)
-                    lib.notify({ title = 'Support', description = ok and 'Erledigt.' or 'Nicht möglich (Spieler offline?)', type = ok and 'success' or 'error' })
-                    if action ~= 'teleport' then openReports() end
-                end
-                lib.registerContext({
-                    id = 'ds_tablet_report',
-                    title = ('Anfrage #%d'):format(r.id),
-                    menu = 'ds_tablet_reports',
-                    options = {
-                        { title = 'Übernehmen', icon = 'hand', onSelect = function() act('uebernehmen') end },
-                        { title = 'Zum Spieler teleportieren', icon = 'location-arrow', disabled = not r.source, onSelect = function() act('teleport') end },
-                        { title = 'Als erledigt markieren', icon = 'check', onSelect = function() act('erledigt') end },
-                    },
-                })
-                lib.showContext('ds_tablet_report')
-            end,
+            onSelect = function() openReportDetail(r.id) end,
         }
     end
     if #options == 0 then options[1] = { title = 'Keine offenen Anfragen', icon = 'check', disabled = true } end
 
-    lib.registerContext({ id = 'ds_tablet_reports', title = 'Support-Anfragen', options = options })
+    lib.registerContext({ id = 'ds_tablet_reports', title = ('Support-Anfragen (%d offen)'):format(#reports), options = options })
     lib.showContext('ds_tablet_reports')
 end
 
 RegisterNetEvent('ds_tablet:client:openReports', function()
     if GetInvokingResource() then return end
     openReports()
+end)
+
+RegisterNetEvent('ds_tablet:client:showStats', function(rows, open)
+    if GetInvokingResource() then return end
+    local options = { { title = ('Aktuell offen: %d'):format(open or 0), icon = 'inbox', readOnly = true } }
+    for i, r in ipairs(rows or {}) do
+        options[#options + 1] = {
+            title = ('%d. %s'):format(i, r.bearbeiter),
+            description = ('7 Tage: %d · 30 Tage: %d · gesamt: %d'):format(r.tage7 or 0, r.tage30 or 0, r.gesamt or 0),
+            metadata = { { label = 'Ø Bearbeitungszeit', value = r.minuten and (r.minuten .. ' min') or '-' } },
+            icon = 'chart-simple',
+            readOnly = true,
+        }
+    end
+    lib.registerContext({ id = 'ds_tablet_stats', title = 'Support-Statistik (erledigte Anfragen)', options = options })
+    lib.showContext('ds_tablet_stats')
 end)

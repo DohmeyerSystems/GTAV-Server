@@ -1,3 +1,12 @@
+-- Logs: Konsole + Discord über ds_logs (falls gestartet)
+local function log(category, message, opts)
+    if GetResourceState('ds_logs') == 'started' then
+        exports.ds_logs:Log(category, message, opts)
+    else
+        print(('[%s] %s'):format(category, message))
+    end
+end
+
 local STATUS_OPEN, STATUS_PAID, STATUS_CANCELLED = 'offen', 'bezahlt', 'storniert'
 
 MySQL.ready(function()
@@ -94,7 +103,9 @@ lib.callback.register('ds_billing:server:create', function(src, targetId, data)
 
     local label = Config.Labels[jobConfig.typ]
     notify(targetId, ('%s von %s über %s: %s\nBezahlen mit /%s'):format(label, job.label, formatMoney(amount), reason, Config.Command), 'warning')
-    lib.print.info(('%s #%d: %s -> %s, %s (%s)'):format(label, id, charName(issuer), charName(target), formatMoney(amount), reason))
+    log('rechnung', ('%s #%d über %s ausgestellt (%s)'):format(label, id, formatMoney(amount), job.label), {
+        source = src, target = targetId, fields = { { name = 'Grund', value = reason } },
+    })
     return true
 end)
 
@@ -157,8 +168,13 @@ lib.callback.register('ds_billing:server:pay', function(src, id)
     if issuerPlayer then
         notify(issuerPlayer.PlayerData.source, ('%s #%d über %s wurde von %s bezahlt.'):format(label, id, formatMoney(bill.betrag), charName(player)), 'success')
     end
-    lib.print.info(('%s #%d bezahlt von %s: %s (Firma %s, Provision %s)'):format(label, id, charName(player),
-        formatMoney(bill.betrag), formatMoney(toCompany), formatMoney(commission)))
+    log('rechnung', ('%s #%d über %s bezahlt'):format(label, id, formatMoney(bill.betrag)), {
+        source = src,
+        fields = {
+            { name = 'An Firma', value = ('%s: %s'):format(bill.job_label, formatMoney(toCompany)), inline = true },
+            { name = 'Provision', value = ('%s an %s'):format(formatMoney(commission), bill.aussteller_name), inline = true },
+        },
+    })
     return true
 end)
 
@@ -195,7 +211,7 @@ lib.callback.register('ds_billing:server:cancel', function(src, id)
     if recipient then
         notify(recipient.PlayerData.source, ('%s #%d wurde storniert.'):format(Config.Labels[bill.typ] or 'Rechnung', id), 'inform')
     end
-    lib.print.info(('Rechnung #%d storniert von %s'):format(id, charName(player)))
+    log('rechnung', ('Rechnung #%d storniert'):format(id), { source = src })
     return true
 end)
 

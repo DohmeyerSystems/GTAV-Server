@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'ds_tablet'
 description 'Spieler-Tablet (OOC): Charakter, Rechnungen, Server & Support, Einstellungen'
-version '1.0.0'
+version '1.1.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -15,6 +15,7 @@ client_script 'client/main.lua'
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
+    'server/support.lua',
     'server/main.lua',
 }
 

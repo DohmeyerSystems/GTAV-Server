@@ -1,3 +1,12 @@
+-- Logs: Konsole + Discord über ds_logs (falls gestartet)
+local function log(category, message, opts)
+    if GetResourceState('ds_logs') == 'started' then
+        exports.ds_logs:Log(category, message, opts)
+    else
+        print(('[%s] %s'):format(category, message))
+    end
+end
+
 -- Ablauf (gespeichert im Charakter-Metadatum "einreise"):
 --   'aussehen' -> 'quiz' -> ['pruefung'] -> 'abgeschlossen'
 -- Charaktere ohne Metadatum (vor Installation erstellt) gelten als abgeschlossen.
@@ -76,8 +85,9 @@ local function finish(src, approvedBy)
     giveItems(src)
     exports.qbx_core:SetPlayerBucket(src, 0)
     TriggerClientEvent('ds_einreise:client:finished', src)
-    lib.print.info(('Einreise abgeschlossen: %s%s'):format(playerLabel(src),
-        approvedBy and (' – freigegeben von ' .. GetPlayerName(approvedBy)) or ''))
+    log('einreise', approvedBy and 'Einreise durch das Team freigegeben' or 'Einreise abgeschlossen (Befragung bestanden)', {
+        source = approvedBy, target = src,
+    })
 end
 
 -- Wird von ds_multichar vor dem Spawn aufgerufen.

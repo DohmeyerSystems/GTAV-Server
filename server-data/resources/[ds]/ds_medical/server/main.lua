@@ -1,3 +1,12 @@
+-- Logs: Konsole + Discord über ds_logs (falls gestartet)
+local function log(category, message, opts)
+    if GetResourceState('ds_logs') == 'started' then
+        exports.ds_logs:Log(category, message, opts)
+    else
+        print(('[%s] %s'):format(category, message))
+    end
+end
+
 -- Zustand wird im Charakter gespeichert (überlebt Relog -> kein "Combat Logging"):
 --   metadata.isdead       = true/false   (Standardfeld von qbx_core)
 --   metadata.ds_downedAt  = os.time() beim Bewusstlos-Werden
@@ -109,10 +118,11 @@ RegisterNetEvent('ds_medical:server:downed', function(info)
     setDeadState(src, true)
 
     local killer = type(info) == 'table' and tonumber(info.killer)
-    lib.print.info(('%s ist bewusstlos (Ursache: %s, durch: %s)'):format(
-        GetPlayerName(src),
-        type(info) == 'table' and tostring(info.cause) or '?',
-        killer and killer > 0 and GetPlayerName(killer) or '-'))
+    log('medizin', 'Spieler ist bewusstlos', {
+        target = src,
+        source = killer and killer > 0 and killer ~= src and killer or nil,
+        fields = { { name = 'Ursache (Waffen-Hash)', value = type(info) == 'table' and tostring(info.cause) or '?' } },
+    })
 end)
 
 -- Beim Charakter-Login: war der Charakter bewusstlos? Dann Restzeit zurückgeben.
@@ -135,7 +145,7 @@ RegisterNetEvent('ds_medical:server:respawn', function()
     revive(src, hospital.respawn)
 
     lib.notify(src, { title = 'Krankenhaus', description = Config.Text.respawned:format(hospital.label), type = 'inform', duration = 15000 })
-    lib.print.info(('%s im %s respawnt (%d illegale Stapel entfernt)'):format(GetPlayerName(src), hospital.label, removed))
+    log('medizin', ('Respawn im %s, %d illegale Stapel entfernt'):format(hospital.label, removed), { target = src })
 end)
 
 lib.callback.register('ds_medical:server:dispatch', function(src, street)
@@ -188,7 +198,7 @@ RegisterNetEvent('ds_medical:server:finishRevive', function(targetId)
 
     revive(targetId)
     lib.notify(targetId, { title = 'Rettungsdienst', description = Config.Text.revived, type = 'success' })
-    lib.print.info(('%s hat %s wiederbelebt'):format(GetPlayerName(src), GetPlayerName(targetId)))
+    log('medizin', 'Wiederbelebung durch den Rettungsdienst', { source = src, target = targetId })
 end)
 
 RegisterNetEvent('ds_medical:server:toggleDuty', function(hospitalIndex)
@@ -216,7 +226,7 @@ lib.addCommand('revive', {
     if target == 0 then return print('Spieler-ID angeben') end
     if not getPlayer(target) then return end
     revive(target)
-    lib.print.info(('Team-Revive: %s -> %s'):format(src == 0 and 'console' or GetPlayerName(src), GetPlayerName(target)))
+    log('team', '/revive benutzt', { source = src, target = target })
 end)
 
 AddEventHandler('playerDropped', function()
