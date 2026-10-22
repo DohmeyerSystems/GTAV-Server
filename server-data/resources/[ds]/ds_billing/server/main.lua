@@ -215,6 +215,31 @@ lib.callback.register('ds_billing:server:cancel', function(src, id)
     return true
 end)
 
+---Rechnung/Bußgeld ohne Nähe-Prüfung anlegen (für andere Resources, z. B. ds_mdt).
+---Empfänger kann offline sein. Geld geht beim Bezahlen an das Firmenkonto von `job`.
+---@param data { recipient: string, recipientName: string, issuer: string, issuerName: string, job: string, jobLabel: string, typ: 'rechnung'|'bussgeld', amount: integer, reason: string }
+---@return integer? id
+exports('CreateBill', function(data)
+    local amount = math.floor(tonumber(data.amount) or 0)
+    local reason = trimText(data.reason, 255)
+    if amount < 1 or not reason or not Config.Labels[data.typ] then return nil end
+
+    local id = MySQL.insert.await([[
+        INSERT INTO ds_rechnungen (typ, empfaenger, empfaenger_name, aussteller, aussteller_name, job, job_label, betrag, grund)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ]], { data.typ, data.recipient, data.recipientName, data.issuer, data.issuerName, data.job, data.jobLabel, amount, reason })
+
+    local target = exports.qbx_core:GetPlayerByCitizenId(data.recipient)
+    if target then
+        notify(target.PlayerData.source, ('%s von %s über %s: %s\nBezahlen mit /%s oder im Tablet (F6)'):format(
+            Config.Labels[data.typ], data.jobLabel, formatMoney(amount), reason, Config.Command), 'warning')
+    end
+    log('rechnung', ('%s #%d über %s ausgestellt (%s, über %s)'):format(Config.Labels[data.typ], id, formatMoney(amount), data.jobLabel, GetInvokingResource() or '?'), {
+        fields = { { name = 'Empfänger', value = data.recipientName, inline = true }, { name = 'Aussteller', value = data.issuerName, inline = true }, { name = 'Grund', value = reason } },
+    })
+    return id
+end)
+
 -- Für andere Resources (z. B. späteres MDT oder Handy-App)
 exports('GetOpenBills', function(citizenid)
     return MySQL.query.await('SELECT * FROM ds_rechnungen WHERE empfaenger = ? AND status = ?', { citizenid, STATUS_OPEN })
