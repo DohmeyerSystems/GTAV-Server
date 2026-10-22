@@ -24,7 +24,6 @@ dependencies {
     'ox_target',
     'oxmysql',
     'qbx_core',
-    'qbx_vehicles',
     'ds_vehiclekeys',
     'Renewed-Banking',
 }
