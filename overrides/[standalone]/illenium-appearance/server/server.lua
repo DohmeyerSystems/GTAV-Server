@@ -198,6 +198,10 @@ lib.callback.register("illenium-appearance:server:payAndSave", function(source, 
         return false
     end
     Framework.SaveAppearance(appearance, citizenID)
+    -- [ds_koerper] ersetzte Kleidung kommt als Kleidungsstück ins Inventar
+    if shopType == "clothing" and old and GetResourceState("ds_koerper") == "started" then
+        exports.ds_koerper:AlteKleidung(src, old, appearance)
+    end
     lib.notify(src, {
         title = label,
         description = total > 0 and ("$%d %s bezahlt (%s)."):format(total, method, table.concat(posten, ", "):sub(1, 180)) or "Nichts geändert – nichts zu bezahlen.",

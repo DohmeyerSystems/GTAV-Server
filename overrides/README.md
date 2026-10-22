@@ -41,3 +41,6 @@ Regeln:
 | `[standalone]/illenium-appearance/shared/config.lua`, `client/client.lua`, `server/server.lua`, `locales/de.lua` | Preis je geändertem Kleidungsstück (Ketten Discount/Binco/Suburban/Ponsonbys), Friseur je Leistung, Schönheitsklinik, Tattoo je Körperstelle; Bar oder Karte; Bezahlen + Speichern in einem Schritt | Realismus; vorher wurde trotz fehlgeschlagener Zahlung gespeichert und der Tattoo-Preis kam vom Client |
 | `[qbx]/qbx_core/shared/jobs.lua` | Deutsche Ränge für Polizei, BCSO, SASP, Rettungsdienst, Mechaniker, Taxi, Autohaus, Immobilien; Taxi/Autohaus/Immobilien `defaultDuty = false` (Dienst im Karriere-Tablet) | `ds_karriere` |
 | `[qbx]/qbx_management/server/main.lua` | Beförderung im Boss-Menü nur mit erfüllten Karriere-Anforderungen (Herabstufen immer) | Prüfungen sollen nicht umgangen werden |
+| `[ox]/ox_inventory/data/items.lua`, `shops.lua` | `kleidungsstueck`, Medizin (Pflaster, Verband, Kühlpack, Schmerzmittel, Brandsalbe, Erste-Hilfe-Set, Schiene, Infusion, Nahtset, Gips); Erste Hilfe im 24/7, Behandlungsmaterial im Medizinschrank (auch Krankenhaus) | `ds_koerper` |
+| `[qbx]/qbx_core/shared/jobs.lua` | Neuer Job `krankenhaus` (Typ `ems`) | Arzt/MFA (`ds_koerper`, `ds_karriere`) |
+| `[standalone]/illenium-appearance/server/server.lua` | Im Kleidungsladen ersetzte Teile kommen als Kleidungsstück ins Inventar | `ds_koerper` |

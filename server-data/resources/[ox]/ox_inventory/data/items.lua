@@ -679,4 +679,17 @@ return {
     ['ecola'] = { label = 'eCola', weight = 350 },
     ['orangensaft'] = { label = 'Orangensaft', weight = 500 },
     ['energydrink'] = { label = 'Energy-Drink', weight = 300 },
+
+    -- [ds_koerper] Kleidung als Item und Medizin (Behandlung in der Körper-Ansicht, F3)
+    ['kleidungsstueck'] = { label = 'Kleidungsstück', weight = 400, stack = false, close = true, server = { export = 'ds_koerper.kleidung' } },
+    ['pflaster'] = { label = 'Pflaster', weight = 10, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Kleine Schnittwunden' },
+    ['verband'] = { label = 'Verband', weight = 80, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Blutungen stoppen, Wunden abdecken' },
+    ['kuehlpack'] = { label = 'Kühlpack', weight = 150, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Gegen Prellungen' },
+    ['brandsalbe'] = { label = 'Brandsalbe', weight = 60, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Leichte Verbrennungen' },
+    ['schmerzmittel'] = { label = 'Schmerzmittel', weight = 20, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Lindert Schmerzen für einige Minuten' },
+    ['medikit'] = { label = 'Erste-Hilfe-Set', weight = 900, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Heilt ein wenig und versorgt leichte Verletzungen' },
+    ['schiene'] = { label = 'Schiene', weight = 300, close = true, description = 'Provisorische Ruhigstellung (Personal)' },
+    ['infusion'] = { label = 'Infusion', weight = 600, close = true, description = 'Volumenersatz bei Blutverlust (Personal)' },
+    ['nahtset'] = { label = 'Nahtset', weight = 200, close = true, description = 'Wundnaht und OP (Arzt)' },
+    ['gips'] = { label = 'Gips', weight = 800, close = true, description = 'Bruchversorgung im Krankenhaus (Arzt)' },
 }

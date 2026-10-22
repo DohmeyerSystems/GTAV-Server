@@ -17,7 +17,12 @@ return {
 			{ name = 'donut', price = 2 },
 			{ name = 'schokoriegel', price = 1 },
 			{ name = 'beer', price = 2 },
-			{ name = 'bandage', price = 5 },
+			{ name = 'pflaster', price = 3 }, -- [ds_koerper] Erste Hilfe
+			{ name = 'verband', price = 6 },
+			{ name = 'kuehlpack', price = 4 },
+			{ name = 'schmerzmittel', price = 8 },
+			{ name = 'brandsalbe', price = 9 },
+			{ name = 'medikit', price = 45 },
 			{ name = 'notfallkit', price = 450 }, -- [ds_mechaniker]
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
@@ -150,14 +155,25 @@ return {
 	Medicine = {
 		name = 'Medicine Cabinet',
 		groups = {
-			['ambulance'] = 0
+			['ambulance'] = 0,
+			['krankenhaus'] = 0, -- [ds_koerper]
 		},
 		blip = {
 			id = 403, colour = 69, scale = 0.8
 		}, inventory = {
-			-- [ds_medical] 'medikit' existiert nicht in items.lua; firstaid wird zum Wiederbeleben benötigt
+			-- [ds_medical] firstaid wird zum Wiederbeleben benötigt
 			{ name = 'firstaid', price = 50 },
-			{ name = 'bandage', price = 5 }
+			{ name = 'bandage', price = 5 },
+			-- [ds_koerper] Behandlungsmaterial (bezahlt die Klinik/Wache – hier symbolische Preise)
+			{ name = 'pflaster', price = 1 },
+			{ name = 'verband', price = 2 },
+			{ name = 'kuehlpack', price = 2 },
+			{ name = 'schmerzmittel', price = 3 },
+			{ name = 'brandsalbe', price = 3 },
+			{ name = 'schiene', price = 10 },
+			{ name = 'infusion', price = 15 },
+			{ name = 'nahtset', price = 20 },
+			{ name = 'gips', price = 25 },
 		}, locations = {
 			vec3(306.3687, -601.5139, 43.28406)
 		}, targets = {

@@ -98,6 +98,10 @@ end
 ---@param src number
 ---@param coords? vector4 Teleport-Ziel (nil = an Ort und Stelle)
 local function revive(src, coords)
+    -- [ds_koerper] Krankenhaus = komplett behandelt; Wiederbelebung vor Ort = nur stabilisiert
+    if GetResourceState('ds_koerper') == 'started' then
+        if coords then exports.ds_koerper:Heilen(src) else exports.ds_koerper:Stabilisieren(src) end
+    end
     exports.qbx_core:SetMetadata(src, 'isdead', false)
     exports.qbx_core:SetMetadata(src, 'ds_downedAt', nil)
     setDeadState(src, false)

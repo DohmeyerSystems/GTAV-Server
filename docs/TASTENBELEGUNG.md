@@ -8,6 +8,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | Taste | Funktion | Quelle |
 |---|---|---|
 | **F2** | Inventar | ox_inventory |
+| **F3** | Körper: Kleidung aus-/anziehen, Verletzungen ansehen und behandeln (`/koerper`) | ds_koerper |
 | **K** | Zweites Inventar: Kofferraum (am Heck), Handschuhfach (im Auto), Kisten, Spieler … | ox_inventory |
 | **TAB** | Hotbar einblenden | ox_inventory |
 | **1 – 5** | Hotbar-Platz benutzen | ox_inventory |
@@ -65,7 +66,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 |---|---|---|
 | **F7** | Polizei-Computer (MDT) | ds_mdt |
 | **F9** | Notfallknopf | ds_police |
-| **Linke Alt-Taste** an Person | Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
+| **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
 
 ## Mechaniker (im Dienst)
 

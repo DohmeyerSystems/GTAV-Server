@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Körper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="backdrop"></div>
+        <main class="panel" id="panel">
+            <!-- links: Kleidung bzw. Patient -->
+            <aside class="col left">
+                <div class="brand">
+                    <div class="logo"><span></span></div>
+                    <div>
+                        <div class="eyebrow" id="eyebrow">Mein Körper</div>
+                        <div class="title" id="title">Kleidung &amp; Gesundheit</div>
+                    </div>
+                </div>
+                <div id="kleidung-wrap">
+                    <div class="label">Kleidung</div>
+                    <div class="kleidung" id="kleidung"></div>
+                    <p class="hint">Ausgezogenes landet als Kleidungsstück im Inventar. Zum Anziehen das Kleidungsstück im Inventar benutzen.</p>
+                </div>
+                <div id="vitals-wrap">
+                    <div class="label">Werte</div>
+                    <div class="vitals" id="vitals"></div>
+                </div>
+            </aside>
+
+            <!-- Mitte: Körper -->
+            <section class="col body-col">
+                <svg id="body" viewBox="0 0 200 470" aria-label="Körper">
+                    <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="rgba(255,255,255,.16)"/>
+                            <stop offset="1" stop-color="rgba(255,255,255,.05)"/>
+                        </linearGradient>
+                    </defs>
+                    <rect class="neck" x="90" y="74" width="20" height="16" rx="6"/>
+                    <ellipse class="zone" data-zone="kopf" cx="100" cy="42" rx="27" ry="33"/>
+                    <path class="zone" data-zone="brust" d="M66 92 Q100 82 134 92 L141 168 Q100 178 59 168 Z"/>
+                    <path class="zone" data-zone="bauch" d="M60 172 Q100 182 140 172 L135 246 Q100 258 65 246 Z"/>
+                    <path class="zone" data-zone="arm_r" d="M62 96 L46 102 Q34 150 24 214 L30 262 L45 260 L50 216 Q58 170 64 140 Z"/>
+                    <path class="zone" data-zone="arm_l" d="M138 96 L154 102 Q166 150 176 214 L170 262 L155 260 L150 216 Q142 170 136 140 Z"/>
+                    <path class="zone" data-zone="bein_r" d="M66 250 Q83 258 98 258 L95 438 L72 440 Q66 340 66 250 Z"/>
+                    <path class="zone" data-zone="bein_l" d="M134 250 Q117 258 102 258 L105 438 L128 440 Q134 340 134 250 Z"/>
+                    <text x="20" y="465" class="side">R</text>
+                    <text x="174" y="465" class="side">L</text>
+                </svg>
+                <div class="legend">
+                    <span><i class="l0"></i>gesund</span><span><i class="l1"></i>leicht</span><span><i class="l2"></i>mittel</span><span><i class="l3"></i>schwer</span><span><i class="lb"></i>blutet</span>
+                </div>
+                <div class="blood">
+                    <div class="row"><span>Blutvolumen</span><b id="blut">100 %</b></div>
+                    <div class="bar"><span id="blut-bar"></span></div>
+                </div>
+            </section>
+
+            <!-- rechts: Zone / Behandlung -->
+            <aside class="col right">
+                <div class="row top">
+                    <div>
+                        <div class="eyebrow">Körperbereich</div>
+                        <div class="title" id="zone-title">Bereich wählen</div>
+                    </div>
+                    <button class="ghost" id="btn-close">Schließen <kbd>ESC</kbd></button>
+                </div>
+                <div id="verletzungen" class="list"></div>
+                <div class="label">Allgemein</div>
+                <div id="global" class="list"></div>
+                <p class="hint" id="hint-krankenhaus"></p>
+            </aside>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

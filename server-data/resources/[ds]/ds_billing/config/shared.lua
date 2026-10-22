@@ -19,6 +19,7 @@ Config.Jobs = {
     bcso       = { typ = 'bussgeld', maxAmount = 100000, commission = 0.0, katalog = 'bussgeld' },
     sasp       = { typ = 'bussgeld', maxAmount = 100000, commission = 0.0, katalog = 'bussgeld' },
     ambulance  = { typ = 'rechnung', maxAmount = 10000, commission = 0.10, katalog = 'rettungsdienst' },
+    krankenhaus = { typ = 'rechnung', maxAmount = 25000, commission = 0.10, katalog = 'krankenhaus' },
     mechanic   = { typ = 'rechnung', maxAmount = 50000, commission = 0.10 },
     tow        = { typ = 'rechnung', maxAmount = 5000, commission = 0.10 },
     taxi       = { typ = 'rechnung', maxAmount = 2000, commission = 0.20 },
@@ -51,6 +52,15 @@ Config.Kataloge = {
         { label = 'Beleidigung', amount = 1000 },
         { label = 'Widerstand gegen Vollstreckungsbeamte', amount = 7500 },
         { label = 'Mitführen einer illegalen Waffe', amount = 15000 },
+    },
+    krankenhaus = {
+        { label = 'Ambulante Untersuchung', amount = 150 },
+        { label = 'Wundversorgung', amount = 250 },
+        { label = 'Wundnaht', amount = 450 },
+        { label = 'Röntgen und Gips', amount = 1200 },
+        { label = 'Operation (Schussverletzung)', amount = 3500 },
+        { label = 'Infusion', amount = 300 },
+        { label = 'Stationäre Aufnahme (pro Tag)', amount = 800 },
     },
     rettungsdienst = {
         { label = 'Einsatzpauschale', amount = 500 },

@@ -133,6 +133,36 @@ return {
             },
         },
     },
+    ['krankenhaus'] = {
+        label = 'Krankenhaus',
+        type = 'ems', -- [ds_koerper] gleiche Grundrechte wie Rettungsdienst (Dienst an der Klinik, Wiederbeleben)
+        defaultDuty = false,
+        offDutyPay = false,
+        grades = {
+            [0] = {
+                name = 'MFA in Ausbildung',
+                payment = 250
+            },
+            [1] = {
+                name = 'Medizinische/r Fachangestellte/r',
+                payment = 300
+            },
+            [2] = {
+                name = 'Assistenzarzt/-ärztin',
+                payment = 425
+            },
+            [3] = {
+                name = 'Facharzt/-ärztin',
+                payment = 525
+            },
+            [4] = {
+                name = 'Chefarzt/-ärztin',
+                isboss = true,
+                bankAuth = true,
+                payment = 625
+            },
+        },
+    },
     ['realestate'] = {
         label = 'Immobilien',
         type = 'realestate',

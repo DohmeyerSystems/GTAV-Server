@@ -42,11 +42,22 @@ Config.Laufbahnen = {
     ambulance = {
         label = 'Rettungsdienst Los Santos', beruf = 'Rettungsdienst / Notarzt', personalRang = 3,
         empfang = vec3(308.5, -595.3, 43.28),
-        aufgabenLabel = { einsatz = 'Wiederbelebungen/Einsätze' },
+        aufgabenLabel = { einsatz = 'Wiederbelebungen/Einsätze', behandlung = 'Behandlungen' },
         raenge = {
             [1] = { stunden = 10, aufgaben = { einsatz = 5 }, theorie = 'rettungssanitaeter', praxis = true, prueferRang = 2 },
             [2] = { stunden = 30, aufgaben = { einsatz = 20 }, theorie = 'notfallsanitaeter', praxis = true, prueferRang = 3 },
             [3] = { stunden = 60, aufgaben = { einsatz = 40 }, theorie = 'notarzt', praxis = true, prueferRang = 3 },
+            [4] = { nurChef = true },
+        },
+    },
+    krankenhaus = {
+        label = 'Pillbox Hill Medical Center', beruf = 'MFA / Ärztin / Arzt', personalRang = 3,
+        empfang = vec3(314.5, -591.5, 43.28), -- neben der Notaufnahme (ds_koerper)
+        aufgabenLabel = { behandlung = 'Behandlungen', einsatz = 'Wiederbelebungen' },
+        raenge = {
+            [1] = { stunden = 10, aufgaben = { behandlung = 15 }, theorie = 'mfa', praxis = true, prueferRang = 2 },
+            [2] = { stunden = 30, aufgaben = { behandlung = 50 }, theorie = 'approbation', praxis = true, prueferRang = 3 },
+            [3] = { stunden = 60, aufgaben = { behandlung = 120 }, theorie = 'facharzt', praxis = true, prueferRang = 3 },
             [4] = { nurChef = true },
         },
     },
@@ -110,6 +121,28 @@ Config.Pruefungen = {
         { 'Wie gehst du mit Angehörigen um?', { 'Ruhig informieren, Datenschutz beachten', 'Ignorieren', 'Alles laut erzählen' }, 1 },
     } },
 }
+
+Config.Pruefungen.mfa = { label = 'Abschlussprüfung Medizinische/r Fachangestellte/r', required = 4, fragen = {
+    { 'Wie versorgst du eine blutende Schnittwunde?', { 'Druck ausüben, Verband anlegen', 'Abwarten', 'Mit Wasser ausspülen und offen lassen' }, 1 },
+    { 'Was machst du mit einer Prellung?', { 'Kühlen und hochlagern', 'Wärmen und massieren', 'Nichts' }, 1 },
+    { 'Wann rufst du sofort den Arzt dazu?', { 'Bei Schussverletzung, Bruch, starker Blutung', 'Bei jedem Kratzer', 'Nie' }, 1 },
+    { 'Was ist bei Medikamenten wichtig?', { 'Nur nach ärztlicher Anordnung, dokumentieren', 'Je mehr, desto besser', 'Einfach ausgeben' }, 1 },
+    { 'Was gehört zur Hygiene?', { 'Handschuhe, Desinfektion, saubere Instrumente', 'Nichts besonderes', 'Nur Händewaschen nach Feierabend' }, 1 },
+} }
+Config.Pruefungen.approbation = { label = 'Staatsexamen Medizin (Approbation)', required = 4, fragen = {
+    { 'Wie behandelst du einen Knochenbruch?', { 'Röntgen, reponieren, Gips', 'Massieren', 'Nichts, heilt von selbst' }, 1 },
+    { 'Was ist bei einer Schussverletzung vorrangig?', { 'Blutung stillen, Kreislauf stabilisieren, OP', 'Röntgen des Kopfes', 'Pflaster drauf' }, 1 },
+    { 'Ab welchem Blutverlust droht ein Schock?', { 'Ab etwa einem Drittel des Blutvolumens', 'Nie', 'Ab einem Tropfen' }, 1 },
+    { 'Was gehört zur Aufklärung vor einer OP?', { 'Risiken, Ablauf, Einwilligung des Patienten', 'Nichts', 'Nur der Preis' }, 1 },
+    { 'Was ist die ärztliche Schweigepflicht?', { 'Patientendaten nicht an Unbefugte weitergeben', 'Nicht reden während der OP', 'Gibt es nicht' }, 1 },
+} }
+Config.Pruefungen.facharzt = { label = 'Facharztprüfung', required = 4, fragen = {
+    { 'Wie organisierst du einen Massenanfall von Verletzten?', { 'Triage, Kräfte einteilen, dokumentieren', 'Wer zuerst kommt', 'Alle gleichzeitig operieren' }, 1 },
+    { 'Wie leitest du Assistenzärzte an?', { 'Erklären, überwachen, Verantwortung tragen', 'Allein lassen', 'Gar nicht' }, 1 },
+    { 'Wann ist eine stationäre Aufnahme nötig?', { 'Bei Überwachungsbedarf nach schwerer Verletzung/OP', 'Nie', 'Bei jedem Pflaster' }, 1 },
+    { 'Was tust du bei einem Behandlungsfehler?', { 'Offen ansprechen, dokumentieren, melden', 'Vertuschen', 'Patient wegschicken' }, 1 },
+    { 'Was zählt bei der Übergabe an die nächste Schicht?', { 'Befunde, Therapie, offene Punkte', 'Nur Namen', 'Nichts' }, 1 },
+} }
 
 Config.Pruefung = { cooldown = 600 } -- Sekunden bis zum nächsten Versuch
 Config.Bewerbung = { maxOffen = 3, minLaenge = 40, maxLaenge = 1500 }
