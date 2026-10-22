@@ -141,39 +141,6 @@ lib.callback.register('ds_multichar:server:createCharacter', function(src, data)
     return true, resolveSpawn(src)
 end)
 
-local function normalizeName(value)
-    return (tostring(value or ''):lower():gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', ''))
-end
-
-lib.callback.register('ds_multichar:server:deleteCharacter', function(src, citizenid, typedName)
-    if not Config.AllowDelete then return false, 'Löschen ist deaktiviert.' end
-    if exports.qbx_core:GetPlayer(src) then return false, 'Bereits eingeloggt.' end
-    if not (ownedCharacters[src] and ownedCharacters[src][citizenid]) then return false, 'Nicht dein Charakter.' end
-
-    local row = MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { citizenid })
-    local charinfo = row and json.decode(row.charinfo) or {}
-    local fullName = ('%s %s'):format(charinfo.firstname or '', charinfo.lastname or '')
-    if normalizeName(typedName) ~= normalizeName(fullName) then
-        return false, 'Der eingegebene Name stimmt nicht überein.'
-    end
-
-    if not archiveCharacter(citizenid, src, 'Vom Spieler gelöscht', 'selbst') then return false, 'Archivieren fehlgeschlagen.' end
-    exports.qbx_core:DeleteCharacter(citizenid)
-    ownedCharacters[src][citizenid] = nil
-    log('charakter', ('Charakter %s (%s) selbst gelöscht – archiviert'):format(fullName, citizenid), { source = src })
-    return true
-end)
-
-AddEventHandler('playerDropped', function()
-    ownedCharacters[source] = nil
-end)
-
----------------------------------------------------------------------------
--- Character Kill (nur Team): Charakter wird archiviert und dann gelöscht
----------------------------------------------------------------------------
-
-local pendingKills = {} -- source -> { citizenid, expires }
-
 ---------------------------------------------------------------------------
 -- Archiv: Vor dem Löschen werden alle Zeilen des Charakters (Tabellen aus
 -- qbx_core config.characterDataTables) in Schattentabellen ds_archiv_<tabelle> kopiert.
@@ -233,6 +200,40 @@ local function restoreCharacter(citizenid)
 end
 
 exports('RestoreCharacter', restoreCharacter)
+
+local function normalizeName(value)
+    return (tostring(value or ''):lower():gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', ''))
+end
+
+lib.callback.register('ds_multichar:server:deleteCharacter', function(src, citizenid, typedName)
+    if not Config.AllowDelete then return false, 'Löschen ist deaktiviert.' end
+    if exports.qbx_core:GetPlayer(src) then return false, 'Bereits eingeloggt.' end
+    if not (ownedCharacters[src] and ownedCharacters[src][citizenid]) then return false, 'Nicht dein Charakter.' end
+
+    local row = MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { citizenid })
+    local charinfo = row and json.decode(row.charinfo) or {}
+    local fullName = ('%s %s'):format(charinfo.firstname or '', charinfo.lastname or '')
+    if normalizeName(typedName) ~= normalizeName(fullName) then
+        return false, 'Der eingegebene Name stimmt nicht überein.'
+    end
+
+    if not archiveCharacter(citizenid, src, 'Vom Spieler gelöscht', 'selbst') then return false, 'Archivieren fehlgeschlagen.' end
+    exports.qbx_core:DeleteCharacter(citizenid)
+    ownedCharacters[src][citizenid] = nil
+    log('charakter', ('Charakter %s (%s) selbst gelöscht – archiviert'):format(fullName, citizenid), { source = src })
+    return true
+end)
+
+AddEventHandler('playerDropped', function()
+    ownedCharacters[source] = nil
+end)
+
+---------------------------------------------------------------------------
+-- Character Kill (nur Team): Charakter wird archiviert und dann gelöscht
+---------------------------------------------------------------------------
+
+local pendingKills = {} -- source -> { citizenid, expires }
+
 
 ---Charakter archivieren und löschen (auch für ds_admin)
 ---@param citizenid string
