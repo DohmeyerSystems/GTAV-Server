@@ -55,8 +55,11 @@ local function near(src, coords, dist)
     return #(GetEntityCoords(GetPlayerPed(src)) - coords) <= dist
 end
 
+local function pedCoords(src) return GetEntityCoords(GetPlayerPed(src)) end
+
+---Werkstatt, in deren Halle der Spieler steht (oder nil)
 local function inWerkstatt(src)
-    return near(src, Config.Werkstatt.coords, Config.Werkstatt.radius)
+    return Config.WerkstattIn(pedCoords(src))
 end
 
 ---------------------------------------------------------------------------
@@ -316,7 +319,7 @@ end
 
 local function diagnose(src, veh, raeder)
     local state = ensureZustand(veh)
-    local werkstatt = inWerkstatt(src)
+    local werkstatt = inWerkstatt(src) ~= nil
     local hasTools = itemCount(src, Config.Werkzeug) > 0
     local teile = {}
     if Entity(veh).state.ds_fehlbetankung then
@@ -351,8 +354,11 @@ lib.callback.register('ds_mechaniker:server:diagnose', function(src, netId, raed
     local veh = vehicleFromNet(netId)
     if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return { fehler = 'Fahrzeug nicht mehr in der Nähe.' } end
     local d = diagnose(src, veh, clamp(math.floor(tonumber(raeder) or 4), 2, 6))
-    for _, t in ipairs(d.teile) do
-        if t.item then t.lager = exports.ox_inventory:Search('ds_werkstatt_lager', 'count', t.item) or 0 end
+    local w = inWerkstatt(src)
+    if w then
+        for _, t in ipairs(d.teile) do
+            if t.item then t.lager = exports.ox_inventory:Search(Config.LagerId(w), 'count', t.item) or 0 end
+        end
     end
     return d
 end)
@@ -378,7 +384,7 @@ local function pruefen(src, netId, key, raeder)
         return { veh = veh, teil = teil, raeder = raeder }
     end
     local state = ensureZustand(veh)
-    local ziel = zielVon(teil, inWerkstatt(src))
+    local ziel = zielVon(teil, inWerkstatt(src) ~= nil)
     if not ziel then return false, ('%s geht nur in der Werkstatt.'):format(teil.label) end
     local wert = wertVon(veh, state, key)
     if wert >= ziel then return false, 'Hier gibt es nichts zu reparieren.' end
@@ -393,7 +399,7 @@ lib.callback.register('ds_mechaniker:server:arbeitStart', function(src, netId, k
     local info, err = pruefen(src, netId, key, raeder)
     if not info then return { fehler = err } end
     laufend[src] = { netId = netId, key = key, start = os.time(), raeder = info.raeder }
-    return { ok = true, anzahl = info.anzahl, ziel = info.ziel, werkstatt = inWerkstatt(src), raeder = info.raeder }
+    return { ok = true, anzahl = info.anzahl, ziel = info.ziel, werkstatt = inWerkstatt(src) ~= nil, raeder = info.raeder }
 end)
 
 lib.callback.register('ds_mechaniker:server:arbeitAbbruch', function(src)
@@ -492,14 +498,16 @@ end)
 ---------------------------------------------------------------------------
 
 CreateThread(function()
-    exports.ox_inventory:RegisterStash('ds_werkstatt_lager', 'Werkstatt-Lager', 120, 2000000, false, { [Config.Job] = 0 })
-    -- owner = true: jeder Mitarbeiter hat seinen eigenen Spind
-    exports.ox_inventory:RegisterStash('ds_werkstatt_spind', 'Spind', Config.Spind.slots, Config.Spind.gewicht, true, { [Config.Job] = 0 })
+    for _, w in ipairs(Config.Werkstaetten) do
+        exports.ox_inventory:RegisterStash(Config.LagerId(w), ('Lager %s'):format(w.label), 120, 2000000, false, { [Config.Job] = 0 })
+        -- owner = true: jeder Mitarbeiter hat seinen eigenen Spind
+        exports.ox_inventory:RegisterStash(Config.SpindId(w), 'Spind', Config.Spind.slots, Config.Spind.gewicht, true, { [Config.Job] = 0 })
+    end
 end)
 
 lib.callback.register('ds_mechaniker:server:ausruestung', function(src)
     if not isMechanic(src) then return false, 'Nur im Dienst.' end
-    if not near(src, Config.Werkstatt.spind, 5.0) then return false, 'Zu weit vom Spind entfernt.' end
+    if not Config.WerkstattAm(pedCoords(src), 'spind', 5.0) then return false, 'Zu weit vom Spind entfernt.' end
     local ausgegeben = {}
     for _, a in ipairs(Config.Ausruestung) do
         local fehlt = a.anzahl - itemCount(src, a.item)
@@ -516,7 +524,7 @@ end)
 lib.callback.register('ds_mechaniker:server:dienst', function(src)
     local p = getPlayer(src)
     if not p or p.PlayerData.job.name ~= Config.Job then return false, 'Du arbeitest nicht in der Werkstatt.' end
-    if not near(src, Config.Werkstatt.stempeluhr, 5.0) then return false, 'Zu weit von der Stempeluhr entfernt.' end
+    if not Config.WerkstattAm(pedCoords(src), 'stempeluhr', 5.0) then return false, 'Zu weit von der Stempeluhr entfernt.' end
     local onduty = not p.PlayerData.job.onduty
     exports.qbx_core:SetJobDuty(src, onduty)
     log(('%s %s'):format(charName(src), onduty and 'hat sich zum Dienst gemeldet' or 'hat den Dienst beendet'), { source = src })
@@ -540,9 +548,10 @@ lib.callback.register('ds_mechaniker:server:fahrzeug', function(src, index)
     if not isMechanic(src) then return false, 'Nur im Dienst.' end
     local cfg = Config.Fahrzeuge[tonumber(index) or 0]
     if not cfg then return false end
-    if not near(src, Config.Werkstatt.fahrzeuge.point, 8.0) then return false, 'Zu weit entfernt.' end
+    local w = Config.WerkstattAm(pedCoords(src), 'fahrzeuge', 8.0)
+    if not w then return false, 'Zu weit entfernt.' end
     if firmenwagen[src] and DoesEntityExist(firmenwagen[src]) then return false, 'Du hast schon ein Firmenfahrzeug draußen.' end
-    local spawn = Config.Werkstatt.fahrzeuge.spawn
+    local spawn = w.fahrzeuge.spawn
     if not spawnFrei(spawn) then return false, 'Der Stellplatz ist belegt.' end
     local plate = ('WERK%04d'):format(math.random(0, 9999))
     local okSpawn, netId, veh = pcall(qbx.spawnVehicle, { model = cfg.model, spawnSource = spawn, props = { plate = plate, fuelLevel = 100.0 } })
@@ -562,7 +571,7 @@ end)
 lib.callback.register('ds_mechaniker:server:fahrzeugZurueck', function(src)
     local veh = firmenwagen[src]
     if not veh or not DoesEntityExist(veh) then firmenwagen[src] = nil return false, 'Du hast kein Firmenfahrzeug draußen.' end
-    if #(GetEntityCoords(veh) - Config.Werkstatt.fahrzeuge.point) > 25.0 then return false, 'Stell das Fahrzeug erst an der Werkstatt ab.' end
+    if not Config.WerkstattAm(GetEntityCoords(veh), 'fahrzeuge', 25.0) then return false, 'Stell das Fahrzeug erst an einer Werkstatt ab.' end
     deleteFirmenwagen(src)
     return true, 'Fahrzeug zurückgegeben.'
 end)
@@ -607,12 +616,20 @@ MySQL.ready(function()
             `gebuehr` int(11) NOT NULL DEFAULT 0,
             `status` varchar(20) NOT NULL,
             `faellig` int(11) NOT NULL DEFAULT 0,
+            `ziel` varchar(20) DEFAULT NULL,
             `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
             PRIMARY KEY (`id`),
             KEY `job_status` (`job`, `status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
+    -- ältere Tabellen ohne Zielwerkstatt nachrüsten
+    local hatZiel = MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ds_werkstatt_bestellungen' AND COLUMN_NAME = 'ziel'")
+    if hatZiel == 0 then MySQL.query.await('ALTER TABLE ds_werkstatt_bestellungen ADD COLUMN `ziel` varchar(20) DEFAULT NULL AFTER `faellig`') end
 end)
+
+local function zielWerkstatt(id)
+    return Config.WerkstattById(id) or Config.Werkstaetten[1]
+end
 
 local STATUS = {
     unterwegs = 'Lieferung unterwegs',
@@ -647,12 +664,13 @@ lib.callback.register('ds_mechaniker:server:katalog', function(src)
     end
     table.sort(artikel, function(a, b) return a.preis < b.preis end)
     local now = os.time()
-    local rows = MySQL.query.await('SELECT id, name, posten, art, summe, gebuehr, status, faellig, UNIX_TIMESTAMP(erstellt) AS erstellt FROM ds_werkstatt_bestellungen WHERE job = ? ORDER BY id DESC LIMIT 15', { Config.Job }) or {}
+    local rows = MySQL.query.await('SELECT id, name, posten, art, summe, gebuehr, status, faellig, ziel, UNIX_TIMESTAMP(erstellt) AS erstellt FROM ds_werkstatt_bestellungen WHERE job = ? ORDER BY id DESC LIMIT 15', { Config.Job }) or {}
     local bestellungen = {}
     for _, r in ipairs(rows) do
         local posten = json.decode(r.posten) or {}
         bestellungen[#bestellungen + 1] = {
             id = r.id, name = r.name, text = postenText(posten), art = r.art, summe = r.summe + r.gebuehr,
+            ziel = r.art == 'lieferung' and zielWerkstatt(r.ziel).label or nil,
             status = r.status, statusText = STATUS[r.status] or r.status,
             restSek = (r.status == 'unterwegs' or r.status == 'kommissionierung') and math.max(0, r.faellig - now) or nil,
         }
@@ -663,14 +681,22 @@ lib.callback.register('ds_mechaniker:server:katalog', function(src)
         maxMenge = Config.Bestellung.maxMenge, maxPositionen = Config.Bestellung.maxPositionen,
         darf = p.PlayerData.job.grade.level >= Config.Bestellung.minRang and p.PlayerData.job.onduty,
         konto = started('Renewed-Banking') and exports['Renewed-Banking']:getAccountMoney(Config.Job) or 0,
+        werkstaetten = (function()
+            local list = {}
+            for _, w in ipairs(Config.Werkstaetten) do list[#list + 1] = { id = w.id, label = w.label } end
+            return list
+        end)(),
+        hier = (inWerkstatt(src) or {}).id,
     }
 end)
 
-lib.callback.register('ds_mechaniker:server:bestellen', function(src, posten, art)
+lib.callback.register('ds_mechaniker:server:bestellen', function(src, posten, art, zielId)
     local ok, player = isMechanic(src)
     if not ok then return false, 'Nur Mechaniker im Dienst.' end
     if player.PlayerData.job.grade.level < Config.Bestellung.minRang then return false, 'Bestellen dürfen erst Gesellen.' end
     if art ~= 'lieferung' and art ~= 'abholung' then return false, 'Lieferart wählen.' end
+    local ziel = art == 'lieferung' and Config.WerkstattById(zielId) or nil
+    if art == 'lieferung' and not ziel then return false, 'Lieferadresse (Werkstatt) wählen.' end
     if type(posten) ~= 'table' or #posten == 0 then return false, 'Der Warenkorb ist leer.' end
     if #posten > Config.Bestellung.maxPositionen then return false, ('Höchstens %d Positionen je Bestellung.'):format(Config.Bestellung.maxPositionen) end
     local clean, summe, seen = {}, 0, {}
@@ -690,13 +716,13 @@ lib.callback.register('ds_mechaniker:server:bestellen', function(src, posten, ar
     bank:handleTransaction(Config.Job, Config.Grosshandel.label, total, ('Teilebestellung (%s): %s'):format(art == 'lieferung' and 'Lieferung' or 'Abholung', text):sub(1, 250),
         charName(src), Config.Grosshandel.label, 'withdraw')
     local faellig = os.time() + (art == 'lieferung' and Config.Bestellung.lieferzeit or Config.Bestellung.abholzeit)
-    local id = MySQL.insert.await('INSERT INTO ds_werkstatt_bestellungen (job, citizenid, name, posten, art, summe, gebuehr, status, faellig) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', {
+    local id = MySQL.insert.await('INSERT INTO ds_werkstatt_bestellungen (job, citizenid, name, posten, art, summe, gebuehr, status, faellig, ziel) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', {
         Config.Job, player.PlayerData.citizenid, charName(src), json.encode(clean), art, summe, gebuehr,
-        art == 'lieferung' and 'unterwegs' or 'kommissionierung', faellig,
+        art == 'lieferung' and 'unterwegs' or 'kommissionierung', faellig, ziel and ziel.id or nil,
     })
     log(('%s bestellt %s (%s) für %s'):format(charName(src), text, art, money(total)), { source = src })
     if art == 'lieferung' then
-        return true, ('Bestellung #%d aufgegeben (%s inkl. Liefergebühr). Lieferung ins Werkstatt-Lager in ca. %d Min.'):format(id, money(total), math.ceil(Config.Bestellung.lieferzeit / 60))
+        return true, ('Bestellung #%d aufgegeben (%s inkl. Liefergebühr). Lieferung ins Lager %s in ca. %d Min.'):format(id, money(total), ziel.label, math.ceil(Config.Bestellung.lieferzeit / 60))
     end
     return true, ('Bestellung #%d aufgegeben (%s). Abholbereit am Großhandel in ca. %d Min.'):format(id, money(total), math.ceil(Config.Bestellung.abholzeit / 60))
 end)
@@ -704,26 +730,28 @@ end)
 local lagerVoll = {} -- Bestell-ID -> true (nur einmal melden)
 
 local function lieferungenPruefen()
-    local rows = MySQL.query.await("SELECT id, posten, art, status FROM ds_werkstatt_bestellungen WHERE status IN ('unterwegs', 'kommissionierung') AND faellig <= ?", { os.time() }) or {}
+    local rows = MySQL.query.await("SELECT id, posten, art, status, ziel FROM ds_werkstatt_bestellungen WHERE status IN ('unterwegs', 'kommissionierung') AND faellig <= ?", { os.time() }) or {}
     for _, r in ipairs(rows) do
         local posten = json.decode(r.posten) or {}
         if r.status == 'kommissionierung' then
             MySQL.update.await('UPDATE ds_werkstatt_bestellungen SET status = ? WHERE id = ?', { 'abholbereit', r.id })
             mechanikerBenachrichtigen(('Bestellung #%d liegt am %s zur Abholung bereit.'):format(r.id, Config.Grosshandel.label), 'success')
         else
+            local w = zielWerkstatt(r.ziel)
+            local lager = Config.LagerId(w)
             local passt = true
             for _, p in ipairs(posten) do
-                if not exports.ox_inventory:CanCarryItem('ds_werkstatt_lager', p.item, p.anzahl) then passt = false break end
+                if not exports.ox_inventory:CanCarryItem(lager, p.item, p.anzahl) then passt = false break end
             end
             if passt then
-                for _, p in ipairs(posten) do exports.ox_inventory:AddItem('ds_werkstatt_lager', p.item, p.anzahl) end
+                for _, p in ipairs(posten) do exports.ox_inventory:AddItem(lager, p.item, p.anzahl) end
                 MySQL.update.await('UPDATE ds_werkstatt_bestellungen SET status = ? WHERE id = ?', { 'geliefert', r.id })
                 lagerVoll[r.id] = nil
-                mechanikerBenachrichtigen(('Lieferung #%d ist eingetroffen und liegt im Werkstatt-Lager: %s'):format(r.id, postenText(posten)), 'success')
-                log(('Teilelieferung #%d ins Werkstatt-Lager: %s'):format(r.id, postenText(posten)))
+                mechanikerBenachrichtigen(('Lieferung #%d ist eingetroffen und liegt im Lager %s: %s'):format(r.id, w.label, postenText(posten)), 'success')
+                log(('Teilelieferung #%d ins Lager %s: %s'):format(r.id, w.label, postenText(posten)))
             elseif not lagerVoll[r.id] then
                 lagerVoll[r.id] = true
-                mechanikerBenachrichtigen(('Lieferung #%d wartet vor der Tür – im Werkstatt-Lager ist kein Platz.'):format(r.id), 'error')
+                mechanikerBenachrichtigen(('Lieferung #%d wartet vor der Tür – im Lager %s ist kein Platz.'):format(r.id, w.label), 'error')
             end
         end
     end
@@ -786,7 +814,7 @@ lib.callback.register('ds_mechaniker:server:tablet', function(src)
     local unterwegs = MySQL.scalar.await("SELECT COUNT(*) FROM ds_werkstatt_bestellungen WHERE job = ? AND status IN ('unterwegs', 'kommissionierung', 'abholbereit')", { Config.Job }) or 0
     return {
         name = charName(src), rang = job.grade.name, level = job.grade.level, dienst = job.onduty, chef = job.isboss,
-        werkstatt = Config.Werkstatt.label,
+        werkstatt = (inWerkstatt(src) or {}).label or Config.Firma,
         konto = started('Renewed-Banking') and exports['Renewed-Banking']:getAccountMoney(Config.Job) or 0,
         kollegen = kollegen, auftraege = offen, bestellungen = unterwegs,
         darfBestellen = job.grade.level >= Config.Bestellung.minRang, darfHU = job.grade.level >= Config.HU.minRang,
@@ -796,14 +824,19 @@ end)
 lib.callback.register('ds_mechaniker:server:lager', function(src)
     local p = getPlayer(src)
     if not p or p.PlayerData.job.name ~= Config.Job then return end
-    local summe = {}
-    for _, item in pairs(exports.ox_inventory:GetInventoryItems('ds_werkstatt_lager') or {}) do
-        if item and item.name then summe[item.name] = (summe[item.name] or 0) + (item.count or 0) end
+    local hier = inWerkstatt(src)
+    local result = {}
+    for _, w in ipairs(Config.Werkstaetten) do
+        local summe = {}
+        for _, item in pairs(exports.ox_inventory:GetInventoryItems(Config.LagerId(w)) or {}) do
+            if item and item.name then summe[item.name] = (summe[item.name] or 0) + (item.count or 0) end
+        end
+        local list = {}
+        for name, count in pairs(summe) do list[#list + 1] = { name = name, label = itemLabel(name), anzahl = count, teil = Config.Grosshandel.preise[name] ~= nil } end
+        table.sort(list, function(x, y) return x.label < y.label end)
+        result[#result + 1] = { id = w.id, label = w.label, hier = hier and hier.id == w.id or false, liste = list }
     end
-    local list = {}
-    for name, count in pairs(summe) do list[#list + 1] = { name = name, label = itemLabel(name), anzahl = count, teil = Config.Grosshandel.preise[name] ~= nil } end
-    table.sort(list, function(a, b) return a.label < b.label end)
-    return list
+    return result
 end)
 
 -- Startkapital einmalig
@@ -815,7 +848,7 @@ CreateThread(function()
     if amount == false then return end -- Konto existiert (noch) nicht
     if amount == 0 then
         bank:addAccountMoney(Config.Job, Config.Startkapital)
-        bank:handleTransaction(Config.Job, 'Startkapital', Config.Startkapital, 'Startkapital der Werkstatt', 'Stadt Los Santos', Config.Werkstatt.label, 'deposit')
+        bank:handleTransaction(Config.Job, 'Startkapital', Config.Startkapital, 'Startkapital der Werkstatt', 'Stadt Los Santos', Config.Firma, 'deposit')
         log(('Werkstatt-Konto: Startkapital %s gebucht'):format(money(Config.Startkapital)))
     end
     SetResourceKvpInt('startkapital', 1)
@@ -890,7 +923,7 @@ lib.callback.register('ds_mechaniker:server:annehmen', function(src, id)
     if a.mechaniker and a.mechaniker ~= src then return false, ('Schon übernommen von %s.'):format(a.mechanikerName) end
     a.mechaniker, a.mechanikerName = src, charName(src)
     if GetPlayerPed(a.src) ~= 0 then
-        notify(a.src, ('%s von %s ist auf dem Weg zu dir.'):format(a.mechanikerName, Config.Werkstatt.label), 'success', 'Pannenhilfe')
+        notify(a.src, ('%s von %s ist auf dem Weg zu dir.'):format(a.mechanikerName, Config.Firma), 'success', 'Pannenhilfe')
         a.coords = GetEntityCoords(GetPlayerPed(a.src))
     end
     return true, a.coords

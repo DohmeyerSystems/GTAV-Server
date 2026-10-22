@@ -89,7 +89,8 @@ local function openStempeluhr()
             exports.qbx_management:OpenBossMenu('job')
         end }
     end
-    lib.registerContext({ id = 'ds_mech_stempeluhr', title = Config.Werkstatt.label, options = options })
+    local w = Config.WerkstattAm(GetEntityCoords(cache.ped), 'stempeluhr', 5.0)
+    lib.registerContext({ id = 'ds_mech_stempeluhr', title = w and w.label or Config.Firma, options = options })
     lib.showContext('ds_mech_stempeluhr')
 end
 
@@ -109,19 +110,12 @@ local function openFahrzeuge()
     lib.showContext('ds_mech_fahrzeuge')
 end
 
-addBlip(Config.Werkstatt.coords, Config.Werkstatt.blip.sprite, Config.Werkstatt.blip.color, Config.Werkstatt.label)
-interactionPoint(Config.Werkstatt.stempeluhr, 'Stempeluhr', 'clock', isEmployee, openStempeluhr)
-interactionPoint(Config.Werkstatt.lager, 'Werkstatt-Lager', 'boxes-stacked', IsMechanicOnDuty, function()
-    exports.ox_inventory:openInventory('stash', 'ds_werkstatt_lager')
-end)
-interactionPoint(Config.Werkstatt.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', IsMechanicOnDuty, openFahrzeuge)
-
-local function openSpind()
+local function openSpind(w)
     lib.registerContext({
         id = 'ds_mech_spind', title = 'Umkleide & Spind',
         options = {
             { title = 'Mein Spind', description = 'Persönliches Fach (nur du hast Zugriff)', icon = 'box-archive', onSelect = function()
-                exports.ox_inventory:openInventory('stash', 'ds_werkstatt_spind')
+                exports.ox_inventory:openInventory('stash', Config.SpindId(w))
             end },
             { title = 'Umziehen', description = 'Eigene gespeicherte Outfits (z. B. Arbeitskleidung) anziehen', icon = 'shirt', onSelect = function()
                 TriggerEvent('illenium-appearance:client:openOutfitMenu')
@@ -134,7 +128,16 @@ local function openSpind()
     })
     lib.showContext('ds_mech_spind')
 end
-interactionPoint(Config.Werkstatt.spind, 'Umkleide & Spind', 'shirt', isEmployee, openSpind)
+
+for _, w in ipairs(Config.Werkstaetten) do
+    addBlip(w.coords, w.blip.sprite, w.blip.color, w.label)
+    interactionPoint(w.stempeluhr, 'Stempeluhr', 'clock', isEmployee, openStempeluhr)
+    interactionPoint(w.lager, 'Werkstatt-Lager', 'boxes-stacked', IsMechanicOnDuty, function()
+        exports.ox_inventory:openInventory('stash', Config.LagerId(w))
+    end)
+    interactionPoint(w.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', IsMechanicOnDuty, openFahrzeuge)
+    interactionPoint(w.spind, 'Umkleide & Spind', 'shirt', isEmployee, function() openSpind(w) end)
+end
 
 ---------------------------------------------------------------------------
 -- Großhandel

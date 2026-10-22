@@ -18,6 +18,7 @@ let basis = {};
 let katalog = null;
 const cart = new Map();
 let art = 'lieferung';
+let ziel = null;
 
 function post(name, data) {
     return fetch(`https://${resource}/${name}`, {
@@ -304,6 +305,17 @@ function renderCart() {
     $('sum-total').textContent = money(teile + gebuehr);
     $('sum-konto').textContent = money(katalog.konto);
     $('art-lieferung').textContent = `${money(katalog.gebuehr)} · ins Werkstatt-Lager · ca. ${katalog.lieferMin} Min.`;
+    $('ziel-wrap').classList.toggle('hidden', art !== 'lieferung');
+    const zs = $('in-ziel');
+    if (!zs.children.length) {
+        (katalog.werkstaetten || []).forEach((w) => {
+            const o = el('option', '', w.label);
+            o.value = w.id;
+            zs.append(o);
+        });
+    }
+    if (!ziel) ziel = katalog.hier || ((katalog.werkstaetten || [])[0] || {}).id || null;
+    zs.value = ziel || '';
     $('art-abholung').textContent = `kostenlos · am Großhandel (Hafen) · bereit in ca. ${katalog.abholMin} Min.`;
     document.querySelectorAll('.art-opt').forEach((b) => b.classList.toggle('active', b.dataset.art === art));
     const btn = $('btn-bestellen');
@@ -313,7 +325,7 @@ function renderCart() {
     else if (cart.size > (katalog.maxPositionen || 10)) hint.textContent = `Höchstens ${katalog.maxPositionen} Positionen.`;
     else if (teile + gebuehr > katalog.konto) hint.textContent = 'Das Firmenkonto reicht nicht.';
     else hint.textContent = art === 'lieferung'
-        ? 'Die Ware wird ins Werkstatt-Lager geliefert. Alle Mechaniker im Dienst werden benachrichtigt.'
+        ? 'Die Ware wird ins Lager der gewählten Werkstatt geliefert. Alle Mechaniker im Dienst werden benachrichtigt.'
         : 'Abholung beim Großhändler am Hafen – dort „Bestellung abholen“. Große Bestellungen ggf. in mehreren Fahrten.';
 }
 
@@ -325,7 +337,8 @@ function renderBestellungen() {
     b.forEach((x) => {
         let st = x.statusText;
         if (x.restSek) st += ` · noch ${Math.max(1, Math.ceil(x.restSek / 60))} Min.`;
-        list.append(row(`#${x.id} · ${x.art === 'lieferung' ? 'Lieferung' : 'Abholung'} · ${money(x.summe)}`, `${x.text} · ${x.name}`, el('span', 'status ' + x.status, st)));
+        const wohin = x.art === 'lieferung' ? `Lieferung → ${x.ziel || 'Werkstatt'}` : 'Abholung';
+        list.append(row(`#${x.id} · ${wohin} · ${money(x.summe)}`, `${x.text} · ${x.name}`, el('span', 'status ' + x.status, st)));
     });
 }
 
@@ -340,11 +353,12 @@ async function loadTeile() {
 }
 
 document.querySelectorAll('.art-opt').forEach((b) => b.addEventListener('click', () => { art = b.dataset.art; renderCart(); }));
+$('in-ziel').addEventListener('change', (e) => { ziel = e.target.value; });
 $('btn-bestellen').addEventListener('click', async () => {
     const posten = [];
     cart.forEach((anzahl, item) => posten.push({ item, anzahl }));
     $('btn-bestellen').disabled = true;
-    const r = await post('bestellen', { posten, art });
+    const r = await post('bestellen', { posten, art, ziel });
     if (r && r.ok) {
         toast(r.message, 'good');
         cart.clear();
@@ -358,12 +372,18 @@ async function loadLager() {
     const r = await post('lager');
     const box = $('lg-list');
     box.replaceChildren();
-    const l = (r && r.liste) || [];
-    if (!l.length) box.append(el('div', 'empty', 'Das Lager ist leer. Unter „Teile bestellen“ nachbestellen.'));
-    l.forEach((x) => {
-        const r2 = row(x.label, x.teil ? 'Ersatzteil' : 'Sonstiges', el('b', '', x.anzahl));
-        if (x.teil && x.anzahl < 3) r2.classList.add('low');
-        box.append(r2);
+    const lager = (r && r.liste) || [];
+    lager.forEach((w) => {
+        const head = el('div', 'lager-head', w.label);
+        if (w.hier) head.append(el('span', 'chip ok', 'Du bist hier'));
+        const grid = el('div', 'stock');
+        if (!w.liste.length) grid.append(el('div', 'empty', 'Leer – unter „Teile bestellen“ nachbestellen.'));
+        w.liste.forEach((x) => {
+            const r2 = row(x.label, x.teil ? 'Ersatzteil' : 'Sonstiges', el('b', '', x.anzahl));
+            if (x.teil && x.anzahl < 3) r2.classList.add('low');
+            grid.append(r2);
+        });
+        box.append(head, grid);
     });
 }
 

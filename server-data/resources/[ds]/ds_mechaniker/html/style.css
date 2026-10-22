@@ -171,6 +171,8 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
 .sum b { font-size: 22px; }
 
 /* Lager */
+.lager-wrap { display: flex; flex-direction: column; gap: 14px; }
+.lager-head { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
 .stock { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .stock .row b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .stock .row.low b { color: var(--warn); }

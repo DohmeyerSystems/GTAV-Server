@@ -226,7 +226,7 @@ RegisterNUICallback('katalog', function(_, cb)
 end)
 
 RegisterNUICallback('bestellen', function(data, cb)
-    local ok, msg = lib.callback.await('ds_mechaniker:server:bestellen', false, data.posten, data.art)
+    local ok, msg = lib.callback.await('ds_mechaniker:server:bestellen', false, data.posten, data.art, data.ziel)
     cb({ ok = ok, message = msg })
 end)
 

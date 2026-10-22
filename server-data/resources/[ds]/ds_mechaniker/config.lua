@@ -2,18 +2,59 @@ Config = {}
 
 Config.Job = 'mechanic'
 
--- Werkstatt der Spieler-Mechaniker (Los Santos Customs Burton). Koordinaten bitte ingame prüfen
--- (Admin-Tablet → Werkzeuge → Koordinaten kopieren).
-Config.Werkstatt = {
-    label = 'Los Santos Customs',
-    coords = vec3(-334.3, -134.9, 38.6),   -- Mitte der Halle
-    radius = 28.0,                          -- hier gelten Reparaturen als "in der Werkstatt"
-    stempeluhr = vec3(-323.39, -129.71, 38.96),
-    lager = vec3(-319.76, -131.88, 38.98),
-    spind = vec3(-325.6, -131.4, 38.98),    -- Umkleide: persönlicher Spind, Umziehen, Werkzeugausgabe
-    fahrzeuge = { point = vec3(-366.5, -110.0, 38.7), spawn = vec4(-370.51, -107.88, 38.35, 72.56) },
-    blip = { sprite = 446, color = 5 },
+Config.Firma = 'Los Santos Customs'
+
+-- Werkstätten der Spieler-Mechaniker (alle Funktionen: Stempeluhr, Spind, Lager, Firmenfahrzeuge, Reparatur bis 100 %, HU).
+-- Jede Werkstatt hat ihr eigenes Lager und ihre eigenen Spinde; Lieferungen gehen an die gewählte Werkstatt.
+-- Koordinaten bitte ingame prüfen (Admin-Tablet → Werkzeuge → Koordinaten kopieren).
+--   id         = Kurzname (nicht mehr ändern, wenn schon Lagerbestand existiert – daran hängt das Lager)
+--   coords     = Mitte der Halle, radius = hier gelten Reparaturen als "in der Werkstatt"
+Config.Werkstaetten = {
+    {
+        id = 'burton', label = 'Los Santos Customs Burton',
+        coords = vec3(-334.3, -134.9, 38.6), radius = 28.0,
+        stempeluhr = vec3(-323.39, -129.71, 38.96),
+        lager = vec3(-319.76, -131.88, 38.98),
+        spind = vec3(-325.6, -131.4, 38.98),
+        fahrzeuge = { point = vec3(-366.5, -110.0, 38.7), spawn = vec4(-370.51, -107.88, 38.35, 72.56) },
+        blip = { sprite = 446, color = 5 },
+    },
+    {
+        -- Route 68 (Harmony), Blip-Name "Sandy Shores". Punkte geschätzt – ingame prüfen!
+        id = 'sandy', label = 'Los Santos Customs Sandy Shores',
+        coords = vec3(1180.8, 2640.1, 38.55), radius = 22.0,
+        stempeluhr = vec3(1187.8, 2636.5, 38.4),
+        lager = vec3(1189.5, 2641.9, 38.4),
+        spind = vec3(1187.2, 2647.4, 38.4),
+        fahrzeuge = { point = vec3(1164.9, 2643.2, 38.0), spawn = vec4(1160.6, 2648.4, 37.6, 0.0) },
+        blip = { sprite = 446, color = 5 },
+    },
 }
+
+---Stash-IDs: Burton behält die alten Namen (vorhandener Bestand bleibt erhalten)
+function Config.LagerId(w) return w.id == 'burton' and 'ds_werkstatt_lager' or ('ds_werkstatt_lager_' .. w.id) end
+function Config.SpindId(w) return w.id == 'burton' and 'ds_werkstatt_spind' or ('ds_werkstatt_spind_' .. w.id) end
+
+---Werkstatt, deren Punkt `key` (stempeluhr, lager, spind, fahrzeuge) höchstens `dist` entfernt ist
+function Config.WerkstattAm(coords, key, dist)
+    for _, w in ipairs(Config.Werkstaetten) do
+        local p = key == 'fahrzeuge' and w.fahrzeuge.point or w[key]
+        if #(coords - p) <= dist then return w end
+    end
+end
+
+---Werkstatt, in deren Halle `coords` liegt
+function Config.WerkstattIn(coords)
+    for _, w in ipairs(Config.Werkstaetten) do
+        if #(coords - w.coords) <= w.radius then return w end
+    end
+end
+
+function Config.WerkstattById(id)
+    for _, w in ipairs(Config.Werkstaetten) do
+        if w.id == id then return w end
+    end
+end
 
 -- Firmenfahrzeuge (Kennzeichen-Präfix WERK)
 Config.Fahrzeuge = {

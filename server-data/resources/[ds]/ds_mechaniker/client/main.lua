@@ -370,7 +370,7 @@ local function notdienstWerkstatt()
     local offer = lib.callback.await('ds_mechaniker:server:notdienstAngebot', false, VehToNet(veh))
     if not offer then return end
     if offer.besetzt then
-        return Notify(('Die Werkstatt ist mit Mechanikern besetzt. Ruf sie mit /%s oder fahr zu %s.'):format(Config.Ruf.befehl, Config.Werkstatt.label), 'inform', 'Notdienst')
+        return Notify(('Die Werkstatt ist mit Mechanikern besetzt. Ruf sie mit /%s oder geh zu den Mechanikern in der Halle.'):format(Config.Ruf.befehl), 'inform', 'Notdienst')
     end
     if offer.nichts then return Notify('Der Notdienst findet nichts, was er reparieren müsste.', 'inform', 'Notdienst') end
     local answer = lib.alertDialog({
