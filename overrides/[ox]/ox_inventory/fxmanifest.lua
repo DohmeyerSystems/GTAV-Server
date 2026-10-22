@@ -31,7 +31,7 @@ server_scripts {
 client_scripts {
     'init.lua',
     'client_ds_koerper.lua', -- [ds_koerper] Körper-Panel im Inventar
-    'client_ds_rucksack.lua', -- [ds_rucksack] Rucksack mit dem Inventar öffnen
+    'client_ds_rucksack.lua', -- [ds_rucksack] Rucksack als drittes Fenster
 }
 
 ui_page 'web/build/index.html'

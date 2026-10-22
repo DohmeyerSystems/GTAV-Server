@@ -200,27 +200,111 @@ index c548c20..bbaa623 100644
  
      dispatch(openContextMenu({ item, coords: { x: event.clientX, y: event.clientY } }));
 diff --git a/web/src/components/inventory/index.tsx b/web/src/components/inventory/index.tsx
-index b2226b1..5950841 100644
+index b2226b1..fe050e6 100644
 --- a/web/src/components/inventory/index.tsx
 +++ b/web/src/components/inventory/index.tsx
-@@ -13,6 +13,7 @@ import { closeTooltip } from '../../store/tooltip';
+@@ -2,8 +2,8 @@ import React, { useState } from 'react';
+ import useNuiEvent from '../../hooks/useNuiEvent';
+ import InventoryControl from './InventoryControl';
+ import InventoryHotbar from './InventoryHotbar';
+-import { useAppDispatch } from '../../store';
+-import { refreshSlots, setAdditionalMetadata, setupInventory } from '../../store/inventory';
++import { useAppDispatch, useAppSelector } from '../../store';
++import { refreshSlots, selectZweitInventory, setAdditionalMetadata, setupInventory, setupZweit } from '../../store/inventory';
+ import { useExitListener } from '../../hooks/useExitListener';
+ import type { Inventory as InventoryProps } from '../../typings';
+ import RightInventory from './RightInventory';
+@@ -13,14 +13,18 @@ import { closeTooltip } from '../../store/tooltip';
  import InventoryContext from './InventoryContext';
  import { closeContextMenu } from '../../store/contextMenu';
  import Fade from '../utils/transitions/Fade';
 +import BodyPanel from './BodyPanel'; // [ds_koerper]
++import InventoryGrid from './InventoryGrid';
  
  const Inventory: React.FC = () => {
    const [inventoryVisible, setInventoryVisible] = useState(false);
-@@ -44,6 +45,7 @@ const Inventory: React.FC = () => {
+   const dispatch = useAppDispatch();
++  const zweit = useAppSelector(selectZweitInventory); // [ds_rucksack]
+ 
+   useNuiEvent<boolean>('setInventoryVisible', setInventoryVisible);
+   useNuiEvent<false>('closeInventory', () => {
+     setInventoryVisible(false);
++    dispatch(setupZweit(false));
+     dispatch(closeContextMenu());
+     dispatch(closeTooltip());
+   });
+@@ -36,6 +40,12 @@ const Inventory: React.FC = () => {
+ 
+   useNuiEvent('refreshSlots', (data) => dispatch(refreshSlots(data)));
+ 
++  // [ds_rucksack] drittes Fenster (Rucksack)
++  useNuiEvent<InventoryProps | false>('setupZweit', (data) => {
++    if (!data) dispatch(closeTooltip());
++    dispatch(setupZweit(data));
++  });
++
+   useNuiEvent('displayMetadata', (data: Array<{ metadata: string; value: string }>) => {
+     dispatch(setAdditionalMetadata(data));
+   });
+@@ -44,9 +54,17 @@ const Inventory: React.FC = () => {
      <>
        <Fade in={inventoryVisible}>
          <div className="inventory-wrapper">
 +          <BodyPanel />
            <LeftInventory />
            <InventoryControl />
-           <RightInventory />
+-          <RightInventory />
++          <div className={zweit ? 'ds-rechts ds-geteilt' : 'ds-rechts'}>
++            <RightInventory />
++            {zweit && (
++              <div className="ds-zweit">
++                <InventoryGrid inventory={zweit} />
++              </div>
++            )}
++          </div>
+           <Tooltip />
+           <InventoryContext />
+         </div>
+diff --git a/web/src/helpers/index.ts b/web/src/helpers/index.ts
+index ebea7f6..3029055 100644
+--- a/web/src/helpers/index.ts
++++ b/web/src/helpers/index.ts
+@@ -97,16 +97,24 @@ export const getTargetInventory = (
+   state: State,
+   sourceType: Inventory['type'],
+   targetType?: Inventory['type']
+-): { sourceInventory: Inventory; targetInventory: Inventory } => ({
+-  sourceInventory: sourceType === InventoryType.PLAYER ? state.leftInventory : state.rightInventory,
+-  targetInventory: targetType
+-    ? targetType === InventoryType.PLAYER
++): { sourceInventory: Inventory; targetInventory: Inventory } => {
++  // [ds_rucksack] 'zweit' = drittes Fenster (Rucksack)
++  const nach = (type: Inventory['type']) =>
++    type === InventoryType.PLAYER
+       ? state.leftInventory
+-      : state.rightInventory
+-    : sourceType === InventoryType.PLAYER
+-      ? state.rightInventory
+-      : state.leftInventory,
+-});
++      : type === 'zweit' && state.zweitInventory
++        ? state.zweitInventory
++        : state.rightInventory;
++
++  return {
++    sourceInventory: nach(sourceType),
++    targetInventory: targetType
++      ? nach(targetType)
++      : sourceType === InventoryType.PLAYER
++        ? state.rightInventory
++        : state.leftInventory,
++  };
++};
+ 
+ export const itemDurability = (metadata: any, curTime: number) => {
+   // sorry dunak
 diff --git a/web/src/index.scss b/web/src/index.scss
-index c19acc2..15764ac 100644
+index c19acc2..3ff9318 100644
 --- a/web/src/index.scss
 +++ b/web/src/index.scss
 @@ -9,7 +9,7 @@ $secondaryColorDark: rgba(12, 12, 12, 0.8);
@@ -232,7 +316,7 @@ index c19acc2..15764ac 100644
  $gridGap: 2px;
  $containerSize: calc(#{$gridRows} * #{$gridSize + 0.22vh} + #{$gridRows} * #{$gridGap});
  
-@@ -562,3 +562,158 @@ body.inv-dragging {
+@@ -562,3 +562,169 @@ body.inv-dragging {
    transform: translateY(200px);
    transition: all 200ms;
  }
@@ -391,3 +475,144 @@ index c19acc2..15764ac 100644
 +    &:disabled { opacity: 0.35; cursor: default; } &:hover:not(:disabled) { background: linear-gradient(120deg, $a1, $a3); border-color: transparent; } }
 +}
 +@keyframes ds-bleed { 50% { fill: rgba(200, 0, 30, 0.9); } }
++
++// [ds_rucksack] Drittes Fenster: rechte Spalte teilt sich in geöffnetes Inventar (oben) und Rucksack (unten)
++.ds-rechts { display: flex; flex-direction: column; gap: 1.4vh; }
++.ds-geteilt .inventory-grid-container { height: calc(2.6 * #{$gridSize + 0.22vh} + 3 * #{$gridGap}); }
++.ds-geteilt .inventory-grid-wrapper { padding: 1.3vh 1.6vh; gap: 0.9vh; }
++.ds-zweit .inventory-grid-wrapper {
++  border-color: rgba($a2, 0.45);
++  background: linear-gradient(145deg, rgba(34, 211, 238, 0.12), rgba(10, 14, 32, 0.9));
++  animation-delay: 0.08s;
++}
++.ds-zweit .inventory-grid-header-wrapper p:first-child::before { content: '🎒 '; }
+diff --git a/web/src/reducers/refreshSlots.ts b/web/src/reducers/refreshSlots.ts
+index dc3ce66..ec866f4 100644
+--- a/web/src/reducers/refreshSlots.ts
++++ b/web/src/reducers/refreshSlots.ts
+@@ -21,11 +21,15 @@ export const refreshSlotsReducer: CaseReducer<State, PayloadAction<Payload>> = (
+     Object.values(action.payload.items)
+       .filter((data) => !!data)
+       .forEach((data) => {
+-        const targetInventory = data.inventory
+-          ? data.inventory !== InventoryType.PLAYER
+-            ? state.rightInventory
+-            : state.leftInventory
+-          : state.leftInventory;
++        // [ds_rucksack] Slots des dritten Fensters an seiner ID erkennen
++        const targetInventory =
++          state.zweitInventory && data.inventory !== undefined && String(data.inventory) === String(state.zweitInventory.id)
++            ? state.zweitInventory
++            : data.inventory
++              ? data.inventory !== InventoryType.PLAYER
++                ? state.rightInventory
++                : state.leftInventory
++              : state.leftInventory;
+ 
+         data.item.durability = itemDurability(data.item.metadata, curTime);
+         targetInventory.items[data.item.slot - 1] = data.item;
+@@ -55,6 +59,10 @@ export const refreshSlotsReducer: CaseReducer<State, PayloadAction<Payload>> = (
+   if (action.payload.weightData) {
+     const inventoryId = action.payload.weightData.inventoryId;
+     const inventoryMaxWeight = action.payload.weightData.maxWeight;
++    if (state.zweitInventory && inventoryId === state.zweitInventory.id) {
++      state.zweitInventory.maxWeight = inventoryMaxWeight;
++      return;
++    }
+     const inv =
+       inventoryId === state.leftInventory.id
+         ? 'leftInventory'
+diff --git a/web/src/store/inventory.ts b/web/src/store/inventory.ts
+index e6595c6..27f03ae 100644
+--- a/web/src/store/inventory.ts
++++ b/web/src/store/inventory.ts
+@@ -7,7 +7,9 @@ import {
+   stackSlotsReducer,
+   swapSlotsReducer,
+ } from '../reducers';
+-import { State } from '../typings';
++import { Inventory, State } from '../typings';
++import { Items } from './items';
++import { getItemData, itemDurability } from '../helpers';
+ 
+ const initialState: State = {
+   leftInventory: {
+@@ -24,6 +26,7 @@ const initialState: State = {
+     maxWeight: 0,
+     items: [],
+   },
++  zweitInventory: null,
+   additionalMetadata: new Array(),
+   itemAmount: 0,
+   shiftPressed: false,
+@@ -49,6 +52,25 @@ export const inventorySlice = createSlice({
+ 
+       state.additionalMetadata = [...state.additionalMetadata, ...metadata];
+     },
++    // [ds_rucksack] drittes Fenster setzen (false = ausblenden)
++    setupZweit: (state, action: PayloadAction<Inventory | false>) => {
++      const inv = action.payload;
++      if (!inv) {
++        state.zweitInventory = null;
++        return;
++      }
++      const curTime = Math.floor(Date.now() / 1000);
++      state.zweitInventory = {
++        ...inv,
++        items: Array.from(Array(inv.slots), (_, index) => {
++          const item = Object.values(inv.items || {}).find((item) => item?.slot === index + 1) || { slot: index + 1 };
++          if (!item.name) return item;
++          if (typeof Items[item.name] === 'undefined') getItemData(item.name);
++          item.durability = itemDurability(item.metadata, curTime);
++          return item;
++        }),
++      };
++    },
+     setItemAmount: (state, action: PayloadAction<number>) => {
+       state.itemAmount = action.payload;
+     },
+@@ -70,6 +92,7 @@ export const inventorySlice = createSlice({
+       state.history = {
+         leftInventory: current(state.leftInventory),
+         rightInventory: current(state.rightInventory),
++        zweitInventory: state.zweitInventory ? current(state.zweitInventory) : null,
+       };
+     });
+     builder.addMatcher(isFulfilled, (state) => {
+@@ -79,6 +102,7 @@ export const inventorySlice = createSlice({
+       if (state.history && state.history.leftInventory && state.history.rightInventory) {
+         state.leftInventory = state.history.leftInventory;
+         state.rightInventory = state.history.rightInventory;
++        state.zweitInventory = state.history.zweitInventory;
+       }
+       state.isBusy = false;
+     });
+@@ -95,7 +119,9 @@ export const {
+   stackSlots,
+   refreshSlots,
+   setContainerWeight,
++  setupZweit,
+ } = inventorySlice.actions;
++export const selectZweitInventory = (state: RootState) => state.inventory.zweitInventory;
+ export const selectLeftInventory = (state: RootState) => state.inventory.leftInventory;
+ export const selectRightInventory = (state: RootState) => state.inventory.rightInventory;
+ export const selectItemAmount = (state: RootState) => state.inventory.itemAmount;
+diff --git a/web/src/typings/state.ts b/web/src/typings/state.ts
+index 1bae8ea..bb6abf5 100644
+--- a/web/src/typings/state.ts
++++ b/web/src/typings/state.ts
+@@ -4,6 +4,7 @@ import { Slot } from './slot';
+ export type State = {
+   leftInventory: Inventory;
+   rightInventory: Inventory;
++  zweitInventory: Inventory | null; // [ds_rucksack] drittes Fenster (Rucksack)
+   itemAmount: number;
+   shiftPressed: boolean;
+   isBusy: boolean;
+@@ -11,5 +12,6 @@ export type State = {
+   history?: {
+     leftInventory: Inventory;
+     rightInventory: Inventory;
++    zweitInventory: Inventory | null;
+   };
+ };

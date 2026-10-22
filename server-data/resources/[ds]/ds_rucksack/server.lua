@@ -4,7 +4,7 @@
 
 local ox = exports.ox_inventory
 local PREFIX = 'rucksack_'
-local GRUPPE = { __ds_rucksack = 0 } -- niemand hat diese Gruppe: öffnen nur über forceOpenInventory
+local GRUPPE = { __ds_rucksack = 0 } -- niemand hat diese Gruppe: sichtbar nur als drittes Fenster (ox_inventory SetZweit)
 
 local registriert = {} -- [stashId] = true
 local offen = {}       -- [stashId] = { inv = Inventar mit dem Rucksack, slot, name }
@@ -63,8 +63,18 @@ local function hatZugriff(src, invId)
     return spieler and spieler.open ~= nil and tostring(spieler.open) == tostring(invId)
 end
 
----Rucksack öffnen, der in `invId` (Standard: eigenes Inventar) in `slot` liegt
-local function oeffnen(src, slot, invId)
+---Hat außer `src` noch jemand diesen Rucksack offen?
+local function fremdOffen(sid, src)
+    local inv = registriert[sid] and ox:GetInventory(sid)
+    for id in pairs(inv and inv.openedBy or {}) do
+        if tonumber(id) ~= src then return true end
+    end
+    return false
+end
+
+---Rucksack, der in `invId` (Standard: eigenes Inventar) in `slot` liegt, als drittes Fenster zeigen.
+---Das Inventar des Spielers muss offen sein.
+local function zeigen(src, slot, invId)
     invId = tonumber(invId) or invId or src
     slot = tonumber(slot)
     if not slot or not hatZugriff(src, invId) then return false end
@@ -79,36 +89,49 @@ local function oeffnen(src, slot, invId)
         ox:SetMetadata(invId, slot, meta)
     end
     local sid = stashRegistrieren(item.name, meta.rucksack)
-    local stash = ox:GetInventory(sid)
-    if stash and stash.openedBy and next(stash.openedBy) and not stash.openedBy[src] then
+    if fremdOffen(sid, src) then
         notify(src, 'Den Rucksack durchsucht gerade jemand anderes.')
         return false
     end
     offen[sid] = { inv = invId, slot = slot, name = item.name }
-    ox:forceOpenInventory(src, 'stash', sid)
-    return true
+    return ox:SetZweit(src, sid)
 end
 
-lib.callback.register('ds_rucksack:server:oeffnen', function(src, slot, invId)
-    return oeffnen(src, slot, invId)
+---Getragenen Rucksack (eigenes Inventar) zeigen bzw. das dritte Fenster schließen, wenn keiner da ist
+local function getragenZeigen(src)
+    local spieler = ox:GetInventory(src)
+    if not spieler or not spieler.open then return end
+    for slot, item in pairs(spieler.items or {}) do
+        if item and istRucksack(item.name) then
+            if zeigen(src, tonumber(slot) or item.slot) then return end
+        end
+    end
+    ox:SetZweit(src, false)
+end
+
+-- Inventar geöffnet (eigenes, Kofferraum, Lager, Durchsuchen …): getragenen Rucksack dazu
+AddEventHandler('ox_inventory:openedInventory', function(playerId, invId)
+    if not Config.MitInventarOeffnen or istRucksackStash(invId) then return end
+    SetTimeout(0, function() getragenZeigen(playerId) end)
 end)
 
----Erster Rucksack im eigenen Inventar (für das automatische Öffnen mit dem Inventar)
-lib.callback.register('ds_rucksack:server:mitInventar', function(src)
-    if not Config.MitInventarOeffnen then return false end
-    local spieler = ox:GetInventory(src)
-    if not spieler then return false end
-    for slot, item in pairs(spieler.items or {}) do
-        if item and istRucksack(item.name) then return oeffnen(src, tonumber(slot) or item.slot) end
-    end
-    return false
+-- Rechtsklick auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager
+lib.callback.register('ds_rucksack:server:oeffnen', function(src, slot, invId)
+    return zeigen(src, slot, invId)
 end)
 
 -- Item benutzen (Kontextmenü „Benutzen“ oder Hotbar)
 exports('benutzen', function(event, _, inventory, slot)
     if event ~= 'usingItem' then return end
     local src = inventory.id
-    SetTimeout(0, function() oeffnen(src, slot) end)
+    SetTimeout(0, function()
+        local spieler = ox:GetInventory(src)
+        if spieler and spieler.open then
+            zeigen(src, slot)
+        else
+            TriggerClientEvent('ox_inventory:openInventory', src) -- Inventar auf, Rucksack kommt automatisch dazu
+        end
+    end)
     return false -- kein Verbrauch, keine Animation
 end)
 
@@ -138,10 +161,10 @@ local function anzahlBeiSpieler(inv)
     return n
 end
 
-local function rucksackOffen(item)
+---Hat jemand anderes als `src` den Inhalt dieses Rucksacks gerade offen?
+local function rucksackFremdOffen(item, src)
     if not (item and istRucksack(item.name) and item.metadata and item.metadata.rucksack) then return false end
-    local sid = stashId(item.metadata.rucksack)
-    return registriert[sid] and stashOffen(sid)
+    return fremdOffen(stashId(item.metadata.rucksack), src)
 end
 
 ox:registerHook('swapItems', function(p)
@@ -156,9 +179,9 @@ ox:registerHook('swapItems', function(p)
     end
     if istRucksackStash(p.fromInventory) and nach and istRucksack(nach.name) then return false end
 
-    -- geöffneten Rucksack nicht bewegen (Inhalt ist gerade offen)
-    if rucksackOffen(von) or rucksackOffen(nach) then
-        notify(src, 'Erst den Rucksack schließen.')
+    -- Rucksack, den gerade jemand anderes durchsucht, nicht bewegen
+    if rucksackFremdOffen(von, src) or rucksackFremdOffen(nach, src) then
+        notify(src, 'Den Rucksack durchsucht gerade jemand anderes.')
         return false
     end
 
@@ -187,6 +210,11 @@ ox:registerHook('swapItems', function(p)
     -- nach dem Verschieben Gewicht des Inhalts ins Rucksack-Item übernehmen
     for _, inv in ipairs({ p.fromInventory, p.toInventory }) do
         if istRucksackStash(inv) then SetTimeout(0, function() gewichtSync(inv) end) end
+    end
+
+    -- Rucksack selbst verschoben (abgelegt, aufgenommen, umsortiert): drittes Fenster neu zuordnen
+    if (von and istRucksack(von.name)) or (nach and istRucksack(nach.name)) then
+        SetTimeout(0, function() getragenZeigen(src) end)
     end
 end, {})
 
