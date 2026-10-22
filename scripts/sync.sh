@@ -32,7 +32,7 @@ if git diff --cached --quiet; then
 else
   liste="$(git diff --cached --name-status)"
   # Sicherheitsnetz 1: nichts Geheimes / Laufzeitdaten
-  if grep -Eiq '(secrets\.cfg|\.env$|\.sql$|txData/|server-data/cache/|\.log$)' <<<"$liste"; then
+  if grep -Eiq '(secrets\.cfg|\.env$|\.sql$|txData/|server-data/cache/|server-data/db/|\.replxx_history|\.log$)' <<<"$liste"; then
     git reset -q
     die "Darunter sind Geheimnisse oder Laufzeitdaten (secrets.cfg, .env, .sql, cache, Logs). Abgebrochen – bitte prüfen."
   fi

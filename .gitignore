@@ -4,6 +4,9 @@ server-data/secrets.cfg
 
 # Laufzeitdaten von FXServer / txAdmin
 server-data/cache/
+server-data/db/
+server-data/.replxx_history
+*.bkp
 txData/
 fxserver/
 *.log
