@@ -332,18 +332,18 @@ local function diagnose(src, veh, raeder, scheiben)
     local hasTools = itemCount(src, Config.Werkzeug) > 0
     local teile = {}
     if Entity(veh).state.ds_fehlbetankung then
-        teile[1] = { key = 'tank', label = 'Kraftstoff', wert = 0, aktion = 'Falscher Kraftstoff im Tank – abpumpen', knopf = 'Abpumpen',
+        teile[1] = { key = 'tank', label = 'Kraftstoff', wert = 0, aktion = 'Falscher Kraftstoff im Tank – abpumpen', knopf = 'Abpumpen', zustand = 'Fehlbetankung',
             grund = not hasTools and 'Werkzeugkasten fehlt' or nil }
     end
     local tuning = Entity(veh).state.ds_tuning
     if tuning then
         teile[#teile + 1] = { key = 'tuning', label = 'Tuning-Einbau', wert = 0, aktion = ('Bestellte Teile: %s – Einbau ausstehend, Motor gesperrt'):format(tuningText(tuning)),
-            knopf = 'Einbauen', grund = not hasTools and 'Werkzeugkasten fehlt' or nil }
+            knopf = 'Einbauen', zustand = 'Einbau ausstehend', grund = not hasTools and 'Werkzeugkasten fehlt' or nil }
     end
     scheiben = clamp(math.floor(tonumber(scheiben) or 0), 0, 6)
     if scheiben > 0 then
         local c = Config.Scheiben
-        local entry = { key = c.key, label = c.label, wert = math.max(0, 100 - scheiben * 25), item = c.item, ziel = 100, menge = scheiben,
+        local entry = { key = c.key, label = c.label, wert = math.max(0, 100 - scheiben * 25), item = c.item, ziel = 100, menge = scheiben, zustand = ('%d zerbrochen'):format(scheiben),
             vorhanden = itemCount(src, c.item), itemLabel = exports.ox_inventory:Items(c.item)?.label or c.item }
         if not hasTools then entry.grund = 'Werkzeugkasten fehlt' elseif entry.vorhanden < entry.menge then entry.grund = 'Teile fehlen' end
         teile[#teile + 1] = entry
@@ -1308,6 +1308,45 @@ exports('notfallkit', function(event, _, inventory)
     if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 6.0 then return false end
     mindestens(veh, src, Config.Notreparatur, true)
     log(('%s nutzt ein Pannen-Notfallset (%s)'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
+end)
+
+-- Probefahrt-Protokoll: Messwerte vom Fahrer, Befunde aus dem tatsächlichen Zustand
+lib.callback.register('ds_mechaniker:server:probefahrt', function(src, netId, m)
+    if not isMechanic(src) then return false, 'Nur Mechaniker im Dienst.' end
+    local veh = vehicleFromNet(netId)
+    if not veh or type(m) ~= 'table' or GetPedInVehicleSeat(veh, -1) ~= GetPlayerPed(src) then return false, 'Du musst am Steuer sitzen.' end
+    local km, vmax, bremsweg = clamp(tonumber(m.km) or 0, 0, 50), clamp(tonumber(m.vmax) or 0, 0, 500), clamp(tonumber(m.bremsweg) or 0, 0, 200)
+    local state = ensureZustand(veh)
+    local motor, karosserie = healthPercent(veh)
+    local w = function(k) return wertVon(veh, state, k) end
+    local befunde = {}
+    local function add(stufe, text) befunde[#befunde + 1] = { stufe = stufe, text = text } end
+    local bw = ('%.1f m'):format(bremsweg):gsub('%.', ',')
+    if bremsweg > 16 then add('schlecht', ('Bremsweg aus 50 km/h: %s – deutlich zu lang (Soll ≤ 13 m)'):format(bw))
+    elseif bremsweg > 13.5 then add('warnung', ('Bremsweg aus 50 km/h: %s – etwas lang'):format(bw))
+    else add('gut', ('Bremsweg aus 50 km/h: %s – in Ordnung'):format(bw)) end
+    if w('reifen') <= 0 then add('schlecht', 'Reifen platt – Fahrzeug zieht stark zur Seite')
+    elseif w('reifen') < 25 then add('schlecht', 'Lautes Abrollgeräusch, schwimmt in Kurven – Profil am Ende')
+    elseif w('reifen') < 50 then add('warnung', 'Reifen leicht laut – Profil bald erneuern') end
+    if motor < 40 then add('schlecht', 'Motor läuft unrund, deutlicher Leistungsverlust')
+    elseif motor < 70 then add('warnung', 'Motor ruckelt beim Beschleunigen') end
+    if w('oel') < 20 then add('schlecht', 'Öldruck-Warnleuchte flackert')
+    elseif w('oel') < 40 then add('warnung', 'Ölstand niedrig – Ölwechsel bald fällig') end
+    if w('kuehlung') < 30 then add('schlecht', 'Motortemperatur steigt stark an')
+    elseif w('kuehlung') < 50 then add('warnung', 'Temperatur etwas erhöht') end
+    if w('getriebe') < 30 then add('schlecht', 'Kupplung rutscht, Gänge springen heraus')
+    elseif w('getriebe') < 55 then add('warnung', 'Schaltung hakt leicht') end
+    if karosserie < 60 then add('warnung', 'Klappergeräusche von der Karosserie') end
+    local probleme = 0
+    for _, b in ipairs(befunde) do if b.stufe ~= 'gut' then probleme = probleme + 1 end end
+    if probleme == 0 then add('gut', 'Keine Auffälligkeiten – Fahrzeug fährt einwandfrei') end
+    Entity(veh).state:set('ds_probefahrt', {
+        zeit = os.date('%d.%m. %H:%M'), mechaniker = charName(src),
+        km = math.floor(km * 10 + 0.5) / 10, vmax = math.floor(vmax), bremsweg = math.floor(bremsweg * 10 + 0.5) / 10, befunde = befunde,
+    }, true)
+    arbeit[src] = arbeit[src] or {}
+    table.insert(arbeit[src], { text = 'Probefahrt mit Protokoll', betrag = 60 })
+    return true, probleme == 0 and 'Probefahrt beendet – keine Auffälligkeiten.' or ('Probefahrt beendet – %d Befund(e), siehe Diagnose.'):format(probleme)
 end)
 
 lib.callback.register('ds_mechaniker:server:waschStart', function(src, netId)

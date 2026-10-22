@@ -166,6 +166,16 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
 .order { padding: 10px 12px; border-radius: 12px; background: var(--glass); border: 1px solid var(--stroke); font-weight: 600; font-size: 13px; }
 .order:hover { background: var(--glass-2); }
 
+/* Probefahrt-Protokoll */
+.protokoll { padding: 18px; border-radius: 20px; background: var(--glass); display: flex; flex-direction: column; gap: 10px; animation: pop .35s both; }
+.protokoll .kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.protokoll .werte { display: flex; gap: 18px; color: var(--muted); font-size: 13px; }
+.protokoll .werte b { color: var(--text); font-size: 16px; }
+.befund { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
+.befund::before { content: ''; width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--good); }
+.befund.warnung::before { background: var(--warn); }
+.befund.schlecht::before { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+
 /* Teile bestellen */
 .shop { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; min-height: 0; }
 .shop-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }

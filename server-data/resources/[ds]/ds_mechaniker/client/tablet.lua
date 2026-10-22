@@ -137,6 +137,68 @@ local function hauptuntersuchung()
 end
 
 ---------------------------------------------------------------------------
+-- Probefahrt: Strecke, Höchstgeschwindigkeit und echten Bremsweg messen
+---------------------------------------------------------------------------
+
+local probefahrtLaeuft = false
+
+local function probefahrt(veh)
+    if probefahrtLaeuft then return end
+    probefahrtLaeuft = true
+    local cfg = Config.Probefahrt
+    wNotify(('Probefahrt: einsteigen, mind. %s km fahren und einmal aus über %d km/h voll bremsen.'):format(tostring(cfg.km):gsub('%.', ','), cfg.bremstestAb), 'inform')
+    local ende = GetGameTimer() + cfg.limit * 1000
+    -- warten, bis man am Steuer sitzt
+    while GetGameTimer() < ende and not (cache.vehicle == veh and cache.seat == -1) do
+        if not DoesEntityExist(veh) then break end
+        Wait(500)
+    end
+    if cache.vehicle ~= veh then
+        probefahrtLaeuft = false
+        return wNotify('Probefahrt abgebrochen.', 'error')
+    end
+    local strecke, vmax, bremsweg = 0.0, 0.0, nil
+    local last = GetEntityCoords(veh)
+    local bremsStart, bremsV0, ausgestiegen
+    local shown
+    while GetGameTimer() < ende and DoesEntityExist(veh) do
+        Wait(100)
+        local pos = GetEntityCoords(veh)
+        if cache.vehicle == veh then
+            ausgestiegen = nil
+            local v = GetEntitySpeed(veh)
+            strecke = strecke + #(pos - last)
+            vmax = math.max(vmax, v * 3.6)
+            -- Bremstest: aus mind. X km/h mit voller Bremse bis zum Stillstand
+            local bremst = IsControlPressed(0, 72) and GetEntitySpeedVector(veh, true).y > 0
+            if not bremsStart and bremst and v * 3.6 >= cfg.bremstestAb then
+                bremsStart, bremsV0 = pos, v * 3.6
+            elseif bremsStart and not bremst then
+                bremsStart = nil
+            elseif bremsStart and v < 0.5 then
+                -- auf 50 km/h umrechnen (Bremsweg wächst mit dem Quadrat der Geschwindigkeit)
+                bremsweg = #(pos - bremsStart) * (50 / bremsV0) ^ 2
+                bremsStart = nil
+                wNotify(('Bremstest: %s m aus 50 km/h (umgerechnet)'):format(('%.1f'):format(bremsweg):gsub('%.', ',')), 'inform')
+            end
+        else
+            ausgestiegen = ausgestiegen or GetGameTimer()
+            if GetGameTimer() - ausgestiegen > 30000 then break end
+        end
+        last = pos
+        local text = ('Probefahrt: %s / %s km · Bremstest: %s'):format(('%.1f'):format(strecke / 1000):gsub('%.', ','), tostring(cfg.km):gsub('%.', ','),
+            bremsweg and 'erledigt' or ('aus über %d km/h voll bremsen'):format(cfg.bremstestAb))
+        if text ~= shown then lib.showTextUI(text, { icon = 'gauge-high', position = 'top-center' }) shown = text end
+        if strecke / 1000 >= cfg.km and bremsweg then break end
+    end
+    lib.hideTextUI()
+    probefahrtLaeuft = false
+    if strecke / 1000 < cfg.km or not bremsweg then return wNotify('Probefahrt nicht vollständig – kein Protokoll.', 'error') end
+    local ok, msg = lib.callback.await('ds_mechaniker:server:probefahrt', false, VehToNet(veh), { km = strecke / 1000, vmax = vmax, bremsweg = bremsweg })
+    wNotify(msg or 'Fehler.', ok and 'success' or 'error')
+end
+
+---------------------------------------------------------------------------
 -- NUI
 ---------------------------------------------------------------------------
 
@@ -181,6 +243,14 @@ RegisterNUICallback('reparieren', function(data, cb)
     if type(data) ~= 'table' or type(data.key) ~= 'string' then return end
     schliessen()
     CreateThread(function() reparieren(data.key) end)
+end)
+
+RegisterNUICallback('probefahrt', function(_, cb)
+    cb(true)
+    if not diag or not DoesEntityExist(diag.veh) then return end
+    local veh = diag.veh
+    schliessen()
+    CreateThread(function() probefahrt(veh) end)
 end)
 
 RegisterNUICallback('hu', function(_, cb)

@@ -138,11 +138,11 @@ function partCard(p, i, elektro) {
     const gauge = el('div', 'gauge');
     gauge.style.setProperty('--c', off ? 'var(--muted)' : color(v));
     requestAnimationFrame(() => setTimeout(() => gauge.style.setProperty('--p', off ? 0 : v), 50));
-    gauge.append(el('b', '', off ? '–' : v + '%'));
+    gauge.append(el('b', '', off ? '–' : p.aktion ? '!' : v + '%'));
     top.append(gauge);
     const info = el('div');
     info.append(el('div', 'name', p.label));
-    info.append(el('div', 'state', off ? 'Elektrofahrzeug' : statusText(v)));
+    info.append(el('div', 'state', off ? 'Elektrofahrzeug' : p.zustand || statusText(v)));
     top.append(info);
     card.append(top);
 
@@ -219,6 +219,20 @@ async function loadDiagnose() {
     const parts = $('parts');
     parts.replaceChildren();
     d.daten.teile.forEach((p, i) => parts.append(partCard(p, i, d.fahrzeug.elektro)));
+    const prot = $('protokoll');
+    const pf = d.daten.probefahrt;
+    prot.classList.toggle('hidden', !pf);
+    prot.replaceChildren();
+    if (pf) {
+        const kopf = el('div', 'kopf');
+        kopf.append(el('div', 'label', `Probefahrt-Protokoll · ${pf.zeit} · ${pf.mechaniker}`));
+        const werte = el('div', 'werte');
+        [[`${String(pf.km).replace('.', ',')} km`, 'Strecke'], [`${pf.vmax} km/h`, 'Höchstgeschw.'], [`${String(pf.bremsweg).replace('.', ',')} m`, 'Bremsweg (50 km/h)']]
+            .forEach(([v, l]) => { const s = el('span', '', l + ' '); s.append(el('b', '', v)); werte.append(s); });
+        kopf.append(werte);
+        prot.append(kopf);
+        (pf.befunde || []).forEach((b) => prot.append(el('div', 'befund ' + b.stufe, b.text)));
+    }
 }
 
 $('btn-verbinden').addEventListener('click', async () => {
@@ -230,6 +244,7 @@ $('btn-verbinden').addEventListener('click', async () => {
 });
 $('btn-trennen').addEventListener('click', async () => { await post('trennen'); loadDiagnose(); });
 $('btn-hu').addEventListener('click', () => post('hu'));
+$('btn-probefahrt').addEventListener('click', () => post('probefahrt'));
 
 /* ---------------- Aufträge ---------------- */
 

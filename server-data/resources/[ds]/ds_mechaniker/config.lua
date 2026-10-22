@@ -96,6 +96,9 @@ Config.Scheiben = { key = 'scheiben', label = 'Scheiben', item = 'autoscheibe', 
 Config.TuningEinbau = { key = 'tuning', label = 'Tuning-Einbau', minZeit = 25, lohn = 250 }
 Config.TuningGruppen = { motor = 'Motor/Turbo', bremsen = 'Bremsen', getriebe = 'Getriebe', fahrwerk = 'Fahrwerk', anbau = 'Anbauteile/Felgen', lack = 'Lack' }
 
+-- Probefahrt (Werkstatt-Tablet → Diagnose): Strecke in km, Bremstest ab km/h, Zeitlimit in Sekunden
+Config.Probefahrt = { km = 1.0, bremstestAb = 50, limit = 8 * 60 }
+
 -- Waschen (alle Spieler, Item aus dem 24/7)
 Config.Waschen = { item = 'autoshampoo', minZeit = 18 }
 
