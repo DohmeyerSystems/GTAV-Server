@@ -101,12 +101,33 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); animation: pop .3s both; }
 .row .t { font-weight: 600; }
 .row .s { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.row .acts { display: flex; gap: 8px; flex: none; }
+.row .acts { display: flex; gap: 8px; flex: none; align-items: center; }
 .list.big .row { padding: 16px 18px; }
 .status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--glass-2); white-space: nowrap; }
 .status.unterwegs, .status.kommissionierung { color: var(--warn); }
 .status.abholbereit { color: var(--a2); }
 .status.geliefert, .status.abgeholt { color: var(--good); }
+
+/* Aufträge */
+.sec-head { display: flex; justify-content: space-between; align-items: center; }
+.primary.small { padding: 9px 14px; font-size: 14px; border-radius: 12px; }
+.row .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.row .tag { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--glass-2); color: var(--text); }
+.status.offen { color: var(--warn); }
+.status.arbeit { color: var(--a2); }
+.status.fertig { color: var(--good); }
+.main { position: relative; }
+.sheet { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: rgba(6, 4, 20, .55); animation: fade .2s both; }
+.sheet-card { width: min(760px, 100%); max-height: 100%; overflow-y: auto; padding: 24px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px;
+    background: linear-gradient(145deg, rgba(34, 26, 74, .98), rgba(12, 16, 36, .98)); border: 1px solid var(--stroke); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); animation: pop .3s both; }
+.sheet-card h2 { font-size: 22px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.field textarea { width: 100%; padding: 11px 12px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--stroke); font-size: 14px; outline: none; resize: vertical; font-family: inherit; color: inherit; }
+.field textarea:focus { border-color: var(--a2); box-shadow: 0 0 0 3px rgba(34, 211, 238, .18); }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.check { padding: 8px 12px; border-radius: 12px; background: var(--glass); border: 1px solid var(--stroke); font-size: 13px; font-weight: 600; color: var(--muted); transition: .15s; }
+.check.on { color: var(--text); border-color: var(--a2); background: rgba(34, 211, 238, .14); }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
 /* Diagnose */
 .empty-state { margin: auto; max-width: 440px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }

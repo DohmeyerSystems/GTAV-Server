@@ -64,7 +64,27 @@ end
 
 local Utils = require 'modules.utils.client'
 
+-- [ds] Verkäufer zusätzlich mit [E] ansprechbar (nicht nur per ox_target)
+local function nearbyShop(point)
+	local show = point.currentDistance < (point.shopDistance or 2.0) and not cache.vehicle and not LocalPlayer.state.invOpen
+	if show and not point.textShown then
+		lib.showTextUI(('[E] %s'):format(point.label), { icon = 'basket-shopping' })
+		point.textShown = true
+	elseif not show and point.textShown then
+		lib.hideTextUI()
+		point.textShown = false
+	end
+	if show and IsControlJustReleased(0, 38) then
+		client.openInventory('shop', { id = point.invId, type = point.type })
+	end
+end
+
 local function onExitShop(point)
+	if point.textShown then
+		lib.hideTextUI()
+		point.textShown = false
+	end
+
 	local entity = point.entity
 
 	if not entity then return end
@@ -151,6 +171,7 @@ local function refreshShops()
 							iconColor = target.iconColor,
 							onEnter = onEnterShop,
 							onExit = onExitShop,
+							nearby = nearbyShop,
 							shopDistance = target.distance,
 						})
 					else

@@ -26,6 +26,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
+| **E** / Alt-Taste am Verkäufer (24/7, Getränkemarkt, YouTool, Ammu-Nation) | Laden öffnen (Essen, Getränke, Erste Hilfe, Pannen-Notfallset …) | ox_inventory |
 | `/pannenhilfe` oder **Z** → Pannenhilfe rufen | Mechaniker rufen (Panne/Abschleppen); ist keiner im Dienst, kommt der NPC-Pannendienst | ds_mechaniker |
 | Item **Pannen-Notfallset** benutzen | Notreparatur am Fahrzeug (fahrbereit bis zur Werkstatt), gibt es im 24/7 | ds_mechaniker |
 | **E** in einer LS-Customs-Halle (am Steuer) | Werkstatt-Notdienst (NPC), nur wenn kein Mechaniker im Dienst | ds_mechaniker |
@@ -82,6 +83,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **E** an der Markierung (Arbeitsschritte) | Nächsten Arbeitsschritt ausführen; **X** bricht die Arbeit ab | ds_mechaniker |
 | **1–5** / Klick · **Leertaste** halten · **Enter** | Minispiele: Radmuttern über Kreuz · Öl/Kühlmittel einfüllen · Messstab prüfen | ds_mechaniker |
 | **Z** → Werkstatt-Aufträge | Öffnet das Tablet bei den Aufträgen | ds_mechaniker |
+| Tablet → Aufträge → **+ Auftrag anlegen** | Werkstatt-Auftrag für Kunden in der Halle, am Telefon oder das eigene Auto (Kunde, Kennzeichen, Arbeiten, Termin); Status Offen → In Arbeit → Fertig (Kunde wird benachrichtigt) → Abgeschlossen | ds_mechaniker |
 | **E** am Fahrzeug in LS Customs | Tuning (Teile zahlt das Firmenkonto, Kunde bekommt eine Rechnung) | qbx_customs |
 
 ## Team

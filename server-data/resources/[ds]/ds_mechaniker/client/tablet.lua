@@ -221,6 +221,29 @@ RegisterNUICallback('erledigt', function(data, cb)
     cb({ ok = true, message = ('Auftrag #%d erledigt.'):format(data.id) })
 end)
 
+RegisterNUICallback('auftragDaten', function(_, cb)
+    local d = lib.callback.await('ds_mechaniker:server:auftragDaten', false) or {}
+    -- Kennzeichen vorschlagen: angeschlossenes Fahrzeug, sonst das nächste in der Nähe
+    pruefeVerbindung()
+    local veh = diag and diag.veh or lib.getClosestVehicle(GetEntityCoords(cache.ped), 6.0, false)
+    if veh and DoesEntityExist(veh) then d.kennzeichen = GetVehicleNumberPlateText(veh):gsub('^%s+', ''):gsub('%s+$', '') end
+    cb(d)
+end)
+
+RegisterNUICallback('auftragAnlegen', function(data, cb)
+    local ok, msg = lib.callback.await('ds_mechaniker:server:auftragAnlegen', false, data)
+    cb({ ok = ok, message = msg })
+end)
+
+RegisterNUICallback('werkstattAuftraege', function(_, cb)
+    cb({ liste = lib.callback.await('ds_mechaniker:server:werkstattAuftraege', false) or {} })
+end)
+
+RegisterNUICallback('auftragStatus', function(data, cb)
+    local ok, msg = lib.callback.await('ds_mechaniker:server:auftragStatus', false, data.id, data.aktion)
+    cb({ ok = ok, message = msg })
+end)
+
 RegisterNUICallback('katalog', function(_, cb)
     cb(lib.callback.await('ds_mechaniker:server:katalog', false) or {})
 end)

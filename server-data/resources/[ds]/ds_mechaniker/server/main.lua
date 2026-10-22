@@ -811,6 +811,7 @@ lib.callback.register('ds_mechaniker:server:tablet', function(src)
     for _, a in pairs(auftraege) do
         if now - a.zeit <= Config.Ruf.ablauf then offen = offen + 1 end
     end
+    offen = offen + (MySQL.scalar.await("SELECT COUNT(*) FROM ds_werkstatt_auftraege WHERE job = ? AND status IN ('offen', 'arbeit')", { Config.Job }) or 0)
     local unterwegs = MySQL.scalar.await("SELECT COUNT(*) FROM ds_werkstatt_bestellungen WHERE job = ? AND status IN ('unterwegs', 'kommissionierung', 'abholbereit')", { Config.Job }) or 0
     return {
         name = charName(src), rang = job.grade.name, level = job.grade.level, dienst = job.onduty, chef = job.isboss,
@@ -937,6 +938,142 @@ lib.callback.register('ds_mechaniker:server:erledigt', function(src, id)
         auftraege[id] = nil
     end
     return true
+end)
+
+---------------------------------------------------------------------------
+-- Werkstatt-Aufträge (vom Mechaniker angelegt: Kunde in der Halle, Anruf, Termin)
+---------------------------------------------------------------------------
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_werkstatt_auftraege` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `job` varchar(50) NOT NULL,
+            `werkstatt` varchar(20) NOT NULL,
+            `kunde` varchar(100) NOT NULL,
+            `citizenid` varchar(50) DEFAULT NULL,
+            `telefon` varchar(30) DEFAULT NULL,
+            `kennzeichen` varchar(12) DEFAULT NULL,
+            `arbeiten` longtext NOT NULL,
+            `notiz` varchar(500) DEFAULT NULL,
+            `termin` varchar(60) DEFAULT NULL,
+            `status` varchar(20) NOT NULL DEFAULT 'offen',
+            `ersteller` varchar(100) NOT NULL,
+            `mechaniker` varchar(100) DEFAULT NULL,
+            `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+            `aktualisiert` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+            PRIMARY KEY (`id`),
+            KEY `job_status` (`job`, `status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local AUFTRAG_STATUS = { offen = 'Offen', arbeit = 'In Arbeit', fertig = 'Fertig – abholbereit', abgeschlossen = 'Abgeschlossen' }
+local function textFeld(v, max) return type(v) == 'string' and v:gsub('^%s+', ''):gsub('%s+$', ''):sub(1, max) or '' end
+
+lib.callback.register('ds_mechaniker:server:auftragDaten', function(src)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.name ~= Config.Job then return end
+    local ped = GetPlayerPed(src)
+    -- man selbst zuerst (eigenes Fahrzeug in die Werkstatt geben)
+    local leute = { { id = src, name = charName(src), telefon = p.PlayerData.charinfo.phone, selbst = true } }
+    for _, other in ipairs(GetPlayers()) do
+        other = tonumber(other)
+        local op = other ~= src and getPlayer(other)
+        if op and #(GetEntityCoords(GetPlayerPed(other)) - GetEntityCoords(ped)) < 10.0 then
+            leute[#leute + 1] = { id = other, name = charName(other), telefon = op.PlayerData.charinfo.phone }
+        end
+    end
+    local werkstaetten, teile = {}, {}
+    for _, w in ipairs(Config.Werkstaetten) do werkstaetten[#werkstaetten + 1] = { id = w.id, label = w.label } end
+    for _, t in ipairs(Config.Teile) do teile[#teile + 1] = { key = t.key, label = t.label } end
+    teile[#teile + 1] = { key = 'hu', label = 'Hauptuntersuchung' }
+    teile[#teile + 1] = { key = 'tuning', label = 'Tuning' }
+    teile[#teile + 1] = { key = 'abschleppen', label = 'Abschleppen' }
+    return { leute = leute, werkstaetten = werkstaetten, teile = teile, hier = (inWerkstatt(src) or {}).id }
+end)
+
+lib.callback.register('ds_mechaniker:server:auftragAnlegen', function(src, d)
+    local ok, player = isMechanic(src)
+    if not ok then return false, 'Nur Mechaniker im Dienst.' end
+    if type(d) ~= 'table' then return false, 'Ungültige Angaben.' end
+    local w = Config.WerkstattById(d.werkstatt)
+    if not w then return false, 'Werkstatt wählen.' end
+    local kunde, citizenid, telefon = textFeld(d.kunde, 100), nil, textFeld(d.telefon, 30)
+    local ziel = tonumber(d.spieler)
+    if ziel then
+        local kp = getPlayer(ziel)
+        if not kp or #(GetEntityCoords(GetPlayerPed(ziel)) - GetEntityCoords(GetPlayerPed(src))) > 15.0 then return false, 'Kunde nicht mehr in der Nähe.' end
+        kunde, citizenid = charName(ziel), kp.PlayerData.citizenid
+        if telefon == '' then telefon = kp.PlayerData.charinfo.phone or '' end
+    end
+    if #kunde < 2 then return false, 'Kundennamen eingeben oder Kunden in der Nähe wählen.' end
+    local erlaubt = { hu = true, tuning = true, abschleppen = true }
+    for _, t in ipairs(Config.Teile) do erlaubt[t.key] = true end
+    local arbeiten = {}
+    for _, k in ipairs(type(d.arbeiten) == 'table' and d.arbeiten or {}) do
+        if erlaubt[k] and #arbeiten < 12 then arbeiten[#arbeiten + 1] = k end
+    end
+    local notiz = textFeld(d.notiz, 500)
+    if #arbeiten == 0 and #notiz < 3 then return false, 'Arbeiten ankreuzen oder beschreiben.' end
+    local kennzeichen = textFeld(d.kennzeichen, 12):upper()
+    local id = MySQL.insert.await('INSERT INTO ds_werkstatt_auftraege (job, werkstatt, kunde, citizenid, telefon, kennzeichen, arbeiten, notiz, termin, ersteller) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', {
+        Config.Job, w.id, kunde, citizenid, telefon ~= '' and telefon or nil, kennzeichen ~= '' and kennzeichen or nil,
+        json.encode(arbeiten), notiz ~= '' and notiz or nil, textFeld(d.termin, 60) ~= '' and textFeld(d.termin, 60) or nil, charName(src),
+    })
+    if not id then return false, 'Auftrag konnte nicht gespeichert werden.' end
+    for _, m in ipairs(mechanicsOnDuty()) do
+        if m ~= src then notify(m, ('Neuer Werkstatt-Auftrag #%d (%s): %s%s'):format(id, w.label, kunde, kennzeichen ~= '' and (' – ' .. kennzeichen) or ''), 'inform') end
+    end
+    if citizenid and ziel and ziel ~= src then notify(ziel, ('Dein Auftrag #%d bei %s ist angelegt. Wir melden uns, wenn das Fahrzeug fertig ist.'):format(id, w.label), 'success', w.label) end
+    log(('%s legt Werkstatt-Auftrag #%d an: %s, %s'):format(charName(src), id, kunde, kennzeichen), { source = src })
+    return true, ('Auftrag #%d angelegt.'):format(id)
+end)
+
+lib.callback.register('ds_mechaniker:server:werkstattAuftraege', function(src)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.name ~= Config.Job then return end
+    local rows = MySQL.query.await("SELECT id, werkstatt, kunde, telefon, kennzeichen, arbeiten, notiz, termin, status, ersteller, mechaniker, UNIX_TIMESTAMP(erstellt) AS erstellt FROM ds_werkstatt_auftraege WHERE job = ? AND status <> 'abgeschlossen' ORDER BY FIELD(status, 'arbeit', 'offen', 'fertig'), id DESC LIMIT 40", { Config.Job }) or {}
+    local labels = {}
+    for _, t in ipairs(Config.Teile) do labels[t.key] = t.label end
+    labels.hu, labels.tuning, labels.abschleppen = 'Hauptuntersuchung', 'Tuning', 'Abschleppen'
+    local list = {}
+    for _, r in ipairs(rows) do
+        local arbeiten = {}
+        for _, k in ipairs(json.decode(r.arbeiten) or {}) do arbeiten[#arbeiten + 1] = labels[k] or k end
+        local w = Config.WerkstattById(r.werkstatt)
+        list[#list + 1] = {
+            id = r.id, werkstatt = w and w.label or r.werkstatt, kunde = r.kunde, telefon = r.telefon, kennzeichen = r.kennzeichen,
+            arbeiten = arbeiten, notiz = r.notiz, termin = r.termin, status = r.status, statusText = AUFTRAG_STATUS[r.status] or r.status,
+            ersteller = r.ersteller, mechaniker = r.mechaniker, tage = math.floor((os.time() - (r.erstellt or os.time())) / 86400),
+        }
+    end
+    return list
+end)
+
+lib.callback.register('ds_mechaniker:server:auftragStatus', function(src, id, aktion)
+    if not isMechanic(src) then return false, 'Nur Mechaniker im Dienst.' end
+    local row = MySQL.single.await("SELECT id, werkstatt, kunde, citizenid, kennzeichen, status FROM ds_werkstatt_auftraege WHERE id = ? AND job = ? AND status <> 'abgeschlossen'", { tonumber(id) or 0, Config.Job })
+    if not row then return false, 'Auftrag nicht gefunden.' end
+    local name = charName(src)
+    if aktion == 'uebernehmen' then
+        MySQL.update.await("UPDATE ds_werkstatt_auftraege SET status = 'arbeit', mechaniker = ? WHERE id = ?", { name, row.id })
+        return true, ('Auftrag #%d übernommen.'):format(row.id)
+    elseif aktion == 'fertig' then
+        MySQL.update.await("UPDATE ds_werkstatt_auftraege SET status = 'fertig', mechaniker = COALESCE(mechaniker, ?) WHERE id = ?", { name, row.id })
+        local w = Config.WerkstattById(row.werkstatt)
+        local kunde = row.citizenid and exports.qbx_core:GetPlayerByCitizenId(row.citizenid)
+        if kunde then
+            notify(kunde.PlayerData.source, ('Dein Fahrzeug%s ist fertig und kann bei %s abgeholt werden (Auftrag #%d).'):format(
+                row.kennzeichen and (' ' .. row.kennzeichen) or '', w and w.label or Config.Firma, row.id), 'success', Config.Firma)
+        end
+        return true, kunde and ('Auftrag #%d fertig – %s wurde benachrichtigt.'):format(row.id, row.kunde) or ('Auftrag #%d fertig. Kunde ist nicht in der Stadt – bitte anrufen.'):format(row.id)
+    elseif aktion == 'abschliessen' then
+        MySQL.update.await("UPDATE ds_werkstatt_auftraege SET status = 'abgeschlossen' WHERE id = ?", { row.id })
+        log(('%s schließt Werkstatt-Auftrag #%d ab (%s)'):format(name, row.id, row.kunde), { source = src })
+        return true, ('Auftrag #%d abgeschlossen.'):format(row.id)
+    end
+    return false, 'Unbekannte Aktion.'
 end)
 
 ---------------------------------------------------------------------------

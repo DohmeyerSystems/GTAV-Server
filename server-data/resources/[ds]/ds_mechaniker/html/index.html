@@ -119,6 +119,12 @@
 
                     <!-- Aufträge -->
                     <section class="view" data-view="auftraege">
+                        <div class="sec-head">
+                            <div class="label">Werkstatt-Aufträge</div>
+                            <button class="primary small" id="btn-neu">+ Auftrag anlegen</button>
+                        </div>
+                        <div class="list big" id="wa-list"></div>
+                        <div class="label">Pannenhilfe &amp; Abschleppen (Rufe per /pannenhilfe)</div>
                         <div class="list big" id="au-list"></div>
                     </section>
 
@@ -174,6 +180,27 @@
                             <p class="hint">Der Kunde bezahlt mit /rechnungen oder im Tablet. 10 % Provision gehen an dich.</p>
                         </div>
                     </section>
+                    <!-- Auftrag anlegen -->
+                    <div class="sheet hidden" id="form">
+                        <div class="sheet-card">
+                            <div class="eyebrow">Neuer Werkstatt-Auftrag</div>
+                            <h2>Auftrag anlegen</h2>
+                            <div class="form-grid">
+                                <label class="field"><span>Kunde</span><select id="f-spieler"></select></label>
+                                <label class="field" id="f-name-wrap"><span>Name des Kunden</span><input id="f-name" maxlength="100" placeholder="Vor- und Nachname"></label>
+                                <label class="field"><span>Telefon</span><input id="f-telefon" maxlength="30" placeholder="optional"></label>
+                                <label class="field"><span>Kennzeichen</span><input id="f-kennzeichen" maxlength="12" placeholder="z. B. LS 4821"></label>
+                                <label class="field"><span>Werkstatt</span><select id="f-werkstatt"></select></label>
+                                <label class="field"><span>Termin / Abholung</span><input id="f-termin" maxlength="60" placeholder="z. B. heute 18 Uhr"></label>
+                            </div>
+                            <div class="field"><span>Arbeiten</span><div class="checks" id="f-arbeiten"></div></div>
+                            <label class="field"><span>Beschreibung / Notiz</span><textarea id="f-notiz" maxlength="500" rows="3" placeholder="Was sagt der Kunde? z. B. quietscht beim Bremsen, Ölwechsel fällig"></textarea></label>
+                            <div class="sheet-actions">
+                                <button class="ghost" id="f-abbrechen">Abbrechen</button>
+                                <button class="primary" id="f-anlegen">Auftrag anlegen</button>
+                            </div>
+                        </div>
+                    </div>
                 </main>
             </div>
         </div>

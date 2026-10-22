@@ -34,6 +34,7 @@ Regeln:
 | `[ox]/ox_inventory/data/items.lua` | Lebensmittel/Getränke ergänzt (Brezel, Käsetoast, Hotdog, Döner, Pommes, Donut, Schokoriegel, eCola, Orangensaft, Energy-Drink), Labels deutsch | Realistische Läden; vorher verkaufte der 24/7 das nicht existierende Item `cola` |
 | `[ox]/ox_inventory/data/shops.lua` | Sortimente: 24/7 (Supermarkt), Getränkemarkt, Getränke-/Snack-/Kaffeeautomat, Imbiss; Preise wie im echten Leben | Realismus |
 | `[ox]/ox_inventory/modules/shops/server.lua` | Kartenzahlung: reicht das Bargeld nicht, wird vom Bankkonto bezahlt | Realismus |
+| `[ox]/ox_inventory/data/shops.lua`, `modules/shops/client.lua` | Verkäufer-NPCs hinter der Theke (24/7, Getränkemarkt, YouTool, Ammu-Nation) statt unsichtbarer Mini-Zonen; Verkäufer zusätzlich mit [E] ansprechbar | Läden waren kaum auffindbar/bedienbar |
 | `[qbx]/qbx_smallresources/qbx_consumables/config.lua` | Alle Lebensmittel/Getränke verzehrbar (Sättigung, Animation, Stress, Alkohol-Wirkung) | Kaffee, Bier usw. waren vorher nicht benutzbar |
 | `[ox]/ox_fuel/client/init.lua` | [E] an der Zapfsäule öffnet `ds_tankstelle` (Sorte, Literpreis, Bar/Karte) | Realismus |
 | `[ox]/ox_fuel/server.lua` | `ox_fuel:pay` deaktiviert, wenn `ds_tankstelle` läuft; Kanisterpreis serverseitig | Preis kam vorher vom Client (Betrug möglich) |

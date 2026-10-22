@@ -6,7 +6,7 @@ const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('de-DE');
 const TABS = {
     uebersicht: ['Werkstatt', 'Übersicht'],
     diagnose: ['OBD-Diagnose', 'Fahrzeugdiagnose'],
-    auftraege: ['Pannenhilfe & Abschleppen', 'Aufträge'],
+    auftraege: ['Werkstatt & Pannenhilfe', 'Aufträge'],
     teile: ['Autoteile-Großhandel', 'Teile bestellen'],
     lager: ['Werkstatt-Lager', 'Lagerbestand'],
     rechnung: ['Abrechnung', 'Rechnung stellen'],
@@ -71,6 +71,7 @@ function renderBasis() {
 function setTab(name) {
     if (!TABS[name]) name = 'uebersicht';
     tab = name;
+    $('form').classList.add('hidden');
     document.querySelectorAll('.nav').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === name));
     $('tab-eyebrow').textContent = TABS[name][0];
@@ -224,12 +225,127 @@ $('btn-hu').addEventListener('click', () => post('hu'));
 
 /* ---------------- Aufträge ---------------- */
 
+async function loadWerkstattAuftraege() {
+    const r = await post('werkstattAuftraege');
+    const list = $('wa-list');
+    list.replaceChildren();
+    const a = (r && r.liste) || [];
+    if (!a.length) list.append(el('div', 'empty', 'Keine offenen Werkstatt-Aufträge. Kunde in der Halle oder am Telefon? „+ Auftrag anlegen“.'));
+    a.forEach((x) => {
+        const acts = el('div', 'acts');
+        acts.append(el('span', 'status ' + x.status, x.statusText));
+        const knopf = (text, aktion, cls) => {
+            const b = el('button', cls || 'ghost', text);
+            b.addEventListener('click', async () => {
+                const res = await post('auftragStatus', { id: x.id, aktion });
+                toast((res && res.message) || 'Fehler', res && res.ok ? 'good' : 'bad');
+                loadWerkstattAuftraege();
+            });
+            acts.append(b);
+        };
+        if (x.status === 'offen') knopf('Übernehmen', 'uebernehmen', 'ghost accent');
+        if (x.status === 'offen' || x.status === 'arbeit') knopf('Fertig melden', 'fertig', x.status === 'arbeit' ? 'ghost accent' : 'ghost');
+        if (x.status === 'fertig') {
+            const rb = el('button', 'ghost accent', 'Rechnung');
+            rb.addEventListener('click', () => setTab('rechnung'));
+            acts.append(rb);
+            knopf('Abschließen', 'abschliessen');
+        }
+        const r2 = row(`#${x.id} · ${x.kunde}${x.kennzeichen ? ' · ' + x.kennzeichen : ''}`,
+            [x.werkstatt, x.termin ? `Termin: ${x.termin}` : null, x.telefon ? `Tel. ${x.telefon}` : null,
+                x.mechaniker ? `Mechaniker: ${x.mechaniker}` : `angelegt von ${x.ersteller}`, x.tage > 0 ? `seit ${x.tage} Tag(en)` : null].filter(Boolean).join(' · '), acts);
+        const left = r2.firstChild;
+        if (x.arbeiten.length) {
+            const tags = el('div', 'tags');
+            x.arbeiten.forEach((t) => tags.append(el('span', 'tag', t)));
+            left.append(tags);
+        }
+        if (x.notiz) left.append(el('div', 's', `„${x.notiz}“`));
+        list.append(r2);
+    });
+}
+
+/* Formular „Auftrag anlegen“ */
+let formArbeiten = new Set();
+async function openForm() {
+    const d = (await post('auftragDaten')) || {};
+    formArbeiten = new Set();
+    const sp = $('f-spieler');
+    sp.replaceChildren();
+    (d.leute || []).forEach((p) => {
+        const o = el('option', '', p.selbst ? `${p.name} (ich selbst)` : `${p.name} (in der Nähe)`);
+        o.value = p.id;
+        o.dataset.telefon = p.telefon || '';
+        sp.append(o);
+    });
+    const frei = el('option', '', 'Anderer Kunde (Name eintragen, z. B. Anruf)');
+    frei.value = '';
+    sp.append(frei);
+    const ws = $('f-werkstatt');
+    ws.replaceChildren();
+    (d.werkstaetten || []).forEach((w) => {
+        const o = el('option', '', w.label);
+        o.value = w.id;
+        ws.append(o);
+    });
+    if (d.hier) ws.value = d.hier;
+    const ch = $('f-arbeiten');
+    ch.replaceChildren();
+    (d.teile || []).forEach((t) => {
+        const b = el('button', 'check', t.label);
+        b.addEventListener('click', () => {
+            if (formArbeiten.has(t.key)) formArbeiten.delete(t.key); else formArbeiten.add(t.key);
+            b.classList.toggle('on', formArbeiten.has(t.key));
+        });
+        ch.append(b);
+    });
+    $('f-name').value = '';
+    $('f-telefon').value = '';
+    $('f-kennzeichen').value = d.kennzeichen || '';
+    $('f-termin').value = '';
+    $('f-notiz').value = '';
+    spielerGewaehlt();
+    $('form').classList.remove('hidden');
+}
+
+function spielerGewaehlt() {
+    const sp = $('f-spieler');
+    const frei = !sp.value;
+    $('f-name-wrap').classList.toggle('hidden', !frei);
+    const opt = sp.selectedOptions[0];
+    if (!frei && opt) $('f-telefon').value = opt.dataset.telefon || '';
+}
+
+$('btn-neu').addEventListener('click', openForm);
+$('f-spieler').addEventListener('change', spielerGewaehlt);
+$('f-abbrechen').addEventListener('click', () => $('form').classList.add('hidden'));
+$('f-anlegen').addEventListener('click', async () => {
+    $('f-anlegen').disabled = true;
+    const res = await post('auftragAnlegen', {
+        spieler: $('f-spieler').value ? Number($('f-spieler').value) : null,
+        kunde: $('f-name').value.trim(),
+        telefon: $('f-telefon').value.trim(),
+        kennzeichen: $('f-kennzeichen').value.trim(),
+        werkstatt: $('f-werkstatt').value,
+        termin: $('f-termin').value.trim(),
+        arbeiten: [...formArbeiten],
+        notiz: $('f-notiz').value.trim(),
+    });
+    $('f-anlegen').disabled = false;
+    if (res && res.ok) {
+        toast(res.message, 'good');
+        $('form').classList.add('hidden');
+        loadWerkstattAuftraege();
+    } else toast((res && res.message) || 'Fehlgeschlagen.', 'bad');
+});
+
 async function loadAuftraege() {
+    loadWerkstattAuftraege();
     const r = await post('auftraege');
     const list = $('au-list');
     list.replaceChildren();
     const a = (r && r.liste) || [];
-    if (!a.length) list.append(el('div', 'empty', 'Keine offenen Aufträge. Neue Rufe (/pannenhilfe) erscheinen hier.'));
+    if (!a.length) list.append(el('div', 'empty', 'Keine offenen Rufe. Kunden rufen mit /pannenhilfe oder über das Radialmenü (Z).'));
     a.forEach((x) => {
         const acts = el('div', 'acts');
         const take = el('button', 'ghost accent', x.mechaniker ? 'Route setzen' : 'Annehmen');
@@ -671,6 +787,7 @@ document.addEventListener('keydown', (e) => {
         }
         return;
     }
+    if (open && e.key === 'Escape' && !$('form').classList.contains('hidden')) return $('form').classList.add('hidden');
     if (open && (e.key === 'Escape' || e.key === 'F4')) closeTablet(true);
 });
 
