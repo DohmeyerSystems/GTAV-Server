@@ -19,7 +19,9 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Rechnungen und Bußgelder (`ds_billing`)
 - [ ] Bußgeldkatalog und Rettungsdienst-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`)
 - [ ] Logs auf Discord (Geld, Items, Tode, Admin-Aktionen, Charaktere)
-- [ ] Support-/Report-System (`/report`, Warteschlange fürs Team)
+- [x] Spieler-Tablet (F6) mit Charakter, Rechnungen, Server-Status, Einstellungen (`ds_tablet`)
+- [x] Support-Anfragen aus dem Tablet + `/reports` fürs Team (`ds_tablet`)
+- [ ] Support ausbauen: Antworten an den Spieler, Notizen, Statistik pro Teammitglied
 - [ ] Fahrzeuge: Autohaus, Schlüssel, Kennzeichen/Zulassung
 - [ ] Polizei (LSPD): Dienst, Handschellen, Durchsuchen, Mitnehmen, Asservaten, Gefängnis-Anbindung
 

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Spieler-Tablet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="tablet" class="hidden">
+        <div class="bezel">
+            <div class="screen">
+                <header class="topbar">
+                    <div class="brand">
+                        <span class="dot"></span>
+                        <span id="server-name">Server</span>
+                    </div>
+                    <div class="topbar-right">
+                        <span id="clock">--:--</span>
+                        <button class="icon-btn" id="btn-refresh" title="Aktualisieren">⟳</button>
+                        <button class="icon-btn" id="btn-close" title="Schließen (ESC)">✕</button>
+                    </div>
+                </header>
+
+                <div class="layout">
+                    <nav class="sidebar">
+                        <button class="nav-item active" data-tab="charakter"><span class="nav-icon">👤</span>Charakter</button>
+                        <button class="nav-item" data-tab="rechnungen"><span class="nav-icon">🧾</span>Rechnungen<span class="badge hidden" id="bill-badge">0</span></button>
+                        <button class="nav-item" data-tab="server"><span class="nav-icon">🌐</span>Server &amp; Support</button>
+                        <button class="nav-item" data-tab="einstellungen"><span class="nav-icon">⚙️</span>Einstellungen</button>
+                        <div class="sidebar-footer">Spieler-Menü · OOC</div>
+                    </nav>
+
+                    <main class="content">
+                        <!-- Charakter -->
+                        <section class="tab active" id="tab-charakter">
+                            <h1 id="char-name">–</h1>
+                            <p class="subtitle" id="char-sub">–</p>
+
+                            <div class="cards">
+                                <div class="card stat">
+                                    <span class="label">Bargeld</span>
+                                    <span class="value money" id="char-cash">–</span>
+                                </div>
+                                <div class="card stat">
+                                    <span class="label">Bank</span>
+                                    <span class="value money" id="char-bank">–</span>
+                                </div>
+                                <div class="card stat">
+                                    <span class="label">Offene Rechnungen</span>
+                                    <span class="value" id="char-bills">–</span>
+                                </div>
+                            </div>
+
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Persönliche Daten</h2>
+                                    <dl class="details" id="char-details"></dl>
+                                </div>
+                                <div class="card">
+                                    <h2>Beruf</h2>
+                                    <dl class="details" id="char-job"></dl>
+                                    <h2 class="spaced">Lizenzen</h2>
+                                    <div class="chips" id="char-licences"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Rechnungen -->
+                        <section class="tab" id="tab-rechnungen">
+                            <h1>Rechnungen &amp; Bußgelder</h1>
+                            <p class="subtitle" id="bill-summary">–</p>
+                            <div class="list" id="bill-list"></div>
+                        </section>
+
+                        <!-- Server & Support -->
+                        <section class="tab" id="tab-server">
+                            <h1>Server &amp; Support</h1>
+                            <p class="subtitle">Status der Stadt und direkter Draht zum Team</p>
+                            <div class="cards">
+                                <div class="card stat">
+                                    <span class="label">Spieler online</span>
+                                    <span class="value" id="srv-online">–</span>
+                                </div>
+                                <div class="card stat">
+                                    <span class="label">Polizei im Dienst</span>
+                                    <span class="value" id="srv-police">–</span>
+                                </div>
+                                <div class="card stat">
+                                    <span class="label">Rettungsdienst im Dienst</span>
+                                    <span class="value" id="srv-ems">–</span>
+                                </div>
+                            </div>
+
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Support-Anfrage</h2>
+                                    <label class="field">
+                                        <span>Kategorie</span>
+                                        <select id="report-category"></select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Beschreibung</span>
+                                        <textarea id="report-text" rows="5" maxlength="500" placeholder="Was ist passiert? Wer war beteiligt?"></textarea>
+                                    </label>
+                                    <button class="btn primary" id="report-send">Anfrage senden</button>
+                                    <p class="hint" id="report-feedback"></p>
+                                </div>
+                                <div class="card">
+                                    <h2>Meine Anfragen</h2>
+                                    <div class="list compact" id="report-list"></div>
+                                    <h2 class="spaced">Infos</h2>
+                                    <dl class="details" id="srv-info"></dl>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Einstellungen -->
+                        <section class="tab" id="tab-einstellungen">
+                            <h1>Einstellungen</h1>
+                            <p class="subtitle">Werden nur auf deinem PC gespeichert</p>
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Tablet</h2>
+                                    <label class="toggle">
+                                        <input type="checkbox" id="set-streamer">
+                                        <span>Streamer-Modus (Geld, Konto- und Telefonnummer ausblenden)</span>
+                                    </label>
+                                    <label class="field">
+                                        <span>Größe: <b id="set-scale-value">100</b> %</span>
+                                        <input type="range" id="set-scale" min="70" max="130" step="5">
+                                    </label>
+                                    <div class="field">
+                                        <span>Akzentfarbe</span>
+                                        <div class="swatches" id="set-accent"></div>
+                                    </div>
+                                    <button class="btn" id="btn-hud">HUD-Einstellungen öffnen</button>
+                                </div>
+                                <div class="card">
+                                    <h2>Tastenbelegung</h2>
+                                    <div class="keybinds" id="keybinds"></div>
+                                    <p class="hint">Ändern unter Einstellungen → Tastenbelegung → FiveM.</p>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-box">
+            <h2 id="modal-title"></h2>
+            <p id="modal-text"></p>
+            <div class="modal-actions">
+                <button class="btn" id="modal-cancel">Abbrechen</button>
+                <button class="btn primary" id="modal-confirm">Bestätigen</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

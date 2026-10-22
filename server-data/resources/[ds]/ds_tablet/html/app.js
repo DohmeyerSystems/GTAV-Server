@@ -1,0 +1,353 @@
+'use strict';
+
+// Wichtig: Alle Daten von Spielern (Namen, Gründe, Texte) nur über textContent einsetzen,
+// niemals über innerHTML – sonst könnte jemand über einen Rechnungsgrund HTML/JS einschleusen.
+
+const RESOURCE = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_tablet';
+const ACCENTS = ['#3b82f6', '#22c55e', '#a855f7', '#f59e0b', '#ef4444', '#14b8a6'];
+
+let state = null;
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+}
+
+async function post(name, data = {}) {
+    try {
+        const res = await fetch(`https://${RESOURCE}/${name}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: JSON.stringify(data),
+        });
+        return await res.json();
+    } catch (e) {
+        return null;
+    }
+}
+
+// Leere Lua-Tabellen kommen je nach Serialisierung als {} statt [] an
+const asArray = (value) => (Array.isArray(value) ? value : Object.values(value || {}));
+
+function normalize(data) {
+    data.bills = asArray(data.bills);
+    data.reports = asArray(data.reports);
+    data.reportCategories = asArray(data.reportCategories);
+    data.keybinds = asArray(data.keybinds);
+    data.character.licences = data.character.licences || {};
+    return data;
+}
+
+function money(value) {
+    if (state && state.settings.streamerMode) return '$ •••••';
+    return '$' + Number(value || 0).toLocaleString('de-DE');
+}
+
+function secret(value) {
+    if (state && state.settings.streamerMode) return '•••••';
+    return value || '–';
+}
+
+function hexToRgba(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+function fillDetails(target, rows) {
+    target.replaceChildren();
+    for (const [label, value, cls] of rows) {
+        target.appendChild(el('dt', null, label));
+        target.appendChild(el('dd', cls || null, value));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Rendern
+// ---------------------------------------------------------------------------
+
+function renderCharacter() {
+    const c = state.character;
+    $('char-name').textContent = c.name;
+    $('char-sub').textContent = `Bürger-ID ${c.citizenid} · Server-ID ${state.server.serverId}`;
+    $('char-cash').textContent = money(c.cash);
+    $('char-bank').textContent = money(c.bank);
+
+    const openTotal = state.bills.reduce((sum, b) => sum + b.betrag, 0);
+    $('char-bills').textContent = state.bills.length ? `${state.bills.length} · ${money(openTotal)}` : 'keine';
+
+    fillDetails($('char-details'), [
+        ['Geburtsdatum', c.birthdate ? c.birthdate.split('-').reverse().join('.') : '–'],
+        ['Geschlecht', c.gender],
+        ['Nationalität', c.nationality],
+        ['Telefon', secret(c.phone)],
+        ['Kontonummer', secret(c.account)],
+    ]);
+
+    const job = c.job || {};
+    const rows = [
+        ['Arbeitgeber', job.label || '–'],
+        ['Rang', job.grade || '–'],
+        ['Dienst', job.onduty ? 'im Dienst' : 'außer Dienst', job.onduty ? 'status-on' : 'status-off'],
+    ];
+    if (c.gang) rows.push(['Gruppierung', `${c.gang.label}${c.gang.grade ? ' · ' + c.gang.grade : ''}`]);
+    fillDetails($('char-job'), rows);
+
+    const names = { id: 'Ausweis', driver: 'Führerschein', weapon: 'Waffenschein', business: 'Gewerbeschein' };
+    const chips = $('char-licences');
+    chips.replaceChildren();
+    for (const key of Object.keys(names)) {
+        if (!(key in c.licences)) continue;
+        const has = c.licences[key] === true;
+        chips.appendChild(el('span', 'chip' + (has ? ' yes' : ''), `${has ? '✓' : '✕'} ${names[key]}`));
+    }
+    if (!chips.children.length) chips.appendChild(el('span', 'chip', 'Keine Lizenzen'));
+}
+
+function renderBills() {
+    const list = $('bill-list');
+    list.replaceChildren();
+
+    const total = state.bills.reduce((sum, b) => sum + b.betrag, 0);
+    $('bill-summary').textContent = state.bills.length
+        ? `${state.bills.length} offene Posten · zusammen ${money(total)} · bezahlt wird vom Bankkonto`
+        : 'Keine offenen Rechnungen.';
+
+    const badge = $('bill-badge');
+    badge.textContent = state.bills.length;
+    badge.classList.toggle('hidden', state.bills.length === 0);
+
+    if (!state.bills.length) {
+        list.appendChild(el('div', 'empty', '✓ Alles bezahlt'));
+        return;
+    }
+
+    for (const bill of state.bills) {
+        const item = el('div', 'list-item');
+        const main = el('div', 'main');
+        const title = el('div', 'title', bill.job);
+        title.appendChild(el('span', 'tag ' + bill.typ, bill.typ === 'bussgeld' ? 'Bußgeld' : 'Rechnung'));
+        main.appendChild(title);
+        main.appendChild(el('div', 'meta', `#${bill.id} · ausgestellt von ${bill.aussteller}`));
+        main.appendChild(el('div', 'reason', bill.grund));
+        item.appendChild(main);
+        item.appendChild(el('div', 'amount', money(bill.betrag)));
+
+        const pay = el('button', 'btn primary', 'Bezahlen');
+        pay.addEventListener('click', () => {
+            confirmDialog(
+                `${bill.typ === 'bussgeld' ? 'Bußgeld' : 'Rechnung'} #${bill.id} bezahlen?`,
+                `${money(bill.betrag)} an ${bill.job}\n${bill.grund}`,
+                async () => {
+                    pay.disabled = true;
+                    const res = await post('payBill', { id: bill.id });
+                    if (!res || !res.ok) {
+                        pay.disabled = false;
+                        infoDialog('Zahlung fehlgeschlagen', (res && res.error) || 'Unbekannter Fehler');
+                    }
+                },
+            );
+        });
+        item.appendChild(pay);
+        list.appendChild(item);
+    }
+}
+
+function renderServer() {
+    const s = state.server;
+    $('server-name').textContent = s.name;
+    $('srv-online').textContent = `${s.online} / ${s.maxPlayers}`;
+    $('srv-police').textContent = s.police;
+    $('srv-ems').textContent = s.ems;
+
+    const infos = [['Deine Server-ID', s.serverId]];
+    if (s.discord) infos.push(['Discord', s.discord]);
+    if (s.rules) infos.push(['Regelwerk', s.rules]);
+    fillDetails($('srv-info'), infos);
+
+    const select = $('report-category');
+    if (!select.options.length) {
+        for (const cat of state.reportCategories) select.appendChild(el('option', null, cat));
+    }
+
+    const list = $('report-list');
+    list.replaceChildren();
+    if (!state.reports.length) {
+        list.appendChild(el('div', 'empty', 'Noch keine Anfragen.'));
+    }
+    for (const r of state.reports) {
+        const item = el('div', 'list-item');
+        const main = el('div', 'main');
+        const title = el('div', 'title', `#${r.id} · ${r.kategorie}`);
+        title.appendChild(el('span', 'tag ' + (r.status === 'erledigt' ? 'erledigt' : 'offen'), r.status));
+        main.appendChild(title);
+        main.appendChild(el('div', 'meta', `${r.datum}${r.bearbeiter ? ' · ' + r.bearbeiter : ''}`));
+        main.appendChild(el('div', 'reason', r.text));
+        item.appendChild(main);
+        list.appendChild(item);
+    }
+}
+
+function renderSettings() {
+    const s = state.settings;
+    $('set-streamer').checked = s.streamerMode;
+    $('set-scale').value = s.scale;
+    $('set-scale-value').textContent = s.scale;
+
+    const swatches = $('set-accent');
+    swatches.replaceChildren();
+    for (const color of ACCENTS) {
+        const sw = el('div', 'swatch' + (color === s.accent ? ' active' : ''));
+        sw.style.background = color;
+        sw.addEventListener('click', () => saveSettings({ accent: color }));
+        swatches.appendChild(sw);
+    }
+
+    const kb = $('keybinds');
+    kb.replaceChildren();
+    for (const k of state.keybinds) {
+        const cell = el('div');
+        cell.appendChild(el('kbd', null, k.key));
+        kb.appendChild(cell);
+        kb.appendChild(el('div', null, k.label));
+    }
+
+    applySettings();
+}
+
+function applySettings() {
+    const s = state.settings;
+    document.documentElement.style.setProperty('--accent', s.accent);
+    document.documentElement.style.setProperty('--accent-soft', hexToRgba(s.accent, 0.18));
+    // Bei kleinen Auflösungen zusätzlich verkleinern, damit das Tablet immer ganz sichtbar ist
+    const fit = Math.min(1, window.innerWidth / 1180, window.innerHeight / 760);
+    document.documentElement.style.setProperty('--scale', (s.scale / 100) * fit);
+}
+
+function renderAll() {
+    renderCharacter();
+    renderBills();
+    renderServer();
+    renderSettings();
+}
+
+async function saveSettings(changes) {
+    const saved = await post('saveSettings', changes);
+    if (saved) {
+        state.settings = saved;
+        renderAll();
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Dialoge
+// ---------------------------------------------------------------------------
+
+let modalConfirm = null;
+
+function confirmDialog(title, text, onConfirm) {
+    $('modal-title').textContent = title;
+    $('modal-text').textContent = text;
+    $('modal-cancel').classList.remove('hidden');
+    $('modal-confirm').textContent = 'Bestätigen';
+    modalConfirm = onConfirm;
+    $('modal').classList.remove('hidden');
+}
+
+function infoDialog(title, text) {
+    $('modal-title').textContent = title;
+    $('modal-text').textContent = text;
+    $('modal-cancel').classList.add('hidden');
+    $('modal-confirm').textContent = 'OK';
+    modalConfirm = null;
+    $('modal').classList.remove('hidden');
+}
+
+function closeModal() {
+    $('modal').classList.add('hidden');
+    modalConfirm = null;
+}
+
+$('modal-cancel').addEventListener('click', closeModal);
+$('modal-confirm').addEventListener('click', () => {
+    const fn = modalConfirm;
+    closeModal();
+    if (fn) fn();
+});
+
+// ---------------------------------------------------------------------------
+// Bedienung
+// ---------------------------------------------------------------------------
+
+function switchTab(name) {
+    document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
+}
+
+document.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+$('btn-close').addEventListener('click', () => post('close'));
+$('btn-refresh').addEventListener('click', () => post('refresh'));
+$('btn-hud').addEventListener('click', () => post('openHudSettings'));
+$('set-streamer').addEventListener('change', (e) => saveSettings({ streamerMode: e.target.checked }));
+$('set-scale').addEventListener('input', (e) => { $('set-scale-value').textContent = e.target.value; });
+$('set-scale').addEventListener('change', (e) => saveSettings({ scale: Number(e.target.value) }));
+
+$('report-send').addEventListener('click', async () => {
+    const feedback = $('report-feedback');
+    const text = $('report-text').value.trim();
+    if (text.length < 5) {
+        feedback.className = 'hint error';
+        feedback.textContent = 'Bitte beschreibe dein Anliegen (mind. 5 Zeichen).';
+        return;
+    }
+    $('report-send').disabled = true;
+    const res = await post('sendReport', { category: $('report-category').value, text });
+    $('report-send').disabled = false;
+    if (res && res.ok) {
+        $('report-text').value = '';
+        feedback.className = 'hint success';
+        feedback.textContent = res.staffOnline > 0
+            ? `Gesendet. ${res.staffOnline} Teammitglied(er) online.`
+            : 'Gesendet. Gerade ist niemand vom Team online – wir melden uns.';
+    } else {
+        feedback.className = 'hint error';
+        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen.';
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || $('tablet').classList.contains('hidden')) return;
+    if (!$('modal').classList.contains('hidden')) return closeModal();
+    post('close');
+});
+
+window.addEventListener('resize', () => { if (state) applySettings(); });
+
+function tickClock() {
+    const now = new Date();
+    $('clock').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+setInterval(tickClock, 10000);
+tickClock();
+
+window.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (!msg || !msg.action) return;
+
+    if (msg.action === 'open') {
+        state = normalize(msg.data);
+        renderAll();
+        $('report-feedback').textContent = '';
+        $('tablet').classList.remove('hidden');
+    } else if (msg.action === 'update' && state) {
+        state = normalize(msg.data);
+        renderAll();
+    } else if (msg.action === 'close') {
+        closeModal();
+        $('tablet').classList.add('hidden');
+    }
+});

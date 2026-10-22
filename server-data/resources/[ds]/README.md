@@ -8,6 +8,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_multichar` | Charakterauswahl und -erstellung (ersetzt die Auswahl aus qbx_core) | `config/shared.lua`, `config/server.lua` |
 | `ds_einreise` | Einreise neuer Charaktere: Aussehen → Regelwerk-Befragung → (Team-Freigabe) → Ausweis + Handy | `config/shared.lua`, `config/server.lua` |
 | `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren | `config/shared.lua` |
+| `ds_tablet` | Spieler-Tablet (OOC, Taste F6): Charakter, Rechnungen bezahlen, Server-Status, Support-Anfragen, Einstellungen. Team: `/reports` | `config/shared.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -31,6 +32,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `/einreise freigeben <id>` | Support+ | Einreise sofort abschließen |
 | `/einreise zuruecksetzen <id>` | Support+ | Zurück in die Befragung |
 | `/einreise bereich` | Support+ | Einreisebereich betreten/verlassen |
+| `/reports` | Support+ | Offene Support-Anfragen: übernehmen, zum Spieler teleportieren, erledigen |
 | `/revive [id]` | Mod+ | Spieler (oder sich selbst) wiederbeleben |
 | `/charakterkill <Bürger-ID>` | Admin | Character Kill vorbereiten, Bestätigung mit `/charakterkill <Bürger-ID> ja <Grund>` – Charakter wird in `ds_charakterkills` archiviert und gelöscht |
 
@@ -53,6 +55,18 @@ Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin
 - **Stornieren:** unter `/rechnungen` → „Rechnungen von <Firma> verwalten“ – der Aussteller selbst oder der Chef.
 - Alles steht in der Tabelle `ds_rechnungen` (inkl. bezahlt/storniert, von wem, wann).
 
+## Spieler-Tablet (`ds_tablet`)
+
+![Tablet](../../../docs/images/tablet-1-charakter.png)
+
+- **F6** (oder `/tablet`) öffnet das Tablet, **ESC** schließt es. Taste änderbar in den FiveM-Tastenbelegungen.
+- **Charakter:** Name, Bürger-ID, Server-ID, Bargeld/Bank, Geburtsdatum, Nationalität, Telefon, Kontonummer, Job/Rang/Dienst, Gruppierung, Lizenzen.
+- **Rechnungen:** offene Rechnungen/Bußgelder aus `ds_billing` direkt bezahlen (Badge zeigt die Anzahl).
+- **Server & Support:** Spieler online, Polizei/Rettungsdienst im Dienst (nur Anzahl), Discord/Regelwerk, Support-Anfrage mit Kategorie (Team wird sofort benachrichtigt), Status der eigenen Anfragen.
+- **Einstellungen:** Streamer-Modus (blendet Geld, Telefon- und Kontonummer aus), Größe, Akzentfarbe, Tastenübersicht, HUD-Einstellungen. Gespeichert lokal pro PC.
+- Team bearbeitet Anfragen mit `/reports`. Alles steht in `ds_reports`.
+- Texte von Spielern werden im Tablet nur als Text dargestellt (kein HTML), damit niemand über Rechnungsgründe o. Ä. Code einschleusen kann.
+
 ## Testcheckliste nach dem Deploy
 
 - [ ] Server-Konsole: keine Fehler beim Start von `ds_whitelist`, `ds_multichar`, `ds_einreise`
@@ -73,3 +87,7 @@ Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin
 - [ ] `/rechnungen` zeigt den Posten, Bezahlen zieht Bankgeld ab, Firmenkonto `police` steigt
 - [ ] Ohne Deckung: Bezahlen wird abgelehnt
 - [ ] Aussteller storniert eine offene Rechnung → verschwindet beim Empfänger
+- [ ] F6 öffnet das Tablet, ESC schließt es, Maus ist danach wieder frei
+- [ ] Rechnung im Tablet bezahlen → Liste und Kontostand aktualisieren sich
+- [ ] Support-Anfrage senden → Teammitglied bekommt Benachrichtigung, `/reports` zeigt sie
+- [ ] Streamer-Modus blendet Geld/Nummern aus und bleibt nach Neustart erhalten
