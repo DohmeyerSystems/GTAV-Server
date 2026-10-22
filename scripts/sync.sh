@@ -5,6 +5,7 @@
 # Danach gehört server-data wieder dem Benutzer fivem (sonst kann der Server nicht schreiben).
 source "$(dirname "$0")/lib.sh"
 cd "$REPO_DIR"
+export GIT_PAGER=cat PAGER=cat # nie in einer Blätter-Ansicht (less) hängen bleiben
 
 rechte() { id fivem >/dev/null 2>&1 && chown -R fivem:fivem "$SERVER_DATA" 2>/dev/null || true; }
 
@@ -20,29 +21,45 @@ if [[ "${1:-}" == "--nur-holen" ]]; then
 fi
 
 nachricht="${1:-Änderungen vom Server}"
+# Reste eines abgebrochenen Laufs zurücksetzen (sonst greift .gitignore für bereits vorgemerkte Dateien nicht)
+git reset -q
 git add -A
+# bei Abbruch (Strg+C) nichts vorgemerkt lassen
+trap 'git reset -q; echo; warn "Abgebrochen, nichts hochgeladen."; exit 1' INT
 
 if git diff --cached --quiet; then
   info "Keine eigenen Änderungen – hole nur neue Änderungen."
 else
-  echo
-  git diff --cached --stat
-  echo
-  # Sicherheitsnetz: nichts Geheimes / Laufzeitdaten hochladen
-  if git diff --cached --name-only | grep -Eiq '(secrets\.cfg|\.env$|\.sql$|txData/|server-data/cache/|\.log$)'; then
+  liste="$(git diff --cached --name-status)"
+  # Sicherheitsnetz 1: nichts Geheimes / Laufzeitdaten
+  if grep -Eiq '(secrets\.cfg|\.env$|\.sql$|txData/|server-data/cache/|\.log$)' <<<"$liste"; then
     git reset -q
     die "Darunter sind Geheimnisse oder Laufzeitdaten (secrets.cfg, .env, .sql, cache, Logs). Abgebrochen – bitte prüfen."
   fi
-  # GitHub lehnt Dateien über 100 MB ab – vorher abbrechen statt beim Push zu scheitern
+  # Sicherheitsnetz 2: keine Spieldateien (MLOs, Fahrzeuge) – die bleiben nur auf dem Server
+  spiel="$(grep -Ei '\.(ytd|ydr|ydd|yft|ybn|ymap|ytyp|ymf|ycd|ynv|ynd|ypt|awc|rpf|fxap)$' <<<"$liste" || true)"
+  if [[ -n "$spiel" ]]; then
+    git reset -q
+    echo "$spiel" | head -n 10
+    die "$(wc -l <<<"$spiel") Spieldateien wären hochgeladen worden. Diese Endungen in .gitignore aufnehmen (für [custom] sind sie es schon)."
+  fi
+  # Sicherheitsnetz 3: GitHub lehnt Dateien über 100 MB ab
   gross="$(git diff --cached --name-only --diff-filter=AM -z | xargs -0 -r du -m 2>/dev/null | awk '$1 >= 95 { $1=""; print }')"
   if [[ -n "$gross" ]]; then
     git reset -q
-    die "Dateien über 95 MB (GitHub-Limit 100 MB):$gross – in .gitignore aufnehmen (Spieldateien in [custom] sind es schon)."
+    die "Dateien über 95 MB (GitHub-Limit 100 MB):$gross"
   fi
+  echo
+  anzahl="$(wc -l <<<"$liste")"
+  info "$anzahl Dateien geändert:"
+  head -n 40 <<<"$liste"
+  [[ "$anzahl" -gt 40 ]] && echo "  … und $((anzahl - 40)) weitere"
+  echo
   read -r -p "Diese Änderungen als \"$nachricht\" hochladen? [j/N] " antwort
   if [[ ! "$antwort" =~ ^[jJyY]$ ]]; then git reset -q; die "Abgebrochen, nichts hochgeladen."; fi
   git commit -q -m "$nachricht"
 fi
+trap - INT
 
 git pull --rebase --autostash origin "$zweig" || die "Konflikt beim Holen. 'git status' zeigt die betroffenen Dateien – oder Claude fragen."
 git push origin "$zweig"
