@@ -12,21 +12,36 @@ local function plzAn(coords)
     return PLZ[GetNameOfZone(coords.x, coords.y, coords.z)]
 end
 
----Adresse an einer Position
----@return { strasse: string, kreuzung: string?, plz: string?, ort: string?, teil: string?, text: string, kurz: string }
+-- Hausnummern: Scandaten einmal laden (Raster wird hier nicht gebraucht)
+CreateThread(function()
+    Wait(3000)
+    local ok, d = pcall(json.decode, LoadResourceFile(GetCurrentResourceName(), 'data/karte.json') or '')
+    if ok and type(d) == 'table' then
+        d.raster = nil
+        Hausnummern.laden(d, false)
+    end
+end)
+
+---Adresse an einer Position (mit Hausnummer, sobald die Karte gescannt ist)
+---@return { strasse: string, nr: string?, km: string?, kreuzung: string?, plz: string?, ort: string?, teil: string?, text: string, kurz: string }
 local function adresse(coords)
     coords = coords or GetEntityCoords(cache.ped)
     local s, k = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
     local strasse = GetStreetNameFromHashKey(s)
     local kreuzung = k ~= 0 and GetStreetNameFromHashKey(k) or nil
     if kreuzung == '' then kreuzung = nil end
+    local h = Hausnummern.an(coords.x, coords.y, strasse, Config.Hausnummern.maxEntfernung)
+    if h and h.strasse ~= strasse then h = nil end
+    -- „Strawberry Ave 24“, auf Autobahnen „Olympic Fwy, km 3,4“, ohne Daten „Straße / Kreuzung“
+    local zeile = h and h.nr and ('%s %s'):format(strasse, h.nr) or h and h.km and ('%s, km %s'):format(strasse, h.km)
+        or ('%s%s'):format(strasse, kreuzung and (' / ' .. kreuzung) or '')
     local p = plzAn(coords)
     local ort = p and ('%s %s'):format(p.plz, p.ort) or 'ohne PLZ'
     local teil = p and p.teil ~= p.ort and (' (%s)'):format(p.teil) or ''
     return {
-        strasse = strasse, kreuzung = kreuzung, plz = p and p.plz, ort = p and p.ort, teil = p and p.teil,
-        text = ('%s%s, %s%s'):format(strasse, kreuzung and (' / ' .. kreuzung) or '', ort, teil),
-        kurz = ('%s%s · %s'):format(strasse, kreuzung and (' / ' .. kreuzung) or '', p and ('%s %s'):format(p.plz, p.teil) or 'ohne PLZ'),
+        strasse = strasse, nr = h and h.nr, km = h and h.km, kreuzung = kreuzung, plz = p and p.plz, ort = p and p.ort, teil = p and p.teil,
+        text = ('%s, %s%s'):format(zeile, ort, teil),
+        kurz = ('%s · %s'):format(zeile, p and ('%s %s'):format(p.plz, p.teil) or 'ohne PLZ'),
     }
 end
 

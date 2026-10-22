@@ -10,9 +10,26 @@ Eigene Karte mit Straßennamen und 5-stelligen Postleitzahlen wie in Deutschland
 | Handy → App **Karten** | Eigene Straßenkarte: Gelände, Wasser, Straßen nach Art (Autobahn gelb), Straßennamen, PLZ-Gebiete. Suche nach Straße, PLZ oder Stadtteil, Antippen zeigt die Adresse, **Wegpunkt setzen**, eigene Position mit Blickrichtung. Kostet ca. 1 MB mobile Daten pro Minute, über WLAN (zu Hause) nichts |
 | Tablet (F6) → **Karte** | Dieselbe Karte, ohne Datenkosten (OOC) |
 | `/plz 10115` | Wegpunkt in die Mitte des PLZ-Gebiets. `/plz` ohne Nummer zeigt die eigene PLZ |
-| `/adresse` | Aktuelle Adresse: Straße, PLZ, Ort, Stadtteil |
+| `/adresse` | Aktuelle Adresse mit Hausnummer, z. B. `Strawberry Ave 24, 20095 Los Santos (Strawberry)` |
+| Karte: Antippen / Suche | Zeigt die Hausnummer, Suche nach „Strawberry Ave 24“ springt zur Adresse |
+| Immobilien | Postanschrift automatisch aus der Haustür: Klingelschild, Türmenü, Exposé, Maklerliste, Einbruchsalarm |
 | Notrufe | Polizei (`/notruf`, Handy 110), Rettungsdienst (Handy 112, [G] bewusstlos) bekommen die Adresse mit PLZ |
 | Pausemenü (Taste P/ESC) | Optional: eigene Textur mit Straßen und PLZ – siehe unten, braucht einmal OpenIV unter Windows |
+
+## Hausnummern
+
+Wie in Deutschland, berechnet aus den Scandaten:
+- Die Zählung beginnt am Straßenende, das näher am Ortszentrum liegt (Los Santos: Legion Square; außerdem Sandy Shores, Paleto Bay, Grapeseed, Harmony, Chumash).
+- In Zählrichtung gesehen liegen links die ungeraden, rechts die geraden Nummern.
+- Je Straßenseite gibt es alle 15 m eine neue Nummer (`Config.Hausnummern.abstand`).
+- Gleichnamige Straßenstücke, die mehr als 400 m auseinanderliegen, werden getrennt gezählt (z. B. gleicher Straßenname in zwei Orten).
+- Autobahnen und Highways (Fwy, Hwy, Route …) bekommen statt einer Hausnummer eine Kilometerangabe: `Olympic Fwy, km 3,4`.
+- Mehr als 70 m von jeder Straße entfernt gibt es keine Hausnummer, dann zeigt die Adresse Straße / Kreuzung.
+
+Die Nummern werden nach dem Kartenscan automatisch berechnet. Nach einer Änderung von `Config.Hausnummern` rechnet `/hausnummern` (Team) neu; danach `restart ds_karte` und die neue `data/karte.json` ins Repository übernehmen.
+Ältere Scans ohne Hausnummern rüstet der Server beim Start automatisch nach.
+
+**Server-Export:** `exports.ds_karte:Adresse(coords)` → `{ strasse, nr, km, plz, ort, teil, text }` (aus den Scandaten, z. B. für Immobilien).
 
 ## Postleitzahlen
 
@@ -138,7 +155,7 @@ Die Tabelle steht in `ds_karte/data/plz.json` (gilt für Lua und Karte zugleich)
 
 **Für andere Resources (Client-Exports):**
 - `exports.ds_karte:PLZ(coords?)`: `{ plz, ort, teil, zone }` oder `nil`
-- `exports.ds_karte:Adresse(coords?)`: `{ strasse, kreuzung, plz, ort, teil, text, kurz }`. `text` = „Straße / Kreuzung, 10115 Los Santos (Pillbox Hill)“
+- `exports.ds_karte:Adresse(coords?)`: `{ strasse, nr, km, kreuzung, plz, ort, teil, text, kurz }`. `text` = „Strawberry Ave 24, 20095 Los Santos (Strawberry)“, `kurz` = „Strawberry Ave 24 · 20095 Strawberry“
 - `exports.ds_karte:PlzMitte(plz)`: Punkt in der Mitte des Gebiets (für Wegpunkte)
 
 ## Einmalig: Karte aus dem Spiel auslesen (`/kartescan`, Team)

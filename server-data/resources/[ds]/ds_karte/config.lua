@@ -14,6 +14,21 @@ Config.Scan = {
     timeout = 6000,       -- ms: so lange auf Straßendaten eines Blocks warten
 }
 
+-- Hausnummern (aus den Scandaten): je Straßenseite alle „abstand“ Meter eine Nummer, links ungerade, rechts gerade.
+-- Die Zählung beginnt am Straßenende, das dem nächsten Ortszentrum am nächsten liegt.
+Config.Hausnummern = {
+    abstand = 15,
+    maxEntfernung = 70, -- m: weiter weg von jeder Straße gibt es keine Hausnummer
+    zentren = {
+        vec2(215.0, -920.0),    -- Los Santos (Legion Square)
+        vec2(1850.0, 3700.0),   -- Sandy Shores
+        vec2(-150.0, 6350.0),   -- Paleto Bay
+        vec2(1690.0, 4820.0),   -- Grapeseed
+        vec2(590.0, 2740.0),    -- Harmony
+        vec2(-3150.0, 1100.0),  -- Chumash
+    },
+}
+
 -- Wegpunkt per /plz <Nummer>
 Config.PlzBefehl = 'plz'
 Config.AdresseBefehl = 'adresse'

@@ -326,6 +326,54 @@ function naechsteStrasse(x, y, max = 70) {
     }
     return best === null ? null : { name: D.strassen[k[best * 4 + 2] - 1], x: k[best * 4], y: k[best * 4 + 1], si: k[best * 4 + 2] };
 }
+// Hausnummern (gleiche Regeln wie shared/hausnummern.lua): links ungerade, rechts gerade, Autobahn = km
+const istAutobahn = (name) => /(fwy|freeway|hwy|highway|route\s*\d+|interstate)\b/i.test(name || '');
+function hausnummerAn(x, y) {
+    if (!D || !D.abstand) return null;
+    const st = naechsteStrasse(x, y, 70); if (!st) return null;
+    const k = D.knoten, A = D.abstand;
+    let i = -1; { let bd = Infinity; for (const j of (knotenGitter.get(Math.floor(st.x / 50) * 100000 + Math.floor(st.y / 50)) || [])) { const d = Math.hypot(k[j * 4] - st.x, k[j * 4 + 1] - st.y); if (d < bd) { bd = d; i = j; } } }
+    if (i < 0) return null;
+    const ix = k[i * 4], iy = k[i * 4 + 1];
+    let best = null, bq = Infinity;
+    const gx = Math.floor(ix / 50), gy = Math.floor(iy / 50);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const j of (knotenGitter.get((gx + a) * 100000 + gy + b) || [])) {
+        if (j === i || k[j * 4 + 2] !== st.si) continue;
+        const dx = k[j * 4] - ix, dy = k[j * 4 + 1] - iy; const l2 = dx * dx + dy * dy; if (!l2 || l2 > 3600) continue;
+        const t = Math.max(0, Math.min(1, ((x - ix) * dx + (y - iy) * dy) / l2)); const qx = ix + dx * t, qy = iy + dy * t;
+        const q = (x - qx) ** 2 + (y - qy) ** 2; if (q < bq) { bq = q; best = { j, t, qx, qy }; }
+    }
+    let d = A[i], links = true;
+    if (best) {
+        d = A[i] + (A[best.j] - A[i]) * best.t;
+        let dx = k[best.j * 4] - ix, dy = k[best.j * 4 + 1] - iy; if (A[best.j] < A[i]) { dx = -dx; dy = -dy; }
+        links = dx * (y - best.qy) - dy * (x - best.qx) > 0;
+    }
+    if (istAutobahn(st.name)) return { ...st, text: `${st.name}, km ${(d / 1000).toFixed(1).replace('.', ',')}` };
+    const n = Math.floor(d / (D.hausAbstand || 15));
+    return { ...st, nr: links ? 2 * n + 1 : 2 * n + 2, text: `${st.name} ${links ? 2 * n + 1 : 2 * n + 2}` };
+}
+// Ort einer Hausnummer: Straßenstück mit passendem Abstand, 10 m zur richtigen Seite versetzt
+function hausnummerOrt(si, nr) {
+    if (!D || !D.abstand) return null;
+    const k = D.knoten, A = D.abstand; const s = strassenInfo[si - 1]; if (!s) return null;
+    const ziel = Math.floor((nr - 1) / 2) * (D.hausAbstand || 15) + (D.hausAbstand || 15) / 2; const links = nr % 2 === 1;
+    let best = null, bf = Infinity;
+    for (const i of s.knoten) {
+        const gx = Math.floor(k[i * 4] / 50), gy = Math.floor(k[i * 4 + 1] / 50);
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const j of (knotenGitter.get((gx + a) * 100000 + gy + b) || [])) {
+            if (k[j * 4 + 2] !== si || A[j] <= A[i] || Math.hypot(k[j * 4] - k[i * 4], k[j * 4 + 1] - k[i * 4 + 1]) > 60) continue;
+            const f = ziel < A[i] ? A[i] - ziel : ziel > A[j] ? ziel - A[j] : 0;
+            if (f < bf) { bf = f; best = [i, j]; }
+        }
+    }
+    if (!best || bf > 200) return null;
+    const [i, j] = best; const t = Math.max(0, Math.min(1, (ziel - A[i]) / ((A[j] - A[i]) || 1)));
+    const dx = k[j * 4] - k[i * 4], dy = k[j * 4 + 1] - k[i * 4 + 1]; const l = Math.hypot(dx, dy) || 1;
+    const nx = -dy / l * (links ? 1 : -1), ny = dx / l * (links ? 1 : -1);
+    return { x: k[i * 4] + dx * t + nx * 10, y: k[i * 4 + 1] + dy * t + ny * 10 };
+}
+
 function ortText(zone) { const p = PLZ[zone]; return p ? `${p.plz} ${p.ort}${p.teil !== p.ort ? ` · ${p.teil}` : ''}` : 'ohne Postleitzahl'; }
 
 // ------------------------------------------------------------------ Info-Karte, Wegpunkt
@@ -350,12 +398,23 @@ function suchen(q) {
     $('#suche-x').classList.toggle('weg', !q);
     if (!q) { treffer.classList.add('weg'); return; }
     const out = [];
+    // „Strawberry Ave 24“
+    const mitNr = q.match(/^(.*[a-zäöüß.].*?)\s+(\d{1,4})$/i);
+    if (mitNr && D && D.abstand) {
+        strassenInfo.forEach((s, i) => {
+            if (!s.name || !s.knoten.length || !s.name.toLowerCase().includes(mitNr[1].trim()) || istAutobahn(s.name)) return;
+            const ort = hausnummerOrt(i + 1, Number(mitNr[2]));
+            if (ort) out.push({ typ: 'adresse', s, nr: Number(mitNr[2]), ort });
+        });
+    }
     for (const [zone, p] of Object.entries(PLZ)) {
         if (p.plz.startsWith(q) || p.teil.toLowerCase().includes(q) || p.ort.toLowerCase().includes(q)) out.push({ typ: 'plz', zone, p });
     }
     strassenInfo.forEach((s, i) => { if (s.name && s.knoten.length && s.name.toLowerCase().includes(q)) out.push({ typ: 'strasse', s, si: i + 1 }); });
     out.sort((a, b) => (a.typ === 'plz' && a.p.plz.startsWith(q) ? -1 : 0) - (b.typ === 'plz' && b.p.plz.startsWith(q) ? -1 : 0));
-    treffer.innerHTML = out.slice(0, 8).map((t, i) => t.typ === 'plz'
+    treffer.innerHTML = out.slice(0, 8).map((t, i) => t.typ === 'adresse'
+        ? `<div class="treffer" data-i="${i}"><span class="t-icon" style="background:#ff375f">Nr</span><div>${esc(t.s.name)} ${t.nr}<small>${esc(ortText(zoneAn(t.ort.x, t.ort.y)))}</small></div></div>`
+        : t.typ === 'plz'
         ? `<div class="treffer" data-i="${i}"><span class="t-icon" style="background:#7c5cff">PLZ</span><div>${esc(t.p.plz)} ${esc(t.p.teil)}<small>${esc(t.p.ort)}</small></div></div>`
         : `<div class="treffer" data-i="${i}"><span class="t-icon" style="background:#8e8e93">⟶</span><div>${esc(t.s.name)}<small>${esc(ortText(zoneAn((t.s.minX + t.s.maxX) / 2, (t.s.minY + t.s.maxY) / 2)))}</small></div></div>`).join('')
         || '<div class="treffer"><div>Keine Treffer</div></div>';
@@ -364,6 +423,13 @@ function suchen(q) {
 }
 function waehlen(t) {
     treffer.classList.add('weg'); suche.blur();
+    if (t.typ === 'adresse') {
+        suche.value = `${t.s.name} ${t.nr}`;
+        markiert = { typ: 'punkt', x: t.ort.x, y: t.ort.y };
+        fliegeZu(t.ort.x, t.ort.y, Math.max(V.s, 0.5));
+        info(`${t.s.name} ${t.nr}`, ortText(zoneAn(t.ort.x, t.ort.y)), t.ort.x, t.ort.y);
+        return;
+    }
     if (t.typ === 'plz') {
         suche.value = `${t.p.plz} ${t.p.teil}`;
         const m = zonenMitte[t.zone];
@@ -407,8 +473,9 @@ cv.addEventListener('pointerup', (e) => {
     treffer.classList.add('weg'); suche.blur();
     const r = cv.getBoundingClientRect(); const [x, y] = S2W(e.clientX - r.left, e.clientY - r.top);
     const st = naechsteStrasse(x, y);
-    markiert = { typ: 'punkt', x: st ? st.x : x, y: st ? st.y : y };
-    info(st ? st.name : 'Markierter Ort', ortText(zoneAn(x, y)), markiert.x, markiert.y); neu();
+    const hn = hausnummerAn(x, y);
+    markiert = { typ: 'punkt', x: hn ? x : st ? st.x : x, y: hn ? y : st ? st.y : y };
+    info(hn ? hn.text : st ? st.name : 'Markierter Ort', ortText(zoneAn(x, y)), markiert.x, markiert.y); neu();
 });
 function zoom(f, px, py) {
     const r = cv.getBoundingClientRect(); px = px ?? r.width / 2; py = py ?? r.height / 2;

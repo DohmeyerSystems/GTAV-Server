@@ -62,6 +62,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Handy Phase 1 „iFruit 18“: Gerät + SIM, Tarife, Datenvolumen, Netz, Akku, Anrufe, Nachrichten, Kontakte, Notruf 110/112/911, Mobilfunkladen (`ds_handy`, Plan: `docs/HANDY.md`)
 - [ ] Handy: Koordinaten Mobilfunkladen und Funkmasten ingame prüfen, Anruf/Klingeln mit zwei Spielern testen
 - [x] Eigene Karte mit Straßennamen und 5-stelligen PLZ: Handy-App, Tablet, HUD, Notruf-Adressen, `/plz`, `/adresse` (`ds_karte`, `docs/KARTE.md`)
+- [x] Hausnummern (deutsche Zählweise, Autobahn-km), Adressen für Immobilien (`ds_karte`)
 - [ ] Karte: `/kartescan` ingame ausführen, `data/karte.json` ins Repo übernehmen; optional Pausemenü-Textur kalibrieren und packen
 - [ ] Handy Phase 2: Kamera/Fotos, Banking, Rechnungen, Mail, Notizen, Uhr, Rechner, Navi mit Route
 - [ ] Handy Phase 3: Social, Marktplatz, News, Taxi, Garage, Arbeit, Dienste, App Store

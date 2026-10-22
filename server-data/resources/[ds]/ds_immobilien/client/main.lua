@@ -59,10 +59,10 @@ local function klingelschild(list)
     local options = {}
     for _, o in ipairs(list) do
         local rolle = ImmoRolle(o.id)
-        options[#options + 1] = { title = o.name, description = rolle and ('Deine Immobilie (%s)'):format(rolle) or (o.frei and 'Zu haben' or 'Bewohnt'),
+        options[#options + 1] = { title = o.name, description = (rolle and ('Deine Immobilie (%s)'):format(rolle) or (o.frei and 'Zu haben' or 'Bewohnt')) .. (o.adresse and ('\n' .. o.adresse) or ''),
             icon = rolle and 'house-user' or (o.frei and 'tag' or 'bell'), arrow = true, onSelect = function() CreateThread(function() tuerMenue(o.id) end) end }
     end
-    lib.registerContext({ id = 'ds_immo_klingelschild', title = 'Klingelschild', options = options })
+    lib.registerContext({ id = 'ds_immo_klingelschild', title = list[1] and list[1].adresse and ('Klingelschild · %s'):format(list[1].adresse) or 'Klingelschild', options = options })
     lib.showContext('ds_immo_klingelschild')
 end
 
@@ -258,7 +258,7 @@ local function expose(info)
     local v = o.vorlage and Config.Vorlagen[o.vorlage]
     lib.alertDialog({
         header = ('Exposé: %s'):format(o.name), centered = true,
-        content = ('**%s**%s\n\n%s%s\n\nNebenkosten: ca. %s/Woche · Grundsteuer: %s/Woche\n%s%s\n\nDu besitzt %d von max. %d Immobilien.'):format(
+        content = (o.adresse and ('Anschrift: %s\n\n'):format(o.adresse) or '') .. ('**%s**%s\n\n%s%s\n\nNebenkosten: ca. %s/Woche · Grundsteuer: %s/Woche\n%s%s\n\nDu besitzt %d von max. %d Immobilien.'):format(
             typLabel(o.typ), v and (' · ' .. v.label) or '',
             o.preis > 0 and ('Kaufpreis: **%s** (+ %s Grunderwerbsteuer)'):format(money(o.preis), money(k.grunderwerb)) or 'Nicht zu kaufen',
             o.miete > 0 and ('\nMiete: **%s/Woche** (+ %s Kaution)'):format(money(o.miete), money(k.kaution)) or '',
@@ -372,6 +372,7 @@ tuerMenue = function(id)
     if info.makler then
         options[#options + 1] = { title = 'Makler: Objekt verwalten', description = ('#%d · %s'):format(o.id, typLabel(o.typ)), icon = 'briefcase', arrow = true, onSelect = function() maklerBearbeiten(id, info) end }
     end
+    if o.adresse then table.insert(options, 1, { title = o.adresse, description = 'Postanschrift', icon = 'location-dot', disabled = true }) end
     lib.registerContext({ id = 'ds_immo_tuer', title = ('%s · %s'):format(o.name, typLabel(o.typ)), options = options })
     lib.showContext('ds_immo_tuer')
 end
@@ -533,8 +534,8 @@ local function maklerMenue()
     for _, o in ipairs(list) do
         options[#options + 1] = {
             title = ('#%d %s'):format(o.id, o.name),
-            description = ('%s · %s%s%s'):format(typLabel(o.typ), o.frei and 'frei' or (('%s: %s'):format(o.art == 'miete' and 'vermietet' or 'verkauft', o.besitzer or '?')),
-                o.preis > 0 and (' · ' .. money(o.preis)) or '', o.miete > 0 and (' · ' .. money(o.miete) .. '/Wo.') or ''),
+            description = ('%s · %s%s%s%s'):format(typLabel(o.typ), o.frei and 'frei' or (('%s: %s'):format(o.art == 'miete' and 'vermietet' or 'verkauft', o.besitzer or '?')),
+                o.preis > 0 and (' · ' .. money(o.preis)) or '', o.miete > 0 and (' · ' .. money(o.miete) .. '/Wo.') or '', o.adresse and ('\n' .. o.adresse) or ''),
             icon = o.frei and 'house' or 'house-user',
             onSelect = function()
                 SetNewWaypoint(o.tuer.x, o.tuer.y)

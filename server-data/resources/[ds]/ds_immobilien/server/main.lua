@@ -141,9 +141,21 @@ local function stellplaetze(o)
     return o.garage and tonumber(o.garage.plaetze) or (Config.Typen[o.typ] or {}).stellplaetze or 1
 end
 
+---Postanschrift der Haustür (ds_karte, aus Scandaten mit Hausnummer), zwischengespeichert je Türposition
+local function adresseVon(o)
+    if not o.tuer or GetResourceState('ds_karte') ~= 'started' then return nil end
+    local k = ('%.1f:%.1f'):format(o.tuer.x, o.tuer.y)
+    if o._adresseKey ~= k then
+        local ok, a = pcall(function() return exports.ds_karte:Adresse(vec3(o.tuer.x, o.tuer.y, o.tuer.z)) end)
+        o._adresse = ok and a and a.text or nil
+        o._adresseKey = o._adresse and k or nil -- ohne Ergebnis (Karte noch nicht geladen) später erneut versuchen
+    end
+    return o._adresse
+end
+
 local function oeffentlich(o)
     return {
-        id = o.id, name = o.name, typ = o.typ, vorlage = o.vorlage, tuer = o.tuer, garten = o.garten,
+        id = o.id, name = o.name, adresse = adresseVon(o), typ = o.typ, vorlage = o.vorlage, tuer = o.tuer, garten = o.garten,
         garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
     }
@@ -856,7 +868,7 @@ lib.callback.register('ds_immo:server:maklerListe', function(src)
     local list = {}
     for _, o in pairs(objekte) do
         list[#list + 1] = { id = o.id, name = o.name, typ = o.typ, preis = o.preis, miete = o.miete, frei = o.besitzer == nil,
-            besitzer = o.besitzerName, art = o.art, tuer = o.tuer, garage = o.garage ~= nil, garten = o.garten ~= nil }
+            besitzer = o.besitzerName, art = o.art, tuer = o.tuer, garage = o.garage ~= nil, garten = o.garten ~= nil, adresse = adresseVon(o) }
     end
     table.sort(list, function(a, b) return a.id < b.id end)
     return list
@@ -901,7 +913,7 @@ local function alarmAusloesen(o, src, sicher)
             title = hatAlarm and 'Alarmanlage ausgelöst' or 'Verdächtige Person an Haustür',
             text = hatAlarm and 'Einbruchalarm' or 'Nachbar meldet einen Einbruchsversuch',
             caller = hatAlarm and 'Alarmanlage' or 'Nachbar', phone = '',
-            street = o.name, coords = vec3(o.tuer.x, o.tuer.y, o.tuer.z),
+            street = adresseVon(o) or o.name, coords = vec3(o.tuer.x, o.tuer.y, o.tuer.z),
         })
     end
     local besitzer = o.besitzer and exports.qbx_core:GetPlayerByCitizenId(o.besitzer)

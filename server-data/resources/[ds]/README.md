@@ -34,7 +34,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_immobilien` | Immobilien: Wohnungen, Penthäuser, Häuser (mit Garten), Villen und reine Garagen in eigener Instanz (GTA-Online-Interiors). Kauf, Miete, Verkauf an Spieler oder die Stadt, Makler-Job (`realestate`), Schlüssel/Mitbewohner, Klingel, Grundsteuer + Nebenkosten, Garage am Objekt, Einbruch mit Alarm. Möbelhaus + Katalog, Einrichten frei in X/Y/Z mit Drehung, eigene Bilder per Link, Lager und Kleiderschrank als Möbel, Gartenmöbel | `config.lua` |
 | `ds_rucksack` | Rucksäcke in drei Größen (Daypack 20 L, Rucksack 35 L, Trekkingrucksack 65 L) mit eigenem Fach-Inventar; Inventar mit drei Fenstern (eigenes, geöffnetes und Rucksack) – Ziehen zwischen allen drei; Rechtsklick auf einen Rucksack im Kofferraum/Handschuhfach/Boden zeigt ihn direkt; Inhalt zählt zum Gewicht; ein Rucksack am Körper, sichtbar auf dem Rücken | `config.lua` |
 | `ds_handy` | Handy „iFruit 18“ im iPhone-Stil (Taste **M** oder Item): Gerät + SIM-Karte (Nummer hängt an der SIM), Tarife mit Guthaben/Datenvolumen, Netzabdeckung, Akku, Anrufe über pma-voice mit hörbarem Klingelton, iMessage/SMS, Kontakte, Einstellungen, Notruf 110/112/911, Mobilfunkladen | `config.lua` |
-| `ds_karte` | Eigene Karte: 5-stellige Postleitzahlen je Stadtteil, Adressen (`/adresse`, `/plz`), PLZ im HUD und in Notrufen, Straßenkarte aus Spieldaten (Handy-App „Karten“, Tablet „Karte“), Admin-Scan `/kartescan`. Doku: `docs/KARTE.md` | `config.lua`, `data/plz.json` |
+| `ds_karte` | Eigene Karte: 5-stellige Postleitzahlen je Stadtteil, Adressen mit Hausnummern (`/adresse`, `/plz`, Immobilien), PLZ im HUD und in Notrufen, Straßenkarte aus Spieldaten (Handy-App „Karten“, Tablet „Karte“), Admin-Scan `/kartescan`. Doku: `docs/KARTE.md` | `config.lua`, `data/plz.json` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Charakterauswahl (`ds_multichar`)
@@ -449,7 +449,7 @@ Ausführlich: `docs/HANDY.md` (Plan, Umsetzung Phase 1).
 - [ ] Nach dem Speichern: Hinweis zum Schalter, `[E]` startet die Befragung
 - [ ] Durchfallen → Sperre; Bestehen → Ausweis + Handy, Bereich ist verlassen
 - [ ] Handy: im iFruit Store SIM kaufen (ohne Ausweis abgelehnt), SIM benutzen, **M** → Einrichten mit Code, Face ID beim nächsten Öffnen
-- [ ] Karte: `/kartescan` als Admin, danach `restart ds_karte`; Handy → Karten und Tablet → Karte zeigen Straßen, Suche „10115“ setzt Wegpunkt; HUD im Auto zeigt PLZ
+- [ ] Karte: `/kartescan` als Admin, danach `restart ds_karte`; Handy → Karten und Tablet → Karte zeigen Straßen, Suche „10115“ setzt Wegpunkt; HUD im Auto zeigt PLZ; `/adresse` zeigt eine Hausnummer, die sich beim Entlanglaufen hochzählt (links ungerade, rechts gerade)
 - [ ] Handy: zwei Spieler – Anruf, Klingeln in der Nähe hörbar, Annehmen → Sprache über pma-voice, Auflegen; Nachricht (iMessage/SMS); Notruf 110/112
 - [ ] Ausloggen/Neuverbinden mitten in der Einreise → man landet wieder im passenden Schritt
 - [ ] Bestehender Charakter spawnt an der letzten Position

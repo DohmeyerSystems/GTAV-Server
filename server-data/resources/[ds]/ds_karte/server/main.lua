@@ -1,6 +1,63 @@
 -- Kartenscan: nimmt die Teile vom Client an und speichert data/karte.json
 
 local scans = {} -- [src] = { knoten = {} }
+local RES = GetCurrentResourceName()
+local PLZ = json.decode(LoadResourceFile(RES, 'data/plz.json') or '{}') or {}
+
+---------------------------------------------------------------------------
+-- Hausnummern: Daten laden bzw. berechnen und speichern
+---------------------------------------------------------------------------
+
+local function datenLaden()
+    local ok, d = pcall(json.decode, LoadResourceFile(RES, 'data/karte.json') or '')
+    return ok and type(d) == 'table' and d or nil
+end
+
+---Abstände entlang der Straßen berechnen und in karte.json schreiben
+local function hausnummernBerechnen(daten)
+    if not Hausnummern.laden(daten, true) then return false, 'Keine Scandaten – zuerst /kartescan.' end
+    local start = os.clock()
+    daten.abstand = Hausnummern.berechnen(Config.Hausnummern.zentren, function() Wait(0) end)
+    daten.hausAbstand = Config.Hausnummern.abstand
+    Hausnummern.laden(daten, true)
+    local ok = SaveResourceFile(RES, 'data/karte.json', json.encode(daten), -1)
+    return ok, ('Hausnummern berechnet (%d Knoten, %.1f s).'):format(#daten.knoten // 4, os.clock() - start)
+end
+
+CreateThread(function()
+    local d = datenLaden()
+    if not d or not d.knoten then return end
+    if d.abstand then Hausnummern.laden(d, true) return end
+    local ok, msg = hausnummernBerechnen(d) -- ältere Scans ohne Hausnummern nachrüsten
+    print(('[ds_karte] %s%s'):format(msg, ok and ' Neustart von ds_karte nötig, damit die Spieler sie bekommen.' or ''))
+end)
+
+lib.addCommand('hausnummern', {
+    help = 'Hausnummern aus dem letzten Kartenscan neu berechnen (z. B. nach Änderung von Config.Hausnummern)',
+    restricted = Config.Scan.recht,
+}, function(src)
+    CreateThread(function()
+        local d = datenLaden()
+        if not d then return end
+        local ok, msg = hausnummernBerechnen(d)
+        msg = msg .. (ok and ' Jetzt „restart ds_karte“.' or '')
+        if src == 0 then print(msg) else lib.notify(src, { title = 'Karte', description = msg, type = ok and 'success' or 'error', duration = 15000 }) end
+    end)
+end)
+
+---Adresse auf dem Server (z. B. für Immobilien): aus den Scandaten
+---@return { strasse: string?, nr: string?, km: string?, plz: string?, ort: string?, teil: string?, text: string }?
+exports('Adresse', function(coords)
+    if not coords or not Hausnummern.bereit() then return end
+    local h = Hausnummern.an(coords.x, coords.y, nil, Config.Hausnummern.maxEntfernung)
+    local p = PLZ[Hausnummern.zone(coords.x, coords.y) or '']
+    local strasse = h and (h.nr and ('%s %s'):format(h.strasse, h.nr) or h.km and ('%s, km %s'):format(h.strasse, h.km) or h.strasse) or nil
+    local ort = p and ('%s %s'):format(p.plz, p.ort) or nil
+    return {
+        strasse = h and h.strasse, nr = h and h.nr, km = h and h.km, plz = p and p.plz, ort = p and p.ort, teil = p and p.teil,
+        text = table.concat({ strasse, ort and (ort .. (p.teil ~= p.ort and (' (%s)'):format(p.teil) or '')) }, ', '),
+    }
+end)
 
 local function log(msg, opts) if GetResourceState('ds_logs') == 'started' then exports.ds_logs:Log('team', '[Karte] ' .. msg, opts) else print('[ds_karte] ' .. msg) end end
 
@@ -46,7 +103,7 @@ RegisterNetEvent('ds_karte:server:scanEnde', function(d)
         version = 1, erstellt = os.date('%Y-%m-%d %H:%M'), bereich = d.bereich,
         raster = d.raster, strassen = d.strassen, knoten = flach, info = d.info,
     }
-    local ok = SaveResourceFile(GetCurrentResourceName(), 'data/karte.json', json.encode(daten), -1)
+    local ok = hausnummernBerechnen(daten)
     local text = ('Kartenscan gespeichert: %d Knoten, %d Straßen, Raster %dx%d. Jetzt „restart ds_karte“ (oder Server-Neustart), damit die Spieler die Karte bekommen.')
         :format(#s.knoten, #(d.strassen or {}), d.raster.nx or 0, d.raster.ny or 0)
     log(text, { source = src })
