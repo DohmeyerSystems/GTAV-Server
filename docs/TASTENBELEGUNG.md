@@ -95,6 +95,13 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | Tablet → Aufträge → **+ Auftrag anlegen** | Werkstatt-Auftrag für Kunden in der Halle, am Telefon oder das eigene Auto (Kunde, Kennzeichen, Arbeiten, Termin); Status Offen → In Arbeit → Fertig (Kunde wird benachrichtigt) → Abgeschlossen | ds_mechaniker |
 | **E** am Fahrzeug in LS Customs | Tuning (Teile zahlt das Firmenkonto, Kunde bekommt eine Rechnung) | qbx_customs |
 
+## Rucksack
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **TAB** | Inventar – der getragene Rucksack öffnet sich automatisch daneben | ds_rucksack |
+| **Rechtsklick** auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager | Rucksack direkt öffnen | ds_rucksack |
+
 ## Immobilien
 
 | Taste | Funktion | Quelle |

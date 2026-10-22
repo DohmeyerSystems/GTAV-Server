@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baut die ox_inventory-Oberfläche mit dem Körper-Panel (ds_koerper) neu.
+# Baut die ox_inventory-Oberfläche mit dem Körper-Panel (ds_koerper) und dem Rucksack-Rechtsklick (ds_rucksack) neu.
 # Nach jedem ox_inventory-Update ausführen (braucht git, node und pnpm):
 #   bash scripts/build_ox_inventory_ui.sh
 # Lässt sich der Patch nicht anwenden, hat sich die Upstream-Oberfläche geändert –

@@ -136,10 +136,15 @@ local function speichern(o)
 end
 
 ---Öffentliche Daten für alle Clients
+---Stellplätze der Garage: eigener Wert am Objekt, sonst Standard des Typs
+local function stellplaetze(o)
+    return o.garage and tonumber(o.garage.plaetze) or (Config.Typen[o.typ] or {}).stellplaetze or 1
+end
+
 local function oeffentlich(o)
     return {
         id = o.id, name = o.name, typ = o.typ, vorlage = o.vorlage, tuer = o.tuer, garten = o.garten,
-        garage = o.garage and true or false, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
+        garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
     }
 end
@@ -199,6 +204,7 @@ local function garageRegistrieren(o)
         label = ('Garage: %s'):format(o.name),
         vehicleType = 'car',
         shared = true, -- Mitbewohner sehen die hier geparkten Fahrzeuge
+        maxSlots = stellplaetze(o), -- Stellplatz-Limit (qbx_garages-Override)
         accessPoints = { { coords = v4(g.coords), spawn = v4(g.spawn or g.coords) } },
         canAccess = function(src) return objekte[o.id] ~= nil and hatSchluessel(src, objekte[o.id]) end,
     })
@@ -814,6 +820,9 @@ lib.callback.register('ds_immo:server:bearbeiten', function(src, id, feld, wert)
         local veh = GetVehiclePedIsIn(GetPlayerPed(src), false)
         if veh ~= 0 then local vc = GetEntityCoords(veh) hier = { x = vc.x, y = vc.y, z = vc.z, w = GetEntityHeading(veh) } end
         o.garage.spawn = hier
+    elseif feld == 'stellplaetze' then
+        if not o.garage then return false, 'Erst den Garagen-Punkt setzen.' end
+        o.garage.plaetze = clamp(math.floor(tonumber(wert) or 1), 1, 20)
     elseif feld == 'garageEntfernen' then
         o.garage = nil
     elseif feld == 'garten' then

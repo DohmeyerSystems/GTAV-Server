@@ -51,3 +51,6 @@ Regeln:
 | `[qbx]/qbx_core/shared/jobs.lua` | Neuer Job `krankenhaus` (Typ `ems`) | Arzt/MFA (`ds_koerper`, `ds_karriere`) |
 | `[standalone]/illenium-appearance/server/server.lua` | Im Kleidungsladen ersetzte Teile kommen als Kleidungsstück ins Inventar | `ds_koerper` |
 | `[ox]/ox_inventory/web/build/*`, `fxmanifest.lua`, `client_ds_koerper.lua` | Inventar-Oberfläche im **Glass-&-Motion-Design** mit **Körper-Panel** (Kleidung, Verletzungen, Drag & Drop) – neu gebaut aus dem Upstream-Quellcode + `scripts/ox_inventory_koerper/koerper-panel.patch` | Körper soll im Standard-Inventar sein. **Nach jedem ox_inventory-Update:** `bash scripts/build_ox_inventory_ui.sh` |
+| `[qbx]/qbx_garages/server/main.lua`, `client/main.lua` | Stellplatz-Limit: Garagen mit `maxSlots` nehmen nur so viele Fahrzeuge auf; der Grund („Garage voll“) wird angezeigt | Immobilien-Garagen (`ds_immobilien`) |
+| `[ox]/ox_inventory/data/items.lua`, `shops.lua`, `web/images/rucksack_*.png` | Rucksäcke `rucksack_klein` / `_mittel` / `_gross` (24/7, YouTool, Ammu-Nation) | `ds_rucksack` |
+| `[ox]/ox_inventory/client_ds_rucksack.lua`, `fxmanifest.lua`, `web/build/*` (Patch in `scripts/ox_inventory_koerper/koerper-panel.patch`) | Inventar (TAB) öffnet den getragenen Rucksack automatisch daneben; Rechtsklick auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager öffnet ihn | `ds_rucksack` |

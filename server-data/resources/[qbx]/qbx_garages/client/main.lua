@@ -237,10 +237,10 @@ end
 ---@param garageName string
 local function parkVehicle(vehicle, garageName)
     if GetVehicleNumberOfPassengers(vehicle) ~= 1 then
-        local isParkable = lib.callback.await('qbx_garages:server:isParkable', false, garageName, NetworkGetNetworkIdFromEntity(vehicle))
+        local isParkable, grund = lib.callback.await('qbx_garages:server:isParkable', false, garageName, NetworkGetNetworkIdFromEntity(vehicle))
 
         if not isParkable then
-            exports.qbx_core:Notify(locale('error.not_owned'), 'error', 5000)
+            exports.qbx_core:Notify(grund or locale('error.not_owned'), 'error', 5000) -- [ds] z. B. Garage voll
             return
         end
 

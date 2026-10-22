@@ -169,6 +169,36 @@ index 0000000..5fdcc98
 +};
 +
 +export default BodyPanel;
+diff --git a/web/src/components/inventory/InventorySlot.tsx b/web/src/components/inventory/InventorySlot.tsx
+index c548c20..bbaa623 100644
+--- a/web/src/components/inventory/InventorySlot.tsx
++++ b/web/src/components/inventory/InventorySlot.tsx
+@@ -15,6 +15,7 @@ import { ItemsPayload } from '../../reducers/refreshSlots';
+ import { closeTooltip, openTooltip } from '../../store/tooltip';
+ import { openContextMenu } from '../../store/contextMenu';
+ import { useMergeRefs } from '@floating-ui/react';
++import { fetchNui } from '../../utils/fetchNui';
+ 
+ interface SlotProps {
+   inventoryId: Inventory['id'];
+@@ -105,6 +106,17 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
+ 
+   const handleContext = (event: React.MouseEvent<HTMLDivElement>) => {
+     event.preventDefault();
++    // [ds_rucksack] Rucksack im Kofferraum/Handschuhfach/Boden/Lager per Rechtsklick direkt öffnen
++    if (
++      inventoryType !== 'player' &&
++      inventoryType !== 'shop' &&
++      inventoryType !== 'crafting' &&
++      isSlotWithItem(item) &&
++      item.name.startsWith('rucksack_')
++    ) {
++      fetchNui('dsRucksack', { inventoryId, slot: item.slot });
++      return;
++    }
+     if (inventoryType !== 'player' || !isSlotWithItem(item)) return;
+ 
+     dispatch(openContextMenu({ item, coords: { x: event.clientX, y: event.clientY } }));
 diff --git a/web/src/components/inventory/index.tsx b/web/src/components/inventory/index.tsx
 index b2226b1..5950841 100644
 --- a/web/src/components/inventory/index.tsx

@@ -26,6 +26,8 @@ return {
 			{ name = 'notfallkit', price = 450 }, -- [ds_mechaniker]
 			{ name = 'autoshampoo', price = 8 },
 			{ name = 'starthilfekabel', price = 25 },
+			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
+			{ name = 'rucksack_mittel', price = 95 },
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
 			vec3(-3038.71, 585.9, 7.9),
@@ -94,7 +96,10 @@ return {
 		}, inventory = {
 			{ name = 'autobatterie', price = 180 }, -- [ds_mechaniker] Einbau durch die Werkstatt
 			{ name = 'starthilfekabel', price = 25 },
-			{ name = 'lockpick', price = 10 }
+			{ name = 'lockpick', price = 10 },
+			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
+			{ name = 'rucksack_mittel', price = 95 },
+			{ name = 'rucksack_gross', price = 180 },
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
 			vec3(342.99, -1298.26, 32.51)
@@ -112,6 +117,8 @@ return {
 			{ name = 'ammo-9', price = 5, },
 			{ name = 'WEAPON_KNIFE', price = 200 },
 			{ name = 'WEAPON_BAT', price = 100 },
+			{ name = 'rucksack_mittel', price = 95 }, -- [ds_rucksack] Outdoor
+			{ name = 'rucksack_gross', price = 180 },
 			{ name = 'WEAPON_PISTOL', price = 1000, metadata = { registered = true }, license = 'weapon' }
 		}, locations = {
 			vec3(-662.180, -934.961, 21.829),

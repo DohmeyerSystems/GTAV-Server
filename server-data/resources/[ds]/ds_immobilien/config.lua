@@ -5,13 +5,13 @@ Config.MaxObjekte = 3                 -- Kauf + Miete zusammen je Charakter
 Config.BucketBasis = 20000            -- Routing-Bucket = BucketBasis + Objekt-ID (eigene Instanz je Objekt)
 Config.AdminAce = 'ds.admin.admin'    -- darf ebenfalls Objekte anlegen/bearbeiten
 
--- Objekttypen (Label, Blip, Nebenkosten pro Woche)
+-- Objekttypen (Label, Blip, Nebenkosten pro Woche, Standard-Stellplätze der Garage – je Objekt änderbar)
 Config.Typen = {
-    wohnung = { label = 'Wohnung', blip = 40, nebenkosten = 60 },
-    penthouse = { label = 'Penthouse', blip = 475, nebenkosten = 220 },
-    haus = { label = 'Haus', blip = 40, nebenkosten = 140 },
-    villa = { label = 'Villa', blip = 492, nebenkosten = 400 },
-    garage = { label = 'Garage', blip = 357, nebenkosten = 25 },
+    wohnung = { label = 'Wohnung', blip = 40, nebenkosten = 60, stellplaetze = 1 },
+    penthouse = { label = 'Penthouse', blip = 475, nebenkosten = 220, stellplaetze = 2 },
+    haus = { label = 'Haus', blip = 40, nebenkosten = 140, stellplaetze = 2 },
+    villa = { label = 'Villa', blip = 492, nebenkosten = 400, stellplaetze = 6 },
+    garage = { label = 'Garage', blip = 357, nebenkosten = 25, stellplaetze = 2 },
 }
 
 ---------------------------------------------------------------------------

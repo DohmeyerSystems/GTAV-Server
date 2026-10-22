@@ -354,6 +354,25 @@ ICONS['sandwich'] = svg('''<path d="M36 176 l92 -120 l92 120z" fill="#d97706"/><
 <path d="M44 168 h168 l-6 12 h-156z" fill="#16a34a"/><path d="M48 158 h160 v8 h-160z" fill="#f87171"/><path d="M52 150 h152 v8 h-152z" fill="#facc15"/>
 <path d="M36 196 l92 -120 l92 120z" fill="#d97706" opacity=".0"/><rect x="44" y="180" width="168" height="16" rx="6" fill="#d97706"/>''')
 
+# ---------- Rucksäcke (ds_rucksack) ----------
+def rucksack(a, b, s, liter):
+    """s = Größe 0.75 … 1.0, Rucksack mit Fronttasche, Trägern und Literangabe"""
+    w, h = 150 * s, 168 * s
+    x, y = 128 - w / 2, 214 - h
+    return svg(f'''
+<path d="M{128 - w*0.22} {y+10} q0 -{26*s} {w*0.22} -{26*s} q{w*0.22} 0 {w*0.22} {26*s}" fill="none" stroke="#1f2937" stroke-width="{9*s}" stroke-linecap="round"/>
+<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{38*s}" fill="url(#rk)"/>
+<path d="M{x+6} {y+h*0.34} q{w/2-6} {-h*0.2} {w-12} 0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="{5*s}"/>
+<rect x="{x+w*0.16}" y="{y+h*0.46}" width="{w*0.68}" height="{h*0.44}" rx="{20*s}" fill="url(#rt)"/>
+<path d="M{x+w*0.22} {y+h*0.55} h{w*0.56}" stroke="#e5e7eb" stroke-width="{4*s}" stroke-linecap="round" stroke-dasharray="{6*s} {5*s}"/>
+<rect x="{x+w*0.44}" y="{y+h*0.5}" width="{w*0.12}" height="{h*0.1}" rx="3" fill="#e5e7eb"/>
+<rect x="{x}" y="{y}" width="{w}" height="{h*0.4}" rx="{38*s}" fill="url(#gloss)" opacity=".3"/>
+<text x="128" y="{y+h*0.82}" text-anchor="middle" {FONT} font-size="{22*s}" font-weight="800" fill="#fff">{liter} L</text>''', lg('rk', a, b) + lg('rt', b, a))
+
+ICONS['rucksack_klein'] = rucksack('#22d3ee', '#0e7490', 0.74, 20)
+ICONS['rucksack_mittel'] = rucksack('#7c5cff', '#4c1d95', 0.87, 35)
+ICONS['rucksack_gross'] = rucksack('#f97316', '#9a3412', 1.0, 65)
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

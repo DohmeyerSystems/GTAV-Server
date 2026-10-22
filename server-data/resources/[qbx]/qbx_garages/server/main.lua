@@ -186,13 +186,24 @@ local function isParkable(source, vehicleId, garageName)
             return false
         end
     end
+    -- [ds] Stellplatz-Limit (GarageConfig.maxSlots): belegte Plätze ohne dieses Fahrzeug
+    if garage.maxSlots then
+        local belegt = 0
+        for _, v in pairs(exports.qbx_vehicles:GetPlayerVehicles({ garage = garageName, states = VehicleState.GARAGED }) or {}) do
+            if v.id ~= playerVehicle.id then belegt = belegt + 1 end
+        end
+        if belegt >= garage.maxSlots then
+            return false, ('Garage voll – alle %d Stellplätze belegt.'):format(garage.maxSlots)
+        end
+    end
     return true
 end
 
 lib.callback.register('qbx_garages:server:isParkable', function(source, garage, netId)
     local vehicle = NetworkGetEntityFromNetworkId(netId)
     local vehicleId = Entity(vehicle).state.vehicleid or exports.qbx_vehicles:GetVehicleIdByPlate(GetVehicleNumberPlateText(vehicle))
-    return isParkable(source, vehicleId, garage)
+    local ok, grund = isParkable(source, vehicleId, garage)
+    return ok, grund -- [ds] Grund (z. B. Garage voll) an den Client
 end)
 
 ---@param source number
@@ -203,9 +214,9 @@ lib.callback.register('qbx_garages:server:parkVehicle', function(source, netId, 
     assert(Garages[garage] ~= nil, string.format('Garage %s not found. Did you register this garage?', garage))
     local vehicle = NetworkGetEntityFromNetworkId(netId)
     local vehicleId = Entity(vehicle).state.vehicleid or exports.qbx_vehicles:GetVehicleIdByPlate(GetVehicleNumberPlateText(vehicle))
-    local owned = isParkable(source, vehicleId, garage) --Check ownership
+    local owned, grund = isParkable(source, vehicleId, garage) --Check ownership
     if not owned then
-        exports.qbx_core:Notify(source, locale('error.not_owned'), 'error')
+        exports.qbx_core:Notify(source, grund or locale('error.not_owned'), 'error')
         return
     end
 

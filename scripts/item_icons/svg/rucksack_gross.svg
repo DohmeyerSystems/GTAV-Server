@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#9a3412"/></linearGradient><linearGradient id="rt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a3412"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+
+<path d="M95.0 56.0 q0 -26.0 33.0 -26.0 q33.0 0 33.0 26.0" fill="none" stroke="#1f2937" stroke-width="9.0" stroke-linecap="round"/>
+<rect x="53.0" y="46.0" width="150.0" height="168.0" rx="38.0" fill="url(#rk)"/>
+<path d="M59.0 103.12 q69.0 -33.6 138.0 0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5.0"/>
+<rect x="77.0" y="123.28" width="102.00000000000001" height="73.92" rx="20.0" fill="url(#rt)"/>
+<path d="M86.0 138.4 h84.00000000000001" stroke="#e5e7eb" stroke-width="4.0" stroke-linecap="round" stroke-dasharray="6.0 5.0"/>
+<rect x="119.0" y="130.0" width="18.0" height="16.8" rx="3" fill="#e5e7eb"/>
+<rect x="53.0" y="46.0" width="150.0" height="67.2" rx="38.0" fill="url(#gloss)" opacity=".3"/>
+<text x="128" y="183.76" text-anchor="middle" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="22.0" font-weight="800" fill="#fff">65 L</text>
+</svg>

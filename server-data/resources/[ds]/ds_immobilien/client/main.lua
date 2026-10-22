@@ -263,7 +263,7 @@ local function expose(info)
             o.preis > 0 and ('Kaufpreis: **%s** (+ %s Grunderwerbsteuer)'):format(money(o.preis), money(k.grunderwerb)) or 'Nicht zu kaufen',
             o.miete > 0 and ('\nMiete: **%s/Woche** (+ %s Kaution)'):format(money(o.miete), money(k.kaution)) or '',
             money(k.nebenkosten), money(k.grundsteuer),
-            o.garage and '🚗 Garage am Haus\n' or '', o.garten and ('🌳 Garten (%d m Radius) – Gartenmöbel möglich'):format(math.floor(o.garten.r)) or '',
+            o.garage and ('🚗 Garage: %d %s\n'):format(o.stellplaetze or 1, (o.stellplaetze or 1) == 1 and 'Stellplatz' or 'Stellplätze') or '', o.garten and ('🌳 Garten (%d m Radius) – Gartenmöbel möglich'):format(math.floor(o.garten.r)) or '',
             info.meineAnzahl, info.max),
         labels = { confirm = 'Schließen' },
     })
@@ -500,6 +500,10 @@ maklerBearbeiten = function(id, info)
     if o.typ ~= 'garage' then
         options[#options + 1] = { title = o.garage and 'Garagen-Zugang hierher verlegen' or 'Garage hinzufügen (Zugang = hier)', icon = 'warehouse', onSelect = function() bearbeiten(id, 'garage') end }
     end
+    options[#options + 1] = { title = 'Stellplätze', description = o.garage and ('%d Fahrzeuge'):format(o.stellplaetze or 1) or 'Erst Garage setzen', icon = 'square-parking', disabled = not o.garage, onSelect = function()
+        local input = lib.inputDialog('Stellplätze', { { type = 'number', label = 'Anzahl Fahrzeuge', default = o.stellplaetze or 1, min = 1, max = 20, required = true } })
+        if input then bearbeiten(id, 'stellplaetze', input[1]) end
+    end }
     options[#options + 1] = { title = 'Ausparkplatz setzen', description = 'Im Fahrzeug sitzend: Position + Richtung', icon = 'car', disabled = not o.garage, onSelect = function() bearbeiten(id, 'garagenSpawn') end }
     if o.typ ~= 'garage' then
         options[#options + 1] = { title = o.garten and 'Garten neu setzen' or 'Garten festlegen', description = 'Mitte = deine Position', icon = 'tree', onSelect = function()

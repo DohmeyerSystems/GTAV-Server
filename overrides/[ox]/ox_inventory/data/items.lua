@@ -666,6 +666,11 @@ return {
     ['autoscheibe'] = { label = 'Autoscheibe', weight = 8000, description = 'Seiten-, Front- oder Heckscheibe inkl. Scheibenkleber' },
     ['autoshampoo'] = { label = 'Autoshampoo & Schwamm', weight = 800, description = 'Für eine Fahrzeugwäsche – am Fahrzeug [Alt] → Fahrzeug waschen' },
     ['autobatterie'] = { label = 'Autobatterie (12 V)', weight = 15000, description = 'Starterbatterie – Einbau in der Werkstatt (Werkzeugkasten)' },
+    -- [ds_rucksack] Rucksäcke: Benutzen/Rechtsklick öffnet, öffnet sich beim Inventar automatisch mit (Inhalt: ds_rucksack/config.lua)
+    ['rucksack_klein'] = { label = 'Daypack (20 L)', weight = 400, stack = false, close = false, consume = 0, description = 'Kleiner Rucksack: 10 Fächer, bis 10 kg', server = { export = 'ds_rucksack.benutzen' } },
+    ['rucksack_mittel'] = { label = 'Rucksack (35 L)', weight = 900, stack = false, close = false, consume = 0, description = 'Rucksack: 20 Fächer, bis 20 kg', server = { export = 'ds_rucksack.benutzen' } },
+    ['rucksack_gross'] = { label = 'Trekkingrucksack (65 L)', weight = 1800, stack = false, close = false, consume = 0, description = 'Großer Trekkingrucksack: 30 Fächer, bis 35 kg', server = { export = 'ds_rucksack.benutzen' } },
+
     ['starthilfekabel'] = { label = 'Starthilfekabel', weight = 1500, stack = false, description = 'Bei leerer Batterie: Haube auf, zweites Auto mit laufendem Motor daneben, [Alt] → Starthilfe' },
     ['diagnosegeraet'] = { label = 'OBD-Diagnosegerät', weight = 900, stack = false, description = 'Wird ans Fahrzeug angeschlossen und liest den Zustand aus (Werkstatt-Tablet)' },
     ['notfallkit'] = {
