@@ -39,3 +39,5 @@ Regeln:
 | `[ox]/ox_fuel/server.lua` | `ox_fuel:pay` deaktiviert, wenn `ds_tankstelle` läuft; Kanisterpreis serverseitig | Preis kam vorher vom Client (Betrug möglich) |
 | `[ox]/ox_fuel/config.lua` | Kanister $45 / Nachfüllen $36 | Realistische Preise |
 | `[standalone]/illenium-appearance/shared/config.lua`, `client/client.lua`, `server/server.lua`, `locales/de.lua` | Preis je geändertem Kleidungsstück (Ketten Discount/Binco/Suburban/Ponsonbys), Friseur je Leistung, Schönheitsklinik, Tattoo je Körperstelle; Bar oder Karte; Bezahlen + Speichern in einem Schritt | Realismus; vorher wurde trotz fehlgeschlagener Zahlung gespeichert und der Tattoo-Preis kam vom Client |
+| `[qbx]/qbx_core/shared/jobs.lua` | Deutsche Ränge für Polizei, BCSO, SASP, Rettungsdienst, Mechaniker, Taxi, Autohaus, Immobilien; Taxi/Autohaus/Immobilien `defaultDuty = false` (Dienst im Karriere-Tablet) | `ds_karriere` |
+| `[qbx]/qbx_management/server/main.lua` | Beförderung im Boss-Menü nur mit erfüllten Karriere-Anforderungen (Herabstufen immer) | Prüfungen sollen nicht umgangen werden |

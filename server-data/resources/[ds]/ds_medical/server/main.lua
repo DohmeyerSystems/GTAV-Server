@@ -200,6 +200,7 @@ RegisterNetEvent('ds_medical:server:finishRevive', function(targetId)
     end
 
     revive(targetId)
+    if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'einsatz') end
     lib.notify(targetId, { title = 'Rettungsdienst', description = Config.Text.revived, type = 'success' })
     log('medizin', 'Wiederbelebung durch den Rettungsdienst', { source = src, target = targetId })
 end)

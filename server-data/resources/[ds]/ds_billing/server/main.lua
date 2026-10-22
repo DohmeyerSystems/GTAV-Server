@@ -103,6 +103,7 @@ lib.callback.register('ds_billing:server:create', function(src, targetId, data)
 
     local label = Config.Labels[jobConfig.typ]
     notify(targetId, ('%s von %s über %s: %s\nBezahlen mit /%s'):format(label, job.label, formatMoney(amount), reason, Config.Command), 'warning')
+    if jobConfig.typ == 'bussgeld' and amount >= 100 then if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'bussgeld') end end
     log('rechnung', ('%s #%d über %s ausgestellt (%s)'):format(label, id, formatMoney(amount), job.label), {
         source = src, target = targetId, fields = { { name = 'Grund', value = reason } },
     })

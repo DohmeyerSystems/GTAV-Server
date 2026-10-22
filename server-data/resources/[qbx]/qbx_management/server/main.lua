@@ -121,6 +121,13 @@ lib.callback.register('qbx_management:server:updateGrade', function(source, citi
         return
     end
 
+    -- [ds_karriere] Beförderung nur mit erfüllten Anforderungen (Dienstzeit, Prüfungen); Herabstufen geht immer
+    if groupType == 'job' and GetResourceState('ds_karriere') == 'started'
+        and not exports.ds_karriere:DarfRang(citizenId, jobName, newGrade, oldGrade) then
+        exports.qbx_core:Notify(source, 'Anforderungen für diesen Rang nicht erfüllt (Karriere-Tablet).', 'error')
+        return
+    end
+
     if groupType == 'job' then
         local success, errorResult = exports.qbx_core:AddPlayerToJob(citizenId, jobName, newGrade)
         assert(success, errorResult?.message)

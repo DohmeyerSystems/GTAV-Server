@@ -20,23 +20,23 @@ return {
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Polizeimeisteranwärter/in',
                 payment = 300
             },
             [1] = {
-                name = 'Officer',
+                name = 'Polizeimeister/in',
                 payment = 375
             },
             [2] = {
-                name = 'Sergeant',
+                name = 'Polizeiobermeister/in',
                 payment = 450
             },
             [3] = {
-                name = 'Lieutenant',
+                name = 'Polizeikommissar/in',
                 payment = 525
             },
             [4] = {
-                name = 'Chief',
+                name = 'Polizeidirektor/in',
                 isboss = true,
                 bankAuth = true,
                 payment = 600
@@ -50,23 +50,23 @@ return {
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Deputy-Anwärter/in',
                 payment = 300
             },
             [1] = {
-                name = 'Officer',
+                name = 'Deputy',
                 payment = 375
             },
             [2] = {
-                name = 'Sergeant',
+                name = 'Senior Deputy',
                 payment = 450
             },
             [3] = {
-                name = 'Lieutenant',
+                name = 'Sergeant',
                 payment = 525
             },
             [4] = {
-                name = 'Chief',
+                name = 'Sheriff',
                 isboss = true,
                 bankAuth = true,
                 payment = 600
@@ -80,23 +80,23 @@ return {
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Trooper-Anwärter/in',
                 payment = 300
             },
             [1] = {
-                name = 'Officer',
+                name = 'Trooper',
                 payment = 375
             },
             [2] = {
-                name = 'Sergeant',
+                name = 'Senior Trooper',
                 payment = 450
             },
             [3] = {
-                name = 'Lieutenant',
+                name = 'Sergeant',
                 payment = 525
             },
             [4] = {
-                name = 'Chief',
+                name = 'Colonel',
                 isboss = true,
                 bankAuth = true,
                 payment = 600
@@ -104,29 +104,29 @@ return {
         },
     },
     ['ambulance'] = {
-        label = 'EMS',
+        label = 'Rettungsdienst',
         type = 'ems',
         defaultDuty = false, -- [ds_wirtschaft] Gehalt nur nach Dienstbeginn auf der Wache
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Rettungssanitäter/in in Ausbildung',
                 payment = 300
             },
             [1] = {
-                name = 'Paramedic',
+                name = 'Rettungssanitäter/in',
                 payment = 375
             },
             [2] = {
-                name = 'Doctor',
+                name = 'Notfallsanitäter/in',
                 payment = 450
             },
             [3] = {
-                name = 'Surgeon',
+                name = 'Notarzt/Notärztin',
                 payment = 525
             },
             [4] = {
-                name = 'Chief',
+                name = 'Ärztliche Leitung',
                 isboss = true,
                 bankAuth = true,
                 payment = 600
@@ -134,29 +134,29 @@ return {
         },
     },
     ['realestate'] = {
-        label = 'Real Estate',
+        label = 'Immobilien',
         type = 'realestate',
-        defaultDuty = true,
+        defaultDuty = false, -- [ds_karriere] Dienst im Karriere-Tablet an/aus
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Auszubildende/r',
                 payment = 150
             },
             [1] = {
-                name = 'House Sales',
+                name = 'Makler/in',
                 payment = 175
             },
             [2] = {
-                name = 'Business Sales',
+                name = 'Senior-Makler/in',
                 payment = 200
             },
             [3] = {
-                name = 'Broker',
+                name = 'Teamleitung',
                 payment = 225
             },
             [4] = {
-                name = 'Manager',
+                name = 'Geschäftsführung',
                 isboss = true,
                 bankAuth = true,
                 payment = 250
@@ -165,27 +165,27 @@ return {
     },
     ['taxi'] = {
         label = 'Taxi',
-        defaultDuty = true,
+        defaultDuty = false, -- [ds_karriere] Dienst im Karriere-Tablet an/aus
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Fahrer/in auf Probe',
                 payment = 150
             },
             [1] = {
-                name = 'Driver',
+                name = 'Taxifahrer/in',
                 payment = 175
             },
             [2] = {
-                name = 'Event Driver',
+                name = 'Erfahrene/r Fahrer/in',
                 payment = 200
             },
             [3] = {
-                name = 'Sales',
+                name = 'Disponent/in',
                 payment = 225
             },
             [4] = {
-                name = 'Manager',
+                name = 'Geschäftsführung',
                 isboss = true,
                 bankAuth = true,
                 payment = 250
@@ -204,28 +204,28 @@ return {
         },
     },
     ['cardealer'] = {
-        label = 'Vehicle Dealer',
-        defaultDuty = true,
+        label = 'Autohaus',
+        defaultDuty = false, -- [ds_karriere] Dienst im Karriere-Tablet an/aus
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Auszubildende/r',
                 payment = 150
             },
             [1] = {
-                name = 'Showroom Sales',
+                name = 'Verkäufer/in',
                 payment = 175
             },
             [2] = {
-                name = 'Business Sales',
+                name = 'Senior-Verkäufer/in',
                 payment = 200
             },
             [3] = {
-                name = 'Finance',
+                name = 'Verkaufsleitung',
                 payment = 225
             },
             [4] = {
-                name = 'Manager',
+                name = 'Geschäftsführung',
                 isboss = true,
                 bankAuth = true,
                 payment = 250
@@ -239,23 +239,23 @@ return {
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Azubi',
+                name = 'Auszubildende/r',
                 payment = 150
             },
             [1] = {
-                name = 'Geselle',
+                name = 'Geselle/Gesellin',
                 payment = 175
             },
             [2] = {
-                name = 'Mechaniker',
+                name = 'Altgeselle/Altgesellin',
                 payment = 200
             },
             [3] = {
-                name = 'Meister',
+                name = 'Meister/in',
                 payment = 225
             },
             [4] = {
-                name = 'Werkstattleiter',
+                name = 'Werkstattleitung',
                 isboss = true,
                 bankAuth = true,
                 payment = 250

@@ -48,6 +48,9 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Koordinaten Arbeitsamt und Depots ingame prüfen, Löhne nach ersten Tests feinjustieren
 - [x] Mechaniker: Verschleiß, Diagnose, Ersatzteile, Abschleppen, Pannenhilfe, Tuning nur durch Mechaniker (`ds_mechaniker`)
 - [ ] Koordinaten Werkstatt (Stempeluhr, Lager, Fahrzeugpunkt) und Großhandel ingame prüfen
+- [x] Bewerbung, Ausbildung, Prüfungen und Beförderungen für Firmen-Jobs (`ds_karriere`)
+- [x] Realistische Läden, Tanken, Kleidung/Friseur/Tattoo, Fahrzeugpapiere (Zulassung, Versicherung, HU)
+- [ ] Empfangs-Koordinaten (Polizei, Krankenhaus) und Großhandel ingame prüfen
 - [ ] Firmen/Läden in Spielerhand (Lager, Kasse, Mitarbeiter)
 - [ ] Wohnungen/Immobilien
 - [x] Wirtschaft: Gehälter, Startgeld, Fahrzeugpreise, Staatskasse, Kfz-Steuer (`docs/WIRTSCHAFT.md`)

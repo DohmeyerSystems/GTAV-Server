@@ -16,7 +16,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **E** | Interaktion an Markierungen, NPCs und Objekten: Autohaus, Zulassungsstelle, Fahrschule, Bürgeramt, Waffenschein, Arbeitsamt, Mietwagen, Polizeirevier (Dienst, Umkleide, Fuhrpark, MDT), Werkstatt, Taxistand, Bushaltestelle, Geldautomat, Bank, Getränkeautomat, Hinsetzen/Aufstehen, Taxi überspringen … | verschiedene |
 | **Z** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
 | **M** | Handy | NPWD |
-| **F6** | Spieler-Tablet (Charakter, Rechnungen, Support, Tasten) | ds_tablet |
+| **F6** | Spieler-Tablet (Charakter, Rechnungen, Jobs & Karriere, Support, Tasten) | ds_tablet |
+| `/karriere` | Stellenmarkt, Bewerbungen, eigene Laufbahn/Prüfungen, Team & Personal (auch **[E] am Empfang** einer Firma) | ds_karriere |
 | **I** | HUD-Einstellungen | qbx_hud |
 | **N** (halten) | Sprechen (GTA-Einstellung „Push-to-Talk“) | pma-voice |
 | **Feststelltaste** (halten) | Über Funk sprechen | pma-voice |

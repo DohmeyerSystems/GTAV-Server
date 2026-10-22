@@ -88,6 +88,12 @@ RegisterNUICallback('saveSettings', function(data, cb)
     cb(settings)
 end)
 
+RegisterNUICallback('openKarriere', function(_, cb)
+    close()
+    cb(true)
+    TriggerEvent('ds_karriere:client:open')
+end)
+
 RegisterNUICallback('openHudSettings', function(_, cb)
     close()
     cb(true)

@@ -199,6 +199,7 @@ lib.callback.register('ds_police:server:jail', function(src, target, minutes, re
     if not target then return false, 'Zu weit entfernt.' end
     if not isCuffed(target) then return false, 'Die Person muss gefesselt sein.' end
     local ok, err = jail(src, target, minutes, reason)
+    if ok then if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'festnahme') end end
     if ok and GetResourceState('ds_mdt') == 'started' then
         exports.ds_mdt:AddRecord({
             citizenid = getPlayer(target).PlayerData.citizenid,

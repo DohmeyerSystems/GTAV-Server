@@ -347,7 +347,8 @@ function switchTab(name) {
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
 }
 
-document.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+$('btn-karriere').addEventListener('click', () => post('openKarriere'));
 
 $('btn-close').addEventListener('click', () => post('close'));
 $('btn-refresh').addEventListener('click', () => post('refresh'));

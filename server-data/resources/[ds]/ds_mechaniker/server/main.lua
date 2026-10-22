@@ -338,6 +338,7 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
         if key == 'reifen' then applyOwner(veh, src, 'reifen') end
     end
 
+    if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'reparatur') end
     local preis = (Config.Grosshandel.preise[teil.item] or 0) * anzahl * Config.Aufschlag + teil.lohn
     arbeit[src] = arbeit[src] or {}
     table.insert(arbeit[src], { text = ('%s (%dx %s)'):format(teil.label, anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item), betrag = math.floor(preis) })
@@ -671,6 +672,7 @@ lib.callback.register('ds_mechaniker:server:hu', function(src, netId)
     local veh = vehicleFromNet(netId)
     if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return false, 'Fahrzeug nicht gefunden.' end
     local passed, msg = huDurchfuehren(veh)
+    if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'hu') end
     arbeit[src] = arbeit[src] or {}
     table.insert(arbeit[src], { text = passed and 'Hauptuntersuchung' or 'Hauptuntersuchung (nicht bestanden)', betrag = Config.HU.gebuehr })
     log(('%s: HU %s – %s'):format(charName(src), passed and 'bestanden' or 'nicht bestanden', GetVehicleNumberPlateText(veh)), { source = src })

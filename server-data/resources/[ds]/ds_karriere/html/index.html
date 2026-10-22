@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Jobs &amp; Karriere</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="backdrop"></div>
+        <main class="panel">
+            <aside class="side">
+                <div class="brand">
+                    <div class="logo"><span></span></div>
+                    <div>
+                        <div class="eyebrow">Los Santos</div>
+                        <div class="brand-title">Jobs &amp; Karriere</div>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <button class="nav-item active" data-tab="stellen">Stellenmarkt</button>
+                    <button class="nav-item" data-tab="laufbahn" id="nav-laufbahn">Meine Laufbahn</button>
+                    <button class="nav-item" data-tab="personal" id="nav-personal">Team &amp; Personal</button>
+                </nav>
+                <div class="me" id="me"></div>
+                <button class="ghost" id="btn-close">Schließen <kbd>ESC</kbd></button>
+            </aside>
+
+            <section class="main">
+                <!-- Stellenmarkt -->
+                <div class="tab" id="tab-stellen">
+                    <h1>Stellenmarkt</h1>
+                    <p class="sub">Bewirb dich bei einer Firma. Die Antwort kommt per Handy-Mail. Vor Ort geht es auch am Empfang der Firma.</p>
+                    <div class="grid" id="stellen"></div>
+                    <h2>Meine Bewerbungen</h2>
+                    <div class="list" id="meine-bewerbungen"></div>
+                </div>
+
+                <!-- Laufbahn -->
+                <div class="tab hidden" id="tab-laufbahn">
+                    <h1 id="lb-title">Meine Laufbahn</h1>
+                    <p class="sub" id="lb-sub"></p>
+                    <div class="ladder" id="lb-ladder"></div>
+                    <div class="card" id="lb-next"></div>
+                    <h2>Zeugnisse</h2>
+                    <div class="list" id="lb-zeugnisse"></div>
+                </div>
+
+                <!-- Personal -->
+                <div class="tab hidden" id="tab-personal">
+                    <h1 id="ps-title">Team</h1>
+                    <div id="ps-bewerbungen-wrap">
+                        <h2>Offene Bewerbungen</h2>
+                        <div class="list" id="ps-bewerbungen"></div>
+                    </div>
+                    <h2>Mitarbeiter</h2>
+                    <div class="list" id="ps-mitarbeiter"></div>
+                    <div id="ps-stelle-wrap">
+                        <h2>Stellenanzeige</h2>
+                        <div class="card">
+                            <textarea id="ps-stelle" maxlength="1000" rows="4" placeholder="Was bietet ihr, wen sucht ihr?"></textarea>
+                            <div class="row">
+                                <label class="switch"><input type="checkbox" id="ps-offen"> Bewerbungen annehmen</label>
+                                <button class="primary small" id="ps-stelle-save">Speichern</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Dialoge -->
+        <div class="modal hidden" id="modal">
+            <div class="modal-card">
+                <h2 id="modal-title"></h2>
+                <div id="modal-body"></div>
+                <div class="row end" id="modal-actions"></div>
+            </div>
+        </div>
+        <div id="toasts"></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
