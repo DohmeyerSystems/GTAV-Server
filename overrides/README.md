@@ -38,3 +38,4 @@ Regeln:
 | `[ox]/ox_fuel/client/init.lua` | [E] an der Zapfsäule öffnet `ds_tankstelle` (Sorte, Literpreis, Bar/Karte) | Realismus |
 | `[ox]/ox_fuel/server.lua` | `ox_fuel:pay` deaktiviert, wenn `ds_tankstelle` läuft; Kanisterpreis serverseitig | Preis kam vorher vom Client (Betrug möglich) |
 | `[ox]/ox_fuel/config.lua` | Kanister $45 / Nachfüllen $36 | Realistische Preise |
+| `[standalone]/illenium-appearance/shared/config.lua`, `client/client.lua`, `server/server.lua`, `locales/de.lua` | Preis je geändertem Kleidungsstück (Ketten Discount/Binco/Suburban/Ponsonbys), Friseur je Leistung, Schönheitsklinik, Tattoo je Körperstelle; Bar oder Karte; Bezahlen + Speichern in einem Schritt | Realismus; vorher wurde trotz fehlgeschlagener Zahlung gespeichert und der Tattoo-Preis kam vom Client |

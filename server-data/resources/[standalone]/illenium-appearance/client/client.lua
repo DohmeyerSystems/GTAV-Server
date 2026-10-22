@@ -137,12 +137,20 @@ function OpenShop(config, isPedMenu, shopType)
             return
         end
 
+        local before = client.getPedAppearance(cache.ped)
         client.startPlayerCustomization(function(appearance)
             if appearance then
                 if not isPedMenu then
-                    TriggerServerEvent("illenium-appearance:server:chargeCustomer", shopType)
+                    -- [ds] Preis je Änderung; bezahlen und speichern in einem Schritt (sonst Kleidung umsonst)
+                    CreateThread(function()
+                        local paid = lib.callback.await("illenium-appearance:server:payAndSave", false, shopType, appearance)
+                        if not paid then client.setPlayerAppearance(before) end
+                        Framework.CachePed()
+                    end)
+                    return
+                else
+                    TriggerServerEvent("illenium-appearance:server:saveAppearance", appearance)
                 end
-                TriggerServerEvent("illenium-appearance:server:saveAppearance", appearance)
             else
                 lib.notify({
                     title = _L("cancelled.title"),

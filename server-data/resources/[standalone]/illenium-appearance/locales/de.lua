@@ -320,10 +320,10 @@ Locales["de"] = {
         }
     },
     textUI = {
-        clothing = "Kleidungsgeschäft - Preis: $%d",
-        barber = "Friseur - Preis: $%d",
-        tattoo = "Tattoo-Shop - Preis: $%d",
-        surgeon = "Schönheitschirurg - Preis: $%d",
+        clothing = "Kleidungsgeschäft – bezahlt wird je Teil",
+        barber = "Friseur – bezahlt wird je Leistung",
+        tattoo = "Tattoo-Studio – Preis je Körperstelle",
+        surgeon = "Schönheitsklinik – Eingriffe ab $4.500",
         clothingRoom = "Kleiderzimmer",
         playerOutfitRoom = "Kostüme"
     },

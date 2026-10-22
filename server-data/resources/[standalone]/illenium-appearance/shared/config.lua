@@ -2,10 +2,31 @@ Config = {}
 
 Config.Debug = false
 
-Config.ClothingCost = 100
-Config.BarberCost = 100
-Config.TattooCost = 100
-Config.SurgeonCost = 100
+-- [ds] Bezahlt wird beim Speichern, was sich geändert hat (Config.DS unten). Diese Werte sind nur
+-- der Mindestbetrag, den man zum Betreten braucht, bzw. der Standardpreis eines Tattoos.
+Config.ClothingCost = 0
+Config.BarberCost = 0
+Config.TattooCost = 150
+Config.SurgeonCost = 0
+
+Config.DS = {
+    -- Kleidungsketten: Preisfaktor; der Laden wird serverseitig über die Position bestimmt
+    ketten = {
+        { label = 'Discount Store', faktor = 0.5, orte = { vec3(1693.2, 4828.11, 42.07), vec3(9.22, 6515.74, 31.88), vec3(1191.61, 2710.91, 38.22), vec3(-1105.52, 2707.79, 19.11) } },
+        { label = 'Binco', faktor = 0.7, orte = { vec3(425.91, -801.03, 29.49), vec3(75.39, -1398.28, 29.38), vec3(-827.39, -1075.93, 11.33), vec3(-1119.24, -1440.6, 5.23) } },
+        { label = 'Suburban', faktor = 1.0, orte = { vec3(-1192.61, -768.4, 17.32), vec3(615.35, 2762.72, 42.09), vec3(-3171.32, 1043.56, 20.86), vec3(124.82, -224.36, 54.56) } },
+        { label = 'Ponsonbys', faktor = 2.8, orte = { vec3(-705.5, -149.22, 37.42), vec3(-168.73, -301.41, 39.73), vec3(-1445.86, -240.78, 49.82) } },
+    },
+    -- Grundpreis je Kleidungsstück (Komponenten-ID) und Accessoire (Prop-ID)
+    kleidung = { [1] = 25, [4] = 55, [5] = 40, [6] = 65, [7] = 30, [8] = 25, [9] = 45, [11] = 85 },
+    accessoires = { [0] = 30, [1] = 45, [2] = 70, [6] = 150, [7] = 60 },
+    -- Friseur je Leistung
+    friseur = { haarschnitt = 35, haarfarbe = 45, bart = 15, augenbrauen = 10, makeup = 20, sonstiges = 15 },
+    -- Schönheitsklinik
+    klinik = { gesicht = 4500, kopf = 7500 },
+    -- Tattoos nach Körperstelle
+    tattoos = { ZONE_TORSO = 280, ZONE_HEAD = 220, ZONE_LEFT_ARM = 160, ZONE_RIGHT_ARM = 160, ZONE_LEFT_LEG = 170, ZONE_RIGHT_LEG = 170, ZONE_HAIR = 80 },
+}
 
 Config.ChargePerTattoo = true -- Charge players per tattoo. Config.TattooCost will become the cost of 1 tattoo. The cost can be overridden by adding `cost` key in shared/tattoos.lua for specific tattoos
 

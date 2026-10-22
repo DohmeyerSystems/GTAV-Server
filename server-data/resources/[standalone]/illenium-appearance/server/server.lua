@@ -95,18 +95,131 @@ end)
 
 lib.callback.register("illenium-appearance:server:hasMoney", function(source, shopType)
     local money = getMoneyForShop(shopType)
-    if Framework.HasMoney(source, "cash", money) then
+    if Framework.HasMoney(source, "cash", money) or Framework.HasMoney(source, "bank", money) then
         return true, money
     else
         return false, money
     end
 end)
 
+---------------------------------------------------------------------------
+-- [ds] Preise je Änderung, Bar oder Karte
+---------------------------------------------------------------------------
+
+local function payCashOrCard(src, amount)
+    if amount <= 0 then return true end
+    if Framework.HasMoney(src, "cash", amount) then return Framework.RemoveMoney(src, "cash", amount), "bar" end
+    if Framework.HasMoney(src, "bank", amount) then return Framework.RemoveMoney(src, "bank", amount), "Karte" end
+    return false
+end
+
+local function byId(list, key)
+    local map = {}
+    for _, v in ipairs(list or {}) do map[v[key]] = v end
+    return map
+end
+
+local function differs(a, b)
+    if type(a) ~= "table" or type(b) ~= "table" then return a ~= b end
+    for k, v in pairs(a) do if b[k] ~= v then return true end end
+    for k, v in pairs(b) do if a[k] ~= v then return true end end
+    return false
+end
+
+local function storeChain(src)
+    local coords = GetEntityCoords(GetPlayerPed(src))
+    local best, bestDist = Config.DS.ketten[3], 60.0
+    for _, kette in ipairs(Config.DS.ketten) do
+        for _, ort in ipairs(kette.orte) do
+            local d = #(coords - ort)
+            if d < bestDist then best, bestDist = kette, d end
+        end
+    end
+    return best
+end
+
+---Preis für die Änderungen gegenüber dem gespeicherten Aussehen
+local function priceFor(src, shopType, old, new)
+    old = old or {}
+    local posten, total = {}, 0
+    local function add(text, price)
+        price = math.floor(price + 0.5)
+        if price <= 0 then return end
+        posten[#posten + 1] = ("%s $%d"):format(text, price)
+        total = total + price
+    end
+    if shopType == "clothing" then
+        local kette = storeChain(src)
+        local oc, op = byId(old.components, "component_id"), byId(old.props, "prop_id")
+        for _, c in ipairs(new.components or {}) do
+            local base = Config.DS.kleidung[c.component_id]
+            if base and differs(oc[c.component_id] and { oc[c.component_id].drawable, oc[c.component_id].texture }, { c.drawable, c.texture }) then
+                add("Kleidung", base * kette.faktor)
+            end
+        end
+        for _, p in ipairs(new.props or {}) do
+            local base = Config.DS.accessoires[p.prop_id]
+            if base and p.drawable ~= -1 and differs(op[p.prop_id] and { op[p.prop_id].drawable, op[p.prop_id].texture }, { p.drawable, p.texture }) then
+                add("Accessoire", base * kette.faktor)
+            end
+        end
+        return total, posten, kette.label
+    elseif shopType == "barber" then
+        local f = Config.DS.friseur
+        local oh, nh = old.hair or {}, new.hair or {}
+        if oh.style ~= nh.style then add("Haarschnitt", f.haarschnitt) end
+        if oh.color ~= nh.color or oh.highlight ~= nh.highlight then add("Haarfarbe", f.haarfarbe) end
+        local map = { beard = "bart", eyebrows = "augenbrauen", makeUp = "makeup", lipstick = "makeup", blush = "makeup" }
+        local oo, no = old.headOverlays or {}, new.headOverlays or {}
+        for name, overlay in pairs(no) do
+            if differs(oo[name], overlay) then
+                local key = map[name] or "sonstiges"
+                add(key == "bart" and "Bart" or key == "augenbrauen" and "Augenbrauen" or key == "makeup" and "Make-up" or "Styling", f[key])
+            end
+        end
+        return total, posten, "Friseur"
+    elseif shopType == "surgeon" then
+        if differs(old.faceFeatures, new.faceFeatures) then add("Gesichtskorrektur", Config.DS.klinik.gesicht) end
+        if differs(old.headBlend, new.headBlend) then add("Gesichtsoperation", Config.DS.klinik.kopf) end
+        return total, posten, "Schönheitsklinik"
+    end
+    return 0, posten, shopType
+end
+
+lib.callback.register("illenium-appearance:server:payAndSave", function(source, shopType, appearance)
+    local src = source
+    if type(appearance) ~= "table" then return false end
+    local citizenID = Framework.GetPlayerID(src)
+    local old = Framework.GetAppearance(citizenID, appearance.model)
+    local total, posten, label = priceFor(src, shopType, old, appearance)
+    local ok, method = payCashOrCard(src, total)
+    if not ok then
+        lib.notify(src, { title = label, description = ("Nicht genug Geld – das kostet $%d. Die Änderungen wurden verworfen."):format(total), type = "error", position = Config.NotifyOptions.position })
+        return false
+    end
+    Framework.SaveAppearance(appearance, citizenID)
+    lib.notify(src, {
+        title = label,
+        description = total > 0 and ("$%d %s bezahlt (%s)."):format(total, method, table.concat(posten, ", "):sub(1, 180)) or "Nichts geändert – nichts zu bezahlen.",
+        type = "success", position = Config.NotifyOptions.position,
+    })
+    return true
+end)
+
 lib.callback.register("illenium-appearance:server:payForTattoo", function(source, tattoo)
     local src = source
-    local cost = tattoo.cost or Config.TattooCost
+    -- [ds] Preis nicht vom Client übernehmen: Körperstelle aus der Tattoo-Liste nachschlagen
+    if type(tattoo) ~= "table" then return false end
+    local zone
+    for zoneName, list in pairs(Config.Tattoos or {}) do
+        for _, t in ipairs(list) do
+            if t.name == tattoo.name then zone = zoneName break end
+        end
+        if zone then break end
+    end
+    local cost = Config.DS.tattoos[zone] or Config.TattooCost
 
-    if Framework.RemoveMoney(src, "cash", cost) then
+    if payCashOrCard(src, cost) then
         lib.notify(src, {
             title = _L("purchase.tattoo.success.title"),
             description = string.format(_L("purchase.tattoo.success.description"), tattoo.label, cost),
