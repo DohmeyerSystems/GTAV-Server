@@ -1,0 +1,564 @@
+-- Immobilien (Client): Türen, Blips, Betreten/Verlassen, Tür-Menü, Klingel, Angebote, Schlüssel, Einbruch, Makler
+
+Objekte = {}           -- id -> öffentliche Daten
+local meine = {}       -- id -> Rolle (Eigentümer/Mieter/Schlüssel)
+local punkte = {}      -- id -> lib.point
+local blips = {}       -- id -> blip
+local ausgaenge = {}   -- Vorlage -> vec4
+Drin = nil             -- Infos des Objekts, in dem man gerade ist
+
+local function notify(msg, kind) lib.notify({ title = 'Immobilien', description = msg, type = kind or 'inform', duration = 7000 }) end
+local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
+local function typLabel(t) return (Config.Typen[t] or {}).label or t end
+
+local function job()
+    local d = exports.qbx_core:GetPlayerData()
+    return d and d.job
+end
+local function istMakler()
+    local j = job()
+    return j and j.name == Config.MaklerJob and j.onduty
+end
+
+---------------------------------------------------------------------------
+-- Blips
+---------------------------------------------------------------------------
+
+local function blipSetzen(o)
+    if blips[o.id] then RemoveBlip(blips[o.id]) blips[o.id] = nil end
+    local rolle = meine[o.id]
+    if not rolle and not o.frei then return end
+    local b = AddBlipForCoord(o.tuer.x, o.tuer.y, o.tuer.z)
+    SetBlipSprite(b, rolle and ((Config.Typen[o.typ] or {}).blip or 40) or 374)
+    SetBlipColour(b, rolle and 2 or 0)
+    SetBlipScale(b, rolle and 0.8 or 0.55)
+    SetBlipAsShortRange(b, not rolle)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentSubstringPlayerName(rolle and ('%s (%s)'):format(o.name, rolle) or ('Zu haben: %s'):format(o.name))
+    EndTextCommandSetBlipName(b)
+    blips[o.id] = b
+end
+
+---------------------------------------------------------------------------
+-- Tür-Punkte
+---------------------------------------------------------------------------
+
+local tuerMenue -- forward
+
+---Alle Objekte, deren Tür hier ist (Hochhaus: mehrere Wohnungen teilen sich einen Eingang)
+local function tuerenHier(pos)
+    local list = {}
+    for id, o in pairs(Objekte) do
+        if #(pos - vec3(o.tuer.x, o.tuer.y, o.tuer.z)) < 1.6 then list[#list + 1] = o end
+    end
+    table.sort(list, function(a, b) return a.name < b.name end)
+    return list
+end
+
+local function klingelschild(list)
+    local options = {}
+    for _, o in ipairs(list) do
+        local rolle = ImmoRolle(o.id)
+        options[#options + 1] = { title = o.name, description = rolle and ('Deine Immobilie (%s)'):format(rolle) or (o.frei and 'Zu haben' or 'Bewohnt'),
+            icon = rolle and 'house-user' or (o.frei and 'tag' or 'bell'), arrow = true, onSelect = function() CreateThread(function() tuerMenue(o.id) end) end }
+    end
+    lib.registerContext({ id = 'ds_immo_klingelschild', title = 'Klingelschild', options = options })
+    lib.showContext('ds_immo_klingelschild')
+end
+
+local function punktSetzen(o)
+    if punkte[o.id] then punkte[o.id]:remove() punkte[o.id] = nil end
+    local shown = false
+    punkte[o.id] = lib.points.new({
+        coords = vec3(o.tuer.x, o.tuer.y, o.tuer.z), distance = 15.0,
+        nearby = function(self)
+            if Drin then return end
+            local hier = self.currentDistance < 1.6 and not cache.vehicle and tuerenHier(GetEntityCoords(cache.ped)) or {}
+            -- bei gemeinsamem Eingang zeichnet/bedient nur das erste Objekt den Punkt
+            local fuehrend = true
+            for id in pairs(Objekte) do
+                local t = Objekte[id].tuer
+                if id < o.id and #(vec3(t.x, t.y, t.z) - vec3(o.tuer.x, o.tuer.y, o.tuer.z)) < 1.0 then fuehrend = false break end
+            end
+            if not fuehrend then return end
+            DrawMarker(20, o.tuer.x, o.tuer.y, o.tuer.z + 0.1, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 124, 92, 255, 160, true, true, 2, false, nil, nil, false)
+            local show = #hier > 0
+            if show and not shown then
+                local text = #hier > 1 and ('[E] Klingelschild (%d)'):format(#hier) or (o.typ == 'garage' and ('Garage: ' .. o.name) or o.name)
+                if #hier == 1 then text = '[E] ' .. text end
+                lib.showTextUI(text, { icon = #hier > 1 and 'building' or (o.typ == 'garage' and 'warehouse' or 'house') })
+                shown = true
+            elseif not show and shown then lib.hideTextUI() shown = false end
+            if show and IsControlJustReleased(0, 38) then
+                if #hier > 1 then klingelschild(hier) else CreateThread(function() tuerMenue(hier[1].id) end) end
+            end
+        end,
+        onExit = function() if shown then lib.hideTextUI() shown = false end end,
+    })
+end
+
+local function objektAktualisieren(o)
+    Objekte[o.id] = o
+    punktSetzen(o)
+    blipSetzen(o)
+    if GartenAktualisieren then GartenAktualisieren(o) end
+end
+
+---Rolle des Spielers für ein Objekt (Eigentümer/Mieter/Schlüssel) oder nil
+function ImmoRolle(id) return meine[id] end
+
+local function meineLaden()
+    meine = {}
+    for _, m in ipairs(lib.callback.await('ds_immo:server:meine', false) or {}) do meine[m.id] = m.rolle end
+    for _, o in pairs(Objekte) do blipSetzen(o) end
+end
+
+local function allesLaden()
+    for _, o in ipairs(lib.callback.await('ds_immo:server:liste', false) or {}) do Objekte[o.id] = o end
+    ausgaenge = lib.callback.await('ds_immo:server:ausgaenge', false) or {}
+    meineLaden()
+    for _, o in pairs(Objekte) do objektAktualisieren(o) end
+end
+
+RegisterNetEvent('ds_immo:client:objekt', function(o) objektAktualisieren(o) end)
+RegisterNetEvent('ds_immo:client:entfernt', function(id)
+    if punkte[id] then punkte[id]:remove() punkte[id] = nil end
+    if blips[id] then RemoveBlip(blips[id]) blips[id] = nil end
+    Objekte[id] = nil
+end)
+RegisterNetEvent('ds_immo:client:meineNeu', meineLaden)
+RegisterNetEvent('ds_immo:client:ausgang', function(vorlage, a) ausgaenge[vorlage] = a end)
+
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() SetTimeout(2000, allesLaden) end)
+CreateThread(function()
+    Wait(1500)
+    if LocalPlayer.state.isLoggedIn ~= false then allesLaden() end
+end)
+
+---------------------------------------------------------------------------
+-- Betreten / Verlassen
+---------------------------------------------------------------------------
+
+local function teleport(c)
+    DoScreenFadeOut(400)
+    while not IsScreenFadedOut() do Wait(10) end
+    RequestCollisionAtCoord(c.x, c.y, c.z)
+    SetEntityCoords(cache.ped, c.x, c.y, c.z, false, false, false, false)
+    SetEntityHeading(cache.ped, (c.w or 0.0) + 0.0)
+    local t = GetGameTimer() + 3000
+    while not HasCollisionLoadedAroundEntity(cache.ped) and GetGameTimer() < t do Wait(10) end
+    Wait(300)
+    DoScreenFadeIn(500)
+end
+
+local innenMenue -- forward
+
+local function innenSchleife()
+    CreateThread(function()
+        local shown = false
+        while Drin do
+            local a = Drin.eingang
+            local dist = #(GetEntityCoords(cache.ped) - vec3(a.x, a.y, a.z))
+            if dist < 8.0 then
+                DrawMarker(20, a.x, a.y, a.z + 0.1, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 34, 211, 238, 160, true, true, 2, false, nil, nil, false)
+            end
+            local show = dist < 1.4
+            if show and not shown then lib.showTextUI('[E] Tür', { icon = 'door-open' }) shown = true
+            elseif not show and shown then lib.hideTextUI() shown = false end
+            if show and IsControlJustReleased(0, 38) then CreateThread(innenMenue) end
+            -- Sicherheitsnetz: aus dem Innenraum gefallen → zurück zum Eingang
+            if #(GetEntityCoords(cache.ped) - Drin.mitte) > Drin.radius + 40.0 then teleport(Drin.eingang) end
+            Wait(0)
+        end
+        if shown then lib.hideTextUI() end
+    end)
+end
+
+function Betreten(id)
+    local ok, info = lib.callback.await('ds_immo:server:betreten', false, id)
+    if not ok then return notify(info or 'Nicht möglich.', 'error') end
+    local a = ausgaenge[info.vorlage]
+    if a then info.eingang = vec4(a.x, a.y, a.z, a.w or 0.0) end
+    Drin = info
+    teleport(info.eingang)
+    innenSchleife()
+    if MoebelLaden then MoebelLaden(id, 'innen') end
+    notify(('Willkommen in %s.'):format(info.name))
+end
+
+function Verlassen()
+    if not Drin then return end
+    if EinrichtenBeenden then EinrichtenBeenden() end
+    local ok, tuer = lib.callback.await('ds_immo:server:verlassen', false)
+    if MoebelEntladen then MoebelEntladen('innen') end
+    Drin = nil
+    if ok and tuer then teleport(tuer) end
+end
+
+RegisterNetEvent('ds_immo:client:vorDieTuer', function(tuer)
+    if MoebelEntladen then MoebelEntladen('innen') end
+    Drin = nil
+    if EinrichtenBeenden then EinrichtenBeenden() end
+    teleport(tuer)
+end)
+
+---------------------------------------------------------------------------
+-- Menüs
+---------------------------------------------------------------------------
+
+local function naheSpieler(radius)
+    local list = {}
+    for _, p in ipairs(lib.getNearbyPlayers(GetEntityCoords(cache.ped), radius or 5.0, false)) do
+        local sid = GetPlayerServerId(p.id)
+        list[#list + 1] = { value = tostring(sid), label = ('Person %d'):format(sid) }
+    end
+    return list
+end
+
+local function schluesselMenue(id)
+    local list = lib.callback.await('ds_immo:server:schluessel', false, id) or {}
+    local options = {
+        { title = 'Schlüssel an Person geben', description = 'Person muss neben dir stehen', icon = 'key', onSelect = function()
+            local leute = naheSpieler(4.0)
+            if #leute == 0 then return notify('Niemand in der Nähe.', 'error') end
+            local input = lib.inputDialog('Schlüssel geben', { { type = 'select', label = 'Person', options = leute, required = true } })
+            if not input then return end
+            local ok, msg = lib.callback.await('ds_immo:server:schluesselGeben', false, id, tonumber(input[1]))
+            notify(msg, ok and 'success' or 'error')
+        end },
+    }
+    for _, k in ipairs(list) do
+        options[#options + 1] = { title = k.name, description = 'Hat einen Schlüssel – klicken zum Entziehen', icon = 'user', onSelect = function()
+            if lib.alertDialog({ header = 'Schlüssel entziehen?', content = ('%s kann dann nicht mehr rein.'):format(k.name), cancel = true, centered = true }) ~= 'confirm' then return end
+            local ok, msg = lib.callback.await('ds_immo:server:schluesselNehmen', false, id, k.cid)
+            notify(msg or 'Fehler', ok and 'success' or 'error')
+        end }
+    end
+    lib.registerContext({ id = 'ds_immo_schluessel', title = 'Schlüssel', options = options })
+    lib.showContext('ds_immo_schluessel')
+end
+
+local function vertragInfo(info)
+    local o, k = info.objekt, info.kosten
+    local woche = k.nebenkosten + (o.art == 'miete' and o.miete or k.grundsteuer)
+    local naechste = k.faellig and k.faellig > 0 and math.max(0, math.ceil((k.faellig - GetCloudTimeAsInt()) / 86400)) or '?'
+    lib.alertDialog({
+        header = o.name, centered = true,
+        content = ('**%s** · %s\n\n%s\n\nNebenkosten: %s/Woche\n%s\n\n**Wöchentlich gesamt: %s** – nächste Abbuchung in %s Tag(en).%s'):format(
+            typLabel(o.typ), o.art == 'miete' and 'Mietvertrag' or 'Eigentum',
+            o.art == 'miete' and ('Kaltmiete: %s/Woche'):format(money(o.miete)) or ('Kaufpreis: %s'):format(money(o.preis)),
+            money(k.nebenkosten), o.art == 'miete' and '' or ('Grundsteuer: %s/Woche'):format(money(k.grundsteuer)),
+            money(woche), naechste, k.rueckstand > 0 and ('\n\n⚠ Rückstand: %d Woche(n)!'):format(k.rueckstand) or ''),
+        labels = { confirm = 'OK' },
+    })
+end
+
+local function expose(info)
+    local o, k = info.objekt, info.kosten
+    local v = o.vorlage and Config.Vorlagen[o.vorlage]
+    lib.alertDialog({
+        header = ('Exposé: %s'):format(o.name), centered = true,
+        content = ('**%s**%s\n\n%s%s\n\nNebenkosten: ca. %s/Woche · Grundsteuer: %s/Woche\n%s%s\n\nDu besitzt %d von max. %d Immobilien.'):format(
+            typLabel(o.typ), v and (' · ' .. v.label) or '',
+            o.preis > 0 and ('Kaufpreis: **%s** (+ %s Grunderwerbsteuer)'):format(money(o.preis), money(k.grunderwerb)) or 'Nicht zu kaufen',
+            o.miete > 0 and ('\nMiete: **%s/Woche** (+ %s Kaution)'):format(money(o.miete), money(k.kaution)) or '',
+            money(k.nebenkosten), money(k.grundsteuer),
+            o.garage and '🚗 Garage am Haus\n' or '', o.garten and ('🌳 Garten (%d m Radius) – Gartenmöbel möglich'):format(math.floor(o.garten.r)) or '',
+            info.meineAnzahl, info.max),
+        labels = { confirm = 'Schließen' },
+    })
+end
+
+local function einbruch(id, items)
+    local item = items[1]
+    for _, i in ipairs(items) do if i == 'advancedlockpick' then item = i end end
+    local ok, check = lib.callback.await('ds_immo:server:einbruchStart', false, id, item)
+    if not ok then return notify('Nicht möglich.', 'error') end
+    lib.requestAnimDict('mp_arresting')
+    TaskPlayAnim(cache.ped, 'mp_arresting', 'a_uncuff', 3.0, 3.0, -1, 49, 0, false, false, false)
+    Wait(4200)
+    local erfolg = lib.skillCheck(check, { 'w', 'a', 's', 'd' })
+    ClearPedTasks(cache.ped)
+    local res, msg = lib.callback.await('ds_immo:server:einbruch', false, erfolg)
+    notify(msg or (res and 'Offen.' or 'Fehlgeschlagen.'), res and 'success' or 'error')
+end
+
+local function verkaufenMenue(id, info)
+    local o = info.objekt
+    local options = {}
+    if o.art == 'kauf' then
+        options[#options + 1] = { title = 'An Person verkaufen', description = 'Käufer muss neben dir stehen', icon = 'handshake', onSelect = function()
+            local leute = naheSpieler(5.0)
+            if #leute == 0 then return notify('Niemand in der Nähe.', 'error') end
+            local input = lib.inputDialog('Verkaufen', {
+                { type = 'select', label = 'Käufer', options = leute, required = true },
+                { type = 'number', label = 'Preis ($)', default = o.preis, min = 1, required = true },
+                { type = 'checkbox', label = 'Mit allen Möbeln verkaufen' },
+            })
+            if not input then return end
+            local ok, msg = lib.callback.await('ds_immo:server:verkaufenAn', false, id, tonumber(input[1]), input[2], input[3])
+            notify(msg, ok and 'success' or 'error')
+        end }
+    end
+    options[#options + 1] = {
+        title = o.art == 'miete' and 'Mietvertrag kündigen' or ('An die Stadt verkaufen (%s)'):format(money(o.preis * Config.Kosten.stadtRueckkauf)),
+        description = 'Möbel kommen in dein Möbellager. Vorher Schränke ausräumen – deren Inhalt geht sonst verloren!',
+        icon = 'file-signature', onSelect = function()
+            if lib.alertDialog({ header = o.art == 'miete' and 'Kündigen?' or 'An die Stadt verkaufen?', content = 'Das kann nicht rückgängig gemacht werden.', cancel = true, centered = true }) ~= 'confirm' then return end
+            local ok, msg = lib.callback.await('ds_immo:server:kuendigen', false, id)
+            notify(msg, ok and 'success' or 'error')
+        end,
+    }
+    lib.registerContext({ id = 'ds_immo_verkauf', title = 'Verkaufen / Kündigen', menu = 'ds_immo_tuer', options = options })
+    lib.showContext('ds_immo_verkauf')
+end
+
+local maklerBearbeiten -- forward
+
+tuerMenue = function(id)
+    local info = lib.callback.await('ds_immo:server:tuer', false, id)
+    if not info then return end
+    local o = info.objekt
+    local hatInnen = o.vorlage ~= nil
+    local options = {}
+    local status = o.frei and ((o.preis > 0 and ('Kauf %s'):format(money(o.preis)) or '') .. (o.miete > 0 and ((o.preis > 0 and ' · ' or '') .. ('Miete %s/Woche'):format(money(o.miete))) or ''))
+        or (info.besitzerName and ('Bewohnt von %s'):format(info.besitzerName) or 'Bewohnt')
+    if o.frei then
+        options[#options + 1] = { title = 'Exposé ansehen', description = status, icon = 'file-lines', onSelect = function() expose(info) end }
+        if hatInnen then options[#options + 1] = { title = 'Besichtigen', icon = 'eye', onSelect = function() Betreten(id) end } end
+        if o.preis > 0 then
+            options[#options + 1] = { title = ('Kaufen – %s'):format(money(o.preis)), description = ('+ %s Grunderwerbsteuer, vom Konto'):format(money(info.kosten.grunderwerb)), icon = 'house-circle-check',
+                disabled = info.meineAnzahl >= info.max, onSelect = function()
+                    if lib.alertDialog({ header = 'Kaufvertrag', content = ('**%s** für **%s** + %s Grunderwerbsteuer kaufen?\n\nWöchentlich: Grundsteuer %s + Nebenkosten %s.'):format(o.name, money(o.preis),
+                        money(info.kosten.grunderwerb), money(info.kosten.grundsteuer), money(info.kosten.nebenkosten)), cancel = true, centered = true, labels = { confirm = 'Unterschreiben' } }) ~= 'confirm' then return end
+                    local ok, msg = lib.callback.await('ds_immo:server:kaufen', false, id, 'kauf')
+                    notify(msg, ok and 'success' or 'error')
+                end }
+        end
+        if o.miete > 0 then
+            options[#options + 1] = { title = ('Mieten – %s/Woche'):format(money(o.miete)), description = ('+ %s Kaution'):format(money(info.kosten.kaution)), icon = 'file-contract',
+                disabled = info.meineAnzahl >= info.max, onSelect = function()
+                    if lib.alertDialog({ header = 'Mietvertrag', content = ('**%s** für **%s/Woche** + Nebenkosten %s mieten?\n\nKaution: %s (zurück bei Kündigung ohne Rückstand).'):format(o.name, money(o.miete),
+                        money(info.kosten.nebenkosten), money(info.kosten.kaution)), cancel = true, centered = true, labels = { confirm = 'Unterschreiben' } }) ~= 'confirm' then return end
+                    local ok, msg = lib.callback.await('ds_immo:server:kaufen', false, id, 'miete')
+                    notify(msg, ok and 'success' or 'error')
+                end }
+        end
+    else
+        if hatInnen then
+            options[#options + 1] = { title = 'Betreten', description = info.zugang and nil or 'Abgeschlossen', icon = 'door-open', disabled = not info.zugang, onSelect = function() Betreten(id) end }
+        end
+        if info.schluessel then
+            options[#options + 1] = { title = o.abgeschlossen and 'Aufschließen' or 'Abschließen', icon = o.abgeschlossen and 'lock-open' or 'lock', onSelect = function()
+                local ok, msg = lib.callback.await('ds_immo:server:abschliessen', false, id)
+                notify(msg, ok and 'success' or 'error')
+            end }
+        elseif hatInnen then
+            options[#options + 1] = { title = 'Klingeln', icon = 'bell', onSelect = function()
+                local ok, msg = lib.callback.await('ds_immo:server:klingeln', false, id)
+                notify(msg or 'Niemand da.', ok and 'inform' or 'error')
+            end }
+            if o.abgeschlossen and #info.dietrich > 0 then
+                options[#options + 1] = { title = 'Schloss knacken', description = 'Dietrich benutzen – Nachbarn oder eine Alarmanlage können die Polizei rufen', icon = 'user-secret',
+                    onSelect = function() einbruch(id, info.dietrich) end }
+            end
+        end
+        if info.besitzer then
+            options[#options + 1] = { title = 'Schlüssel verwalten', icon = 'key', onSelect = function() schluesselMenue(id) end }
+            options[#options + 1] = { title = 'Vertrag & Kosten', icon = 'file-invoice-dollar', onSelect = function() vertragInfo(info) end }
+            options[#options + 1] = { title = o.art == 'miete' and 'Kündigen' or 'Verkaufen', icon = 'handshake', arrow = true, onSelect = function() verkaufenMenue(id, info) end }
+        end
+    end
+    if info.makler then
+        options[#options + 1] = { title = 'Makler: Objekt verwalten', description = ('#%d · %s'):format(o.id, typLabel(o.typ)), icon = 'briefcase', arrow = true, onSelect = function() maklerBearbeiten(id, info) end }
+    end
+    lib.registerContext({ id = 'ds_immo_tuer', title = ('%s · %s'):format(o.name, typLabel(o.typ)), options = options })
+    lib.showContext('ds_immo_tuer')
+end
+
+innenMenue = function()
+    if not Drin then return end
+    local o = Objekte[Drin.id]
+    local options = {
+        { title = 'Verlassen', icon = 'door-open', onSelect = function() Verlassen() end },
+    }
+    if Drin.einrichten then
+        options[#options + 1] = { title = o and o.abgeschlossen and 'Aufschließen' or 'Abschließen', icon = 'lock', onSelect = function()
+            local ok, msg = lib.callback.await('ds_immo:server:abschliessen', false, Drin.id)
+            notify(msg, ok and 'success' or 'error')
+        end }
+        options[#options + 1] = { title = 'Einrichten', description = ('Möbel kaufen, aufstellen, verschieben – auch mit /%s'):format('einrichten'), icon = 'couch',
+            onSelect = function() if OeffneEinrichten then OeffneEinrichten('innen') end end }
+    end
+    lib.registerContext({ id = 'ds_immo_innen', title = Drin.name, options = options })
+    lib.showContext('ds_immo_innen')
+end
+
+---------------------------------------------------------------------------
+-- Klingel & Angebote
+---------------------------------------------------------------------------
+
+RegisterNetEvent('ds_immo:client:klingel', function(id, besucher, name)
+    PlaySoundFrontend(-1, 'DOOR_BUZZ', 'MP_PLAYER_APARTMENT', true)
+    CreateThread(function()
+        if lib.alertDialog({ header = 'Es klingelt', content = ('**%s** steht vor der Tür.'):format(name), cancel = true, centered = true,
+            labels = { confirm = 'Tür öffnen', cancel = 'Ignorieren' } }) == 'confirm' then
+            lib.callback.await('ds_immo:server:einlassen', false, id, besucher)
+        end
+    end)
+end)
+
+RegisterNetEvent('ds_immo:client:angebot', function(a)
+    CreateThread(function()
+        local antwort = lib.alertDialog({ header = 'Immobilien-Angebot', content = a.text .. '\n\nBezahlt wird vom Bankkonto.', cancel = true, centered = true,
+            labels = { confirm = 'Annehmen', cancel = 'Ablehnen' } }) == 'confirm'
+        local ok, msg = lib.callback.await('ds_immo:server:angebotAntwort', false, a.id, antwort)
+        if msg then notify(msg, ok and 'success' or 'error') end
+    end)
+end)
+
+---------------------------------------------------------------------------
+-- Makler (Job Immobilien im Dienst) und Admin
+---------------------------------------------------------------------------
+
+local function vorlagenOptionen(typ)
+    local list = {}
+    for key, v in pairs(Config.Vorlagen) do
+        if (not typ or v.typ == typ) and (not v.dlc or IsDlcPresent(joaat(v.dlc))) then list[#list + 1] = { value = key, label = v.label } end
+    end
+    table.sort(list, function(a, b) return a.label < b.label end)
+    return list
+end
+
+local function typOptionen()
+    local list = {}
+    for key, t in pairs(Config.Typen) do list[#list + 1] = { value = key, label = t.label } end
+    table.sort(list, function(a, b) return a.label < b.label end)
+    return list
+end
+
+local function anlegen()
+    local t = lib.inputDialog('Neues Objekt (Tür = deine Position)', {
+        { type = 'select', label = 'Typ', options = typOptionen(), required = true },
+    })
+    if not t then return end
+    local typ = t[1]
+    local felder = {
+        { type = 'input', label = 'Name / Adresse', placeholder = 'z. B. Eclipse Towers, Apt 12', required = true },
+        { type = 'number', label = 'Kaufpreis ($, 0 = nicht zu kaufen)', default = 0, min = 0 },
+        { type = 'number', label = 'Miete pro Woche ($, 0 = nicht zu mieten)', default = 0, min = 0 },
+    }
+    if typ ~= 'garage' then
+        table.insert(felder, 2, { type = 'select', label = 'Innenraum', options = vorlagenOptionen(typ ~= 'villa' and typ ~= 'haus' and typ or nil), required = true, searchable = true })
+    end
+    local d = lib.inputDialog(('Neues Objekt: %s'):format(typLabel(typ)), felder)
+    if not d then return end
+    local data = typ == 'garage' and { typ = typ, name = d[1], preis = d[2], miete = d[3] } or { typ = typ, name = d[1], vorlage = d[2], preis = d[3], miete = d[4] }
+    local ok, msg = lib.callback.await('ds_immo:server:anlegen', false, data)
+    notify(msg, ok and 'success' or 'error')
+end
+
+local function bearbeiten(id, feld, wert)
+    local ok, msg = lib.callback.await('ds_immo:server:bearbeiten', false, id, feld, wert)
+    notify(msg, ok and 'success' or 'error')
+end
+
+maklerBearbeiten = function(id, info)
+    local o = info.objekt
+    local options = {}
+    if o.frei then
+        options[#options + 1] = { title = 'Angebot an Kunden', description = 'Kauf oder Miete, ±20 % vom Listenpreis; Courtage 3 % ans Firmenkonto', icon = 'handshake', onSelect = function()
+            local leute = naheSpieler(8.0)
+            if #leute == 0 then return notify('Kein Kunde in der Nähe.', 'error') end
+            local arten = {}
+            if o.preis > 0 then arten[#arten + 1] = { value = 'kauf', label = ('Kauf (Liste %s)'):format(money(o.preis)) } end
+            if o.miete > 0 then arten[#arten + 1] = { value = 'miete', label = ('Miete (Liste %s/Woche)'):format(money(o.miete)) } end
+            if #arten == 0 then return notify('Erst Kaufpreis oder Miete festlegen.', 'error') end
+            local input = lib.inputDialog('Angebot', {
+                { type = 'select', label = 'Kunde', options = leute, required = true },
+                { type = 'select', label = 'Art', options = arten, required = true, default = arten[1].value },
+                { type = 'number', label = 'Preis ($)', required = true, default = o.preis > 0 and o.preis or o.miete },
+            })
+            if not input then return end
+            local ok, msg = lib.callback.await('ds_immo:server:maklerAngebot', false, id, tonumber(input[1]), input[2], input[3])
+            notify(msg, ok and 'success' or 'error')
+        end }
+    end
+    local function zahl(titel, feld, aktuell)
+        return { title = titel, description = money(aktuell), icon = 'dollar-sign', onSelect = function()
+            local input = lib.inputDialog(titel, { { type = 'number', label = 'Betrag ($)', default = aktuell, min = 0, required = true } })
+            if input then bearbeiten(id, feld, input[1]) end
+        end }
+    end
+    options[#options + 1] = zahl('Kaufpreis ändern', 'preis', o.preis)
+    options[#options + 1] = zahl('Wochenmiete ändern', 'miete', o.miete)
+    options[#options + 1] = { title = 'Name ändern', description = o.name, icon = 'pen', onSelect = function()
+        local input = lib.inputDialog('Name / Adresse', { { type = 'input', label = 'Name', default = o.name, required = true } })
+        if input then bearbeiten(id, 'name', input[1]) end
+    end }
+    options[#options + 1] = { title = 'Tür hierher verlegen', icon = 'door-closed', onSelect = function() bearbeiten(id, 'tuer') end }
+    if o.typ ~= 'garage' then
+        options[#options + 1] = { title = o.garage and 'Garagen-Zugang hierher verlegen' or 'Garage hinzufügen (Zugang = hier)', icon = 'warehouse', onSelect = function() bearbeiten(id, 'garage') end }
+    end
+    options[#options + 1] = { title = 'Ausparkplatz setzen', description = 'Im Fahrzeug sitzend: Position + Richtung', icon = 'car', disabled = not o.garage, onSelect = function() bearbeiten(id, 'garagenSpawn') end }
+    if o.typ ~= 'garage' then
+        options[#options + 1] = { title = o.garten and 'Garten neu setzen' or 'Garten festlegen', description = 'Mitte = deine Position', icon = 'tree', onSelect = function()
+            local input = lib.inputDialog('Garten', { { type = 'slider', label = 'Radius (m)', min = 5, max = 60, default = o.garten and o.garten.r or 15 } })
+            if input then bearbeiten(id, 'garten', input[1]) end
+        end }
+        if o.garten then options[#options + 1] = { title = 'Garten entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'gartenEntfernen') end } end
+        if o.garage then options[#options + 1] = { title = 'Garage entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'garageEntfernen') end } end
+    end
+    if o.frei then
+        options[#options + 1] = { title = 'Objekt löschen', icon = 'trash', onSelect = function()
+            if lib.alertDialog({ header = 'Objekt löschen?', content = o.name, cancel = true, centered = true }) ~= 'confirm' then return end
+            local ok, msg = lib.callback.await('ds_immo:server:loeschen', false, id)
+            notify(msg, ok and 'success' or 'error')
+        end }
+    end
+    lib.registerContext({ id = 'ds_immo_makler_obj', title = ('Verwalten: %s'):format(o.name), menu = 'ds_immo_tuer', options = options })
+    lib.showContext('ds_immo_makler_obj')
+end
+
+local function maklerMenue()
+    local list = lib.callback.await('ds_immo:server:maklerListe', false)
+    if not list then return notify('Nur Makler im Dienst.', 'error') end
+    local options = {
+        { title = 'Neues Objekt hier anlegen', description = 'Deine Position wird die Haustür', icon = 'plus', onSelect = anlegen },
+    }
+    for _, o in ipairs(list) do
+        options[#options + 1] = {
+            title = ('#%d %s'):format(o.id, o.name),
+            description = ('%s · %s%s%s'):format(typLabel(o.typ), o.frei and 'frei' or (('%s: %s'):format(o.art == 'miete' and 'vermietet' or 'verkauft', o.besitzer or '?')),
+                o.preis > 0 and (' · ' .. money(o.preis)) or '', o.miete > 0 and (' · ' .. money(o.miete) .. '/Wo.') or ''),
+            icon = o.frei and 'house' or 'house-user',
+            onSelect = function()
+                SetNewWaypoint(o.tuer.x, o.tuer.y)
+                notify('Route zur Tür gesetzt. Vor Ort über die Tür verwalten.')
+            end,
+        }
+    end
+    lib.registerContext({ id = 'ds_immo_makler', title = 'Makler: Objekte', options = options })
+    lib.showContext('ds_immo_makler')
+end
+
+local function radialAktualisieren()
+    if istMakler() then
+        lib.addRadialItem({ id = 'ds_immo_makler', label = 'Immobilien', icon = 'building', onSelect = function() CreateThread(maklerMenue) end })
+    else
+        lib.removeRadialItem('ds_immo_makler')
+    end
+end
+RegisterNetEvent('QBCore:Client:OnJobUpdate', function() SetTimeout(500, radialAktualisieren) end)
+RegisterNetEvent('QBCore:Client:SetDuty', function() SetTimeout(500, radialAktualisieren) end)
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() SetTimeout(1500, radialAktualisieren) end)
+CreateThread(function() Wait(2500) radialAktualisieren() end)
+
+RegisterCommand('immo', function() CreateThread(maklerMenue) end, false)
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    lib.removeRadialItem('ds_immo_makler')
+    lib.hideTextUI()
+    for _, b in pairs(blips) do RemoveBlip(b) end
+end)

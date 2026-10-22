@@ -29,6 +29,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_tankstelle` | Tanken wie im echten Leben: Super E10 / Super Plus / Diesel / Schnellladen (E-Autos), Literpreis, Tankgröße je Fahrzeugklasse, Zapfsäulen-Anzeige, Bar oder Karte; Fehlbetankung schadet dem Motor (Mechaniker/Pannendienst pumpt ab). Preis wird serverseitig berechnet | `config.lua` |
 | `ds_karriere` | Jobs & Karriere (eigene Tablet-App: F6 → „Jobs & Karriere“, `/karriere`, oder **[E] am Empfang** der Firma): Stellenmarkt mit Stellenanzeigen, Bewerbung mit Anschreiben, Antwort per Handy-Mail. Laufbahnen für Mechaniker, Polizei (LSPD/BCSO/SASP), Rettungsdienst, Taxi, Autohaus, Immobilien: Einstellung als Azubi/Anwärter → Dienststunden + erledigte Arbeiten (Reparaturen, Bußgelder, Festnahmen, Wiederbelebungen) → Theorieprüfung im Tablet + praktische Prüfung (abgenommen von Meister/Ausbilder) → automatische Beförderung; Ränge ohne Prüfung befördert die Firmenleitung, sobald die Anforderungen erfüllt sind. Personal-Ansicht: Bewerbungen (Gespräch/Einstellen/Absage), Mitarbeiter-Fortschritt, Praxis bewerten, Stellenanzeige | `config.lua` |
 | `ds_koerper` | Körper **im Inventar (F2)** als Panel neben den Taschen (Drag & Drop: Kleidungsstück auf den Körper = anziehen, Medizin auf eine Zone = behandeln) und große Ansicht mit **F3** / `/koerper`: Silhouette mit 7 Zonen (Kopf, Brust, Bauch, Arme, Beine), Verletzungen nach Art (Prellung, Schnitt, Schuss, Bruch, Verbrennung) und Stufe, Blutung und Blutvolumen, Auswirkungen (Hinken, Zittern beim Zielen, Schwindel, Ohnmacht). Erste Hilfe für alle (Pflaster, Verband, Kühlpack, Schmerzmittel, Brandsalbe, Erste-Hilfe-Set), Fachbehandlung durch MFA/Sanitäter (Wundversorgung, Druckverband, Schiene, Infusion) und Ärzte (Naht; OP und Gips nur im Krankenhaus). Andere per Alt-Taste „Untersuchen“. Notaufnahme (NPC), wenn kein Personal im Dienst. **Kleidung als Items**: einzeln ausziehen (landet im Inventar), Kleidungsstück benutzen = anziehen; im Kleidungsladen ersetzte Teile kommen ins Inventar. Neuer Job `krankenhaus` (MFA in Ausbildung → MFA → Assistenzarzt → Facharzt → Chefarzt) | `config.lua` |
+| `ds_immobilien` | Immobilien: Wohnungen, Penthäuser, Häuser (mit Garten), Villen und reine Garagen in eigener Instanz (GTA-Online-Interiors). Kauf, Miete, Verkauf an Spieler oder die Stadt, Makler-Job (`realestate`), Schlüssel/Mitbewohner, Klingel, Grundsteuer + Nebenkosten, Garage am Objekt, Einbruch mit Alarm. Möbelhaus + Katalog, Einrichten frei in X/Y/Z mit Drehung, eigene Bilder per Link, Lager und Kleiderschrank als Möbel, Gartenmöbel | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Charakterauswahl (`ds_multichar`)
@@ -281,6 +282,28 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - **Waffenschein (Empfang Mission Row):** $5.000 + Sachkundeprüfung (5/5 richtig). Nur ohne aktive Fahndung und ohne Strafregister-Einträge für Gewalt/Waffen/Drogen in den letzten 14 Tagen. Danach registrierte Waffen bei Ammu-Nation kaufbar; der direkte Lizenzkauf bei Ammu-Nation ist abgeschaltet.
 - **Bürgeramt** (neben der Zulassungsstelle): Ersatzdokumente gegen Gebühr – nur für gültige Lizenzen.
 - **Krankenhaus-Respawn:** Wer einen Waffenschein hat, behält registrierte Waffen und Munition.
+
+## Immobilien (`ds_immobilien`)
+
+**Objekte anlegen (Makler im Dienst oder Admin):** vor der Haustür stehen → Radialmenü (**Z**) → „Immobilien“ oder `/immo` → „Neues Objekt hier“: Typ (Wohnung, Penthouse, Haus, Villa, Garage), Innenraum, Name, Kaufpreis und/oder Wochenmiete. Danach über „Makler: verwalten“ an der Tür: Preise, Name, Türposition, **Garage** (Zugang + Ausparkpunkt), **Garten** (Radius um die aktuelle Position), Objekt löschen. Mehrere Wohnungen im selben Hochhaus können dieselbe Haustür haben (beim Anlegen an derselben Stelle stehen): Dort erscheint ein **Klingelschild** zur Auswahl, jede Wohnung hat ihre eigene Instanz.
+
+**Spieler:** **[E]** an der Tür → Exposé, Besichtigen (freie Objekte), Kaufen/Mieten, Betreten, Ab-/Aufschließen, Klingeln, Schlüssel verwalten, Vertrag & Kosten, Verkaufen/Kündigen.
+- **Kosten wie im echten Leben:** Kauf + 5 % Grunderwerbsteuer (Staatskasse), über einen Makler + 3 % Courtage (Firmenkonto). Miete: 2 Wochenmieten Kaution, zurück bei Kündigung ohne Rückstand. Wöchentlich: Grundsteuer (0,05 % vom Kaufpreis, Eigentümer) bzw. Miete + Nebenkosten je Typ. Rückstand: Mieter nach 2 offenen Wochen gekündigt, Eigentümer nach 4 Wochen Zwangsversteigerung (60 % minus Schulden).
+- **Max. 3 Objekte** je Charakter (Kauf + Miete). Verkauf an Spieler (Angebot mit oder ohne Möbel) oder an die Stadt (70 % vom Listenpreis).
+- **Schlüssel:** Eigentümer/Mieter geben Mitbewohnern Schlüssel (Einrichten, Lager, Garage) und nehmen sie zurück. **Klingeln:** Bewohner drinnen bekommen eine Anfrage und können für 2 Minuten öffnen.
+- **Garage:** eigene qbx_garages-Garage `immo_<id>` für alle Schlüsselinhaber. Garage-Objekte (nur Stellplatz) haben keinen Innenraum.
+- **Ausloggen drinnen:** Beim nächsten Login steht man vor der Tür.
+
+**Einrichten:** drinnen über das Menü an der Innentür oder `/einrichten`, im Garten auf dem Grundstück `/einrichten`.
+- **Möbelhaus** (NPC, Blip „Möbelhaus Los Santos“): Kauf ohne Liefergebühr. Im Einrichtungsmodus kann man im Katalog bestellen (+10 %, mind. $50 Lieferung). Gekaufte Möbel liegen unter **„Meine Möbel“** und lassen sich in jeder eigenen Immobilie aufstellen.
+- **Platzieren:** Das Möbelstück folgt der Maus. Mausrad oder Q/E drehen (Shift = fein), Bild↑/Bild↓ Höhe, Pfeiltasten verschieben (relativ zur Kamera), Leertaste Maus folgen an/aus, G auf den Boden, **Tab = Zahlen-Editor** (X/Y/Z, Drehung RX/RY/RZ, Schritt 1/5/25 cm), Enter speichern, Rücktaste abbrechen. Begrenzung: 150 Möbel innen, 40 im Garten, nur innerhalb von Wohnung bzw. Grundstück.
+- **Bilder:** Bilderrahmen kaufen und aufhängen (rastet an der Wand ein), dann **[E] am Bild** → Link einfügen. Nur direkte **https**-Links zu .png/.jpg/.webp/.gif, z. B. von **i.imgur.com**. Discord-Links laufen nach einiger Zeit ab.
+- **Möbel mit Funktion:** Schränke/Truhen sind **Lager** (eigenes Inventar je Möbelstück), Kleiderschränke zusätzlich **Umziehen** (gespeicherte Outfits). **Alarmanlage**: Bei einem Einbruch geht sofort ein Notruf an die Polizei.
+- Möbel anschauen (Linke Alt-Taste): Lager öffnen, Umziehen, Verschieben, Einlagern. Einlagern geht nur bei leerem Lager.
+
+**Einbruch:** An einer abgeschlossenen Tür → „Schloss knacken“ mit Dietrich (schwerer) oder Spezialdietrich. Bei Fehlversuch kann er brechen. Danach ist die Tür 10 Minuten für den Einbrecher offen. Mit Alarmanlage gibt es immer einen Polizei-Notruf, ohne Alarmanlage ruft ein Nachbar mit 40 % Wahrscheinlichkeit an.
+
+**Admin:** `/immo_ausgang` im Objekt an der Innentür setzt Ein- und Ausgang des Innenraums für alle Objekte mit dieser Vorlage. Die Ausgangswerte sind aus bob74_ipl geschätzt, deshalb einmal je Innenraum prüfen. Die **Villen** brauchen den DLC „A Safehouse in the Hills“: Bei `sv_enforceGameBuild 3258` sind sie ausgeblendet.
 
 ## Testcheckliste nach dem Deploy
 

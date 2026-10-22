@@ -1,0 +1,205 @@
+Config = {}
+
+Config.MaklerJob = 'realestate'
+Config.MaxObjekte = 3                 -- Kauf + Miete zusammen je Charakter
+Config.BucketBasis = 20000            -- Routing-Bucket = BucketBasis + Objekt-ID (eigene Instanz je Objekt)
+Config.AdminAce = 'ds.admin.admin'    -- darf ebenfalls Objekte anlegen/bearbeiten
+
+-- Objekttypen (Label, Blip, Nebenkosten pro Woche)
+Config.Typen = {
+    wohnung = { label = 'Wohnung', blip = 40, nebenkosten = 60 },
+    penthouse = { label = 'Penthouse', blip = 475, nebenkosten = 220 },
+    haus = { label = 'Haus', blip = 40, nebenkosten = 140 },
+    villa = { label = 'Villa', blip = 492, nebenkosten = 400 },
+    garage = { label = 'Garage', blip = 357, nebenkosten = 25 },
+}
+
+---------------------------------------------------------------------------
+-- Innenräume (GTA-Online-Interiors aus bob74_ipl). `mitte` = Mittelpunkt des Interiors,
+-- `radius` = Einrichtungsbereich. Eingang/Ausgang innen lassen sich ingame genauer setzen:
+-- im Objekt an der Innentür /immo_ausgang (Admin) – gilt dann für alle Objekte mit dieser Vorlage.
+-- dlc = nur verfügbar, wenn der Spiel-Build diesen DLC enthält (Villen: „A Safehouse in the Hills“ –
+-- dafür sv_enforceGameBuild in der server.cfg auf den passenden Build anheben).
+---------------------------------------------------------------------------
+Config.Vorlagen = {
+    studio = { label = 'Einzimmer-Apartment', typ = 'wohnung', mitte = vec3(261.4586, -998.8196, -99.0086), radius = 12.0 },
+    wohnung_mittel = { label = 'Mittelklasse-Wohnung', typ = 'wohnung', mitte = vec3(347.2686, -999.2955, -99.1962), radius = 14.0 },
+    integrity_30 = { label = 'Luxuswohnung 4 Integrity Way (Apt 30)', typ = 'wohnung', mitte = vec3(-35.31277, -580.4199, 88.71221), radius = 18.0 },
+    delperro_7 = { label = 'Luxuswohnung Del Perro Heights (Apt 7)', typ = 'wohnung', mitte = vec3(-1477.14, -538.7499, 55.5264), radius = 18.0 },
+    delperro_hl = { label = 'Designerwohnung Del Perro Heights', typ = 'wohnung', mitte = vec3(-1462.281, -539.6276, 72.44434), radius = 18.0 },
+    richards = { label = 'Designerwohnung Richards Majestic', typ = 'wohnung', mitte = vec3(-914.9026, -374.8731, 112.6748), radius = 18.0 },
+    tinsel = { label = 'Designerwohnung Tinsel Towers', typ = 'wohnung', mitte = vec3(-609.5669, 51.28212, 96.60023), radius = 18.0 },
+    eclipse = { label = 'Designerwohnung Eclipse Towers', typ = 'wohnung', mitte = vec3(-778.5061, 331.316, 210.3972), radius = 18.0 },
+    integrity_28 = { label = 'Designerwohnung 4 Integrity Way (Apt 28)', typ = 'wohnung', mitte = vec3(-22.61353, -590.1432, 78.43091), radius = 18.0 },
+    penthouse_1 = { label = 'Penthouse Eclipse Towers (Suite 1)', typ = 'penthouse', mitte = vec3(-787.7805, 334.9232, 215.8384), radius = 22.0 },
+    penthouse_2 = { label = 'Penthouse Eclipse Towers (Suite 2)', typ = 'penthouse', mitte = vec3(-773.2258, 322.8252, 194.8862), radius = 22.0 },
+    penthouse_3 = { label = 'Penthouse Eclipse Towers (Suite 3)', typ = 'penthouse', mitte = vec3(-787.7805, 334.9232, 186.1134), radius = 22.0 },
+    haus_wildoats = { label = 'Haus 3655 Wild Oats Drive', typ = 'haus', mitte = vec3(-169.286, 486.4938, 137.4436), radius = 22.0 },
+    haus_conker_44 = { label = 'Haus 2044 North Conker Avenue', typ = 'haus', mitte = vec3(340.9412, 437.1798, 149.3925), radius = 22.0 },
+    haus_conker_45 = { label = 'Haus 2045 North Conker Avenue', typ = 'haus', mitte = vec3(373.023, 416.105, 145.7006), radius = 22.0 },
+    haus_hillcrest_62 = { label = 'Haus 2862 Hillcrest Avenue', typ = 'haus', mitte = vec3(-676.127, 588.612, 145.1698), radius = 22.0 },
+    haus_hillcrest_68 = { label = 'Haus 2868 Hillcrest Avenue', typ = 'haus', mitte = vec3(-763.107, 615.906, 144.1401), radius = 22.0 },
+    haus_hillcrest_74 = { label = 'Haus 2874 Hillcrest Avenue', typ = 'haus', mitte = vec3(-857.798, 682.563, 152.6529), radius = 22.0 },
+    haus_whispymound = { label = 'Haus 2677 Whispymound Drive', typ = 'haus', mitte = vec3(120.5, 549.952, 184.097), radius = 22.0 },
+    haus_madwayne = { label = 'Haus 2133 Mad Wayne Thunder', typ = 'haus', mitte = vec3(-1288.0, 440.748, 97.69459), radius = 22.0 },
+    villa_vinewood = { label = 'Villa The Vinewood Residence', typ = 'villa', mitte = vec3(543.852, 712.754, 201.0), radius = 45.0, dlc = 'mp2025_02' },
+    villa_richman = { label = 'Villa Richman', typ = 'villa', mitte = vec3(-1630.434, 470.852, 128.0), radius = 45.0, dlc = 'mp2025_02' },
+    villa_tongva = { label = 'Villa The Tongva Estate', typ = 'villa', mitte = vec3(-2601.712, 1874.826, 166.0), radius = 45.0, dlc = 'mp2025_02' },
+}
+
+---------------------------------------------------------------------------
+-- Kosten (wöchentlich, echte Tage)
+---------------------------------------------------------------------------
+Config.Kosten = {
+    intervallTage = 7,
+    grundsteuer = 0.0005,       -- 0,05 % vom Kaufpreis pro Woche (Eigentümer)
+    grunderwerbsteuer = 0.05,   -- einmalig beim Kauf (Staatskasse)
+    courtage = 0.03,            -- Makler-Courtage beim Kauf über einen Makler (Firmenkonto Immobilien)
+    kautionWochen = 2,          -- Mietkaution in Wochenmieten (zurück bei Kündigung ohne Rückstand)
+    staatskonto = 'staat',
+    stadtRueckkauf = 0.7,       -- Verkauf an die Stadt: 70 % vom Listenpreis
+    rueckstandKuendigung = 2,   -- Mieter: nach so vielen offenen Wochen Kündigung
+    rueckstandPfaendung = 4,    -- Eigentümer: Zwangsversteigerung (Erlös 60 % minus Schulden)
+}
+
+-- Einbruch: Lockpick an abgeschlossener Tür; Alarmanlage (Möbel) meldet sofort, sonst rufen Nachbarn manchmal
+Config.Einbruch = {
+    items = { advancedlockpick = { 'medium', 'medium' }, lockpick = { 'medium', 'hard', 'hard' } },
+    bruchChance = 0.35,       -- Dietrich bricht bei Fehlversuch
+    dauerSek = 600,            -- so lange bleibt die Tür nach dem Aufbrechen für den Einbrecher offen
+    nachbarChance = 0.4,       -- ohne Alarmanlage: Nachbar ruft die Polizei
+}
+
+-- Möbelhaus (NPC; dort ohne Liefergebühr) – Koordinaten bitte ingame prüfen
+Config.Moebelhaus = {
+    label = 'Möbelhaus Los Santos',
+    npc = { model = 'a_m_y_business_02', coords = vec4(-591.62, -275.56, 35.68, 210.0) },
+    blip = { sprite = 566, color = 47 },
+    liefergebuehr = 0.1, liefergebuehrMin = 50, -- Katalog im Einrichtungsmodus: Express-Lieferung
+}
+
+---------------------------------------------------------------------------
+-- Möbelkatalog. model = GTA-Prop (nicht vorhandene Modelle blendet das Spiel automatisch aus).
+-- lager = Stauraum (Slots, Gewicht in g), kleiderschrank = Outfits, bild = Bilderrahmen (Breite × Höhe in m),
+-- alarm = Alarmanlage, garten = auch draußen erlaubt
+---------------------------------------------------------------------------
+Config.Kategorien = {
+    { key = 'sofa', label = 'Sofas & Sessel' }, { key = 'tisch', label = 'Tische' }, { key = 'stuhl', label = 'Stühle' },
+    { key = 'bett', label = 'Betten' }, { key = 'lager', label = 'Schränke & Lager' }, { key = 'kueche', label = 'Küche' },
+    { key = 'bad', label = 'Bad' }, { key = 'technik', label = 'Technik' }, { key = 'licht', label = 'Lampen' },
+    { key = 'deko', label = 'Deko & Teppiche' }, { key = 'pflanze', label = 'Pflanzen' }, { key = 'bild', label = 'Bilder' },
+    { key = 'garten', label = 'Garten' }, { key = 'sport', label = 'Sport' }, { key = 'sicherheit', label = 'Sicherheit' },
+}
+
+Config.Moebel = {
+    -- Sofas & Sessel
+    { key = 'sofa_ecke', label = 'Ecksofa', kat = 'sofa', model = 'apa_mp_h_stn_sofacorn_01', preis = 2400 },
+    { key = 'sofa_ecke2', label = 'Ecksofa Modern', kat = 'sofa', model = 'apa_mp_h_stn_sofacorn_05', preis = 2600 },
+    { key = 'sofa_2', label = 'Zweisitzer', kat = 'sofa', model = 'apa_mp_h_stn_sofa2seat_02', preis = 1200 },
+    { key = 'sofa_leder', label = 'Ledersofa', kat = 'sofa', model = 'prop_couch_lg_05', preis = 1500 },
+    { key = 'sofa_klassisch', label = 'Sofa klassisch', kat = 'sofa', model = 'prop_couch_01', preis = 700 },
+    { key = 'sofa_alt', label = 'Altes Sofa', kat = 'sofa', model = 'prop_couch_03', preis = 250 },
+    { key = 'sessel_1', label = 'Sessel Lounge', kat = 'sofa', model = 'apa_mp_h_stn_chairarm_01', preis = 650 },
+    { key = 'sessel_2', label = 'Sessel Retro', kat = 'sofa', model = 'apa_mp_h_stn_chairarm_12', preis = 600 },
+    { key = 'sessel_3', label = 'Sessel Design', kat = 'sofa', model = 'apa_mp_h_stn_chairarm_23', preis = 800 },
+    { key = 'sitzsack', label = 'Sitzsack', kat = 'sofa', model = 'apa_mp_h_stn_chairstool_12', preis = 120 },
+    -- Tische
+    { key = 'esstisch_1', label = 'Esstisch Holz', kat = 'tisch', model = 'apa_mp_h_din_table_04', preis = 900 },
+    { key = 'esstisch_2', label = 'Esstisch Glas', kat = 'tisch', model = 'apa_mp_h_din_table_01', preis = 1100 },
+    { key = 'esstisch_3', label = 'Esstisch rund', kat = 'tisch', model = 'apa_mp_h_din_table_05', preis = 800 },
+    { key = 'couchtisch_1', label = 'Couchtisch', kat = 'tisch', model = 'apa_mp_h_tab_coffee_07', preis = 350 },
+    { key = 'couchtisch_2', label = 'Couchtisch Glas', kat = 'tisch', model = 'apa_mp_h_tab_coffee_05', preis = 420 },
+    { key = 'beistelltisch', label = 'Beistelltisch', kat = 'tisch', model = 'apa_mp_h_tab_sidelrg_01', preis = 180 },
+    { key = 'sideboard', label = 'Sideboard', kat = 'tisch', model = 'apa_mp_h_tab_sidelrg_07', preis = 480 },
+    { key = 'schreibtisch', label = 'Schreibtisch', kat = 'tisch', model = 'prop_office_desk_01', preis = 400 },
+    -- Stühle
+    { key = 'stuhl_1', label = 'Esszimmerstuhl', kat = 'stuhl', model = 'apa_mp_h_din_chair_04', preis = 150 },
+    { key = 'stuhl_2', label = 'Designerstuhl', kat = 'stuhl', model = 'apa_mp_h_din_chair_08', preis = 220 },
+    { key = 'stuhl_3', label = 'Stuhl schlicht', kat = 'stuhl', model = 'apa_mp_h_din_chair_12', preis = 120 },
+    { key = 'buerostuhl', label = 'Bürostuhl', kat = 'stuhl', model = 'prop_off_chair_01', preis = 250 },
+    { key = 'barhocker', label = 'Barhocker', kat = 'stuhl', model = 'prop_bar_stool_01', preis = 90 },
+    -- Betten
+    { key = 'bett_doppel', label = 'Doppelbett', kat = 'bett', model = 'apa_mp_h_bed_double_08', preis = 1600 },
+    { key = 'bett_doppel2', label = 'Doppelbett Design', kat = 'bett', model = 'apa_mp_h_bed_double_09', preis = 1900 },
+    { key = 'bett_breit', label = 'Boxspringbett', kat = 'bett', model = 'apa_mp_h_bed_wide_05', preis = 2400 },
+    { key = 'bett_einzel', label = 'Einzelbett', kat = 'bett', model = 'v_res_msonbed_s', preis = 500 },
+    { key = 'nachttisch', label = 'Nachttisch', kat = 'bett', model = 'apa_mp_h_bed_table_wide_12', preis = 160 },
+    -- Schränke & Lager
+    { key = 'kleiderschrank', label = 'Kleiderschrank', kat = 'lager', model = 'apa_mp_h_bed_chestdrawer_02', preis = 900, kleiderschrank = true, lager = { slots = 20, gewicht = 40000 } },
+    { key = 'kommode', label = 'Kommode', kat = 'lager', model = 'apa_mp_h_str_sideboardl_06', preis = 450, lager = { slots = 15, gewicht = 30000 } },
+    { key = 'regal', label = 'Regal', kat = 'lager', model = 'apa_mp_h_str_shelffloorm_02', preis = 300, lager = { slots = 10, gewicht = 20000 } },
+    { key = 'holzkiste', label = 'Holzkiste', kat = 'lager', model = 'prop_box_wood02a', preis = 120, garten = true, lager = { slots = 12, gewicht = 50000 } },
+    { key = 'werkzeugschrank', label = 'Werkzeugschrank', kat = 'lager', model = 'prop_toolchest_05', preis = 650, garten = true, lager = { slots = 25, gewicht = 80000 } },
+    { key = 'tresor', label = 'Tresor', kat = 'lager', model = 'p_v_43_safe_s', preis = 2500, lager = { slots = 10, gewicht = 15000 } },
+    { key = 'kuehltruhe', label = 'Kühltruhe', kat = 'lager', model = 'prop_chest_freezer_01', preis = 700, lager = { slots = 20, gewicht = 60000 } },
+    -- Küche
+    { key = 'kuehlschrank', label = 'Kühlschrank', kat = 'kueche', model = 'prop_fridge_01', preis = 800, lager = { slots = 15, gewicht = 30000 } },
+    { key = 'kuehlschrank_gross', label = 'Side-by-Side-Kühlschrank', kat = 'kueche', model = 'prop_fridge_03', preis = 1600, lager = { slots = 25, gewicht = 50000 } },
+    { key = 'herd', label = 'Herd', kat = 'kueche', model = 'prop_cooker_03', preis = 650 },
+    { key = 'mikrowelle', label = 'Mikrowelle', kat = 'kueche', model = 'prop_micro_01', preis = 120 },
+    { key = 'kaffeemaschine', label = 'Kaffeemaschine', kat = 'kueche', model = 'prop_coffee_mac_02', preis = 250 },
+    { key = 'toaster', label = 'Toaster', kat = 'kueche', model = 'prop_toaster_01', preis = 40 },
+    { key = 'spuele', label = 'Spüle', kat = 'kueche', model = 'prop_sink_02', preis = 300 },
+    { key = 'waschmaschine', label = 'Waschmaschine', kat = 'kueche', model = 'prop_washer_02', preis = 550 },
+    -- Bad
+    { key = 'toilette', label = 'Toilette', kat = 'bad', model = 'prop_toilet_01', preis = 300 },
+    { key = 'waschbecken', label = 'Waschbecken', kat = 'bad', model = 'prop_sink_06', preis = 250 },
+    { key = 'handtuch', label = 'Handtuchhalter', kat = 'bad', model = 'prop_towel_rail_01', preis = 60 },
+    -- Technik
+    { key = 'tv_gross', label = 'Fernseher 75"', kat = 'technik', model = 'prop_tv_flat_01', preis = 2200 },
+    { key = 'tv_mittel', label = 'Fernseher 55"', kat = 'technik', model = 'prop_tv_flat_02', preis = 1200 },
+    { key = 'tv_klein', label = 'Fernseher 32"', kat = 'technik', model = 'prop_tv_flat_03', preis = 500 },
+    { key = 'stereo', label = 'Stereoanlage', kat = 'technik', model = 'prop_hifi_01', preis = 600 },
+    { key = 'lautsprecher', label = 'Standlautsprecher', kat = 'technik', model = 'prop_speaker_06', preis = 450 },
+    { key = 'laptop', label = 'Laptop', kat = 'technik', model = 'prop_laptop_01a', preis = 900 },
+    { key = 'pc', label = 'PC mit Monitor', kat = 'technik', model = 'prop_monitor_w_large', preis = 1400 },
+    { key = 'spielautomat', label = 'Arcade-Automat', kat = 'technik', model = 'prop_arcade_01', preis = 1800 },
+    -- Lampen
+    { key = 'stehlampe_1', label = 'Stehlampe', kat = 'licht', model = 'apa_mp_h_floorlamp_a', preis = 220 },
+    { key = 'stehlampe_2', label = 'Stehlampe Bogen', kat = 'licht', model = 'apa_mp_h_floorlamp_b', preis = 340 },
+    { key = 'stehlampe_3', label = 'Stehlampe Design', kat = 'licht', model = 'apa_mp_h_floorlamp_c', preis = 300 },
+    { key = 'tischlampe', label = 'Tischlampe', kat = 'licht', model = 'apa_mp_h_lit_lamptable_02', preis = 90 },
+    -- Deko & Teppiche
+    { key = 'teppich_1', label = 'Teppich groß', kat = 'deko', model = 'apa_mp_h_acc_rugwoolm_01', preis = 400 },
+    { key = 'teppich_2', label = 'Teppich Muster', kat = 'deko', model = 'apa_mp_h_acc_rugwoolm_03', preis = 450 },
+    { key = 'teppich_3', label = 'Teppich hell', kat = 'deko', model = 'apa_mp_h_acc_rugwoolm_04', preis = 380 },
+    { key = 'vase_1', label = 'Vase', kat = 'deko', model = 'apa_mp_h_acc_vase_01', preis = 80 },
+    { key = 'vase_2', label = 'Bodenvase', kat = 'deko', model = 'apa_mp_h_acc_vase_05', preis = 150 },
+    { key = 'kerzen', label = 'Kerzen', kat = 'deko', model = 'apa_mp_h_acc_candles_01', preis = 40 },
+    { key = 'schale', label = 'Dekoschale', kat = 'deko', model = 'apa_mp_h_acc_bowl_ceramic_01', preis = 60 },
+    { key = 'buecher', label = 'Bücherstapel', kat = 'deko', model = 'apa_mp_h_acc_box_trinket_01', preis = 50 },
+    -- Pflanzen
+    { key = 'pflanze_hoch', label = 'Zimmerpflanze hoch', kat = 'pflanze', model = 'apa_mp_h_acc_plant_tall_01', preis = 120 },
+    { key = 'palme', label = 'Zimmerpalme', kat = 'pflanze', model = 'apa_mp_h_acc_plant_palm_01', preis = 160 },
+    { key = 'pflanze_1', label = 'Topfpflanze', kat = 'pflanze', model = 'prop_plant_int_01a', preis = 60 },
+    { key = 'pflanze_2', label = 'Grünpflanze', kat = 'pflanze', model = 'prop_plant_int_02a', preis = 70 },
+    { key = 'pflanze_3', label = 'Kübelpflanze', kat = 'pflanze', model = 'prop_plant_int_03a', preis = 90 },
+    { key = 'blumentopf', label = 'Blumentopf (Garten)', kat = 'pflanze', model = 'prop_pot_plant_01a', preis = 50, garten = true },
+    { key = 'busch', label = 'Busch (Garten)', kat = 'pflanze', model = 'prop_bush_lrg_04b', preis = 140, garten = true },
+    -- Bilder (eigenes Bild per Link)
+    { key = 'bild_klein', label = 'Bilderrahmen klein (40×30)', kat = 'bild', bild = { 0.4, 0.3 }, preis = 40 },
+    { key = 'bild_mittel', label = 'Bilderrahmen mittel (80×60)', kat = 'bild', bild = { 0.8, 0.6 }, preis = 80 },
+    { key = 'bild_hoch', label = 'Poster hochkant (60×90)', kat = 'bild', bild = { 0.6, 0.9 }, preis = 60 },
+    { key = 'bild_gross', label = 'Leinwand groß (160×90)', kat = 'bild', bild = { 1.6, 0.9 }, preis = 180 },
+    { key = 'bild_xxl', label = 'Wandbild XXL (240×135)', kat = 'bild', bild = { 2.4, 1.35 }, preis = 300 },
+    -- Garten
+    { key = 'grill', label = 'Grill', kat = 'garten', model = 'prop_bbq_1', preis = 450, garten = true },
+    { key = 'grill_gas', label = 'Gasgrill', kat = 'garten', model = 'prop_bbq_5', preis = 900, garten = true },
+    { key = 'liege', label = 'Sonnenliege', kat = 'garten', model = 'prop_patio_lounger1', preis = 250, garten = true },
+    { key = 'liege_tisch', label = 'Liege-Beistelltisch', kat = 'garten', model = 'prop_patio_lounger1_table', preis = 80, garten = true },
+    { key = 'sonnenschirm', label = 'Sonnenschirm', kat = 'garten', model = 'prop_parasol_01', preis = 180, garten = true },
+    { key = 'gartentisch', label = 'Gartentisch', kat = 'garten', model = 'prop_table_03', preis = 220, garten = true },
+    { key = 'gartenstuhl', label = 'Gartenstuhl', kat = 'garten', model = 'prop_chair_01a', preis = 60, garten = true },
+    { key = 'gartenbank', label = 'Gartenbank', kat = 'garten', model = 'prop_bench_01a', preis = 200, garten = true },
+    { key = 'whirlpool', label = 'Whirlpool', kat = 'garten', model = 'prop_hottub2', preis = 6500, garten = true },
+    { key = 'pavillon', label = 'Pavillon', kat = 'garten', model = 'prop_gazebo_02', preis = 1200, garten = true },
+    { key = 'brunnen', label = 'Springbrunnen', kat = 'garten', model = 'prop_fountain2', preis = 2800, garten = true },
+    -- Sport
+    { key = 'hantelbank', label = 'Hantelbank', kat = 'sport', model = 'prop_weight_bench_02', preis = 600, garten = true },
+    { key = 'kraftstation', label = 'Kraftstation', kat = 'sport', model = 'prop_muscle_bench_03', preis = 1200, garten = true },
+    -- Sicherheit
+    { key = 'alarmanlage', label = 'Alarmanlage', kat = 'sicherheit', model = 'prop_ld_keypad_01', preis = 1500, alarm = true },
+}
+
+Config.MaxMoebel = { innen = 150, garten = 40 } -- je Objekt
+Config.Bild = { maxLaenge = 300, sichtweite = 20.0, maxGleichzeitig = 12 }

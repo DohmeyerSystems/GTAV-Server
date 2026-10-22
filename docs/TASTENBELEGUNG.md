@@ -95,6 +95,20 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | Tablet → Aufträge → **+ Auftrag anlegen** | Werkstatt-Auftrag für Kunden in der Halle, am Telefon oder das eigene Auto (Kunde, Kennzeichen, Arbeiten, Termin); Status Offen → In Arbeit → Fertig (Kunde wird benachrichtigt) → Abgeschlossen | ds_mechaniker |
 | **E** am Fahrzeug in LS Customs | Tuning (Teile zahlt das Firmenkonto, Kunde bekommt eine Rechnung) | qbx_customs |
 
+## Immobilien
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **E** an der Haustür | Immobilien-Menü: Exposé, Besichtigen, Kaufen/Mieten, Betreten, Ab-/Aufschließen, Klingeln, Schloss knacken, Schlüssel, Vertrag, Verkaufen/Kündigen | ds_immobilien |
+| **E** an der Innentür | Verlassen, Abschließen, Einrichten | ds_immobilien |
+| `/einrichten` | Einrichtungsmodus (drinnen bzw. im eigenen Garten): Katalog, Meine Möbel, Aufgestellte Möbel | ds_immobilien |
+| Maus · Mausrad / **Q** **E** · **Bild↑** **Bild↓** · Pfeiltasten | Möbel platzieren: zielen · drehen (Shift = fein) · Höhe · fein verschieben | ds_immobilien |
+| **Leertaste** · **G** · **Tab** · **Enter** · **Rücktaste** | Maus folgen an/aus · auf den Boden · Zahlen-Editor X/Y/Z · speichern · abbrechen | ds_immobilien |
+| **E** am Bild | Bild-Link ändern, verschieben, abnehmen | ds_immobilien |
+| **Linke Alt-Taste** an einem Möbelstück | Lager öffnen, Umziehen (Kleiderschrank), Verschieben, Einlagern | ds_immobilien |
+| **Z** → „Immobilien“ / `/immo` | Makler im Dienst: Objekt anlegen, Objekte verwalten | ds_immobilien |
+| `/immo_ausgang` | Admin: Ein-/Ausgang eines Innenraums setzen | ds_immobilien |
+
 ## Team
 
 | Taste | Funktion | Quelle |

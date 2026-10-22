@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Immobilien</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Katalog / Einrichten -->
+    <div id="app" class="hidden">
+        <div class="backdrop"></div>
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="panel">
+            <aside class="side">
+                <div class="brand">
+                    <div class="logo"><span></span></div>
+                    <div>
+                        <div class="eyebrow" id="modus-label">Möbelhaus</div>
+                        <div class="brand-title" id="titel">Einrichten</div>
+                    </div>
+                </div>
+                <div class="tabs" id="tabs"></div>
+                <div class="side-label">Kategorien</div>
+                <div class="kats" id="kats"></div>
+            </aside>
+            <main class="main">
+                <header class="top">
+                    <input id="suche" type="text" placeholder="Suchen …" autocomplete="off">
+                    <div class="hinweis" id="hinweis"></div>
+                    <button class="close" id="schliessen" title="Schließen (ESC)">✕</button>
+                </header>
+                <section class="grid" id="grid"></section>
+            </main>
+        </div>
+        <div class="toast hidden" id="toast"></div>
+
+        <!-- Kauf-Dialog -->
+        <div class="modal hidden" id="kauf">
+            <div class="box">
+                <div class="eyebrow">Kaufen</div>
+                <h2 id="kauf-name"></h2>
+                <div class="menge">
+                    <button data-d="-1">−</button><input id="kauf-anzahl" type="number" min="1" max="20" value="1"><button data-d="1">+</button>
+                </div>
+                <div class="summe" id="kauf-summe"></div>
+                <div class="actions">
+                    <button class="btn ghost" id="kauf-nein">Abbrechen</button>
+                    <button class="btn" id="kauf-ja">Kaufen</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bild-Link -->
+        <div class="modal hidden" id="bild">
+            <div class="box">
+                <div class="eyebrow">Bild aufhängen</div>
+                <h2 id="bild-name"></h2>
+                <p class="muted">Direkter <b>https</b>-Link zu einem Bild (.png, .jpg, .webp, .gif). Am besten bei <b>imgur.com</b> hochladen und „Bildadresse kopieren“ – Discord-Links laufen nach einiger Zeit ab.</p>
+                <input id="bild-url" type="text" placeholder="https://i.imgur.com/abc123.jpg" autocomplete="off">
+                <div class="vorschau"><img id="bild-vorschau" alt=""></div>
+                <div class="actions">
+                    <button class="btn ghost" id="bild-leer">Bild abnehmen</button>
+                    <button class="btn ghost" id="bild-nein">Abbrechen</button>
+                    <button class="btn" id="bild-ja">Speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Platzier-Editor (Zahlen) -->
+    <div id="editor" class="hidden">
+        <div class="eyebrow">Position &amp; Drehung</div>
+        <h3 id="ed-label"></h3>
+        <div class="ed-grid" id="ed-felder"></div>
+        <div class="ed-schritt">Schritt: <button data-s="0.01">1 cm</button><button data-s="0.05" class="on">5 cm</button><button data-s="0.25">25 cm</button></div>
+        <div class="actions">
+            <button class="btn ghost" data-a="abbrechen">Abbrechen</button>
+            <button class="btn ghost" data-a="zurueck">Maus-Modus</button>
+            <button class="btn" data-a="speichern">Speichern</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

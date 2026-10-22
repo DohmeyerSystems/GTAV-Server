@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #d8d6dc; }
+        img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .fehler { display: grid; place-items: center; width: 100%; height: 100%; font: 600 64px Arial, sans-serif; color: #77737f; }
+    </style>
+</head>
+<body>
+    <script>
+        // URL steht hinter dem # (wird vom Client gesetzt), nur https-Bilder
+        let url = location.hash.slice(1);
+        try { url = decodeURIComponent(url); } catch (e) { /* roh verwenden */ }
+        if (/^https:\/\//i.test(url)) {
+            const img = new Image();
+            img.referrerPolicy = 'no-referrer';
+            img.onerror = () => { document.body.innerHTML = '<div class="fehler">Bild nicht ladbar</div>'; };
+            img.src = url;
+            document.body.appendChild(img);
+        }
+    </script>
+</body>
+</html>
