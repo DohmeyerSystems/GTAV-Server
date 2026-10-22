@@ -159,7 +159,7 @@ local function tableExists(name)
     return MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', { name }) > 0
 end
 
----@return boolean
+---@return integer? archivId
 local function archiveCharacter(citizenid, src, reason, kind)
     local row = MySQL.single.await('SELECT license, charinfo FROM players WHERE citizenid = ?', { citizenid })
     if not row then return false end
@@ -173,11 +173,45 @@ local function archiveCharacter(citizenid, src, reason, kind)
             MySQL.query.await(('INSERT INTO `%s` SELECT * FROM `%s` WHERE `%s` = ?'):format(archive, name, column), { citizenid })
         end
     end
-    MySQL.insert.await('INSERT INTO ds_charakterarchiv (citizenid, license, name, art, grund, von) VALUES (?, ?, ?, ?, ?, ?)', {
+    return MySQL.insert.await('INSERT INTO ds_charakterarchiv (citizenid, license, name, art, grund, von) VALUES (?, ?, ?, ?, ?, ?)', {
         citizenid, row.license, ('%s %s'):format(charinfo.firstname or '?', charinfo.lastname or '?'), kind, reason,
         (not src or src == 0) and 'Konsole' or GetPlayerName(src),
     })
-    return true
+end
+
+---Handy-Daten (NPWD) auflösen, die per Fremdschlüssel am Charakter hängen. Qbox löscht nur die
+---Zeilen mit der Bürger-ID – Tweets, Likes, Meldungen und Match-Views anderer Spieler blockieren sonst
+---das Löschen (dann wird die ganze Lösch-Transaktion zurückgerollt).
+local function releasePhoneData(citizenid)
+    if tableExists('npwd_twitter_profiles') then
+        local ids = MySQL.query.await('SELECT id FROM npwd_twitter_profiles WHERE identifier = ?', { citizenid }) or {}
+        local list = {}
+        for _, r in ipairs(ids) do list[#list + 1] = r.id end
+        if #list > 0 then
+            for _, t in ipairs({ 'npwd_twitter_likes', 'npwd_twitter_reports', 'npwd_twitter_tweets' }) do
+                if tableExists(t) then MySQL.query.await(('DELETE FROM `%s` WHERE profile_id IN (?)'):format(t), { list }) end
+            end
+        end
+    end
+    if tableExists('npwd_match_views') and tableExists('npwd_match_profiles') then
+        MySQL.query.await('DELETE v FROM npwd_match_views v JOIN npwd_match_profiles p ON v.profile = p.id WHERE p.identifier = ?', { citizenid })
+        MySQL.query.await('DELETE FROM npwd_match_views WHERE identifier = ?', { citizenid })
+    end
+end
+
+---Löschen über qbx_core und prüfen, ob es wirklich geklappt hat (qbx löscht im Hintergrund per Transaktion)
+---@return boolean
+local function deleteAndVerify(citizenid, archiveId)
+    releasePhoneData(citizenid)
+    exports.qbx_core:DeleteCharacter(citizenid)
+    for _ = 1, 24 do
+        Wait(250)
+        if MySQL.scalar.await('SELECT COUNT(*) FROM players WHERE citizenid = ?', { citizenid }) == 0 then return true end
+    end
+    -- Fehlgeschlagen: Archiv-Eintrag zurücknehmen, der Charakter existiert ja weiter
+    if archiveId then MySQL.update.await('DELETE FROM ds_charakterarchiv WHERE id = ?', { archiveId }) end
+    print(('^1[ds_multichar] Löschen von %s fehlgeschlagen – siehe oxmysql-Fehler oben.^7'):format(citizenid))
+    return false
 end
 
 ---@return boolean ok, string message
@@ -217,8 +251,12 @@ lib.callback.register('ds_multichar:server:deleteCharacter', function(src, citiz
         return false, 'Der eingegebene Name stimmt nicht überein.'
     end
 
-    if not archiveCharacter(citizenid, src, 'Vom Spieler gelöscht', 'selbst') then return false, 'Archivieren fehlgeschlagen.' end
-    exports.qbx_core:DeleteCharacter(citizenid)
+    local archiveId = archiveCharacter(citizenid, src, 'Vom Spieler gelöscht', 'selbst')
+    if not archiveId then return false, 'Archivieren fehlgeschlagen.' end
+    if not deleteAndVerify(citizenid, archiveId) then
+        log('charakter', ('Löschen von %s (%s) FEHLGESCHLAGEN (Datenbank)'):format(fullName, citizenid), { source = src })
+        return false, 'Löschen fehlgeschlagen (Datenbankfehler). Der Charakter ist unverändert – bitte melde das dem Team.'
+    end
     ownedCharacters[src][citizenid] = nil
     log('charakter', ('Charakter %s (%s) selbst gelöscht – archiviert'):format(fullName, citizenid), { source = src })
     return true
@@ -247,14 +285,18 @@ function CharacterKill(citizenid, src, reason)
     local name = ('%s %s'):format(charinfo.firstname or '?', charinfo.lastname or '?')
     local actor = (not src or src == 0) and 'console' or ('%s (%s)'):format(GetPlayerName(src), GetPlayerIdentifierByType(src, 'license2') or GetPlayerIdentifierByType(src, 'license'))
 
-    MySQL.insert.await([[
+    local killId = MySQL.insert.await([[
         INSERT INTO ds_charakterkills (citizenid, license, charinfo, money, job, metadata, inventory, killed_by, reason)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ]], { row.citizenid, row.license, row.charinfo, row.money, row.job, row.metadata, row.inventory, actor, reason })
 
-    archiveCharacter(citizenid, src, reason, 'ck')
+    local archiveId = archiveCharacter(citizenid, src, reason, 'ck')
     -- Ist der Spieler online, trennt qbx_core ihn mit einer Meldung
-    exports.qbx_core:DeleteCharacter(citizenid)
+    if not deleteAndVerify(citizenid, archiveId) then
+        MySQL.update.await('DELETE FROM ds_charakterkills WHERE id = ?', { killId })
+        log('team', ('CHARACTER KILL FEHLGESCHLAGEN: %s (%s) – Datenbankfehler, Charakter unverändert'):format(name, citizenid), { source = src ~= 0 and src or nil })
+        return false
+    end
     log('team', ('CHARACTER KILL: %s (%s)'):format(name, citizenid), {
         source = src ~= 0 and src or nil, fields = { { name = 'Grund', value = reason or '-' }, { name = 'Archiv', value = 'Tabelle ds_charakterkills' } },
     })
@@ -278,6 +320,9 @@ MySQL.ready(function()
             PRIMARY KEY (`id`),
             KEY `citizenid` (`citizenid`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        DELETE a FROM ds_charakterarchiv a JOIN players p ON p.citizenid = a.citizenid WHERE a.wiederhergestellt_am IS NULL
     ]])
     MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS `ds_charakterkills` (

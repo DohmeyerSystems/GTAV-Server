@@ -17,7 +17,7 @@ Regeln:
 | `[qbx]/qbx_core/server/character.lua` | `createCharacter`-Callback und `deleteCharacter`-Event bei `useExternalCharacters` gesperrt | Sonst könnten Clients an `ds_multichar` (Prüfung, Einreise) vorbei Charaktere erstellen |
 | `[ox]/ox_inventory/data/shops.lua` | Medizinschrank (EMS): `firstaid` statt nicht existentem `medikit`, Target-Zone ergänzt; Polizei-Waffenkammer kostenlos, ohne Waffenschein, nach Rang | Sanitäter brauchen `firstaid` zum Wiederbeleben (`ds_medical`) |
 | `[ox]/ox_inventory/data/items.lua` | Item `fahrzeugschluessel` ergänzt | Schlüssel als Item (`ds_vehiclekeys`) |
-| `[qbx]/qbx_core/config/server.lua` | `giveVehicleKeys`/`setVehicleLock` → `ds_vehiclekeys`; Startgeld $500/$2.500 | `qbx_vehiclekeys` ist nicht installiert (`/car` warf einen Fehler) |
+| `[qbx]/qbx_core/config/server.lua` | `giveVehicleKeys`/`setVehicleLock` → `ds_vehiclekeys`; Startgeld $500/$2.500; `properties` aus `characterDataTables` entfernt (Tabelle existiert nicht) | `qbx_vehiclekeys` ist nicht installiert (`/car` warf einen Fehler) |
 | `[qbx]/qbx_core/config/client.lua` | zusätzlich `hasKeys` → `ds_vehiclekeys` | QB-Bridge fragt Schlüssel ab |
 | `[qbx]/qbx_adminmenu/server/main.lua` | Fahrzeug-Spawn gibt temporären Schlüssel über `ds_vehiclekeys` | wie oben |
 | `[ox]/ox_inventory/data/licenses.lua` | leer | Waffenschein war für $5.000 ohne Prüfung bei Ammu-Nation kaufbar; Lizenzen laufen über `ds_dokumente` |

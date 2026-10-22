@@ -416,7 +416,7 @@ function handlers.characterKill(src, data)
     local reason = cleanText(data.reason, 250)
     if not citizenid or not reason then return false, 'Bürger-ID oder Grund fehlt.' end
     if data.confirm ~= citizenid then return false, 'Bestätigung stimmt nicht mit der Bürger-ID überein.' end
-    if not exports.ds_multichar:CharacterKill(citizenid, src, reason) then return false, 'Charakter nicht gefunden.' end
+    if not exports.ds_multichar:CharacterKill(citizenid, src, reason) then return false, 'Charakter nicht gefunden oder Löschen fehlgeschlagen (siehe Server-Konsole).' end
     return true, 'Character Kill ausgeführt (archiviert).'
 end
 
