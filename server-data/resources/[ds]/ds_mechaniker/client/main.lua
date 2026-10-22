@@ -321,6 +321,20 @@ lib.callback.register('ds_mechaniker:client:notfallkit', function()
     end
 end)
 
+lib.callback.register('ds_mechaniker:client:reparaturkit', function()
+    if cache.vehicle then Notify('Steig dafür aus.', 'error') return end
+    local veh = lib.getClosestVehicle(GetEntityCoords(cache.ped), 4.0, false)
+    if not veh then Notify('Kein Fahrzeug in der Nähe.', 'error') return end
+    if not NetworkGetEntityIsNetworked(veh) then return end
+    for _, s in ipairs(Config.Reparaturkit.schritte) do
+        if not WorkOnVehicle(veh, s.anim, s.dauer, s.label) then
+            Notify('Reparatur abgebrochen – das Kit ist nicht verbraucht.', 'inform')
+            return
+        end
+    end
+    return VehToNet(veh)
+end)
+
 ---------------------------------------------------------------------------
 -- NPC-Mechaniker (Notdienst-Werkstatt, Pannendienst)
 ---------------------------------------------------------------------------

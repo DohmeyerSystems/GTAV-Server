@@ -255,8 +255,9 @@ return {
     },
 
     ['repairkit'] = {
-        label = 'Repair Kit',
-        weight = 2500,
+        label = 'Reparaturkit', weight = 6000,
+        description = 'Komplettreparatur: Motor, Karosserie, Dellen, Reifen und alle Verschleißteile (ca. 50 Sekunden)',
+        server = { export = 'ds_mechaniker.reparaturkit' },
     },
 
     ['advancedrepairkit'] = {

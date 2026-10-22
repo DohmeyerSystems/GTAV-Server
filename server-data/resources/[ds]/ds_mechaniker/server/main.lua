@@ -1255,6 +1255,26 @@ exports('notfallkit', function(event, _, inventory)
     log(('%s nutzt ein Pannen-Notfallset (%s)'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
 end)
 
+exports('reparaturkit', function(event, _, inventory)
+    if event ~= 'usingItem' then return end
+    local src = inventory.id
+    local netId = lib.callback.await('ds_mechaniker:client:reparaturkit', src)
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 6.0 then return false end
+    local state = ensureZustand(veh)
+    local neu = table.clone(state)
+    for _, k in ipairs(WEAR) do neu[k] = 100 end
+    neu.v = state.v + 1
+    setZustand(veh, neu)
+    applyOwner(veh, src, 'motor', 1000)
+    applyOwner(veh, src, 'karosserie', 1000)
+    applyOwner(veh, src, 'reifen')
+    verformungLoeschen(veh)
+    if Entity(veh).state.ds_fehlbetankung and started('ds_tankstelle') then exports.ds_tankstelle:TankAbpumpen(veh) end
+    notify(src, 'Fahrzeug komplett repariert.', 'success')
+    log(('%s nutzt ein Reparaturkit (%s)'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
+end)
+
 ---------------------------------------------------------------------------
 -- Für andere Resources (z. B. Admin-Reparatur)
 ---------------------------------------------------------------------------

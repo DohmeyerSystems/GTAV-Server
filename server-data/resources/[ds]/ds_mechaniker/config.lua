@@ -171,6 +171,7 @@ Config.Grosshandel = {
         werkzeugkasten = 350,
         notfallkit = 150,
         diagnosegeraet = 400,
+        repairkit = 2500,
     },
 }
 
@@ -212,6 +213,14 @@ Config.Pannendienst = {
 
 -- Notreparatur (Notfall-Kit und Pannendienst): fahrbereit bis zur Werkstatt, nicht mehr
 Config.Notreparatur = { motor = 35, oel = 15, kuehlung = 20 }
+
+-- Reparaturkit: repariert das ganze Fahrzeug (Motor, Karosserie, Dellen, Reifen, alle Verschleißteile).
+-- Nur über den Großhandel (Mechaniker) erhältlich; Mechaniker können es an Kunden weiterverkaufen.
+Config.Reparaturkit = { item = 'repairkit', schritte = {
+    { anim = 'haube', dauer = 20000, label = 'Motor, Öl und Kühlung instand setzen …' },
+    { anim = 'rad', dauer = 15000, label = 'Reifen und Bremsen erneuern …' },
+    { anim = 'schweissen', dauer = 15000, label = 'Karosserie ausbeulen und richten …' },
+} }
 
 -- Pannenhilfe-Ruf an Spieler-Mechaniker
 Config.Ruf = {

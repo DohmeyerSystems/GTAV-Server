@@ -174,6 +174,17 @@ ICONS['notfallkit'] = svg('''
 <rect x="56" y="186" width="30" height="8" rx="4" fill="#fde68a"/>''',
     lg('bag', '#fb923c', '#c2410c'))
 
+ICONS['repairkit'] = svg('''
+<rect x="30" y="86" width="196" height="122" rx="18" fill="url(#case)"/>
+<rect x="96" y="66" width="64" height="26" rx="10" fill="none" stroke="#1e1b4b" stroke-width="9"/>
+<rect x="30" y="86" width="196" height="40" rx="18" fill="url(#gloss)" opacity=".3"/>
+<rect x="30" y="140" width="196" height="6" fill="#1e1b4b" opacity=".45"/>
+<g transform="rotate(-40 128 150)"><rect x="120" y="96" width="16" height="96" rx="6" fill="url(#steel)"/>
+<path d="M112 96 a18 18 0 1 1 32 0 l-8 -2 v-14 h-16 v14z" fill="url(#steel)"/></g>
+<g transform="rotate(40 128 150)"><rect x="122" y="104" width="12" height="54" rx="3" fill="#e5e7eb"/><rect x="116" y="150" width="24" height="48" rx="8" fill="#22d3ee"/></g>
+<circle cx="200" cy="108" r="14" fill="#3ee08f"/><path d="M193 108 l5 5 9 -10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>''',
+    lg('case', '#7c5cff', '#3b2a9b') + lg('steel', '#f1f5f9', '#94a3b8', '1', '1'))
+
 # ---------- Medizin ----------
 def kreuz(cx, cy, s, fill='#fff'):
     return f'<rect x="{cx-s/6}" y="{cy-s/2}" width="{s/3}" height="{s}" rx="3" fill="{fill}"/><rect x="{cx-s/2}" y="{cy-s/6}" width="{s}" height="{s/3}" rx="3" fill="{fill}"/>'
