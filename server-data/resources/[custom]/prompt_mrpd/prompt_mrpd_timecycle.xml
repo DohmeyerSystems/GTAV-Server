@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<timecycle_modifier_data version="1.000000">
+    <modifier name="prompt_mrpd_memorial" numMods="5" userFlags="2">
+        <light_natural_push>-1.000 -1.000</light_natural_push>
+        <light_artificial_int_up_intensity>0.010 -0.020</light_artificial_int_up_intensity>
+        <light_artificial_ext_down_intensity>-1.000 0.000</light_artificial_ext_down_intensity>
+        <fog_start>730.000 0.000</fog_start>
+        <natural_ambient_multiplier>0.100 -8.650</natural_ambient_multiplier>
+    </modifier>
+</timecycle_modifier_data>
