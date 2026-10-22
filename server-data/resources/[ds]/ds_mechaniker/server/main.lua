@@ -79,7 +79,9 @@ local function flush()
     for id, entry in pairs(cache) do
         if entry.dirty then
             entry.dirty = false
-            local data = json.encode(entry.daten)
+            local d = table.clone(entry.daten)
+            d.verformung = entry.verformung -- Dellen getrennt halten (nicht im Statebag)
+            local data = json.encode(d)
             rows[#rows + 1] = { id, data, data }
         end
     end
@@ -139,9 +141,19 @@ local function neuerZustand(veh, owned)
 end
 
 local function setZustand(veh, daten)
+    daten.verformung = nil
     Entity(veh).state:set('ds_teile', daten, true)
     local id = vehicleId(veh)
-    if id then cache[id] = { daten = daten, dirty = true } end
+    if id then cache[id] = { daten = daten, verformung = cache[id] and cache[id].verformung, dirty = true } end
+end
+
+---Verformung (Dellen) eines Spielerfahrzeugs löschen, z. B. nach Karosseriereparatur
+local function verformungLoeschen(veh)
+    local id = vehicleId(veh)
+    if id and cache[id] then
+        cache[id].verformung = nil
+        cache[id].dirty = true
+    end
 end
 
 local function ensureZustand(veh)
@@ -155,7 +167,11 @@ local function ensureZustand(veh)
         else
             local row = MySQL.single.await('SELECT daten FROM ds_fahrzeugzustand WHERE vehicle_id = ?', { id })
             daten = row and json.decode(row.daten) or nil
-            if daten then cache[id] = { daten = daten, dirty = false } end
+            if daten then
+                local verformung = daten.verformung
+                daten.verformung = nil
+                cache[id] = { daten = daten, verformung = verformung, dirty = false }
+            end
         end
     end
     if not daten then
@@ -199,6 +215,41 @@ RegisterNetEvent('ds_mechaniker:server:verschleiss', function(netId, data)
     if changed then setZustand(veh, neu) end
 end)
 
+---------------------------------------------------------------------------
+-- Verformung (Dellen) über Ein-/Ausparken erhalten – Qbox speichert nur Motor-/Karosseriewerte
+---------------------------------------------------------------------------
+
+RegisterNetEvent('ds_mechaniker:server:verformung', function(netId, punkte)
+    local src = source
+    local veh = vehicleFromNet(netId)
+    if not veh or type(punkte) ~= 'table' or #punkte > 60 then return end
+    if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 15.0 then return end
+    local id = vehicleId(veh)
+    if not id then return end
+    local clean = {}
+    for _, p in ipairs(punkte) do
+        if type(p) == 'table' and tonumber(p[1]) and tonumber(p[2]) and tonumber(p[3]) and tonumber(p[4]) then
+            clean[#clean + 1] = { tonumber(p[1]), tonumber(p[2]), tonumber(p[3]), math.min(1.5, tonumber(p[4])) }
+        end
+    end
+    ensureZustand(veh)
+    cache[id].verformung = #clean > 0 and clean or nil
+    cache[id].dirty = true
+end)
+
+AddEventHandler('qbx_garages:server:vehicleSpawned', function(veh)
+    if not veh or not DoesEntityExist(veh) then return end
+    ensureZustand(veh)
+    local id = vehicleId(veh)
+    local verformung = id and cache[id] and cache[id].verformung
+    if verformung then Entity(veh).state:set('ds_verformung', verformung, true) end
+end)
+
+RegisterNetEvent('ds_mechaniker:server:verformungAngewendet', function(netId)
+    local veh = vehicleFromNet(netId)
+    if veh then Entity(veh).state:set('ds_verformung', nil, true) end
+end)
+
 ---Werte des Owner-Clients setzen lassen (Motor-/Karosseriezustand, Reifen)
 local function applyOwner(veh, fallback, art, wert)
     local owner = NetworkGetEntityOwner(veh)
@@ -234,7 +285,10 @@ local function mindestens(veh, src, ziele, reifenFlicken)
     setZustand(veh, neu)
     local motor, karosserie = healthPercent(veh)
     if ziele.motor and motor < ziele.motor then applyOwner(veh, src, 'motor', ziele.motor * 10) end
-    if ziele.karosserie and karosserie < ziele.karosserie then applyOwner(veh, src, 'karosserie', ziele.karosserie * 10) end
+    if ziele.karosserie and karosserie < ziele.karosserie then
+        applyOwner(veh, src, 'karosserie', ziele.karosserie * 10)
+        verformungLoeschen(veh)
+    end
     applyOwner(veh, src, reifenFlicken and 'reifenFlicken' or 'fahrbereit')
 end
 
@@ -330,6 +384,7 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
         applyOwner(veh, src, 'motor', ziel * 10)
     elseif key == 'karosserie' then
         applyOwner(veh, src, 'karosserie', 1000)
+        verformungLoeschen(veh)
     else
         local neu = table.clone(state)
         neu[key] = ziel

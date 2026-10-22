@@ -128,6 +128,58 @@ local function loadState(veh)
     return lib.callback.await('ds_mechaniker:server:laden', false, VehToNet(veh))
 end
 
+---------------------------------------------------------------------------
+-- Verformung (Dellen) messen und nach dem Ausparken wiederherstellen
+---------------------------------------------------------------------------
+
+local function verformungMessen(veh)
+    local min, max = GetModelDimensions(GetEntityModel(veh))
+    local hx, hy = (max.x - min.x) / 2, (max.y - min.y) / 2
+    local punkte = {}
+    for _, fx in ipairs({ -0.8, 0.0, 0.8 }) do
+        for _, fy in ipairs({ -0.85, -0.42, 0.0, 0.42, 0.85 }) do
+            for _, z in ipairs({ min.z * 0.5, (min.z + max.z) * 0.25, max.z * 0.6 }) do
+                local x, y = fx * hx, fy * hy
+                local m = #GetVehicleDeformationAtPos(veh, x, y, z)
+                if m > 0.02 then
+                    punkte[#punkte + 1] = { math.floor(x * 100) / 100, math.floor(y * 100) / 100, math.floor(z * 100) / 100, math.floor(m * 1000) / 1000 }
+                end
+            end
+        end
+    end
+    return punkte
+end
+
+local function verformen(veh, punkte)
+    local engine, body = GetVehicleEngineHealth(veh), GetVehicleBodyHealth(veh)
+    for _, p in ipairs(punkte) do
+        for _ = 1, 6 do
+            if #GetVehicleDeformationAtPos(veh, p[1], p[2], p[3]) >= p[4] * 0.85 then break end
+            SetVehicleDamage(veh, p[1], p[2], p[3], 120.0, 0.6, true)
+            Wait(0)
+        end
+    end
+    -- Dellen eindrücken kostet Werte – die gespeicherten wiederherstellen
+    SetVehicleEngineHealth(veh, engine)
+    SetVehicleBodyHealth(veh, body)
+end
+
+AddStateBagChangeHandler('ds_verformung', nil, function(bagName, _, value)
+    if type(value) ~= 'table' then return end
+    CreateThread(function()
+        local veh, timeout = 0, GetGameTimer() + 5000
+        while veh == 0 and GetGameTimer() < timeout do
+            veh = GetEntityFromStateBagName(bagName)
+            Wait(100)
+        end
+        if veh == 0 then return end
+        Wait(1000) -- Fahrzeug-Eigenschaften (Motor/Karosserie) zuerst setzen lassen
+        if not NetworkHasControlOfEntity(veh) then return end -- nur der Besitzer verformt (wird synchronisiert)
+        verformen(veh, value)
+        TriggerServerEvent('ds_mechaniker:server:verformungAngewendet', VehToNet(veh))
+    end)
+end)
+
 local tracking = false
 
 local function track(veh)
@@ -140,6 +192,7 @@ local function track(veh)
         local electric = GetIsVehicleElectric(GetEntityModel(veh))
         local netId = NetworkGetEntityIsNetworked(veh) and VehToNet(veh)
         local lastPos, lastBody, lastSync = GetEntityCoords(veh), GetVehicleBodyHealth(veh), GetGameTimer()
+        local startBody = lastBody
         local dirty, warned = false, {}
         warnOnEnter(t, electric)
 
@@ -224,6 +277,10 @@ local function track(veh)
             if GetGameTimer() - lastSync > Config.SyncInterval then sync() end
         end
         sync()
+        -- Beim Aussteigen/Einparken: Dellen speichern, wenn sich an der Karosserie etwas geändert hat
+        if netId and DoesEntityExist(veh) and math.abs(GetVehicleBodyHealth(veh) - startBody) > 1.0 then
+            TriggerServerEvent('ds_mechaniker:server:verformung', netId, verformungMessen(veh))
+        end
         restoreHandling(veh)
         tracking = false
     end)
