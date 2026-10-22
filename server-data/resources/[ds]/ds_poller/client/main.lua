@@ -110,6 +110,11 @@ local function aufbauen(id, g)
             -- entlang der längeren Seite einzelne GTA-Poller aufstellen
             local min, max = GetModelDimensions(original)
             local lx, ly = max.x - min.x, max.y - min.y
+            -- das echte Karten-Objekt (für exakte Lage/Drehung)
+            local karte
+            for _, o in ipairs(GetGamePool('CObject')) do
+                if GetEntityModel(o) == original and #(GetEntityCoords(o) - vec3(p.x, p.y, p.z)) < 0.6 then karte = o break end
+            end
             local laenge = math.max(lx, ly)
             local anzahl = (p.ersetzt and laenge > 2.0) and math.floor((laenge - 0.6) / 1.4) + 1 or 1
             local r = math.rad(p.w or 0.0)
@@ -123,7 +128,14 @@ local function aufbauen(id, g)
                 if lx >= ly then ox = min.x + 0.3 + (lx - 0.6) * t else oy = min.y + 0.3 + (ly - 0.6) * t end
                 if anzahl == 1 then ox, oy = 0.0, 0.0 end
                 local x, y = p.x + ox * cs - oy * sn, p.y + ox * sn + oy * cs
-                local e2, h2, o2 = erzeugen(ersatz, x, y, boden, g.unten)
+                if karte then
+                    local w3 = GetOffsetFromEntityInWorldCoords(karte, ox, oy, 0.0)
+                    x, y = w3.x, w3.y
+                end
+                -- Bodenhöhe an genau dieser Stelle messen (ohne Objekte – der Karten-Poller selbst zählt nicht)
+                local ok, gz = GetGroundZExcludingObjectsFor_3dCoord(x, y, p.z + 3.0, false)
+                local hier = ok and math.abs(gz - boden) < 4.0 and gz or boden
+                local e2, h2, o2 = erzeugen(ersatz, x, y, hier, g.unten)
                 if e2 ~= 0 then teil(e2, h2, x, y, o2, p.w) gesetzt += 1 end
             end
             if gesetzt > 0 then
@@ -249,6 +261,30 @@ CreateThread(function()
         Wait(1000)
     end
 end)
+
+-- /pollerinfo (Team): Zustand und Positionen der Poller in der Nähe (F8 + Markierungen 15 s)
+RegisterCommand('pollerinfo', function()
+    local bis = GetGameTimer() + 15000
+    for id, w in pairs(welt) do
+        local g = gruppen()[id] or {}
+        print(('[ds_poller] Gruppe %s „%s“: %s, %d Objekte'):format(id, tostring(g.name), g.unten and 'UNTEN' or 'oben', #w.ents))
+        for k, e in pairs(w.ents) do
+            local c = GetEntityCoords(e)
+            print(('[ds_poller]   %d: Objekt %d %s bei %.2f, %.2f, %.2f (oben %.2f), sichtbar=%s'):format(k, e, DoesEntityExist(e) and 'ok' or 'FEHLT',
+                c.x, c.y, c.z, w.basis[k].z, tostring(IsEntityVisible(e))))
+        end
+    end
+    CreateThread(function()
+        while GetGameTimer() < bis do
+            for _, w in pairs(welt) do
+                for k, b in pairs(w.basis) do
+                    DrawMarker(0, b.x, b.y, b.z + 1.2, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.3, 124, 92, 255, 200, true, false, 2, false, nil, nil, false)
+                end
+            end
+            Wait(0)
+        end
+    end)
+end, false)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
