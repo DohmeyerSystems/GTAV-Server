@@ -1,0 +1,352 @@
+diff --git a/web/index.html b/web/index.html
+index b216a76..60c228d 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -4,7 +4,9 @@
+     <meta charset="UTF-8" />
+     <link rel="icon" type="image/svg+xml" href="/src/favicon.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>NUI React Boilerplate</title>
++    <title>ox_lib</title>
++    <link rel="preconnect" href="https://fonts.googleapis.com" />
++    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet" />
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/web/src/features/menu/context/ContextMenu.tsx b/web/src/features/menu/context/ContextMenu.tsx
+index 1c8d1f2..9d939b8 100644
+--- a/web/src/features/menu/context/ContextMenu.tsx
++++ b/web/src/features/menu/context/ContextMenu.tsx
+@@ -27,15 +27,20 @@ const useStyles = createStyles((theme) => ({
+     marginBottom: 10,
+     gap: 6,
+   },
++  // [ds] Kopf mit Verlauf
+   titleContainer: {
+-    borderRadius: 4,
++    borderRadius: 14,
+     flex: '1 85%',
+-    backgroundColor: theme.colors.dark[6],
++    background: 'linear-gradient(120deg, rgba(124, 92, 255, 0.55), rgba(34, 211, 238, 0.25)), rgba(20, 18, 50, 0.95)',
++    border: '1px solid rgba(255, 255, 255, 0.12)',
++    boxShadow: '0 10px 26px rgba(0, 0, 0, 0.4)',
+   },
+   titleText: {
+     color: theme.colors.dark[0],
+-    padding: 6,
++    padding: 9,
+     textAlign: 'center',
++    fontWeight: 800,
++    letterSpacing: '0.02em',
+   },
+   buttonsContainer: {
+     height: 560,
+diff --git a/web/src/features/menu/list/index.tsx b/web/src/features/menu/list/index.tsx
+index 38737fd..75bede5 100644
+--- a/web/src/features/menu/list/index.tsx
++++ b/web/src/features/menu/list/index.tsx
+@@ -26,7 +26,7 @@ const useStyles = createStyles((theme, params: { position?: MenuPosition; itemCo
+     right: params.position === 'top-right' || params.position === 'bottom-right' ? 1 : undefined,
+     left: params.position === 'bottom-left' ? 1 : undefined,
+     bottom: params.position === 'bottom-left' || params.position === 'bottom-right' ? 1 : undefined,
+-    fontFamily: 'Roboto',
++    fontFamily: theme.fontFamily,
+     width: 384,
+   },
+   buttonsWrapper: {
+diff --git a/web/src/features/notifications/NotificationWrapper.tsx b/web/src/features/notifications/NotificationWrapper.tsx
+index 3139aee..0f1b80a 100644
+--- a/web/src/features/notifications/NotificationWrapper.tsx
++++ b/web/src/features/notifications/NotificationWrapper.tsx
+@@ -9,31 +9,34 @@ import MarkdownComponents from '../../config/MarkdownComponents';
+ import LibIcon from '../../components/LibIcon';
+ 
+ const useStyles = createStyles((theme) => ({
++  // [ds] Glass & Motion: Verlauf, feiner Rand, farbige Kante je Typ
+   container: {
+-    width: 300,
++    width: 340,
+     height: 'fit-content',
+-    backgroundColor: theme.colors.dark[6],
++    background: 'linear-gradient(135deg, rgba(30, 24, 66, 0.95), rgba(12, 14, 34, 0.96))',
++    border: '1px solid rgba(255, 255, 255, 0.12)',
+     color: theme.colors.dark[0],
+-    padding: 12,
+-    borderRadius: theme.radius.sm,
+-    fontFamily: 'Roboto',
+-    boxShadow: theme.shadows.sm,
++    padding: '12px 14px',
++    borderRadius: 16,
++    fontFamily: theme.fontFamily,
++    boxShadow: '0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+   },
+   title: {
+-    fontWeight: 500,
++    fontWeight: 700,
++    fontSize: 15,
+     lineHeight: 'normal',
+   },
+   description: {
+-    fontSize: 12,
+-    color: theme.colors.dark[2],
+-    fontFamily: 'Roboto',
+-    lineHeight: 'normal',
++    fontSize: 13,
++    color: theme.colors.dark[1],
++    fontFamily: theme.fontFamily,
++    lineHeight: 1.4,
+   },
+   descriptionOnly: {
+     fontSize: 14,
+-    color: theme.colors.dark[2],
+-    fontFamily: 'Roboto',
+-    lineHeight: 'normal',
++    color: theme.colors.dark[0],
++    fontFamily: theme.fontFamily,
++    lineHeight: 1.4,
+   },
+ }));
+ 
+@@ -120,21 +123,10 @@ const Notifications: React.FC = () => {
+       }
+     }
+ 
++    // [ds] Farben passend zum Server-Design
++    const akzent = data.type === 'error' ? '#ff5c6c' : data.type === 'success' ? '#3ee08f' : data.type === 'warning' ? '#f5b942' : '#7c5cff';
+     if (!data.iconColor) {
+-      switch (data.type) {
+-        case 'error':
+-          iconColor = 'red.6';
+-          break;
+-        case 'success':
+-          iconColor = 'teal.6';
+-          break;
+-        case 'warning':
+-          iconColor = 'yellow.6';
+-          break;
+-        default:
+-          iconColor = 'blue.6';
+-          break;
+-      }
++      iconColor = akzent;
+     } else {
+       iconColor = tinycolor(data.iconColor).toRgbString();
+     }
+@@ -144,6 +136,7 @@ const Notifications: React.FC = () => {
+         <Box
+           sx={{
+             animation: getAnimation(t.visible, position),
++            borderLeft: `4px solid ${data.iconColor ? iconColor : akzent}`,
+             ...data.style,
+           }}
+           className={`${classes.container}`}
+diff --git a/web/src/features/progress/Progressbar.tsx b/web/src/features/progress/Progressbar.tsx
+index b883bf2..8526eae 100644
+--- a/web/src/features/progress/Progressbar.tsx
++++ b/web/src/features/progress/Progressbar.tsx
+@@ -6,12 +6,16 @@ import ScaleFade from '../../transitions/ScaleFade';
+ import type { ProgressbarProps } from '../../typings';
+ 
+ const useStyles = createStyles((theme) => ({
++  // [ds] Glass & Motion: schmaler Balken mit Verlauf, Text darüber
+   container: {
+-    width: 350,
+-    height: 45,
+-    borderRadius: theme.radius.sm,
+-    backgroundColor: theme.colors.dark[5],
++    width: 380,
++    height: 46,
++    borderRadius: 16,
++    background: 'linear-gradient(135deg, rgba(30, 24, 66, 0.92), rgba(12, 14, 34, 0.94))',
++    border: '1px solid rgba(255, 255, 255, 0.12)',
++    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.4)',
+     overflow: 'hidden',
++    position: 'relative',
+   },
+   wrapper: {
+     width: '100%',
+@@ -23,14 +27,19 @@ const useStyles = createStyles((theme) => ({
+     position: 'absolute',
+   },
+   bar: {
+-    height: '100%',
+-    backgroundColor: theme.colors[theme.primaryColor][theme.fn.primaryShade()],
++    position: 'absolute',
++    left: 0,
++    bottom: 0,
++    height: 5,
++    borderRadius: 5,
++    background: 'linear-gradient(90deg, #22d3ee, #7c5cff 60%, #ff5c8a)',
++    boxShadow: '0 0 12px rgba(124, 92, 255, 0.7)',
+   },
+   labelWrapper: {
+     position: 'absolute',
+     display: 'flex',
+-    width: 350,
+-    height: 45,
++    width: 380,
++    height: 41,
+     alignItems: 'center',
+     justifyContent: 'center',
+   },
+@@ -40,9 +49,9 @@ const useStyles = createStyles((theme) => ({
+     textOverflow: 'ellipsis',
+     overflow: 'hidden',
+     whiteSpace: 'nowrap',
+-    fontSize: 20,
+-    color: theme.colors.gray[3],
+-    textShadow: theme.shadows.sm,
++    fontSize: 15,
++    fontWeight: 600,
++    color: theme.colors.dark[0],
+   },
+ }));
+ 
+@@ -65,6 +74,10 @@ const Progressbar: React.FC = () => {
+       <Box className={classes.wrapper}>
+         <ScaleFade visible={visible} onExitComplete={() => fetchNui('progressComplete')}>
+           <Box className={classes.container}>
++            {/* [ds] Text über dem schmalen Balken */}
++            <Box className={classes.labelWrapper}>
++              <Text className={classes.label}>{label}</Text>
++            </Box>
+             <Box
+               className={classes.bar}
+               onAnimationEnd={() => setVisible(false)}
+@@ -72,11 +85,7 @@ const Progressbar: React.FC = () => {
+                 animation: 'progress-bar linear',
+                 animationDuration: `${duration}ms`,
+               }}
+-            >
+-              <Box className={classes.labelWrapper}>
+-                <Text className={classes.label}>{label}</Text>
+-              </Box>
+-            </Box>
++            />
+           </Box>
+         </ScaleFade>
+       </Box>
+diff --git a/web/src/features/textui/TextUI.tsx b/web/src/features/textui/TextUI.tsx
+index 6bf937c..fc846d1 100644
+--- a/web/src/features/textui/TextUI.tsx
++++ b/web/src/features/textui/TextUI.tsx
+@@ -21,15 +21,34 @@ const useStyles = createStyles((theme, params: { position?: TextUiPosition }) =>
+       params.position === 'right-center' ? 'flex-end' :
+       params.position === 'left-center' ? 'flex-start' : 'center',
+   },
++  // [ds] Glass & Motion
+   container: {
+-    fontSize: 16,
+-    padding: 12,
+-    margin: 8,
+-    backgroundColor: theme.colors.dark[6],
++    fontSize: 15,
++    fontWeight: 500,
++    padding: '10px 16px 10px 12px',
++    margin: 12,
++    background: 'linear-gradient(135deg, rgba(30, 24, 66, 0.92), rgba(12, 14, 34, 0.94))',
++    border: '1px solid rgba(255, 255, 255, 0.12)',
+     color: theme.colors.dark[0],
+-    fontFamily: 'Roboto',
+-    borderRadius: theme.radius.sm,
+-    boxShadow: theme.shadows.sm,
++    fontFamily: theme.fontFamily,
++    borderRadius: 16,
++    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.4)',
++    '& p': { margin: 0, lineHeight: 1.45 },
++  },
++  key: {
++    minWidth: 30,
++    height: 30,
++    padding: '0 8px',
++    borderRadius: 9,
++    display: 'inline-flex',
++    alignItems: 'center',
++    justifyContent: 'center',
++    fontWeight: 800,
++    fontSize: 14,
++    color: '#fff',
++    background: 'linear-gradient(135deg, #7c5cff, #22d3ee)',
++    boxShadow: '0 3px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(124, 92, 255, 0.45)',
++    flex: 'none',
+   },
+ }));
+ 
+@@ -67,9 +86,22 @@ const TextUI: React.FC = () => {
+                   }}
+                 />
+               )}
+-              <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]}>
+-                {data.text}
+-              </ReactMarkdown>
++              {(() => {
++                // [ds] Führende Taste wie "[E] Text" als Tasten-Kappe darstellen
++                const m = /^\s*\[([^\]]{1,12})\]\s*([\s\S]*)$/.exec(data.text || '');
++                return m ? (
++                  <>
++                    <span className={classes.key}>{m[1]}</span>
++                    <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]}>
++                      {m[2]}
++                    </ReactMarkdown>
++                  </>
++                ) : (
++                  <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]}>
++                    {data.text}
++                  </ReactMarkdown>
++                );
++              })()}
+             </Group>
+           </Box>
+         </ScaleFade>
+diff --git a/web/src/theme/index.ts b/web/src/theme/index.ts
+index b0d21e1..ab11578 100644
+--- a/web/src/theme/index.ts
++++ b/web/src/theme/index.ts
+@@ -1,15 +1,42 @@
+ import { MantineThemeOverride } from '@mantine/core';
+ 
++// [ds] Glass & Motion: dunkles Violett/Navy, Akzent Violett → Cyan, Schrift Outfit (wie Bank, Inventar, Tablet)
++const FONT = "'Outfit', 'Segoe UI', Roboto, sans-serif";
++const PANEL = 'linear-gradient(150deg, rgba(30, 24, 66, 0.96), rgba(10, 14, 32, 0.97))';
++
+ export const theme: MantineThemeOverride = {
+   colorScheme: 'dark',
+-  fontFamily: 'Roboto',
+-  shadows: { sm: '1px 1px 3px rgba(0, 0, 0, 0.5)' },
++  fontFamily: FONT,
++  headings: { fontFamily: FONT },
++  colors: {
++    // dark[0] = Text, dark[2] = gedämpfter Text, dark[4] = Hover, dark[5] = Spur, dark[6] = Fläche, dark[7–9] = tiefer
++    dark: ['#f4f6fb', '#d4d7e8', '#a3a8c6', '#727898', '#3b3577', '#2b2660', '#1c1944', '#151336', '#0f0d28', '#09081b'],
++    ds: ['#f1edff', '#ddd4ff', '#c3b4ff', '#a690ff', '#9077ff', '#7c5cff', '#6c4cf2', '#5b3de0', '#4a30c0', '#3a2599'],
++  },
++  primaryColor: 'ds',
++  primaryShade: 5,
++  radius: { xs: 6, sm: 12, md: 14, lg: 18, xl: 26 },
++  shadows: {
++    xs: '0 4px 12px rgba(0, 0, 0, 0.35)',
++    sm: '0 10px 28px rgba(0, 0, 0, 0.45)',
++    md: '0 18px 48px rgba(0, 0, 0, 0.5)',
++  },
+   components: {
+     Button: {
+       styles: {
+-        root: {
+-          border: 'none',
+-        },
++        root: { border: 'none', fontWeight: 600, transition: 'filter 150ms, transform 150ms', '&:hover': { filter: 'brightness(1.12)' } },
++      },
++    },
++    Modal: {
++      styles: {
++        modal: { background: PANEL, border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 30px 90px rgba(0, 0, 0, 0.55)' },
++        title: { fontWeight: 800, fontSize: 18 },
++        overlay: { backgroundColor: 'rgba(4, 3, 14, 0.55) !important' },
++      },
++    },
++    Input: {
++      styles: {
++        input: { backgroundColor: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', '&:focus, &:focus-within': { borderColor: '#7c5cff' } },
+       },
+     },
+   },

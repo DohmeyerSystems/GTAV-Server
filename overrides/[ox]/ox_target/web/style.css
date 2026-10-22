@@ -1,0 +1,108 @@
+/* [ds] ox_target im Glass-&-Motion-Design (passend zu ox_lib, HUD, Inventar). Kein backdrop-filter. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
+
+:root {
+  --a1: #7c5cff;
+  --a2: #22d3ee;
+  --text: #e9ebf5;
+  --muted: rgba(233, 235, 245, 0.7);
+}
+
+body {
+  visibility: hidden;
+  user-select: none;
+  white-space: nowrap;
+  margin: 0;
+  overflow: hidden;
+}
+
+p { margin: 0; }
+
+/* Auge in der Bildschirmmitte */
+#eye {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22pt;
+}
+#eyeSvg {
+  width: 30px;
+  height: 30px;
+  fill: rgba(255, 255, 255, 0.55);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
+  transition: fill 200ms, filter 200ms, transform 200ms;
+}
+.eye-hover {
+  fill: #fff !important;
+  filter: drop-shadow(0 0 6px rgba(124, 92, 255, 0.95)) drop-shadow(0 0 14px rgba(34, 211, 238, 0.6)) !important;
+  transform: scale(1.12);
+}
+
+/* Optionen rechts neben dem Auge */
+#options-wrapper {
+  position: absolute;
+  top: calc(48.4%);
+  left: calc(50% + 24pt);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.option-container {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 190px;
+  max-width: 340px;
+  height: 36px;
+  padding: 0 14px 0 5px;
+  border-radius: 13px;
+  color: var(--text);
+  font-family: "Outfit", "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: linear-gradient(120deg, rgba(30, 24, 66, 0.92), rgba(12, 14, 34, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  transition: transform 160ms ease, border-color 160ms, box-shadow 160ms, background 160ms;
+  animation: einblenden 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  cursor: pointer;
+}
+.option-container:nth-child(2) { animation-delay: 30ms; }
+.option-container:nth-child(3) { animation-delay: 60ms; }
+.option-container:nth-child(4) { animation-delay: 90ms; }
+.option-container:nth-child(5) { animation-delay: 120ms; }
+.option-container:nth-child(n + 6) { animation-delay: 150ms; }
+
+.option-container:hover {
+  transform: translateX(4px);
+  border-color: rgba(124, 92, 255, 0.7);
+  background: linear-gradient(120deg, rgba(124, 92, 255, 0.45), rgba(34, 211, 238, 0.18)), rgba(20, 18, 50, 0.95);
+  box-shadow: 0 10px 26px rgba(124, 92, 255, 0.3);
+}
+
+.option-icon {
+  flex: none;
+  width: 26px !important;
+  height: 26px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  line-height: 26px;
+  text-align: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 160ms;
+}
+.option-container:hover .option-icon { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+
+.option-label {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes einblenden {
+  from { opacity: 0; transform: translateX(-8px); }
+}

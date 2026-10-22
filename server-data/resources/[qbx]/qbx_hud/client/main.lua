@@ -581,6 +581,11 @@ local function updateVehicleHud(data)
             showSeatbelt = data[8],
             showSquareB = data[9],
             showCircleB = data[10],
+            rpm = data[11],       -- [ds] Drehzahl 0–1
+            gear = data[12],      -- [ds] Gang (0 = Rückwärts)
+            engineOn = data[13],  -- [ds] Motor läuft
+            licht = data[14],     -- [ds] Licht (ds_fahrzeug: 0 aus, 1 an, 2 Fernlicht)
+            motor = data[15],     -- [ds] Motorzustand in %
         })
     end
 end
@@ -724,6 +729,11 @@ CreateThread(function()
                     showSeatbelt,
                     showSquareB,
                     showCircleB,
+                    math.floor(GetVehicleCurrentRpm(cache.vehicle) * 20) / 20,
+                    GetVehicleCurrentGear(cache.vehicle),
+                    GetIsVehicleEngineRunning(cache.vehicle),
+                    Entity(cache.vehicle).state.ds_licht or 0,
+                    math.floor(GetVehicleEngineHealth(cache.vehicle) / 10),
                 })
                 showAltitude = false
                 showSeatbelt = true
