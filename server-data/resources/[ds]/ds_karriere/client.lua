@@ -47,27 +47,42 @@ for name, args in pairs(FORWARD) do
     end)
 end
 
--- [E] am Empfang: Bewerbung vor Ort
-for job, cfg in pairs(Config.Laufbahnen) do
-    if cfg.empfang then
-        local shown = false
-        lib.points.new({
-            coords = cfg.empfang,
-            distance = 3.0,
-            nearby = function(self)
-                local show = self.currentDistance < 2.0 and not cache.vehicle and not isOpen
-                if show and not shown then lib.showTextUI(('[E] %s – Bewerbung abgeben'):format(cfg.label), { icon = 'file-signature' }) shown = true end
-                if not show and shown then lib.hideTextUI() shown = false end
-                if show and IsControlJustReleased(0, 38) then
-                    lib.hideTextUI()
-                    shown = false
-                    CreateThread(function() open('stellen', job) end)
-                end
-            end,
-            onExit = function() if shown then lib.hideTextUI() shown = false end end,
-        })
+-- [E] am Empfang: Bewerbung vor Ort. empfangRevier = Punkt aus ds_police (/pdpunkt), sonst cfg.empfang
+local function revierPunkt(key)
+    local p = GlobalState.ds_pd_punkte
+    p = p and p['1'] and p['1'][key]
+    return p and vec3(p.x, p.y, p.z) or nil
+end
+
+local empfangPunkte = {}
+local function empfaengeAufbauen()
+    for _, p in pairs(empfangPunkte) do p:remove() end
+    empfangPunkte = {}
+    for job, cfg in pairs(Config.Laufbahnen) do
+        local coords = cfg.empfangRevier and revierPunkt(cfg.empfangRevier) or cfg.empfang
+        if coords then
+            local shown = false
+            empfangPunkte[job] = lib.points.new({
+                coords = coords,
+                distance = 3.0,
+                nearby = function(self)
+                    local show = self.currentDistance < 2.0 and not cache.vehicle and not isOpen
+                    if show and not shown then lib.showTextUI(('[E] %s – Bewerbung abgeben'):format(cfg.label), { icon = 'file-signature' }) shown = true end
+                    if not show and shown then lib.hideTextUI() shown = false end
+                    if show and IsControlJustReleased(0, 38) then
+                        lib.hideTextUI()
+                        shown = false
+                        CreateThread(function() open('stellen', job) end)
+                    end
+                end,
+                onExit = function() if shown then lib.hideTextUI() shown = false end end,
+            })
+        end
     end
 end
+
+empfaengeAufbauen()
+AddStateBagChangeHandler('ds_pd_punkte', 'global', function() SetTimeout(0, empfaengeAufbauen) end)
 
 AddEventHandler('onResourceStop', function(res)
     if res == GetCurrentResourceName() and isOpen then SetNuiFocus(false, false) end

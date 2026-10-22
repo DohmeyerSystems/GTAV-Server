@@ -61,6 +61,7 @@ local function registerShopType(shopType, properties)
 			items = properties.inventory,
 			slots = #properties.inventory,
 			type = 'shop',
+			firmenkonto = properties.firmenkonto, -- [ds] auch für Shops ohne festen Ort (z. B. Waffenkammer über ds_police)
 		}
 
 		setupShopItems(nil, shopType, properties.name, properties.groups or properties.jobs)

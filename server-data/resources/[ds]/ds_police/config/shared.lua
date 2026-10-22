@@ -3,19 +3,54 @@ Config = {}
 -- Polizei = Jobs mit diesem Typ (qbx_core shared/jobs.lua: police, bcso, sasp)
 Config.JobType = 'leo'
 
--- Mission Row PD. Koordinaten bitte ingame prüfen/anpassen.
+-- Mission Row PD (MLO prompt_mrpd). Die Punkte setzt das Team ingame mit /pdpunkt – das gilt sofort
+-- und wird gespeichert (überschreibt diese Standardwerte). Standardwerte = altes Revier.
 Config.Stations = {
     {
         label = 'Mission Row PD',
-        duty = vec3(440.08, -974.92, 30.69),     -- Dienst an/aus (Empfang)
+        duty = vec3(440.08, -974.92, 30.69),     -- Dienst an/aus
         cloakroom = vec3(454.6, -990.89, 30.69),  -- Umkleide (bei den Spinden)
         garage = {
             menu = vec3(458.9, -1017.2, 28.2),    -- Fahrzeug ausgeben/zurückgeben
             spawn = vec4(438.4, -1018.3, 27.7, 90.0),
         },
-        laptop = vec3(441.8, -978.9, 30.69),      -- MDT-Laptop am Empfang
+        laptop = vec3(441.8, -978.9, 30.69),      -- MDT-Computer
+        waffenkammer = vec3(453.21, -980.03, 30.68), -- Waffenkammer (ox_inventory-Shop PoliceArmoury)
+        spind = vec3(451.25, -994.28, 30.69),     -- persönlicher Spind (ox_inventory-Stash policelocker)
+        asservaten = vec3(459.07, -984.07, 30.69), -- Asservatenkammer (ox_inventory policeevidence, Fachnummer)
+        empfang = vec3(440.2, -976.0, 30.69),     -- Empfang: Bewerbungen (ds_karriere)
+        waffenbehoerde = vec3(441.24, -981.95, 30.69), -- Waffenschein beantragen (ds_dokumente)
     },
 }
+
+-- Punkte, die /pdpunkt setzen kann (Reihenfolge = Menü)
+Config.Punkte = {
+    { key = 'duty', label = 'Dienst an/aus', icon = 'clipboard-user' },
+    { key = 'cloakroom', label = 'Umkleide', icon = 'shirt' },
+    { key = 'waffenkammer', label = 'Waffenkammer', icon = 'gun' },
+    { key = 'spind', label = 'Spinde (persönlich)', icon = 'box-archive' },
+    { key = 'asservaten', label = 'Asservatenkammer', icon = 'boxes-stacked' },
+    { key = 'laptop', label = 'MDT-Computer', icon = 'laptop' },
+    { key = 'empfang', label = 'Empfang (Bewerbungen, ds_karriere)', icon = 'file-signature' },
+    { key = 'waffenbehoerde', label = 'Waffenbehörde (Waffenschein, ds_dokumente)', icon = 'id-card' },
+    { key = 'garage', label = 'Fuhrpark: Ausgabe/Rückgabe', icon = 'warehouse' },
+    { key = 'garagenSpawn', label = 'Fuhrpark: Ausparkplatz (im Fahrzeug, Blickrichtung zählt)', icon = 'car' },
+}
+Config.PunktRecht = 'group.admin'
+
+---Gespeicherte Punkte (GlobalState.ds_pd_punkte, gesetzt per /pdpunkt) auf Config.Stations anwenden
+function PunkteAnwenden(over)
+    for idx, punkte in pairs(over or {}) do
+        local station = Config.Stations[tonumber(idx)]
+        if station then
+            for key, p in pairs(punkte) do
+                if key == 'garage' then station.garage.menu = vec3(p.x, p.y, p.z)
+                elseif key == 'garagenSpawn' then station.garage.spawn = vec4(p.x, p.y, p.z, p.w or 0.0)
+                else station[key] = vec3(p.x, p.y, p.z) end
+            end
+        end
+    end
+end
 
 -- Dienstfahrzeuge (Modell, Anzeigename, Mindestrang)
 Config.Vehicles = {

@@ -249,6 +249,66 @@ lib.callback.register('ds_police:server:impound', function(src, netId)
 end)
 
 ---------------------------------------------------------------------------
+-- Revier-Punkte ingame setzen (/pdpunkt): gespeichert in KVP, für alle Resources über GlobalState
+---------------------------------------------------------------------------
+
+local punkte = {}
+do
+    local ok, t = pcall(json.decode, GetResourceKvpString('pd_punkte') or '')
+    if ok and type(t) == 'table' then punkte = t end
+    PunkteAnwenden(punkte)
+    GlobalState.ds_pd_punkte = punkte
+end
+
+-- Waffenkammer, Spinde, Asservatenkammer haben in ox_inventory keinen festen Ort mehr:
+-- öffnen nur, wenn man am jeweiligen Revier-Punkt steht (Schutz gegen Öffnen per Cheat von überall)
+local function amPunkt(src, key, maxDist)
+    local c = GetEntityCoords(GetPlayerPed(src))
+    for _, station in ipairs(Config.Stations) do
+        if station[key] and #(c - station[key].xyz) <= (maxDist or 4.0) then return true end
+    end
+    return false
+end
+
+CreateThread(function()
+    while GetResourceState('ox_inventory') ~= 'started' do Wait(500) end
+    local ox = exports.ox_inventory
+    ox:registerHook('openShop', function(p) return amPunkt(p.source, 'waffenkammer') end, { typeFilter = { PoliceArmoury = true } })
+    ox:registerHook('openInventory', function(p)
+        if p.inventoryType == 'policeevidence' then return amPunkt(p.source, 'asservaten') end
+        if type(p.inventoryId) == 'string' and p.inventoryId:find('^policelocker') then return amPunkt(p.source, 'spind') end
+    end, { inventoryFilter = { '^evidence%-', '^policelocker' } })
+end)
+
+lib.addCommand('pdpunkt', {
+    help = 'Punkte im Polizeirevier setzen (Dienst, Umkleide, Waffenkammer, MDT, Empfang, Fuhrpark …)',
+    restricted = Config.PunktRecht,
+}, function(src)
+    if src == 0 then return end
+    TriggerClientEvent('ds_police:client:punktMenue', src)
+end)
+
+lib.callback.register('ds_police:server:punktSetzen', function(src, index, key)
+    if not IsPlayerAceAllowed(src, 'command.pdpunkt') then return false end
+    index = tonumber(index) or 1
+    local gueltig = false
+    for _, p in ipairs(Config.Punkte) do if p.key == key then gueltig = true end end
+    if not gueltig or not Config.Stations[index] then return false end
+    local ped = GetPlayerPed(src)
+    local veh = GetVehiclePedIsIn(ped, false)
+    local ent = key == 'garagenSpawn' and veh ~= 0 and veh or ped
+    local c = GetEntityCoords(ent)
+    -- Fußpunkte auf Bodenhöhe der Hüfte belassen (wie bisherige Config-Werte)
+    punkte[tostring(index)] = punkte[tostring(index)] or {}
+    punkte[tostring(index)][key] = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ent) }
+    SetResourceKvp('pd_punkte', json.encode(punkte))
+    PunkteAnwenden(punkte)
+    GlobalState.ds_pd_punkte = punkte
+    log('support', ('Revier-Punkt „%s“ (Station %d) gesetzt: %.2f, %.2f, %.2f'):format(key, index, c.x, c.y, c.z), { source = src })
+    return true
+end)
+
+---------------------------------------------------------------------------
 -- Dienst, Fahrzeuge, Status
 ---------------------------------------------------------------------------
 

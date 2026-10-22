@@ -273,7 +273,7 @@ lib.callback.register('ds_dokumente:server:startExam', function(src, exam, klass
         if k.voraussetzung and not own[k.voraussetzung] then return nil, ('Für %s brauchst du zuerst Klasse %s.'):format(k.label, k.voraussetzung) end
         if fahrschule(src)[klasse] == 'theorie' then return nil, 'Theorie bereits bestanden – jetzt fehlt die praktische Prüfung.' end
     elseif exam == 'weapon' then
-        if not near(src, Config.WeaponOffice.coords, 5.0) then return nil end
+        if not near(src, WaffenbehoerdeOrt(), 5.0) then return nil end
         if l.weapon then return nil, 'Du hast bereits einen Waffenschein.' end
         local ok, err = weaponChecks(src)
         if not ok then return nil, err end

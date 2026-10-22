@@ -197,8 +197,10 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 
 ![MDT](../../../docs/images/mdt-3-akte.png)
 
-**Im Revier (Mission Row)** – alles per ox_target:
-- **Dienst an/aus** am Empfang · **Umkleide** (Dienstkleidung/Outfits/Zivil) · **Waffenkammer** (ox_inventory, kostenlos nach Rang: Rang 0 Taser/Schlagstock/Handschellen/Funk, ab 1 Pistole, ab 2 Karabiner) · **Spinde** und **Asservatenkammer** (ox_inventory) · **Fuhrpark** (Fahrzeuge nach Rang, temporärer Schlüssel, Rückgabe) · **MDT-Laptop**.
+**Im Revier (Mission Row, MLO `prompt_mrpd`)** – alles per ox_target oder [E]:
+- **Dienst an/aus** · **Umkleide** (Dienstkleidung/Outfits/Zivil) · **Waffenkammer** (ox_inventory, nach Rang: Rang 0 Taser/Schlagstock/Handschellen/Funk, ab 1 Pistole, ab 2 Karabiner; bezahlt das Behördenkonto) · **Spinde** (persönlich) · **Asservatenkammer** (Fachnummer) · **Fuhrpark** (Fahrzeuge nach Rang, temporärer Schlüssel, Rückgabe) · **MDT-Computer**.
+- **Punkte ingame setzen: `/pdpunkt`** (Team) – Menü mit allen Punkten: dort hinstellen → „Hier setzen“. Gilt sofort für alle und bleibt gespeichert. Auch der **Empfang** für Bewerbungen (`ds_karriere`) und die **Waffenbehörde** (`ds_dokumente`) werden hier gesetzt. Ausparkplatz: im Fahrzeug sitzen, Fahrzeug in Ausfahrtrichtung.
+- Waffenkammer, Spinde und Asservatenkammer haben in ox_inventory keinen festen Ort mehr; `ds_police` öffnet sie und der Server prüft, dass man am jeweiligen Punkt steht.
 
 **Am Spieler** (nur im Dienst):
 - Handschellen anlegen/abnehmen (Item `handcuffs`, gemeinsame Animation) – Gefesselte können nicht rennen, springen, kämpfen oder ins Inventar.

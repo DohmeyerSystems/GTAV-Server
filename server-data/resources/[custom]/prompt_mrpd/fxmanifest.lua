@@ -9,11 +9,11 @@ version '1.0.1'
 
 this_is_a_map 'yes'
 
--- Scaleform .gfx — collected in interior/additions/
-data_file 'SCALEFORM_DLC_FILE' 'stream/interior/additions/int3791650620.gfx'
-data_file 'SCALEFORM_DLC_FILE' 'stream/interior/additions/int2628553334.gfx'
-data_file 'SCALEFORM_DLC_FILE' 'stream/interior/additions/int2126316224.gfx'
-data_file 'SCALEFORM_DLC_FILE' 'stream/interior/additions/int1686714875.gfx'
+-- Scaleform .gfx — [ds] liegen auf dem Server direkt in stream/ (nicht in stream/interior/additions/), Pfade angepasst
+data_file 'SCALEFORM_DLC_FILE' 'stream/int3791650620.gfx'
+data_file 'SCALEFORM_DLC_FILE' 'stream/int2628553334.gfx'
+data_file 'SCALEFORM_DLC_FILE' 'stream/int2126316224.gfx'
+data_file 'SCALEFORM_DLC_FILE' 'stream/int1686714875.gfx'
 
 -- Timecycle (from prompt_mrpd_new)
 data_file 'TIMECYCLEMOD_FILE' 'prompt_mrpd_timecycle.xml'

@@ -60,6 +60,7 @@ Regeln:
 | `[ox]/ox_inventory/data/shops.lua` | Materialschrank (Medicine) zusätzlich in Sandy Shores und Paleto Bay | `ds_medical` Wachen |
 | `[ox]/ox_inventory/modules/shops/server.lua` | Shops mit `firmenkonto = true` buchen vom Konto des Jobs des Käufers ab (Renewed-Banking, mit Kontoauszug) | Materialschrank/Waffenkammer zahlt die Behörde (`ds_haushalt`) |
 | `[ox]/ox_inventory/data/shops.lua` | Materialschrank und Waffenkammer mit `firmenkonto = true` und Einkaufspreisen | `ds_haushalt` |
+| `[ox]/ox_inventory/data/shops.lua`, `data/stashes.lua`, `data/evidence.lua`, `modules/shops/server.lua` | Waffenkammer (`PoliceArmoury`), Polizei-Spinde (`policelocker`) und Asservatenkammer ohne festen Ort; `firmenkonto` gilt auch für Shops ohne Ort | Neues Revier-MLO `prompt_mrpd`: Punkte werden ingame mit `/pdpunkt` gesetzt (`ds_police` öffnet und prüft die Entfernung) |
 | `[qbx]/qbx_hud/client/main.lua`, `html/index.html`, `html/app.js`, `html/styles.css` | Kompassband zeigt zusätzlich PLZ und Stadtteil (`exports.ds_karte:PLZ`) | `ds_karte` |
 | `[ox]/ox_inventory/data/items.lua`, `web/images/phone.png`, `simkarte.png`, `ladekabel.png`, `powerbank.png` | `phone` = „iFruit 18“ (öffnet `ds_handy`, npwd-Hooks entfernt), neue Items `simkarte`, `ladekabel`, `powerbank` | `ds_handy` |
 | `[ox]/ox_inventory/data/items.lua`, `web/images/*.png` | 16 Zutaten/Rohstoffe (Brötchen, Rinderhack, Salat, Tomate, Käse, Kartoffeln, Frittieröl, Würstchen, Kaffeebohnen, Milch, Mehl, Zucker, Hopfen, Malz, Trauben, Bierfass) mit Icons | `ds_firmen` |

@@ -72,7 +72,7 @@ Config.DrivingSchool = {
 -- Waffenbehörde (Empfang Mission Row PD)
 Config.WeaponOffice = {
     label = 'Waffenbehörde (LSPD)',
-    coords = vec3(441.24, -981.95, 30.69),
+    coords = vec3(441.24, -981.95, 30.69), -- Standard; gesetzt wird der Punkt mit /pdpunkt (ds_police, „Waffenbehörde“)
     recordDays = 14, -- keine Strafregister-Einträge mit diesen Kategorien in den letzten X Tagen
     blockingCategories = { G = true, W = true, D = true }, -- Gewalt, Waffen, Drogen (Präfix der Delikt-ID)
 }
@@ -85,3 +85,10 @@ Config.CitizenOffice = {
 
 -- Polizei/Team: Lizenzen manuell erteilen/entziehen (/lizenz)
 Config.ManualGrantPoliceGrade = 3
+
+---Ort der Waffenbehörde: Revier-Punkt aus ds_police (/pdpunkt), sonst Config
+function WaffenbehoerdeOrt()
+    local p = GlobalState.ds_pd_punkte
+    p = p and p['1'] and p['1'].waffenbehoerde
+    return p and vec3(p.x, p.y, p.z) or Config.WeaponOffice.coords
+end

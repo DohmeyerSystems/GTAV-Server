@@ -161,11 +161,8 @@ return {
 			{ name = 'WEAPON_PISTOL', price = 650, metadata = { registered = true, serial = 'POL' }, grade = 1 },
 			{ name = 'ammo-rifle', price = 2, grade = 2 },
 			{ name = 'WEAPON_CARBINERIFLE', price = 1800, metadata = { registered = true, serial = 'POL' }, grade = 2 },
-		}, locations = {
-			vec3(451.51, -979.44, 30.68)
-		}, targets = {
-			{ loc = vec3(453.21, -980.03, 30.68), length = 0.5, width = 3.0, heading = 270.0, minZ = 30.5, maxZ = 32.0, distance = 6 }
-		}
+		},
+		-- [ds_police] kein fester Ort: geöffnet über den Revier-Punkt „Waffenkammer“ (/pdpunkt, MLO prompt_mrpd)
 	},
 
 	Medicine = {

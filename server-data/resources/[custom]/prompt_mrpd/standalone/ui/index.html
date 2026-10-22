@@ -110,10 +110,10 @@
 <body>
     <div id="backdrop"></div>
     <div id="panel">
-        <div id="title">MRPD Elevator</div>
-        <div id="subtitle">Select a floor</div>
+        <div id="title">Aufzug MRPD</div>
+        <div id="subtitle">Etage wählen</div>
         <div id="floors"></div>
-        <div id="hint"><span>ESC</span> close</div>
+        <div id="hint"><span>ESC</span> schließen</div>
     </div>
 
 <script>
@@ -133,7 +133,7 @@
             const isCurrent = (i + 1) === current;
             row.className = 'floor' + (isCurrent ? ' current' : '');
             row.innerHTML = `<div>${floors[i]}</div>` +
-                (isCurrent ? '<div class="chip">Here</div>' : `<div class="num">${i + 1}</div>`);
+                (isCurrent ? '<div class="chip">Hier</div>' : `<div class="num">${i + 1}</div>`);
             if (!isCurrent) row.onclick = () => post('go', { floor: i + 1 });
             list.appendChild(row);
         }
@@ -142,7 +142,7 @@
     window.addEventListener('message', (e) => {
         const msg = e.data;
         if (msg.action === 'open') {
-            document.getElementById('title').textContent = msg.title || 'MRPD Elevator';
+            document.getElementById('title').textContent = msg.title || 'Aufzug MRPD';
             render(msg.floors || [], msg.current || 0);
             document.body.classList.add('open');
         } else if (msg.action === 'close') {

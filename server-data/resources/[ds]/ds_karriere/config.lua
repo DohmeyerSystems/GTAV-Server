@@ -36,7 +36,8 @@ Config.Laufbahnen = {
             [4] = { nurChef = true },
         },
     },
-    police = { label = 'Los Santos Police Department', beruf = 'Polizeivollzugsbeamter/in', empfang = vec3(440.2, -976.0, 30.69), personalRang = polizei.personalRang, aufgabenLabel = polizei.aufgabenLabel, raenge = polizei.raenge },
+    -- empfangRevier: Empfang-Punkt aus ds_police (/pdpunkt) statt empfang
+    police = { label = 'Los Santos Police Department', beruf = 'Polizeivollzugsbeamter/in', empfang = vec3(440.2, -976.0, 30.69), empfangRevier = 'empfang', personalRang = polizei.personalRang, aufgabenLabel = polizei.aufgabenLabel, raenge = polizei.raenge },
     bcso = { label = 'Blaine County Sheriff', beruf = 'Polizeivollzugsbeamter/in', personalRang = polizei.personalRang, aufgabenLabel = polizei.aufgabenLabel, raenge = polizei.raenge },
     sasp = { label = 'San Andreas State Police', beruf = 'Polizeivollzugsbeamter/in', personalRang = polizei.personalRang, aufgabenLabel = polizei.aufgabenLabel, raenge = polizei.raenge },
     ambulance = {

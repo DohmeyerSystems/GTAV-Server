@@ -283,7 +283,7 @@ local function openCloakroom()
         id = 'ds_police_cloakroom',
         title = 'Umkleide',
         options = {
-            { title = 'Dienstkleidung', icon = 'shirt', onSelect = function() TriggerEvent('illenium-appearance:client:openJobOutfitsMenu') end },
+            { title = 'Dienstkleidung', icon = 'shirt', onSelect = function() TriggerEvent('illenium-apearance:client:outfitsCommand', true) end },
             { title = 'Gespeicherte Outfits', icon = 'shirt', onSelect = function() TriggerEvent('illenium-appearance:client:openOutfitMenu') end },
             { title = 'Zivilkleidung anziehen', icon = 'user', onSelect = function() TriggerEvent('illenium-appearance:client:reloadSkin', true) end },
         },
@@ -299,7 +299,7 @@ end
 ---[E]-Interaktion zusätzlich zu ox_target (Alt). `visible` optional.
 local function interactionPoint(coords, label, icon, onSelect, visible)
     local shown = false
-    lib.points.new({
+    return lib.points.new({
         coords = coords,
         distance = 3.0,
         nearby = function(self)
@@ -312,29 +312,87 @@ local function interactionPoint(coords, label, icon, onSelect, visible)
     })
 end
 
-for index, station in ipairs(Config.Stations) do
-    interactionPoint(station.duty, 'Dienst an/aus', 'clipboard-user', function() TriggerServerEvent('ds_police:server:toggleDuty', index) end, isCopAny)
-    interactionPoint(station.cloakroom, 'Umkleide', 'shirt', openCloakroom, isCopAny)
-    interactionPoint(station.garage.menu, 'Fuhrpark', 'warehouse', function() openGarage(index) end, isCopOnDuty)
-    interactionPoint(station.laptop, 'Polizei-Computer (MDT)', 'laptop', function() TriggerEvent('ds_mdt:client:open') end, isCopOnDuty)
+local function openArmory()
+    exports.ox_inventory:openInventory('shop', { type = 'PoliceArmoury' })
+end
+local function openLocker() exports.ox_inventory:openInventory('stash', 'policelocker') end
+local function openEvidence() exports.ox_inventory:openInventory('policeevidence') end
+
+-- Revier-Punkte (änderbar per /pdpunkt): bei jeder Änderung neu aufbauen
+local stationPunkte, stationZonen = {}, {}
+
+local function stationenAufbauen()
+    for _, p in ipairs(stationPunkte) do p:remove() end
+    for _, z in ipairs(stationZonen) do exports.ox_target:removeZone(z) end
+    stationPunkte, stationZonen = {}, {}
+    lib.hideTextUI()
+    local function punkt(...) stationPunkte[#stationPunkte + 1] = interactionPoint(...) end
+    local function zone(coords, radius, option)
+        stationZonen[#stationZonen + 1] = exports.ox_target:addSphereZone({ coords = coords, radius = radius, options = { option } })
+    end
+    for index, station in ipairs(Config.Stations) do
+        local dienst = function() TriggerServerEvent('ds_police:server:toggleDuty', index) end
+        local garage = function() openGarage(index) end
+        local mdt = function() TriggerEvent('ds_mdt:client:open') end
+        punkt(station.duty, 'Dienst an/aus', 'clipboard-user', dienst, isCopAny)
+        punkt(station.cloakroom, 'Umkleide', 'shirt', openCloakroom, isCopAny)
+        punkt(station.garage.menu, 'Fuhrpark', 'warehouse', garage, isCopOnDuty)
+        punkt(station.laptop, 'Polizei-Computer (MDT)', 'laptop', mdt, isCopOnDuty)
+        if station.waffenkammer then punkt(station.waffenkammer, 'Waffenkammer', 'gun', openArmory, isCopOnDuty) end
+        if station.spind then punkt(station.spind, 'Spind', 'box-archive', openLocker, isCopAny) end
+        if station.asservaten then punkt(station.asservaten, 'Asservatenkammer', 'boxes-stacked', openEvidence, isCopOnDuty) end
+        zone(station.duty, 1.2, { name = 'ds_police_duty', icon = 'fa-solid fa-clipboard-user', label = 'Dienst an/aus', canInteract = isCopAny, onSelect = dienst })
+        zone(station.cloakroom, 1.5, { name = 'ds_police_cloakroom', icon = 'fa-solid fa-shirt', label = 'Umkleide', canInteract = isCopAny, onSelect = openCloakroom })
+        zone(station.garage.menu, 1.5, { name = 'ds_police_garage', icon = 'fa-solid fa-warehouse', label = 'Fuhrpark', canInteract = isCopOnDuty, onSelect = garage })
+        zone(station.laptop, 1.0, { name = 'ds_police_laptop', icon = 'fa-solid fa-laptop', label = 'Polizei-Computer (MDT)', canInteract = isCopOnDuty, onSelect = mdt })
+        if station.waffenkammer then
+            zone(station.waffenkammer, 1.2, { name = 'ds_police_armory', icon = 'fa-solid fa-gun', label = 'Waffenkammer', canInteract = isCopOnDuty, onSelect = openArmory })
+        end
+        if station.spind then
+            zone(station.spind, 1.5, { name = 'ds_police_locker', icon = 'fa-solid fa-box-archive', label = 'Spind öffnen', canInteract = isCopAny, onSelect = openLocker })
+        end
+        if station.asservaten then
+            zone(station.asservaten, 1.5, { name = 'ds_police_evidence', icon = 'fa-solid fa-boxes-stacked', label = 'Asservatenkammer', canInteract = isCopOnDuty, onSelect = openEvidence })
+        end
+    end
 end
 
-for index, station in ipairs(Config.Stations) do
-    exports.ox_target:addSphereZone({ coords = station.duty, radius = 1.2, options = {
-        { name = 'ds_police_duty', icon = 'fa-solid fa-clipboard-user', label = 'Dienst an/aus', canInteract = isCopAny,
-          onSelect = function() TriggerServerEvent('ds_police:server:toggleDuty', index) end },
-    } })
-    exports.ox_target:addSphereZone({ coords = station.cloakroom, radius = 1.5, options = {
-        { name = 'ds_police_cloakroom', icon = 'fa-solid fa-shirt', label = 'Umkleide', canInteract = isCopAny, onSelect = openCloakroom },
-    } })
-    exports.ox_target:addSphereZone({ coords = station.garage.menu, radius = 1.5, options = {
-        { name = 'ds_police_garage', icon = 'fa-solid fa-warehouse', label = 'Fuhrpark', canInteract = isCopOnDuty, onSelect = function() openGarage(index) end },
-    } })
-    exports.ox_target:addSphereZone({ coords = station.laptop, radius = 1.0, options = {
-        { name = 'ds_police_laptop', icon = 'fa-solid fa-laptop', label = 'Polizei-Computer (MDT)', canInteract = isCopOnDuty,
-          onSelect = function() TriggerEvent('ds_mdt:client:open') end },
-    } })
-end
+PunkteAnwenden(GlobalState.ds_pd_punkte)
+stationenAufbauen()
+
+AddStateBagChangeHandler('ds_pd_punkte', 'global', function(_, _, value)
+    PunkteAnwenden(value)
+    SetTimeout(0, stationenAufbauen)
+end)
+
+-- /pdpunkt (Team): Punkte an der eigenen Position setzen
+RegisterNetEvent('ds_police:client:punktMenue', function(index)
+    if GetInvokingResource() then return end
+    index = index or 1
+    local station = Config.Stations[index]
+    local options = {}
+    for _, p in ipairs(Config.Punkte) do
+        local c = p.key == 'garage' and station.garage.menu or p.key == 'garagenSpawn' and station.garage.spawn or station[p.key]
+        options[#options + 1] = {
+            title = p.label, icon = p.icon, arrow = true,
+            description = c and ('Jetzt: %.1f, %.1f, %.1f'):format(c.x, c.y, c.z) or 'nicht gesetzt',
+            onSelect = function()
+                local sub = {
+                    { title = 'Hier setzen', description = p.key == 'garagenSpawn' and 'Im Fahrzeug sitzen, Fahrzeug so ausrichten, wie es ausparken soll' or 'Dort stehen, wo die Interaktion sein soll', icon = 'location-crosshairs',
+                      onSelect = function()
+                          local ok = lib.callback.await('ds_police:server:punktSetzen', false, index, p.key)
+                          lib.notify({ title = 'Revier', description = ok and ('„%s“ gesetzt.'):format(p.label) or 'Nicht erlaubt.', type = ok and 'success' or 'error' })
+                      end },
+                }
+                if c then sub[#sub + 1] = { title = 'Wegpunkt dorthin', icon = 'route', onSelect = function() SetNewWaypoint(c.x, c.y) end } end
+                lib.registerContext({ id = 'ds_police_punkt', title = p.label, menu = 'ds_police_punkte', options = sub })
+                lib.showContext('ds_police_punkt')
+            end,
+        }
+    end
+    lib.registerContext({ id = 'ds_police_punkte', title = ('Revier-Punkte: %s'):format(station.label), options = options })
+    lib.showContext('ds_police_punkte')
+end)
 
 ---------------------------------------------------------------------------
 -- Leitstelle: Notruf, Notfallknopf, Dispatch-Empfang

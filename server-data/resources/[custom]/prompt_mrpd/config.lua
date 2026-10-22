@@ -97,18 +97,18 @@ Config.Standalone = {
     -- Dormant while prompt_mrpd_scripts runs (its animated elevator takes over).
     elevator        = {
         enabled        = true,
-        title          = 'MRPD Elevator',
-        helpText       = 'Press ~INPUT_CONTEXT~ to use the elevator',
+        title          = 'Aufzug MRPD',                              -- [ds] deutsch
+        helpText       = '~INPUT_CONTEXT~ Aufzug benutzen',
         interactRadius = 1.8,
         probe          = vec3(444.40, -968.71, 28.11), -- elevator shaft interior (mirrors scripts' Config.Elevator.InteriorCoords)
         -- each floor: interaction point AND teleport destination, inside the lift cabin
         -- (w = heading after teleport — facing out of the lift). Z per floor mirrors
         -- the scripts' Config.Elevator.FloorHeights.
         floors         = {
-            { label = 'Garage',  coords = vec4(444.350, -968.383, 22.36, 180.0) },
-            { label = 'Lobby',   coords = vec4(444.350, -968.383, 28.11, 180.0) },
-            { label = 'Bureau',  coords = vec4(444.350, -968.383, 38.59, 180.0) },
-            { label = 'Rooftop', coords = vec4(444.350, -968.383, 43.69, 180.0) },
+            { label = 'Tiefgarage',             coords = vec4(444.350, -968.383, 22.36, 180.0) },
+            { label = 'Erdgeschoss (Empfang)',  coords = vec4(444.350, -968.383, 28.11, 180.0) },
+            { label = 'Büroetage',              coords = vec4(444.350, -968.383, 38.59, 180.0) },
+            { label = 'Dach',                   coords = vec4(444.350, -968.383, 43.69, 180.0) },
         },
     },
 }

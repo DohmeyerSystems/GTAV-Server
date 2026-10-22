@@ -548,10 +548,13 @@ spawnNpc(Config.CitizenOffice.npc, {
     { name = 'ds_dok_office', icon = 'fa-solid fa-id-card', label = 'Bürgeramt: Ersatzdokumente', distance = 3.0, onSelect = openCitizenOffice },
 }, { label = 'Bürgeramt', icon = 'id-card', onSelect = openCitizenOffice })
 
-do
+local waffenPunkt, waffenZone
+local function waffenbehoerdeAufbauen()
+    if waffenPunkt then waffenPunkt:remove() end
+    if waffenZone then exports.ox_target:removeZone(waffenZone) end
     local shown = false
-    lib.points.new({
-        coords = Config.WeaponOffice.coords,
+    waffenPunkt = lib.points.new({
+        coords = WaffenbehoerdeOrt(),
         distance = 3.0,
         nearby = function(self)
             local show = self.currentDistance < 2.2 and not cache.vehicle
@@ -561,12 +564,14 @@ do
         end,
         onExit = function() if shown then lib.hideTextUI() shown = false end end,
     })
+    waffenZone = exports.ox_target:addSphereZone({
+        coords = WaffenbehoerdeOrt(),
+        radius = 1.2,
+        options = {
+            { name = 'ds_dok_weapon', icon = 'fa-solid fa-gun', label = ('Waffenschein beantragen (%s)'):format(formatMoney(Config.Fees.weapon)), onSelect = function() runExam('weapon') end },
+        },
+    })
 end
 
-exports.ox_target:addSphereZone({
-    coords = Config.WeaponOffice.coords,
-    radius = 1.2,
-    options = {
-        { name = 'ds_dok_weapon', icon = 'fa-solid fa-gun', label = ('Waffenschein beantragen (%s)'):format(formatMoney(Config.Fees.weapon)), onSelect = function() runExam('weapon') end },
-    },
-})
+waffenbehoerdeAufbauen()
+AddStateBagChangeHandler('ds_pd_punkte', 'global', function() SetTimeout(0, waffenbehoerdeAufbauen) end)
