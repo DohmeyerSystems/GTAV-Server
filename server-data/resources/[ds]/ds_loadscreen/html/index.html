@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Lädt …</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sky"></div>
+    <div class="blob b1 plx" data-depth="30"></div>
+    <div class="blob b2 plx" data-depth="-24"></div>
+    <div class="blob b3 plx" data-depth="16"></div>
+    <div class="sun"></div>
+
+    <!-- Skyline (drei Ebenen) -->
+    <svg class="skyline far plx" data-depth="6" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300V190h40v-30h30v40h50V150h20v-40h30v40h30v60h40V120h25V80h10v40h25v80h60v-50h40v30h50V100h30V60h20v40h30v100h40v-40h50v-60h20v-30h40v30h20v100h60V130h30v-20h40v20h30v80h50v-60h40V90h30v120h60v-40h40v20h50V140h30v-30h30v30h20v90h60v-50h40v-40h30v40h30v50h50V160h40v40h40V300z"/></svg>
+    <svg class="skyline mid plx" data-depth="14" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300V230h60v-40h40v20h60V170h30v-50h20v50h40v60h70v-30h40V150h30v-30h40v30h20v80h80v-40h40v-50h30v50h40v60h60V160h50v-40h20v40h30v70h70v-30h40v-60h40v60h20v50h60V180h40v30h50v-50h30v70h60v-30h40v40h50v-60h30v60h60V300z"/></svg>
+    <svg class="skyline near plx" data-depth="24" viewBox="0 0 1600 300" preserveAspectRatio="none"><path d="M0 300V260h80v-20h20v-50h6v50h20v20h120v-30h60v30h140v-40h40v40h100l20-40h6l20 40h160v-20h80v20h120v-30h40v-60h4v60h40v30h140v-40h60v40h120V300z"/></svg>
+    <canvas id="particles"></canvas>
+
+    <main>
+        <header class="brand">
+            <div class="logo"><span></span></div>
+            <div class="eyebrow" id="hello">Willkommen</div>
+            <h1 id="server">Los Santos</h1>
+            <div class="sub">Die Stadt wird für dich vorbereitet …</div>
+        </header>
+
+        <section class="glass progress-card">
+            <div class="progress-head">
+                <span id="stage">Verbindung wird aufgebaut</span>
+                <b id="percent">0%</b>
+            </div>
+            <div class="track">
+                <div class="fill" id="fill"></div>
+                <div class="car" id="car">🚗</div>
+            </div>
+            <div class="steps" id="steps">
+                <span data-step="0">Verbinden</span>
+                <span data-step="1">Daten</span>
+                <span data-step="2">Karte</span>
+                <span data-step="3">Skripte</span>
+                <span data-step="4">Bereit</span>
+            </div>
+        </section>
+
+        <section class="glass tip-card" id="tip-card">
+            <div class="tip-label">💡 Wusstest du schon?</div>
+            <div class="tip" id="tip"></div>
+            <div class="dots" id="dots"></div>
+        </section>
+    </main>
+
+    <aside class="glass game">
+        <div class="game-title">✨ Sterne fangen</div>
+        <div class="game-score"><b id="score">0</b> gefangen</div>
+        <div class="game-hint" id="game-hint">Klick die leuchtenden Sterne!</div>
+    </aside>
+
+    <script src="app.js"></script>
+</body>
+</html>

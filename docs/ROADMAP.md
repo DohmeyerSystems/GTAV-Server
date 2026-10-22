@@ -6,7 +6,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 ## Grundlage
 - [x] Server-Setup (Qbox, ox, Linux-Scripts, Overrides)
 - [x] Whitelist (`ds_whitelist`)
-- [x] Charakterauswahl und -erstellung (`ds_multichar`)
+- [x] Charakterauswahl und -erstellung (`ds_multichar`), neues Design, Löschen mit Archiv/Wiederherstellung
+- [x] Eigener Ladebildschirm mit Mini-Spiel (`ds_loadscreen`)
 - [x] Einreise mit Regelwerk-Befragung (`ds_einreise`)
 - [ ] Quizfragen an das eigene Regelwerk anpassen (`ds_einreise/config/server.lua`)
 - [ ] Spawn-/Krankenhaus-Koordinaten ingame geprüft

@@ -22,6 +22,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_nahverkehr` | NPC-Taxi (Taxistand oder `/taxi`) und Bus (Haltestellen) mit Fahrer – Wartezeit und Fahrt mit [E] überspringbar | `config.lua` |
 | `ds_fahrzeug` | Fahrzeug-Interaktion: Motor (G), Gurt (B, ohne Gurt Herausschleudern bei Unfall), Blinker/Warnblinker (Pfeiltasten), Fenster, Türen, Motorhaube, Kofferraum, Sitzplatz, Innenlicht – per Taste, Radialmenü (Z) und ox_target | `config.lua` |
 | `ds_arbeitsamt` | Arbeitsamt (Rathaus Rockford Hills): Job annehmen/kündigen. Jobs mit Schicht am Depot, Firmenfahrzeug gegen Kaution und Lohn pro Tour: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer | `config.lua` |
+| `ds_loadscreen` | Ladebildschirm „Glass & Motion“: Begrüßung mit Spielername, Fortschritt mit Stufen und fahrendem Auto, Tipps, Mini-Spiel „Sterne fangen“. Der Standard-`loadscreen` wird in `server.cfg` gestoppt | `html/app.js` (Tipps oben) |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Charakterauswahl (`ds_multichar`)
