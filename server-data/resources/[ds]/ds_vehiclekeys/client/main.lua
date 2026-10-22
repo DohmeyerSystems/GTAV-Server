@@ -1,5 +1,8 @@
 local hotwireBlockedUntil = 0
 local busy = false
+-- Fahrzeuge, in denen der Schlüssel noch steckt (Carjacking / laufendes NPC-Auto): vehicle -> GetGameTimer()-Ablauf.
+-- Überbrückt die Zeit, bis der Server 'hotwired' gesetzt hat – sonst blinkt [J] auf und der Motor geht aus.
+local keyInIgnition = {}
 
 local function notify(msg, kind)
     lib.notify({ title = 'Fahrzeug', description = msg, type = kind or 'inform' })
@@ -93,6 +96,7 @@ lib.addKeybind({
 ---------------------------------------------------------------------------
 
 local function canDrive(vehicle)
+    if (keyInIgnition[vehicle] or 0) > GetGameTimer() then return true end
     return not needsKey(vehicle) or Entity(vehicle).state.hotwired or hasKey(vehiclePlate(vehicle))
 end
 
@@ -170,6 +174,20 @@ end)
 -- Einsteigen: geparkte NPC-Autos (ggf. abgeschlossen) und Carjacking
 ---------------------------------------------------------------------------
 
+---Schlüssel steckt: sofort fahrbereit, Server übernimmt das Fahrzeug, sobald man am Steuer sitzt
+local function takeOverWhenSeated(vehicle, netId)
+    keyInIgnition[vehicle] = GetGameTimer() + 10000
+    CreateThread(function()
+        local timeout = GetGameTimer() + 8000
+        while GetGameTimer() < timeout and not (cache.vehicle == vehicle and cache.seat == -1) do Wait(50) end
+        if cache.vehicle == vehicle and cache.seat == -1 then
+            TriggerServerEvent('ds_vehiclekeys:server:carjacked', netId)
+        else
+            keyInIgnition[vehicle] = nil
+        end
+    end)
+end
+
 CreateThread(function()
     local lastTried = 0
     while true do
@@ -187,14 +205,11 @@ CreateThread(function()
                     ClearPedTasks(cache.ped)
                     notify('Ohne Waffe bekommst du den Fahrer nicht aus dem Auto.', 'error')
                 elseif netId then
-                    CreateThread(function()
-                        local timeout = GetGameTimer() + 8000
-                        while GetGameTimer() < timeout and cache.vehicle ~= vehicle do Wait(200) end
-                        if cache.vehicle == vehicle and cache.seat == -1 then
-                            TriggerServerEvent('ds_vehiclekeys:server:carjacked', netId)
-                        end
-                    end)
+                    takeOverWhenSeated(vehicle, netId)
                 end
+            elseif driver == 0 and netId and not Entity(vehicle).state.vehicleid and GetIsVehicleEngineRunning(vehicle) then
+                -- Laufendes, verlassenes NPC-Auto (z. B. Fahrer geflüchtet): Schlüssel steckt noch
+                takeOverWhenSeated(vehicle, netId)
             elseif driver == 0 and netId and not Entity(vehicle).state.ds_init and not Entity(vehicle).state.vehicleid then
                 -- Geparktes Fahrzeug: Server entscheidet einmalig, ob es abgeschlossen ist
                 local lockState = lib.callback.await('ds_vehiclekeys:server:initVehicle', false, netId)

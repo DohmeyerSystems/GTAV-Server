@@ -38,6 +38,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 ## Stufe 2 – damit eine Stadt entsteht
 - [x] Ausweis zeigen, Führerschein (Fahrschule), Waffenschein (`ds_dokumente`)
 - [ ] Fahrschul-Strecke ingame abfahren und anpassen, Prüfungsfragen ans Regelwerk anpassen
+- [x] Fahrzeug-Interaktion: Motor, Gurt, Blinker, Fenster, Türen, Motorhaube, Kofferraum, Sitzplatz (`ds_fahrzeug`)
 - [x] Mietwagen am Flughafen + Stadt, Kaution mit Schadensabrechnung (`ds_mietwagen`)
 - [x] NPC-Taxi und Bus, Fahrt überspringbar (`ds_nahverkehr`)
 - [ ] Koordinaten Mietstationen, Taxistände und Haltestellen ingame prüfen

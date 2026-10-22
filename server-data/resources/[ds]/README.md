@@ -20,6 +20,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_admin` | Admin-Tablet (F10 / `/admintablet`): Übersicht, Spieler (online + offline), Reports, Fahrzeuge, Welt & Server, Wirtschaft, Sanktionen, Logs, eigene Werkzeuge, Einstellungen. Rechte nach Rang (Support/Mod/Admin) | `config.lua` |
 | `ds_mietwagen` | Mietwagen am Flughafen + Legion Square: Mietdauer + Kaution, Rückgabe an jeder Station, Reparaturkosten/Verspätung werden mit der Kaution verrechnet. Autos nur mit Führerschein, Roller ohne | `config.lua` |
 | `ds_nahverkehr` | NPC-Taxi (Taxistand oder `/taxi`) und Bus (Haltestellen) mit Fahrer – Wartezeit und Fahrt mit [E] überspringbar | `config.lua` |
+| `ds_fahrzeug` | Fahrzeug-Interaktion: Motor (G), Gurt (B, ohne Gurt Herausschleudern bei Unfall), Blinker/Warnblinker (Pfeiltasten), Fenster, Türen, Motorhaube, Kofferraum, Sitzplatz, Innenlicht – per Taste, Radialmenü (Z) und ox_target | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -185,6 +186,28 @@ Hinweise:
 
 ![Tickets](../../../docs/images/admin-tickets.png)
 
+## Fahrzeug-Steuerung (`ds_fahrzeug`, `ds_vehiclekeys`, Qbox)
+
+Alle Tasten kann jeder Spieler selbst ändern: **GTA-Einstellungen → Tastenbelegung → FiveM**.
+
+| Taste | Wo | Wirkung |
+|---|---|---|
+| **L** | in/an einem Fahrzeug | Auf-/Abschließen (Schlüssel nötig) |
+| **G** | am Steuer | Motor an/aus (Schlüssel oder kurzgeschlossen) |
+| **J** | am Steuer ohne Schlüssel | Kurzschließen (Geschicklichkeitsspiel) |
+| **B** | im Fahrzeug | Anschnallen/Abschnallen. Angeschnallt kein Aussteigen mit F; **ohne Gurt** fliegt man bei einem Aufprall ab ~58 km/h heraus |
+| **← / →** | am Steuer | Blinker links/rechts (nochmal = aus) |
+| **↓** | am Steuer | Warnblinker |
+| **↑** | im Fahrzeug | Eigenes Fenster hoch/runter |
+| **O** | im Fahrzeug | Sitz wechseln (Qbox) |
+| **Y** | am Steuer | Tempomat (Qbox) |
+| **Z** | im Fahrzeug | Radialmenü → **Fahrzeug**: Motor, Türen & Klappen (jede Tür, Motorhaube, Kofferraum), Fenster (einzeln/alle), Sitzplatz wählen, Blinker & Innenlicht, Anschnallen |
+| **TAB** | im Fahrzeug / am Heck | Handschuhfach / Kofferraum-Inventar (ox_inventory) |
+| **L-ALT** | außen am Fahrzeug | ox_target an Tür, Motorhaube oder Kofferraum: öffnen/schließen (nur aufgeschlossen). Abgeschlossen + Dietrich: Aufbrechen |
+| **F** | – | Ein-/Aussteigen; mit Waffe NPC-Fahrer herausziehen (Carjacking: Schlüssel steckt, Motor läuft weiter) |
+
+Rechte: Der Fahrer darf alles im Fahrzeug, Mitfahrer nur ihre eigene Tür, ihr Fenster und den Kofferraum. Türen, Fenster und Blinker sind für alle Spieler sichtbar (über den Server synchronisiert).
+
 ## Mietwagen (`ds_mietwagen`) und Nahverkehr (`ds_nahverkehr`)
 
 **Mietwagen** (Stationen: Flughafen LSIA, Legion Square – Mitarbeiter per ox_target ansprechen):
@@ -268,3 +291,6 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - [ ] Mietwagen ohne Führerschein: Autos gesperrt, Roller mietbar. Mit Führerschein: Auto steht bereit, Schlüssel im Inventar, Wagen ist nicht abgeschlossen
 - [ ] Mietwagen beschädigt zurückgeben → Abzug passt; unbeschädigt → volle Kaution zurück; Mietzeit ablaufen lassen → Wagen wird abgeholt
 - [ ] `/taxi` → Taxi kommt, [E] überspringt Wartezeit, Einsteigen, Ziel wählen, Bezahlung, [E] überspringt Fahrt; Bus an einer Haltestelle
+- [ ] NPC-Auto mit Waffe übernehmen (auch in voller Fahrt): kein [J]-Hinweis, Motor läuft weiter. Geparktes NPC-Auto: [J] erscheint weiterhin
+- [ ] G Motor aus/an, B Gurt (HUD zeigt es, F blockiert), ohne Gurt gegen eine Wand → herausgeschleudert
+- [ ] Blinker/Warnblinker und Fenster sieht ein zweiter Spieler; Z → Fahrzeug → Türen/Fenster/Sitzplatz funktionieren; von außen per L-ALT Kofferraum öffnen

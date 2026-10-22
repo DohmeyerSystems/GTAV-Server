@@ -1,0 +1,267 @@
+-- Fahrzeug-Interaktion. Tasten siehe config.lua, alles zusätzlich im Radialmenü [Z] → "Fahrzeug"
+-- und von außen per ox_target [L-ALT] an Türen, Motorhaube und Kofferraum.
+
+local SEAT_DOOR = { [-1] = 0, [0] = 1, [1] = 2, [2] = 3 }
+local DOORS = {
+    { index = 0, label = 'Fahrertür', bone = 'door_dside_f' },
+    { index = 1, label = 'Beifahrertür', bone = 'door_pside_f' },
+    { index = 2, label = 'Tür hinten links', bone = 'door_dside_r' },
+    { index = 3, label = 'Tür hinten rechts', bone = 'door_pside_r' },
+    { index = 4, label = 'Motorhaube', bone = 'bonnet' },
+    { index = 5, label = 'Kofferraum', bone = 'boot' },
+}
+local WINDOWS = { [0] = 'Fenster vorne links', [1] = 'Fenster vorne rechts', [2] = 'Fenster hinten links', [3] = 'Fenster hinten rechts' }
+local SEAT_LABELS = { [-1] = 'Fahrersitz', [0] = 'Beifahrersitz', [1] = 'Hinten links', [2] = 'Hinten rechts' }
+
+local belt = false
+
+local function notify(msg, kind)
+    lib.notify({ title = 'Fahrzeug', description = msg, type = kind or 'inform', duration = 3000 })
+end
+
+local function send(vehicle, action, index)
+    if not vehicle or not NetworkGetEntityIsNetworked(vehicle) then return end
+    TriggerServerEvent('ds_fahrzeug:server:action', VehToNet(vehicle), action, index)
+end
+
+local function isDriver() return cache.vehicle and cache.seat == -1 end
+
+---------------------------------------------------------------------------
+-- Ausführen (beim Netzwerk-Besitzer) und Zustände für alle anzeigen
+---------------------------------------------------------------------------
+
+local function applyWindows(vehicle, windows)
+    if not windows then return end
+    for i = 0, 3 do
+        if windows[tostring(i)] then RollDownWindow(vehicle, i) else RollUpWindow(vehicle, i) end
+    end
+end
+
+RegisterNetEvent('ds_fahrzeug:client:apply', function(netId, action, index)
+    if not NetworkDoesEntityExistWithNetworkId(netId) then return end
+    local vehicle = NetToVeh(netId)
+    if action == 'door' then
+        if GetVehicleDoorAngleRatio(vehicle, index) > 0.05 then
+            SetVehicleDoorShut(vehicle, index, false)
+        else
+            SetVehicleDoorOpen(vehicle, index, false, false)
+        end
+    elseif action == 'window' then
+        applyWindows(vehicle, Entity(vehicle).state.ds_fenster)
+    end
+end)
+
+AddStateBagChangeHandler('ds_fenster', nil, function(bagName, _, value)
+    local vehicle = GetEntityFromStateBagName(bagName)
+    if vehicle ~= 0 then applyWindows(vehicle, value) end
+end)
+
+AddStateBagChangeHandler('ds_blinker', nil, function(bagName, _, value)
+    local vehicle = GetEntityFromStateBagName(bagName)
+    if vehicle == 0 then return end
+    SetVehicleIndicatorLights(vehicle, 1, value == 1 or value == 3) -- links
+    SetVehicleIndicatorLights(vehicle, 0, value == 2 or value == 3) -- rechts
+end)
+
+AddStateBagChangeHandler('ds_innenlicht', nil, function(bagName, _, value)
+    local vehicle = GetEntityFromStateBagName(bagName)
+    if vehicle ~= 0 then SetVehicleInteriorlight(vehicle, value == true) end
+end)
+
+---------------------------------------------------------------------------
+-- Motor
+---------------------------------------------------------------------------
+
+local function toggleEngine()
+    if not isDriver() then return end
+    local vehicle = cache.vehicle
+    if GetIsVehicleEngineRunning(vehicle) then
+        SetVehicleEngineOn(vehicle, false, false, true) -- bleibt aus, bis man ihn wieder startet
+        return notify('Motor aus')
+    end
+    local hasKey = GetResourceState('ds_vehiclekeys') ~= 'started' or exports.ds_vehiclekeys:HasKeys(vehicle) or Entity(vehicle).state.hotwired
+    if not hasKey then return notify('Kein Schlüssel – [J] zum Kurzschließen.', 'error') end
+    SetVehicleEngineOn(vehicle, true, false, true)
+    notify('Motor an', 'success')
+end
+
+---------------------------------------------------------------------------
+-- Sicherheitsgurt (Anzeige im qbx_hud über LocalPlayer.state.seatbelt)
+---------------------------------------------------------------------------
+
+local function beltPossible(vehicle)
+    return vehicle and not Config.Seatbelt.noBeltClasses[GetVehicleClass(vehicle)]
+end
+
+local function setBelt(value, silent)
+    belt = value
+    LocalPlayer.state:set('seatbelt', value, false)
+    if silent then return end
+    PlaySoundFrontend(-1, 'Faster_Click', 'RESPAWN_ONLINE_SOUNDSET', true)
+    notify(value and 'Angeschnallt' or 'Abgeschnallt', value and 'success' or 'inform')
+end
+
+local function toggleBelt()
+    if not cache.vehicle or not beltPossible(cache.vehicle) then return end
+    setBelt(not belt)
+end
+
+local function eject(vehicle, speed)
+    local ped = cache.ped
+    local forward = GetEntityForwardVector(vehicle)
+    local c = GetEntityCoords(ped)
+    setBelt(false, true)
+    SetEntityCoords(ped, c.x + forward.x * 1.5, c.y + forward.y * 1.5, c.z + 0.8, false, false, false, false)
+    SetPedToRagdoll(ped, 4000, 4000, 0, false, false, false)
+    SetEntityVelocity(ped, forward.x * speed * 0.6, forward.y * speed * 0.6, 3.0)
+    ApplyDamageToPed(ped, math.floor(speed * 2.0), false)
+    notify('Nicht angeschnallt – du wurdest aus dem Fahrzeug geschleudert!', 'error')
+end
+
+local function vehicleLoop(vehicle)
+    local previous = 0.0
+    while cache.vehicle == vehicle do
+        local speed = GetEntitySpeed(vehicle)
+        if not belt and beltPossible(vehicle) and previous > Config.Seatbelt.ejectMinSpeed and previous - speed > Config.Seatbelt.ejectDelta then
+            eject(vehicle, previous)
+            break
+        end
+        if belt and Config.Seatbelt.blockExit then
+            DisableControlAction(0, 75, true) -- Aussteigen
+            if IsDisabledControlJustPressed(0, 75) then
+                notify(('Du bist angeschnallt – erst [%s] abschnallen.'):format(Config.Keys.seatbelt), 'error')
+            end
+        end
+        previous = speed
+        Wait(0)
+    end
+end
+
+---------------------------------------------------------------------------
+-- Blinker, Fenster, Innenlicht, Sitzplatz
+---------------------------------------------------------------------------
+
+local function indicator(value)
+    if isDriver() then send(cache.vehicle, 'indicator', value) end
+end
+
+local function ownWindow()
+    local index = cache.vehicle and SEAT_DOOR[cache.seat]
+    if index then send(cache.vehicle, 'window', index) end
+end
+
+local function switchSeat(seat)
+    local vehicle = cache.vehicle
+    if not vehicle or cache.seat == seat then return end
+    if GetEntitySpeed(vehicle) > 2.0 then return notify('Erst anhalten.', 'error') end
+    if not IsVehicleSeatFree(vehicle, seat) then return notify('Der Platz ist besetzt.', 'error') end
+    if belt then return notify(('Erst [%s] abschnallen.'):format(Config.Keys.seatbelt), 'error') end
+    SetPedIntoVehicle(cache.ped, vehicle, seat)
+end
+
+---------------------------------------------------------------------------
+-- Tasten
+---------------------------------------------------------------------------
+
+lib.addKeybind({ name = 'ds_fz_motor', description = 'Fahrzeug: Motor an/aus', defaultKey = Config.Keys.engine, onPressed = toggleEngine })
+lib.addKeybind({ name = 'ds_fz_gurt', description = 'Fahrzeug: Anschnallen/Abschnallen', defaultKey = Config.Keys.seatbelt, onPressed = toggleBelt })
+lib.addKeybind({ name = 'ds_fz_blinker_links', description = 'Fahrzeug: Blinker links', defaultKey = Config.Keys.indicatorLeft, onPressed = function() indicator(1) end })
+lib.addKeybind({ name = 'ds_fz_blinker_rechts', description = 'Fahrzeug: Blinker rechts', defaultKey = Config.Keys.indicatorRight, onPressed = function() indicator(2) end })
+lib.addKeybind({ name = 'ds_fz_warnblinker', description = 'Fahrzeug: Warnblinker', defaultKey = Config.Keys.hazard, onPressed = function() indicator(3) end })
+lib.addKeybind({ name = 'ds_fz_fenster', description = 'Fahrzeug: eigenes Fenster hoch/runter', defaultKey = Config.Keys.window, onPressed = ownWindow })
+
+---------------------------------------------------------------------------
+-- Radialmenü [Z] → Fahrzeug
+---------------------------------------------------------------------------
+
+local doorItems = {}
+for _, door in ipairs(DOORS) do
+    doorItems[#doorItems + 1] = {
+        label = door.label,
+        icon = door.index == 4 and 'car-burst' or door.index == 5 and 'box-open' or 'door-open',
+        onSelect = function() send(cache.vehicle, 'door', door.index) end,
+    }
+end
+lib.registerRadial({ id = 'ds_fz_tueren', items = doorItems })
+
+local windowItems = { { label = 'Alle Fenster', icon = 'up-down', onSelect = function() send(cache.vehicle, 'window', -1) end } }
+for i = 0, 3 do
+    windowItems[#windowItems + 1] = { label = WINDOWS[i], icon = 'up-down', onSelect = function() send(cache.vehicle, 'window', i) end }
+end
+lib.registerRadial({ id = 'ds_fz_fenster', items = windowItems })
+
+lib.registerRadial({
+    id = 'ds_fz_licht',
+    items = {
+        { label = 'Blinker links', icon = 'arrow-left', onSelect = function() indicator(1) end },
+        { label = 'Warnblinker', icon = 'triangle-exclamation', onSelect = function() indicator(3) end },
+        { label = 'Blinker rechts', icon = 'arrow-right', onSelect = function() indicator(2) end },
+        { label = 'Innenlicht', icon = 'lightbulb', onSelect = function() if isDriver() then send(cache.vehicle, 'interior', 0) end end },
+    },
+})
+
+lib.registerRadial({
+    id = 'ds_fz_menu',
+    items = {
+        { label = 'Motor an/aus', icon = 'power-off', onSelect = toggleEngine },
+        { label = 'Türen & Klappen', icon = 'door-open', menu = 'ds_fz_tueren' },
+        { label = 'Fenster', icon = 'up-down', menu = 'ds_fz_fenster' },
+        { label = 'Sitzplatz', icon = 'chair', menu = 'ds_fz_sitze' },
+        { label = 'Blinker & Licht', icon = 'lightbulb', menu = 'ds_fz_licht' },
+        { label = 'Anschnallen', icon = 'user-shield', onSelect = toggleBelt },
+    },
+})
+
+local function registerSeats(vehicle)
+    local items = {}
+    local seats = GetVehicleModelNumberOfSeats(GetEntityModel(vehicle))
+    for seat = -1, seats - 2 do
+        items[#items + 1] = {
+            label = SEAT_LABELS[seat] or ('Sitz %d'):format(seat + 2),
+            icon = 'chair',
+            onSelect = function() switchSeat(seat) end,
+        }
+    end
+    lib.registerRadial({ id = 'ds_fz_sitze', items = items })
+end
+
+lib.onCache('vehicle', function(vehicle)
+    if belt then setBelt(false, true) end
+    if vehicle then
+        registerSeats(vehicle)
+        lib.addRadialItem({ id = 'ds_fahrzeug', label = 'Fahrzeug', icon = 'car', menu = 'ds_fz_menu' })
+        CreateThread(function()
+            local timeout = GetGameTimer() + 1000 -- cache wird direkt nach diesem Callback gesetzt
+            while cache.vehicle ~= vehicle and GetGameTimer() < timeout do Wait(0) end
+            if cache.vehicle == vehicle then vehicleLoop(vehicle) end
+        end)
+    else
+        lib.removeRadialItem('ds_fahrzeug')
+    end
+end)
+
+---------------------------------------------------------------------------
+-- Von außen: ox_target an Türen, Motorhaube, Kofferraum
+---------------------------------------------------------------------------
+
+local targetOptions = {}
+for _, door in ipairs(DOORS) do
+    targetOptions[#targetOptions + 1] = {
+        name = 'ds_fz_tuer_' .. door.index,
+        icon = door.index == 5 and 'fa-solid fa-box-open' or door.index == 4 and 'fa-solid fa-car-burst' or 'fa-solid fa-door-open',
+        label = ('%s öffnen/schließen'):format(door.label),
+        bones = { door.bone },
+        distance = Config.OutsideDistance,
+        canInteract = function(entity)
+            return not cache.vehicle and GetIsDoorValid(entity, door.index) and GetVehicleDoorLockStatus(entity) ~= 2
+        end,
+        onSelect = function(data) send(data.entity, 'door', door.index) end,
+    }
+end
+exports.ox_target:addGlobalVehicle(targetOptions)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+    lib.removeRadialItem('ds_fahrzeug')
+    if belt then LocalPlayer.state:set('seatbelt', false, false) end
+end)

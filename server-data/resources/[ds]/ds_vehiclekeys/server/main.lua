@@ -187,6 +187,8 @@ RegisterNetEvent('ds_vehiclekeys:server:carjacked', function(netId)
     local src = source
     local vehicle = getVehicleNear(src, netId, 5.0)
     if not vehicle or not isDriver(src, vehicle) or Entity(vehicle).state.vehicleid then return end
+    -- Nur wenn der Motor läuft (Schlüssel steckt) – geparkte Autos müssen weiterhin kurzgeschlossen werden
+    if not GetIsVehicleEngineRunning(vehicle) then return end
     -- Schlüssel steckt bei NPC-Fahrzeugen noch – Motor läuft weiter
     Entity(vehicle).state:set('hotwired', true, true)
     log('fahrzeug', ('Carjacking (%s)'):format(vehiclePlate(vehicle)), { source = src })
