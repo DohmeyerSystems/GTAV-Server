@@ -691,6 +691,24 @@ return {
     ['orangensaft'] = { label = 'Orangensaft', weight = 500 },
     ['energydrink'] = { label = 'Energy-Drink', weight = 300 },
 
+    -- [ds_firmen] Zutaten und Rohstoffe (Großhandel, Herstellung in Firmen)
+    ['broetchen'] = { label = 'Brötchen', weight = 60, description = 'Zutat (Imbiss, Café) – backt die Bäckerei' },
+    ['hackfleisch'] = { label = 'Rinderhack (Patty)', weight = 150, description = 'Zutat für Burger und Döner' },
+    ['salat'] = { label = 'Salat', weight = 100, description = 'Zutat' },
+    ['tomate'] = { label = 'Tomate', weight = 100, description = 'Zutat' },
+    ['kaese'] = { label = 'Käsescheibe', weight = 30, description = 'Zutat' },
+    ['kartoffeln'] = { label = 'Kartoffeln', weight = 250, description = 'Zutat für Pommes' },
+    ['frittieroel'] = { label = 'Frittieröl', weight = 1000, description = 'Zutat für Pommes' },
+    ['wuerstchen'] = { label = 'Würstchen', weight = 60, description = 'Zutat für Hotdogs' },
+    ['kaffeebohnen'] = { label = 'Kaffeebohnen', weight = 250, description = 'Zutat für Kaffee' },
+    ['milch'] = { label = 'Milch', weight = 1000, description = 'Zutat' },
+    ['mehl'] = { label = 'Mehl', weight = 1000, description = 'Zutat zum Backen' },
+    ['zucker'] = { label = 'Zucker', weight = 1000, description = 'Zutat zum Backen' },
+    ['hopfen'] = { label = 'Hopfen', weight = 500, description = 'Rohstoff zum Bierbrauen' },
+    ['malz'] = { label = 'Malz', weight = 1000, description = 'Rohstoff zum Bierbrauen' },
+    ['trauben'] = { label = 'Weintrauben', weight = 500, description = 'Rohstoff für Wein und Traubensaft' },
+    ['bierfass'] = { label = 'Bierfass (30 L)', weight = 35000, stack = false, description = 'Zum Zapfen bzw. Abfüllen (20 Flaschen)' },
+
     -- [ds_koerper] Kleidung als Item und Medizin (Behandlung in der Körper-Ansicht, F3)
     ['kleidungsstueck'] = { label = 'Kleidungsstück', weight = 400, stack = false, close = true, server = { export = 'ds_koerper.kleidung' } },
     ['pflaster'] = { label = 'Pflaster', weight = 10, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Kleine Schnittwunden' },

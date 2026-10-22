@@ -373,6 +373,46 @@ ICONS['rucksack_klein'] = rucksack('#22d3ee', '#0e7490', 0.74, 20)
 ICONS['rucksack_mittel'] = rucksack('#7c5cff', '#4c1d95', 0.87, 35)
 ICONS['rucksack_gross'] = rucksack('#f97316', '#9a3412', 1.0, 65)
 
+# ---------- Zutaten (ds_firmen) ----------
+def sack(a, b, text, symbol=''):
+    return svg(f"""<path d="M70 70 q58 -26 116 0 l14 120 q-72 26 -144 0z" fill="url(#sk)"/>
+<path d="M78 66 q50 -18 100 0 l-6 -18 q-44 -14 -88 0z" fill="{b}"/>
+<rect x="84" y="108" width="88" height="54" rx="8" fill="#fff" opacity=".85"/>
+<text x="128" y="143" text-anchor="middle" {FONT} font-size="22" font-weight="800" fill="{b}">{text}</text>{symbol}
+<path d="M70 70 q58 -26 116 0 l4 40 q-62 -20 -124 0z" fill="url(#gloss)" opacity=".25"/>""", lg('sk', a, b))
+
+def flasche_gross(a, b, text):
+    return svg(f"""<rect x="104" y="30" width="48" height="22" rx="6" fill="{b}"/>
+<path d="M96 52 h64 v20 q24 12 24 40 v92 q0 14 -14 14 h-84 q-14 0 -14 -14 v-92 q0 -28 24 -40z" fill="url(#fl)"/>
+<rect x="80" y="120" width="96" height="56" rx="8" fill="#fff" opacity=".85"/>
+<text x="128" y="156" text-anchor="middle" {FONT} font-size="22" font-weight="800" fill="{b}">{text}</text>
+<rect x="90" y="70" width="18" height="120" rx="9" fill="#fff" opacity=".25"/>""", lg('fl', a, b))
+
+ICONS['broetchen'] = svg('<ellipse cx="128" cy="140" rx="86" ry="56" fill="url(#br)"/><path d="M70 130 q58 -40 116 0" stroke="#7c2d12" stroke-width="6" fill="none" opacity=".5"/>'
+    '<ellipse cx="110" cy="112" rx="40" ry="16" fill="#fff" opacity=".18"/>', rg('br', '#fbbf24', '#b45309'))
+ICONS['hackfleisch'] = svg('<rect x="40" y="96" width="176" height="96" rx="20" fill="#e5e7eb"/><ellipse cx="128" cy="140" rx="70" ry="34" fill="url(#hk)"/>'
+    + ''.join(f'<circle cx="{88+i*16}" cy="{130+(i%3)*8}" r="4" fill="#fecaca" opacity=".7"/>' for i in range(6)), rg('hk', '#f87171', '#991b1b'))
+ICONS['salat'] = svg('<circle cx="128" cy="140" r="74" fill="url(#sa)"/>' + ''.join(f'<path d="M128 140 q{40*__import__("math").cos(i)} {40*__import__("math").sin(i)} {70*__import__("math").cos(i)} {70*__import__("math").sin(i)}" stroke="#bbf7d0" stroke-width="5" fill="none"/>' for i in range(8)), rg('sa', '#86efac', '#15803d'))
+ICONS['tomate'] = svg('<circle cx="128" cy="144" r="72" fill="url(#to)"/><path d="M100 80 l28 14 l28 -14 l-10 22 h-36z" fill="#16a34a"/><ellipse cx="102" cy="118" rx="18" ry="10" fill="#fff" opacity=".35"/>', rg('to', '#f87171', '#b91c1c'))
+ICONS['kaese'] = svg('<path d="M40 170 l176 -60 v70 l-176 20z" fill="url(#ka)"/><path d="M40 170 l176 -60 l-40 -30 l-136 70z" fill="#fde68a"/>'
+    '<circle cx="110" cy="166" r="10" fill="#d97706" opacity=".5"/><circle cx="170" cy="152" r="7" fill="#d97706" opacity=".5"/>', lg('ka', '#fcd34d', '#d97706'))
+ICONS['kartoffeln'] = svg('<ellipse cx="96" cy="150" rx="54" ry="40" fill="url(#ko)"/><ellipse cx="160" cy="136" rx="50" ry="38" fill="url(#ko)"/>'
+    '<circle cx="84" cy="140" r="3" fill="#78350f"/><circle cx="170" cy="128" r="3" fill="#78350f"/><circle cx="150" cy="150" r="3" fill="#78350f"/>', rg('ko', '#e7c48a', '#a16207'))
+ICONS['frittieroel'] = flasche_gross('#fde047', '#a16207', 'ÖL')
+ICONS['wuerstchen'] = svg('<g transform="rotate(-20 128 128)"><rect x="40" y="100" width="176" height="40" rx="20" fill="url(#wu)"/><rect x="40" y="140" width="176" height="40" rx="20" fill="url(#wu)"/></g>', lg('wu', '#f59e0b', '#b45309'))
+ICONS['kaffeebohnen'] = sack('#a16207', '#451a03', 'KAFFEE', ''.join(f'<ellipse cx="{100+i*28}" cy="190" rx="12" ry="8" fill="#451a03"/>' for i in range(3)))
+ICONS['milch'] = svg('<path d="M86 60 h84 l14 24 v120 h-112 v-120z" fill="#f8fafc"/><path d="M86 60 l42 -20 l42 20z" fill="#cbd5e1"/>'
+    '<rect x="72" y="120" width="112" height="44" fill="#38bdf8"/><text x="128" y="150" text-anchor="middle" ' + FONT + ' font-size="20" font-weight="800" fill="#fff">MILCH</text>')
+ICONS['mehl'] = sack('#f5f5f4', '#78716c', 'MEHL')
+ICONS['zucker'] = sack('#e0f2fe', '#0369a1', 'ZUCKER')
+ICONS['hopfen'] = svg('<path d="M128 40 v30" stroke="#166534" stroke-width="6"/>' + ''.join(f'<ellipse cx="128" cy="{86+i*24}" rx="{46-i*6}" ry="18" fill="url(#ho)"/>' for i in range(5)), lg('ho', '#a3e635', '#15803d'))
+ICONS['malz'] = sack('#fde68a', '#92400e', 'MALZ')
+ICONS['trauben'] = svg('<path d="M128 40 q10 20 0 34" stroke="#166534" stroke-width="6" fill="none"/><path d="M134 50 q30 -14 46 6 q-26 10 -46 -6z" fill="#22c55e"/>'
+    + ''.join(f'<circle cx="{96+c*22+r*11}" cy="{92+r*24}" r="14" fill="url(#tr)"/>' for r in range(5) for c in range(4-r)), rg('tr', '#c084fc', '#6b21a8'))
+ICONS['bierfass'] = svg('<path d="M62 56 q66 -16 132 0 q14 72 0 144 q-66 16 -132 0 q-14 -72 0 -144z" fill="url(#bf)"/>'
+    '<path d="M54 92 q74 -12 148 0 M50 128 q78 -10 156 0 M54 164 q74 12 148 0" stroke="#78350f" stroke-width="10" fill="none"/>'
+    '<rect x="112" y="40" width="32" height="16" rx="4" fill="#9ca3af"/>', lg('bf', '#d6a76c', '#92400e', '1', '0'))
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

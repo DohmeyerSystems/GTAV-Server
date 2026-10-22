@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="ho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3e635"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<path d="M128 40 v30" stroke="#166534" stroke-width="6"/><ellipse cx="128" cy="86" rx="46" ry="18" fill="url(#ho)"/><ellipse cx="128" cy="110" rx="40" ry="18" fill="url(#ho)"/><ellipse cx="128" cy="134" rx="34" ry="18" fill="url(#ho)"/><ellipse cx="128" cy="158" rx="28" ry="18" fill="url(#ho)"/><ellipse cx="128" cy="182" rx="22" ry="18" fill="url(#ho)"/>
+</svg>

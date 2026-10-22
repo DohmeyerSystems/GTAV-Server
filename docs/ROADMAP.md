@@ -54,7 +54,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Bewerbung, Ausbildung, Prüfungen und Beförderungen für Firmen-Jobs (`ds_karriere`)
 - [x] Realistische Läden, Tanken, Kleidung/Friseur/Tattoo, Fahrzeugpapiere (Zulassung, Versicherung, HU)
 - [ ] Empfangs-Koordinaten (Polizei, Krankenhaus) und Großhandel ingame prüfen
-- [ ] Firmen/Läden in Spielerhand (Lager, Kasse, Mitarbeiter)
+- [x] Firmen/Läden in Spielerhand: Gewerbeamt, Läden übernehmen, Gastronomie, Produktion, Dienstleister, Personal, Lager, Kasse, Großhandel (`ds_firmen`)
+- [ ] Firmen: erste Standorte für Gastronomie/Produktion/Dienstleister mit `/firmenadmin` anlegen, Gewerbeamt-Koordinaten prüfen, Preise/Löhne nach Tests justieren
 - [x] Wohnungen/Immobilien mit Möbeln, Bildern, Garten, Garage, Makler und Einbruch (`ds_immobilien`)
 - [ ] Immobilien: Türen, Innenraum-Ausgänge (`/immo_ausgang`) und Möbelhaus-Koordinaten ingame prüfen, erste Objekte anlegen
 - [x] Wirtschaft: Gehälter, Startgeld, Fahrzeugpreise, Staatskasse, Kfz-Steuer (`docs/WIRTSCHAFT.md`)

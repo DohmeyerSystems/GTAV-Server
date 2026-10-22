@@ -60,3 +60,4 @@ Regeln:
 | `[ox]/ox_inventory/data/shops.lua` | Materialschrank (Medicine) zusätzlich in Sandy Shores und Paleto Bay | `ds_medical` Wachen |
 | `[ox]/ox_inventory/modules/shops/server.lua` | Shops mit `firmenkonto = true` buchen vom Konto des Jobs des Käufers ab (Renewed-Banking, mit Kontoauszug) | Materialschrank/Waffenkammer zahlt die Behörde (`ds_haushalt`) |
 | `[ox]/ox_inventory/data/shops.lua` | Materialschrank und Waffenkammer mit `firmenkonto = true` und Einkaufspreisen | `ds_haushalt` |
+| `[ox]/ox_inventory/data/items.lua`, `web/images/*.png` | 16 Zutaten/Rohstoffe (Brötchen, Rinderhack, Salat, Tomate, Käse, Kartoffeln, Frittieröl, Würstchen, Kaffeebohnen, Milch, Mehl, Zucker, Hopfen, Malz, Trauben, Bierfass) mit Icons | `ds_firmen` |

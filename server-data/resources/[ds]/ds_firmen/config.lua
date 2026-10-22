@@ -1,0 +1,161 @@
+Config = {}
+
+-- Allgemein
+Config.AdminAce = 'ds.admin.admin'      -- Standorte anlegen/bearbeiten, Firmen entziehen
+Config.MaxFirmenProInhaber = 1
+Config.Gewerbeanmeldung = 250           -- Gebühr beim Kauf (Staatskasse)
+Config.Staatskonto = 'staat'
+Config.Umsatzsteuer = 0.10              -- Anteil jedes Verkaufs (Regal, Kasse) an die Staatskasse
+Config.PachtIntervallTage = 7           -- Wochenpacht/Gewerbesteuer vom Firmenkonto
+Config.Insolvenz = 4                    -- so viele offene Wochen → Firma geht an die Stadt zurück
+Config.RueckkaufStadt = 0.5             -- Verkauf an die Stadt: Anteil vom Kaufpreis
+Config.Lohn = { intervallMin = 10, dienstradius = 150.0 } -- Lohn je Rang alle X Min. im Dienst (vom Firmenkonto)
+Config.Lager = { slots = 80, gewicht = 1000000 }
+Config.Regal = { slots = 40, gewicht = 400000 }
+Config.GarageStellplaetze = 4
+Config.LieferungAufschlag = 0.05        -- Großhandel: Liefergebühr (Anteil), mind. $25
+Config.LieferungMin = 25
+
+-- Gewerbeamt (Rathaus Rockford Hills, neben dem Arbeitsamt). Koordinaten ingame prüfen.
+Config.Gewerbeamt = {
+    label = 'Gewerbeamt',
+    npc = { model = 'a_m_y_business_03', coords = vec4(-547.6, -202.6, 38.22, 210.0) },
+    blip = { sprite = 498, color = 5 },
+}
+
+-- Rechte je Rang (Inhaber hat alle)
+Config.Rechte = {
+    { key = 'kasse', label = 'Kassieren' },
+    { key = 'lager', label = 'Lager & Regal' },
+    { key = 'produktion', label = 'Herstellen' },
+    { key = 'einkauf', label = 'Ware bestellen (Firmenkonto)' },
+    { key = 'preise', label = 'Preise festlegen, öffnen/schließen' },
+    { key = 'personal', label = 'Personal einstellen/entlassen' },
+    { key = 'finanzen', label = 'Firmenkonto (Bank)' },
+}
+
+-- Ränge, mit denen jede neue Firma startet (Inhaber kann sie ändern). lohn = je Lohnintervall
+Config.StandardRaenge = {
+    { name = 'Aushilfe', lohn = 60, rechte = { kasse = true, produktion = true } },
+    { name = 'Mitarbeiter/in', lohn = 90, rechte = { kasse = true, lager = true, produktion = true } },
+    { name = 'Schichtleitung', lohn = 120, rechte = { kasse = true, lager = true, produktion = true, einkauf = true, preise = true, personal = true } },
+}
+
+---------------------------------------------------------------------------
+-- Firmentypen
+-- regal = Selbstbedienung/Verkauf am Tresen; station = Herstellungsplatz; garage = Firmenparkplatz
+-- preis/pacht = Standardwerte für neue Standorte
+---------------------------------------------------------------------------
+Config.Typen = {
+    laden = { label = 'Laden', regal = true, katalog = 'laden', preis = 60000, pacht = 750, blip = { sprite = 52, color = 2 } },
+    imbiss = { label = 'Imbiss / Restaurant', regal = true, station = 'Küche', rezepte = 'imbiss', katalog = 'imbiss', preis = 90000, pacht = 1200, blip = { sprite = 106, color = 47 } },
+    cafe = { label = 'Café', regal = true, station = 'Theke', rezepte = 'cafe', katalog = 'cafe', preis = 70000, pacht = 900, blip = { sprite = 214, color = 21 } },
+    bar = { label = 'Bar / Club', regal = true, station = 'Zapfanlage', rezepte = 'bar', katalog = 'bar', preis = 120000, pacht = 1500, blip = { sprite = 93, color = 27 } },
+    baeckerei = { label = 'Bäckerei', regal = true, station = 'Backstube', rezepte = 'baeckerei', katalog = 'baeckerei', preis = 80000, pacht = 1000, blip = { sprite = 106, color = 44 } },
+    brauerei = { label = 'Brauerei', regal = true, station = 'Sudhaus', rezepte = 'brauerei', katalog = 'brauerei', preis = 110000, pacht = 1300, blip = { sprite = 93, color = 46 } },
+    weingut = { label = 'Weingut', regal = true, station = 'Kelterei', rezepte = 'weingut', katalog = 'weingut', preis = 100000, pacht = 1100, blip = { sprite = 85, color = 27 } },
+    dienstleister = { label = 'Dienstleister', regal = false, garage = true, preis = 40000, pacht = 600, blip = { sprite = 475, color = 3 } },
+}
+
+---------------------------------------------------------------------------
+-- NPC-Läden, die Spieler übernehmen können (ox_inventory data/shops.lua: Typ + Standort-Nr.).
+-- Werden beim ersten Start automatisch als Standort angelegt (Theke = Verkäufer).
+---------------------------------------------------------------------------
+Config.Laeden = {
+    { shop = 'General', id = 1, name = '24/7 Strawberry', theke = vec3(24.47, -1346.62, 29.5) },
+    { shop = 'General', id = 2, name = '24/7 Chumash', theke = vec3(-3039.54, 584.38, 7.91) },
+    { shop = 'General', id = 3, name = '24/7 Banham Canyon', theke = vec3(-3242.97, 1000.01, 12.83) },
+    { shop = 'General', id = 4, name = '24/7 Paleto Bay', theke = vec3(1728.07, 6415.63, 35.04) },
+    { shop = 'General', id = 5, name = '24/7 Grapeseed', theke = vec3(1697.6, 4922.9, 42.06) },
+    { shop = 'General', id = 6, name = '24/7 Sandy Shores', theke = vec3(1959.82, 3740.48, 32.34) },
+    { shop = 'General', id = 7, name = '24/7 Route 68', theke = vec3(549.13, 2670.85, 42.16) },
+    { shop = 'General', id = 8, name = '24/7 Senora Freeway', theke = vec3(2677.47, 3279.76, 55.24) },
+    { shop = 'General', id = 9, name = '24/7 Palomino Freeway', theke = vec3(2556.66, 380.84, 108.62) },
+    { shop = 'General', id = 10, name = '24/7 Vinewood', theke = vec3(372.66, 326.98, 103.57) },
+    { shop = 'Liquor', id = 1, name = 'Getränkemarkt Murrieta Heights', theke = vec3(1134.2, -983.26, 46.41) },
+    { shop = 'Liquor', id = 2, name = 'Getränkemarkt Vespucci', theke = vec3(-1221.58, -908.15, 12.33) },
+    { shop = 'Liquor', id = 3, name = 'Getränkemarkt Morningwood', theke = vec3(-1486.59, -377.68, 40.16) },
+    { shop = 'Liquor', id = 4, name = 'Getränkemarkt Chumash', theke = vec3(-2966.39, 391.42, 15.04) },
+    { shop = 'Liquor', id = 5, name = 'Getränkemarkt Route 68', theke = vec3(1165.32, 2710.79, 38.15) },
+    { shop = 'Liquor', id = 6, name = 'Getränkemarkt Sandy Shores', theke = vec3(1392.6, 3606.4, 34.98) },
+    { shop = 'YouTool', id = 1, name = 'YouTool Senora', theke = vec3(2747.71, 3472.85, 55.67) },
+}
+
+---------------------------------------------------------------------------
+-- Großhandel (NPC, Lieferung ins Firmenlager, Firmenkonto). Gebinde: menge Stück für preis.
+-- Etwa 50–60 % des Ladenpreises – die Marge entsteht beim Verkauf.
+---------------------------------------------------------------------------
+local LADEN = {
+    { item = 'water', menge = 24, preis = 14 }, { item = 'sprunk', menge = 24, preis = 28 }, { item = 'ecola', menge = 24, preis = 28 },
+    { item = 'orangensaft', menge = 12, preis = 22 }, { item = 'energydrink', menge = 24, preis = 28 }, { item = 'coffee', menge = 24, preis = 28 },
+    { item = 'sandwich', menge = 10, preis = 24 }, { item = 'brezel', menge = 20, preis = 12 }, { item = 'kaesetoast', menge = 10, preis = 18 },
+    { item = 'donut', menge = 12, preis = 14 }, { item = 'schokoriegel', menge = 24, preis = 14 }, { item = 'beer', menge = 24, preis = 28 },
+    { item = 'wine', menge = 12, preis = 64 }, { item = 'vodka', menge = 6, preis = 54 }, { item = 'whiskey', menge = 6, preis = 90 },
+    { item = 'grapejuice', menge = 12, preis = 22 },
+    { item = 'pflaster', menge = 20, preis = 36 }, { item = 'verband', menge = 10, preis = 36 }, { item = 'kuehlpack', menge = 10, preis = 24 },
+    { item = 'schmerzmittel', menge = 10, preis = 48 }, { item = 'brandsalbe', menge = 10, preis = 54 }, { item = 'medikit', menge = 5, preis = 135 },
+    { item = 'autoshampoo', menge = 10, preis = 48 }, { item = 'starthilfekabel', menge = 5, preis = 75 }, { item = 'autobatterie', menge = 4, preis = 430 },
+    { item = 'lockpick', menge = 10, preis = 60 },
+}
+
+Config.Grosshandel = {
+    laden = LADEN,
+    imbiss = {
+        { item = 'broetchen', menge = 20, preis = 8 }, { item = 'hackfleisch', menge = 10, preis = 12 }, { item = 'salat', menge = 10, preis = 3 },
+        { item = 'tomate', menge = 10, preis = 3 }, { item = 'kaese', menge = 10, preis = 4 }, { item = 'kartoffeln', menge = 20, preis = 6 },
+        { item = 'frittieroel', menge = 5, preis = 15 }, { item = 'wuerstchen', menge = 20, preis = 10 },
+        { item = 'ecola', menge = 24, preis = 28 }, { item = 'sprunk', menge = 24, preis = 28 }, { item = 'water', menge = 24, preis = 14 },
+    },
+    cafe = {
+        { item = 'kaffeebohnen', menge = 10, preis = 12 }, { item = 'milch', menge = 10, preis = 6 }, { item = 'mehl', menge = 10, preis = 8 },
+        { item = 'zucker', menge = 10, preis = 5 }, { item = 'broetchen', menge = 20, preis = 8 }, { item = 'kaese', menge = 10, preis = 4 },
+        { item = 'salat', menge = 10, preis = 3 }, { item = 'orangensaft', menge = 12, preis = 22 }, { item = 'water', menge = 24, preis = 14 },
+    },
+    bar = {
+        { item = 'bierfass', menge = 1, preis = 35 }, { item = 'wine', menge = 12, preis = 64 }, { item = 'vodka', menge = 6, preis = 54 },
+        { item = 'whiskey', menge = 6, preis = 90 }, { item = 'orangensaft', menge = 12, preis = 22 }, { item = 'ecola', menge = 24, preis = 28 },
+        { item = 'sprunk', menge = 24, preis = 28 }, { item = 'water', menge = 24, preis = 14 },
+    },
+    baeckerei = { { item = 'mehl', menge = 10, preis = 8 }, { item = 'zucker', menge = 10, preis = 5 }, { item = 'kaese', menge = 10, preis = 4 }, { item = 'milch', menge = 10, preis = 6 } },
+    brauerei = { { item = 'hopfen', menge = 10, preis = 15 }, { item = 'malz', menge = 10, preis = 10 } },
+    weingut = { { item = 'trauben', menge = 20, preis = 16 } },
+}
+
+---------------------------------------------------------------------------
+-- Rezepte: Zutaten (aus dem eigenen Inventar) → Ergebnis. dauer je Durchgang in ms.
+---------------------------------------------------------------------------
+local KOCHEN = { dict = 'amb@prop_human_bbq@male@base', clip = 'base' }
+local ARBEIT = { dict = 'anim@amb@business@coc@coc_unpack_cut@', clip = 'fullcut_cycle_v1_cokecutter' }
+
+Config.Rezepte = {
+    imbiss = {
+        { item = 'burger', menge = 1, zutaten = { broetchen = 1, hackfleisch = 1, salat = 1, tomate = 1, kaese = 1 }, dauer = 8000, label = 'Burger braten', anim = KOCHEN },
+        { item = 'pommes', menge = 2, zutaten = { kartoffeln = 2, frittieroel = 1 }, dauer = 7000, label = 'Pommes frittieren', anim = KOCHEN },
+        { item = 'hotdog', menge = 1, zutaten = { broetchen = 1, wuerstchen = 1 }, dauer = 5000, label = 'Hotdog machen', anim = KOCHEN },
+        { item = 'doener', menge = 1, zutaten = { broetchen = 1, hackfleisch = 1, salat = 1, tomate = 1 }, dauer = 8000, label = 'Döner zubereiten', anim = KOCHEN },
+        { item = 'kaesetoast', menge = 1, zutaten = { broetchen = 1, kaese = 1 }, dauer = 5000, label = 'Käsetoast', anim = KOCHEN },
+    },
+    cafe = {
+        { item = 'coffee', menge = 2, zutaten = { kaffeebohnen = 1, milch = 1 }, dauer = 5000, label = 'Kaffee kochen', anim = ARBEIT },
+        { item = 'sandwich', menge = 1, zutaten = { broetchen = 1, kaese = 1, salat = 1 }, dauer = 5000, label = 'Sandwich belegen', anim = ARBEIT },
+        { item = 'donut', menge = 2, zutaten = { mehl = 1, zucker = 1 }, dauer = 7000, label = 'Donuts backen', anim = ARBEIT },
+    },
+    bar = {
+        { item = 'beer', menge = 20, zutaten = { bierfass = 1 }, dauer = 10000, label = 'Bier zapfen (Fass anstechen)', anim = ARBEIT },
+    },
+    baeckerei = {
+        { item = 'broetchen', menge = 4, zutaten = { mehl = 1 }, dauer = 8000, label = 'Brötchen backen', anim = ARBEIT },
+        { item = 'brezel', menge = 3, zutaten = { mehl = 1 }, dauer = 8000, label = 'Brezeln backen', anim = ARBEIT },
+        { item = 'donut', menge = 3, zutaten = { mehl = 1, zucker = 1 }, dauer = 9000, label = 'Donuts backen', anim = ARBEIT },
+        { item = 'kaesetoast', menge = 2, zutaten = { mehl = 1, kaese = 1 }, dauer = 8000, label = 'Käsetoast backen', anim = ARBEIT },
+    },
+    brauerei = {
+        { item = 'bierfass', menge = 1, zutaten = { hopfen = 2, malz = 3 }, dauer = 15000, label = 'Bier brauen (1 Fass)', anim = ARBEIT },
+        { item = 'beer', menge = 20, zutaten = { bierfass = 1 }, dauer = 10000, label = 'In Flaschen abfüllen', anim = ARBEIT },
+    },
+    weingut = {
+        { item = 'wine', menge = 1, zutaten = { trauben = 4 }, dauer = 9000, label = 'Wein keltern und abfüllen', anim = ARBEIT },
+        { item = 'grapejuice', menge = 1, zutaten = { trauben = 2 }, dauer = 6000, label = 'Traubensaft pressen', anim = ARBEIT },
+    },
+}
+Config.MaxProDurchgang = 10 -- so oft hintereinander herstellen

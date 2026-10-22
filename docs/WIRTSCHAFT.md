@@ -166,4 +166,15 @@ Faustregel: Wächst die Geldmenge pro Spieler deutlich schneller als ~$15.000 pr
 - **Team:** `/haushalt` zeigt Staatskasse und Budgets; `/haushalt auszahlen` zahlt sofort.
 - **Risiko:** Chefs mit `bankAuth` können vom Behördenkonto abheben. Wenn das ausgenutzt wird, für Polizei, Rettungsdienst und Krankenhaus `bankAuth` in `jobs.lua` entfernen (sie sehen das Konto dann nicht mehr in der Bank).
 
+### Firmen in Spielerhand (`ds_firmen`)
+
+Geldflüsse:
+- **Kauf:** Kaufpreis + Gewerbeanmeldung → Staatskasse.
+- **Verkauf:** Kunde → Firmenkonto, davon 10 % Umsatzsteuer → Staatskasse.
+- **Großhandel:** Firmenkonto → verschwindet (Geldsenke).
+- **Pacht:** Firmenkonto → Staatskasse.
+- **Löhne:** Firmenkonto → Mitarbeiter.
+
+Die Firmen erzeugen also kein Geld aus dem Nichts, sondern verteilen das vorhandene Geld zwischen Spielern um. Die Großhandelspreise liegen bei etwa 50–60 % der Ladenpreise. Produktionsbetriebe sind günstiger als der Großhandel und sollten deshalb Abnehmer unter den anderen Firmen finden.
+
 Noch offen: Lohn pro Tour für zivile Jobs (kommt mit dem Arbeitsamt), Miete (mit Wohnungen).

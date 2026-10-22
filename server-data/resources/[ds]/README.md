@@ -16,6 +16,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_police` | Polizei im Spiel: Handschellen, Durchsuchen, Eskortieren, Fahrzeug rein/raus, Kontrolle, Lizenz einziehen, Haft (xt-prison), Abschleppen, Dienst, Umkleide, Fuhrpark, `/notruf`, Notfallknopf, Kollegen auf der Karte | `config/shared.lua` |
 | `ds_mdt` | Polizei-Computer (F7 / Laptop im Revier): Leitstelle, Personenakten, Fahrzeuge, Fahndungen, Berichte, Strafkatalog | `config/shared.lua` |
 | `ds_dokumente` | Ausweis/Führerschein/Waffenschein vorzeigen (Karte mit Foto), Fahrschule (Theorie + Praxis), Waffenbehörde (Sachkunde + Prüfung Strafregister), Bürgeramt (Ersatzdokumente) | `config/shared.lua`, `config/server.lua` |
+| `ds_firmen` | Firmen in Spielerhand: Kauf im Gewerbeamt, NPC-Läden übernehmen, Imbiss/Café/Bar, Bäckerei/Brauerei/Weingut, Dienstleister; Firmenkonto in der Bank, Personal mit eigenen Rängen/Rechten/Löhnen, Lager und Regal, Selbstbedienung am Tresen, Kasse, Großhandel, Herstellung nach Rezepten, Wochenpacht, Insolvenz, Verkauf | `config.lua` |
 | `ds_haushalt` | Stadthaushalt: einmaliges Startkapital (Staatskasse, Firmen mit Ausgaben), Wochenbudget für Rettungsdienst, Krankenhaus und Polizei aus der Staatskasse (auffüllen bis Zielbetrag), `/haushalt` fürs Team | `config.lua` |
 | `ds_steuern` | Kfz-Steuer (0,5 % des Fahrzeugwerts alle 7 Tage, vom Bankkonto) in die Staatskasse | `config.lua` |
 | `ds_admin` | Admin-Tablet (F10 / `/admintablet`): Übersicht, Spieler (online + offline), Reports, Fahrzeuge, Welt & Server, Wirtschaft, Sanktionen, Logs, eigene Werkzeuge, Einstellungen. Rechte nach Rang (Support/Mod/Admin) | `config.lua` |
@@ -366,6 +367,53 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - **Ein Rucksack am Körper** (`Config.MaxAmKoerper`). Ein zweiter lässt sich weder kaufen noch aufnehmen, solange man schon einen trägt. Rucksäcke passen nicht in Rucksäcke. Einen Rucksack, den gerade jemand anderes offen hat, kann man nicht verschieben.
 - **Wer ihn hat, hat den Inhalt:** Rucksack weitergeben, ablegen oder abgenommen bekommen (Durchsuchen) → der Inhalt geht mit.
 - Der Rucksack ist auf dem Rücken sichtbar (`Config.Prop`, Position bei Bedarf anpassen).
+
+## Firmen in Spielerhand (`ds_firmen`)
+
+**Gründen:** Im **Gewerbeamt** (Rathaus Rockford Hills, neben dem Arbeitsamt) stehen alle freien Standorte mit Kaufpreis und Wochenpacht. Dort Wegpunkt setzen oder direkt kaufen: Kaufpreis + $250 Gewerbeanmeldung, Firmenname frei wählbar. Pro Charakter gibt es eine Firma (als Inhaber **oder** Mitarbeiter).
+
+**Firmenarten:**
+
+| Art | Was sie macht |
+|---|---|
+| Laden | Übernimmt einen bestehenden 24/7, Getränkemarkt oder YouTool. Der NPC-Verkäufer verkauft dann **nur noch die Ware der Firma** zu ihren Preisen. |
+| Imbiss, Café, Bar | Zutaten im Großhandel bestellen, am Arbeitsplatz zubereiten (Burger, Pommes, Hotdog, Döner, Kaffee, Donuts, Bier zapfen …), verkaufen |
+| Bäckerei, Brauerei, Weingut | Rohstoffe → Ware (Brötchen, Brezeln, Bierfässer, Bier, Wein, Traubensaft); verkaufen an Kunden und an andere Firmen, günstiger als der Großhandel |
+| Dienstleister | Taxi, Abschleppdienst, Security, Kanzlei …: Kasse, Lager, Firmenparkplatz; Dienst auch unterwegs |
+
+**Firmenkonto:**
+- Eigenes Konto in der Bank (Renewed-Banking), sichtbar für den Inhaber und Ränge mit dem Recht „Firmenkonto“.
+- Dort ein- und auszahlen. Von dort laufen Großhandel, Löhne und Pacht.
+
+**Am Standort** (Punkte setzt das Team):
+- **Tresen:** Kunden kaufen selbst ein, solange der Laden geöffnet ist und Ware im Regal liegt. Für Personal: Kassieren (Kunde bestätigt, zahlt bar oder mit Karte), Regal einräumen.
+- **Lager:** Lieferungen aus dem Großhandel landen hier.
+- **Arbeitsplatz:** Rezepte. Die Zutaten müssen im eigenen Inventar sein. Bis zu 10 Durchgänge am Stück, nur im Dienst.
+- **Büro** (oder `/firma` in der Nähe):
+  - Dienst an/aus
+  - Laden öffnen/schließen
+  - Preise je Ware im Regal
+  - Ware bestellen
+  - Personal einstellen/entlassen/befördern
+  - Ränge & Löhne (nur Inhaber)
+  - Firma an eine Person verkaufen oder an die Stadt zurückgeben
+
+**Geld:**
+- **Umsatzsteuer:** 10 % jedes Verkaufs gehen an die Staatskasse.
+- **Lohn:** je Rang alle 10 Min. im Dienst, vom Firmenkonto. Wer sich mehr als 150 m vom Standort entfernt, wird automatisch ausgestempelt (außer bei Dienstleistern).
+- **Wochenpacht:** vom Firmenkonto. Nach 4 offenen Wochen folgt die **Insolvenz**: Die Firma geht an die Stadt zurück, Lager und Regal werden geräumt, das Restguthaben geht an die Staatskasse.
+- **Rückgabe an die Stadt:** 50 % des Kaufpreises plus Restguthaben des Firmenkontos.
+
+**Team:** `/firmenadmin`
+- Neuer Standort an der eigenen Position (Art, Name, Preis, Pacht).
+- Danach die Punkte einzeln setzen: Tresen, Lager, Büro, Arbeitsplatz, Firmenparkplatz und Ausparkplatz (im Fahrzeug sitzend).
+- Außerdem: Name, Preis und Pacht ändern, Standort löschen, Firma entziehen (Restguthaben an den Inhaber).
+- Die 17 übernehmbaren Läden werden beim ersten Start automatisch angelegt. Dort liegen alle Punkte am Verkäufer: Lager und Büro sind dort nur per Linke Alt-Taste erreichbar, weil der Verkäufer schon [E] belegt.
+
+Konfiguration in `ds_firmen/config.lua`:
+- Typen, Preise, Großhandel-Gebinde, Rezepte
+- Standard-Ränge, Rechte
+- Umsatzsteuer, Lohnintervall, Insolvenz
 
 ## Testcheckliste nach dem Deploy
 

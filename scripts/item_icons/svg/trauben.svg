@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="tr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#6b21a8"/></radialGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<path d="M128 40 q10 20 0 34" stroke="#166534" stroke-width="6" fill="none"/><path d="M134 50 q30 -14 46 6 q-26 10 -46 -6z" fill="#22c55e"/><circle cx="96" cy="92" r="14" fill="url(#tr)"/><circle cx="118" cy="92" r="14" fill="url(#tr)"/><circle cx="140" cy="92" r="14" fill="url(#tr)"/><circle cx="162" cy="92" r="14" fill="url(#tr)"/><circle cx="107" cy="116" r="14" fill="url(#tr)"/><circle cx="129" cy="116" r="14" fill="url(#tr)"/><circle cx="151" cy="116" r="14" fill="url(#tr)"/><circle cx="118" cy="140" r="14" fill="url(#tr)"/><circle cx="140" cy="140" r="14" fill="url(#tr)"/><circle cx="129" cy="164" r="14" fill="url(#tr)"/>
+</svg>

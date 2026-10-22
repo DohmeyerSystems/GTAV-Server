@@ -99,6 +99,16 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | Tablet → Aufträge → **+ Auftrag anlegen** | Werkstatt-Auftrag für Kunden in der Halle, am Telefon oder das eigene Auto (Kunde, Kennzeichen, Arbeiten, Termin); Status Offen → In Arbeit → Fertig (Kunde wird benachrichtigt) → Abgeschlossen | ds_mechaniker |
 | **E** am Fahrzeug in LS Customs | Tuning (Teile zahlt das Firmenkonto, Kunde bekommt eine Rechnung) | qbx_customs |
 
+## Firma
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **E** am Gewerbeamt (Rathaus) | Freie Standorte ansehen, Firma gründen | ds_firmen |
+| **E** am Tresen | Einkaufen (Kunden) · Kassieren, Regal einräumen (Personal) | ds_firmen |
+| **E** im Büro / `/firma` | Verwaltung: Dienst, Öffnen/Schließen, Preise, Bestellen, Personal, Ränge, Verkauf | ds_firmen |
+| **E** am Lager / Arbeitsplatz | Lager öffnen · Rezepte herstellen (im Dienst) | ds_firmen |
+| `/firmenadmin` | Team: Standorte anlegen, Punkte setzen, Firmen entziehen | ds_firmen |
+
 ## Rucksack
 
 | Taste | Funktion | Quelle |
