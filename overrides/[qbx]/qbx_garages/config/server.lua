@@ -11,7 +11,11 @@ return {
         -- [ds_wirtschaft] 2 % des Autohauspreises (ds_vehicleshop), sonst Qbox-Listenpreis; max. $5.000
         local vehCost = GetResourceState('ds_vehicleshop') == 'started' and exports.ds_vehicleshop:GetPrice(modelName)
             or (VEHICLES[modelName] and VEHICLES[modelName].price) or 0
-        return math.min(5000, qbx.math.round(vehCost * 0.02) or 0)
+        local fee = math.min(5000, qbx.math.round(vehCost * 0.02) or 0)
+        -- [ds_zulassung] Kasko: Teilkasko zahlt die Hälfte, Vollkasko alles
+        local tarif = GetResourceState('ds_zulassung') == 'started' and exports.ds_zulassung:GetTarif(vehicleId)
+        if tarif == 'vollkasko' then return 0 elseif tarif == 'teilkasko' then return math.floor(fee / 2) end
+        return fee
     end,
 
     ---@class GarageBlip

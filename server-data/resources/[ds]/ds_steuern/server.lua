@@ -60,7 +60,8 @@ local function collect()
         FROM player_vehicles pv
         JOIN ds_kfzsteuer t ON t.vehicle_id = pv.id
         JOIN players p ON p.citizenid = pv.citizenid
-        WHERE t.last_paid <= NOW() - INTERVAL ? DAY
+        LEFT JOIN ds_fahrzeugpapiere f ON f.vehicle_id = pv.id
+        WHERE t.last_paid <= NOW() - INTERVAL ? DAY AND COALESCE(f.zugelassen, 1) = 1
     ]], { T.inactiveDays, T.intervalDays }) or {}
 
     local perOwner, ids = {}, {}

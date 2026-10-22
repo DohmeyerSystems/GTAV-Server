@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_zulassung'
-description 'Zulassungsstelle: Wunschkennzeichen, Halterwechsel, Nachschlüssel, Halterabfrage'
+description 'Zulassungsstelle: Zulassung, Versicherung, HU, Wunschkennzeichen, Halterwechsel, Nachschlüssel, Halterabfrage'
 version '1.0.0'
 
 shared_scripts {
@@ -15,6 +15,7 @@ client_script 'client/main.lua'
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
+    '@qbx_core/modules/lib.lua',
     'server/main.lua',
 }
 

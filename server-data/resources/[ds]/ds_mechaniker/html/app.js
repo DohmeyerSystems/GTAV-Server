@@ -150,6 +150,7 @@ window.addEventListener('message', (e) => {
 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) close(true); });
 $('btn-close').addEventListener('click', () => close(true));
+$('btn-hu').addEventListener('click', () => post('hu'));
 $('in-amount').addEventListener('input', (e) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
     e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';

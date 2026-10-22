@@ -186,6 +186,8 @@ lib.callback.register('ds_zulassung:server:transfer', function(src, vehicleId, t
     if price > 0 then exports.qbx_core:AddMoney(src, 'bank', price, ('Fahrzeugverkauf %s'):format(plate)) end
 
     exports.qbx_vehicles:SetPlayerVehicleOwner(vehicle.id, buyer.PlayerData.citizenid)
+    -- Die Versicherung gehört zum Halter: der Käufer muss selbst eine abschließen
+    MySQL.update.await('UPDATE ds_fahrzeugpapiere SET versicherung = NULL WHERE vehicle_id = ?', { vehicle.id })
     MySQL.insert.await('INSERT INTO ds_halterwechsel (vehicle_id, plate, von, an, preis) VALUES (?, ?, ?, ?, ?)',
         { vehicle.id, plate, seller.PlayerData.citizenid, buyer.PlayerData.citizenid, price })
 
@@ -193,7 +195,7 @@ lib.callback.register('ds_zulassung:server:transfer', function(src, vehicleId, t
     exports.ds_vehiclekeys:RemoveKeyItems(src, plate)
     exports.ds_vehiclekeys:GiveKeyItem(targetId, plate, label)
 
-    lib.notify(targetId, { title = Config.Office.label, description = ('Der %s (%s) ist jetzt auf dich zugelassen.'):format(label, plate), type = 'success' })
+    lib.notify(targetId, { title = Config.Office.label, description = ('Der %s (%s) gehört jetzt dir. Schließe hier am Schalter eine Versicherung ab – ohne Versicherung darfst du nicht fahren.'):format(label, plate), type = 'success', duration = 12000 })
     log('fahrzeug', ('Halterwechsel %s (%s) für %s'):format(label, plate, formatMoney(price)), { source = src, target = targetId })
     return true, ('Verkauft an %s für %s.'):format(charName(buyer), formatMoney(price))
 end)
@@ -207,7 +209,7 @@ end)
 local function getVehicleOwner(plate)
     plate = exports.ds_vehiclekeys:NormalizePlate(plate)
     local row = MySQL.single.await([[
-        SELECT pv.citizenid, pv.vehicle, pv.plate, p.charinfo
+        SELECT pv.id, pv.citizenid, pv.vehicle, pv.plate, p.charinfo
         FROM player_vehicles pv LEFT JOIN players p ON p.citizenid = pv.citizenid
         WHERE UPPER(TRIM(pv.plate)) = ? LIMIT 1
     ]], { plate })
@@ -218,6 +220,7 @@ local function getVehicleOwner(plate)
         name = c.firstname and ('%s %s'):format(c.firstname, c.lastname) or 'Unbekannt',
         vehicle = modelLabel(row.vehicle),
         plate = row.plate,
+        papiere = row.id and PapiereInfo and PapiereInfo(row.id) or nil,
     }
 end
 
@@ -233,6 +236,214 @@ lib.addCommand('halterabfrage', {
         or 'Kein zugelassenes Fahrzeug mit diesem Kennzeichen (NPC-Fahrzeug?).'
     if src == 0 then return print(msg) end
     lib.notify(src, { title = 'Halterabfrage', description = msg, type = owner and 'inform' or 'error', duration = 12000 })
+end)
+
+
+---------------------------------------------------------------------------
+-- Fahrzeugpapiere: Zulassung, Versicherung, HU
+---------------------------------------------------------------------------
+
+local TARIFE = {}
+for _, t in ipairs(Config.Versicherung.tarife) do TARIFE[t.key] = t end
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_fahrzeugpapiere` (
+            `vehicle_id` int(11) NOT NULL,
+            `zugelassen` tinyint(1) NOT NULL DEFAULT 0,
+            `versicherung` varchar(20) DEFAULT NULL,
+            `versicherung_bezahlt` timestamp NULL DEFAULT NULL,
+            `hu_bis` timestamp NULL DEFAULT NULL,
+            `kurzzeit_bis` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`vehicle_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local function vehicleValue(model)
+    if GetResourceState('ds_vehicleshop') == 'started' then
+        local price = exports.ds_vehicleshop:GetPrice(model)
+        if price then return price end
+    end
+    local v = exports.qbx_core:GetVehiclesByName()[model]
+    return v and v.price or 0
+end
+
+local function beitrag(tarifKey, model)
+    local t = TARIFE[tarifKey]
+    return t and math.max(t.min, math.floor(vehicleValue(model) * t.rate)) or 0
+end
+
+---Papiere laden; Fahrzeuge von vor diesem System gelten als zugelassen, haftpflichtversichert, HU frisch
+local function papiere(vehicleId)
+    local row = MySQL.single.await([[
+        SELECT zugelassen, versicherung, UNIX_TIMESTAMP(hu_bis) AS hu_bis, UNIX_TIMESTAMP(kurzzeit_bis) AS kurzzeit_bis
+        FROM ds_fahrzeugpapiere WHERE vehicle_id = ?
+    ]], { vehicleId })
+    if row then
+        row.zugelassen = row.zugelassen == 1 or row.zugelassen == true
+        return row
+    end
+    MySQL.insert.await([[
+        INSERT IGNORE INTO ds_fahrzeugpapiere (vehicle_id, zugelassen, versicherung, versicherung_bezahlt, hu_bis)
+        VALUES (?, 1, 'haftpflicht', NOW(), NOW() + INTERVAL ? DAY)
+    ]], { vehicleId, Config.HU.gueltigTage })
+    return { zugelassen = true, versicherung = 'haftpflicht', hu_bis = os.time() + Config.HU.gueltigTage * 86400 }
+end
+
+local function datum(ts) return ts and os.date('%d.%m.%Y', math.floor(ts)) or '–' end
+
+---Lesbarer Status (für Spieler, Polizei, MDT)
+local function papiereInfo(p)
+    local now = os.time()
+    return {
+        zugelassen = p.zugelassen,
+        kurzzeit = not p.zugelassen and p.kurzzeit_bis and p.kurzzeit_bis > now and datum(p.kurzzeit_bis) or nil,
+        versicherung = p.versicherung and TARIFE[p.versicherung] and TARIFE[p.versicherung].label or nil,
+        hu = datum(p.hu_bis),
+        huGueltig = p.hu_bis ~= nil and p.hu_bis > now,
+    }
+end
+
+-- Neuwagen vom Autohaus: nicht zugelassen, Kurzzeitkennzeichen, HU für Neuwagen
+exports('Neuwagen', function(vehicleId)
+    MySQL.insert.await([[
+        INSERT INTO ds_fahrzeugpapiere (vehicle_id, zugelassen, versicherung, hu_bis, kurzzeit_bis)
+        VALUES (?, 0, NULL, NOW() + INTERVAL ? DAY, NOW() + INTERVAL ? DAY)
+        ON DUPLICATE KEY UPDATE zugelassen = 0, versicherung = NULL, hu_bis = VALUES(hu_bis), kurzzeit_bis = VALUES(kurzzeit_bis)
+    ]], { vehicleId, Config.HU.neuwagenTage, Config.Zulassung.kurzzeitTage })
+end)
+
+-- HU bestanden (ds_mechaniker)
+exports('SetHU', function(vehicleId)
+    papiere(vehicleId)
+    MySQL.update.await('UPDATE ds_fahrzeugpapiere SET hu_bis = NOW() + INTERVAL ? DAY WHERE vehicle_id = ?', { Config.HU.gueltigTage, vehicleId })
+    return datum(os.time() + Config.HU.gueltigTage * 86400)
+end)
+
+function PapiereInfo(vehicleId) return papiereInfo(papiere(vehicleId)) end
+exports('GetPapiere', PapiereInfo)
+exports('GetTarif', function(vehicleId) return papiere(vehicleId).versicherung end)
+exports('IsZugelassen', function(vehicleId) return papiere(vehicleId).zugelassen end)
+
+lib.callback.register('ds_zulassung:server:papiere', function(src, vehicleId)
+    local vehicle = getOwnedVehicle(src, vehicleId)
+    if not vehicle or not nearOffice(src) then return nil end
+    local tarife = {}
+    for _, t in ipairs(Config.Versicherung.tarife) do
+        tarife[#tarife + 1] = { key = t.key, label = t.label, leistung = t.leistung, beitrag = beitrag(t.key, vehicle.modelName) }
+    end
+    local p = papiere(vehicle.id)
+    local info = papiereInfo(p)
+    info.tarif = p.versicherung
+    return info, tarife, Config.Zulassung.gebuehr, Config.Versicherung.intervalDays
+end)
+
+lib.callback.register('ds_zulassung:server:versichern', function(src, vehicleId, tarifKey)
+    if not nearOffice(src) then return false, 'Du bist nicht an der Zulassungsstelle.' end
+    local vehicle = getOwnedVehicle(src, vehicleId)
+    local tarif = TARIFE[tarifKey]
+    if not vehicle or not tarif then return false, 'Ungültige Anfrage.' end
+    local p = papiere(vehicle.id)
+    if p.versicherung == tarifKey then return false, 'Diesen Tarif hast du schon.' end
+    local preis = beitrag(tarifKey, vehicle.modelName)
+    if not payFee(src, preis, ('Kfz-Versicherung %s (%s)'):format(tarif.label, vehicle.props.plate)) then
+        return false, ('Nicht genug Geld für den ersten Beitrag (%s).'):format(formatMoney(preis))
+    end
+    MySQL.update.await('UPDATE ds_fahrzeugpapiere SET versicherung = ?, versicherung_bezahlt = NOW() WHERE vehicle_id = ?', { tarifKey, vehicle.id })
+    log('fahrzeug', ('Versicherung %s für %s abgeschlossen (%s je %d Tage)'):format(tarif.label, vehicle.props.plate, formatMoney(preis), Config.Versicherung.intervalDays), { source = src })
+    return true, ('%s abgeschlossen. Beitrag %s alle %d Tage vom Bankkonto.'):format(tarif.label, formatMoney(preis), Config.Versicherung.intervalDays)
+end)
+
+lib.callback.register('ds_zulassung:server:kuendigen', function(src, vehicleId)
+    if not nearOffice(src) then return false end
+    local vehicle = getOwnedVehicle(src, vehicleId)
+    if not vehicle then return false, 'Fahrzeug nicht gefunden.' end
+    if papiere(vehicle.id).zugelassen then return false, 'Ein zugelassenes Fahrzeug muss versichert sein. Erst abmelden.' end
+    MySQL.update.await('UPDATE ds_fahrzeugpapiere SET versicherung = NULL WHERE vehicle_id = ?', { vehicle.id })
+    return true, 'Versicherung gekündigt.'
+end)
+
+lib.callback.register('ds_zulassung:server:zulassen', function(src, vehicleId)
+    if not nearOffice(src) then return false, 'Du bist nicht an der Zulassungsstelle.' end
+    local vehicle = getOwnedVehicle(src, vehicleId)
+    if not vehicle then return false, 'Fahrzeug nicht gefunden.' end
+    local p = papiere(vehicle.id)
+    if p.zugelassen then return false, 'Das Fahrzeug ist bereits zugelassen.' end
+    if not p.versicherung then return false, 'Ohne Versicherung keine Zulassung – schließe zuerst eine Versicherung ab (eVB).' end
+    if not (p.hu_bis and p.hu_bis > os.time()) then return false, 'Die HU ist abgelaufen – erst zur Hauptuntersuchung (Werkstatt oder Prüfstelle in LS Customs).' end
+    if not payFee(src, Config.Zulassung.gebuehr, ('Zulassung %s'):format(vehicle.props.plate)) then
+        return false, ('Nicht genug Geld (%s).'):format(formatMoney(Config.Zulassung.gebuehr))
+    end
+    MySQL.update.await('UPDATE ds_fahrzeugpapiere SET zugelassen = 1, kurzzeit_bis = NULL WHERE vehicle_id = ?', { vehicle.id })
+    log('fahrzeug', ('Fahrzeug zugelassen: %s'):format(vehicle.props.plate), { source = src })
+    return true, ('%s ist zugelassen. Fahrzeugschein und Kennzeichen sind gültig.'):format(vehicle.props.plate)
+end)
+
+lib.callback.register('ds_zulassung:server:abmelden', function(src, vehicleId)
+    if not nearOffice(src) then return false end
+    local vehicle = getOwnedVehicle(src, vehicleId)
+    if not vehicle then return false, 'Fahrzeug nicht gefunden.' end
+    MySQL.update.await('UPDATE ds_fahrzeugpapiere SET zugelassen = 0, kurzzeit_bis = NULL WHERE vehicle_id = ?', { vehicle.id })
+    log('fahrzeug', ('Fahrzeug abgemeldet: %s'):format(vehicle.props.plate), { source = src })
+    return true, 'Abgemeldet. Keine Kfz-Steuer mehr – fahren darfst du damit aber nicht. Versicherung kannst du jetzt kündigen.'
+end)
+
+-- Polizei: Papiere am Fahrzeug prüfen
+lib.callback.register('ds_zulassung:server:kontrolle', function(src, netId)
+    if GetResourceState('ds_police') ~= 'started' or not exports.ds_police:IsCop(src) then return nil end
+    local veh = NetworkGetEntityFromNetworkId(netId or 0)
+    if veh == 0 or not DoesEntityExist(veh) or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 6.0 then return nil end
+    local plate = GetVehicleNumberPlateText(veh)
+    local owner = getVehicleOwner(plate)
+    return { plate = plate, owner = owner }
+end)
+
+-- Versicherungsbeiträge einziehen (auch offline, außer Inaktive)
+local function beitraegeEinziehen()
+    local V = Config.Versicherung
+    local due = MySQL.query.await([[
+        SELECT f.vehicle_id, f.versicherung, pv.citizenid, pv.vehicle, pv.plate,
+               (p.last_logged_out IS NOT NULL AND p.last_logged_out < NOW() - INTERVAL ? DAY) AS inaktiv
+        FROM ds_fahrzeugpapiere f
+        JOIN player_vehicles pv ON pv.id = f.vehicle_id
+        JOIN players p ON p.citizenid = pv.citizenid
+        WHERE f.versicherung IS NOT NULL AND (f.versicherung_bezahlt IS NULL OR f.versicherung_bezahlt <= NOW() - INTERVAL ? DAY)
+    ]], { V.inactiveDays, V.intervalDays }) or {}
+    for _, row in ipairs(due) do
+        local online = exports.qbx_core:GetPlayerByCitizenId(row.citizenid)
+        if tonumber(row.inaktiv) == 1 and not online then
+            MySQL.update.await('UPDATE ds_fahrzeugpapiere SET versicherung_bezahlt = NOW() WHERE vehicle_id = ?', { row.vehicle_id })
+        else
+            local preis = beitrag(row.versicherung, row.vehicle)
+            local plate = qbx.string.trim(row.plate)
+            local paid = exports.qbx_core:GetMoney(row.citizenid, 'bank') ~= nil
+                and (exports.qbx_core:GetMoney(row.citizenid, 'bank') or 0) >= preis
+                and exports.qbx_core:RemoveMoney(row.citizenid, 'bank', preis, ('Kfz-Versicherung (%s)'):format(plate))
+            if paid then
+                MySQL.update.await('UPDATE ds_fahrzeugpapiere SET versicherung_bezahlt = NOW() WHERE vehicle_id = ?', { row.vehicle_id })
+            else
+                MySQL.update.await('UPDATE ds_fahrzeugpapiere SET versicherung = NULL WHERE vehicle_id = ?', { row.vehicle_id })
+                log('fahrzeug', ('Versicherung für %s wegen Nichtzahlung gekündigt'):format(plate))
+            end
+            if online then
+                lib.notify(online.PlayerData.source, {
+                    title = 'Kfz-Versicherung', duration = 12000, type = paid and 'inform' or 'error',
+                    description = paid and ('Beitrag für %s abgebucht: %s.'):format(plate, formatMoney(preis))
+                        or ('Beitrag für %s konnte nicht abgebucht werden – Versicherungsschutz erloschen!'):format(plate),
+                })
+            end
+        end
+    end
+end
+
+CreateThread(function()
+    Wait(90000)
+    while true do
+        local ok, err = pcall(beitraegeEinziehen)
+        if not ok then print(('^1[ds_zulassung] Versicherung: %s^7'):format(err)) end
+        Wait(Config.Versicherung.checkMinutes * 60000)
+    end
 end)
 
 AddEventHandler('playerDropped', function()

@@ -7,14 +7,68 @@ local function formatMoney(amount)
 end
 
 local openOffice
+local openVehicle
 
-local function openVehicle(v, fees)
+local function papiereText(info)
+    local zul = info.zugelassen and '✅ zugelassen' or (info.kurzzeit and ('⏳ Kurzzeitkennzeichen bis %s'):format(info.kurzzeit) or '❌ nicht zugelassen')
+    local ver = info.versicherung and ('✅ %s'):format(info.versicherung) or '❌ keine'
+    local hu = (info.huGueltig and '✅ bis ' or '❌ abgelaufen seit ') .. info.hu
+    return zul, ver, hu
+end
+
+local function openPapiere(v, fees)
+    local info, tarife, gebuehr, intervall = lib.callback.await('ds_zulassung:server:papiere', false, v.id)
+    if not info then return notify('Du bist zu weit vom Schalter entfernt.', 'error') end
+    local zul, ver, hu = papiereText(info)
+    local options = {
+        { title = 'Zulassung', description = zul, icon = 'id-card', readOnly = true },
+        { title = 'Versicherung', description = ver, icon = 'shield-halved', readOnly = true },
+        { title = 'Hauptuntersuchung (HU)', description = hu .. ' · HU in der Werkstatt oder an der Prüfstelle (LS Customs)', icon = 'clipboard-check', readOnly = true },
+    }
+    for _, t in ipairs(tarife) do
+        options[#options + 1] = {
+            title = (info.tarif == t.key and '✓ ' or '') .. ('Versicherung: %s'):format(t.label),
+            description = ('%s alle %d Tage · %s'):format(formatMoney(t.beitrag), intervall, t.leistung),
+            icon = 'shield', disabled = info.tarif == t.key,
+            onSelect = function()
+                local ok, msg = lib.callback.await('ds_zulassung:server:versichern', false, v.id, t.key)
+                notify(msg, ok and 'success' or 'error')
+                openPapiere(v, fees)
+            end,
+        }
+    end
+    if info.zugelassen then
+        options[#options + 1] = { title = 'Fahrzeug abmelden (stilllegen)', description = 'Keine Kfz-Steuer mehr, Fahren nicht erlaubt', icon = 'ban', onSelect = function()
+            local ok, msg = lib.callback.await('ds_zulassung:server:abmelden', false, v.id)
+            notify(msg, ok and 'success' or 'error')
+            openPapiere(v, fees)
+        end }
+    else
+        options[#options + 1] = { title = 'Fahrzeug zulassen', description = ('Gebühr %s · braucht Versicherung und gültige HU'):format(formatMoney(gebuehr)), icon = 'stamp', onSelect = function()
+            local ok, msg = lib.callback.await('ds_zulassung:server:zulassen', false, v.id)
+            notify(msg, ok and 'success' or 'error')
+            openPapiere(v, fees)
+        end }
+        if info.tarif then
+            options[#options + 1] = { title = 'Versicherung kündigen', icon = 'file-circle-xmark', onSelect = function()
+                local ok, msg = lib.callback.await('ds_zulassung:server:kuendigen', false, v.id)
+                notify(msg, ok and 'success' or 'error')
+                openPapiere(v, fees)
+            end }
+        end
+    end
+    lib.registerContext({ id = 'ds_zulassung_papiere', title = ('Papiere · %s'):format(v.plate), menu = 'ds_zulassung_vehicle', options = options })
+    lib.showContext('ds_zulassung_papiere')
+end
+
+openVehicle = function(v, fees)
     lib.registerContext({
         id = 'ds_zulassung_vehicle',
         title = ('%s · %s'):format(v.label, v.plate),
         menu = 'ds_zulassung_main',
         options = {
             { title = 'Status', description = v.state, icon = 'circle-info', readOnly = true },
+            { title = 'Zulassung, Versicherung & HU', description = 'Zulassen, abmelden, Versicherung abschließen', icon = 'file-contract', arrow = true, onSelect = function() openPapiere(v, fees) end },
             {
                 title = 'Wunschkennzeichen',
                 description = v.inGarage and ('Gebühr %s – alte Schlüssel werden ungültig'):format(formatMoney(fees.wunschkennzeichen))
@@ -158,3 +212,32 @@ end
 AddEventHandler('onResourceStop', function(resource)
     if resource == cache.resource and clerk and DoesEntityExist(clerk) then DeleteEntity(clerk) end
 end)
+
+---------------------------------------------------------------------------
+-- Polizei: Fahrzeugpapiere am Fahrzeug prüfen
+---------------------------------------------------------------------------
+
+local function isCopOnDuty()
+    local job = exports.qbx_core:GetPlayerData()?.job
+    return job and job.type == 'leo' and job.onduty
+end
+
+exports.ox_target:addGlobalVehicle({
+    {
+        name = 'ds_zulassung_kontrolle', icon = 'fa-solid fa-file-contract', label = 'Fahrzeugpapiere prüfen', distance = 3.0,
+        canInteract = function() return isCopOnDuty() and not cache.vehicle end,
+        onSelect = function(data)
+            local res = lib.callback.await('ds_zulassung:server:kontrolle', false, VehToNet(data.entity))
+            if not res then return end
+            local content
+            if res.owner and res.owner.papiere then
+                local zul, ver, hu = papiereText(res.owner.papiere)
+                content = ('**%s** – %s  \nHalter: %s (%s)\n\nZulassung: %s  \nVersicherung: %s  \nHU: %s'):format(
+                    res.plate, res.owner.vehicle, res.owner.name, res.owner.citizenid, zul, ver, hu)
+            else
+                content = ('**%s**\n\nKein Eintrag im Fahrzeugregister (NPC-Fahrzeug oder gestohlenes Kennzeichen?).'):format(res.plate)
+            end
+            lib.alertDialog({ header = 'Fahrzeugkontrolle', content = content, centered = true })
+        end,
+    },
+})

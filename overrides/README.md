@@ -22,7 +22,7 @@ Regeln:
 | `[qbx]/qbx_adminmenu/server/main.lua` | Fahrzeug-Spawn gibt temporären Schlüssel über `ds_vehiclekeys` | wie oben |
 | `[ox]/ox_inventory/data/licenses.lua` | leer | Waffenschein war für $5.000 ohne Prüfung bei Ammu-Nation kaufbar; Lizenzen laufen über `ds_dokumente` |
 | `[qbx]/qbx_core/shared/jobs.lua` | Gehälter laut `docs/WIRTSCHAFT.md`; Polizei/Rettungsdienst `defaultDuty = false`; Müllabfuhr/Busfahrer/LKW-Fahrer deutsch + Dienst nur in der Schicht; neuer Job `paketdienst` | Wirtschaft; Gehalt nur nach Dienstbeginn |
-| `[qbx]/qbx_garages/config/server.lua` | Abschleppgebühr aus dem Autohauspreis (`ds_vehicleshop`), max. $5.000 | Qbox-Listenpreise passen nicht mehr |
+| `[qbx]/qbx_garages/config/server.lua` | Abschleppgebühr aus dem Autohauspreis (`ds_vehicleshop`), max. $5.000; Teilkasko halbiert, Vollkasko erlässt sie (`ds_zulassung`) | Qbox-Listenpreise passen nicht mehr; Versicherung soll etwas bringen |
 | `[qbx]/qbx_smallresources/qbx_crouch/client.lua` | Ducken-Taste (K) entfernt | K öffnet in ox_inventory Kofferraum/Handschuhfach; Ducken gibt es über scully_emotemenu (Strg) |
 | `[qbx]/qbx_hud/config/client.lua`, `[qbx]/qbx_hud/html/styles.css` | km/h statt MPH; Stress ohne Gurt ab 80 km/h | Deutsche Einheiten |
 | `[qbx]/qbx_garages/config/client.lua` | `engineOn = false` | Realismus: Motor startet man selbst mit [G] |

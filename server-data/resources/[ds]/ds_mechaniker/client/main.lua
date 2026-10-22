@@ -335,6 +335,40 @@ local function notdienstWerkstatt()
     Notify(msg, ok and 'success' or 'error', 'Notdienst')
 end
 
+local function huPruefstelle()
+    local veh = cache.vehicle
+    if not veh or cache.seat ~= -1 then return end
+    local answer = lib.alertDialog({
+        header = 'Prüfstelle – Hauptuntersuchung',
+        content = ('Der Prüfer kontrolliert Motor, Karosserie, Bremsen, Reifen, Kühlung, Öl und Getriebe. Bei erheblichen Mängeln gibt es keine Plakette – die Gebühr wird trotzdem fällig.\n\n**Gebühr: %s**'):format(money(Config.HU.npcPreis)),
+        centered = true, cancel = true, labels = { confirm = 'HU machen', cancel = 'Abbrechen' },
+    })
+    if answer ~= 'confirm' then return end
+    TaskLeaveVehicle(cache.ped, veh, 0)
+    Wait(2000)
+    FreezeEntityPosition(veh, true)
+    local ped = spawnWorker(veh, false)
+    local done = lib.progressBar({ duration = Config.HU.dauer, label = 'Der Prüfer untersucht das Fahrzeug …', canCancel = true, disable = { car = true, combat = true } })
+    FreezeEntityPosition(veh, false)
+    dismissWorker(ped, veh)
+    if not done then return Notify('Abgebrochen.', 'error', 'Prüfstelle') end
+    TaskEnterVehicle(cache.ped, veh, 5000, -1, 1.0, 1, 0)
+    Wait(3000)
+    local ok, msg = lib.callback.await('ds_mechaniker:server:huNpc', false, VehToNet(veh))
+    lib.notify({ title = 'Prüfstelle', description = msg, type = ok and 'success' or 'error', duration = 12000 })
+end
+
+local function openPruefstelle()
+    lib.registerContext({
+        id = 'ds_mech_pruefstelle', title = 'Los Santos Customs',
+        options = {
+            { title = 'Hauptuntersuchung (HU)', description = ('Prüfstelle · %s'):format(money(Config.HU.npcPreis)), icon = 'clipboard-check', onSelect = function() CreateThread(huPruefstelle) end },
+            { title = 'Werkstatt-Notdienst', description = 'Nur wenn kein Mechaniker im Dienst ist – repariert das Nötigste', icon = 'wrench', onSelect = function() CreateThread(notdienstWerkstatt) end },
+        },
+    })
+    lib.showContext('ds_mech_pruefstelle')
+end
+
 for _, ort in ipairs(Config.Notdienst.orte) do
     local shown = false
     lib.points.new({
@@ -342,9 +376,9 @@ for _, ort in ipairs(Config.Notdienst.orte) do
         distance = Config.Notdienst.radius,
         nearby = function()
             local show = cache.vehicle and cache.seat == -1
-            if show and not shown then lib.showTextUI('[E] Werkstatt-Notdienst', { icon = 'wrench' }) shown = true end
+            if show and not shown then lib.showTextUI('[E] Prüfstelle & Notdienst', { icon = 'wrench' }) shown = true end
             if not show and shown then lib.hideTextUI() shown = false end
-            if show and IsControlJustReleased(0, 38) then CreateThread(notdienstWerkstatt) end
+            if show and IsControlJustReleased(0, 38) then openPruefstelle() end
         end,
         onExit = function() if shown then lib.hideTextUI() shown = false end end,
     })

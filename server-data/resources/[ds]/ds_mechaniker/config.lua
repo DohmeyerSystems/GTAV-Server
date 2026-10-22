@@ -46,6 +46,13 @@ Config.Teile = {
 -- Nach Fehlbetankung (ds_tankstelle): Tank abpumpen, auch unterwegs, ohne Ersatzteile
 Config.TankAbpumpen = { key = 'tank', label = 'Tank abpumpen (Fehlbetankung)', dauer = 20000, lohn = 250, anim = 'unten' }
 
+-- Hauptuntersuchung (HU): in der Werkstatt durch Mechaniker ab Rang `minRang`, oder an der Prüfstelle (NPC) in LS Customs.
+-- Bestanden, wenn kein Bauteil unter `minimum` liegt. Gültigkeit stellt ds_zulassung ein.
+Config.HU = {
+    minRang = 2, gebuehr = 120, npcPreis = 150, dauer = 30000,
+    minimum = { motor = 60, karosserie = 50, bremsen = 40, reifen = 30, kuehlung = 30, oel = 10, getriebe = 30 },
+}
+
 -- Werkzeug, das Mechaniker für jede Reparatur dabeihaben müssen (wird nicht verbraucht)
 Config.Werkzeug = 'werkzeugkasten'
 

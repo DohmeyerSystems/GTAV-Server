@@ -638,6 +638,56 @@ lib.callback.register('ds_mechaniker:server:notdienstFertig', function(src)
     return true, ('Erledigt. %s bezahlt.'):format(money(job.preis))
 end)
 
+---------------------------------------------------------------------------
+-- Hauptuntersuchung (HU)
+---------------------------------------------------------------------------
+
+local function huMaengel(veh)
+    local state = ensureZustand(veh)
+    local maengel = {}
+    for _, teil in ipairs(Config.Teile) do
+        local min = Config.HU.minimum[teil.key]
+        local wert = wertVon(veh, state, teil.key)
+        if min and wert < min then maengel[#maengel + 1] = ('%s %d %% (min. %d %%)'):format(teil.label, wert, min) end
+    end
+    return maengel
+end
+
+local function huDurchfuehren(veh)
+    local id = vehicleId(veh)
+    if not id then return false, 'Das Fahrzeug steht nicht im Fahrzeugregister (kein Spielerfahrzeug).' end
+    if GetResourceState('ds_zulassung') ~= 'started' then return false, 'Zulassungsstelle nicht erreichbar.' end
+    local maengel = huMaengel(veh)
+    if #maengel > 0 then return false, ('HU nicht bestanden – erhebliche Mängel: %s'):format(table.concat(maengel, ', ')) end
+    local bis = exports.ds_zulassung:SetHU(id)
+    return true, ('HU bestanden – neue Plakette, gültig bis %s.'):format(bis)
+end
+
+lib.callback.register('ds_mechaniker:server:hu', function(src, netId)
+    local ok, player = isMechanic(src)
+    if not ok then return false, 'Nur Mechaniker im Dienst.' end
+    if player.PlayerData.job.grade.level < Config.HU.minRang then return false, 'Die HU dürfen erst Mechaniker ab Rang 2 abnehmen.' end
+    if not inWerkstatt(src) then return false, 'Die HU geht nur in der Werkstatt.' end
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return false, 'Fahrzeug nicht gefunden.' end
+    local passed, msg = huDurchfuehren(veh)
+    arbeit[src] = arbeit[src] or {}
+    table.insert(arbeit[src], { text = passed and 'Hauptuntersuchung' or 'Hauptuntersuchung (nicht bestanden)', betrag = Config.HU.gebuehr })
+    log(('%s: HU %s – %s'):format(charName(src), passed and 'bestanden' or 'nicht bestanden', GetVehicleNumberPlateText(veh)), { source = src })
+    return passed, msg
+end)
+
+lib.callback.register('ds_mechaniker:server:huNpc', function(src, netId)
+    local veh = vehicleFromNet(netId)
+    if not veh or GetPedInVehicleSeat(veh, -1) ~= GetPlayerPed(src) then return false, 'Fahr mit dem Fahrzeug vor.' end
+    if not naechsterNotdienst(GetEntityCoords(veh)) then return false, 'Hier ist keine Prüfstelle.' end
+    if not vehicleId(veh) then return false, 'Das Fahrzeug steht nicht im Fahrzeugregister.' end
+    if not bezahlen(src, Config.HU.npcPreis, 'Hauptuntersuchung (Prüfstelle)') then return false, 'Du hast nicht genug Geld.' end
+    local passed, msg = huDurchfuehren(veh)
+    log(('%s: HU an der Prüfstelle %s – %s'):format(charName(src), passed and 'bestanden' or 'nicht bestanden', GetVehicleNumberPlateText(veh)), { source = src })
+    return passed, msg
+end)
+
 exports('notfallkit', function(event, _, inventory)
     if event ~= 'usingItem' then return end
     local src = inventory.id

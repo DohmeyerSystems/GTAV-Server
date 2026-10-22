@@ -135,6 +135,8 @@ local function deliverVehicle(buyerSrc, entry)
     end
 
     exports.ds_vehiclekeys:GiveKeyItem(buyerSrc, plate, vehicleLabel(entry))
+    -- Neuwagen: Kurzzeitkennzeichen, Versicherung + Zulassung macht der Käufer an der Zulassungsstelle
+    if GetResourceState('ds_zulassung') == 'started' then exports.ds_zulassung:Neuwagen(vehicleId) end
     return plate
 end
 

@@ -53,6 +53,7 @@ button { cursor: pointer; border: 0; background: none; }
 .chip.no { color: var(--bad); border-color: rgba(255, 92, 108, .5); }
 .close { padding: 9px 14px; border-radius: 12px; background: var(--glass); border: 1px solid var(--stroke); font-weight: 600; color: var(--muted); display: flex; gap: 8px; align-items: center; }
 .close:hover { background: var(--glass-2); }
+.close.hu { color: var(--text); border-color: rgba(34, 211, 238, .5); }
 kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--stroke); }
 
 .body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: 0; }

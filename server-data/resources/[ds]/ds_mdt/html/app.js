@@ -378,7 +378,13 @@ function renderVehicleSearch(initial) {
         result.replaceChildren();
         if (!v) return result.appendChild(emptyText('Ungültiges Kennzeichen.'));
         const banner = v.warrant ? el('div', 'banner red', `⚠ FAHNDUNG #${v.warrant.id}: ${v.warrant.grund}`) : null;
-        const ownerRows = v.owner ? [['Fahrzeug', v.owner.vehicle], ['Halter', v.owner.name], ['Bürger-ID', v.owner.citizenid]] : [['Halter', 'Nicht zugelassen (NPC/gestohlen?)']];
+        const pap = v.owner && v.owner.papiere;
+        const ownerRows = v.owner ? [['Fahrzeug', v.owner.vehicle], ['Halter', v.owner.name], ['Bürger-ID', v.owner.citizenid]] : [['Halter', 'Nicht im Register (NPC/gestohlen?)']];
+        if (pap) {
+            ownerRows.push(['Zulassung', pap.zugelassen ? 'zugelassen' : (pap.kurzzeit ? `Kurzzeitkennzeichen bis ${pap.kurzzeit}` : '⚠ NICHT ZUGELASSEN')]);
+            ownerRows.push(['Versicherung', pap.versicherung || '⚠ KEINE']);
+            ownerRows.push(['HU', pap.huGueltig ? `gültig bis ${pap.hu}` : `⚠ abgelaufen (${pap.hu})`]);
+        }
         const history = el('div', 'list');
         for (const h of asArray(v.history)) append(history, append(el('div', 'item'), append(el('div', 'main'), el('div', 'title', `${h.von} → ${h.an}`), el('div', 'meta', h.datum))));
         append(result, banner,

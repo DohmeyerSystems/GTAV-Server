@@ -112,7 +112,7 @@ local function openVehicle(entry, category)
             },
             {
                 title = 'Kaufen',
-                description = 'Bezahlung per Bankkonto, Schlüssel und Zulassung inklusive',
+                description = 'Bezahlung per Bankkonto, Schlüssel inklusive. Danach: Versicherung + Zulassung an der Zulassungsstelle',
                 icon = 'cart-shopping',
                 onSelect = function()
                     local confirm = lib.alertDialog({
@@ -125,7 +125,7 @@ local function openVehicle(entry, category)
                     if confirm ~= 'confirm' then return openVehicle(entry, category) end
                     clearPreview()
                     local ok, result = lib.callback.await('ds_vehicleshop:server:buy', false, entry.model)
-                    notify(ok and ('Gekauft! Kennzeichen %s – der Schlüssel ist in deinem Inventar.'):format(result) or result, ok and 'success' or 'error')
+                    notify(ok and ('Gekauft! Kurzzeitkennzeichen %s (3 Tage gültig), Schlüssel im Inventar. Jetzt zur Zulassungsstelle: Versicherung abschließen und zulassen.'):format(result) or result, ok and 'success' or 'error')
                 end,
             },
         },

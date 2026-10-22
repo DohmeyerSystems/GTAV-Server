@@ -287,6 +287,21 @@ RegisterNUICallback('reparieren', function(data, cb)
     end)
 end)
 
+RegisterNUICallback('hu', function(_, cb)
+    cb(true)
+    if not diag then return end
+    closeDiagnose()
+    CreateThread(function()
+        if lib.progressBar({ duration = Config.HU.dauer, label = 'Hauptuntersuchung: Bremsen, Licht, Fahrwerk, Abgase …', canCancel = true,
+            disable = { move = true, car = true, combat = true }, anim = { dict = 'amb@world_human_clipboard@male@idle_a', clip = 'idle_c', flag = 49 } }) then
+            local ok, msg = lib.callback.await('ds_mechaniker:server:hu', false, diag.netId)
+            lib.notify({ title = 'Hauptuntersuchung', description = msg, type = ok and 'success' or 'error', duration = 12000 })
+        end
+        local fresh = loadDiagnose()
+        if fresh then showDiagnose(fresh) else diag = nil end
+    end)
+end)
+
 RegisterNUICallback('rechnungDaten', function(_, cb)
     cb(lib.callback.await('ds_mechaniker:server:rechnungDaten', false) or { arbeiten = {}, leute = {} })
 end)
