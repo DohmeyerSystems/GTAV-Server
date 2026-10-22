@@ -190,10 +190,14 @@ return {
 			{ name = 'nahtset', price = 20 },
 			{ name = 'gips', price = 25 },
 		}, locations = {
-			vec3(306.3687, -601.5139, 43.28406)
+			vec3(306.3687, -601.5139, 43.28406),
+			vec3(1833.82, 3677.39, 34.28), -- [ds_medical] Sandy Shores (Reihenfolge = Config.Wachen)
+			vec3(-255.32, 6320.69, 32.43), -- [ds_medical] Paleto Bay
 		}, targets = {
 			-- [ds_medical] ohne Target ist der Schrank bei inventory:target true nicht nutzbar
-			{ loc = vec3(306.37, -601.51, 43.28), length = 1.0, width = 1.0, heading = 0.0, minZ = 42.8, maxZ = 44.3, distance = 2.0 }
+			{ loc = vec3(306.37, -601.51, 43.28), length = 1.0, width = 1.0, heading = 0.0, minZ = 42.8, maxZ = 44.3, distance = 2.0 },
+			{ loc = vec3(1833.82, 3677.39, 34.28), length = 1.0, width = 1.0, heading = 0.0, minZ = 33.8, maxZ = 35.3, distance = 2.0 },
+			{ loc = vec3(-255.32, 6320.69, 32.43), length = 1.0, width = 1.0, heading = 0.0, minZ = 31.9, maxZ = 33.4, distance = 2.0 },
 		}
 	},
 

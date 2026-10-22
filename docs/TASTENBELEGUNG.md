@@ -74,7 +74,11 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 |---|---|---|
 | **F7** | Polizei-Computer (MDT) | ds_mdt |
 | **F9** | Notfallknopf | ds_police |
-| **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
+| **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Tragen (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
+| **G** | Beim Tragen: absetzen · getragen/auf der Trage (wach): losreißen/aufstehen · Trage schieben: abstellen | ds_medical |
+| **Linke Alt-Taste** am RTW/KTW | Trage herausnehmen / ausladen | ds_medical |
+| **Linke Alt-Taste** an der Trage | Schieben, Patient auflegen/herunternehmen, in den RTW laden, verstauen | ds_medical |
+| **E** in der Wache | Umkleide, Lager, Materialschrank, Fuhrpark, Hubschrauber (Pillbox-Dach) | ds_medical |
 
 ## Mechaniker (im Dienst)
 

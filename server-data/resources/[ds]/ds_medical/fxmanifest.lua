@@ -3,19 +3,24 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_medical'
-description 'Bewusstlosigkeit, Rettungsdienst (Wiederbeleben, Notruf, Dienst), Krankenhaus-Respawn'
+description 'Bewusstlosigkeit, Rettungsdienst (Wiederbeleben, Notruf, Dienst, Wache, Fuhrpark, Tragen, Trage), Krankenhaus-Respawn'
 version '1.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
+    '@qbx_core/modules/lib.lua',
     'config/shared.lua',
 }
 
-client_script 'client/main.lua'
+client_scripts {
+    'client/main.lua',
+    'client/rettung.lua',
+}
 
 server_scripts {
     'config/server.lua',
     'server/main.lua',
+    'server/rettung.lua',
 }
 
 dependencies {

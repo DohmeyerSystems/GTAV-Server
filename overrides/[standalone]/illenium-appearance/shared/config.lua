@@ -958,6 +958,9 @@ Config.Outfits = {
     }
 }
 
+-- [ds_medical] Krankenhaus-Personal trägt dieselbe Dienstkleidung wie der Rettungsdienst
+Config.Outfits["krankenhaus"] = Config.Outfits["ambulance"]
+
 Config.InitialPlayerClothes = {
     Male = {
         Model = "mp_m_freemode_01",

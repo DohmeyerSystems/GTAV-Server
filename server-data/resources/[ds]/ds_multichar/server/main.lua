@@ -99,6 +99,11 @@ end)
 lib.callback.register('ds_multichar:server:loadCharacter', function(src, citizenid)
     if exports.qbx_core:GetPlayer(src) then return end -- schon eingeloggt
     if not (ownedCharacters[src] and ownedCharacters[src][citizenid]) then return end
+    -- derselbe Charakter nie zweimal gleichzeitig (z. B. Testclient mit derselben Lizenz)
+    if exports.qbx_core:GetPlayerByCitizenId(citizenid) then
+        lib.notify(src, { description = 'Dieser Charakter ist bereits eingeloggt – bitte einen anderen wählen.', type = 'error' })
+        return
+    end
 
     if not exports.qbx_core:Login(src, citizenid) then return end
     log('charakter', 'Charakter geladen', { source = src })

@@ -55,3 +55,6 @@ Regeln:
 | `[ox]/ox_inventory/data/items.lua`, `shops.lua`, `web/images/rucksack_*.png` | Rucksäcke `rucksack_klein` / `_mittel` / `_gross` (24/7, YouTool, Ammu-Nation) | `ds_rucksack` |
 | `[ox]/ox_inventory/client_ds_rucksack.lua`, `fxmanifest.lua`, `web/build/*` (Patch in `scripts/ox_inventory_koerper/koerper-panel.patch`) | Drittes Fenster im Inventar (getragener Rucksack, rechts unten); Rechtsklick auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager zeigt ihn dort | `ds_rucksack` |
 | `[ox]/ox_inventory/modules/inventory/server.lua` | „Zweites Inventar“ je Spieler (`exports.ox_inventory:SetZweit(spieler, invId)`), Verschieben mit Typ `zweit` in `swapItems`, wird beim Schließen mit geschlossen | Drei Inventare gleichzeitig (`ds_rucksack`). **Nach jedem ox_inventory-Update** die markierten `[ds_rucksack]`-Stellen neu einpflegen |
+| `[qbx]/qbx_core/config/server.lua` | `checkDuplicateLicense` per Convar `ds_testclient` abschaltbar (Standard an) | Zweiter Testclient auf demselben PC (`ds_medical`-Tests) |
+| `[standalone]/illenium-appearance/shared/config.lua` | Dienstkleidung des Rettungsdienstes auch für den Job `krankenhaus` | `ds_medical` Umkleide |
+| `[ox]/ox_inventory/data/shops.lua` | Materialschrank (Medicine) zusätzlich in Sandy Shores und Paleto Bay | `ds_medical` Wachen |

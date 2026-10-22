@@ -81,6 +81,49 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 - Ausloggen während der Bewusstlosigkeit bringt nichts: Zustand und Restzeit werden im Charakter gespeichert.
 - Rettungsdienst-Job zuweisen: `/setjob <id> ambulance <rang 0-4>` (qbx_core). Dienst an/aus: `[E]` am Empfang der Krankenhäuser.
 
+### Wache und Ausrüstung (Rettungsdienst und Krankenhaus)
+An jedem Krankenhaus (Pillbox, Sandy, Paleto; Koordinaten in `config/shared.lua` → `Config.Wachen`, bitte ingame prüfen):
+- **Umkleide:** Dienstkleidung (auch für den Krankenhaus-Job), gespeicherte Outfits, Zivilkleidung.
+- **Lager:** gemeinsames Lager je Wache (60 Fächer, 300 kg).
+- **Materialschrank:** Verbandsmaterial, Infusionen, Gips usw.
+- **Fuhrpark:**
+
+  | Fahrzeug | Wer |
+  |---|---|
+  | Rettungswagen (RTW) mit Trage | Rettungsdienst ab Rang 0 |
+  | Notarzteinsatzfahrzeug (NEF) | Notarzt ab Rang 3 |
+  | Rettungshubschrauber (RTH) | Notarzt ab Rang 3, nur Pillbox-Dach |
+  | Krankentransport (KTW) mit Trage | Krankenhaus ab Rang 1 |
+
+  Bei der Rückgabe wird die Trage mit entsorgt.
+
+### Personen tragen (alle)
+- Linke Alt-Taste an einer Person → **Tragen** (Feuerwehrgriff).
+- Bewusstlose oder gefesselte Personen werden ohne Nachfrage getragen. Wache Personen müssen zustimmen (15 Sekunden Zeit).
+- **[G]** setzt ab. Wache Getragene können sich mit [G] losreißen.
+- Beim Tragen geht kein Sprinten, kein Schießen und kein Einsteigen.
+
+### Trage (Rettungsdienst/Krankenhaus im Dienst)
+1. Am RTW/KTW (Linke Alt-Taste): **Trage herausnehmen**. Du schiebst sie sofort; [G] stellt sie ab.
+2. An der Trage: **Patient auflegen** (Person in max. 4 m; wache Personen müssen zustimmen; übernimmt auch von Tragen/Eskortieren).
+3. An der Trage: **In den Rettungswagen laden**. Der Patient fährt liegend mit. Am Ziel: am Fahrzeug **Trage ausladen**.
+4. **Patient herunternehmen** bzw. wache Patienten stehen mit [G] selbst auf.
+5. **Trage verstauen** am eigenen Fahrzeug.
+
+Trage-Modell und Positionen (Schieben, Patient, im Fahrzeug) stehen in `Config.Trage`. Ich habe dafür ein Krankenhausbett-Modell aus GTA gewählt, weil es keine echte Rolltrage im Spiel gibt. Die Offsets sind Schätzungen und müssen ingame justiert werden.
+
+### Allein testen (Team)
+| Befehl | Wirkung |
+|---|---|
+| `/verletzen zone art [stufe] [id]` | Verletzung zufügen, z. B. `/verletzen bein_l bruch 3`. Zonen: kopf, brust, bauch, arm_l, arm_r, bein_l, bein_r. Arten: prellung, schnitt, schuss, bruch, verbrennung |
+| `/bewusstlos [id]` | sofort bewusstlos werden |
+| `/medtest` | Testmodus: Fachbehandlungen (Naht, Gips, Infusion …) auch an dir selbst in der Körper-Ansicht (F3); Job Rettungsdienst/Krankenhaus im Dienst nötig |
+| `/revive [id]`, `/heilen [id]` | wieder aufwecken bzw. alles heilen |
+
+Rechte: `Config.TestRecht` (Standard `group.admin`).
+
+**Zweiter Spieler auf demselben PC:** FiveM lässt sich meines Wissens mit `-cl2` ein zweites Mal starten (Verknüpfung auf `FiveM.exe -cl2`). Beide Clients haben dieselbe Rockstar-Lizenz. Damit qbx_core den zweiten nicht wegen doppelter Lizenz rauswirft, auf dem **Testserver** `set ds_testclient true` setzen (z. B. in `secrets.cfg`), danach neu starten. Jeder Client wählt einen anderen Charakter; derselbe Charakter kann nicht doppelt eingeloggt sein. Auf dem öffentlichen Server **nicht** setzen.
+
 Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin`). Admins: `add_principal identifier.fivem:<id> group.admin` in `secrets.cfg`.
 
 ## Rechnungen und Bußgelder (`ds_billing`)

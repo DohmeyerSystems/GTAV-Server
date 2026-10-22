@@ -16,7 +16,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Tod: Bewusstlosigkeit, 10 Min. bis Krankenhaus, nur illegale Items weg (`ds_medical`)
 - [x] Rettungsdienst: Notruf, Wiederbeleben, Dienst an/aus (`ds_medical`)
 - [x] Character Kill durch das Team mit Archiv (`ds_multichar`)
-- [ ] Rettungsdienst ausbauen: Behandeln von Verletzungen, Trage/Tragen, Fahrzeuge, Kleiderschrank, Lager
+- [x] Rettungsdienst ausbauen: Behandeln von Verletzungen (`ds_koerper`), Trage/Tragen, Fahrzeuge, Kleiderschrank, Lager (`ds_medical`)
+- [ ] Rettungsdienst: Wachen-Koordinaten und Trage-Offsets ingame prüfen; danach ggf. Krankenhausbetten, Einsatzannahme per Tablet
 - [x] Rechnungen und Bußgelder (`ds_billing`)
 - [ ] Bußgeldkatalog und Rettungsdienst-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`)
 - [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)

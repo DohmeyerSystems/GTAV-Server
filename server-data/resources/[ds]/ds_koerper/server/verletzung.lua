@@ -169,12 +169,15 @@ local function itemCount(src, item)
     return exports.ox_inventory:Search(src, 'count', item) or 0
 end
 
+---Testmodus (/medtest, Team): Fachbehandlungen auch an sich selbst, um allein testen zu können
+local function testmodus(src) return Player(src).state.ds_medtest == true end
+
 ---Welche Behandlungen kann `src` am Patienten `target` durchführen? (für die Oberfläche)
 local function behandlungenFuer(src, target)
     local list = {}
     -- Erste Hilfe (wer = 'selbst') darf jeder – an sich und an anderen; Fachbehandlungen nur Personal am Patienten
     for _, b in ipairs(Config.Behandlungen) do
-        local erlaubt = b.wer == 'selbst' or (src ~= target and darf(src, b, target))
+        local erlaubt = b.wer == 'selbst' or ((src ~= target or testmodus(src)) and darf(src, b, target))
         if erlaubt then
             list[#list + 1] = { key = b.key, label = b.label, global = b.global == true, arten = b.arten, item = b.item,
                 itemLabel = exports.ox_inventory:Items(b.item)?.label or b.item, vorhanden = itemCount(src, b.item),
@@ -315,6 +318,21 @@ exports('Stabilisieren', function(src)
 end)
 
 exports('GetZustand', function(src) return laden(src) end)
+
+---Verletzung hinzufügen (Testhilfe /verletzen, andere Resources)
+---@return boolean, string?
+exports('Verletzen', function(src, zone, art, stufe)
+    if not ZONEN[zone] then return false, 'Unbekannte Zone.' end
+    if not Config.Arten[art] then return false, 'Unbekannte Art.' end
+    stufe = math.max(1, math.min(3, math.floor(tonumber(stufe) or 1)))
+    local z = laden(src)
+    local liste = z.z[zone] or {}
+    if #liste >= 4 then table.remove(liste, 1) end
+    liste[#liste + 1] = { a = art, s = stufe, b = Config.Arten[art].blutung, v = false, t = now() }
+    z.z[zone] = liste
+    sync(src, true)
+    return true
+end)
 
 -- Admin: /heilen [id]
 lib.addCommand('heilen', {
