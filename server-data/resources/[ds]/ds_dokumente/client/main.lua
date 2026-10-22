@@ -196,13 +196,14 @@ end
 -- NPCs, Zonen, Blips
 ---------------------------------------------------------------------------
 
-local function spawnNpc(npc, options)
+---NPC mit ox_target-Optionen; zusätzlich "[E] …" in der Nähe (falls man ox_target nicht kennt)
+local function spawnNpc(npc, options, interact)
     local ped
     local point = lib.points.new({ coords = npc.coords.xyz, distance = 50.0 })
     function point:onEnter()
         local model = joaat(npc.model)
         lib.requestModel(model, 10000)
-        ped = CreatePed(4, model, npc.coords.x, npc.coords.y, npc.coords.z, npc.coords.w, false, true)
+        ped = CreatePed(4, model, npc.coords.x, npc.coords.y, npc.coords.z - 1.0, npc.coords.w, false, true)
         SetModelAsNoLongerNeeded(model)
         FreezeEntityPosition(ped, true)
         SetEntityInvincible(ped, true)
@@ -219,6 +220,27 @@ local function spawnNpc(npc, options)
     AddEventHandler('onResourceStop', function(resource)
         if resource == cache.resource and ped and DoesEntityExist(ped) then DeleteEntity(ped) end
     end)
+
+    if not interact then return end
+    local shown = false
+    lib.points.new({
+        coords = npc.coords.xyz,
+        distance = 3.5,
+        nearby = function()
+            if cache.vehicle then
+                if shown then lib.hideTextUI() shown = false end
+                return
+            end
+            if not shown then
+                lib.showTextUI(('[E] %s'):format(interact.label), { icon = interact.icon })
+                shown = true
+            end
+            if IsControlJustReleased(0, 38) then CreateThread(interact.onSelect) end
+        end,
+        onExit = function()
+            if shown then lib.hideTextUI() shown = false end
+        end,
+    })
 end
 
 local function addBlip(coords, sprite, color, label)
@@ -232,15 +254,58 @@ local function addBlip(coords, sprite, color, label)
     EndTextCommandSetBlipName(blip)
 end
 
+---Fahrschule: Ablauf wie im echten Leben – erst Theorie, dann Praxis
+local function openDrivingSchool()
+    local status = lib.callback.await('ds_dokumente:server:schoolStatus', false)
+    if not status then return end
+    local options = {
+        {
+            title = 'Ablauf',
+            description = '1. Theorieprüfung bestehen  →  2. Praktische Fahrprüfung  →  Führerschein ins Inventar',
+            icon = 'circle-info',
+            readOnly = true,
+        },
+    }
+    if status.licence then
+        options[#options + 1] = { title = 'Du hast bereits einen Führerschein.', icon = 'circle-check', readOnly = true }
+    else
+        local theoryText
+        if status.theory then
+            theoryText = 'Bestanden ✓'
+        elseif status.theoryCooldown > 0 then
+            theoryText = ('Neuer Versuch in %d Sekunden'):format(status.theoryCooldown)
+        else
+            theoryText = ('Gebühr %s · Fragen zu Verkehrsregeln'):format(formatMoney(Config.Fees.theory))
+        end
+        options[#options + 1] = {
+            title = '1. Theorieprüfung',
+            description = theoryText,
+            icon = status.theory and 'circle-check' or 'book',
+            disabled = status.theory or status.theoryCooldown > 0,
+            onSelect = function() runExam('theory') end,
+        }
+        options[#options + 1] = {
+            title = '2. Praktische Fahrprüfung',
+            description = status.theory
+                and ('Gebühr %s · Strecke abfahren, max. %d km/h, höchstens %d Fehler'):format(formatMoney(Config.Fees.practical), DS.speedLimit, DS.maxErrors)
+                or 'Erst nach bestandener Theorieprüfung möglich',
+            icon = status.theory and 'car' or 'lock',
+            disabled = not status.theory or status.practicalRunning,
+            onSelect = runPractical,
+        }
+    end
+    lib.registerContext({ id = 'ds_dokumente_fahrschule', title = DS.label, options = options })
+    lib.showContext('ds_dokumente_fahrschule')
+end
+
 spawnNpc(DS.npc, {
-    { name = 'ds_dok_theory', icon = 'fa-solid fa-book', label = ('Theorieprüfung (%s)'):format(formatMoney(Config.Fees.theory)), distance = 2.5, onSelect = function() runExam('theory') end },
-    { name = 'ds_dok_practical', icon = 'fa-solid fa-car', label = ('Praktische Prüfung (%s)'):format(formatMoney(Config.Fees.practical)), distance = 2.5, onSelect = runPractical },
-})
+    { name = 'ds_dok_school', icon = 'fa-solid fa-car', label = 'Fahrschule', distance = 3.0, onSelect = openDrivingSchool },
+}, { label = 'Fahrschule', icon = 'car', onSelect = openDrivingSchool })
 addBlip(DS.npc.coords, DS.blip.sprite, DS.blip.color, DS.label)
 
 spawnNpc(Config.CitizenOffice.npc, {
-    { name = 'ds_dok_office', icon = 'fa-solid fa-id-card', label = 'Bürgeramt: Ersatzdokumente', distance = 2.5, onSelect = openCitizenOffice },
-})
+    { name = 'ds_dok_office', icon = 'fa-solid fa-id-card', label = 'Bürgeramt: Ersatzdokumente', distance = 3.0, onSelect = openCitizenOffice },
+}, { label = 'Bürgeramt', icon = 'id-card', onSelect = openCitizenOffice })
 
 exports.ox_target:addSphereZone({
     coords = Config.WeaponOffice.coords,

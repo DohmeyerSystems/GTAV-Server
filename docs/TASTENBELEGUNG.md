@@ -13,7 +13,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **1 – 5** | Hotbar-Platz benutzen | ox_inventory |
 | **R** | Nachladen | ox_inventory |
 | **Linke Alt-Taste** (halten) | Interagieren (ox_target): Personen, Fahrzeuge, NPCs, Schalter | ox_target |
-| **E** | Interaktion an Markierungen (Schalter, Stationen, Taxi überspringen …) | verschiedene |
+| **E** | Interaktion an Markierungen und NPCs (Fahrschule, Bürgeramt, Einreise-Schalter, Taxi überspringen …) | verschiedene |
 | **Z** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
 | **M** | Handy | NPWD |
 | **F6** | Spieler-Tablet (Charakter, Rechnungen, Support, Tasten) | ds_tablet |

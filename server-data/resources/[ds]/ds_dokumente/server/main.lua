@@ -252,6 +252,19 @@ local function endPractical(src)
     return test
 end
 
+-- Stand der Fahrschule für das Menü (Theorie -> Praxis)
+lib.callback.register('ds_dokumente:server:schoolStatus', function(src)
+    local player = getPlayer(src)
+    if not player then return nil end
+    local wait = cooldowns[player.PlayerData.citizenid .. 'theory']
+    return {
+        licence = licences(src).driver == true,
+        theory = player.PlayerData.metadata.ds_fahrschule == 'theorie',
+        theoryCooldown = wait and wait > os.time() and (wait - os.time()) or 0,
+        practicalRunning = practical[src] ~= nil,
+    }
+end)
+
 lib.callback.register('ds_dokumente:server:startPractical', function(src)
     local player = getPlayer(src)
     if not player or practical[src] or not near(src, Config.DrivingSchool.npc.coords, 5.0) then return false end
