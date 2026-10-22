@@ -4,7 +4,7 @@
 // niemals über innerHTML – sonst könnte jemand über einen Rechnungsgrund HTML/JS einschleusen.
 
 const RESOURCE = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_tablet';
-const ACCENTS = ['#3b82f6', '#22c55e', '#a855f7', '#f59e0b', '#ef4444', '#14b8a6'];
+const ACCENTS = ['#7c5cff', '#22d3ee', '#ff5c8a', '#3ee08f', '#ffb547', '#3b82f6'];
 
 let state = null;
 
@@ -283,7 +283,7 @@ function applySettings() {
     document.documentElement.style.setProperty('--accent', s.accent);
     document.documentElement.style.setProperty('--accent-soft', hexToRgba(s.accent, 0.18));
     // Bei kleinen Auflösungen zusätzlich verkleinern, damit das Tablet immer ganz sichtbar ist
-    const fit = Math.min(1, window.innerWidth / 1180, window.innerHeight / 760);
+    const fit = Math.min(1, window.innerWidth / 1220, window.innerHeight / 780);
     document.documentElement.style.setProperty('--scale', (s.scale / 100) * fit);
 }
 

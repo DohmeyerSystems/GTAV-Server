@@ -32,7 +32,11 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
 
 /* ---------- Tablet ---------- */
 #app { position: fixed; inset: 0; display: grid; place-items: center; }
-.backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10, 8, 30, .35), rgba(4, 3, 14, .75)); animation: fade .4s both; }
+.backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10, 8, 30, .55), rgba(4, 3, 14, .85)); animation: fade .4s both; }
+.blob { position: absolute; width: 38vw; height: 38vw; border-radius: 50%; filter: blur(90px); opacity: .28; pointer-events: none; mix-blend-mode: screen; }
+.b1 { background: #7c5cff; left: 8vw; top: -12vw; animation: float 18s ease-in-out infinite; }
+.b2 { background: #22d3ee; right: 6vw; bottom: -16vw; animation: float 22s ease-in-out infinite reverse; }
+@keyframes float { 50% { transform: translate(4vw, 3vw); } }
 .device {
     position: relative; width: min(1320px, 94vw); height: min(800px, 90vh); padding: 14px; border-radius: 36px;
     background: linear-gradient(145deg, #23213a, #0b0c16); box-shadow: 0 50px 140px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 2px 0 rgba(255, 255, 255, .06);

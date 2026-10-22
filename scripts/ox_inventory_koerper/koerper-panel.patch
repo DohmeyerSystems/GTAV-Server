@@ -190,7 +190,7 @@ index b2226b1..5950841 100644
            <InventoryControl />
            <RightInventory />
 diff --git a/web/src/index.scss b/web/src/index.scss
-index c19acc2..4c3c0b8 100644
+index c19acc2..a93e159 100644
 --- a/web/src/index.scss
 +++ b/web/src/index.scss
 @@ -9,7 +9,7 @@ $secondaryColorDark: rgba(12, 12, 12, 0.8);
@@ -202,7 +202,7 @@ index c19acc2..4c3c0b8 100644
  $gridGap: 2px;
  $containerSize: calc(#{$gridRows} * #{$gridSize + 0.22vh} + #{$gridRows} * #{$gridGap});
  
-@@ -562,3 +562,150 @@ body.inv-dragging {
+@@ -562,3 +562,159 @@ body.inv-dragging {
    transform: translateY(200px);
    transition: all 200ms;
  }
@@ -220,6 +220,8 @@ index c19acc2..4c3c0b8 100644
 +$dsFont: 'Outfit', 'Roboto', 'Segoe UI', sans-serif;
 +$radius: 1.6vh;
 +
++@keyframes ds-fade { from { opacity: 0; } }
++@keyframes ds-float { 50% { transform: translate(4vw, 3vw); } }
 +@keyframes ds-rise { from { opacity: 0; transform: translateY(2.5vh) scale(0.98); } }
 +@keyframes ds-glow { 50% { box-shadow: 0 0 0 1px rgba($a2, 0.55), 0 0 2vh rgba($a2, 0.35); } }
 +
@@ -228,12 +230,19 @@ index c19acc2..4c3c0b8 100644
 +.inventory-wrapper {
 +  gap: 1.8vh;
 +  position: relative;
++  // Hintergrund wie in der Bank (ds_bank): dunkler Verlauf + violetter und cyaner Lichtschein
 +  &::before {
 +    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
++    background: radial-gradient(ellipse at center, rgba(10, 8, 30, 0.55), rgba(4, 3, 14, 0.85));
++    animation: ds-fade 0.4s both;
++  }
++  &::after {
++    content: ''; position: fixed; inset: -20vw; z-index: -1; pointer-events: none;
 +    background:
-+      radial-gradient(60vh 50vh at 18% 20%, rgba($a1, 0.22), transparent 70%),
-+      radial-gradient(60vh 50vh at 85% 85%, rgba($a2, 0.16), transparent 70%),
-+      radial-gradient(ellipse at center, rgba(8, 6, 24, 0.35), rgba(4, 3, 14, 0.78));
++      radial-gradient(19vw 19vw at calc(20vw + 27vw) calc(20vw + 7vw), $a1, transparent 100%),
++      radial-gradient(19vw 19vw at calc(100% - 20vw - 25vw) calc(100% - 20vw - 3vw), $a2, transparent 100%);
++    filter: blur(90px); opacity: 0.28; mix-blend-mode: screen;
++    animation: ds-float 20s ease-in-out infinite;
 +  }
 +}
 +

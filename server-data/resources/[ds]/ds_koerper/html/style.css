@@ -21,7 +21,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
 button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 
 #app { position: fixed; inset: 0; display: grid; place-items: center; transition: opacity .2s; }
-.backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10, 8, 30, .35), rgba(4, 3, 14, .8)); animation: fade .4s both; }
+.backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10, 8, 30, .55), rgba(4, 3, 14, .85)); animation: fade .4s both; }
+.blob { position: absolute; width: 38vw; height: 38vw; border-radius: 50%; filter: blur(90px); opacity: .28; pointer-events: none; mix-blend-mode: screen; }
+.b1 { background: #7c5cff; left: 8vw; top: -12vw; animation: float 18s ease-in-out infinite; }
+.b2 { background: #22d3ee; right: 6vw; bottom: -16vw; animation: float 22s ease-in-out infinite reverse; }
+@keyframes float { 50% { transform: translate(4vw, 3vw); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.97); } }
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } }

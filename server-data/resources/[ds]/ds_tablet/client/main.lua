@@ -1,7 +1,7 @@
 local isOpen = false
 
 local SETTINGS_KEY = 'ds_tablet:settings'
-local defaultSettings = { streamerMode = false, scale = 100, accent = '#3b82f6' }
+local defaultSettings = { streamerMode = false, scale = 100, accent = '#7c5cff' }
 
 local function loadSettings()
     local ok, saved = pcall(json.decode, GetResourceKvpString(SETTINGS_KEY) or '{}')
