@@ -15,8 +15,12 @@ end
 -- Hausnummern: Scandaten einmal laden (Raster wird hier nicht gebraucht)
 CreateThread(function()
     Wait(3000)
-    local ok, d = pcall(json.decode, LoadResourceFile(GetCurrentResourceName(), 'data/karte.json') or '')
-    if ok and type(d) == 'table' then
+    local d
+    for _, datei in ipairs({ 'data/karte.json', 'karte.json' }) do -- karte.json = Ausweichdatei des Servers
+        local ok, x = pcall(json.decode, LoadResourceFile(GetCurrentResourceName(), datei) or '')
+        if ok and type(x) == 'table' and x.knoten and (not d or (x.erstellt or '') > (d.erstellt or '')) then d = x end
+    end
+    if d then
         d.raster = nil
         Hausnummern.laden(d, false)
     end

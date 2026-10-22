@@ -8,31 +8,46 @@ local PLZ = json.decode(LoadResourceFile(RES, 'data/plz.json') or '{}') or {}
 -- Hausnummern: Daten laden bzw. berechnen und speichern
 ---------------------------------------------------------------------------
 
+---karte.json laden: data/karte.json, sonst Ausweichdatei karte.json im Resource-Ordner (die neuere zählt)
 local function datenLaden()
-    local ok, d = pcall(json.decode, LoadResourceFile(RES, 'data/karte.json') or '')
-    return ok and type(d) == 'table' and d or nil
+    local best
+    for _, datei in ipairs({ 'data/karte.json', 'karte.json' }) do
+        local ok, d = pcall(json.decode, LoadResourceFile(RES, datei) or '')
+        if ok and type(d) == 'table' and d.knoten and (not best or (d.erstellt or '') > (best.erstellt or '')) then best = d end
+    end
+    return best
 end
 
 local letzterScan -- bleibt im Speicher, falls das Speichern scheitert (/kartespeichern)
 
----data/karte.json schreiben; bei Fehler mit Grund (z. B. fehlende Schreibrechte)
+local function existiert(pfad)
+    local f = io.open(pfad, 'r')
+    if f then f:close() return 'ja' end
+    return 'nein'
+end
+
+---data/karte.json schreiben; klappt das nicht, Ausweichdatei karte.json im Resource-Ordner.
+---Bei Fehler mit Grund und Hinweis, welche Dateien der Server tatsächlich sieht.
 local function speichern(daten)
     local inhalt = json.encode(daten)
+    local basis = GetResourcePath(RES)
     if SaveResourceFile(RES, 'data/karte.json', inhalt, -1) then return true end
-    local ordner = ('%s/data'):format(GetResourcePath(RES))
-    local pfad = ordner .. '/karte.json'
-    local f, err = io.open(pfad, 'w')
-    if not f then
-        -- Ordner fehlt (unvollständiges Deploy?): anlegen und erneut versuchen
-        pcall(os.execute, ('mkdir -p "%s"'):format(ordner))
-        f, err = io.open(pfad, 'w')
+    local versuche = {}
+    for _, datei in ipairs({ 'data/karte.json', 'karte.json' }) do
+        if datei == 'karte.json' and SaveResourceFile(RES, datei, inhalt, -1) then
+            return true, nil, 'Gespeichert als karte.json im Resource-Ordner (data/ nicht beschreibbar).'
+        end
+        local pfad = ('%s/%s'):format(basis, datei)
+        local f, err = io.open(pfad, 'w')
+        if f then
+            f:write(inhalt)
+            f:close()
+            return true, nil, datei ~= 'data/karte.json' and 'Gespeichert als karte.json im Resource-Ordner (data/ nicht beschreibbar).' or nil
+        end
+        versuche[#versuche + 1] = tostring(err)
     end
-    if f then
-        f:write(inhalt)
-        f:close()
-        return true
-    end
-    return false, ('%s – %s'):format(pfad, tostring(err))
+    return false, ('%s | Server sieht: fxmanifest.lua=%s, data/plz.json=%s (Pfad %s)'):format(table.concat(versuche, ' | '),
+        existiert(basis .. '/fxmanifest.lua'), existiert(basis .. '/data/plz.json'), basis)
 end
 
 ---Abstände entlang der Straßen berechnen und in karte.json schreiben
@@ -43,7 +58,8 @@ local function hausnummernBerechnen(daten)
     daten.hausAbstand = Config.Hausnummern.abstand
     Hausnummern.laden(daten, true)
     letzterScan = daten
-    local ok, fehler = speichern(daten)
+    local ok, fehler, hinweis = speichern(daten)
+    if hinweis then print('[ds_karte] ' .. hinweis) end
     if not ok then
         local text = ('Speichern fehlgeschlagen: %s. Schreibrechte prüfen (Linux: sudo chown -R fivem:fivem <Repo>/server-data), dann /kartespeichern – ohne neuen Scan.'):format(fehler)
         print('[ds_karte] ' .. text)

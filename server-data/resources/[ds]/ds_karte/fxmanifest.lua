@@ -23,6 +23,7 @@ server_script 'server/main.lua'
 files {
     'data/plz.json',
     'data/karte.json',
+    'karte.json', -- Ausweichdatei, falls data/ auf dem Server nicht beschreibbar ist
     'html/karte.html',
     'html/karte.css',
     'html/karte.js',

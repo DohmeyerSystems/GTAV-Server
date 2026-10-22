@@ -521,7 +521,10 @@ function exportVorbereiten() {
 // ------------------------------------------------------------------ Laden
 async function laden() {
     try { PLZ = await (await fetch('../data/plz.json')).json(); } catch { PLZ = {}; }
-    try { D = await (await fetch('../data/karte.json')).json(); } catch { D = null; }
+    D = null;
+    for (const datei of ['../data/karte.json', '../karte.json']) { // karte.json = Ausweichdatei des Servers
+        try { const x = await (await fetch(datei)).json(); if (x && x.knoten && (!D || (x.erstellt || '') > (D.erstellt || ''))) D = x; } catch { /* fehlt */ }
+    }
     if (!D || !D.raster || !D.knoten) { D = null; $('#leer').classList.remove('weg'); }
     else {
         gelaendeBauen(); zonenBauen(); strassenBauen();
