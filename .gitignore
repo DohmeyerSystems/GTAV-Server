@@ -16,3 +16,21 @@ __pycache__/
 *.zip
 !server-data/resources/**/*.zip
 scripts/karte/ausgabe/
+
+# Große Spieldateien von MLOs/Fahrzeugen in [custom] (GitHub erlaubt max. 100 MB je Datei).
+# Sie bleiben nur auf dem Server – ins Repo kommen fxmanifest, Lua, Configs, Readmes.
+server-data/resources/\[custom\]/**/*.ytd
+server-data/resources/\[custom\]/**/*.ydr
+server-data/resources/\[custom\]/**/*.ydd
+server-data/resources/\[custom\]/**/*.yft
+server-data/resources/\[custom\]/**/*.ybn
+server-data/resources/\[custom\]/**/*.ymap
+server-data/resources/\[custom\]/**/*.ytyp
+server-data/resources/\[custom\]/**/*.ymf
+server-data/resources/\[custom\]/**/*.ycd
+server-data/resources/\[custom\]/**/*.ynv
+server-data/resources/\[custom\]/**/*.ynd
+server-data/resources/\[custom\]/**/*.ypt
+server-data/resources/\[custom\]/**/*.awc
+server-data/resources/\[custom\]/**/*.rpf
+server-data/resources/\[custom\]/**/*.fxap

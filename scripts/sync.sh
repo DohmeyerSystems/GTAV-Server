@@ -33,6 +33,12 @@ else
     git reset -q
     die "Darunter sind Geheimnisse oder Laufzeitdaten (secrets.cfg, .env, .sql, cache, Logs). Abgebrochen – bitte prüfen."
   fi
+  # GitHub lehnt Dateien über 100 MB ab – vorher abbrechen statt beim Push zu scheitern
+  gross="$(git diff --cached --name-only --diff-filter=AM -z | xargs -0 -r du -m 2>/dev/null | awk '$1 >= 95 { $1=""; print }')"
+  if [[ -n "$gross" ]]; then
+    git reset -q
+    die "Dateien über 95 MB (GitHub-Limit 100 MB):$gross – in .gitignore aufnehmen (Spieldateien in [custom] sind es schon)."
+  fi
   read -r -p "Diese Änderungen als \"$nachricht\" hochladen? [j/N] " antwort
   if [[ ! "$antwort" =~ ^[jJyY]$ ]]; then git reset -q; die "Abgebrochen, nichts hochgeladen."; fi
   git commit -q -m "$nachricht"
