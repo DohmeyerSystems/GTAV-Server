@@ -8,3 +8,12 @@ Hier kommen **eigene / zusätzliche Resources** hin (eigene Scripts, MLOs, Fahrz
 - Achtung bei gekauften/escrowed Scripts: Lizenz prüfen, bevor sie in ein (öffentliches) Repo kommen.
 - **Große Spieldateien** (`.ytd`, `.ybn`, `.ydr`, `.ymap`, `.ytyp`, `.fxap` …) kommen **nicht** ins Repo (`.gitignore`, GitHub-Limit 100 MB). Ins Repo kommen nur `fxmanifest.lua`, Lua, Configs und Readmes. Die Spieldateien liegen nur auf dem Server – **eine Sicherung davon separat aufbewahren** (z. B. das Original-Download-Archiv), sonst fehlen sie bei einem Neuaufsetzen.
 
+
+## Enthaltene Resources
+
+| Resource | Was | Hinweise |
+|---|---|---|
+| `cfx-nteam-mrpd` + `cfx-nteam-mapdata` | Mission Row PD (nteam, über Cfx.re) – neues Gebäude mit Helipad und Dachgarten | `cfx-nteam-mapdata` muss mitlaufen (Szenario-Daten). Revier-Punkte im Gebäude setzt das Team mit `/pdpunkt` (`ds_police`), Türen mit `/doorlock` (ox_doorlock). |
+| `(MLO) Fivem Supply - Astos & Shett 15 Locations` | MLO-Paket (15 Orte) | Braucht `/assetpacks` (verschlüsselt). Ordnername mit Leer- und Sonderzeichen – Lizenz und Startmeldungen in der Server-Konsole prüfen. |
+
+**Nie zwei MLOs für denselben Ort gleichzeitig** (z. B. zwei Mission-Row-Reviere) – das erzeugt unsichtbare Kollisionen und Lücken.
