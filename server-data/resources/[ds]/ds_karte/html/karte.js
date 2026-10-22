@@ -25,7 +25,7 @@ const FARBEN = {
         plz: 'rgba(160,140,255,0.5)', plzText: '#b3a4ff', markiert: '#3d9bff',
     },
 };
-const BREITE = { weg: 4, neben: 8, haupt: 13, autobahn: 20 }; // Meter
+const BREITE = { weg: 3, neben: 6, haupt: 9, autobahn: 12 }; // Meter (Autobahnen haben mehrere Knotenreihen)
 const KLASSEN = ['weg', 'neben', 'haupt', 'autobahn'];
 
 let D = null;          // Kartendaten
@@ -54,29 +54,36 @@ function strassenTyp(name) {
     return 'neben';
 }
 
+// Wasser: im Scan erkannt (-9999) oder Höhe ≤ 0 (über dem Meer liefert die Höhenkarte 0)
+const istWasser = (v) => v === -9999 || v <= 0;
+
 function gelaendeBauen() {
     const r = D.raster; const f = F();
     const c = document.createElement('canvas'); c.width = r.nx; c.height = r.ny;
     const g = c.getContext('2d'); const img = g.createImageData(r.nx, r.ny);
-    const h = (i, j) => { i = Math.max(0, Math.min(r.nx - 1, i)); j = Math.max(0, Math.min(r.ny - 1, j)); const v = r.hoehe[j * r.nx + i]; return v === -9999 ? 0 : v; };
+    const h = (i, j) => { i = Math.max(0, Math.min(r.nx - 1, i)); j = Math.max(0, Math.min(r.ny - 1, j)); const v = r.hoehe[j * r.nx + i]; return istWasser(v) ? 0 : v; };
     for (let j = 0; j < r.ny; j++) {
         for (let i = 0; i < r.nx; i++) {
             const v = r.hoehe[j * r.nx + i];
             const o = ((r.ny - 1 - j) * r.nx + i) * 4;
             let rgb;
-            if (v === -9999) rgb = f.wasserRgb;
+            if (istWasser(v)) rgb = f.wasserRgb;
             else {
                 // Schummerung (Licht von Nordwest) + Höhenfärbung
                 const dx = h(i + 1, j) - h(i - 1, j); const dy = h(i, j + 1) - h(i, j - 1);
-                const licht = Math.max(-0.35, Math.min(0.35, (-dx + dy) / (4 * r.schritt) * 1.6));
-                const t = Math.max(0, Math.min(1, (v - 40) / 600));
+                const licht = Math.max(-0.1, Math.min(0.1, (-dx + dy) / (4 * r.schritt) * 0.5)); // dezent (Höhenkarte enthält auch Gebäudedächer)
+                const t = Math.max(0, Math.min(1, (v - 60) / 700)) * 0.8;
                 rgb = f.land.map((a, k) => (a + (f.berg[k] - a) * t) * (1 + licht));
             }
             img.data[o] = rgb[0]; img.data[o + 1] = rgb[1]; img.data[o + 2] = rgb[2]; img.data[o + 3] = 255;
         }
     }
     g.putImageData(img, 0, 0);
-    gelaende = c;
+    // 4-fach hochskalieren (bilinear), damit die 50-m-Rasterzellen nicht als Blöcke sichtbar sind
+    const gross = document.createElement('canvas'); gross.width = r.nx * 4; gross.height = r.ny * 4;
+    const gg = gross.getContext('2d'); gg.imageSmoothingEnabled = true; gg.imageSmoothingQuality = 'high';
+    gg.drawImage(c, 0, 0, gross.width, gross.height);
+    gelaende = gross;
 }
 
 function zonenBauen() {
@@ -88,7 +95,7 @@ function zonenBauen() {
             const z = r.zone[j * r.nx + i];
             const x = D.bereich.x0 + i * r.schritt; const y = D.bereich.y0 + j * r.schritt;
             const name = r.zonen[z - 1];
-            if (PLZ[name] && r.hoehe[j * r.nx + i] !== -9999) { const s = summe[name] || (summe[name] = { x: 0, y: 0, n: 0, pkt: [] }); s.x += x; s.y += y; s.n++; s.pkt.push([x, y]); }
+            if (PLZ[name] && !istWasser(r.hoehe[j * r.nx + i])) { const s = summe[name] || (summe[name] = { x: 0, y: 0, n: 0, pkt: [] }); s.x += x; s.y += y; s.n++; s.pkt.push([x, y]); }
             const halb = r.schritt / 2;
             if (i + 1 < r.nx) { const z2 = r.zone[j * r.nx + i + 1]; if (z2 !== z && (PLZ[name] || PLZ[r.zonen[z2 - 1]])) zonenGrenzen.push([x + halb, y - halb, x + halb, y + halb]); }
             if (j + 1 < r.ny) { const z2 = r.zone[(j + 1) * r.nx + i]; if (z2 !== z && (PLZ[name] || PLZ[r.zonen[z2 - 1]])) zonenGrenzen.push([x - halb, y + halb, x + halb, y + halb]); }

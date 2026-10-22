@@ -44,8 +44,10 @@ local function rasterScan(B, schritt)
             local x = B.x0 + i * schritt
             local top = GetHeightmapTopZForPosition(x, y)
             local unten = GetHeightmapBottomZForPosition(x, y)
+            -- Wasser: Wasserfläche über dem Boden (Seen, Flüsse) oder Meer (Höhenkarte liefert dort ≤ 0)
             local wasser, wh = GetWaterHeightNoWaves(x, y, math.max(top, 0.0) + 50.0)
-            local istWasser = wasser and wh > unten + 0.5 and wh > top - 1.0
+            if not wasser then wasser, wh = GetWaterHeight(x, y, math.max(top, 0.0) + 50.0) end
+            local istWasser = (wasser and wh > unten + 0.5 and wh > top - 1.0) or top <= 0.0
             local name = GetNameOfZone(x, y, istWasser and wh or top)
             local zi = zonenIndex[name]
             if not zi then
