@@ -43,7 +43,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 |---|---|---|
 | **F** | Ein-/Aussteigen; mit Waffe NPC-Fahrer herausziehen (Schlüssel steckt, Motor läuft) | GTA / ds_vehiclekeys |
 | **L** | Auf-/Abschließen (Schlüssel nötig) | ds_vehiclekeys |
-| **G** | Motor an/aus (am Steuer) | ds_fahrzeug |
+| **G** | Motor an/aus (am Steuer). Der Motor springt **nie von selbst** an – auch nicht beim Einsteigen oder Gasgeben | ds_fahrzeug |
 | **J** | Kurzschließen (am Steuer, ohne Schlüssel) | ds_vehiclekeys |
 | **B** | Anschnallen/Abschnallen (ohne Gurt: Herausschleudern bei Unfall) | ds_fahrzeug |
 | **← / →** | Blinker links/rechts (nochmal = aus) | ds_fahrzeug |

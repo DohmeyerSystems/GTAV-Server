@@ -72,18 +72,67 @@ end)
 -- Motor
 ---------------------------------------------------------------------------
 
+-- Realismus: Die Spielfigur startet nie von selbst einen Motor (GTA-Standard wäre: beim Einsteigen
+-- bzw. beim Gasgeben). Ped-Config-Flag 429 = "DisableStartingVehEngine". Gestartet wird nur mit [G].
+local function blockAutoStart()
+    SetPedConfigFlag(cache.ped, 429, true)
+end
+blockAutoStart()
+lib.onCache('ped', function() Wait(0) blockAutoStart() end)
+
+-- Absicherung: Motorzustand beim Einsteigen merken; war er aus, bleibt er aus
+local engineBefore = {}
+CreateThread(function()
+    while true do
+        local trying = GetVehiclePedIsTryingToEnter(cache.ped)
+        if trying ~= 0 and engineBefore[trying] == nil then
+            engineBefore[trying] = GetIsVehicleEngineRunning(trying)
+        elseif trying == 0 and not cache.vehicle and next(engineBefore) then
+            engineBefore = {} -- abgebrochenes Einsteigen: Merkliste leeren
+        end
+        Wait(trying ~= 0 and 50 or 300)
+    end
+end)
+
+local function hasKeyFor(vehicle)
+    return GetResourceState('ds_vehiclekeys') ~= 'started' or exports.ds_vehiclekeys:HasKeys(vehicle) or Entity(vehicle).state.hotwired
+end
+
+local starting = false
 local function toggleEngine()
-    if not isDriver() then return end
+    if not isDriver() or starting then return end
     local vehicle = cache.vehicle
     if GetIsVehicleEngineRunning(vehicle) then
         SetVehicleEngineOn(vehicle, false, false, true) -- bleibt aus, bis man ihn wieder startet
         return notify('Motor aus')
     end
-    local hasKey = GetResourceState('ds_vehiclekeys') ~= 'started' or exports.ds_vehiclekeys:HasKeys(vehicle) or Entity(vehicle).state.hotwired
-    if not hasKey then return notify('Kein Schlüssel – [J] zum Kurzschließen.', 'error') end
+    if not hasKeyFor(vehicle) then return notify('Kein Schlüssel – [J] zum Kurzschließen.', 'error') end
+    -- kurzes Anlassen statt sofort an
+    starting = true
     SetVehicleEngineOn(vehicle, true, false, true)
+    Wait(600)
+    starting = false
     notify('Motor an', 'success')
 end
+
+lib.onCache('seat', function(seat)
+    if seat ~= -1 then return end
+    CreateThread(function()
+        Wait(0)
+        local vehicle = cache.vehicle
+        if not vehicle then return end
+        if engineBefore[vehicle] == false then
+            SetVehicleEngineOn(vehicle, false, true, true)
+        end
+        engineBefore[vehicle] = nil
+        if not GetIsVehicleEngineRunning(vehicle) and hasKeyFor(vehicle) then
+            lib.showTextUI(('[%s] Motor starten'):format(Config.Keys.engine), { icon = 'key' })
+            local timeout = GetGameTimer() + 6000
+            while cache.vehicle == vehicle and cache.seat == -1 and not GetIsVehicleEngineRunning(vehicle) and GetGameTimer() < timeout do Wait(100) end
+            lib.hideTextUI()
+        end
+    end)
+end)
 
 ---------------------------------------------------------------------------
 -- Sicherheitsgurt (Anzeige im qbx_hud über LocalPlayer.state.seatbelt)

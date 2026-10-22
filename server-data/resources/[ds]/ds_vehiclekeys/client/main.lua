@@ -123,6 +123,7 @@ local function hotwire()
     if success and cache.vehicle == vehicle then
         local netId = netIdOf(vehicle)
         if netId then TriggerServerEvent('ds_vehiclekeys:server:hotwired', netId) end
+        SetVehicleEngineOn(vehicle, true, false, true) -- kurzgeschlossen = Motor läuft
         notify('Motor kurzgeschlossen.', 'success')
     else
         hotwireBlockedUntil = GetGameTimer() + Config.Hotwire.cooldown * 1000
@@ -148,11 +149,7 @@ lib.onCache('seat', function(seat)
         while cache.vehicle == vehicle and cache.seat == -1 do
             if GetGameTimer() - lastCheck > 1000 then
                 lastCheck = GetGameTimer()
-                local wasAllowed = allowed
-                allowed = canDrive(vehicle)
-                if allowed and not wasAllowed and lastCheck > 0 then
-                    SetVehicleEngineOn(vehicle, true, false, true)
-                end
+                allowed = canDrive(vehicle) -- Motor startet man selbst ([G], ds_fahrzeug)
                 if not allowed and not hintShown then
                     lib.showTextUI(('[%s] Kurzschließen'):format(Config.Hotwire.key), { icon = 'bolt' })
                     hintShown = true

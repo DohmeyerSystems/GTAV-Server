@@ -206,7 +206,7 @@ Alle Tasten kann jeder Spieler selbst ändern: **GTA-Einstellungen → Tastenbel
 | Taste | Wo | Wirkung |
 |---|---|---|
 | **L** | in/an einem Fahrzeug | Auf-/Abschließen (Schlüssel nötig) |
-| **G** | am Steuer | Motor an/aus (Schlüssel oder kurzgeschlossen) |
+| **G** | am Steuer | Motor an/aus (Schlüssel oder kurzgeschlossen). Motoren springen nie von selbst an (auch nicht beim Ausparken); ein laufender Motor läuft beim Einsteigen weiter |
 | **J** | am Steuer ohne Schlüssel | Kurzschließen (Geschicklichkeitsspiel) |
 | **B** | im Fahrzeug | Anschnallen/Abschnallen. Angeschnallt kein Aussteigen mit F; **ohne Gurt** fliegt man bei einem Aufprall ab ~58 km/h heraus |
 | **← / →** | am Steuer | Blinker links/rechts (nochmal = aus) |

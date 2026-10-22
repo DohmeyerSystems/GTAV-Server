@@ -25,3 +25,4 @@ Regeln:
 | `[qbx]/qbx_garages/config/server.lua` | Abschleppgebühr aus dem Autohauspreis (`ds_vehicleshop`), max. $5.000 | Qbox-Listenpreise passen nicht mehr |
 | `[qbx]/qbx_smallresources/qbx_crouch/client.lua` | Ducken-Taste (K) entfernt | K öffnet in ox_inventory Kofferraum/Handschuhfach; Ducken gibt es über scully_emotemenu (Strg) |
 | `[qbx]/qbx_hud/config/client.lua`, `[qbx]/qbx_hud/html/styles.css` | km/h statt MPH; Stress ohne Gurt ab 80 km/h | Deutsche Einheiten |
+| `[qbx]/qbx_garages/config/client.lua` | `engineOn = false` | Realismus: Motor startet man selbst mit [G] |
