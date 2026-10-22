@@ -16,6 +16,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_police` | Polizei im Spiel: Handschellen, Durchsuchen, Eskortieren, Fahrzeug rein/raus, Kontrolle, Lizenz einziehen, Haft (xt-prison), Abschleppen, Dienst, Umkleide, Fuhrpark, `/notruf`, Notfallknopf, Kollegen auf der Karte | `config/shared.lua` |
 | `ds_mdt` | Polizei-Computer (F7 / Laptop im Revier): Leitstelle, Personenakten, Fahrzeuge, Fahndungen, Berichte, Strafkatalog | `config/shared.lua` |
 | `ds_dokumente` | Ausweis/Führerschein/Waffenschein vorzeigen (Karte mit Foto), Fahrschule (Theorie + Praxis), Waffenbehörde (Sachkunde + Prüfung Strafregister), Bürgeramt (Ersatzdokumente) | `config/shared.lua`, `config/server.lua` |
+| `ds_steuern` | Kfz-Steuer (0,5 % des Fahrzeugwerts alle 7 Tage, vom Bankkonto) in die Staatskasse | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler

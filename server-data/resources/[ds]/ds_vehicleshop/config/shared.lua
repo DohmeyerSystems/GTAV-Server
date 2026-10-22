@@ -41,7 +41,30 @@ Config.ExcludedModels = {
     -- vigilante = true,
 }
 
--- Preisfaktor auf den Listenpreis (1.0 = Listenpreis aus vehicles.lua)
+-- Preise (docs/WIRTSCHAFT.md): Spanne je Kategorie. Innerhalb der Kategorie bleibt die
+-- Reihenfolge der Qbox-Listenpreise erhalten; die Preise werden geometrisch gestaffelt
+-- (billigstes Modell = von, teuerstes = bis).
+Config.PriceTiers = {
+    cycles = { 300, 1200 },
+    motorcycles = { 2500, 45000 },
+    compacts = { 8000, 22000 },
+    sedans = { 12000, 45000 },
+    vans = { 18000, 40000 },
+    offroad = { 15000, 80000 },
+    suvs = { 30000, 90000 },
+    coupes = { 30000, 70000 },
+    muscle = { 25000, 120000 },
+    sports = { 70000, 250000 },
+    sportsclassics = { 60000, 400000 },
+    super = { 300000, 1500000 },
+}
+
+-- Feste Einzelpreise (gehen vor), z. B. für Ausreißer in den Qbox-Daten
+Config.PriceOverrides = {
+    pizzaboy = 3000, -- Qbox: $82.282 -> wäre sonst das teuerste Motorrad
+}
+
+-- Zusätzlicher Faktor auf alle Preise (1.0 = wie oben)
 Config.PriceMultiplier = 1.0
 
 -- Probefahrt

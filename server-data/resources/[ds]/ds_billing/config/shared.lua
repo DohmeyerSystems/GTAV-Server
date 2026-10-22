@@ -27,6 +27,13 @@ Config.Jobs = {
     lawyer     = { typ = 'rechnung', maxAmount = 50000, commission = 0.20 },
 }
 
+-- Abweichende Zielkonten: Geld dieser Jobs geht nicht aufs eigene Firmenkonto (docs/WIRTSCHAFT.md)
+Config.TargetAccounts = {
+    police = { account = 'staat', label = 'Staatskasse' },
+    bcso = { account = 'staat', label = 'Staatskasse' },
+    sasp = { account = 'staat', label = 'Staatskasse' },
+}
+
 -- Vorlagen (Beispiele – an euer Regelwerk / euren Bußgeldkatalog anpassen)
 Config.Kataloge = {
     bussgeld = {

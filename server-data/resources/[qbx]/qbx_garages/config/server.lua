@@ -8,8 +8,10 @@ return {
     ---@param modelName string
     ---@return integer fee
     calculateImpoundFee = function(vehicleId, modelName)
-        local vehCost = VEHICLES[modelName].price
-        return qbx.math.round(vehCost * 0.02) or 0
+        -- [ds_wirtschaft] 2 % des Autohauspreises (ds_vehicleshop), sonst Qbox-Listenpreis; max. $5.000
+        local vehCost = GetResourceState('ds_vehicleshop') == 'started' and exports.ds_vehicleshop:GetPrice(modelName)
+            or (VEHICLES[modelName] and VEHICLES[modelName].price) or 0
+        return math.min(5000, qbx.math.round(vehCost * 0.02) or 0)
     end,
 
     ---@class GarageBlip

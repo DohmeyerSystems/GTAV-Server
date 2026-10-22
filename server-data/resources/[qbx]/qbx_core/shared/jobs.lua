@@ -1,5 +1,6 @@
 ---Job names must be lower case (top level table key)
 ---@type table<string, Job>
+-- [ds_wirtschaft] Gehälter laut docs/WIRTSCHAFT.md (Betrag pro Gehaltszahlung alle 10 Minuten)
 return {
     ['unemployed'] = {
         label = 'Civilian',
@@ -8,127 +9,127 @@ return {
         grades = {
             [0] = {
                 name = 'Freelancer',
-                payment = 10
+                payment = 50
             },
         },
     },
     ['police'] = {
         label = 'LSPD',
         type = 'leo',
-        defaultDuty = true,
+        defaultDuty = false, -- [ds_wirtschaft] Gehalt nur nach Dienstbeginn auf der Wache
         offDutyPay = false,
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 300
             },
             [1] = {
                 name = 'Officer',
-                payment = 75
+                payment = 375
             },
             [2] = {
                 name = 'Sergeant',
-                payment = 100
+                payment = 450
             },
             [3] = {
                 name = 'Lieutenant',
-                payment = 125
+                payment = 525
             },
             [4] = {
                 name = 'Chief',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 600
             },
         },
     },
     ['bcso'] = {
         label = 'BCSO',
         type = 'leo',
-        defaultDuty = true,
+        defaultDuty = false, -- [ds_wirtschaft] Gehalt nur nach Dienstbeginn auf der Wache
         offDutyPay = false,
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 300
             },
             [1] = {
                 name = 'Officer',
-                payment = 75
+                payment = 375
             },
             [2] = {
                 name = 'Sergeant',
-                payment = 100
+                payment = 450
             },
             [3] = {
                 name = 'Lieutenant',
-                payment = 125
+                payment = 525
             },
             [4] = {
                 name = 'Chief',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 600
             },
         },
     },
     ['sasp'] = {
         label = 'SASP',
         type = 'leo',
-        defaultDuty = true,
+        defaultDuty = false, -- [ds_wirtschaft] Gehalt nur nach Dienstbeginn auf der Wache
         offDutyPay = false,
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 300
             },
             [1] = {
                 name = 'Officer',
-                payment = 75
+                payment = 375
             },
             [2] = {
                 name = 'Sergeant',
-                payment = 100
+                payment = 450
             },
             [3] = {
                 name = 'Lieutenant',
-                payment = 125
+                payment = 525
             },
             [4] = {
                 name = 'Chief',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 600
             },
         },
     },
     ['ambulance'] = {
         label = 'EMS',
         type = 'ems',
-        defaultDuty = true,
+        defaultDuty = false, -- [ds_wirtschaft] Gehalt nur nach Dienstbeginn auf der Wache
         offDutyPay = false,
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 300
             },
             [1] = {
                 name = 'Paramedic',
-                payment = 75
+                payment = 375
             },
             [2] = {
                 name = 'Doctor',
-                payment = 100
+                payment = 450
             },
             [3] = {
                 name = 'Surgeon',
-                payment = 125
+                payment = 525
             },
             [4] = {
                 name = 'Chief',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 600
             },
         },
     },
@@ -140,25 +141,25 @@ return {
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 150
             },
             [1] = {
                 name = 'House Sales',
-                payment = 75
+                payment = 175
             },
             [2] = {
                 name = 'Business Sales',
-                payment = 100
+                payment = 200
             },
             [3] = {
                 name = 'Broker',
-                payment = 125
+                payment = 225
             },
             [4] = {
                 name = 'Manager',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 250
             },
         },
     },
@@ -169,25 +170,25 @@ return {
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 150
             },
             [1] = {
                 name = 'Driver',
-                payment = 75
+                payment = 175
             },
             [2] = {
                 name = 'Event Driver',
-                payment = 100
+                payment = 200
             },
             [3] = {
                 name = 'Sales',
-                payment = 125
+                payment = 225
             },
             [4] = {
                 name = 'Manager',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 250
             },
         },
     },
@@ -198,7 +199,7 @@ return {
         grades = {
             [0] = {
                 name = 'Driver',
-                payment = 50
+                payment = 100
             },
         },
     },
@@ -209,25 +210,25 @@ return {
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 150
             },
             [1] = {
                 name = 'Showroom Sales',
-                payment = 75
+                payment = 175
             },
             [2] = {
                 name = 'Business Sales',
-                payment = 100
+                payment = 200
             },
             [3] = {
                 name = 'Finance',
-                payment = 125
+                payment = 225
             },
             [4] = {
                 name = 'Manager',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 250
             },
         },
     },
@@ -239,25 +240,25 @@ return {
         grades = {
             [0] = {
                 name = 'Recruit',
-                payment = 50
+                payment = 150
             },
             [1] = {
                 name = 'Novice',
-                payment = 75
+                payment = 175
             },
             [2] = {
                 name = 'Experienced',
-                payment = 100
+                payment = 200
             },
             [3] = {
                 name = 'Advanced',
-                payment = 125
+                payment = 225
             },
             [4] = {
                 name = 'Manager',
                 isboss = true,
                 bankAuth = true,
-                payment = 150
+                payment = 250
             },
         },
     },
@@ -268,7 +269,7 @@ return {
         grades = {
             [0] = {
                 name = 'Judge',
-                payment = 100
+                payment = 400
             },
         },
     },
@@ -279,7 +280,7 @@ return {
         grades = {
             [0] = {
                 name = 'Associate',
-                payment = 50
+                payment = 200
             },
         },
     },
@@ -290,7 +291,7 @@ return {
         grades = {
             [0] = {
                 name = 'Journalist',
-                payment = 50
+                payment = 100
             },
         },
     },
@@ -301,7 +302,7 @@ return {
         grades = {
             [0] = {
                 name = 'Driver',
-                payment = 50
+                payment = 100
             },
         },
     },
@@ -312,7 +313,7 @@ return {
         grades = {
             [0] = {
                 name = 'Driver',
-                payment = 50
+                payment = 100
             },
         },
     },
@@ -323,7 +324,7 @@ return {
         grades = {
             [0] = {
                 name = 'Collector',
-                payment = 50
+                payment = 100
             },
         },
     },
@@ -334,7 +335,7 @@ return {
         grades = {
             [0] = {
                 name = 'Picker',
-                payment = 50
+                payment = 100
             },
         },
     },
@@ -345,7 +346,7 @@ return {
         grades = {
             [0] = {
                 name = 'Sales',
-                payment = 50
+                payment = 100
             },
         },
     },

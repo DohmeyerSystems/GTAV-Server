@@ -1,4 +1,4 @@
-# Wirtschaft – Vorschlag (Entwurf, noch nicht umgesetzt)
+# Wirtschaft (umgesetzt)
 
 Ziel: Geld soll **knapp, aber verdienbar** sein. Ein neuer Spieler soll sich nach einigen Stunden ein erstes Auto leisten können, ein Sportwagen soll ein echtes Ziel sein, und jede Geldquelle braucht eine Senke, damit nach zwei Wochen nicht jeder Millionär ist.
 
@@ -76,11 +76,11 @@ Neue Preisspannen je Kategorie. Innerhalb der Kategorie bleibt die **Reihenfolge
 | Karin Dilettante | $40.298 | $8.000 | ~3 |
 | Dinka Blista | $69.371 | $16.300 | ~7 |
 | Obey Tailgater | $64.174 | $21.300 | ~9 |
-| Declasse Granger | $60.692 | $34.600 | ~14 |
-| Pegassi Bati 801 | $25.838 | $22.100 | ~9 |
-| Karin Sultan | $74.392 | $84.700 | ~34 |
-| Bravado Banshee | $79.495 | $130.900 | ~52 |
-| Pfister Comet | $83.289 | $204.400 | ~82 |
+| Declasse Granger | $60.692 | $35.300 | ~14 |
+| Pegassi Bati 801 | $25.838 | $22.400 | ~9 |
+| Karin Sultan | $74.392 | $84.600 | ~34 |
+| Bravado Banshee | $79.495 | $130.200 | ~52 |
+| Pfister Comet | $83.289 | $202.600 | ~81 |
 | Pegassi Zentorno | $82.795 | $433.000 | ~170 |
 | Truffade Adder | $86.065 | $783.500 | ~310 |
 
@@ -144,18 +144,15 @@ Faustregel: Wächst die Geldmenge pro Spieler deutlich schneller als ~$15.000 pr
 
 ---
 
-## 8. Was technisch geändert würde (nach Freigabe)
+## 8. Umsetzung
 
-1. `qbx_core/shared/jobs.lua` (Override): Gehälter wie oben.
-2. `qbx_core/config/server.lua` (Override, existiert schon): Startgeld $500 / $2.500.
-3. `ds_vehicleshop`: Preisstaffel je Kategorie + Einzelpreise für Ausreißer. Achtung: Die automatische Abschleppgebühr von `qbx_garages` (2 % des Preises) rechnet mit dem **Qbox-Listenpreis**, nicht mit dem Autohauspreis → per Override auf den neuen Preis umstellen oder eine feste Gebühr nehmen.
-4. Optional: `ds_steuern` für Kfz-Steuer, Staatskasse für Bußgelder.
-5. Zivile Jobs mit Tourlohn (nächster Roadmap-Punkt) auf $2.000–3.000/h auslegen.
+| Was | Wo |
+|---|---|
+| Gehälter (alle 10 Min.), Polizei/Rettungsdienst nur nach Dienstbeginn (`defaultDuty = false`) | `overrides/[qbx]/qbx_core/shared/jobs.lua` |
+| Startgeld $500 bar + $2.500 Bank | `overrides/[qbx]/qbx_core/config/server.lua` |
+| Fahrzeugpreise: Spanne je Kategorie, Einzelpreise (`Config.PriceTiers`, `Config.PriceOverrides`) | `ds_vehicleshop/config/shared.lua` |
+| Abschleppgebühr der Garagen: 2 % des Autohauspreises, max. $5.000 | `overrides/[qbx]/qbx_garages/config/server.lua` |
+| Bußgelder (LSPD, BCSO, SASP) → Konto `staat` (Staatskasse) | `ds_billing/config/shared.lua` (`Config.TargetAccounts`) |
+| Kfz-Steuer 0,5 % des Fahrzeugwerts alle 7 Tage → Staatskasse; Inaktive (30 Tage) zahlen nichts | `ds_steuern/config.lua` |
 
-## Offene Entscheidungen
-
-- [ ] Einkommen pro Stunde wie in Abschnitt 2 – passt das zu eurer Vorstellung von „realistisch“?
-- [ ] Startgeld $3.000 gesamt?
-- [ ] Fahrzeugpreise nach Abschnitt 4?
-- [ ] Kfz-Steuer ja/nein?
-- [ ] Bußgelder: Staatskasse, Polizeikonto oder verschwinden?
+Noch offen: Lohn pro Tour für zivile Jobs (kommt mit dem Arbeitsamt), Miete (mit Wohnungen).

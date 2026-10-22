@@ -150,12 +150,15 @@ lib.callback.register('ds_billing:server:pay', function(src, id)
     local commission = math.floor(bill.betrag * (jobConfig and jobConfig.commission or 0))
     local toCompany = bill.betrag - commission
 
-    if not exports['Renewed-Banking']:GetJobAccount(bill.job) then
-        exports['Renewed-Banking']:CreateJobAccount({ name = bill.job, label = bill.job_label }, 0)
+    -- Zielkonto: Firmenkonto des Jobs oder abweichendes Konto (z. B. Bußgelder -> Staatskasse)
+    local target = Config.TargetAccounts[bill.job]
+    local account = target and target.account or bill.job
+    if not exports['Renewed-Banking']:GetJobAccount(account) then
+        exports['Renewed-Banking']:CreateJobAccount({ name = account, label = target and target.label or bill.job_label }, 0)
     end
-    exports['Renewed-Banking']:addAccountMoney(bill.job, toCompany)
+    exports['Renewed-Banking']:addAccountMoney(account, toCompany)
     pcall(function()
-        exports['Renewed-Banking']:handleTransaction(bill.job, ('%s #%d'):format(label, id), toCompany, bill.grund,
+        exports['Renewed-Banking']:handleTransaction(account, ('%s #%d'):format(label, id), toCompany, bill.grund,
             charName(player), bill.job_label, 'deposit')
     end)
 

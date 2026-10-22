@@ -23,22 +23,54 @@ end
 
 local catalog -- model -> { model, name, brand, price, category }
 
+---Preis nach Rang innerhalb der Kategorie (geometrische Staffel zwischen von/bis)
+local function tierPrice(rank, tier)
+    local low, high = tier[1], tier[2]
+    return math.floor(low * (high / low) ^ rank / 100 + 0.5) * 100
+end
+
 local function getCatalog()
     if catalog then return catalog end
     catalog = {}
+
+    -- Verkäufliche Modelle je Kategorie sammeln und nach Qbox-Listenpreis sortieren
+    local byCategory = {}
     for model, v in pairs(exports.qbx_core:GetVehiclesByName()) do
         if Config.Categories[v.category] and not Config.ExcludedModels[model] and (v.price or 0) > 0 then
-            catalog[model] = {
-                model = model,
+            byCategory[v.category] = byCategory[v.category] or {}
+            table.insert(byCategory[v.category], { model = model, data = v })
+        end
+    end
+
+    for category, list in pairs(byCategory) do
+        table.sort(list, function(a, b)
+            if a.data.price == b.data.price then return a.model < b.model end
+            return a.data.price < b.data.price
+        end)
+        local tier = Config.PriceTiers[category]
+        for i, entry in ipairs(list) do
+            local v = entry.data
+            local price = Config.PriceOverrides[entry.model]
+            if not price then
+                price = tier and tierPrice(#list > 1 and (i - 1) / (#list - 1) or 0, tier) or v.price
+            end
+            catalog[entry.model] = {
+                model = entry.model,
                 name = v.name,
                 brand = v.brand ~= '' and v.brand or nil,
-                price = math.floor(v.price * Config.PriceMultiplier),
-                category = v.category,
+                price = math.floor(price * Config.PriceMultiplier),
+                category = category,
             }
         end
     end
     return catalog
 end
+
+---Verkaufspreis eines Modells (auch für Abschleppgebühr, Kfz-Steuer usw.)
+exports('GetPrice', function(model)
+    local entry = getCatalog()[model]
+    return entry and entry.price or nil
+end)
 
 lib.callback.register('ds_vehicleshop:server:getCatalog', function()
     return getCatalog()
