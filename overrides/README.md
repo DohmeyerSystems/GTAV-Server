@@ -35,6 +35,7 @@ Regeln:
 | `[ox]/ox_inventory/data/shops.lua` | Sortimente: 24/7 (Supermarkt), Getränkemarkt, Getränke-/Snack-/Kaffeeautomat, Imbiss; Preise wie im echten Leben | Realismus |
 | `[ox]/ox_inventory/web/images/*.png` (46 Dateien) | Eigene Item-Bilder im Glass-&-Motion-Stil (Ausweise, Schlüssel, Werkstatt, Medizin, Essen/Getränke); Quelle `scripts/item_icons/` (`python3 icons.py`, dann `node render.js`) | Eigene Items hatten kein Bild |
 | `[ox]/ox_inventory/data/items.lua` | Labels Personalausweis, Führerschein, Waffenschein, Anwaltsausweis auf Deutsch; `repairkit` = Reparaturkit (Komplettreparatur über `ds_mechaniker`, nur Großhandel) | Einheitlich deutsch; Kit für Mechaniker |
+| `[qbx]/qbx_garages/config/server.lua` | Abschlepphof/Verwahrstellen deutsch benannt | Einheitlich deutsch |
 | `[qbx]/qbx_customs/client/utils.lua` | Nach dem Kauf eines Tuningteils meldet `InstallMod` den Einbau an `ds_mechaniker` (Arbeitsschritte, bis dahin Motor gesperrt) | Tuning mit Einbau statt sofort |
 | `[ox]/ox_inventory/data/items.lua`, `shops.lua` | `autoscheibe` (Großhandel), `autoshampoo` (24/7) | Scheiben tauschen, Waschen |
 | `[ox]/ox_inventory/modules/shops/server.lua` | Kartenzahlung: reicht das Bargeld nicht, wird vom Bankkonto bezahlt | Realismus |

@@ -406,7 +406,7 @@ return {
 
         -- Impound Lots
         impoundlot = {
-            label = 'Impound Lot',
+            label = 'Abschlepphof',
             type = GarageType.DEPOT,
             states = {VehicleState.OUT, VehicleState.IMPOUNDED},
             skipGarageCheck = true,
@@ -414,7 +414,7 @@ return {
             accessPoints = {
                 {
                     blip = {
-                        name = 'Impound Lot',
+                        name = 'Abschlepphof',
                         sprite = 68,
                         color = 3,
                     },
@@ -424,7 +424,7 @@ return {
             },
         },
         airdepot = {
-            label = 'Air Depot',
+            label = 'Flugzeug-Verwahrstelle',
             type = GarageType.DEPOT,
             states = {VehicleState.OUT, VehicleState.IMPOUNDED},
             skipGarageCheck = true,
@@ -432,7 +432,7 @@ return {
             accessPoints = {
                 {
                     blip = {
-                        name = 'Air Depot',
+                        name = 'Flugzeug-Verwahrstelle',
                         sprite = 359,
                         color = 3,
                     },
@@ -442,7 +442,7 @@ return {
             },
         },
         seadepot = {
-            label = 'LSYMC Depot',
+            label = 'Boots-Verwahrstelle (LSYMC)',
             type = GarageType.DEPOT,
             states = {VehicleState.OUT, VehicleState.IMPOUNDED},
             skipGarageCheck = true,
@@ -450,7 +450,7 @@ return {
             accessPoints = {
                 {
                     blip = {
-                        name = 'LSYMC Depot',
+                        name = 'Boots-Verwahrstelle (LSYMC)',
                         sprite = 356,
                         color = 3,
                     },

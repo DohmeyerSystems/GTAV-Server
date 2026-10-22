@@ -388,6 +388,26 @@ end)
 
 local laufend = {} -- source -> { netId, key, start, raeder } laufende Arbeitsschritte
 
+---Ersatzteile entnehmen: neue zuerst, dann Gebrauchtteile (Metadaten `zustand`) vom besten zum schlechtesten
+---@return boolean ok, number? cap niedrigster Zustand der verbauten Gebrauchtteile
+local function teileEntnehmen(src, item, anzahl)
+    local slots = exports.ox_inventory:Search(src, 'slots', item) or {}
+    table.sort(slots, function(a, b)
+        return (a.metadata and a.metadata.zustand or 101) > (b.metadata and b.metadata.zustand or 101)
+    end)
+    local rest, cap = anzahl, nil
+    for _, slot in ipairs(slots) do
+        if rest <= 0 then break end
+        local n = math.min(rest, slot.count)
+        if exports.ox_inventory:RemoveItem(src, item, n, nil, slot.slot) then
+            rest = rest - n
+            local z = slot.metadata and slot.metadata.zustand
+            if z then cap = math.min(cap or 100, z) end
+        end
+    end
+    return rest <= 0, cap
+end
+
 local function minZeit(teil, raeder)
     return (teil.minZeit or 0) + (teil.proRad or 0) * raeder
 end
@@ -471,7 +491,8 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
     end
 
     local anzahl = info.anzahl
-    if not exports.ox_inventory:RemoveItem(src, teil.item, anzahl) then return false, 'Teile konnten nicht entnommen werden.' end
+    local entnommen, gebrauchtCap = teileEntnehmen(src, teil.item, anzahl)
+    if not entnommen then return false, 'Teile konnten nicht entnommen werden.' end
 
     if key == 'scheiben' then
         applyOwner(veh, src, 'scheiben')
@@ -486,6 +507,8 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
     fehler = clamp(math.floor(tonumber(fehler) or 0), 0, 50)
     local abzug = math.min(Config.Arbeit.maxAbzug, math.max(0, fehler - 1) * Config.Arbeit.fehlerAbzug)
     local ziel = math.max(info.wert + 1, info.ziel - abzug)
+    -- Gebrauchtteile bringen das Bauteil höchstens auf ihren eigenen Zustand
+    if gebrauchtCap then ziel = math.max(info.wert, math.min(ziel, gebrauchtCap)) end
 
     if key == 'motor' then
         applyOwner(veh, src, 'motor', ziel * 10)
@@ -505,6 +528,7 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
     arbeit[src] = arbeit[src] or {}
     table.insert(arbeit[src], { text = ('%s (%dx %s)'):format(teil.label, anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item), betrag = math.floor(preis) })
     log(('%s repariert: %s auf %d %% (%dx %s, %d Fehler) – %s'):format(charName(src), teil.label, ziel, anzahl, teil.item, fehler, GetVehicleNumberPlateText(veh)), { source = src })
+    if gebrauchtCap then return true, ('%s mit Gebrauchtteil repariert (%d %%).'):format(teil.label, ziel) end
     if abzug > 0 then return true, ('%s repariert – nicht ganz sauber gearbeitet (%d %% statt %d %%).'):format(teil.label, ziel, info.ziel) end
     return true, ('%s repariert (%d %%).'):format(teil.label, ziel)
 end)
@@ -1381,6 +1405,140 @@ RegisterNetEvent('ds_mechaniker:server:tuningOffen', function(netId, mod)
     local offen = Entity(veh).state.ds_tuning or {}
     offen[gruppe] = true
     Entity(veh).state:set('ds_tuning', offen, true)
+end)
+
+---------------------------------------------------------------------------
+-- Schrottplatz: Gebrauchtteile ausbauen, Fahrzeuge verschrotten
+---------------------------------------------------------------------------
+
+local function aufSchrottplatz(coords) return #(coords - Config.Schrottplatz.coords) <= Config.Schrottplatz.radius end
+
+---Halter eines Spielerfahrzeugs (citizenid, Modell) oder nil
+local function halter(veh)
+    local id = vehicleId(veh)
+    if not id then return end
+    local row = MySQL.single.await('SELECT citizenid, vehicle FROM player_vehicles WHERE id = ?', { id })
+    return row and row.citizenid, row and row.vehicle, id
+end
+
+local AUSBAU_MENGE = { reifen = 4 }
+
+---Herrenlose Fahrzeuge nimmt der Platz nur als Wrack (Motor oder Karosserie unter 50 %)
+local function istWrack(veh)
+    local motor, karosserie = healthPercent(veh)
+    return math.min(motor, karosserie) < 50
+end
+
+lib.callback.register('ds_mechaniker:server:ausbauInfo', function(src, netId)
+    local ok, p = isMechanic(src)
+    if not ok then return { fehler = 'Nur Mechaniker im Dienst.' } end
+    local veh = vehicleFromNet(netId)
+    if not veh or not aufSchrottplatz(GetEntityCoords(veh)) then return { fehler = 'Das Fahrzeug muss auf dem Schrottplatz stehen.' } end
+    local cid = halter(veh)
+    if cid and cid ~= p.PlayerData.citizenid then return { fehler = 'Fremdes zugelassenes Fahrzeug – nur der Halter kann es verwerten lassen.' } end
+    if not cid and not istWrack(veh) then return { fehler = 'Kein Wrack – intakte Fahrzeuge werden nicht ausgeschlachtet.' } end
+    local state = ensureZustand(veh)
+    local ausgebaut = Entity(veh).state.ds_ausgebaut or {}
+    local list = {}
+    for _, key in ipairs(Config.Schrottplatz.teile) do
+        local teil = TEILE[key]
+        list[#list + 1] = { key = key, label = teil.label, zustand = wertVon(veh, state, key), ausgebaut = ausgebaut[key] == true,
+            itemLabel = exports.ox_inventory:Items(teil.item)?.label or teil.item, menge = AUSBAU_MENGE[key] or 1 }
+    end
+    return { teile = list, mindest = Config.Schrottplatz.mindestZustand }
+end)
+
+lib.callback.register('ds_mechaniker:server:ausbauStart', function(src, netId, key)
+    local ok, p = isMechanic(src)
+    if not ok then return false, 'Nur Mechaniker im Dienst.' end
+    local veh = vehicleFromNet(netId)
+    if not veh or not TEILE[key] or not aufSchrottplatz(GetEntityCoords(veh)) then return false, 'Nicht möglich.' end
+    if itemCount(src, Config.Werkzeug) < 1 then return false, 'Du brauchst einen Werkzeugkasten.' end
+    local cid = halter(veh)
+    if cid and cid ~= p.PlayerData.citizenid then return false, 'Fremdes zugelassenes Fahrzeug.' end
+    if not cid and not istWrack(veh) then return false, 'Kein Wrack.' end
+    if (Entity(veh).state.ds_ausgebaut or {})[key] then return false, 'Schon ausgebaut.' end
+    laufend[src] = { netId = netId, key = 'ausbau:' .. key, start = os.time() }
+    return true
+end)
+
+lib.callback.register('ds_mechaniker:server:ausbau', function(src, netId, key)
+    local job = laufend[src]
+    laufend[src] = nil
+    local veh = vehicleFromNet(netId)
+    local teil = TEILE[key]
+    if not job or job.key ~= 'ausbau:' .. tostring(key) or job.netId ~= netId or not veh or not teil then return false, 'Keine laufende Arbeit.' end
+    if os.time() - job.start < Config.Schrottplatz.ausbauMinZeit then return false, 'So schnell baut niemand ein Teil aus.' end
+    if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return false, 'Zu weit vom Fahrzeug entfernt.' end
+    local ausgebaut = Entity(veh).state.ds_ausgebaut or {}
+    if ausgebaut[key] then return false, 'Schon ausgebaut.' end
+    local zustand = math.floor(wertVon(veh, ensureZustand(veh), key))
+    ausgebaut[key] = true
+    Entity(veh).state:set('ds_ausgebaut', ausgebaut, true)
+    if zustand < Config.Schrottplatz.mindestZustand then
+        return true, ('%s ausgebaut – nur noch Schrott (%d %%), nicht verwendbar.'):format(teil.label, zustand)
+    end
+    local menge = AUSBAU_MENGE[key] or 1
+    local meta = { zustand = zustand, gebraucht = true, description = ('Gebrauchtteil · Zustand %d %% (repariert höchstens bis %d %%)'):format(zustand, zustand) }
+    if not exports.ox_inventory:CanCarryItem(src, teil.item, menge, meta) then
+        ausgebaut[key] = nil
+        Entity(veh).state:set('ds_ausgebaut', ausgebaut, true)
+        return false, 'Du kannst das nicht mehr tragen.'
+    end
+    exports.ox_inventory:AddItem(src, teil.item, menge, meta)
+    log(('%s baut auf dem Schrottplatz %dx %s aus (%d %%) – %s'):format(charName(src), menge, teil.item, zustand, GetVehicleNumberPlateText(veh)), { source = src })
+    return true, ('%dx %s ausgebaut (Gebrauchtteil, %d %%).'):format(menge, exports.ox_inventory:Items(teil.item)?.label or teil.item, zustand)
+end)
+
+local function schrottPreis(modell)
+    local preis = started('ds_vehicleshop') and exports.ds_vehicleshop:GetPrice(modell) or 0
+    local cfg = Config.Schrottplatz
+    return math.floor(clamp((preis or 0) * cfg.praemieProzent, cfg.praemieMin, cfg.praemieMax))
+end
+
+lib.callback.register('ds_mechaniker:server:verschrottenInfo', function(src, netId)
+    local p = getPlayer(src)
+    local veh = vehicleFromNet(netId)
+    if not p or not veh or not aufSchrottplatz(GetEntityCoords(veh)) then return { fehler = 'Stell das Fahrzeug auf dem Schrottplatz ab.' } end
+    if GetPedInVehicleSeat(veh, -1) ~= 0 then return { fehler = 'Im Fahrzeug darf niemand sitzen.' } end
+    local cid, modell = halter(veh)
+    if cid then
+        if cid ~= p.PlayerData.citizenid then return { fehler = 'Verschrotten kann nur der Halter (Fahrzeugbrief).' } end
+        return { eigen = true, kennzeichen = GetVehicleNumberPlateText(veh), praemie = schrottPreis(modell) }
+    end
+    if not isMechanic(src) then return { fehler = 'Ohne Fahrzeugbrief nehmen wir nichts an. Wracks bringt der Abschleppdienst (Mechaniker).' } end
+    if not istWrack(veh) then return { fehler = 'Das ist kein Wrack – ohne Fahrzeugbrief nehmen wir intakte Fahrzeuge nicht an.' } end
+    return { wrack = true, kennzeichen = GetVehicleNumberPlateText(veh), praemie = Config.Schrottplatz.wrackPraemie }
+end)
+
+lib.callback.register('ds_mechaniker:server:verschrotten', function(src, netId)
+    local p = getPlayer(src)
+    local veh = vehicleFromNet(netId)
+    if not p or not veh or not aufSchrottplatz(GetEntityCoords(veh)) or GetPedInVehicleSeat(veh, -1) ~= 0 then return false, 'Nicht möglich.' end
+    if not near(src, Config.Schrottplatz.npc.coords.xyz, 8.0) then return false, 'Geh zum Platzwart.' end
+    local plate = GetVehicleNumberPlateText(veh)
+    local cid, modell, id = halter(veh)
+    if cid then
+        if cid ~= p.PlayerData.citizenid then return false, 'Verschrotten kann nur der Halter.' end
+        local praemie = schrottPreis(modell)
+        DeleteEntity(veh)
+        exports.qbx_vehicles:DeletePlayerVehicles('vehicleId', id)
+        MySQL.query('DELETE FROM ds_fahrzeugzustand WHERE vehicle_id = ?', { id })
+        if started('ds_zulassung') then MySQL.query('DELETE FROM ds_fahrzeugpapiere WHERE vehicle_id = ?', { id }) end
+        cache[id] = nil
+        p.Functions.AddMoney('bank', praemie, 'Schrottprämie')
+        log(('%s verschrottet sein Fahrzeug %s (%s) – Prämie %s'):format(charName(src), plate, tostring(modell), money(praemie)), { source = src })
+        return true, ('Fahrzeug %s verschrottet und abgemeldet. Schrottprämie %s aufs Konto.'):format(plate, money(praemie))
+    end
+    if not isMechanic(src) or not istWrack(veh) then return false, 'Ohne Fahrzeugbrief nehmen wir nur Wracks vom Abschleppdienst an.' end
+    DeleteEntity(veh)
+    local praemie = Config.Schrottplatz.wrackPraemie
+    if started('Renewed-Banking') then
+        exports['Renewed-Banking']:addAccountMoney(Config.Job, praemie)
+        exports['Renewed-Banking']:handleTransaction(Config.Job, Config.Schrottplatz.label, praemie, ('Wrack verwertet (%s)'):format(plate), Config.Schrottplatz.label, charName(src), 'deposit')
+    end
+    log(('%s gibt ein Wrack zur Verwertung ab (%s) – %s an die Werkstatt'):format(charName(src), plate, money(praemie)), { source = src })
+    return true, ('Wrack %s verwertet – %s gehen aufs Werkstattkonto.'):format(plate, money(praemie))
 end)
 
 exports('reparaturkit', function(event, _, inventory)

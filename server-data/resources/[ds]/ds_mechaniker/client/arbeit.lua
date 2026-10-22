@@ -601,9 +601,41 @@ ABLAUF.tuning = function(ctx)
     return list
 end
 
+-- Schrottplatz: Gebrauchtteil ausbauen
+local AUSBAU = {
+    motor = { ziel = 'motor', anim = 'haube', haube = true, texte = { 'Anbauteile und Kabelbaum lösen', 'Motorlager lösen, Motor mit dem Kran herausheben' } },
+    getriebe = { ziel = 'unten', anim = 'unten', texte = { 'Kardanwelle und Schaltgestänge lösen', 'Getriebe abstützen und ausbauen' } },
+    kuehlung = { ziel = 'motor', anim = 'haube', haube = true, texte = { 'Kühlmittel ablassen, Schläuche abziehen', 'Kühler ausbauen' } },
+    karosserie = { ziel = 'links', anim = 'schweissen', texte = { 'Brauchbare Bleche heraustrennen', 'Anbauteile abschrauben' } },
+}
+
+ABLAUF.ausbau = function(ctx)
+    local list = {}
+    bereitlegen(list)
+    if ctx.teil == 'reifen' or ctx.teil == 'bremsen' then
+        anhebenSchritt(list, ctx)
+        for _, b in ipairs(ctx.raeder) do
+            list[#list + 1] = { ziel = b, text = ctx.teil == 'reifen' and 'Rad abschrauben' or 'Rad ab, Bremsscheibe und Sattel ausbauen', anim = 'rad', dauer = 3000, check = { 'easy' },
+                tragen = ctx.teil == 'reifen' and 'reifen' or 'kiste' }
+            list[#list + 1] = { ziel = 'ablage', text = 'Teil zur Ablage bringen', anim = 'heben', dauer = 1000, ablegen = true }
+            if ctx.teil == 'bremsen' then break end
+        end
+        absenkenSchritt(list, ctx)
+    else
+        local a = AUSBAU[ctx.teil] or AUSBAU.karosserie
+        if a.haube then list[#list + 1] = { ziel = a.ziel, text = 'Motorhaube öffnen', anim = 'haube', dauer = 1500, haube = 'auf' } end
+        list[#list + 1] = { ziel = a.ziel, text = a.texte[1], anim = a.anim, dauer = 4000, check = { 'easy' } }
+        list[#list + 1] = { ziel = a.ziel, text = a.texte[2], anim = a.anim, dauer = 5000, check = { 'medium' }, tragen = 'kiste', fehlerText = 'Hängt noch fest – nochmal ansetzen.' }
+        list[#list + 1] = { ziel = 'ablage', text = 'Teil zur Ablage bringen', anim = 'heben', dauer = 1000, ablegen = true }
+        if a.haube then list[#list + 1] = { ziel = a.ziel, text = 'Haube schließen', anim = 'haube', dauer = 1200, haube = 'zu' } end
+    end
+    einpacken(list)
+    return list
+end
+
 local TITEL = { reifen = 'Reifenwechsel', oel = 'Ölwechsel', bremsen = 'Bremsen erneuern', motor = 'Motor instand setzen', kuehlung = 'Kühlsystem erneuern',
     karosserie = 'Karosserie instand setzen', getriebe = 'Getriebe & Kupplung tauschen', tank = 'Tank abpumpen',
-    waschen = 'Fahrzeug waschen', scheiben = 'Scheiben erneuern', tuning = 'Tuning einbauen' }
+    waschen = 'Fahrzeug waschen', scheiben = 'Scheiben erneuern', tuning = 'Tuning einbauen', ausbau = 'Gebrauchtteil ausbauen' }
 
 ---------------------------------------------------------------------------
 -- Einstieg
@@ -618,7 +650,7 @@ function StarteArbeit(veh, key, info)
         notify('Im Fahrzeug darf niemand sitzen.', 'error')
         return false, 0
     end
-    local ctx = { werkstatt = info.werkstatt, raeder = raeder(veh), zweirad = GetVehicleClass(veh) == 8, gruppen = info.gruppen or {} }
+    local ctx = { werkstatt = info.werkstatt, raeder = raeder(veh), zweirad = GetVehicleClass(veh) == 8, gruppen = info.gruppen or {}, teil = info.teil }
     if #ctx.raeder == 0 then ctx.raeder = { 'wheel_lf' } end
     aktiv = { veh = veh, fehler = 0, objekte = {} }
     if RequestVehicleControl(veh) then SetVehicleEngineOn(veh, false, true, true) end

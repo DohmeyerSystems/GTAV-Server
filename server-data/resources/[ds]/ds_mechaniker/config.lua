@@ -99,6 +99,21 @@ Config.TuningGruppen = { motor = 'Motor/Turbo', bremsen = 'Bremsen', getriebe = 
 -- Probefahrt (Werkstatt-Tablet → Diagnose): Strecke in km, Bremstest ab km/h, Zeitlimit in Sekunden
 Config.Probefahrt = { km = 1.0, bremstestAb = 50, limit = 8 * 60 }
 
+-- Schrottplatz: Gebrauchtteile ausbauen (Mechaniker) und Fahrzeuge verschrotten. Koordinaten bitte ingame prüfen!
+--   Gebrauchtteile reparieren nur bis zu ihrem eigenen Zustand; unter `mindestZustand` % ist ein Teil nur noch Schrott.
+--   Verschrotten: eigene zugelassene Fahrzeuge (Halter) gegen Schrottprämie; herrenlose Wracks nur durch Mechaniker im Dienst.
+Config.Schrottplatz = {
+    label = 'Rogers Schrott & Verwertung',
+    coords = vec3(-458.6, -1713.5, 18.6), radius = 30.0,
+    npc = { model = 's_m_y_construct_01', coords = vec4(-468.7, -1716.6, 18.7, 300.0) },
+    blip = { sprite = 380, color = 47 },
+    mindestZustand = 40,
+    ausbauMinZeit = 15,
+    praemieProzent = 0.04, praemieMin = 250, praemieMax = 6000, -- eigenes Auto: % vom Neupreis
+    wrackPraemie = 180,                                     -- herrenloses Wrack: an das Firmenkonto der Werkstatt
+    teile = { 'motor', 'getriebe', 'kuehlung', 'bremsen', 'reifen', 'karosserie' },
+}
+
 -- Waschen (alle Spieler, Item aus dem 24/7)
 Config.Waschen = { item = 'autoshampoo', minZeit = 18 }
 

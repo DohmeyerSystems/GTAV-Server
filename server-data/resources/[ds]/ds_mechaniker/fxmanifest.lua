@@ -15,6 +15,7 @@ client_scripts {
     'client/main.lua',
     'client/arbeit.lua',
     'client/fahrzeug.lua',
+    'client/schrott.lua',
     'client/werkstatt.lua',
     'client/tablet.lua',
 }
