@@ -61,9 +61,14 @@ local function label(src)
 end
 
 local function onlineTarget(data)
-    local target = tonumber(type(data) == 'table' and data.target)
+    if type(data) ~= 'table' then return nil end
+    local target = tonumber(data.target or data.id or data.source)
     if not target or not GetPlayerName(target) then return nil end
     return target
+end
+
+local function nichtGefunden(data)
+    return ('Spieler nicht gefunden (ID %s).'):format(tostring(type(data) == 'table' and (data.target or data.id) or '–'))
 end
 
 local function decodeJson(value)
@@ -150,7 +155,8 @@ local handlers = {}
 
 function handlers.teleportTo(src, data)
     local target = onlineTarget(data)
-    if not target or target == src then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
+    if target == src then return false, 'Das geht nicht bei dir selbst.' end
     pushBack(src)
     teleport(src, pedCoords(target), GetPlayerRoutingBucket(target))
     log(('Teleport zu %s'):format(label(target)), { source = src, target = target })
@@ -159,7 +165,8 @@ end
 
 function handlers.bring(src, data)
     local target = onlineTarget(data)
-    if not target or target == src then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
+    if target == src then return false, 'Das geht nicht bei dir selbst.' end
     pushBack(target)
     teleport(target, pedCoords(src), GetPlayerRoutingBucket(src))
     log(('%s geholt'):format(label(target)), { source = src, target = target })
@@ -168,7 +175,7 @@ end
 
 function handlers.sendback(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     local list = backPositions[target]
     if not list or #list == 0 then return false, 'Keine frühere Position gespeichert.' end
     teleport(target, table.remove(list))
@@ -187,7 +194,7 @@ end
 
 function handlers.revive(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     if started('ds_medical') and exports.ds_medical:IsDowned(target) then
         exports.ds_medical:Revive(target)
     end
@@ -198,7 +205,7 @@ end
 
 function handlers.heal(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     heal(target)
     log(('%s geheilt'):format(label(target)), { source = src, target = target })
     return true, 'Geheilt.'
@@ -206,7 +213,7 @@ end
 
 function handlers.uncuff(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     Player(target).state:set('ds_cuffed', false, true)
     Player(target).state:set('ds_escortedBy', false, true)
     log(('%s entfesselt'):format(label(target)), { source = src, target = target })
@@ -237,7 +244,7 @@ end
 
 function handlers.approveEntry(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     if not started('ds_einreise') then return false, 'ds_einreise läuft nicht.' end
     if not exports.ds_einreise:IsPending(target) then return false, 'Spieler ist nicht in der Einreise.' end
     exports.ds_einreise:Approve(src, target)
@@ -258,7 +265,7 @@ end
 
 function handlers.freeze(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     local frozen = not Player(target).state.ds_adminFrozen
     Player(target).state:set('ds_adminFrozen', frozen, true)
     log(('%s %s'):format(label(target), frozen and 'eingefroren' or 'aufgetaut'), { source = src, target = target })
@@ -267,7 +274,8 @@ end
 
 function handlers.spectate(src, data)
     local target = onlineTarget(data)
-    if not target or target == src then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
+    if target == src then return false, 'Das geht nicht bei dir selbst.' end
     if not spectating[src] then spectating[src] = GetPlayerRoutingBucket(src) end
     local bucket = GetPlayerRoutingBucket(target)
     if GetPlayerRoutingBucket(src) ~= bucket then exports.qbx_core:SetPlayerBucket(src, bucket) end
@@ -310,7 +318,7 @@ end
 
 function handlers.openInventory(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     if target == src then
         -- eigenes Inventar: ox_inventory öffnet das eigene nicht als Fremd-Inventar
         TriggerClientEvent('ds_admin:client:eigenesInventar', src)
@@ -353,7 +361,7 @@ end
 
 function handlers.setJob(src, data)
     local target = onlineTarget(data)
-    if not target or not exports.qbx_core:GetPlayer(target) then return false, 'Spieler nicht gefunden.' end
+    if not target or not exports.qbx_core:GetPlayer(target) then return false, nichtGefunden(data) end
     local job, grade = validGroup(exports.qbx_core:GetJobs(), data.job, data.grade)
     if not job then return false, 'Job oder Rang ungültig.' end
     local ok, err = exports.qbx_core:SetJob(target, data.job, grade)
@@ -364,7 +372,7 @@ end
 
 function handlers.setGang(src, data)
     local target = onlineTarget(data)
-    if not target or not exports.qbx_core:GetPlayer(target) then return false, 'Spieler nicht gefunden.' end
+    if not target or not exports.qbx_core:GetPlayer(target) then return false, nichtGefunden(data) end
     local gang, grade = validGroup(exports.qbx_core:GetGangs(), data.gang, data.grade)
     if not gang then return false, 'Gang oder Rang ungültig.' end
     local ok, err = exports.qbx_core:SetGang(target, data.gang, grade)
@@ -390,7 +398,7 @@ end
 
 function handlers.money(src, data)
     local target = onlineTarget(data)
-    if not target or not exports.qbx_core:GetPlayer(target) then return false, 'Spieler nicht gefunden.' end
+    if not target or not exports.qbx_core:GetPlayer(target) then return false, nichtGefunden(data) end
     local ok, msg, reason = changeMoney(target, data)
     if ok then log(('%s: Geld %s'):format(label(target), msg), { source = src, target = target, fields = { { name = 'Grund', value = reason } } }) end
     return ok, msg
@@ -409,7 +417,7 @@ end
 
 function handlers.clearInventory(src, data)
     local target = onlineTarget(data)
-    if not target then return false, 'Spieler nicht gefunden.' end
+    if not target then return false, nichtGefunden(data) end
     exports.ox_inventory:ClearInventory(target)
     log(('Inventar von %s geleert'):format(label(target)), { source = src, target = target })
     return true, 'Inventar geleert.'

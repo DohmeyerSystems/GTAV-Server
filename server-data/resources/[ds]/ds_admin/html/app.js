@@ -301,7 +301,7 @@ function renderPlayerList() {
         item.appendChild(main);
         // Schnellaktionen direkt in der Liste
         const quick = el('div', 'row-actions');
-        const target = { target: p.id };
+        const target = { target: Number(p.id) };
         quick.append(
             iconButton('➜', 'Zum Spieler', () => act('teleportTo', target), 'teleportTo'),
             iconButton('⤶', 'Holen', () => act('bring', target, loadPlayers), 'bring'),
@@ -421,7 +421,7 @@ function playtimeText(p) {
 function renderProfile(box, d, mode, reload) {
     const online = mode === 'online';
     const c = online ? d.character : d;
-    const target = online ? { target: d.id } : null;
+    const target = online ? { target: Number(d.id) } : null;
     const citizenid = c && c.citizenid;
     const name = c ? c.name : d.name;
 

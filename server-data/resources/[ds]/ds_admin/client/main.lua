@@ -416,6 +416,13 @@ RegisterNUICallback('action', function(data, cb)
         args.netId = currentVehicle()
         if not args.netId then return cb({ ok = false, message = 'Kein Fahrzeug in der Nähe.' }) end
     end
+    -- eigenes Inventar direkt öffnen (ox_inventory öffnet das eigene nicht als Fremd-Inventar)
+    if data.name == 'openInventory' and tonumber(args.target) == cache.serverId then
+        close()
+        cb({ ok = true })
+        SetTimeout(350, function() exports.ox_inventory:openInventory() end)
+        return
+    end
     if closeAfter[data.name] then close() end
     local ok, message = action(data.name, args)
     if closeAfter[data.name] and message then notify(message, ok and 'success' or 'error') end
