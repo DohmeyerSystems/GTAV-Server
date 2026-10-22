@@ -23,6 +23,7 @@ Config.Categories = {
     fahrzeug  = { label = 'Fahrzeug', color = 9936031 },    -- graublau
     admin     = { label = 'Admin', color = 15548997 },      -- kräftig rot
     arbeit    = { label = 'Arbeit', color = 3066993 },       -- grün
+    wirtschaft = { label = 'Wirtschaft', color = 15844367 }, -- gelb (Haushalt, Budgets, Startkapital)
 }
 
 -- Diese Kategorien werden NICHT nach Discord geschickt (nur Konsole), z. B. bei viel Spam

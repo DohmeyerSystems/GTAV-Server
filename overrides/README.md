@@ -58,3 +58,5 @@ Regeln:
 | `[qbx]/qbx_core/config/server.lua` | `checkDuplicateLicense` per Convar `ds_testclient` abschaltbar (Standard an) | Zweiter Testclient auf demselben PC (`ds_medical`-Tests) |
 | `[standalone]/illenium-appearance/shared/config.lua` | Dienstkleidung des Rettungsdienstes auch für den Job `krankenhaus` | `ds_medical` Umkleide |
 | `[ox]/ox_inventory/data/shops.lua` | Materialschrank (Medicine) zusätzlich in Sandy Shores und Paleto Bay | `ds_medical` Wachen |
+| `[ox]/ox_inventory/modules/shops/server.lua` | Shops mit `firmenkonto = true` buchen vom Konto des Jobs des Käufers ab (Renewed-Banking, mit Kontoauszug) | Materialschrank/Waffenkammer zahlt die Behörde (`ds_haushalt`) |
+| `[ox]/ox_inventory/data/shops.lua` | Materialschrank und Waffenkammer mit `firmenkonto = true` und Einkaufspreisen | `ds_haushalt` |

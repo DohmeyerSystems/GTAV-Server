@@ -147,19 +147,20 @@ return {
 	PoliceArmoury = {
 		name = 'Police Armoury',
 		groups = shared.police,
+		firmenkonto = true, -- [ds_haushalt] bezahlt das Konto der Behörde (Wochenbudget aus der Staatskasse)
 		blip = {
 			id = 110, colour = 84, scale = 0.8
 		}, inventory = {
-			-- [ds_police] Dienstausrüstung kostenlos und ohne Waffenschein, nach Rang (grade)
-			{ name = 'handcuffs', price = 0 },
-			{ name = 'radio', price = 0 },
-			{ name = 'WEAPON_FLASHLIGHT', price = 0 },
-			{ name = 'WEAPON_NIGHTSTICK', price = 0 },
-			{ name = 'WEAPON_STUNGUN', price = 0, metadata = { registered = true, serial = 'POL' } },
-			{ name = 'ammo-9', price = 0 },
-			{ name = 'WEAPON_PISTOL', price = 0, metadata = { registered = true, serial = 'POL' }, grade = 1 },
-			{ name = 'ammo-rifle', price = 0, grade = 2 },
-			{ name = 'WEAPON_CARBINERIFLE', price = 0, metadata = { registered = true, serial = 'POL' }, grade = 2 },
+			-- [ds_police] Dienstausrüstung ohne Waffenschein, nach Rang (grade); Einkaufspreise zahlt die Behörde
+			{ name = 'handcuffs', price = 40 },
+			{ name = 'radio', price = 250 },
+			{ name = 'WEAPON_FLASHLIGHT', price = 30 },
+			{ name = 'WEAPON_NIGHTSTICK', price = 60 },
+			{ name = 'WEAPON_STUNGUN', price = 900, metadata = { registered = true, serial = 'POL' } },
+			{ name = 'ammo-9', price = 1 },
+			{ name = 'WEAPON_PISTOL', price = 650, metadata = { registered = true, serial = 'POL' }, grade = 1 },
+			{ name = 'ammo-rifle', price = 2, grade = 2 },
+			{ name = 'WEAPON_CARBINERIFLE', price = 1800, metadata = { registered = true, serial = 'POL' }, grade = 2 },
 		}, locations = {
 			vec3(451.51, -979.44, 30.68)
 		}, targets = {
@@ -169,6 +170,7 @@ return {
 
 	Medicine = {
 		name = 'Medicine Cabinet',
+		firmenkonto = true, -- [ds] bezahlt das Konto der Wache/Klinik (Job des Käufers), nicht der Mitarbeiter
 		groups = {
 			['ambulance'] = 0,
 			['krankenhaus'] = 0, -- [ds_koerper]
@@ -177,18 +179,18 @@ return {
 			id = 403, colour = 69, scale = 0.8
 		}, inventory = {
 			-- [ds_medical] firstaid wird zum Wiederbeleben benötigt
-			{ name = 'firstaid', price = 50 },
+			{ name = 'firstaid', price = 120 },
 			{ name = 'bandage', price = 5 },
-			-- [ds_koerper] Behandlungsmaterial (bezahlt die Klinik/Wache – hier symbolische Preise)
-			{ name = 'pflaster', price = 1 },
-			{ name = 'verband', price = 2 },
-			{ name = 'kuehlpack', price = 2 },
-			{ name = 'schmerzmittel', price = 3 },
-			{ name = 'brandsalbe', price = 3 },
-			{ name = 'schiene', price = 10 },
-			{ name = 'infusion', price = 15 },
-			{ name = 'nahtset', price = 20 },
-			{ name = 'gips', price = 25 },
+			-- [ds_koerper] Behandlungsmaterial (Einkaufspreise, bezahlt vom Firmenkonto)
+			{ name = 'pflaster', price = 2 },
+			{ name = 'verband', price = 6 },
+			{ name = 'kuehlpack', price = 4 },
+			{ name = 'schmerzmittel', price = 9 },
+			{ name = 'brandsalbe', price = 10 },
+			{ name = 'schiene', price = 35 },
+			{ name = 'infusion', price = 45 },
+			{ name = 'nahtset', price = 60 },
+			{ name = 'gips', price = 80 },
 		}, locations = {
 			vec3(306.3687, -601.5139, 43.28406),
 			vec3(1833.82, 3677.39, 34.28), -- [ds_medical] Sandy Shores (Reihenfolge = Config.Wachen)

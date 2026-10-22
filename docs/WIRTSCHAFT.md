@@ -154,5 +154,16 @@ Faustregel: Wächst die Geldmenge pro Spieler deutlich schneller als ~$15.000 pr
 | Abschleppgebühr der Garagen: 2 % des Autohauspreises, max. $5.000 | `overrides/[qbx]/qbx_garages/config/server.lua` |
 | Bußgelder (LSPD, BCSO, SASP) → Konto `staat` (Staatskasse) | `ds_billing/config/shared.lua` (`Config.TargetAccounts`) |
 | Kfz-Steuer 0,5 % des Fahrzeugwerts alle 7 Tage → Staatskasse; Inaktive (30 Tage) zahlen nichts | `ds_steuern/config.lua` |
+| Haushalt: Startkapital Staatskasse $300.000 (einmalig), Startkapital für Firmen mit Ausgaben (Werkstatt $15.000) aus der Staatskasse, Wochenbudget der Behörden | `ds_haushalt/config.lua` |
+| Materialschrank (Rettungsdienst/Krankenhaus) und Waffenkammer (Polizei) bezahlt das Konto der Behörde, nicht der Mitarbeiter | `overrides/[ox]/ox_inventory/data/shops.lua` (`firmenkonto = true`) |
+
+### Haushalt (`ds_haushalt`)
+
+- **Gehälter** zahlt weiter der Staat direkt (`paycheckSociety = false`). Ein Firmenkonto braucht also kein Geld für Löhne.
+- **Startkapital** gibt es nur für Firmen mit echten Ausgaben vom Firmenkonto (aktuell nur die Werkstatt). Ein pauschales Startkapital für alle Firmen wäre geschenktes Geld für Chefs mit Kontozugriff.
+- **Wochenbudget der Behörden** (Rettungsdienst $15.000, Krankenhaus $10.000, LSPD $25.000, BCSO $15.000, SASP $15.000): Das Konto wird alle 7 Tage **bis zu diesem Betrag aufgefüllt**, nicht addiert. So sammelt sich auf Behördenkonten kein Geld an.
+- **Geldkreislauf:** Steuern, Bußgelder und Gebühren → Staatskasse → Budgets → Material und Ausrüstung (verschwindet aus dem Umlauf). Reicht die Staatskasse nicht, wird nur teilweise aufgefüllt (Log in Discord, Kategorie „Wirtschaft“).
+- **Team:** `/haushalt` zeigt Staatskasse und Budgets; `/haushalt auszahlen` zahlt sofort.
+- **Risiko:** Chefs mit `bankAuth` können vom Behördenkonto abheben. Wenn das ausgenutzt wird, für Polizei, Rettungsdienst und Krankenhaus `bankAuth` in `jobs.lua` entfernen (sie sehen das Konto dann nicht mehr in der Bank).
 
 Noch offen: Lohn pro Tour für zivile Jobs (kommt mit dem Arbeitsamt), Miete (mit Wohnungen).

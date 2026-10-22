@@ -970,20 +970,7 @@ lib.callback.register('ds_mechaniker:server:lager', function(src)
     return result
 end)
 
--- Startkapital einmalig
-CreateThread(function()
-    Wait(10000)
-    if GetResourceKvpInt('startkapital') == 1 or not started('Renewed-Banking') then return end
-    local bank = exports['Renewed-Banking']
-    local amount = bank:getAccountMoney(Config.Job)
-    if amount == false then return end -- Konto existiert (noch) nicht
-    if amount == 0 then
-        bank:addAccountMoney(Config.Job, Config.Startkapital)
-        bank:handleTransaction(Config.Job, 'Startkapital', Config.Startkapital, 'Startkapital der Werkstatt', 'Stadt Los Santos', Config.Firma, 'deposit')
-        log(('Werkstatt-Konto: Startkapital %s gebucht'):format(money(Config.Startkapital)))
-    end
-    SetResourceKvpInt('startkapital', 1)
-end)
+-- Startkapital der Werkstatt: zentral über ds_haushalt (aus der Staatskasse)
 
 ---------------------------------------------------------------------------
 -- Abschleppen (Ladung am Plateauwagen merken)

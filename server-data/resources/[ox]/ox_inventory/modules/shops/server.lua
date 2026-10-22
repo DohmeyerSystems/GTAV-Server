@@ -196,6 +196,16 @@ local function removeCurrency(inv, currency, price)
 	Inventory.RemoveItem(inv, currency, price)
 end
 
+---[ds] Firmenkonto: Shops mit `firmenkonto = true` (z. B. Materialschrank der Wache) buchen vom Konto des Jobs ab
+local function firmaVon(source)
+	if GetResourceState('Renewed-Banking') ~= 'started' then return end
+	local player = exports.qbx_core:GetPlayer(source)
+	local job = player and player.PlayerData.job
+	if not job or job.name == 'unemployed' then return end
+	if exports['Renewed-Banking']:getAccountMoney(job.name) == false then return end
+	return job.name, ('%s %s'):format(player.PlayerData.charinfo.firstname, player.PlayerData.charinfo.lastname)
+end
+
 local function isRequiredGrade(grade, rank)
 	if type(grade) == "table" then
 		for i=1, #grade do
@@ -249,6 +259,11 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 
 			local currency = fromData.currency or 'money'
 			local fromItem = Items(fromData.name)
+			local firma, kaeufer
+			if currency == 'money' and Shops[shopType] and Shops[shopType].firmenkonto then
+				firma, kaeufer = firmaVon(source)
+				if not firma then return false, false, { type = 'error', description = 'Nur mit Firmenkonto (Dienst-Job) nutzbar.' } end
+			end
 
 			local result = fromItem.cb and fromItem.cb('buying', fromItem, playerInv, data.fromSlot, shop)
 			if result == false then return false end
@@ -265,7 +280,9 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 					return false, false, { type = 'error', description = locale('cannot_carry') }
 				end
 
-				local canAfford = canAffordItem(playerInv, currency, price)
+				local canAfford = firma and (exports['Renewed-Banking']:getAccountMoney(firma) >= price
+					or { type = 'error', description = ('Das Firmenkonto reicht nicht ($%s).'):format(math.groupdigits(price)) })
+					or canAffordItem(playerInv, currency, price)
 
 				if canAfford ~= true then
 					return false, false, canAfford
@@ -299,7 +316,12 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 				end
 
 				playerInv.weight = newWeight
-				removeCurrency(playerInv, currency, price)
+				if firma then
+					exports['Renewed-Banking']:removeAccountMoney(firma, price)
+					exports['Renewed-Banking']:handleTransaction(firma, shop.label, price, ('%dx %s'):format(count, metadata?.label or fromItem.label), kaeufer, shop.label, 'withdraw')
+				else
+					removeCurrency(playerInv, currency, price)
+				end
 
 				if server.syncInventory then server.syncInventory(playerInv) end
 

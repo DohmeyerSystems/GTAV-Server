@@ -16,6 +16,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_police` | Polizei im Spiel: Handschellen, Durchsuchen, Eskortieren, Fahrzeug rein/raus, Kontrolle, Lizenz einziehen, Haft (xt-prison), Abschleppen, Dienst, Umkleide, Fuhrpark, `/notruf`, Notfallknopf, Kollegen auf der Karte | `config/shared.lua` |
 | `ds_mdt` | Polizei-Computer (F7 / Laptop im Revier): Leitstelle, Personenakten, Fahrzeuge, Fahndungen, Berichte, Strafkatalog | `config/shared.lua` |
 | `ds_dokumente` | Ausweis/Führerschein/Waffenschein vorzeigen (Karte mit Foto), Fahrschule (Theorie + Praxis), Waffenbehörde (Sachkunde + Prüfung Strafregister), Bürgeramt (Ersatzdokumente) | `config/shared.lua`, `config/server.lua` |
+| `ds_haushalt` | Stadthaushalt: einmaliges Startkapital (Staatskasse, Firmen mit Ausgaben), Wochenbudget für Rettungsdienst, Krankenhaus und Polizei aus der Staatskasse (auffüllen bis Zielbetrag), `/haushalt` fürs Team | `config.lua` |
 | `ds_steuern` | Kfz-Steuer (0,5 % des Fahrzeugwerts alle 7 Tage, vom Bankkonto) in die Staatskasse | `config.lua` |
 | `ds_admin` | Admin-Tablet (F10 / `/admintablet`): Übersicht, Spieler (online + offline), Reports, Fahrzeuge, Welt & Server, Wirtschaft, Sanktionen, Logs, eigene Werkzeuge, Einstellungen. Rechte nach Rang (Support/Mod/Admin) | `config.lua` |
 | `ds_mietwagen` | Mietwagen am Flughafen + Legion Square: Mietdauer + Kaution, Rückgabe an jeder Station, Reparaturkosten/Verspätung werden mit der Kaution verrechnet. Autos nur mit Führerschein, Roller ohne | `config.lua` |
@@ -85,7 +86,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 An jedem Krankenhaus (Pillbox, Sandy, Paleto; Koordinaten in `config/shared.lua` → `Config.Wachen`, bitte ingame prüfen):
 - **Umkleide:** Dienstkleidung (auch für den Krankenhaus-Job), gespeicherte Outfits, Zivilkleidung.
 - **Lager:** gemeinsames Lager je Wache (60 Fächer, 300 kg).
-- **Materialschrank:** Verbandsmaterial, Infusionen, Gips usw.
+- **Materialschrank:** Verbandsmaterial, Infusionen, Gips usw. Das bezahlt das Konto der Wache bzw. Klinik (Wochenbudget aus der Staatskasse, `ds_haushalt`), nicht der Mitarbeiter.
 - **Fuhrpark:**
 
   | Fahrzeug | Wer |

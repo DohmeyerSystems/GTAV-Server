@@ -62,8 +62,7 @@ Config.Fahrzeuge = {
     { model = 'utillitruck3', label = 'Servicewagen', icon = 'truck' },
 }
 
--- Startkapital für das Firmenkonto (einmalig, wenn das Konto leer ist), damit die ersten Teile gekauft werden können
-Config.Startkapital = 15000
+-- Startkapital für das Firmenkonto: ds_haushalt/config.lua (Config.Startkapital.mechanic, aus der Staatskasse)
 
 ---------------------------------------------------------------------------
 -- Bauteile
