@@ -538,6 +538,38 @@ async function loadInvoice() {
     $('btn-bill').disabled = !sel.value;
 }
 
+let sucheTimer = null;
+$('in-suche').addEventListener('input', (e) => {
+    clearTimeout(sucheTimer);
+    const text = e.target.value.trim();
+    const box = $('suche-list');
+    if (text.length < 2) { box.replaceChildren(); return; }
+    sucheTimer = setTimeout(async () => {
+        const r = (await post('spielerSuche', { text })) || {};
+        box.replaceChildren();
+        const l = r.liste || [];
+        if (!l.length) box.append(el('div', 'empty', 'Niemand gefunden.'));
+        l.forEach((x) => {
+            const b = el('button', 'ghost accent', 'Auswählen');
+            b.addEventListener('click', () => {
+                const sel = $('in-target');
+                let o = [...sel.options].find((op) => op.value === 'cid:' + x.cid);
+                if (!o) {
+                    o = el('option', '', `${x.name} (Suche)`);
+                    o.value = 'cid:' + x.cid;
+                    sel.append(o);
+                }
+                [...sel.options].forEach((op) => { if (!op.value) op.remove(); });
+                sel.value = o.value;
+                $('btn-bill').disabled = false;
+                box.replaceChildren();
+                $('in-suche').value = '';
+            });
+            box.append(row(x.name, x.online ? 'in der Stadt' : 'nicht in der Stadt – sieht die Rechnung beim nächsten Login', b));
+        });
+    }, 300);
+});
+
 $('in-amount').addEventListener('input', (e) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
     e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';

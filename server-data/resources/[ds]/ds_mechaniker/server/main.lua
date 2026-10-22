@@ -463,6 +463,28 @@ local function auftragsKunden()
     return MySQL.query.await("SELECT id, kunde, citizenid FROM ds_werkstatt_auftraege WHERE job = ? AND status <> 'abgeschlossen' AND citizenid IS NOT NULL ORDER BY id DESC LIMIT 30", { Config.Job }) or {}
 end
 
+local NAME_SQL = "CONCAT(JSON_UNQUOTE(JSON_EXTRACT(charinfo, '$.firstname')), ' ', JSON_UNQUOTE(JSON_EXTRACT(charinfo, '$.lastname')))"
+
+---Name eines Charakters aus der Datenbank (auch offline)
+local function charNameByCid(cid)
+    local online = exports.qbx_core:GetPlayerByCitizenId(cid)
+    if online then return charName(online.PlayerData.source) end
+    return MySQL.scalar.await(('SELECT %s FROM players WHERE citizenid = ?'):format(NAME_SQL), { cid })
+end
+
+-- Namenssuche über alle Charaktere (für Rechnungen an Kunden, die nicht vor Ort sind)
+lib.callback.register('ds_mechaniker:server:spielerSuche', function(src, text)
+    if not isMechanic(src) then return {} end
+    text = type(text) == 'string' and text:gsub('[%%_]', ''):sub(1, 40) or ''
+    if #text < 2 then return {} end
+    local rows = MySQL.query.await(('SELECT citizenid, %s AS name FROM players WHERE %s LIKE ? ORDER BY name LIMIT 10'):format(NAME_SQL, NAME_SQL), { '%' .. text .. '%' }) or {}
+    local list = {}
+    for _, row in ipairs(rows) do
+        list[#list + 1] = { cid = row.citizenid, name = row.name, online = exports.qbx_core:GetPlayerByCitizenId(row.citizenid) ~= nil }
+    end
+    return list
+end)
+
 lib.callback.register('ds_mechaniker:server:rechnungDaten', function(src)
     local ok, p = isMechanic(src)
     if not ok then return end
@@ -494,12 +516,11 @@ lib.callback.register('ds_mechaniker:server:rechnung', function(src, target, amo
     if amount < 1 or amount > 50000 then return false, 'Betrag ungültig (1–50.000).' end
     local citizenid, name
     if type(target) == 'string' and target:sub(1, 4) == 'cid:' then
-        -- Kunde aus einem offenen Werkstatt-Auftrag
-        local cid = target:sub(5)
-        for _, a in ipairs(auftragsKunden()) do
-            if a.citizenid == cid then citizenid, name = cid, a.kunde break end
-        end
-        if not citizenid then return false, 'Kein offener Auftrag für diesen Kunden.' end
+        -- Kunde aus einem Auftrag oder aus der Namenssuche (auch offline)
+        local cid = target:sub(5, 60)
+        name = charNameByCid(cid)
+        if not name then return false, 'Diesen Charakter gibt es nicht.' end
+        citizenid = cid
     else
         local id = tonumber(target)
         local recipient = id and getPlayer(id)

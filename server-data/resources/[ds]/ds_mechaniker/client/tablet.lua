@@ -244,6 +244,10 @@ RegisterNUICallback('auftragStatus', function(data, cb)
     cb({ ok = ok, message = msg })
 end)
 
+RegisterNUICallback('spielerSuche', function(data, cb)
+    cb({ liste = lib.callback.await('ds_mechaniker:server:spielerSuche', false, data.text) or {} })
+end)
+
 RegisterNUICallback('katalog', function(_, cb)
     cb(lib.callback.await('ds_mechaniker:server:katalog', false) or {})
 end)
