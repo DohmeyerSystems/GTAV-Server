@@ -54,7 +54,7 @@ local function normalizeIdentifier(input)
 end
 
 AddEventHandler('playerConnecting', function(_, _, deferrals)
-    if not Config.Enabled then return end
+    if not Config.Enabled then return end -- zur Laufzeit schaltbar über ds_admin
     local src = source
 
     deferrals.defer()
@@ -143,4 +143,23 @@ MySQL.ready(function()
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
     loadCache()
+end)
+
+-- Für ds_admin
+exports('IsEnabled', function() return Config.Enabled end)
+exports('SetEnabled', function(value) Config.Enabled = value == true end)
+exports('GetEntries', function()
+    return MySQL.query.await('SELECT identifier, added_by, note, DATE_FORMAT(created_at, "%d.%m.%Y") AS datum FROM ds_whitelist ORDER BY created_at DESC LIMIT 500')
+end)
+exports('Add', function(src, identifier, note)
+    identifier = normalizeIdentifier(identifier)
+    if not identifier then return false end
+    actions.add(src, identifier, note)
+    return true
+end)
+exports('Remove', function(src, identifier)
+    identifier = normalizeIdentifier(identifier)
+    if not identifier then return false end
+    actions.remove(src, identifier)
+    return true
 end)

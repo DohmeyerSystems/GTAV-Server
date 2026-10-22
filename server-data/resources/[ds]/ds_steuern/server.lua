@@ -122,3 +122,10 @@ MySQL.ready(function()
         end
     end)
 end)
+
+-- Für ds_admin
+exports('IsEnabled', function() return T.enabled end)
+exports('SetEnabled', function(value) T.enabled = value == true end)
+exports('GetSettings', function()
+    return { enabled = T.enabled, rate = T.rate, intervalDays = T.intervalDays, minimum = T.minimum, inactiveDays = T.inactiveDays }
+end)

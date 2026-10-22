@@ -1,4 +1,6 @@
 local queue = {}
+local recent = {} -- letzte Einträge für das Admin-Tablet (neueste zuerst)
+local RECENT_MAX = 200
 local blockedUntil = 0 -- GetGameTimer(), bis wann Discord uns ausbremst (HTTP 429)
 local sending = false
 
@@ -78,6 +80,12 @@ local function log(category, message, opts)
     local cat = Config.Categories[category] or { label = category, color = 9807270 }
 
     print(('[%s] %s'):format(cat.label, message))
+    table.insert(recent, 1, {
+        time = os.date('%d.%m. %H:%M:%S'), category = category, label = cat.label, message = message,
+        source = opts.source and opts.source ~= 0 and GetPlayerName(opts.source) or nil,
+        target = opts.target and GetPlayerName(opts.target) or nil,
+    })
+    if #recent > RECENT_MAX then table.remove(recent) end
     if Config.ConsoleOnly[category] or GetConvar(Config.WebhookConvar, '') == '' then return end
 
     local fields = {}
@@ -103,6 +111,18 @@ local function log(category, message, opts)
 end
 
 exports('Log', log)
+
+---Letzte Log-Einträge (für ds_admin)
+exports('GetRecent', function(limit, category)
+    local list = {}
+    for _, entry in ipairs(recent) do
+        if not category or category == '' or entry.category == category then
+            list[#list + 1] = entry
+            if #list >= (limit or 100) then break end
+        end
+    end
+    return list, Config.Categories
+end)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end

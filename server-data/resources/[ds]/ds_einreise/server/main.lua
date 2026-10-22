@@ -283,3 +283,8 @@ AddEventHandler('playerDropped', function()
     issuedQuestions[source] = nil
     staffInArea[source] = nil
 end)
+
+-- Für ds_admin: Team-Freigabe nach der Befragung an/aus
+exports('GetStaffApproval', function() return ServerConfig.StaffApproval end)
+exports('SetStaffApproval', function(value) ServerConfig.StaffApproval = value == true end)
+exports('Approve', function(src, target) commands.freigeben(src, target) end)

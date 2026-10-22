@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin-Tablet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="announce" class="announce hidden">
+        <div class="announce-title">📢 Ankündigung</div>
+        <div class="announce-text" id="announce-text"></div>
+    </div>
+
+    <div id="tablet" class="hidden">
+        <div class="bezel">
+            <div class="screen">
+                <header class="topbar">
+                    <div class="brand">
+                        <span class="dot"></span>
+                        <span>Admin-Tablet</span>
+                        <span class="rank" id="me-rank">–</span>
+                    </div>
+                    <div class="topbar-right">
+                        <span id="me-name">–</span>
+                        <span id="clock">--:--</span>
+                        <button class="icon-btn hidden" id="btn-spectate-stop" title="Beobachten beenden">👁</button>
+                        <button class="icon-btn" id="btn-refresh" title="Aktualisieren">⟳</button>
+                        <button class="icon-btn" id="btn-close" title="Schließen (ESC)">✕</button>
+                    </div>
+                </header>
+
+                <div class="layout">
+                    <nav class="sidebar" id="nav">
+                        <button class="nav-item" data-tab="dashboard"><span class="nav-icon">📊</span>Übersicht</button>
+                        <button class="nav-item" data-tab="spieler"><span class="nav-icon">👥</span>Spieler<span class="count" id="nav-online"></span></button>
+                        <button class="nav-item" data-tab="charaktere" data-perm="offlineSearch"><span class="nav-icon">🔎</span>Charaktersuche</button>
+                        <button class="nav-item" data-tab="reports"><span class="nav-icon">🎫</span>Reports<span class="badge hidden" id="nav-reports">0</span></button>
+                        <button class="nav-item" data-tab="fahrzeuge"><span class="nav-icon">🚗</span>Fahrzeuge</button>
+                        <button class="nav-item" data-tab="welt"><span class="nav-icon">🌦</span>Welt &amp; Server</button>
+                        <button class="nav-item" data-tab="wirtschaft" data-perm="economyView"><span class="nav-icon">💰</span>Wirtschaft</button>
+                        <button class="nav-item" data-tab="sanktionen" data-perm="bansView"><span class="nav-icon">⚖️</span>Sanktionen</button>
+                        <button class="nav-item" data-tab="logs" data-perm="logsView"><span class="nav-icon">📜</span>Logs</button>
+                        <button class="nav-item" data-tab="werkzeuge"><span class="nav-icon">🛠</span>Werkzeuge</button>
+                        <button class="nav-item" data-tab="einstellungen"><span class="nav-icon">⚙️</span>Einstellungen</button>
+                        <div class="sidebar-footer">Alle Aktionen werden protokolliert.</div>
+                    </nav>
+
+                    <main class="content">
+                        <!-- Übersicht -->
+                        <section class="tab" id="tab-dashboard">
+                            <h1>Übersicht</h1>
+                            <p class="subtitle" id="dash-sub">–</p>
+                            <div class="cards four" id="dash-cards"></div>
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Server-Status</h2>
+                                    <dl class="details" id="dash-status"></dl>
+                                </div>
+                                <div class="card">
+                                    <h2>Letzte Ereignisse</h2>
+                                    <div class="list compact" id="dash-logs"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Spieler -->
+                        <section class="tab" id="tab-spieler">
+                            <div class="split">
+                                <div class="split-left">
+                                    <input type="text" id="player-filter" class="input" placeholder="Filtern: ID, Name, Charakter, Job …">
+                                    <div class="list compact scroll" id="player-list"></div>
+                                </div>
+                                <div class="split-right" id="player-detail">
+                                    <div class="empty">Spieler links auswählen.</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Charaktersuche -->
+                        <section class="tab" id="tab-charaktere">
+                            <h1>Charaktersuche</h1>
+                            <p class="subtitle">Auch Offline-Charaktere: Name, Account-Name oder Bürger-ID.</p>
+                            <div class="row">
+                                <input type="text" id="char-query" class="input" placeholder="z. B. Max Muster oder ABC12345">
+                                <button class="btn primary" id="char-search">Suchen</button>
+                            </div>
+                            <div class="split top-gap">
+                                <div class="split-left"><div class="list compact scroll" id="char-results"></div></div>
+                                <div class="split-right" id="char-detail"><div class="empty">Suche starten.</div></div>
+                            </div>
+                        </section>
+
+                        <!-- Reports -->
+                        <section class="tab" id="tab-reports">
+                            <div class="head-row">
+                                <div>
+                                    <h1>Offene Reports</h1>
+                                    <p class="subtitle">Antworten, übernehmen und schließen weiterhin über die Report-Liste.</p>
+                                </div>
+                                <button class="btn" id="btn-report-menu">Report-Liste öffnen</button>
+                            </div>
+                            <div class="list" id="report-list"></div>
+                        </section>
+
+                        <!-- Fahrzeuge -->
+                        <section class="tab" id="tab-fahrzeuge">
+                            <h1>Fahrzeuge</h1>
+                            <p class="subtitle">Aktionen wirken auf dein aktuelles oder das nächste Fahrzeug (8 m).</p>
+                            <div class="grid-2">
+                                <div class="card" data-perm="vehicleSpawn">
+                                    <h2>Fahrzeug spawnen</h2>
+                                    <div class="row">
+                                        <input type="text" id="veh-model" class="input" placeholder="Modellname, z. B. sultan" list="veh-models">
+                                        <button class="btn primary" id="veh-spawn">Spawnen</button>
+                                    </div>
+                                    <datalist id="veh-models"></datalist>
+                                    <div class="chips top-gap" id="veh-quick"></div>
+                                    <p class="hint">Du bekommst einen temporären Schlüssel. Dein zuletzt gespawntes Admin-Fahrzeug wird ersetzt.</p>
+                                </div>
+                                <div class="card">
+                                    <h2>Aktuelles Fahrzeug</h2>
+                                    <div class="btn-grid">
+                                        <button class="btn" data-action="vehicleFix" data-perm="vehicleFix">🔧 Reparieren</button>
+                                        <button class="btn" data-action="vehicleFlip" data-perm="vehicleFlip">↻ Aufstellen</button>
+                                        <button class="btn" data-action="vehicleFuel" data-perm="vehicleFuel">⛽ Volltanken</button>
+                                        <button class="btn danger" data-action="vehicleDelete" data-perm="vehicleDelete">🗑 Löschen</button>
+                                    </div>
+                                </div>
+                                <div class="card" data-perm="vehicleCleanup">
+                                    <h2>Aufräumen</h2>
+                                    <p class="text">Löscht alle <b>leeren</b> Fahrzeuge im Umkreis. Spielerfahrzeuge werden dabei in ihre letzte Garage zurückgestellt.</p>
+                                    <div class="chips top-gap" id="veh-cleanup"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Welt -->
+                        <section class="tab" id="tab-welt">
+                            <h1>Welt &amp; Server</h1>
+                            <p class="subtitle" id="world-sub">–</p>
+                            <div class="grid-2">
+                                <div class="card" data-perm="announce">
+                                    <h2>Ankündigung an alle</h2>
+                                    <textarea id="announce-input" rows="3" maxlength="400" placeholder="z. B. Serverneustart in 10 Minuten."></textarea>
+                                    <div class="row end top-gap"><button class="btn primary" id="announce-send">Senden</button></div>
+                                </div>
+                                <div class="card" data-perm="maintenance">
+                                    <h2>Server-Schalter</h2>
+                                    <div id="world-switches"></div>
+                                    <p class="hint">Wartungsmodus bleibt über Neustarts erhalten. Die anderen Schalter gelten bis zum nächsten Neustart (Dauerhaft: config.lua der Resource).</p>
+                                </div>
+                                <div class="card" data-perm="weather">
+                                    <h2>Wetter</h2>
+                                    <div class="chips" id="weather-chips"></div>
+                                    <div class="row top-gap"><button class="btn" id="weather-menu">Wetter-Planung öffnen</button></div>
+                                    <p class="hint">Gilt bis zum nächsten geplanten Wetterwechsel.</p>
+                                </div>
+                                <div class="card" data-perm="time">
+                                    <h2>Uhrzeit</h2>
+                                    <div class="row">
+                                        <input type="number" id="time-hour" class="input small" min="0" max="23" placeholder="Std">
+                                        <input type="number" id="time-minute" class="input small" min="0" max="59" placeholder="Min">
+                                        <button class="btn primary" id="time-set">Setzen</button>
+                                    </div>
+                                    <div class="chips top-gap" id="time-quick"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Wirtschaft -->
+                        <section class="tab" id="tab-wirtschaft">
+                            <h1>Wirtschaft</h1>
+                            <p class="subtitle">Werte aus der Datenbank (Online-Spieler werden regelmäßig gespeichert).</p>
+                            <div class="cards four" id="eco-cards"></div>
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Konten (Firmen &amp; Staat)</h2>
+                                    <div class="list compact" id="eco-accounts"></div>
+                                    <div class="row top-gap" data-perm="stateAccount"><button class="btn" id="eco-state">Staatskasse anpassen</button></div>
+                                </div>
+                                <div class="card">
+                                    <h2>Reichste Charaktere</h2>
+                                    <div class="list compact" id="eco-top"></div>
+                                </div>
+                                <div class="card">
+                                    <h2>Kfz-Steuer</h2>
+                                    <dl class="details" id="eco-tax"></dl>
+                                    <div class="row top-gap" data-perm="taxCollect"><button class="btn" id="eco-tax-collect">Fällige Steuern jetzt einziehen</button></div>
+                                </div>
+                                <div class="card">
+                                    <h2>Gehälter (pro Zahltag)</h2>
+                                    <div class="list compact scroll-sm" id="eco-jobs"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Sanktionen -->
+                        <section class="tab" id="tab-sanktionen">
+                            <div class="subtabs" id="sanction-tabs">
+                                <button class="subtab active" data-sub="bans">Banns</button>
+                                <button class="subtab" data-sub="warnings" data-perm="warningsView">Verwarnungen</button>
+                                <button class="subtab" data-sub="whitelist" data-perm="whitelistView">Whitelist</button>
+                            </div>
+                            <input type="text" id="sanction-filter" class="input top-gap" placeholder="Filtern …">
+                            <div class="row top-gap hidden" id="whitelist-add">
+                                <input type="text" id="whitelist-id" class="input" placeholder="discord:123… oder license:abc…">
+                                <input type="text" id="whitelist-note" class="input" placeholder="Notiz (optional)">
+                                <button class="btn primary" id="whitelist-add-btn">Hinzufügen</button>
+                            </div>
+                            <div class="list compact top-gap" id="sanction-list"></div>
+                        </section>
+
+                        <!-- Logs -->
+                        <section class="tab" id="tab-logs">
+                            <div class="head-row">
+                                <div>
+                                    <h1>Logs</h1>
+                                    <p class="subtitle">Die letzten 150 Ereignisse seit dem Serverstart (vollständig im Discord-Kanal).</p>
+                                </div>
+                                <select id="log-category" class="select-inline"></select>
+                            </div>
+                            <input type="text" id="log-filter" class="input" placeholder="Text filtern …">
+                            <div class="list compact top-gap" id="log-list"></div>
+                        </section>
+
+                        <!-- Werkzeuge -->
+                        <section class="tab" id="tab-werkzeuge">
+                            <h1>Werkzeuge</h1>
+                            <p class="subtitle">Nur für dich. Schalter bleiben aktiv, bis du sie ausschaltest oder reconnectest.</p>
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Schalter</h2>
+                                    <div id="tool-switches"></div>
+                                </div>
+                                <div class="card">
+                                    <h2>Schnellaktionen</h2>
+                                    <div class="btn-grid">
+                                        <button class="btn" id="tool-waypoint" data-perm="tpWaypoint">📍 Zum Wegpunkt</button>
+                                        <button class="btn" id="tool-coords" data-perm="coords">📋 Koordinaten kopieren</button>
+                                        <button class="btn" id="tool-heal" data-perm="heal">❤️ Mich heilen</button>
+                                        <button class="btn" id="tool-revive" data-perm="revive">✚ Mich wiederbeleben</button>
+                                    </div>
+                                    <p class="hint" id="tool-hint"></p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Einstellungen -->
+                        <section class="tab" id="tab-einstellungen">
+                            <h1>Einstellungen</h1>
+                            <p class="subtitle">Persönlich, nur auf deinem PC gespeichert.</p>
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Darstellung</h2>
+                                    <div class="field">Akzentfarbe<div class="swatches" id="set-accents"></div></div>
+                                    <label class="field"><span>Größe: <span id="set-scale-val">100</span> %</span>
+                                        <input type="range" id="set-scale" min="70" max="120" step="5">
+                                    </label>
+                                    <label class="field">Starttab
+                                        <select id="set-start"></select>
+                                    </label>
+                                </div>
+                                <div class="card">
+                                    <h2>Verhalten</h2>
+                                    <label class="field"><span>Noclip-Geschwindigkeit: <span id="set-noclip-val">1.0</span></span>
+                                        <input type="range" id="set-noclip" min="0.2" max="5" step="0.1">
+                                    </label>
+                                    <label class="toggle"><input type="checkbox" id="set-confirm"> Gefährliche Aktionen bestätigen (Kick, Bann, Löschen …)</label>
+                                    <h2 class="spaced">Deine Rechte</h2>
+                                    <div class="chips" id="set-perms"></div>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            </div>
+
+            <!-- Eingabe-/Bestätigungsdialog -->
+            <div class="modal hidden" id="modal">
+                <form class="modal-box" id="modal-form">
+                    <h2 id="modal-title"></h2>
+                    <p id="modal-text"></p>
+                    <div id="modal-fields"></div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn" id="modal-cancel">Abbrechen</button>
+                        <button type="submit" class="btn primary" id="modal-ok">OK</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="toast hidden" id="toast"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

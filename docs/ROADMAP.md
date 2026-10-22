@@ -20,7 +20,9 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Bußgeldkatalog und Rettungsdienst-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`)
 - [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)
 - [ ] Discord-Webhook in `secrets.cfg` eintragen
-- [ ] Logs erweitern: Items/Geld außerhalb der ds-Resources (ox_inventory, Bank), Admin-Menü
+- [x] Admin-Tablet (F10) mit Spieler-/Fahrzeug-/Welt-/Wirtschafts-/Sanktionsverwaltung, Logs und Einstellungen (`ds_admin`)
+- [ ] Teamränge in `permissions.cfg` vergeben und Stufen in `ds_admin/config.lua` (`Config.Actions`) feinjustieren
+- [ ] Logs erweitern: Items/Geld außerhalb der ds-Resources (ox_inventory, Bank)
 - [x] Spieler-Tablet (F6) mit Charakter, Rechnungen, Server-Status, Einstellungen (`ds_tablet`)
 - [x] Support-Anfragen aus dem Tablet + `/reports` fürs Team (`ds_tablet`)
 - [x] Support ausbauen: Gesprächsverlauf Spieler/Team, interne Notizen, Spieler holen, Statistik pro Teammitglied

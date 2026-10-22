@@ -17,6 +17,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_mdt` | Polizei-Computer (F7 / Laptop im Revier): Leitstelle, Personenakten, Fahrzeuge, Fahndungen, Berichte, Strafkatalog | `config/shared.lua` |
 | `ds_dokumente` | Ausweis/Führerschein/Waffenschein vorzeigen (Karte mit Foto), Fahrschule (Theorie + Praxis), Waffenbehörde (Sachkunde + Prüfung Strafregister), Bürgeramt (Ersatzdokumente) | `config/shared.lua`, `config/server.lua` |
 | `ds_steuern` | Kfz-Steuer (0,5 % des Fahrzeugwerts alle 7 Tage, vom Bankkonto) in die Staatskasse | `config.lua` |
+| `ds_admin` | Admin-Tablet (F10 / `/admintablet`): Übersicht, Spieler (online + offline), Reports, Fahrzeuge, Welt & Server, Wirtschaft, Sanktionen, Logs, eigene Werkzeuge, Einstellungen. Rechte nach Rang (Support/Mod/Admin) | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -95,6 +96,7 @@ Alle `ds_*`-Resources loggen in **einen** Discord-Kanal (und immer in die Server
 | Rechnung | ausgestellt, bezahlt (Firma/Provision), storniert |
 | Support | neue Anfrage, übernommen, Antwort, abgeschlossen |
 | Team-Aktion | `/revive`, Character Kill, Teleport/Holen aus dem Support |
+| Admin | jede Aktion aus dem Admin-Tablet (`ds_admin`): Teleport, Heilen, Geld, Items, Jobs, Kick/Bann, Wetter, Wartungsmodus … |
 
 Jeder Eintrag zeigt Spielername, Server-ID, Charakter + Bürger-ID, Discord (als Erwähnung, ohne Ping) und License.
 Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks → Neuer Webhook → URL kopieren, dann in `server-data/secrets.cfg`:
@@ -143,6 +145,38 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - **Strafe verhängen:** Delikte aus dem Strafkatalog anhaken → Summe Bußgeld + Haft. Bußgeld wird über `ds_billing` ausgestellt (auch offline), Haft sofort vollstreckt, wenn die Person in der Nähe ist, sonst als „ausstehend“ vermerkt.
 - **Fahrzeuge:** Halterabfrage mit Halterwechsel-Historie · **Fahndungen:** Personen/Fahrzeuge ausschreiben (geht sofort an alle Streifen) und erledigen · **Berichte:** Einsatzberichte mit Beteiligten.
 - Beträge und Haftzeiten kommen ausschließlich aus dem serverseitigen Strafkatalog (`ds_mdt/config/shared.lua`).
+
+## Admin-Tablet (`ds_admin`)
+
+![Admin-Tablet](../../../docs/images/admin-spieler.png)
+
+Öffnen mit **F10** oder `/admintablet` (nur Team). `/admin`, `/noclip`, `/names`, `/blips` gehören weiterhin zum mitgelieferten `qbx_adminmenu` und funktionieren parallel.
+
+**Rangstufen** (`permissions.cfg`): `group.support` → `ds.admin.support`, `group.mod` → `ds.admin.mod`, `group.admin` → `ds.admin.admin` (höhere Gruppen erben). Welche Aktion welche Stufe braucht, steht in `ds_admin/config.lua` → `Config.Actions` und wird **auf dem Server** geprüft. Das Tablet blendet nur aus, was man nicht darf.
+
+| Bereich | Inhalt | ab |
+|---|---|---|
+| Übersicht | Spieler online, Polizei/Rettung im Dienst, offene Reports, Staatskasse, Geldmenge, Fahrzeuge, Laufzeit, letzte Logs | Support |
+| Spieler | Liste mit Filter; Detail: Charakter, Geld, Job, Hunger/Durst, Identifiers (IP nur Admin), Verwarnungen, Fahrzeuge | Support |
+| – Bewegung | Zum Spieler, Holen, Zurückschicken (letzte 5 Positionen), Beobachten, Einfrieren | Support / Mod |
+| – Hilfe | Wiederbeleben, Heilen (inkl. Hunger/Durst), Entfesseln, Nachricht, Einreise freigeben | Support |
+| – Verwaltung | Inventar öffnen (Mod), Item geben, Geld ±, Job/Gang setzen, Dienst umschalten (Mod), Fahrzeug schenken, Inventar leeren, Lizenzen umschalten (Mod) | Admin |
+| – Sanktionen | Verwarnen (gespeichert, Spieler sieht Dialog), Whitelist, Kick (Mod), Bann (Mod, permanent nur Admin), Character Kill (Admin, Bürger-ID zur Bestätigung) | Support–Admin |
+| Charaktersuche | Offline-Charaktere nach Name/Account/Bürger-ID; Geld buchen, Account bannen, Whitelist, CK | Support |
+| Reports | Offene Support-Anfragen, Zum Spieler/Holen, Sprung zur Report-Liste (`/reports`) | Support |
+| Fahrzeuge | Spawnen (mit temp. Schlüssel), Reparieren, Aufstellen, Tanken, Löschen, Aufräumen im Umkreis. **Spielerfahrzeuge** werden beim Löschen in ihre letzte Garage zurückgestellt | Support / Mod |
+| Welt & Server | Ankündigung an alle (Mod), Wetter, Uhrzeit, Zeit einfrieren, Stromausfall, Wartungsmodus, Whitelist an/aus, Einreise-Freigabe an/aus, Kfz-Steuer an/aus | Mod / Admin |
+| Wirtschaft | Geldmenge, Konten (Staat + Firmen, live), reichste Charaktere, Kfz-Steuer + „jetzt einziehen“, Staatskasse anpassen, Gehälter | Mod / Admin |
+| Sanktionen | Banns (aufheben ab Mod), Verwarnungen (löschen: Admin), Whitelist (hinzufügen/entfernen) | Support |
+| Logs | Letzte 150 Einträge aus `ds_logs` mit Kategorie- und Textfilter | Support |
+| Werkzeuge | Noclip, Unverwundbar, Unsichtbar, Namen/IDs, Spieler-Blips, Zum Wegpunkt, Koordinaten kopieren | Support / Mod |
+| Einstellungen | Akzentfarbe, Größe, Starttab, Noclip-Tempo, Sicherheitsabfrage (pro PC gespeichert) | alle |
+
+Hinweise:
+- **Wartungsmodus** bleibt über Neustarts aktiv (Server-KVP), bis er im Tablet ausgeschaltet wird. Whitelist-, Einreise- und Steuer-Schalter gelten bis zum nächsten Neustart; dauerhaft in der jeweiligen `config.lua`.
+- **Wetter** aus dem Tablet gilt bis zum nächsten geplanten Wetterwechsel von Renewed-Weathersync; für die Planung gibt es den Knopf „Wetter-Planung öffnen“ (`/weather`).
+- **Banns** landen in der Qbox-Tabelle `bans` (License, Discord, IP) – gleiche Prüfung wie beim Verbinden. **Verwarnungen** in `ds_admin_verwarnungen` (wird automatisch angelegt).
+- Jede Aktion wird über `ds_logs` (Kategorie „Admin“) protokolliert.
 
 ## Dokumente & Lizenzen (`ds_dokumente`)
 
@@ -202,3 +236,8 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - [ ] Neuer Charakter hat keinen Führerschein; Fahrschule Theorie + Praxis → Führerschein im Inventar
 - [ ] Polizei zieht Führerschein ein → altes Dokument zeigt UNGÜLTIG; Bürgeramt verweigert Ersatz
 - [ ] Waffenschein beantragen (Prüfung) → danach Pistole bei Ammu-Nation kaufbar, bleibt beim Krankenhaus-Respawn
+- [ ] F10 als Support/Mod/Admin: jeweils nur die erlaubten Bereiche/Knöpfe sichtbar; als normaler Spieler „Keine Berechtigung“
+- [ ] Spieler holen → Zurückschicken bringt ihn an die alte Position; Beobachten + Rücktaste beendet und setzt einen zurück
+- [ ] Verwarnung → Spieler sieht Dialog, Eintrag unter Sanktionen; Bann (1 Stunde) → Spieler fliegt, Neuverbinden wird abgelehnt, Aufheben wirkt
+- [ ] Wartungsmodus an → Nicht-Team kann nicht verbinden; nach Server-Neustart noch aktiv; aus → wieder offen
+- [ ] Fahrzeug spawnen (Schlüssel vorhanden), Aufräumen 50 m → eigenes geparktes Spielerauto steht danach in der Garage

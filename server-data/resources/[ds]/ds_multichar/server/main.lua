@@ -162,6 +162,33 @@ end)
 
 local pendingKills = {} -- source -> { citizenid, expires }
 
+---Charakter archivieren und löschen (auch für ds_admin)
+---@param citizenid string
+---@param src number Auslöser (0 = Konsole)
+---@param reason? string
+---@return boolean
+function CharacterKill(citizenid, src, reason)
+    local row = MySQL.single.await('SELECT citizenid, license, charinfo, money, job, metadata, inventory FROM players WHERE citizenid = ?', { citizenid })
+    if not row then return false end
+    local charinfo = json.decode(row.charinfo) or {}
+    local name = ('%s %s'):format(charinfo.firstname or '?', charinfo.lastname or '?')
+    local actor = (not src or src == 0) and 'console' or ('%s (%s)'):format(GetPlayerName(src), GetPlayerIdentifierByType(src, 'license2') or GetPlayerIdentifierByType(src, 'license'))
+
+    MySQL.insert.await([[
+        INSERT INTO ds_charakterkills (citizenid, license, charinfo, money, job, metadata, inventory, killed_by, reason)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ]], { row.citizenid, row.license, row.charinfo, row.money, row.job, row.metadata, row.inventory, actor, reason })
+
+    -- Ist der Spieler online, trennt qbx_core ihn mit einer Meldung
+    exports.qbx_core:DeleteCharacter(citizenid)
+    log('team', ('CHARACTER KILL: %s (%s)'):format(name, citizenid), {
+        source = src ~= 0 and src or nil, fields = { { name = 'Grund', value = reason or '-' }, { name = 'Archiv', value = 'Tabelle ds_charakterkills' } },
+    })
+    return true
+end
+
+exports('CharacterKill', CharacterKill)
+
 MySQL.ready(function()
     MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS `ds_charakterkills` (
@@ -209,17 +236,6 @@ lib.addCommand('charakterkill', {
         return ckReply(src, ('%s (%s) wirklich töten? Innerhalb von 60 Sekunden bestätigen mit:\n/charakterkill %s ja <Grund>'):format(name, citizenid, citizenid), 'warning')
     end
     pendingKills[src] = nil
-
-    local actor = src == 0 and 'console' or ('%s (%s)'):format(GetPlayerName(src), GetPlayerIdentifierByType(src, 'license2') or GetPlayerIdentifierByType(src, 'license'))
-    MySQL.insert.await([[
-        INSERT INTO ds_charakterkills (citizenid, license, charinfo, money, job, metadata, inventory, killed_by, reason)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ]], { row.citizenid, row.license, row.charinfo, row.money, row.job, row.metadata, row.inventory, actor, args.grund })
-
-    -- Ist der Spieler online, trennt qbx_core ihn mit einer Meldung
-    exports.qbx_core:DeleteCharacter(citizenid)
+    CharacterKill(citizenid, src, args.grund)
     ckReply(src, ('%s (%s) wurde getötet und archiviert.'):format(name, citizenid), 'success')
-    log('team', ('CHARACTER KILL: %s (%s)'):format(name, citizenid), {
-        source = src, fields = { { name = 'Grund', value = args.grund or '-' }, { name = 'Archiv', value = 'Tabelle ds_charakterkills' } },
-    })
 end)
