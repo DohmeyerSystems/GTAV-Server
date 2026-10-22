@@ -6,13 +6,12 @@ local L = Config
 local function notify(msg, kind) lib.notify({ title = 'Poller', description = msg, type = kind or 'inform' }) end
 local function gruppen() return GlobalState.ds_poller or {} end
 
----Darf ich diese Gruppe schalten? (Server prüft erneut)
+---Darf ich diese Gruppe schalten? (Server prüft erneut; ohne Dienst trotzdem anzeigen, der Server nennt den Grund)
 local function darf(g)
     local job = (exports.qbx_core:GetPlayerData() or {}).job
     if not job then return false end
     local mind = g.jobs and g.jobs[job.name]
-    if mind == nil or (job.grade and job.grade.level or 0) < mind then return false end
-    return not L.NurImDienst or job.onduty
+    return mind ~= nil and (job.grade and job.grade.level or 0) >= mind
 end
 
 local function abstand(g)

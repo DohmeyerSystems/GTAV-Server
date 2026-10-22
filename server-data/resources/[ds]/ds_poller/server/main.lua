@@ -30,7 +30,7 @@ local function jobsAus(text)
     local jobs = {}
     for teil in tostring(text or ''):gmatch('[^,%s]+') do
         local job, rang = teil:match('^([%w_]+):?(%d*)$')
-        if job then jobs[job] = tonumber(rang) or 0 end
+        if job then jobs[job:lower()] = tonumber(rang) or 0 end
     end
     return jobs
 end
@@ -89,14 +89,18 @@ lib.callback.register('ds_poller:server:pollerEntfernen', function(src, id, inde
     return true
 end)
 
----Darf der Spieler diese Gruppe schalten?
+---Darf der Spieler diese Gruppe schalten? (Team immer; sonst Job, Mindestrang, im Dienst)
+---@return boolean, string?
 local function darf(src, g)
+    if istTeam(src) then return true end
     local p = exports.qbx_core:GetPlayer(src)
     local job = p and p.PlayerData.job
-    if not job then return false end
+    if not job then return false, 'Dafür bist du nicht berechtigt.' end
     local mind = g.jobs[job.name]
-    if mind == nil or (job.grade and job.grade.level or 0) < mind then return false end
-    return not Config.NurImDienst or job.onduty
+    if mind == nil then return false, ('Dein Job (%s) darf diese Poller nicht bedienen.'):format(job.label or job.name) end
+    if (job.grade and job.grade.level or 0) < mind then return false, 'Dein Rang reicht dafür nicht.' end
+    if Config.NurImDienst and not job.onduty then return false, 'Nur im Dienst – erst einstempeln.' end
+    return true
 end
 
 ---Steht ein Fahrzeug auf einem der Poller? (dann nicht hochfahren)
@@ -116,7 +120,8 @@ lib.callback.register('ds_poller:server:schalten', function(src, id)
     id = tostring(id)
     local g = daten.gruppen[id]
     if not g or #g.poller == 0 then return false end
-    if not darf(src, g) then return false, 'Dafür bist du nicht berechtigt.' end
+    local erlaubt, grund = darf(src, g)
+    if not erlaubt then return false, grund end
     local c = GetEntityCoords(GetPlayerPed(src))
     local nah = false
     for _, p in ipairs(g.poller) do
