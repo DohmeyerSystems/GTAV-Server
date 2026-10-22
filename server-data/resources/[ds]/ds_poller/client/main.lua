@@ -37,30 +37,55 @@ local function abbauen(id)
             exports.ox_target:removeLocalEntity(e, 'ds_poller')
             DeleteEntity(e)
         end
-        local h = w.hides[i]
-        if h then RemoveModelHide(h.x, h.y, h.z, 0.6, h.model, false) end
+    end
+    -- ausgeblendete Karten-Poller wieder zeigen
+    for _, o in pairs(w.versteckt or {}) do
+        if DoesEntityExist(o) then SetEntityVisible(o, true, false) SetEntityCollision(o, true, true) end
     end
     welt[id] = nil
 end
 
+---Feste Karten-Poller an übernommenen Stellen unsichtbar und ohne Kollision schalten
+---(nur fremde Objekte mit gleichem Modell an genau der Stelle – nie die eigenen beweglichen)
+local function kartenPollerAusblenden(w)
+    if not next(w.hides) then return end
+    local eigene = {}
+    for _, e in pairs(w.ents) do eigene[e] = true end
+    w.versteckt = w.versteckt or {}
+    for _, o in ipairs(GetGamePool('CObject')) do
+        if not eigene[o] and not w.versteckt[o] then
+            local m = GetEntityModel(o)
+            for _, h in pairs(w.hides) do
+                if m == h.model and #(GetEntityCoords(o) - vec3(h.x, h.y, h.z)) < 0.6 then
+                    SetEntityVisible(o, false, false)
+                    SetEntityCollision(o, false, false)
+                    w.versteckt[o] = o
+                end
+            end
+        end
+    end
+end
+
 local function aufbauen(id, g)
     abbauen(id)
-    local w = { sig = json.encode(g.poller), ents = {}, basis = {}, hoehe = {}, hides = {}, unten = g.unten }
+    local w = { sig = json.encode(g.poller), ents = {}, basis = {}, hoehe = {}, hides = {}, versteckt = {}, unten = g.unten }
     welt[id] = w
     for i, p in ipairs(g.poller) do
-        local model = joaat(p.model)
-        if IsModelInCdimage(model) then
+        local model = tonumber(p.hash) or joaat(p.model)
+        if not IsModelInCdimage(model) and p.model then model = joaat(p.model) end
+        if not IsModelInCdimage(model) then
+            print(('[ds_poller] Modell %s (%s) nicht gefunden – Poller %d der Gruppe „%s“ wird nicht angezeigt'):format(tostring(p.model), tostring(p.hash), i, g.name))
+        else
             lib.requestModel(model)
             if p.ersetzt then
-                -- fester Poller der Karte an dieser Stelle wird ausgeblendet und durch einen beweglichen ersetzt
-                CreateModelHideExcludingScriptObjects(p.x, p.y, p.z, 0.6, model, true)
+                -- fester Poller der Karte an dieser Stelle wird ausgeblendet (kartenPollerAusblenden) und durch einen beweglichen ersetzt
                 w.hides[i] = { x = p.x, y = p.y, z = p.z, model = model }
             end
             local min, max = GetModelDimensions(model)
             w.hoehe[i] = (max.z - min.z) + 0.05
             w.basis[i] = vec3(p.x, p.y, p.z)
             local z = g.unten and p.z - w.hoehe[i] or p.z
-            local e = CreateObjectNoOffset(model, p.x, p.y, z, false, false, false)
+            local e = CreateObjectNoOffset(model, p.x, p.y, z, false, true, false)
             SetEntityHeading(e, p.w or 0.0)
             FreezeEntityPosition(e, true)
             SetEntityCollision(e, not g.unten, not g.unten)
@@ -158,6 +183,7 @@ CreateThread(function()
             local w = welt[id]
             if nah and (not w or w.sig ~= json.encode(g.poller)) then aufbauen(id, g)
             elseif not nah and w then abbauen(id) end
+            if nah and welt[id] then kartenPollerAusblenden(welt[id]) end
         end
         for id in pairs(welt) do if not gs[id] then abbauen(id) end end
         local id = naechste()

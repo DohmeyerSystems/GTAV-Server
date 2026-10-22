@@ -75,7 +75,7 @@ lib.callback.register('ds_poller:server:pollerHinzufuegen', function(src, id, p)
     if not g or type(p) ~= 'table' or not tonumber(p.x) then return false end
     g.poller[#g.poller + 1] = {
         x = tonumber(p.x) + 0.0, y = tonumber(p.y) + 0.0, z = tonumber(p.z) + 0.0, w = tonumber(p.w) or 0.0,
-        model = tostring(p.model or Config.Modell):sub(1, 60), ersetzt = p.ersetzt == true,
+        model = tostring(p.model or Config.Modell):sub(1, 60), hash = tonumber(p.hash), ersetzt = p.ersetzt == true,
     }
     speichern()
     return true, #g.poller
