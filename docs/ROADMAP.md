@@ -42,7 +42,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Mietwagen am Flughafen + Stadt, Kaution mit Schadensabrechnung (`ds_mietwagen`)
 - [x] NPC-Taxi und Bus, Fahrt überspringbar (`ds_nahverkehr`)
 - [ ] Koordinaten Mietstationen, Taxistände und Haltestellen ingame prüfen
-- [ ] Arbeitsamt und zivile Jobs (Gehalt pro Tour)
+- [x] Arbeitsamt und zivile Jobs: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer (`ds_arbeitsamt`)
+- [ ] Koordinaten Arbeitsamt und Depots ingame prüfen, Löhne nach ersten Tests feinjustieren
 - [ ] Mechaniker (Reparatur nur durch Spieler)
 - [ ] Firmen/Läden in Spielerhand (Lager, Kasse, Mitarbeiter)
 - [ ] Wohnungen/Immobilien

@@ -21,6 +21,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_mietwagen` | Mietwagen am Flughafen + Legion Square: Mietdauer + Kaution, Rückgabe an jeder Station, Reparaturkosten/Verspätung werden mit der Kaution verrechnet. Autos nur mit Führerschein, Roller ohne | `config.lua` |
 | `ds_nahverkehr` | NPC-Taxi (Taxistand oder `/taxi`) und Bus (Haltestellen) mit Fahrer – Wartezeit und Fahrt mit [E] überspringbar | `config.lua` |
 | `ds_fahrzeug` | Fahrzeug-Interaktion: Motor (G), Gurt (B, ohne Gurt Herausschleudern bei Unfall), Blinker/Warnblinker (Pfeiltasten), Fenster, Türen, Motorhaube, Kofferraum, Sitzplatz, Innenlicht – per Taste, Radialmenü (Z) und ox_target | `config.lua` |
+| `ds_arbeitsamt` | Arbeitsamt (Rathaus Rockford Hills): Job annehmen/kündigen. Jobs mit Schicht am Depot, Firmenfahrzeug gegen Kaution und Lohn pro Tour: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -208,6 +209,22 @@ Alle Tasten kann jeder Spieler selbst ändern: **GTA-Einstellungen → Tastenbel
 
 Rechte: Der Fahrer darf alles im Fahrzeug, Mitfahrer nur ihre eigene Tür, ihr Fenster und den Kofferraum. Türen, Fenster und Blinker sind für alle Spieler sichtbar (über den Server synchronisiert).
 
+## Arbeitsamt und zivile Jobs (`ds_arbeitsamt`)
+
+1. **Arbeitsamt** (Blip, Rathaus Rockford Hills): [E] oder Linke Alt-Taste → Job wählen → „Anfangen“. Der Job wird dein Charakter-Job, das Depot wird als Wegpunkt gesetzt. Kündigen geht dort auch. Polizei/Rettungsdienst müssen erst bei ihrer Dienststelle kündigen. Alle vier Jobs brauchen einen Führerschein.
+2. **Depot** (grüne Markierung): [E] → „Schicht starten“ → Firmenfahrzeug gegen $250 Kaution, Dienst beginnt (Grundlohn $100 / 10 Min.). „Schicht beenden“ am Depot gibt die Kaution zurück, wenn das Fahrzeug dort steht.
+3. **Touren:** Auf der Karte erscheint ein Gebiet; in der Nähe wird ein echter Straßenpunkt gewählt und grün markiert.
+
+| Job | Ablauf | Lohn (Standard) |
+|---|---|---|
+| Müllabfuhr | An der Tonne [E] Sack holen → zum Heck des Müllwagens → [E] einwerfen (1–3 Säcke pro Tonne) | $12 pro Sack |
+| Paketdienst | Am Heck des Transporters [E] Paket nehmen → zur markierten Tür → [E] zustellen. 10 Pakete pro Ladung, dann am Depot „Pakete laden“ | $40 pro Paket |
+| Busfahrer | Linie mit 10 Haltestellen: an der Markierung anhalten, Türen öffnen sich, Fahrgäste steigen ein/aus | $25 pro Halt + $150 pro Runde |
+| LKW-Fahrer | Im Hafen rückwärts an den Auflieger → Überland-Ziel → [E] abstellen → zurück zum Depot → neuer Auflieger | $60 + $0,03 pro Meter + $50 Rückmeldung |
+
+Zielwert laut `docs/WIRTSCHAFT.md`: zusammen mit dem Grundlohn **$2.000–3.000 pro Stunde**. Alle Werte in `ds_arbeitsamt/config.lua`. Ein Ziel dauert mindestens 15 s, neue Ziele liegen mind. 150 m auseinander (Schutz gegen Ausnutzen). Verbindungsabbruch: Schicht endet, Kaution kommt zurück.
+**Koordinaten** von Arbeitsamt und Depots sind nach Kartenwissen gesetzt und müssen ingame geprüft werden.
+
 ## Mietwagen (`ds_mietwagen`) und Nahverkehr (`ds_nahverkehr`)
 
 **Mietwagen** (Stationen: Flughafen LSIA, Legion Square – Mitarbeiter per ox_target ansprechen):
@@ -294,3 +311,4 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - [ ] NPC-Auto mit Waffe übernehmen (auch in voller Fahrt): kein [J]-Hinweis, Motor läuft weiter. Geparktes NPC-Auto: [J] erscheint weiterhin
 - [ ] G Motor aus/an, B Gurt (HUD zeigt es, F blockiert), ohne Gurt gegen eine Wand → herausgeschleudert
 - [ ] Blinker/Warnblinker und Fenster sieht ein zweiter Spieler; Z → Fahrzeug → Türen/Fenster/Sitzplatz funktionieren; von außen per L-ALT Kofferraum öffnen
+- [ ] Arbeitsamt: Job annehmen (ohne Führerschein gesperrt), Depot-Wegpunkt, Schicht starten (Kaution), je Job eine Tour abschließen, Schicht beenden → Kaution zurück

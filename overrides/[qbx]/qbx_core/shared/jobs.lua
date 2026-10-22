@@ -193,12 +193,12 @@ return {
         },
     },
     ['bus'] = {
-        label = 'Bus',
-        defaultDuty = true,
+        label = 'Busfahrer',
+        defaultDuty = false, -- [ds_arbeitsamt] Dienst = Schicht am Depot
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Driver',
+                name = 'Fahrer',
                 payment = 100
             },
         },
@@ -296,12 +296,12 @@ return {
         },
     },
     ['trucker'] = {
-        label = 'Trucker',
-        defaultDuty = true,
+        label = 'LKW-Fahrer',
+        defaultDuty = false, -- [ds_arbeitsamt] Dienst = Schicht am Depot
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Driver',
+                name = 'Fahrer',
                 payment = 100
             },
         },
@@ -318,12 +318,23 @@ return {
         },
     },
     ['garbage'] = {
-        label = 'Garbage',
-        defaultDuty = true,
+        label = 'Müllabfuhr',
+        defaultDuty = false, -- [ds_arbeitsamt] Dienst = Schicht am Depot
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Collector',
+                name = 'Müllwerker',
+                payment = 100
+            },
+        },
+    },
+    ['paketdienst'] = {
+        label = 'Paketdienst',
+        defaultDuty = false, -- [ds_arbeitsamt] Dienst = Schicht am Depot
+        offDutyPay = false,
+        grades = {
+            [0] = {
+                name = 'Zusteller',
                 payment = 100
             },
         },
