@@ -1,4 +1,5 @@
--- Für alle Spieler: Reifen prüfen (Profil, Luftdruck), Ölstand/Kühlmittel bei offener Haube prüfen, Fahrzeug waschen
+-- Für alle Spieler: Reifen prüfen (Profil, Luftdruck), Ölstand/Kühlmittel und Batterie bei offener Haube prüfen,
+-- Starthilfe geben, Fahrzeug waschen
 
 local WHEELS = { wheel_lf = 'vorne links', wheel_rf = 'vorne rechts', wheel_lr = 'hinten links', wheel_rr = 'hinten rechts' }
 local WHEEL_INDEX = { wheel_lf = 0, wheel_rf = 1, wheel_lr = 4, wheel_rr = 5 }
@@ -95,6 +96,38 @@ local function waschen(veh)
     notify(msg, done and 'success' or 'error')
 end
 
+---------------------------------------------------------------------------
+-- Starthilfe (Item Starthilfekabel, zweites Fahrzeug mit laufendem Motor)
+---------------------------------------------------------------------------
+
+local function spenderFahrzeug(veh)
+    local pos = GetEntityCoords(veh)
+    for _, other in ipairs(GetGamePool('CVehicle')) do
+        if other ~= veh and GetIsVehicleEngineRunning(other) and #(GetEntityCoords(other) - pos) < 9.0 and NetworkGetEntityIsNetworked(other) then return other end
+    end
+end
+
+local function batterieWert(veh)
+    local t = Entity(veh).state.ds_teile
+    return t and tonumber(t.batterie) or 100
+end
+
+local function starthilfe(veh)
+    local spender = spenderFahrzeug(veh)
+    if not spender then return notify('Stell ein zweites Fahrzeug mit laufendem Motor daneben (max. 9 m).', 'error') end
+    if not lib.progressBar({ duration = 12000, label = 'Starthilfekabel anklemmen: Rot an Plus, Schwarz an Masse – kurz laden …', canCancel = true,
+        disable = { move = true, car = true, combat = true }, anim = { dict = 'mini@repair', clip = 'fixing_a_ped', flag = 1 } }) then return end
+    local ok, msg = lib.callback.await('ds_mechaniker:server:starthilfe', false, VehToNet(veh), VehToNet(spender))
+    notify(msg, ok and 'success' or 'error')
+end
+
+local function batterieAnzeigen(veh)
+    local b = batterieWert(veh)
+    local text = b < Config.Batterie.startMin and '❌ leer – Starthilfe oder neue Batterie' or b < Config.Batterie.startSchwach and '⚠ schwach – Motor startet schlecht'
+        or b < 50 and 'halb voll' or '✓ gut geladen'
+    lib.alertDialog({ header = 'Batterie', centered = true, content = ('Ladung: **%d %%**\n\n%s'):format(math.floor(b), text), labels = { confirm = 'OK' } })
+end
+
 local optionen = {
     {
         name = 'ds_reifen_pruefen', icon = 'fa-solid fa-circle-dot', label = 'Reifen prüfen (Profil & Luftdruck)', distance = 1.8,
@@ -111,6 +144,21 @@ local optionen = {
         onSelect = function(data) CreateThread(function() oelPruefen(data.entity) end) end,
     },
     {
+        name = 'ds_starthilfe', icon = 'fa-solid fa-car-battery', label = 'Starthilfe geben', distance = 2.0,
+        offset = vec3(0.5, 1.0, 0.5),
+        canInteract = function(entity)
+            return not cache.vehicle and not ArbeitAktiv() and haubeOffen(entity) and not GetIsVehicleEngineRunning(entity)
+                and batterieWert(entity) < Config.Batterie.starthilfe and exports.ox_inventory:Search('count', 'starthilfekabel') > 0
+        end,
+        onSelect = function(data) CreateThread(function() starthilfe(data.entity) end) end,
+    },
+    {
+        name = 'ds_batterie_pruefen', icon = 'fa-solid fa-car-battery', label = 'Batterie prüfen', distance = 2.0,
+        offset = vec3(0.5, 1.0, 0.5),
+        canInteract = function(entity) return not cache.vehicle and not ArbeitAktiv() and haubeOffen(entity) end,
+        onSelect = function(data) batterieAnzeigen(data.entity) end,
+    },
+    {
         name = 'ds_waschen', icon = 'fa-solid fa-soap', label = 'Fahrzeug waschen', distance = 2.5,
         canInteract = function(entity)
             return not cache.vehicle and not ArbeitAktiv() and GetVehicleDirtLevel(entity) >= 0.5 and exports.ox_inventory:Search('count', 'autoshampoo') > 0
@@ -122,5 +170,5 @@ exports.ox_target:addGlobalVehicle(optionen)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
-    exports.ox_target:removeGlobalVehicle({ 'ds_reifen_pruefen', 'ds_oel_pruefen', 'ds_waschen' })
+    exports.ox_target:removeGlobalVehicle({ 'ds_reifen_pruefen', 'ds_oel_pruefen', 'ds_waschen', 'ds_starthilfe', 'ds_batterie_pruefen' })
 end)

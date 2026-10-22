@@ -522,6 +522,23 @@ ABLAUF.tank = function()
     }
 end
 
+ABLAUF.batterie = function()
+    local list = {}
+    bereitlegen(list)
+    list[#list + 1] = { ziel = 'motor', text = 'Motorhaube öffnen, Batterie freilegen', anim = 'haube', dauer = 2000, haube = 'auf' }
+    list[#list + 1] = { ziel = 'motor', text = 'Minuspol (–) zuerst abklemmen', anim = 'haube', dauer = 2000, check = { 'easy' },
+        fehlerText = 'Funken! Immer zuerst den Minuspol – nochmal sauber ansetzen.' }
+    list[#list + 1] = { ziel = 'motor', text = 'Pluspol (+) abklemmen, Halterung lösen', anim = 'haube', dauer = 2500, check = { 'easy' } }
+    list[#list + 1] = { ziel = 'motor', text = 'Alte Batterie herausheben', anim = 'haube', dauer = 2000, tragen = 'kiste' }
+    list[#list + 1] = { ziel = 'ablage', text = 'Alte Batterie abstellen (Altbatterie zurück an den Händler), neue nehmen', anim = 'heben', dauer = 1500, ablegen = true, tragen = 'kiste' }
+    list[#list + 1] = { ziel = 'motor', text = 'Neue Batterie einsetzen und festschrauben', anim = 'haube', dauer = 3000, ablegen = true, check = { 'easy' } }
+    list[#list + 1] = { ziel = 'motor', text = 'Pluspol (+) zuerst anklemmen, dann Minuspol (–)', anim = 'haube', dauer = 2500, check = { 'medium' },
+        fehlerText = 'Falsche Reihenfolge – Kurzschlussgefahr! Nochmal.' }
+    list[#list + 1] = { ziel = 'motor', text = 'Bordelektronik prüfen, Haube schließen', anim = 'pruefen', dauer = 2500, haube = 'zu' }
+    einpacken(list)
+    return list
+end
+
 ABLAUF.waschen = function()
     local list = {
         { ziel = 'ablage', text = 'Eimer mit Wasser und Autoshampoo bereitstellen', anim = 'heben', dauer = 1500, objekt = 'wanne' },
@@ -635,7 +652,7 @@ end
 
 local TITEL = { reifen = 'Reifenwechsel', oel = 'Ölwechsel', bremsen = 'Bremsen erneuern', motor = 'Motor instand setzen', kuehlung = 'Kühlsystem erneuern',
     karosserie = 'Karosserie instand setzen', getriebe = 'Getriebe & Kupplung tauschen', tank = 'Tank abpumpen',
-    waschen = 'Fahrzeug waschen', scheiben = 'Scheiben erneuern', tuning = 'Tuning einbauen', ausbau = 'Gebrauchtteil ausbauen' }
+    waschen = 'Fahrzeug waschen', scheiben = 'Scheiben erneuern', tuning = 'Tuning einbauen', ausbau = 'Gebrauchtteil ausbauen', batterie = 'Batterie wechseln' }
 
 ---------------------------------------------------------------------------
 -- Einstieg

@@ -63,6 +63,18 @@ AddStateBagChangeHandler('ds_blinker', nil, function(bagName, _, value)
     SetVehicleIndicatorLights(vehicle, 0, value == 2 or value == 3) -- rechts
 end)
 
+-- Licht: 0 aus, 1 Abblendlicht, 2 Fernlicht. Erzwungen, damit es auch bei Motor aus brennt (Batterie, ds_mechaniker)
+local function applyLicht(vehicle, value)
+    value = tonumber(value) or 0
+    SetVehicleLights(vehicle, value > 0 and 2 or 1)
+    SetVehicleFullbeam(vehicle, value == 2)
+end
+
+AddStateBagChangeHandler('ds_licht', nil, function(bagName, _, value)
+    local vehicle = GetEntityFromStateBagName(bagName)
+    if vehicle ~= 0 then applyLicht(vehicle, value) end
+end)
+
 AddStateBagChangeHandler('ds_innenlicht', nil, function(bagName, _, value)
     local vehicle = GetEntityFromStateBagName(bagName)
     if vehicle ~= 0 then SetVehicleInteriorlight(vehicle, value == true) end
@@ -177,9 +189,25 @@ local function eject(vehicle, speed)
     notify('Nicht angeschnallt – du wurdest aus dem Fahrzeug geschleudert!', 'error')
 end
 
+---Motor läuft beim Aussteigen weiter (wie im echten Leben) – GTA würde ihn sonst ausschalten
+local function motorWeiterlaufen(vehicle)
+    SetVehicleKeepEngineOnWhenAbandoned(vehicle, true)
+    local ende = GetGameTimer() + 2500
+    while GetGameTimer() < ende and DoesEntityExist(vehicle) do
+        if not GetIsVehicleEngineRunning(vehicle) and NetworkHasControlOfEntity(vehicle) then SetVehicleEngineOn(vehicle, true, true, true) end
+        Wait(0)
+    end
+end
+
 local function vehicleLoop(vehicle)
     local previous = 0.0
+    local lief = false
     while cache.vehicle == vehicle do
+        if cache.seat == -1 then
+            lief = GetIsVehicleEngineRunning(vehicle)
+            DisableControlAction(0, 74, true) -- GTA-Scheinwerfertaste; Licht läuft über [H] (ds_licht)
+            if lief and IsControlJustPressed(0, 75) then SetVehicleKeepEngineOnWhenAbandoned(vehicle, true) end
+        end
         local speed = GetEntitySpeed(vehicle)
         if not belt and beltPossible(vehicle) and previous > Config.Seatbelt.ejectMinSpeed and previous - speed > Config.Seatbelt.ejectDelta then
             eject(vehicle, previous)
@@ -194,6 +222,7 @@ local function vehicleLoop(vehicle)
         previous = speed
         Wait(0)
     end
+    if lief and DoesEntityExist(vehicle) and not cache.vehicle then motorWeiterlaufen(vehicle) end
 end
 
 ---------------------------------------------------------------------------
@@ -227,6 +256,13 @@ lib.addKeybind({ name = 'ds_fz_gurt', description = 'Fahrzeug: Anschnallen/Absch
 lib.addKeybind({ name = 'ds_fz_blinker_links', description = 'Fahrzeug: Blinker links', defaultKey = Config.Keys.indicatorLeft, onPressed = function() indicator(1) end })
 lib.addKeybind({ name = 'ds_fz_blinker_rechts', description = 'Fahrzeug: Blinker rechts', defaultKey = Config.Keys.indicatorRight, onPressed = function() indicator(2) end })
 lib.addKeybind({ name = 'ds_fz_warnblinker', description = 'Fahrzeug: Warnblinker', defaultKey = Config.Keys.hazard, onPressed = function() indicator(3) end })
+local function licht()
+    if not isDriver() then return end
+    local v = ((tonumber(Entity(cache.vehicle).state.ds_licht) or 0) + 1) % 3
+    send(cache.vehicle, 'licht', v)
+    notify(v == 0 and 'Licht aus' or v == 1 and 'Abblendlicht an' or 'Fernlicht an')
+end
+lib.addKeybind({ name = 'ds_fz_licht', description = 'Fahrzeug: Licht (aus/Abblend/Fernlicht)', defaultKey = Config.Keys.licht, onPressed = licht })
 lib.addKeybind({ name = 'ds_fz_fenster', description = 'Fahrzeug: eigenes Fenster hoch/runter', defaultKey = Config.Keys.window, onPressed = ownWindow })
 
 ---------------------------------------------------------------------------
@@ -255,6 +291,7 @@ lib.registerRadial({
         { label = 'Blinker links', icon = 'arrow-left', onSelect = function() indicator(1) end },
         { label = 'Warnblinker', icon = 'triangle-exclamation', onSelect = function() indicator(3) end },
         { label = 'Blinker rechts', icon = 'arrow-right', onSelect = function() indicator(2) end },
+        { label = 'Licht', icon = 'lightbulb', onSelect = licht },
         { label = 'Innenlicht', icon = 'lightbulb', onSelect = function() if isDriver() then send(cache.vehicle, 'interior', 0) end end },
     },
 })

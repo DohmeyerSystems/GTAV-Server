@@ -9,6 +9,7 @@ Config.Keys = {
     indicatorRight = 'RIGHT', -- Blinker rechts (Pfeiltaste)
     hazard = 'DOWN',       -- Warnblinker (Pfeiltaste runter)
     window = 'UP',         -- eigenes Fenster hoch/runter (Pfeiltaste hoch)
+    licht = 'H',           -- Licht: aus → Abblendlicht → Fernlicht (geht auch bei Motor aus – verbraucht dann Batterie)
 }
 
 -- Sicherheitsgurt: ohne Gurt fliegt man bei einem harten Aufprall aus dem Fahrzeug

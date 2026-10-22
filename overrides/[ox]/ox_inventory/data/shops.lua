@@ -25,6 +25,7 @@ return {
 			{ name = 'medikit', price = 45 },
 			{ name = 'notfallkit', price = 450 }, -- [ds_mechaniker]
 			{ name = 'autoshampoo', price = 8 },
+			{ name = 'starthilfekabel', price = 25 },
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
 			vec3(-3038.71, 585.9, 7.9),
@@ -91,6 +92,8 @@ return {
 		blip = {
 			id = 402, colour = 69, scale = 0.8
 		}, inventory = {
+			{ name = 'autobatterie', price = 180 }, -- [ds_mechaniker] Einbau durch die Werkstatt
+			{ name = 'starthilfekabel', price = 25 },
 			{ name = 'lockpick', price = 10 }
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),

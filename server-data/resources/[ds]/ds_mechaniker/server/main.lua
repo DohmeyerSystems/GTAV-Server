@@ -2,6 +2,8 @@
 -- Mechaniker, Großhandel, Firmenfahrzeuge, Pannenhilfe-Aufträge, NPC-Notdienst und Notfall-Kit.
 
 local WEAR = { 'oel', 'kuehlung', 'bremsen', 'reifen', 'getriebe' }
+-- alle Zustandswerte im Statebag; die Batterie verwaltet nur der Server (Laden/Entladen), nicht der Fahrer-Verschleiß
+local ZUSTAND = { 'oel', 'kuehlung', 'bremsen', 'reifen', 'getriebe', 'batterie' }
 local TEILE = {}
 for _, t in ipairs(Config.Teile) do TEILE[t.key] = t end
 
@@ -129,15 +131,15 @@ local function randomRange(a, b) return a + math.random() * (b - a) end
 local function neuerZustand(veh, owned)
     local d = { v = 1 }
     if owned then
-        for _, k in ipairs(WEAR) do d[k] = 100 end
+        for _, k in ipairs(ZUSTAND) do d[k] = 100 end
         d.km = math.random(5, 40)
     elseif GetEntityPopulationType(veh) == 7 then
         -- von Scripts erzeugt (Firmen-, Miet-, Dienstwagen): gewartet
-        for _, k in ipairs(WEAR) do d[k] = math.floor(randomRange(80, 100)) end
+        for _, k in ipairs(ZUSTAND) do d[k] = math.floor(randomRange(80, 100)) end
         d.km = math.random(5000, 60000)
     else
         -- NPC-Verkehr: gebrauchte Autos in jedem Zustand
-        for _, k in ipairs(WEAR) do d[k] = math.floor(randomRange(math.random() < 0.3 and 10 or 35, 100)) end
+        for _, k in ipairs(ZUSTAND) do d[k] = math.floor(randomRange(math.random() < 0.3 and 10 or 35, 100)) end
         d.km = math.random(20000, 250000)
     end
     return d
@@ -182,7 +184,7 @@ local function ensureZustand(veh)
         if id then cache[id] = { daten = daten, dirty = true } end
     end
     -- fehlende Werte (ältere Einträge) ergänzen
-    for _, k in ipairs(WEAR) do daten[k] = tonumber(daten[k]) or 100 end
+    for _, k in ipairs(ZUSTAND) do daten[k] = tonumber(daten[k]) or 100 end
     daten.km = tonumber(daten.km) or 0
     daten.v = tonumber(daten.v) or 1
     Entity(veh).state:set('ds_teile', daten, true)
@@ -281,7 +283,7 @@ end
 local function mindestens(veh, src, ziele, reifenFlicken)
     local state = ensureZustand(veh)
     local neu = table.clone(state)
-    for _, k in ipairs(WEAR) do
+    for _, k in ipairs(ZUSTAND) do
         if ziele[k] and neu[k] < ziele[k] then neu[k] = ziele[k] end
     end
     neu.v = state.v + 1
@@ -1541,6 +1543,85 @@ lib.callback.register('ds_mechaniker:server:verschrotten', function(src, netId)
     return true, ('Wrack %s verwertet – %s gehen aufs Werkstattkonto.'):format(plate, money(praemie))
 end)
 
+---------------------------------------------------------------------------
+-- Motor im Stand und Batterie: Leerlauf kostet Sprit, Licht bei Motor aus leert die Batterie
+---------------------------------------------------------------------------
+
+local function batterieSetzen(veh, wert)
+    local state = Entity(veh).state.ds_teile
+    if not state then return end
+    local neu = table.clone(state)
+    neu.batterie = math.floor(clamp(wert, 0, 100) * 10 + 0.5) / 10
+    -- ohne v-Erhöhung: die Batterie meldet kein Fahrer-Client, Verschleiß-Meldungen bleiben gültig
+    Entity(veh).state:set('ds_teile', neu, true)
+    local id = vehicleId(veh)
+    if id then cache[id] = { daten = neu, verformung = cache[id] and cache[id].verformung, dirty = true } end
+end
+
+CreateThread(function()
+    local B = Config.Batterie
+    while true do
+        Wait(B.intervall * 1000)
+        local minuten = B.intervall / 60
+        for _, veh in ipairs(GetAllVehicles()) do
+            local es = Entity(veh).state
+            local teile = es.ds_teile
+            if teile and DoesEntityExist(veh) then
+                local laeuft = GetIsVehicleEngineRunning(veh)
+                local batterie = tonumber(teile.batterie) or 100
+                local neu = batterie
+                if laeuft then
+                    neu = batterie + B.laden * minuten
+                    -- Leerlauf ohne Fahrer: Sprit (ox_fuel-Statebag); leer → Motor geht aus
+                    if GetPedInVehicleSeat(veh, -1) == 0 and es.fuel then
+                        local fuel = math.max(0, es.fuel - B.leerlauf * minuten)
+                        es:set('fuel', fuel, true)
+                        if fuel <= 0 then
+                            local owner = NetworkGetEntityOwner(veh)
+                            if owner and owner > 0 then TriggerClientEvent('ds_mechaniker:client:anwenden', owner, NetworkGetNetworkIdFromEntity(veh), 'motorAus') end
+                        end
+                    end
+                else
+                    local licht = tonumber(es.ds_licht) or 0
+                    if licht > 0 then neu = neu - (licht == 2 and B.fernlicht or B.abblendlicht) * minuten end
+                    if es.ds_innenlicht then neu = neu - B.innenlicht * minuten end
+                end
+                neu = clamp(neu, 0, 100)
+                if math.abs(neu - batterie) >= 0.1 then batterieSetzen(veh, neu) end
+                if neu <= 0 and not laeuft then
+                    if (tonumber(es.ds_licht) or 0) > 0 then es:set('ds_licht', 0, true) end
+                    if es.ds_innenlicht then es:set('ds_innenlicht', false, true) end
+                end
+            end
+        end
+    end
+end)
+
+-- Anlassen kostet etwas Batterie
+RegisterNetEvent('ds_mechaniker:server:anlassen', function(netId)
+    local src = source
+    local veh = vehicleFromNet(netId)
+    if not veh or GetPedInVehicleSeat(veh, -1) ~= GetPlayerPed(src) then return end
+    local teile = ensureZustand(veh)
+    batterieSetzen(veh, (tonumber(teile.batterie) or 100) - Config.Batterie.anlassen)
+end)
+
+-- Starthilfe: Kabel + laufendes Spenderfahrzeug in der Nähe
+lib.callback.register('ds_mechaniker:server:starthilfe', function(src, netId, spenderNetId)
+    local veh, spender = vehicleFromNet(netId), vehicleFromNet(spenderNetId)
+    if not veh or not spender or veh == spender then return false, 'Kein Spenderfahrzeug.' end
+    local ped = GetEntityCoords(GetPlayerPed(src))
+    if #(GetEntityCoords(veh) - ped) > 6.0 or #(GetEntityCoords(spender) - GetEntityCoords(veh)) > 9.0 then return false, 'Die Fahrzeuge stehen zu weit auseinander.' end
+    if not GetIsVehicleEngineRunning(spender) then return false, 'Beim Spenderfahrzeug muss der Motor laufen.' end
+    if itemCount(src, 'starthilfekabel') < 1 then return false, 'Du brauchst ein Starthilfekabel.' end
+    local teile = ensureZustand(veh)
+    local wert = tonumber(teile.batterie) or 100
+    if wert >= Config.Batterie.starthilfe then return false, 'Die Batterie hat noch genug Ladung.' end
+    batterieSetzen(veh, Config.Batterie.starthilfe)
+    log(('%s gibt Starthilfe (%s)'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
+    return true, 'Starthilfe gegeben – Motor jetzt starten und eine Weile laufen lassen, damit die Batterie lädt.'
+end)
+
 exports('reparaturkit', function(event, _, inventory)
     if event ~= 'usingItem' then return end
     local src = inventory.id
@@ -1549,7 +1630,7 @@ exports('reparaturkit', function(event, _, inventory)
     if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 6.0 then return false end
     local state = ensureZustand(veh)
     local neu = table.clone(state)
-    for _, k in ipairs(WEAR) do neu[k] = 100 end
+    for _, k in ipairs(ZUSTAND) do neu[k] = 100 end
     neu.v = state.v + 1
     setZustand(veh, neu)
     applyOwner(veh, src, 'motor', 1000)
@@ -1569,7 +1650,7 @@ exports('ResetTeile', function(veh)
     if not veh or not DoesEntityExist(veh) then return end
     local state = ensureZustand(veh)
     local neu = table.clone(state)
-    for _, k in ipairs(WEAR) do neu[k] = 100 end
+    for _, k in ipairs(ZUSTAND) do neu[k] = 100 end
     neu.v = state.v + 1
     setZustand(veh, neu)
 end)

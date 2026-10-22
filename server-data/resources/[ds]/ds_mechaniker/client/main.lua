@@ -82,6 +82,8 @@ RegisterNetEvent('ds_mechaniker:client:anwenden', function(netId, art, wert)
             if b then SetVehicleTyreBurst(veh, i, true, 1000.0) end
         end
         if wert < 1000 then SetVehicleBodyHealth(veh, wert + 0.0) end
+    elseif art == 'motorAus' then
+        SetVehicleEngineOn(veh, false, true, true)
     elseif art == 'waschen' then
         SetVehicleDirtLevel(veh, 0.0)
         WashDecalsFromVehicle(veh, 1.0)
@@ -321,6 +323,12 @@ exports('CanStartEngine', function(veh)
     if not veh then return true end
     if Entity(veh).state.ds_tuning then return false, 'Die bestellten Tuningteile sind noch nicht eingebaut (Werkstatt).' end
     if exempt(veh) then return true end
+    -- Batterie: leer → nur Klicken, schwach → Anlasser orgelt
+    local teile = Entity(veh).state.ds_teile
+    local batterie = teile and tonumber(teile.batterie) or 100
+    if NetworkGetEntityIsNetworked(veh) then TriggerServerEvent('ds_mechaniker:server:anlassen', VehToNet(veh)) end
+    if batterie < Config.Batterie.startMin then return false, 'Klick … klick … Batterie leer. Starthilfe (Kabel + zweites Auto) oder neue Batterie (Werkstatt).' end
+    if batterie < Config.Batterie.startSchwach and math.random() < 0.5 then return false, 'Der Anlasser orgelt nur schwach – Batterie fast leer. Nochmal versuchen …' end
     local engine = GetVehicleEngineHealth(veh)
     if engine <= 100 then return false, 'Der Motor springt nicht an – Motorschaden.' end
     if engine < 300 and math.random() < 0.5 then return false, 'Der Motor stottert und geht wieder aus. Nochmal versuchen …' end

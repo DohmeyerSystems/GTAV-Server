@@ -29,6 +29,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **E** / Alt-Taste am Verkäufer (24/7, Getränkemarkt, YouTool, Ammu-Nation) | Laden öffnen (Essen, Getränke, Erste Hilfe, Pannen-Notfallset …) | ox_inventory |
 | **Linke Alt-Taste** an einem Rad → Reifen prüfen | Profiltiefe und Luftdruck ablesen | ds_mechaniker |
 | **Linke Alt-Taste** vorne bei offener Motorhaube → Ölstand prüfen | Messstab (Öl) und Kühlmittel ablesen | ds_mechaniker |
+| **Linke Alt-Taste** vorne bei offener Haube → Batterie prüfen / **Starthilfe geben** | Starthilfe: Starthilfekabel (24/7, YouTool) + zweites Auto mit laufendem Motor daneben | ds_mechaniker |
 | **Linke Alt-Taste** am Fahrzeug → Fahrzeug waschen | Mit Autoshampoo (24/7) rund ums Auto waschen | ds_mechaniker |
 | **Linke Alt-Taste** am Platzwart (Schrottplatz) | Eigenes Fahrzeug verschrotten (Schrottprämie, wird abgemeldet) | ds_mechaniker |
 | **Linke Alt-Taste** am Fahrzeug → Tankklappe ansehen | Zeigt, welcher Kraftstoff rein darf (Benzin/Diesel/Strom) und die Tankgröße | ds_tankstelle |
@@ -54,7 +55,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 |---|---|---|
 | **F** | Ein-/Aussteigen; mit Waffe NPC-Fahrer herausziehen (Schlüssel steckt, Motor läuft) | GTA / ds_vehiclekeys |
 | **L** | Auf-/Abschließen (Schlüssel nötig) | ds_vehiclekeys |
-| **G** | Motor an/aus (am Steuer). Der Motor springt **nie von selbst** an – auch nicht beim Einsteigen oder Gasgeben | ds_fahrzeug |
+| **G** | Motor an/aus (am Steuer). Der Motor springt **nie von selbst** an – auch nicht beim Einsteigen oder Gasgeben. Beim Aussteigen **läuft er weiter** und verbraucht im Leerlauf Sprit; ist der Tank leer, geht er aus | ds_fahrzeug |
+| **H** | Licht: aus → Abblendlicht → Fernlicht. Brennt auch bei Motor aus und **leert dann die Batterie** (auch das Innenlicht); leere Batterie = Motor startet nicht | ds_fahrzeug |
 | **J** | Kurzschließen (am Steuer, ohne Schlüssel) | ds_vehiclekeys |
 | **B** | Anschnallen/Abschnallen (ohne Gurt: Herausschleudern bei Unfall) | ds_fahrzeug |
 | **← / →** | Blinker links/rechts (nochmal = aus) | ds_fahrzeug |

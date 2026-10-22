@@ -665,6 +665,8 @@ return {
     ['werkzeugkasten'] = { label = 'Werkzeugkasten', weight = 7000, stack = false, description = 'Werkzeug für Reparaturen (Mechaniker)' },
     ['autoscheibe'] = { label = 'Autoscheibe', weight = 8000, description = 'Seiten-, Front- oder Heckscheibe inkl. Scheibenkleber' },
     ['autoshampoo'] = { label = 'Autoshampoo & Schwamm', weight = 800, description = 'Für eine Fahrzeugwäsche – am Fahrzeug [Alt] → Fahrzeug waschen' },
+    ['autobatterie'] = { label = 'Autobatterie (12 V)', weight = 15000, description = 'Starterbatterie – Einbau in der Werkstatt (Werkzeugkasten)' },
+    ['starthilfekabel'] = { label = 'Starthilfekabel', weight = 1500, stack = false, description = 'Bei leerer Batterie: Haube auf, zweites Auto mit laufendem Motor daneben, [Alt] → Starthilfe' },
     ['diagnosegeraet'] = { label = 'OBD-Diagnosegerät', weight = 900, stack = false, description = 'Wird ans Fahrzeug angeschlossen und liest den Zustand aus (Werkstatt-Tablet)' },
     ['notfallkit'] = {
         label = 'Pannen-Notfallset', weight = 3000,

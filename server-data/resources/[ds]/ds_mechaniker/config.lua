@@ -84,6 +84,7 @@ Config.Teile = {
     { key = 'bremsen', label = 'Bremsen', item = 'bremsbelaege', menge = 'achsen', werkstatt = true, minZeit = 10, proRad = 10, lohn = 200 },
     { key = 'reifen', label = 'Reifen', item = 'reifen', menge = 'raeder', werkstatt = false, minZeit = 8, proRad = 9, lohn = 120 },
     { key = 'getriebe', label = 'Getriebe & Kupplung', item = 'getriebeteile', menge = 1, werkstatt = true, minZeit = 45, lohn = 500 },
+    { key = 'batterie', label = 'Batterie', item = 'autobatterie', menge = 1, werkstatt = false, minZeit = 20, lohn = 60 },
 }
 
 -- Nach Fehlbetankung (ds_tankstelle): Tank abpumpen, auch unterwegs, ohne Ersatzteile
@@ -112,6 +113,21 @@ Config.Schrottplatz = {
     praemieProzent = 0.04, praemieMin = 250, praemieMax = 6000, -- eigenes Auto: % vom Neupreis
     wrackPraemie = 180,                                     -- herrenloses Wrack: an das Firmenkonto der Werkstatt
     teile = { 'motor', 'getriebe', 'kuehlung', 'bremsen', 'reifen', 'karosserie' },
+}
+
+-- Batterie und Motor im Stand (Prozent pro Minute). Läuft der Motor ohne Fahrer, verbraucht er Sprit (Leerlauf)
+-- und lädt die Batterie; ist er aus, entladen Licht und Innenlicht die Batterie.
+Config.Batterie = {
+    intervall = 20,          -- Sekunden zwischen zwei Berechnungen
+    leerlauf = 0.5,          -- % Tankinhalt pro Minute im Leerlauf ohne Fahrer
+    laden = 3.0,             -- % pro Minute bei laufendem Motor
+    abblendlicht = 2.5,      -- % pro Minute bei Motor aus
+    fernlicht = 3.5,
+    innenlicht = 0.6,
+    startMin = 8,            -- darunter: nur noch Klicken
+    startSchwach = 20,       -- darunter: Anlasser orgelt schwach (50 % Fehlstart)
+    anlassen = 2,            -- % pro Startversuch
+    starthilfe = 30,         -- Ladung nach Starthilfe
 }
 
 -- Waschen (alle Spieler, Item aus dem 24/7)
@@ -201,6 +217,8 @@ Config.Grosshandel = {
         diagnosegeraet = 400,
         repairkit = 2500,
         autoscheibe = 220,
+        autobatterie = 140,
+        starthilfekabel = 20,
     },
 }
 
@@ -221,7 +239,7 @@ Config.Bestellung = {
 Config.Notdienst = {
     ziel = 60,
     grundpreis = 250,
-    proProzent = { motor = 18, karosserie = 12, oel = 3, kuehlung = 5, bremsen = 5, reifen = 4, getriebe = 10 },
+    proProzent = { motor = 18, karosserie = 12, oel = 3, kuehlung = 5, bremsen = 5, reifen = 4, getriebe = 10, batterie = 2 },
     dauer = 45000,
     radius = 14.0,
     orte = {
@@ -241,7 +259,7 @@ Config.Pannendienst = {
 }
 
 -- Notreparatur (Notfall-Kit und Pannendienst): fahrbereit bis zur Werkstatt, nicht mehr
-Config.Notreparatur = { motor = 35, oel = 15, kuehlung = 20 }
+Config.Notreparatur = { motor = 35, oel = 15, kuehlung = 20, batterie = 30 }
 
 -- Reparaturkit: repariert das ganze Fahrzeug (Motor, Karosserie, Dellen, Reifen, alle Verschleißteile).
 -- Nur über den Großhandel (Mechaniker) erhältlich; Mechaniker können es an Kunden weiterverkaufen.

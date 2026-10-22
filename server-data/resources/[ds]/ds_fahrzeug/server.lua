@@ -29,7 +29,7 @@ local function allowed(src, vehicle, action, index)
     elseif action == 'window' then
         if index < -1 or index > 3 or not seat then return false end -- -1 = alle
         return seat == -1 or index == SEAT_DOOR[seat]
-    elseif action == 'indicator' or action == 'interior' then
+    elseif action == 'indicator' or action == 'interior' or action == 'licht' then
         return seat == -1
     end
     return false
@@ -48,6 +48,12 @@ RegisterNetEvent('ds_fahrzeug:server:action', function(netId, action, index)
         return
     elseif action == 'interior' then
         state:set('ds_innenlicht', not state.ds_innenlicht, true)
+        return
+    elseif action == 'licht' then
+        -- leere Batterie (ds_mechaniker): kein Licht mehr
+        local teile = state.ds_teile
+        if index > 0 and teile and (tonumber(teile.batterie) or 100) <= 0 then return end
+        state:set('ds_licht', index % 3, true)
         return
     end
 

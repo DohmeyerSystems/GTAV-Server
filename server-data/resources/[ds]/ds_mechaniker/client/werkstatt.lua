@@ -157,7 +157,7 @@ local function openGrosshandel()
         }
     end
     local items = exports.ox_inventory:Items()
-    local order = { 'motoroel', 'kuehlerteile', 'bremsbelaege', 'reifen', 'getriebeteile', 'motorteile', 'karosserieteile', 'werkzeugkasten', 'diagnosegeraet', 'notfallkit', 'repairkit', 'autoscheibe' }
+    local order = { 'motoroel', 'kuehlerteile', 'bremsbelaege', 'reifen', 'getriebeteile', 'motorteile', 'karosserieteile', 'werkzeugkasten', 'diagnosegeraet', 'notfallkit', 'repairkit', 'autoscheibe', 'autobatterie', 'starthilfekabel' }
     for _, item in ipairs(order) do
         local preis = Config.Grosshandel.preise[item]
         if preis then

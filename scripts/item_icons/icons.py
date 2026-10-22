@@ -200,6 +200,20 @@ ICONS['autoshampoo'] = svg('''
 ''' + ''.join(f'<circle cx="{160+i*14}" cy="{142+(i%2)*14}" r="3" fill="#a16207" opacity=".5"/>' for i in range(4)) + '''
 <path d="M63 140 h90 l-2 24 h-86z" fill="#22d3ee" opacity=".55"/>''', lg('eimer', '#7c5cff', '#3b2a9b') + lg('schwamm', '#fde047', '#eab308'))
 
+ICONS['autobatterie'] = svg('''
+<rect x="40" y="78" width="176" height="130" rx="14" fill="url(#bat)"/>
+<rect x="40" y="78" width="176" height="30" rx="14" fill="#111827"/>
+<rect x="64" y="58" width="32" height="24" rx="5" fill="#ef4444"/><rect x="160" y="58" width="32" height="24" rx="5" fill="#9ca3af"/>
+<path d="M72 70 h16 M80 62 v16" stroke="#fff" stroke-width="4"/><path d="M168 70 h16" stroke="#111827" stroke-width="4"/>
+<path d="M134 124 l-26 40 h20 l-8 32 l30 -44 h-20 l10 -28z" fill="#facc15"/>
+<rect x="40" y="108" width="176" height="30" fill="url(#gloss)" opacity=".18"/>''', lg('bat', '#374151', '#111827'))
+
+ICONS['starthilfekabel'] = svg('''
+<path d="M70 70 C 20 150, 120 200, 128 130 S 230 110, 190 190" stroke="#ef4444" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M92 60 C 50 140, 150 210, 150 140 S 240 140, 200 210" stroke="#1f2937" stroke-width="10" fill="none" stroke-linecap="round"/>
+<g transform="rotate(-30 70 62)"><rect x="52" y="40" width="36" height="22" rx="6" fill="#ef4444"/><path d="M56 40 l-6 -14 h12 l4 14 M84 40 l6 -14 h-12 l-4 14" fill="#9ca3af"/></g>
+<g transform="rotate(-20 94 52)"><rect x="76" y="32" width="36" height="22" rx="6" fill="#1f2937"/><path d="M80 32 l-6 -14 h12 l4 14 M108 32 l6 -14 h-12 l-4 14" fill="#9ca3af"/></g>''')
+
 # ---------- Medizin ----------
 def kreuz(cx, cy, s, fill='#fff'):
     return f'<rect x="{cx-s/6}" y="{cy-s/2}" width="{s/3}" height="{s}" rx="3" fill="{fill}"/><rect x="{cx-s/2}" y="{cy-s/6}" width="{s}" height="{s/3}" rx="3" fill="{fill}"/>'
