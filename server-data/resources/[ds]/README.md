@@ -424,7 +424,7 @@ Ausführlich: `docs/HANDY.md` (Plan, Umsetzung Phase 1).
 
 **Erste Schritte:**
 1. Neue Charaktere bekommen bei der Einreise ein Handy ohne SIM. Es kann nur Notrufe.
-2. Im **iFruit Store** (Blip, NPC) mit Personalausweis eine SIM-Karte kaufen: Tarif wählen, optional Wunschnummer.
+2. Am **iFruit Store** (Blip, Verkaufsstand mit Verkäufer; Team setzt den Ort mit `/handyladen`) mit Personalausweis eine SIM-Karte kaufen: Tarif wählen, optional Wunschnummer.
 3. SIM-Karte im Inventar **benutzen** → steckt im Handy. **M** öffnet das Handy, beim ersten Mal den Einrichtungsassistenten (Code festlegen).
 
 **Wichtig zu wissen:**

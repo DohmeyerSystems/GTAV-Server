@@ -186,6 +186,6 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 - Verbrauch/Laden gilt für das zuletzt geöffnete Handy. Weitere Handys in der Tasche verlieren keinen Akku.
 
 **Ingame prüfen:**
-- Koordinaten des Ladens (`Config.Laden.npc`, geschätzt: Digital Den, Little Seoul).
+- Standort des Ladens: Verkaufsstand mit Tresen (die Elektronikläden in GTA sind nicht begehbar). Ingame mit `/handyladen` (Team) an die eigene Position setzen – dort stehen, wo der Verkäufer stehen soll, Blick zu den Kunden. Gilt sofort, wird gespeichert.
 - Funkmasten-Abdeckung (geschätzt, Berge/Wüste sollen Löcher haben).
 - Klingeln und Gespräch mit zwei Spielern (pma-voice-Kanal 2000 + Anruf-ID).

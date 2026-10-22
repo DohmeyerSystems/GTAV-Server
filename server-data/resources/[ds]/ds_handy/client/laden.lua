@@ -133,12 +133,39 @@ menue = function()
 end
 
 ---------------------------------------------------------------------------
--- NPC + Blip
+-- Verkaufsstand: Verkäufer + Tresen + Blip (Ort vom Server, per /handyladen änderbar)
 ---------------------------------------------------------------------------
 
-CreateThread(function()
-    local c = L.npc.coords
-    local blip = AddBlipForCoord(c.x, c.y, c.z)
+local blip, punkt
+local objekte = {}
+
+local function abbauen()
+    if npc and DoesEntityExist(npc) then
+        exports.ox_target:removeLocalEntity(npc, 'ds_handy_laden')
+        DeleteEntity(npc)
+    end
+    npc = nil
+    for _, o in ipairs(objekte) do if DoesEntityExist(o) then DeleteEntity(o) end end
+    objekte = {}
+end
+
+local function objekt(model, x, y, z, w, boden)
+    if not model or not IsModelInCdimage(joaat(model)) then return end
+    local m = lib.requestModel(joaat(model))
+    local o = CreateObject(m, x, y, z, false, false, false)
+    SetEntityHeading(o, w)
+    if boden then PlaceObjectOnGroundProperly(o) end
+    FreezeEntityPosition(o, true)
+    SetModelAsNoLongerNeeded(m)
+    objekte[#objekte + 1] = o
+    return o
+end
+
+local function aufbauen(c)
+    abbauen()
+    if blip then RemoveBlip(blip) end
+    if punkt then punkt:remove() end
+    blip = AddBlipForCoord(c.x, c.y, c.z)
     SetBlipSprite(blip, L.blip.sprite)
     SetBlipColour(blip, L.blip.color)
     SetBlipScale(blip, 0.75)
@@ -147,7 +174,7 @@ CreateThread(function()
     AddTextComponentSubstringPlayerName(L.label)
     EndTextCommandSetBlipName(blip)
 
-    local punkt = lib.points.new({ coords = c.xyz, distance = 40.0 })
+    punkt = lib.points.new({ coords = c.xyz, distance = 40.0 })
     function punkt:onEnter()
         local model = lib.requestModel(L.npc.model)
         npc = CreatePed(4, model, c.x, c.y, c.z - 1.0, c.w, false, true)
@@ -157,14 +184,34 @@ CreateThread(function()
         SetBlockingOfNonTemporaryEvents(npc, true)
         TaskStartScenarioInPlace(npc, 'WORLD_HUMAN_STAND_IMPATIENT', 0, true)
         exports.ox_target:addLocalEntity(npc, { {
-            name = 'ds_handy_laden', icon = 'fa-solid fa-mobile-screen', label = L.label, distance = 2.5, onSelect = menue,
+            name = 'ds_handy_laden', icon = 'fa-solid fa-mobile-screen', label = L.label, distance = 3.0, onSelect = menue,
         } })
-    end
-    function punkt:onExit()
-        if npc and DoesEntityExist(npc) then
-            exports.ox_target:removeLocalEntity(npc, 'ds_handy_laden')
-            DeleteEntity(npc)
+        -- Tresen vor dem Verkäufer, darauf ein Ausstellungsgerät
+        local st = L.stand
+        if st then
+            local r = math.rad(c.w)
+            local tx, ty = c.x - math.sin(r) * st.abstand, c.y + math.cos(r) * st.abstand
+            local tresen = objekt(st.tresen, tx, ty, c.z - 1.0, c.w, true)
+            if tresen and st.deko then
+                local t = GetEntityCoords(tresen)
+                local _, oben = GetModelDimensions(GetEntityModel(tresen))
+                objekt(st.deko, t.x, t.y, t.z + oben.z, c.w + 180.0)
+            end
         end
-        npc = nil
     end
+    function punkt:onExit() abbauen() end
+end
+
+RegisterNetEvent('ds_handy:client:ladenOrt', function(c)
+    if GetInvokingResource() then return end
+    aufbauen(c)
+end)
+
+CreateThread(function()
+    local c = lib.callback.await('ds_handy:server:ladenOrt', false)
+    aufbauen(c or L.npc.coords)
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res == GetCurrentResourceName() then abbauen() end
 end)

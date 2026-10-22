@@ -817,7 +817,30 @@ end)
 -- Mobilfunkladen
 ---------------------------------------------------------------------------
 
-local function amLaden(src) return #(pos(src) - Config.Laden.npc.coords.xyz) <= 5.0 end
+-- Standort des Verkaufsstands: gespeichert per /handyladen, sonst aus der Config
+local ladenOrt = Config.Laden.npc.coords
+do
+    local s = GetResourceKvpString('laden_ort')
+    local ok, t = pcall(json.decode, s or '')
+    if ok and type(t) == 'table' and t.x then ladenOrt = vec4(t.x, t.y, t.z, t.w or 0.0) end
+end
+
+local function amLaden(src) return #(pos(src) - ladenOrt.xyz) <= 5.0 end
+
+lib.callback.register('ds_handy:server:ladenOrt', function() return ladenOrt end)
+
+lib.addCommand('handyladen', {
+    help = 'iFruit-Verkaufsstand hierher setzen (dort stehen, wo der Verkäufer stehen soll, Blick zu den Kunden)',
+    restricted = Config.Laden.recht,
+}, function(src)
+    if src == 0 then return end
+    local c = pos(src)
+    ladenOrt = vec4(c.x, c.y, c.z, GetEntityHeading(GetPlayerPed(src)))
+    SetResourceKvp('laden_ort', json.encode({ x = ladenOrt.x, y = ladenOrt.y, z = ladenOrt.z, w = ladenOrt.w }))
+    TriggerClientEvent('ds_handy:client:ladenOrt', -1, ladenOrt)
+    log(('%s setzt den iFruit-Verkaufsstand auf %.1f, %.1f, %.1f'):format(charName(src), c.x, c.y, c.z), { source = src })
+    notify(src, 'Verkaufsstand gesetzt. Gilt sofort für alle.', 'success')
+end)
 
 local function bezahlen(src, betrag, grund)
     local p = getPlayer(src)

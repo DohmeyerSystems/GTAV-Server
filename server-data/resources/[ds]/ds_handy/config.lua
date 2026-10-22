@@ -45,11 +45,15 @@ Config.Datenpakete = {
 Config.Daten = { imessage = 0.1, imessageMitStandort = 0.3 }
 
 ---------------------------------------------------------------------------
--- Mobilfunkladen (NPC). Koordinaten bitte ingame prüfen.
+-- Mobilfunkladen: Verkaufsstand mit Tresen (die Elektronikläden in GTA sind nicht begehbar).
+-- Ort ingame setzen: /handyladen (Team) – dort hinstellen, wo der Verkäufer stehen soll, Blick zu den Kunden.
+-- Der gesetzte Ort wird gespeichert und gilt vor diesen Standardkoordinaten (geschätzt, vor dem Digital Den in Little Seoul).
 ---------------------------------------------------------------------------
 Config.Laden = {
     label = 'iFruit Store & Mobilfunk',
-    npc = { model = 'a_f_y_business_02', coords = vec4(-657.8, -857.6, 24.5, 0.0) }, -- Digital Den, Little Seoul
+    npc = { model = 'a_f_y_business_02', coords = vec4(-660.5, -861.5, 24.5, 0.0) },
+    stand = { tresen = 'prop_table_03', deko = 'prop_npc_phone_02', abstand = 0.9 }, -- Tresen vor dem Verkäufer (nil = ohne)
+    recht = 'group.admin',
     blip = { sprite = 521, color = 3 },
     preise = { phone = 899, ladekabel = 19, powerbank = 49 },
     aufladen = { 10, 25, 50, 100 },
