@@ -34,4 +34,5 @@ Config.Keybinds = {
     { key = '^', label = 'Sprechlautstärke wechseln' },
     { key = 'M', label = 'Handy' },
     { key = 'G', label = 'Notruf (wenn bewusstlos)' },
+    { key = '/taxi', label = 'NPC-Taxi rufen (E = Fahrt überspringen)' },
 }

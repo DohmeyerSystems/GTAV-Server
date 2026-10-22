@@ -28,5 +28,6 @@ Config.Text = {
     counter = '[E] Einreisebefragung starten',
     waitingForStaff = 'Warte auf einen Einreisebeamten …',
     outOfArea = 'Du kannst den Einreisebereich erst nach Abschluss der Einreise verlassen.',
-    finished = 'Einreise abgeschlossen. Willkommen in Los Santos! Ausweis und Handy sind in deinem Inventar.',
+    finished = 'Einreise abgeschlossen. Willkommen in Los Santos! Ausweis und Handy sind in deinem Inventar. '
+        .. 'Ohne Führerschein: Taxi (/taxi oder Taxistand), Bus oder einen Roller bei der Mietwagen-Station nebenan.',
 }

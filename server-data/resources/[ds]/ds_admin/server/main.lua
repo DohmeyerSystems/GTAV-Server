@@ -102,8 +102,14 @@ local function onDutyCounts()
     return police, ems
 end
 
+---Account-Kennung wie in der players-Tabelle von Qbox (license2 bevorzugt)
+local function accountLicense(src)
+    return GetPlayerIdentifierByType(src, 'license2') or GetPlayerIdentifierByType(src, 'license')
+end
+
 local function identifiers(src)
     return {
+        account = accountLicense(src),
         license = GetPlayerIdentifierByType(src, 'license'),
         license2 = GetPlayerIdentifierByType(src, 'license2'),
         discord = GetPlayerIdentifierByType(src, 'discord'),
@@ -116,7 +122,7 @@ end
 local function insertBan(name, ids, reason, hours, by)
     local expire = hours == 0 and PERMANENT or math.min(PERMANENT, os.time() + hours * 3600)
     MySQL.insert.await('INSERT INTO bans (name, license, discord, ip, reason, expire, bannedby) VALUES (?, ?, ?, ?, ?, ?, ?)', {
-        name, ids.license, ids.discord, ids.ip, reason, expire, by,
+        name, ids.account or ids.license, ids.discord, ids.ip, reason, expire, by,
     })
     return expire
 end
@@ -222,7 +228,7 @@ function handlers.warn(src, data)
     if not target or not reason then return false, 'Spieler oder Grund fehlt.' end
     local player = exports.qbx_core:GetPlayer(target)
     MySQL.insert.await('INSERT INTO ds_admin_verwarnungen (license, citizenid, spieler, grund, von) VALUES (?, ?, ?, ?, ?)', {
-        GetPlayerIdentifierByType(target, 'license'), player and player.PlayerData.citizenid, GetPlayerName(target), reason, GetPlayerName(src) or 'Konsole',
+        accountLicense(target), player and player.PlayerData.citizenid, GetPlayerName(target), reason, GetPlayerName(src) or 'Konsole',
     })
     TriggerClientEvent('ds_admin:client:warning', target, reason)
     log(('%s verwarnt'):format(label(target)), { source = src, target = target, fields = { { name = 'Grund', value = reason } } })
@@ -432,6 +438,44 @@ function handlers.giveVehicle(src, data)
     return true, ('%s mit Kennzeichen %s angelegt.'):format(vehicle.name or model, plate)
 end
 
+-- Team-Notizen ------------------------------------------------------------
+
+function handlers.noteAdd(src, data)
+    local text = cleanText(data.text, 500)
+    local target = onlineTarget(data)
+    local license = target and accountLicense(target) or cleanText(data.license, 80)
+    if not text or not license then return false, 'Text oder Spieler fehlt.' end
+    MySQL.insert.await('INSERT INTO ds_admin_notizen (license, text, von, von_license) VALUES (?, ?, ?, ?)', {
+        license, text, GetPlayerName(src) or 'Konsole', accountLicense(src),
+    })
+    log(('Team-Notiz zu %s'):format(target and label(target) or license), { source = src, target = target, fields = { { name = 'Notiz', value = text } } })
+    return true, 'Notiz gespeichert.'
+end
+
+function handlers.noteDelete(src, data)
+    local id = tonumber(data.id)
+    local row = id and MySQL.single.await('SELECT von_license, text FROM ds_admin_notizen WHERE id = ?', { id })
+    if not row then return false, 'Notiz nicht gefunden.' end
+    if row.von_license ~= accountLicense(src) and getLevel(src) < 3 then return false, 'Nur eigene Notizen (Admins: alle).' end
+    MySQL.update.await('DELETE FROM ds_admin_notizen WHERE id = ?', { id })
+    log('Team-Notiz gelöscht', { source = src, fields = { { name = 'Notiz', value = row.text } } })
+    return true, 'Notiz gelöscht.'
+end
+
+-- Tickets (Support-Anfragen aus ds_tablet) ----------------------------------
+
+local TICKET_OPS = { uebernehmen = true, antworten = true, notiz = true, erledigt = true, teleport = true, holen = true }
+
+function handlers.ticket(src, data)
+    if not started('ds_tablet') then return false, 'ds_tablet läuft nicht.' end
+    if not TICKET_OPS[data.op] then return false, 'Unbekannte Aktion.' end
+    local ok, err = exports.ds_tablet:ReportAction(src, data.id, data.op, type(data.text) == 'string' and data.text or nil)
+    if not ok then return false, err end
+    local messages = { uebernehmen = 'Ticket übernommen.', antworten = 'Antwort gesendet.', notiz = 'Interne Notiz gespeichert.',
+        erledigt = 'Ticket geschlossen.', teleport = 'Zum Spieler teleportiert.', holen = 'Spieler geholt.' }
+    return true, messages[data.op]
+end
+
 -- Offline-Charaktere -------------------------------------------------------
 
 function handlers.offlineBan(src, data)
@@ -509,6 +553,10 @@ function handlers.vehicleDelete(src, data)
     local vehicle = nearVehicle(src, data.netId)
     if not vehicle then return false, 'Kein Fahrzeug in der Nähe.' end
     local plate = GetVehicleNumberPlateText(vehicle)
+    if Entity(vehicle).state.ds_mietwagen and started('ds_mietwagen') and exports.ds_mietwagen:EndRentalByPlate(plate) then
+        log(('Mietwagen %s abgeholt (Kaution regulär abgerechnet)'):format(plate), { source = src })
+        return true, 'Mietwagen abgeholt – Kaution wurde regulär abgerechnet.'
+    end
     local owned = removeVehicle(vehicle)
     log(('Fahrzeug gelöscht (%s)%s'):format(plate, owned and ' – Spielerfahrzeug, zurück in die Garage' or ''), { source = src })
     return true, owned and 'Spielerfahrzeug in seine Garage zurückgestellt.' or 'Fahrzeug gelöscht.'
@@ -555,7 +603,8 @@ function handlers.vehicleCleanup(src, data)
     local bucket = GetPlayerRoutingBucket(src)
     local count, owned = 0, 0
     for _, vehicle in ipairs(GetAllVehicles()) do
-        if GetEntityRoutingBucket(vehicle) == bucket and #(GetEntityCoords(vehicle) - origin) <= radius and not isOccupied(vehicle) then
+        if GetEntityRoutingBucket(vehicle) == bucket and #(GetEntityCoords(vehicle) - origin) <= radius and not isOccupied(vehicle)
+            and not Entity(vehicle).state.ds_mietwagen then -- Mietwagen nicht wegräumen (Kaution des Mieters)
             if removeVehicle(vehicle) then owned = owned + 1 end
             count = count + 1
         end
@@ -817,12 +866,103 @@ lib.callback.register('ds_admin:server:players', function(src)
     return list
 end)
 
-local function warningsFor(license)
-    if not license then return {} end
+---@param licenses string[] alle Kennungen des Accounts (license, license2)
+local function warningsFor(licenses)
+    if #licenses == 0 then return {} end
     return MySQL.query.await([[
         SELECT id, grund, von, DATE_FORMAT(erstellt_am, '%d.%m.%Y %H:%i') AS datum
-        FROM ds_admin_verwarnungen WHERE license = ? ORDER BY id DESC LIMIT 20
-    ]], { license }) or {}
+        FROM ds_admin_verwarnungen WHERE license IN (?) ORDER BY id DESC LIMIT 20
+    ]], { licenses }) or {}
+end
+
+local function onlineLicenses(src)
+    local list = {}
+    for _, kind in ipairs({ 'license', 'license2' }) do
+        local id = GetPlayerIdentifierByType(src, kind)
+        if id then list[#list + 1] = id end
+    end
+    return list
+end
+
+---------------------------------------------------------------------------
+-- Zusatzinfos zu einem Account/Charakter (Spielzeit, Charaktere, Rechnungen, Akte, Notizen)
+---------------------------------------------------------------------------
+
+local sessionStart = {} -- source -> os.time() seit letzter Speicherung
+
+local function playtimeFor(licenses, src)
+    local row = #licenses > 0 and MySQL.single.await([[
+        SELECT COALESCE(SUM(sekunden), 0) AS sekunden, DATE_FORMAT(MIN(erste), '%d.%m.%Y') AS erste,
+               DATE_FORMAT(MAX(letzte), '%d.%m.%Y %H:%i') AS letzte
+        FROM ds_admin_spielzeit WHERE license IN (?)
+    ]], { licenses }) or {}
+    local seconds = tonumber(row.sekunden) or 0
+    if src and sessionStart[src] then seconds = seconds + (os.time() - sessionStart[src]) end
+    return { seconds = seconds, first = row.erste, last = row.letzte }
+end
+
+local function savePlaytime(src)
+    local start = sessionStart[src]
+    local license = accountLicense(src)
+    if not start or not license then return end
+    local now = os.time()
+    sessionStart[src] = now
+    MySQL.insert('INSERT INTO ds_admin_spielzeit (license, sekunden) VALUES (?, ?) ON DUPLICATE KEY UPDATE sekunden = sekunden + VALUES(sekunden), letzte = NOW()', {
+        license, now - start,
+    })
+end
+
+local function charactersFor(licenses)
+    if #licenses == 0 then return {} end
+    local rows = MySQL.query.await([[
+        SELECT citizenid, charinfo, job, DATE_FORMAT(last_logged_out, '%d.%m.%Y %H:%i') AS zuletzt
+        FROM players WHERE license IN (?) ORDER BY cid
+    ]], { licenses }) or {}
+    local list = {}
+    for _, r in ipairs(rows) do
+        local c, job = decodeJson(r.charinfo), decodeJson(r.job)
+        list[#list + 1] = {
+            citizenid = r.citizenid, name = ('%s %s'):format(c.firstname or '?', c.lastname or '?'),
+            job = job.label, lastSeen = r.zuletzt, online = exports.qbx_core:GetPlayerByCitizenId(r.citizenid) ~= nil,
+        }
+    end
+    return list
+end
+
+local function billsFor(citizenid)
+    if not started('ds_billing') then return nil end
+    local list = {}
+    for _, b in ipairs(exports.ds_billing:GetOpenBills(citizenid) or {}) do
+        list[#list + 1] = { id = b.id, typ = b.typ, job = b.job_label, betrag = b.betrag, grund = b.grund }
+    end
+    return list
+end
+
+local function recordFor(citizenid)
+    if not started('ds_mdt') then return nil end
+    local rows = MySQL.query.await([[
+        SELECT id, delikte, bussgeld, haft, haft_status, beamter, DATE_FORMAT(datum, '%d.%m.%Y') AS datum
+        FROM ds_mdt_strafregister WHERE citizenid = ? ORDER BY id DESC LIMIT 15
+    ]], { citizenid }) or {}
+    for _, r in ipairs(rows) do
+        local labels = {}
+        for _, d in ipairs(decodeJson(r.delikte)) do labels[#labels + 1] = d.label or d.id end
+        r.delikte = table.concat(labels, ', ')
+    end
+    return rows
+end
+
+local function notesFor(licenses)
+    if #licenses == 0 then return {} end
+    return MySQL.query.await([[
+        SELECT id, text, von, von_license, DATE_FORMAT(erstellt_am, '%d.%m.%Y %H:%i') AS datum
+        FROM ds_admin_notizen WHERE license IN (?) ORDER BY id DESC LIMIT 50
+    ]], { licenses }) or {}
+end
+
+local function ticketsFor(citizenid)
+    if not started('ds_tablet') then return nil end
+    return exports.ds_tablet:GetReports({ status = 'alle', citizenid = citizenid })
 end
 
 local function vehiclesFor(citizenid)
@@ -847,8 +987,14 @@ lib.callback.register('ds_admin:server:player', function(src, target)
         cuffed = Player(target).state.ds_cuffed == true,
         dead = Player(target).state.dead == true,
         level = getLevel(target),
-        warnings = warningsFor(ids.license),
+        warnings = warningsFor(onlineLicenses(target)),
         backPositions = backPositions[target] and #backPositions[target] or 0,
+        account = ids.account,
+        playtime = playtimeFor(onlineLicenses(target), target),
+        characters = charactersFor(onlineLicenses(target)),
+        notes = notesFor(onlineLicenses(target)),
+        jail = tonumber(Player(target).state.jailTime) or 0,
+        logs = started('ds_logs') and exports.ds_logs:GetRecent(15, nil, GetPlayerIdentifierByType(target, 'license')) or {},
     }
     if player then
         local pd = player.PlayerData
@@ -867,6 +1013,10 @@ lib.callback.register('ds_admin:server:player', function(src, target)
             thirst = math.floor(pd.metadata.thirst or 0),
         }
         data.vehicles = vehiclesFor(pd.citizenid)
+        data.bills = billsFor(pd.citizenid)
+        data.record = recordFor(pd.citizenid)
+        data.tickets = ticketsFor(pd.citizenid)
+        data.rental = started('ds_mietwagen') and exports.ds_mietwagen:GetRental(pd.citizenid) or nil
     end
     return data
 end)
@@ -919,8 +1069,14 @@ lib.callback.register('ds_admin:server:offlinePlayer', function(src, citizenid)
         gang = gang.label and gang.name ~= 'none' and gang.label or nil,
         licences = meta.licences or {},
         vehicles = vehiclesFor(row.citizenid),
-        warnings = warningsFor(row.license),
+        warnings = warningsFor({ row.license }),
         banned = #bans > 0,
+        playtime = playtimeFor({ row.license }),
+        characters = charactersFor({ row.license }),
+        notes = notesFor({ row.license }),
+        bills = billsFor(row.citizenid),
+        record = recordFor(row.citizenid),
+        tickets = ticketsFor(row.citizenid),
     }
 end)
 
@@ -932,6 +1088,20 @@ lib.callback.register('ds_admin:server:reports', function(src)
         r.online = online and online.PlayerData.source or nil
     end
     return list
+end)
+
+lib.callback.register('ds_admin:server:tickets', function(src, filter)
+    if not can(src, 'ticket') or not started('ds_tablet') then return nil end
+    filter = type(filter) == 'table' and filter or {}
+    return {
+        list = exports.ds_tablet:GetReports({ status = filter.status, query = cleanText(filter.query, 50) }),
+        stats = exports.ds_tablet:GetStats(),
+    }
+end)
+
+lib.callback.register('ds_admin:server:ticket', function(src, id)
+    if not can(src, 'ticket') or not started('ds_tablet') then return nil end
+    return exports.ds_tablet:GetReportDetail(id)
 end)
 
 lib.callback.register('ds_admin:server:world', function(src)
@@ -1050,7 +1220,23 @@ AddEventHandler('playerConnecting', function(_, _, deferrals)
     deferrals.done(Config.Maintenance.message)
 end)
 
+AddEventHandler('playerJoining', function()
+    sessionStart[source] = os.time()
+    MySQL.insert('INSERT INTO ds_admin_spielzeit (license, sekunden) VALUES (?, 0) ON DUPLICATE KEY UPDATE letzte = NOW()', { accountLicense(source) })
+end)
+
+CreateThread(function()
+    -- Nach einem Resource-Neustart laufende Sitzungen weiterzählen
+    for _, id in ipairs(GetPlayers()) do sessionStart[tonumber(id)] = os.time() end
+    while true do
+        Wait(10 * 60000)
+        for src in pairs(sessionStart) do savePlaytime(src) end
+    end
+end)
+
 AddEventHandler('playerDropped', function()
+    savePlaytime(source)
+    sessionStart[source] = nil
     backPositions[source] = nil
     spectating[source] = nil
     adminVehicles[source] = nil
@@ -1068,6 +1254,27 @@ MySQL.ready(function()
             `erstellt_am` timestamp NOT NULL DEFAULT current_timestamp(),
             PRIMARY KEY (`id`),
             KEY `license` (`license`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_admin_notizen` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `license` varchar(60) NOT NULL,
+            `text` varchar(500) NOT NULL,
+            `von` varchar(100) NOT NULL,
+            `von_license` varchar(60) DEFAULT NULL,
+            `erstellt_am` timestamp NOT NULL DEFAULT current_timestamp(),
+            PRIMARY KEY (`id`),
+            KEY `license` (`license`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_admin_spielzeit` (
+            `license` varchar(60) NOT NULL,
+            `sekunden` int(11) NOT NULL DEFAULT 0,
+            `erste` timestamp NOT NULL DEFAULT current_timestamp(),
+            `letzte` timestamp NOT NULL DEFAULT current_timestamp(),
+            PRIMARY KEY (`license`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
     if maintenance then print('^3[ds_admin] Wartungsmodus ist AKTIV – nur das Team kann verbinden.^7') end

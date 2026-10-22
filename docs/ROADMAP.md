@@ -21,6 +21,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)
 - [ ] Discord-Webhook in `secrets.cfg` eintragen
 - [x] Admin-Tablet (F10) mit Spieler-/Fahrzeug-/Welt-/Wirtschafts-/Sanktionsverwaltung, Logs und Einstellungen (`ds_admin`)
+- [x] Admin-Tablet: Tickets komplett im Tablet, Spielerakte (Rechnungen, Strafregister, Charaktere, Spielzeit), Team-Notizen, Schnellaktionen
 - [ ] Teamränge in `permissions.cfg` vergeben und Stufen in `ds_admin/config.lua` (`Config.Actions`) feinjustieren
 - [ ] Logs erweitern: Items/Geld außerhalb der ds-Resources (ox_inventory, Bank)
 - [x] Spieler-Tablet (F6) mit Charakter, Rechnungen, Server-Status, Einstellungen (`ds_tablet`)
@@ -37,6 +38,9 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 ## Stufe 2 – damit eine Stadt entsteht
 - [x] Ausweis zeigen, Führerschein (Fahrschule), Waffenschein (`ds_dokumente`)
 - [ ] Fahrschul-Strecke ingame abfahren und anpassen, Prüfungsfragen ans Regelwerk anpassen
+- [x] Mietwagen am Flughafen + Stadt, Kaution mit Schadensabrechnung (`ds_mietwagen`)
+- [x] NPC-Taxi und Bus, Fahrt überspringbar (`ds_nahverkehr`)
+- [ ] Koordinaten Mietstationen, Taxistände und Haltestellen ingame prüfen
 - [ ] Arbeitsamt und zivile Jobs (Gehalt pro Tour)
 - [ ] Mechaniker (Reparatur nur durch Spieler)
 - [ ] Firmen/Läden in Spielerhand (Lager, Kasse, Mitarbeiter)

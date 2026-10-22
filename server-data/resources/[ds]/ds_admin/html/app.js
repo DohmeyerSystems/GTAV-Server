@@ -259,6 +259,10 @@ function setReportBadge(count) {
 // Spieler
 // ---------------------------------------------------------------------------
 
+let profileTab = 'uebersicht';
+let ticketStatus = '';
+let selectedTicket = null;
+
 async function loadPlayers() {
     const list = await fetchData('players');
     if (!list) return;
@@ -269,6 +273,15 @@ async function loadPlayers() {
         if (players.some((p) => p.id === selectedPlayer)) loadPlayerDetail(selectedPlayer, true);
         else { selectedPlayer = null; emptyInfo($('player-detail'), 'Spieler hat den Server verlassen.'); }
     }
+}
+
+function iconButton(icon, title, onClick, perm) {
+    const b = el('button', 'icon-btn small', icon);
+    b.type = 'button';
+    b.title = title;
+    if (perm && !can(perm)) b.classList.add('hidden');
+    b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+    return b;
 }
 
 function renderPlayerList() {
@@ -286,6 +299,17 @@ function renderPlayerList() {
         main.appendChild(title);
         main.appendChild(el('div', 'meta', `${p.name} · ${p.job || 'kein Charakter'}${p.onduty ? ' (im Dienst)' : ''} · ${p.ping} ms`));
         item.appendChild(main);
+        // Schnellaktionen direkt in der Liste
+        const quick = el('div', 'row-actions');
+        const target = { target: p.id };
+        quick.append(
+            iconButton('➜', 'Zum Spieler', () => act('teleportTo', target), 'teleportTo'),
+            iconButton('⤶', 'Holen', () => act('bring', target, loadPlayers), 'bring'),
+            p.dead ? iconButton('✚', 'Wiederbeleben', () => act('revive', target, loadPlayers), 'revive')
+                : iconButton('❤', 'Heilen', () => act('heal', target), 'heal'),
+            iconButton('✉', 'Nachricht', () => promptMessage(p.id), 'message'),
+        );
+        item.appendChild(quick);
         item.addEventListener('click', () => { selectedPlayer = p.id; renderPlayerList(); loadPlayerDetail(p.id); });
         return item;
     }));
@@ -319,203 +343,327 @@ function banFields() {
     ];
 }
 
+// Dialoge, die an mehreren Stellen genutzt werden ---------------------------
+
+async function promptMessage(id) {
+    const v = await prompt({ title: 'Nachricht an Spieler', fields: [{ name: 'text', label: 'Text', type: 'textarea', max: 300 }], ok: 'Senden' });
+    if (v) act('message', { target: id, text: v.text });
+}
+
+async function promptMoney(args, after, offline) {
+    const v = await prompt({ title: offline ? 'Geld buchen (offline)' : 'Geld buchen', text: 'Positiver Betrag = gutschreiben, negativer = abziehen.', fields: [
+        { name: 'kind', label: 'Konto', type: 'select', options: [['bank', 'Bank'], ['cash', 'Bargeld']] },
+        { name: 'amount', label: 'Betrag', type: 'number', placeholder: 'z. B. 5000 oder -5000' },
+        { name: 'reason', label: 'Grund (für die Kontoauszüge)', value: 'Team-Korrektur' },
+    ], ok: 'Buchen' });
+    if (v) act(offline ? 'offlineMoney' : 'money', { ...args, kind: v.kind, amount: Number(v.amount), reason: v.reason }, after);
+}
+
+async function promptJob(id, current, after) {
+    const v = await prompt({ title: 'Job setzen', fields: [
+        { name: 'job', label: 'Job', type: 'select', options: jobOptions(state.jobs), value: current },
+        { name: 'grade', label: 'Rang', type: 'select', options: (vals) => gradeOptions(state.jobs, vals.job) },
+    ], ok: 'Setzen' });
+    if (v) act('setJob', { target: id, job: v.job, grade: Number(v.grade) }, after);
+}
+
+async function promptNote(args, after) {
+    const v = await prompt({ title: 'Team-Notiz', text: 'Nur für das Team sichtbar, bleibt am Account.', fields: [{ name: 'text', label: 'Notiz', type: 'textarea', max: 500 }], ok: 'Speichern' });
+    if (v) act('noteAdd', { ...args, text: v.text }, after);
+}
+
+async function characterKill(citizenid, name, after) {
+    const v = await prompt({
+        title: 'Endgültiger Tod (Character Kill)',
+        text: `Der Charakter „${name}“ wird endgültig gelöscht (Archiv: ds_charakterkills).\nZur Bestätigung die Bürger-ID ${citizenid} eintippen.`,
+        fields: [
+            { name: 'reason', label: 'Grund', type: 'textarea' },
+            { name: 'confirm', label: 'Bürger-ID bestätigen', placeholder: citizenid },
+        ],
+        ok: 'Endgültig töten',
+        danger: true,
+    });
+    if (v) act('characterKill', { citizenid, reason: v.reason, confirm: v.confirm.trim() }, after);
+}
+
+// Profil (online und offline gleich aufgebaut) -------------------------------
+
+const PROFILE_TABS = [['uebersicht', 'Übersicht'], ['aktionen', 'Aktionen'], ['akte', 'Akte'], ['notizen', 'Notizen & Tickets'], ['logs', 'Logs']];
+
+function simpleList(title, items, empty) {
+    const card = el('div', 'card');
+    card.appendChild(el('h2', null, title));
+    if (!items.length) { card.appendChild(el('div', 'empty', empty || 'Keine.')); return card; }
+    const box = el('div', 'list compact');
+    box.append(...items);
+    card.appendChild(box);
+    return card;
+}
+
+function row(titleText, meta, right, extra) {
+    const item = el('div', 'list-item');
+    const main = el('div', 'main');
+    const title = el('div', 'title', titleText);
+    main.appendChild(title);
+    if (extra) main.appendChild(el('div', 'reason', extra));
+    if (meta) main.appendChild(el('div', 'meta', meta));
+    item.appendChild(main);
+    if (right) item.appendChild(typeof right === 'string' ? el('div', 'amount', right) : right);
+    return item;
+}
+
+function playtimeText(p) {
+    if (!p) return '–';
+    const h = Math.floor((p.seconds || 0) / 3600), m = Math.floor(((p.seconds || 0) % 3600) / 60);
+    return `${h} Std ${m} Min`;
+}
+
+function renderProfile(box, d, mode, reload) {
+    const online = mode === 'online';
+    const c = online ? d.character : d;
+    const target = online ? { target: d.id } : null;
+    const citizenid = c && c.citizenid;
+    const name = c ? c.name : d.name;
+
+    // Kopf + Schnellleiste
+    const head = el('div', 'detail-head');
+    const left = el('div');
+    left.appendChild(el('h1', null, name));
+    left.appendChild(el('div', 'meta', online
+        ? `${d.name} · Server-ID ${d.id}${c ? ' · Bürger-ID ' + c.citizenid : ''}`
+        : `${d.citizenid} · Account ${d.account}`));
+    const tags = el('div', 'chips top-gap');
+    if (online) {
+        if (d.level > 0) tags.appendChild(tag(LEVEL_NAMES[d.level] || 'Team', 'info'));
+        if (d.dead) tags.appendChild(tag('Bewusstlos', 'bad'));
+        if (d.cuffed) tags.appendChild(tag('Gefesselt', 'warn'));
+        if (d.frozen) tags.appendChild(tag('Eingefroren', 'warn'));
+        if (d.jail > 0) tags.appendChild(tag(`In Haft (${d.jail} Min.)`, 'warn'));
+        if (c && c.einreise) tags.appendChild(tag('In der Einreise', 'warn'));
+        if (d.rental) tags.appendChild(tag(`Mietwagen ${d.rental.plate} (${Math.max(0, Math.ceil(d.rental.remaining / 60))} Min.)`, 'info'));
+    } else {
+        tags.appendChild(d.online ? tag('online [' + d.online + ']', 'good') : tag('offline'));
+        if (d.banned) tags.appendChild(tag('Account gebannt', 'bad'));
+    }
+    if (asArray(d.warnings).length) tags.appendChild(tag(asArray(d.warnings).length + ' Verwarnung(en)', 'bad'));
+    if (asArray(d.notes).length) tags.appendChild(tag(asArray(d.notes).length + ' Team-Notiz(en)', 'info'));
+    const openTickets = asArray(d.tickets).filter((t) => t.status !== 'erledigt').length;
+    if (openTickets) tags.appendChild(tag(openTickets + ' offene(s) Ticket(s)', 'warn'));
+    left.appendChild(tags);
+    head.appendChild(left);
+    if (!online && d.online) head.appendChild(button('Online-Ansicht öffnen', '', () => { selectedPlayer = d.online; switchTab('spieler'); loadPlayerDetail(d.online); }));
+
+    const quick = el('div', 'quick-bar');
+    if (online) {
+        quick.append(
+            button('➜ Hin', '', () => act('teleportTo', target), 'teleportTo'),
+            button('⤶ Holen', '', () => act('bring', target, reload), 'bring'),
+            d.dead ? button('✚ Wiederbeleben', '', () => act('revive', target, reload), 'revive') : button('❤ Heilen', '', () => act('heal', target, reload), 'heal'),
+            button('✉ Nachricht', '', () => promptMessage(d.id), 'message'),
+        );
+        if (c) quick.append(
+            button('💵 Geld', '', () => promptMoney(target, reload), 'money'),
+            button('💼 Job', '', () => promptJob(d.id, c.job.name, reload), 'setJob'),
+        );
+    } else {
+        quick.append(button('💵 Geld', '', () => promptMoney({ citizenid }, reload, true), 'offlineMoney'));
+    }
+    quick.append(button('📝 Notiz', '', () => promptNote(online ? target : { license: d.license }, reload), 'noteAdd'));
+    if (citizenid) quick.append(button('☠ Endgültiger Tod', 'danger', () => characterKill(citizenid, name, online ? loadPlayers : () => { selectedChar = null; emptyInfo(box, 'Charakter gelöscht.'); searchCharacters(); }), 'characterKill'));
+
+    quick.querySelectorAll('button:disabled').forEach((b) => b.remove()); // Schnellleiste: nur, was man darf
+
+    // Unterreiter
+    const tabs = el('div', 'subtabs top-gap');
+    const body = el('div', 'top-gap');
+    for (const [key, labelText] of PROFILE_TABS) {
+        const t = el('button', 'subtab' + (key === profileTab ? ' active' : ''), labelText);
+        t.type = 'button';
+        t.addEventListener('click', () => { profileTab = key; renderProfile(box, d, mode, reload); });
+        tabs.appendChild(t);
+    }
+
+    if (profileTab === 'uebersicht') {
+        const grid = el('div', 'grid-2');
+        const info = el('div', 'card');
+        info.appendChild(el('h2', null, 'Charakter'));
+        const dl = el('dl', 'details');
+        if (online) {
+            fillDetails(dl, c ? [
+                ['Geburtsdatum', c.birthdate], ['Telefon', c.phone], ['Bargeld', money(c.cash)], ['Bank', money(c.bank)],
+                ['Job', `${c.job.label} – ${c.job.gradeName}${c.job.onduty ? ' (im Dienst)' : ''}`],
+                ['Gang', c.gang.name === 'none' ? '–' : `${c.gang.label} – ${c.gang.gradeName}`],
+                ['Hunger / Durst', `${c.hunger} % / ${c.thirst} %`], ['Gesundheit / Weste', `${d.health} / ${d.armor}`],
+            ] : [['Status', 'Kein Charakter geladen (Auswahl/Einreise)']]);
+        } else {
+            fillDetails(dl, [
+                ['Geburtsdatum', d.birthdate], ['Telefon', d.phone], ['Bargeld', money(d.cash)], ['Bank', money(d.bank)],
+                ['Job', d.job], ['Gang', d.gang], ['Zuletzt online', d.lastSeen],
+            ]);
+        }
+        info.appendChild(dl);
+        if (c) {
+            info.appendChild(el('div', 'section-title', online && can('licence') ? 'Lizenzen (klicken zum Umschalten)' : 'Lizenzen'));
+            const chips = el('div', 'chips');
+            for (const [key, labelText] of LICENCES) {
+                const has = !!(c.licences && c.licences[key]);
+                const chip = el('button', 'chip ' + (has ? 'yes' : 'no'), (has ? '✓ ' : '✗ ') + labelText);
+                chip.type = 'button';
+                chip.disabled = !online || !can('licence');
+                chip.addEventListener('click', () => act('licence', { ...target, licence: key }, reload));
+                chips.appendChild(chip);
+            }
+            info.appendChild(chips);
+        }
+
+        const acc = el('div', 'card');
+        acc.appendChild(el('h2', null, 'Account'));
+        const adl = el('dl', 'details');
+        const rows = [
+            ['Spielzeit gesamt', playtimeText(d.playtime)],
+            ['Erstes Mal gesehen', d.playtime && d.playtime.first],
+            ['Zuletzt online', d.playtime && d.playtime.last],
+            ['Charaktere', asArray(d.characters).length],
+        ];
+        if (online) {
+            rows.push(['Ping', d.ping + ' ms'], ['Routing-Bucket', d.bucket]);
+            for (const [key, value] of Object.entries(d.identifiers || {})) if (value && key !== 'account') rows.push([key, value]);
+        } else {
+            rows.push(['License', d.license]);
+        }
+        fillDetails(adl, rows);
+        acc.appendChild(adl);
+        grid.append(info, acc);
+        body.appendChild(grid);
+    }
+
+    if (profileTab === 'aktionen') {
+        if (online) {
+            body.appendChild(actionGroup('Bewegung', [
+                button('➜ Zum Spieler', '', () => act('teleportTo', target), 'teleportTo'),
+                button('⤶ Holen', '', () => act('bring', target, reload), 'bring'),
+                button('↩ Zurückschicken', '', () => act('sendback', target, reload), d.backPositions > 0 ? 'sendback' : '__none'),
+                button('👁 Beobachten', '', () => act('spectate', target), 'spectate'),
+                button(d.frozen ? '❄ Auftauen' : '❄ Einfrieren', '', () => act('freeze', target, reload), 'freeze'),
+            ]));
+            body.appendChild(actionGroup('Hilfe', [
+                button('✚ Wiederbeleben', '', () => act('revive', target, reload), 'revive'),
+                button('❤ Heilen', '', () => act('heal', target, reload), 'heal'),
+                button('⛓ Entfesseln', '', () => act('uncuff', target, reload), d.cuffed ? 'uncuff' : '__none'),
+                button('✉ Nachricht', '', () => promptMessage(d.id), 'message'),
+                c && c.einreise ? button('🛂 Einreise freigeben', '', () => act('approveEntry', target, reload), 'approveEntry') : null,
+            ]));
+            if (c) {
+                body.appendChild(actionGroup('Verwaltung', [
+                    button('💵 Geld', '', () => promptMoney(target, reload), 'money'),
+                    button('💼 Job setzen', '', () => promptJob(d.id, c.job.name, reload), 'setJob'),
+                    button('🏴 Gang setzen', '', async () => {
+                        const v = await prompt({ title: 'Gang setzen', fields: [
+                            { name: 'gang', label: 'Gang', type: 'select', options: jobOptions(state.gangs), value: c.gang.name },
+                            { name: 'grade', label: 'Rang', type: 'select', options: (vals) => gradeOptions(state.gangs, vals.gang) },
+                        ], ok: 'Setzen' });
+                        if (v) act('setGang', { ...target, gang: v.gang, grade: Number(v.grade) }, reload);
+                    }, 'setGang'),
+                    button(c.job.onduty ? '⏸ Aus dem Dienst' : '▶ In den Dienst', '', () => act('setDuty', target, reload), 'setDuty'),
+                    button('🎒 Inventar öffnen', '', () => act('openInventory', target), 'openInventory'),
+                    button('🎁 Item geben', '', async () => {
+                        const v = await prompt({ title: 'Item geben', fields: [
+                            { name: 'item', label: 'Item (Name)', list: 'item-list', placeholder: 'z. B. water' },
+                            { name: 'count', label: 'Anzahl', type: 'number', value: '1' },
+                        ], ok: 'Geben' });
+                        if (v) act('giveItem', { ...target, item: v.item.trim(), count: Number(v.count) });
+                    }, 'giveItem'),
+                    button('🚗 Fahrzeug schenken', '', async () => {
+                        const v = await prompt({ title: 'Fahrzeug schenken', text: 'Wird dauerhaft auf den Charakter zugelassen und in die Garage gestellt. Schlüssel kommt ins Inventar.', fields: [
+                            { name: 'model', label: 'Modell', list: 'vehicle-list', placeholder: 'z. B. sultan' },
+                        ], ok: 'Anlegen' });
+                        if (v) act('giveVehicle', { ...target, model: v.model.trim() }, reload);
+                    }, 'giveVehicle'),
+                    button('🧹 Inventar leeren', 'danger', async () => {
+                        if (await confirmAction('Inventar leeren?', 'Alle Items des Spielers werden gelöscht. Das kann nicht rückgängig gemacht werden.')) act('clearInventory', target);
+                    }, 'clearInventory'),
+                ]));
+            }
+        }
+        body.appendChild(actionGroup('Sanktionen', [
+            online ? button('⚠ Verwarnen', '', async () => {
+                const v = await prompt({ title: 'Verwarnung', text: 'Der Spieler sieht die Verwarnung sofort. Sie wird gespeichert.', fields: [{ name: 'reason', label: 'Grund', type: 'textarea' }], ok: 'Verwarnen' });
+                if (v) act('warn', { ...target, reason: v.reason }, reload);
+            }, 'warn') : null,
+            online ? button('👢 Kicken', 'danger', async () => {
+                const v = await prompt({ title: 'Spieler kicken', fields: [{ name: 'reason', label: 'Grund', type: 'textarea' }], ok: 'Kicken', danger: true });
+                if (v) act('kick', { ...target, reason: v.reason }, loadPlayers);
+            }, 'kick') : null,
+            button('⛔ Bannen', 'danger', async () => {
+                const v = await prompt({ title: online ? 'Spieler bannen' : 'Account bannen', text: online ? 'Gebannt werden License, Discord und IP des Accounts.' : 'Bannt die License dieses Accounts (alle Charaktere).', fields: banFields(), ok: 'Bannen', danger: true });
+                if (v) act(online ? 'ban' : 'offlineBan', { ...(online ? target : { citizenid }), reason: v.reason, hours: Number(v.hours) }, online ? loadPlayers : reload);
+            }, online ? 'ban' : 'offlineBan'),
+            button('✅ Whitelist', '', () => act('whitelistAdd', online ? target : { identifier: d.license, note: d.account }), 'whitelistAdd'),
+            citizenid ? button('☠ Endgültiger Tod', 'danger', () => characterKill(citizenid, name, online ? loadPlayers : reload), 'characterKill') : null,
+        ]));
+    }
+
+    if (profileTab === 'akte') {
+        const grid = el('div', 'grid-2');
+        const bills = asArray(d.bills);
+        const billTotal = bills.reduce((s, b) => s + Number(b.betrag || 0), 0);
+        grid.appendChild(simpleList(`Offene Rechnungen${bills.length ? ' · ' + money(billTotal) : ''}`,
+            bills.map((b) => row(b.grund, `${b.typ === 'bussgeld' ? 'Bußgeld' : 'Rechnung'} · ${b.job || '–'}`, money(b.betrag))), d.bills === undefined || d.bills === null ? 'ds_billing läuft nicht.' : 'Keine.'));
+        grid.appendChild(simpleList('Strafregister (MDT)',
+            asArray(d.record).map((r) => row(r.delikte || '–', `${r.datum} · ${r.beamter}${r.haft ? ` · ${r.haft} Min. Haft (${r.haft_status})` : ''}`, r.bussgeld ? money(r.bussgeld) : null)), 'Keine Einträge.'));
+        grid.appendChild(simpleList('Verwarnungen', asArray(d.warnings).map((w) => row(w.grund, `${w.datum} · von ${w.von}`))));
+        const states = { 0: 'unterwegs', 1: 'in Garage', 2: 'abgeschleppt' };
+        grid.appendChild(simpleList('Fahrzeuge', asArray(d.vehicles).map((v) => row(`${String(v.plate).trim()} · ${v.vehicle}`, `${states[v.state] || v.state}${v.garage ? ' · ' + v.garage : ''}`))));
+        grid.appendChild(simpleList('Charaktere des Accounts', asArray(d.characters).map((ch) => {
+            const r = row(ch.name, `${ch.citizenid} · ${ch.job || '–'}${ch.lastSeen ? ' · zuletzt ' + ch.lastSeen : ''}`, ch.online ? tag('online', 'good') : null);
+            if (can('offlineSearch')) {
+                r.classList.add('clickable');
+                r.addEventListener('click', () => openCharacter(ch.citizenid));
+            }
+            return r;
+        })));
+        body.appendChild(grid);
+    }
+
+    if (profileTab === 'notizen') {
+        const grid = el('div', 'grid-2');
+        const notes = simpleList('Team-Notizen', asArray(d.notes).map((n) => {
+            const del = button('✕', 'small', async () => {
+                if (await confirmAction('Notiz löschen?', n.text)) act('noteDelete', { id: n.id }, reload);
+            }, 'noteDelete');
+            return row(n.text, `${n.datum} · ${n.von}`, del);
+        }), 'Noch keine Notizen.');
+        const add = el('div', 'row top-gap');
+        add.appendChild(button('📝 Notiz hinzufügen', 'primary', () => promptNote(online ? target : { license: d.license }, reload), 'noteAdd'));
+        notes.appendChild(add);
+        const tickets = simpleList('Tickets dieses Charakters', asArray(d.tickets).map((t) => {
+            const r = row(`#${t.id} · ${t.kategorie}`, `${t.datum} · ${t.status}${t.bearbeiter ? ' · ' + t.bearbeiter : ''}`, tag(t.status, t.status === 'erledigt' ? 'good' : 'warn'), t.text);
+            r.classList.add('clickable');
+            r.addEventListener('click', () => openTicket(t.id));
+            return r;
+        }), d.tickets === undefined || d.tickets === null ? 'ds_tablet läuft nicht.' : 'Keine Tickets.');
+        grid.append(notes, tickets);
+        body.appendChild(grid);
+    }
+
+    if (profileTab === 'logs') {
+        const logs = asArray(d.logs);
+        body.appendChild(online
+            ? simpleList('Letzte Ereignisse zu diesem Spieler (seit Serverstart)', logs.map(logItem), 'Keine Einträge.')
+            : el('div', 'empty', 'Logs gibt es nur für Spieler, die gerade online sind (vollständig im Discord-Kanal).'));
+    }
+
+    box.replaceChildren(head, quick, tabs, body);
+}
+
 async function loadPlayerDetail(id, keepScroll) {
     const d = await fetchData('player', id);
     const box = $('player-detail');
     if (!d) return emptyInfo(box, 'Spieler nicht gefunden.');
     if (selectedPlayer !== id) return;
     const scroll = box.scrollTop;
-    const c = d.character;
-    const reload = () => loadPlayerDetail(id, true);
-    const target = { target: id };
-
-    const head = el('div', 'detail-head');
-    const left = el('div');
-    const title = el('h1', null, c ? c.name : d.name);
-    left.appendChild(title);
-    left.appendChild(el('div', 'meta', `${d.name} · Server-ID ${d.id}${c ? ' · Bürger-ID ' + c.citizenid : ''}`));
-    const tags = el('div', 'chips top-gap');
-    if (d.level > 0) tags.appendChild(tag(LEVEL_NAMES[d.level] || 'Team', 'info'));
-    if (d.dead) tags.appendChild(tag('Bewusstlos', 'bad'));
-    if (d.cuffed) tags.appendChild(tag('Gefesselt', 'warn'));
-    if (d.frozen) tags.appendChild(tag('Eingefroren', 'warn'));
-    if (c && c.einreise) tags.appendChild(tag('In der Einreise', 'warn'));
-    if (asArray(d.warnings).length) tags.appendChild(tag(asArray(d.warnings).length + ' Verwarnung(en)', 'bad'));
-    left.appendChild(tags);
-    head.appendChild(left);
-
-    const grid = el('div', 'grid-2');
-    const info = el('div', 'card');
-    info.appendChild(el('h2', null, 'Charakter'));
-    const dl = el('dl', 'details');
-    fillDetails(dl, c ? [
-        ['Geburtsdatum', c.birthdate],
-        ['Telefon', c.phone],
-        ['Bargeld', money(c.cash)],
-        ['Bank', money(c.bank)],
-        ['Job', `${c.job.label} – ${c.job.gradeName}${c.job.onduty ? ' (im Dienst)' : ''}`],
-        ['Gang', c.gang.name === 'none' ? '–' : `${c.gang.label} – ${c.gang.gradeName}`],
-        ['Hunger / Durst', `${c.hunger} % / ${c.thirst} %`],
-        ['Gesundheit / Weste', `${d.health} / ${d.armor}`],
-    ] : [['Status', 'Kein Charakter geladen (Auswahl/Einreise)']]);
-    info.appendChild(dl);
-
-    const ids = el('div', 'card');
-    ids.appendChild(el('h2', null, 'Verbindung'));
-    const idl = el('dl', 'details');
-    const identRows = [['Ping', d.ping + ' ms'], ['Routing-Bucket', d.bucket]];
-    for (const [key, value] of Object.entries(d.identifiers || {})) if (value) identRows.push([key, value]);
-    fillDetails(idl, identRows);
-    ids.appendChild(idl);
-    grid.append(info, ids);
-
-    const groups = el('div');
-    groups.appendChild(actionGroup('Bewegung', [
-        button('➜ Zum Spieler', '', () => act('teleportTo', target), 'teleportTo'),
-        button('⤶ Holen', '', () => act('bring', target, reload), 'bring'),
-        button('↩ Zurückschicken', '', () => act('sendback', target, reload), d.backPositions > 0 ? 'sendback' : '__none'),
-        button('👁 Beobachten', '', () => act('spectate', target), 'spectate'),
-        button(d.frozen ? '❄ Auftauen' : '❄ Einfrieren', '', () => act('freeze', target, reload), 'freeze'),
-    ]));
-    groups.appendChild(actionGroup('Hilfe', [
-        button('✚ Wiederbeleben', '', () => act('revive', target, reload), 'revive'),
-        button('❤ Heilen', '', () => act('heal', target, reload), 'heal'),
-        button('⛓ Entfesseln', '', () => act('uncuff', target, reload), d.cuffed ? 'uncuff' : '__none'),
-        button('✉ Nachricht', '', async () => {
-            const v = await prompt({ title: 'Nachricht an Spieler', fields: [{ name: 'text', label: 'Text', type: 'textarea', max: 300 }], ok: 'Senden' });
-            if (v) act('message', { ...target, text: v.text });
-        }, 'message'),
-        c && c.einreise ? button('🛂 Einreise freigeben', '', () => act('approveEntry', target, reload), 'approveEntry') : null,
-    ]));
-    if (c) {
-        groups.appendChild(actionGroup('Verwaltung', [
-            button('🎒 Inventar öffnen', '', () => act('openInventory', target), 'openInventory'),
-            button('🎁 Item geben', '', async () => {
-                const v = await prompt({ title: 'Item geben', fields: [
-                    { name: 'item', label: 'Item (Name)', list: 'item-list', placeholder: 'z. B. water' },
-                    { name: 'count', label: 'Anzahl', type: 'number', value: '1' },
-                ], ok: 'Geben' });
-                if (v) act('giveItem', { ...target, item: v.item.trim(), count: Number(v.count) });
-            }, 'giveItem'),
-            button('💵 Geld', '', async () => {
-                const v = await prompt({ title: 'Geld buchen', text: 'Negativer Betrag = abziehen.', fields: [
-                    { name: 'kind', label: 'Konto', type: 'select', options: [['bank', 'Bank'], ['cash', 'Bargeld']] },
-                    { name: 'amount', label: 'Betrag', type: 'number', placeholder: 'z. B. 5000 oder -5000' },
-                    { name: 'reason', label: 'Grund (für die Kontoauszüge)', value: 'Team-Korrektur' },
-                ], ok: 'Buchen' });
-                if (v) act('money', { ...target, kind: v.kind, amount: Number(v.amount), reason: v.reason }, reload);
-            }, 'money'),
-            button('💼 Job setzen', '', async () => {
-                const v = await prompt({ title: 'Job setzen', fields: [
-                    { name: 'job', label: 'Job', type: 'select', options: jobOptions(state.jobs), value: c.job.name },
-                    { name: 'grade', label: 'Rang', type: 'select', options: (vals) => gradeOptions(state.jobs, vals.job) },
-                ], ok: 'Setzen' });
-                if (v) act('setJob', { ...target, job: v.job, grade: Number(v.grade) }, reload);
-            }, 'setJob'),
-            button('🏴 Gang setzen', '', async () => {
-                const v = await prompt({ title: 'Gang setzen', fields: [
-                    { name: 'gang', label: 'Gang', type: 'select', options: jobOptions(state.gangs), value: c.gang.name },
-                    { name: 'grade', label: 'Rang', type: 'select', options: (vals) => gradeOptions(state.gangs, vals.gang) },
-                ], ok: 'Setzen' });
-                if (v) act('setGang', { ...target, gang: v.gang, grade: Number(v.grade) }, reload);
-            }, 'setGang'),
-            button(c.job.onduty ? '⏸ Aus dem Dienst' : '▶ In den Dienst', '', () => act('setDuty', target, reload), 'setDuty'),
-            button('🚗 Fahrzeug schenken', '', async () => {
-                const v = await prompt({ title: 'Fahrzeug schenken', text: 'Wird dauerhaft auf den Charakter zugelassen und in die Garage gestellt. Schlüssel kommt ins Inventar.', fields: [
-                    { name: 'model', label: 'Modell', list: 'vehicle-list', placeholder: 'z. B. sultan' },
-                ], ok: 'Anlegen' });
-                if (v) act('giveVehicle', { ...target, model: v.model.trim() }, reload);
-            }, 'giveVehicle'),
-            button('🧹 Inventar leeren', 'danger', async () => {
-                if (await confirmAction('Inventar leeren?', 'Alle Items des Spielers werden gelöscht. Das kann nicht rückgängig gemacht werden.')) act('clearInventory', target);
-            }, 'clearInventory'),
-        ]));
-
-        const lic = el('div');
-        lic.appendChild(el('div', 'section-title', 'Lizenzen (klicken zum Umschalten)'));
-        const chips = el('div', 'chips');
-        for (const [key, labelText] of LICENCES) {
-            const has = !!(c.licences && c.licences[key]);
-            const chip = el('button', 'chip ' + (has ? 'yes' : 'no'), (has ? '✓ ' : '✗ ') + labelText);
-            chip.type = 'button';
-            chip.disabled = !can('licence');
-            chip.addEventListener('click', () => act('licence', { ...target, licence: key }, reload));
-            chips.appendChild(chip);
-        }
-        lic.appendChild(chips);
-        groups.appendChild(lic);
-    }
-    groups.appendChild(actionGroup('Sanktionen', [
-        button('⚠ Verwarnen', '', async () => {
-            const v = await prompt({ title: 'Verwarnung', text: 'Der Spieler sieht die Verwarnung sofort. Sie wird gespeichert.', fields: [{ name: 'reason', label: 'Grund', type: 'textarea' }], ok: 'Verwarnen' });
-            if (v) act('warn', { ...target, reason: v.reason }, reload);
-        }, 'warn'),
-        button('👢 Kicken', 'danger', async () => {
-            const v = await prompt({ title: 'Spieler kicken', fields: [{ name: 'reason', label: 'Grund', type: 'textarea' }], ok: 'Kicken', danger: true });
-            if (v) act('kick', { ...target, reason: v.reason }, loadPlayers);
-        }, 'kick'),
-        button('⛔ Bannen', 'danger', async () => {
-            const v = await prompt({ title: 'Spieler bannen', text: 'Gebannt werden License, Discord und IP des Accounts.', fields: banFields(), ok: 'Bannen', danger: true });
-            if (v) act('ban', { ...target, reason: v.reason, hours: Number(v.hours) }, loadPlayers);
-        }, 'ban'),
-        button('✅ Whitelist', '', () => act('whitelistAdd', target), 'whitelistAdd'),
-        c ? button('☠ Character Kill', 'danger', () => characterKill(c.citizenid, c.name, loadPlayers), 'characterKill') : null,
-    ]));
-
-    const extra = el('div', 'grid-2 top-gap');
-    extra.append(warningsCard(d.warnings), vehiclesCard(d.vehicles));
-
-    box.replaceChildren(head, grid, groups, extra);
+    renderProfile(box, d, 'online', () => loadPlayerDetail(id, true));
     if (keepScroll) box.scrollTop = scroll;
-}
-
-function warningsCard(warnings) {
-    const card = el('div', 'card');
-    card.appendChild(el('h2', null, 'Verwarnungen'));
-    const list = asArray(warnings);
-    if (!list.length) { card.appendChild(el('div', 'empty', 'Keine.')); return card; }
-    const box = el('div', 'list compact');
-    for (const w of list) {
-        const item = el('div', 'list-item');
-        const main = el('div', 'main');
-        main.append(el('div', 'reason', w.grund), el('div', 'meta', `${w.datum} · von ${w.von}`));
-        item.appendChild(main);
-        box.appendChild(item);
-    }
-    card.appendChild(box);
-    return card;
-}
-
-function vehiclesCard(vehicles) {
-    const card = el('div', 'card');
-    card.appendChild(el('h2', null, 'Fahrzeuge'));
-    const list = asArray(vehicles);
-    if (!list.length) { card.appendChild(el('div', 'empty', 'Keine.')); return card; }
-    const box = el('div', 'list compact');
-    const states = { 0: 'unterwegs', 1: 'in Garage', 2: 'abgeschleppt' };
-    for (const v of list) {
-        const item = el('div', 'list-item');
-        const main = el('div', 'main');
-        main.append(el('div', 'title', `${String(v.plate).trim()} · ${v.vehicle}`), el('div', 'meta', `${states[v.state] || v.state}${v.garage ? ' · ' + v.garage : ''}`));
-        item.appendChild(main);
-        box.appendChild(item);
-    }
-    card.appendChild(box);
-    return card;
-}
-
-async function characterKill(citizenid, name, after) {
-    const v = await prompt({
-        title: 'Character Kill',
-        text: `Der Charakter „${name}“ wird endgültig gelöscht (Archiv: ds_charakterkills).\nZur Bestätigung die Bürger-ID ${citizenid} eintippen.`,
-        fields: [
-            { name: 'reason', label: 'Grund', type: 'textarea' },
-            { name: 'confirm', label: 'Bürger-ID bestätigen', placeholder: citizenid },
-        ],
-        ok: 'Endgültig löschen',
-        danger: true,
-    });
-    if (v) act('characterKill', { citizenid, reason: v.reason, confirm: v.confirm.trim() }, after);
 }
 
 // ---------------------------------------------------------------------------
@@ -544,77 +692,114 @@ async function loadCharDetail(citizenid) {
     const box = $('char-detail');
     const d = await fetchData('offlinePlayer', citizenid);
     if (!d) return emptyInfo(box, 'Charakter nicht gefunden.');
-    const reload = () => loadCharDetail(citizenid);
+    renderProfile(box, d, 'offline', () => loadCharDetail(citizenid));
+}
 
-    const head = el('div', 'detail-head');
-    const left = el('div');
-    left.append(el('h1', null, d.name), el('div', 'meta', `${d.citizenid} · Account ${d.account}`));
-    const tags = el('div', 'chips top-gap');
-    tags.appendChild(d.online ? tag('online [' + d.online + ']', 'good') : tag('offline'));
-    if (d.banned) tags.appendChild(tag('Account gebannt', 'bad'));
-    left.appendChild(tags);
-    head.appendChild(left);
-    if (d.online) head.appendChild(button('Im Spieler-Tab öffnen', '', () => { selectedPlayer = d.online; switchTab('spieler'); loadPlayerDetail(d.online); }));
-
-    const card = el('div', 'card');
-    const dl = el('dl', 'details');
-    const lic = LICENCES.filter(([k]) => d.licences && d.licences[k]).map(([, l]) => l).join(', ');
-    fillDetails(dl, [
-        ['Geburtsdatum', d.birthdate], ['Telefon', d.phone], ['Bargeld', money(d.cash)], ['Bank', money(d.bank)],
-        ['Job', d.job], ['Gang', d.gang], ['Lizenzen', lic || 'keine'], ['Zuletzt online', d.lastSeen], ['License', d.license],
-    ]);
-    card.appendChild(dl);
-
-    const actions = actionGroup('Aktionen', [
-        button('💵 Geld', '', async () => {
-            const v = await prompt({ title: 'Geld buchen (offline)', text: 'Negativer Betrag = abziehen.', fields: [
-                { name: 'kind', label: 'Konto', type: 'select', options: [['bank', 'Bank'], ['cash', 'Bargeld']] },
-                { name: 'amount', label: 'Betrag', type: 'number' },
-                { name: 'reason', label: 'Grund', value: 'Team-Korrektur' },
-            ], ok: 'Buchen' });
-            if (v) act('offlineMoney', { citizenid, kind: v.kind, amount: Number(v.amount), reason: v.reason }, reload);
-        }, 'offlineMoney'),
-        button('✅ Whitelist (License)', '', () => act('whitelistAdd', { identifier: d.license, note: d.account }), 'whitelistAdd'),
-        button('⛔ Account bannen', 'danger', async () => {
-            const v = await prompt({ title: 'Account bannen', text: 'Bannt die License dieses Accounts (alle Charaktere).', fields: banFields(), ok: 'Bannen', danger: true });
-            if (v) act('offlineBan', { citizenid, reason: v.reason, hours: Number(v.hours) }, reload);
-        }, 'offlineBan'),
-        button('☠ Character Kill', 'danger', () => characterKill(citizenid, d.name, () => { selectedChar = null; emptyInfo(box, 'Charakter gelöscht.'); searchCharacters(); }), 'characterKill'),
-    ]);
-
-    const extra = el('div', 'grid-2 top-gap');
-    extra.append(warningsCard(d.warnings), vehiclesCard(d.vehicles));
-    box.replaceChildren(head, card, actions, extra);
+function openCharacter(citizenid) {
+    switchTab('charaktere');
+    $('char-query').value = citizenid;
+    selectedChar = citizenid;
+    searchCharacters();
+    loadCharDetail(citizenid);
 }
 
 // ---------------------------------------------------------------------------
-// Reports
+// Tickets
 // ---------------------------------------------------------------------------
 
 async function loadReports() {
-    const list = asArray(await fetchData('reports'));
-    setReportBadge(list.length);
-    const box = $('report-list');
-    if (!list.length) return emptyInfo(box, 'Keine offenen Reports. 🎉');
-    box.replaceChildren(...list.map((r) => {
-        const item = el('div', 'list-item');
+    document.querySelectorAll('#ticket-tabs .subtab').forEach((b) => b.classList.toggle('active', b.dataset.status === ticketStatus));
+    const statsMode = ticketStatus === 'stats';
+    $('ticket-split').classList.toggle('hidden', statsMode);
+    $('ticket-stats').classList.toggle('hidden', !statsMode);
+
+    const data = await fetchData('tickets', { status: statsMode ? '' : ticketStatus, query: $('ticket-query').value.trim() });
+    if (!data) return emptyInfo($('ticket-list'), 'ds_tablet läuft nicht.');
+    const list = asArray(data.list);
+    if (ticketStatus === '') setReportBadge(list.length);
+
+    if (statsMode) {
+        const stats = asArray(data.stats);
+        if (!stats.length) return emptyInfo($('ticket-stats'), 'Noch keine erledigten Tickets.');
+        $('ticket-stats').replaceChildren(...stats.map((s) => row(s.bearbeiter, `7 Tage: ${s.tage7 || 0} · 30 Tage: ${s.tage30 || 0} · Ø ${s.minuten ?? '–'} Min. bis erledigt`, `${s.gesamt} gesamt`)));
+        return;
+    }
+
+    const box = $('ticket-list');
+    if (!list.length) emptyInfo(box, 'Keine Tickets. 🎉');
+    else box.replaceChildren(...list.map((t) => {
+        const item = el('div', 'list-item clickable' + (t.id === selectedTicket ? ' selected' : ''));
         const main = el('div', 'main');
-        const title = el('div', 'title', `#${r.id} · ${r.spieler}`);
-        title.append(tag(r.kategorie, 'info'), tag(r.status, r.status === 'offen' ? 'warn' : 'good'));
-        title.appendChild(r.online ? tag('online [' + r.online + ']', 'good') : tag('offline'));
-        main.append(title, el('div', 'reason', r.text), el('div', 'meta', `${r.datum}${r.bearbeiter ? ' · bearbeitet von ' + r.bearbeiter : ''}`));
+        const title = el('div', 'title', `#${t.id} · ${t.spieler}`);
+        title.appendChild(tag(t.status, t.status === 'offen' ? 'bad' : t.status === 'erledigt' ? 'good' : 'warn'));
+        if (t.letzter === 'spieler' && t.status !== 'erledigt') title.appendChild(tag('neue Antwort', 'info'));
+        main.append(title, el('div', 'meta', `${t.kategorie} · ${t.datum}${t.bearbeiter ? ' · ' + t.bearbeiter : ''}${t.source ? ' · online [' + t.source + ']' : ''}`), el('div', 'reason clamp', t.text));
         item.appendChild(main);
-        if (r.online) {
-            const actions = el('div', 'actions');
-            actions.append(
-                button('Zum Spieler', 'small', () => act('teleportTo', { target: r.online }), 'teleportTo'),
-                button('Holen', 'small', () => act('bring', { target: r.online }), 'bring'),
-                button('Details', 'small', () => { selectedPlayer = r.online; switchTab('spieler'); loadPlayerDetail(r.online); }),
-            );
-            item.appendChild(actions);
-        }
+        item.addEventListener('click', () => { selectedTicket = t.id; loadReports(); loadTicket(t.id); });
         return item;
     }));
+    if (selectedTicket) loadTicket(selectedTicket);
+}
+
+function openTicket(id) {
+    ticketStatus = 'alle';
+    selectedTicket = id;
+    switchTab('reports');
+}
+
+async function loadTicket(id) {
+    const box = $('ticket-detail');
+    const t = await fetchData('ticket', id);
+    if (!t) return emptyInfo(box, 'Ticket nicht gefunden.');
+    if (selectedTicket !== id) return;
+    const done = t.status === 'erledigt';
+    const op = (name, extra) => act('ticket', { id, op: name, ...(extra || {}) }, () => { loadTicket(id); loadReports(); });
+
+    const head = el('div', 'detail-head');
+    const left = el('div');
+    left.append(el('h1', null, `#${t.id} · ${t.kategorie}`), el('div', 'meta', `${t.spieler} · erstellt ${t.datum}${t.erledigt ? ' · erledigt ' + t.erledigt : ''}`));
+    const tags = el('div', 'chips top-gap');
+    tags.appendChild(tag(t.status, t.status === 'offen' ? 'bad' : done ? 'good' : 'warn'));
+    if (t.bearbeiter) tags.appendChild(tag('Bearbeiter: ' + t.bearbeiter, 'info'));
+    tags.appendChild(t.source ? tag('online [' + t.source + ']', 'good') : tag('offline'));
+    left.appendChild(tags);
+    head.appendChild(left);
+
+    const actions = el('div', 'quick-bar');
+    actions.append(...[
+        done ? null : button('✋ Übernehmen', '', () => op('uebernehmen')),
+        t.source ? button('➜ Zum Spieler', '', () => op('teleport')) : null,
+        t.source ? button('⤶ Holen', '', () => op('holen')) : null,
+        t.source ? button('👤 Spieler öffnen', '', () => { selectedPlayer = t.source; profileTab = 'uebersicht'; switchTab('spieler'); loadPlayerDetail(t.source); }) : null,
+        can('offlineSearch') ? button('🗂 Charakter', '', () => openCharacter(t.citizenid)) : null,
+        done ? null : button('✔ Schließen', 'primary', async () => {
+            if (await confirmAction('Ticket schließen?', 'Der Spieler wird benachrichtigt.')) op('erledigt');
+        }),
+    ].filter(Boolean));
+
+    const thread = el('div', 'thread');
+    const first = el('div', 'bubble spieler');
+    first.append(el('span', 'who', `${t.spieler} · ${t.datum}`), document.createTextNode(t.text));
+    thread.appendChild(first);
+    for (const m of asArray(t.messages)) {
+        const kind = Number(m.intern) === 1 ? 'intern' : m.autor_typ === 'team' ? 'team' : 'spieler';
+        const bubble = el('div', 'bubble ' + kind);
+        bubble.append(el('span', 'who', `${kind === 'intern' ? '🔒 Intern · ' : ''}${m.autor} · ${m.datum}`), document.createTextNode(m.text));
+        thread.appendChild(bubble);
+    }
+
+    const reply = el('div', 'thread-reply');
+    const input = el('textarea');
+    input.rows = 3;
+    input.maxLength = 500;
+    input.placeholder = done ? 'Ticket ist erledigt – nur interne Notizen möglich.' : 'Antwort an den Spieler oder interne Notiz …';
+    const buttons = el('div', 'reply-buttons');
+    if (!done) buttons.appendChild(button('Antworten', 'primary', () => { if (input.value.trim()) op('antworten', { text: input.value.trim() }); }));
+    buttons.appendChild(button('🔒 Intern', '', () => { if (input.value.trim()) op('notiz', { text: input.value.trim() }); }));
+    reply.append(input, buttons);
+
+    box.replaceChildren(head, actions, thread, reply);
+    thread.scrollTop = thread.scrollHeight;
 }
 
 // ---------------------------------------------------------------------------
@@ -737,7 +922,7 @@ async function loadEconomy() {
         const main = el('div', 'main');
         main.append(el('div', 'title', t.name), el('div', 'meta', `${t.citizenid} · Bar ${money(t.cash)} · Bank ${money(t.bank)}`));
         item.append(main, el('div', 'amount', money(t.cash + t.bank)));
-        if (can('offlineSearch')) item.addEventListener('click', () => { switchTab('charaktere'); $('char-query').value = t.citizenid; selectedChar = t.citizenid; searchCharacters(); loadCharDetail(t.citizenid); });
+        if (can('offlineSearch')) item.addEventListener('click', () => openCharacter(t.citizenid));
         return item;
     }));
 
@@ -1012,7 +1197,9 @@ document.addEventListener('keydown', (e) => {
 $('player-filter').addEventListener('input', renderPlayerList);
 $('char-search').addEventListener('click', searchCharacters);
 $('char-query').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchCharacters(); });
-$('btn-report-menu').addEventListener('click', () => post('command', { name: 'reports' }));
+document.querySelectorAll('#ticket-tabs .subtab').forEach((b) => b.addEventListener('click', () => { ticketStatus = b.dataset.status; loadReports(); }));
+let ticketSearchTimer = null;
+$('ticket-query').addEventListener('input', () => { clearTimeout(ticketSearchTimer); ticketSearchTimer = setTimeout(loadReports, 300); });
 
 $('veh-spawn').addEventListener('click', () => {
     const model = $('veh-model').value.trim();

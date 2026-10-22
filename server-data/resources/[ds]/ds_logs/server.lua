@@ -1,6 +1,6 @@
 local queue = {}
 local recent = {} -- letzte Einträge für das Admin-Tablet (neueste zuerst)
-local RECENT_MAX = 200
+local RECENT_MAX = 500
 local blockedUntil = 0 -- GetGameTimer(), bis wann Discord uns ausbremst (HTTP 429)
 local sending = false
 
@@ -84,6 +84,8 @@ local function log(category, message, opts)
         time = os.date('%d.%m. %H:%M:%S'), category = category, label = cat.label, message = message,
         source = opts.source and opts.source ~= 0 and GetPlayerName(opts.source) or nil,
         target = opts.target and GetPlayerName(opts.target) or nil,
+        sourceLicense = opts.source and opts.source ~= 0 and GetPlayerIdentifierByType(opts.source, 'license') or nil,
+        targetLicense = opts.target and GetPlayerIdentifierByType(opts.target, 'license') or nil,
     })
     if #recent > RECENT_MAX then table.remove(recent) end
     if Config.ConsoleOnly[category] or GetConvar(Config.WebhookConvar, '') == '' then return end
@@ -113,10 +115,12 @@ end
 exports('Log', log)
 
 ---Letzte Log-Einträge (für ds_admin)
-exports('GetRecent', function(limit, category)
+---@param license? string nur Einträge, an denen dieser Account beteiligt war
+exports('GetRecent', function(limit, category, license)
     local list = {}
     for _, entry in ipairs(recent) do
-        if not category or category == '' or entry.category == category then
+        if (not category or category == '' or entry.category == category)
+            and (not license or entry.sourceLicense == license or entry.targetLicense == license) then
             list[#list + 1] = entry
             if #list >= (limit or 100) then break end
         end

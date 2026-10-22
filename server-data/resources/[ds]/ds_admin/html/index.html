@@ -34,7 +34,7 @@
                         <button class="nav-item" data-tab="dashboard"><span class="nav-icon">📊</span>Übersicht</button>
                         <button class="nav-item" data-tab="spieler"><span class="nav-icon">👥</span>Spieler<span class="count" id="nav-online"></span></button>
                         <button class="nav-item" data-tab="charaktere" data-perm="offlineSearch"><span class="nav-icon">🔎</span>Charaktersuche</button>
-                        <button class="nav-item" data-tab="reports"><span class="nav-icon">🎫</span>Reports<span class="badge hidden" id="nav-reports">0</span></button>
+                        <button class="nav-item" data-tab="reports" data-perm="ticket"><span class="nav-icon">🎫</span>Tickets<span class="badge hidden" id="nav-reports">0</span></button>
                         <button class="nav-item" data-tab="fahrzeuge"><span class="nav-icon">🚗</span>Fahrzeuge</button>
                         <button class="nav-item" data-tab="welt"><span class="nav-icon">🌦</span>Welt &amp; Server</button>
                         <button class="nav-item" data-tab="wirtschaft" data-perm="economyView"><span class="nav-icon">💰</span>Wirtschaft</button>
@@ -90,16 +90,23 @@
                             </div>
                         </section>
 
-                        <!-- Reports -->
+                        <!-- Tickets -->
                         <section class="tab" id="tab-reports">
-                            <div class="head-row">
-                                <div>
-                                    <h1>Offene Reports</h1>
-                                    <p class="subtitle">Antworten, übernehmen und schließen weiterhin über die Report-Liste.</p>
-                                </div>
-                                <button class="btn" id="btn-report-menu">Report-Liste öffnen</button>
+                            <div class="subtabs" id="ticket-tabs">
+                                <button class="subtab active" data-status="">Offen &amp; in Bearbeitung</button>
+                                <button class="subtab" data-status="offen">Nur offen</button>
+                                <button class="subtab" data-status="erledigt">Erledigt</button>
+                                <button class="subtab" data-status="alle">Alle</button>
+                                <button class="subtab" data-status="stats">Team-Statistik</button>
                             </div>
-                            <div class="list" id="report-list"></div>
+                            <div class="split top-gap" id="ticket-split">
+                                <div class="split-left">
+                                    <input type="text" id="ticket-query" class="input" placeholder="Suchen: Spieler, Text, #Nummer …">
+                                    <div class="list compact scroll" id="ticket-list"></div>
+                                </div>
+                                <div class="split-right" id="ticket-detail"><div class="empty">Ticket links auswählen.</div></div>
+                            </div>
+                            <div class="list top-gap hidden" id="ticket-stats"></div>
                         </section>
 
                         <!-- Fahrzeuge -->
@@ -128,7 +135,7 @@
                                 </div>
                                 <div class="card" data-perm="vehicleCleanup">
                                     <h2>Aufräumen</h2>
-                                    <p class="text">Löscht alle <b>leeren</b> Fahrzeuge im Umkreis. Spielerfahrzeuge werden dabei in ihre letzte Garage zurückgestellt.</p>
+                                    <p class="text">Löscht alle <b>leeren</b> Fahrzeuge im Umkreis. Spielerfahrzeuge werden dabei in ihre letzte Garage zurückgestellt, Mietwagen bleiben stehen.</p>
                                     <div class="chips top-gap" id="veh-cleanup"></div>
                                 </div>
                             </div>

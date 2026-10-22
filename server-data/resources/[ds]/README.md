@@ -18,6 +18,8 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_dokumente` | Ausweis/Führerschein/Waffenschein vorzeigen (Karte mit Foto), Fahrschule (Theorie + Praxis), Waffenbehörde (Sachkunde + Prüfung Strafregister), Bürgeramt (Ersatzdokumente) | `config/shared.lua`, `config/server.lua` |
 | `ds_steuern` | Kfz-Steuer (0,5 % des Fahrzeugwerts alle 7 Tage, vom Bankkonto) in die Staatskasse | `config.lua` |
 | `ds_admin` | Admin-Tablet (F10 / `/admintablet`): Übersicht, Spieler (online + offline), Reports, Fahrzeuge, Welt & Server, Wirtschaft, Sanktionen, Logs, eigene Werkzeuge, Einstellungen. Rechte nach Rang (Support/Mod/Admin) | `config.lua` |
+| `ds_mietwagen` | Mietwagen am Flughafen + Legion Square: Mietdauer + Kaution, Rückgabe an jeder Station, Reparaturkosten/Verspätung werden mit der Kaution verrechnet. Autos nur mit Führerschein, Roller ohne | `config.lua` |
+| `ds_nahverkehr` | NPC-Taxi (Taxistand oder `/taxi`) und Bus (Haltestellen) mit Fahrer – Wartezeit und Fahrt mit [E] überspringbar | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -157,13 +159,13 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 | Bereich | Inhalt | ab |
 |---|---|---|
 | Übersicht | Spieler online, Polizei/Rettung im Dienst, offene Reports, Staatskasse, Geldmenge, Fahrzeuge, Laufzeit, letzte Logs | Support |
-| Spieler | Liste mit Filter; Detail: Charakter, Geld, Job, Hunger/Durst, Identifiers (IP nur Admin), Verwarnungen, Fahrzeuge | Support |
+| Spieler | Liste mit Filter und **Schnellaktionen** beim Drüberfahren (Hin, Holen, Heilen/Wiederbeleben, Nachricht). Profil mit **Schnellleiste** (Hin, Holen, Heilen, Nachricht, Geld, Job, Notiz, Endgültiger Tod) und Reitern: Übersicht (Charakter, Lizenzen, Account: Spielzeit, erstes/letztes Mal online, Identifiers – IP nur Admin) · Aktionen · Akte (offene Rechnungen, Strafregister aus dem MDT, Verwarnungen, Fahrzeuge, alle Charaktere des Accounts) · Notizen & Tickets · Logs zum Spieler | Support |
 | – Bewegung | Zum Spieler, Holen, Zurückschicken (letzte 5 Positionen), Beobachten, Einfrieren | Support / Mod |
 | – Hilfe | Wiederbeleben, Heilen (inkl. Hunger/Durst), Entfesseln, Nachricht, Einreise freigeben | Support |
 | – Verwaltung | Inventar öffnen (Mod), Item geben, Geld ±, Job/Gang setzen, Dienst umschalten (Mod), Fahrzeug schenken, Inventar leeren, Lizenzen umschalten (Mod) | Admin |
 | – Sanktionen | Verwarnen (gespeichert, Spieler sieht Dialog), Whitelist, Kick (Mod), Bann (Mod, permanent nur Admin), Character Kill (Admin, Bürger-ID zur Bestätigung) | Support–Admin |
-| Charaktersuche | Offline-Charaktere nach Name/Account/Bürger-ID; Geld buchen, Account bannen, Whitelist, CK | Support |
-| Reports | Offene Support-Anfragen, Zum Spieler/Holen, Sprung zur Report-Liste (`/reports`) | Support |
+| Charaktersuche | Offline-Charaktere nach Name/Account/Bürger-ID – gleiches Profil wie online (Geld buchen, Account bannen, Whitelist, Notizen, Endgültiger Tod) | Support |
+| Tickets | Support-Anfragen **komplett im Tablet**: Filter (offen/in Bearbeitung/erledigt/alle), Suche, Verlauf als Chat, Übernehmen, Antworten, interne Notiz, Schließen, Zum Spieler/Holen, Team-Statistik. `/reports` funktioniert weiterhin | Support |
 | Fahrzeuge | Spawnen (mit temp. Schlüssel), Reparieren, Aufstellen, Tanken, Löschen, Aufräumen im Umkreis. **Spielerfahrzeuge** werden beim Löschen in ihre letzte Garage zurückgestellt | Support / Mod |
 | Welt & Server | Ankündigung an alle (Mod), Wetter, Uhrzeit, Zeit einfrieren, Stromausfall, Wartungsmodus, Whitelist an/aus, Einreise-Freigabe an/aus, Kfz-Steuer an/aus | Mod / Admin |
 | Wirtschaft | Geldmenge, Konten (Staat + Firmen, live), reichste Charaktere, Kfz-Steuer + „jetzt einziehen“, Staatskasse anpassen, Gehälter | Mod / Admin |
@@ -176,7 +178,27 @@ Hinweise:
 - **Wartungsmodus** bleibt über Neustarts aktiv (Server-KVP), bis er im Tablet ausgeschaltet wird. Whitelist-, Einreise- und Steuer-Schalter gelten bis zum nächsten Neustart; dauerhaft in der jeweiligen `config.lua`.
 - **Wetter** aus dem Tablet gilt bis zum nächsten geplanten Wetterwechsel von Renewed-Weathersync; für die Planung gibt es den Knopf „Wetter-Planung öffnen“ (`/weather`).
 - **Banns** landen in der Qbox-Tabelle `bans` (License, Discord, IP) – gleiche Prüfung wie beim Verbinden. **Verwarnungen** in `ds_admin_verwarnungen` (wird automatisch angelegt).
+- **Team-Notizen** hängen am Account (alle Charaktere), sind nur fürs Team sichtbar (`ds_admin_notizen`). Löschen: eigene Notizen, Admins alle.
+- **Spielzeit** wird ab Installation gezählt (`ds_admin_spielzeit`), ältere Spielzeit ist nicht bekannt.
+- **Endgültiger Tod** = Character Kill: Bürger-ID muss zur Bestätigung eingetippt werden, Charakter wird in `ds_charakterkills` archiviert.
 - Jede Aktion wird über `ds_logs` (Kategorie „Admin“) protokolliert.
+
+![Tickets](../../../docs/images/admin-tickets.png)
+
+## Mietwagen (`ds_mietwagen`) und Nahverkehr (`ds_nahverkehr`)
+
+**Mietwagen** (Stationen: Flughafen LSIA, Legion Square – Mitarbeiter per ox_target ansprechen):
+- Fahrzeug + Mietdauer (30/60/120/240 Min.) wählen → Miete + Kaution werden bezahlt (erst Bank, dann Bar). Schlüssel kommt als Item ins Inventar, Kennzeichen `MIET1234`.
+- **Führerschein** nötig für Autos; der **Roller** (Faggio) geht ohne.
+- **Rückgabe** an jeder Station: in den Rückgabepunkt fahren und [E], oder beim Mitarbeiter. Verlängern geht beim Mitarbeiter.
+- **Abrechnung** bei Rückgabe oder Abholung: Kaution − Reparaturkosten (Karosserie + Motor, Kratzer < 2 % gratis) − Verspätung ($100 je angefangene 10 Min.) = Erstattung aufs Konto. Fahrzeug weg/zerstört → Kaution einbehalten.
+- **Ablauf:** 5 Min. vorher Erinnerung. Danach wird der Wagen abgeholt, sobald er leer ist – spätestens nach 30 Min. Verspätung.
+- **Serverneustart:** offene Mieten bekommen die Kaution voll zurück.
+
+**Taxi:** an den Taxiständen (Flughafen, Legion Square) steht sofort eins bereit, oder überall `/taxi` – dann kommt eins angefahren (erneut `/taxi` = stornieren). Preis: $40 + $35/km (Luftlinie), auch „Zum Wegpunkt“. **Bus:** an den Haltestellen (blaue Markierung, Blips), Einheitspreis $25.
+**[E]** überspringt die Wartezeit und die Fahrt (Abblenden, Ankunft am Ziel). Aussteigen mit [F] beendet die Fahrt. Steckt das Fahrzeug 25 s fest, wird automatisch übersprungen.
+
+Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen/config.lua`, `ds_nahverkehr/config.lua`).
 
 ## Dokumente & Lizenzen (`ds_dokumente`)
 
@@ -241,3 +263,8 @@ Hinweise:
 - [ ] Verwarnung → Spieler sieht Dialog, Eintrag unter Sanktionen; Bann (1 Stunde) → Spieler fliegt, Neuverbinden wird abgelehnt, Aufheben wirkt
 - [ ] Wartungsmodus an → Nicht-Team kann nicht verbinden; nach Server-Neustart noch aktiv; aus → wieder offen
 - [ ] Fahrzeug spawnen (Schlüssel vorhanden), Aufräumen 50 m → eigenes geparktes Spielerauto steht danach in der Garage
+- [ ] Tickets im Admin-Tablet: Antwort kommt im Spieler-Tablet an, interne Notiz nicht; Schließen benachrichtigt den Spieler
+- [ ] Team-Notiz bei einem Spieler anlegen → in der Charaktersuche (offline) beim selben Account sichtbar
+- [ ] Mietwagen ohne Führerschein: Autos gesperrt, Roller mietbar. Mit Führerschein: Auto steht bereit, Schlüssel im Inventar, Wagen ist nicht abgeschlossen
+- [ ] Mietwagen beschädigt zurückgeben → Abzug passt; unbeschädigt → volle Kaution zurück; Mietzeit ablaufen lassen → Wagen wird abgeholt
+- [ ] `/taxi` → Taxi kommt, [E] überspringt Wartezeit, Einsteigen, Ziel wählen, Bezahlung, [E] überspringt Fahrt; Bus an einer Haltestelle

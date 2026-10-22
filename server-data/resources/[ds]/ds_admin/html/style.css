@@ -359,3 +359,29 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .status-bad { color: var(--bad); font-weight: 600; }
 .grid-2 { align-items: start; }
 .list-item .title, .list-item .reason { overflow-wrap: anywhere; }
+
+/* Schnellaktionen */
+.icon-btn.small { width: 26px; height: 26px; font-size: 12px; border-radius: 7px; }
+.list-item { position: relative; }
+.row-actions {
+    position: absolute; right: 8px; top: 8px;
+    display: none; gap: 4px; padding: 3px; border-radius: 9px;
+    background: var(--panel); border: 1px solid var(--border);
+}
+.list-item:hover .row-actions { display: flex; }
+.quick-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); }
+.quick-bar .btn { padding: 6px 11px; }
+.subtabs { flex-wrap: wrap; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Ticket-Verlauf */
+.thread { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 330px; overflow-y: auto; padding: 4px; }
+.bubble { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
+.bubble .who { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.bubble.spieler { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--border); }
+.bubble.team { align-self: flex-end; background: var(--accent-soft); border: 1px solid var(--accent); }
+.bubble.intern { align-self: flex-end; background: rgba(245, 158, 11, .12); border: 1px dashed var(--warn); }
+.thread-reply { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; }
+.thread-reply textarea { flex: 1; }
+.reply-buttons { display: flex; flex-direction: column; gap: 6px; }
+#tab-reports .split { height: 590px; }

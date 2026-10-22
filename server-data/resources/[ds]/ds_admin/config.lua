@@ -23,6 +23,7 @@ Config.Actions = {
     freeze = 2, spectate = 2, kick = 2, ban = 2, openInventory = 2, licence = 2, setDuty = 2,
     banPermanent = 3, setJob = 3, setGang = 3, money = 3, giveItem = 3, clearInventory = 3,
     characterKill = 3, giveVehicle = 3,
+    noteAdd = 1, noteDelete = 1, ticket = 1,
     -- Offline-Charaktere
     offlineSearch = 1, offlineBan = 2, offlineMoney = 3,
     -- Fahrzeuge

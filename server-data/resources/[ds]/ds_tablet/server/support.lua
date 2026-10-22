@@ -329,3 +329,85 @@ AddEventHandler('playerDropped', function()
     lastReport[source] = nil
     lastReply[source] = nil
 end)
+
+---------------------------------------------------------------------------
+-- Für ds_admin: Tickets komplett im Admin-Tablet bearbeiten
+---------------------------------------------------------------------------
+
+---@param filter? { status?: string, query?: string, citizenid?: string }
+exports('GetReports', function(filter)
+    filter = type(filter) == 'table' and filter or {}
+    local where, params = {}, {}
+    if filter.status == 'offen' then
+        where[#where + 1] = 'r.status = ?' params[#params + 1] = STATUS_OPEN
+    elseif filter.status == 'bearbeitung' then
+        where[#where + 1] = 'r.status = ?' params[#params + 1] = STATUS_WORKING
+    elseif filter.status == 'erledigt' then
+        where[#where + 1] = 'r.status = ?' params[#params + 1] = STATUS_DONE
+    elseif filter.status ~= 'alle' then
+        where[#where + 1] = 'r.status <> ?' params[#params + 1] = STATUS_DONE
+    end
+    if type(filter.citizenid) == 'string' then
+        where[#where + 1] = 'r.citizenid = ?' params[#params + 1] = filter.citizenid
+    end
+    if type(filter.query) == 'string' and #filter.query >= 2 then
+        local like = '%' .. filter.query:sub(1, 50):gsub('[%%_\\]', '\\%0') .. '%'
+        where[#where + 1] = '(r.spieler LIKE ? OR r.text LIKE ? OR r.citizenid = ? OR r.id = ?)'
+        params[#params + 1] = like
+        params[#params + 1] = like
+        params[#params + 1] = filter.query
+        params[#params + 1] = tonumber(filter.query) or 0
+    end
+    local rows = MySQL.query.await(([[
+        SELECT r.id, r.citizenid, r.spieler, r.kategorie, r.text, r.status, r.bearbeiter,
+            DATE_FORMAT(r.erstellt_am, '%%d.%%m. %%H:%%i') AS datum,
+            (SELECT COUNT(*) FROM ds_report_nachrichten n WHERE n.report_id = r.id) AS nachrichten,
+            (SELECT n.autor_typ FROM ds_report_nachrichten n WHERE n.report_id = r.id AND n.intern = 0 ORDER BY n.id DESC LIMIT 1) AS letzter
+        FROM ds_reports r %s ORDER BY (r.status = 'erledigt') ASC, r.id %s LIMIT 100
+    ]]):format(#where > 0 and ('WHERE ' .. table.concat(where, ' AND ')) or '', filter.status == 'erledigt' and 'DESC' or 'ASC'), params) or {}
+    for _, row in ipairs(rows) do row.source = getReportOwner(row) end
+    return rows
+end)
+
+exports('GetReportDetail', function(id)
+    id = tonumber(id)
+    local row = id and MySQL.single.await([[
+        SELECT id, citizenid, spieler, kategorie, text, status, bearbeiter,
+            DATE_FORMAT(erstellt_am, '%d.%m.%Y %H:%i') AS datum, DATE_FORMAT(erledigt_am, '%d.%m.%Y %H:%i') AS erledigt
+        FROM ds_reports WHERE id = ?
+    ]], { id })
+    if not row then return nil end
+    row.source = getReportOwner(row)
+    row.messages = getMessages(id, true)
+    return row
+end)
+
+---@return boolean ok, string? fehler
+exports('ReportAction', function(src, id, action, text)
+    id = tonumber(id)
+    local fn = actions[action]
+    if not id or not fn then return false, 'Unbekannte Aktion.' end
+    local row = MySQL.single.await('SELECT id, citizenid, status FROM ds_reports WHERE id = ?', { id })
+    if not row then return false, 'Ticket nicht gefunden.' end
+    if row.status == STATUS_DONE and action ~= 'teleport' and action ~= 'holen' and action ~= 'notiz' then
+        return false, 'Ticket ist bereits erledigt.'
+    end
+    if (action == 'antworten' or action == 'notiz') and not cleanText(text) then
+        return false, ('Bitte 2–%d Zeichen schreiben.'):format(MAX_TEXT)
+    end
+    local ok = fn(src, id, row, text)
+    if not ok then return false, (action == 'teleport' or action == 'holen') and 'Spieler ist nicht online.' or 'Aktion fehlgeschlagen.' end
+    return true
+end)
+
+exports('GetStats', function()
+    return MySQL.query.await([[
+        SELECT MAX(bearbeiter) AS bearbeiter,
+            CAST(SUM(erledigt_am >= NOW() - INTERVAL 7 DAY) AS UNSIGNED) AS tage7,
+            CAST(SUM(erledigt_am >= NOW() - INTERVAL 30 DAY) AS UNSIGNED) AS tage30,
+            COUNT(*) AS gesamt,
+            CAST(ROUND(AVG(TIMESTAMPDIFF(MINUTE, erstellt_am, erledigt_am))) AS SIGNED) AS minuten
+        FROM ds_reports WHERE status = 'erledigt' AND bearbeiter IS NOT NULL
+        GROUP BY COALESCE(bearbeiter_license, bearbeiter) ORDER BY tage30 DESC, gesamt DESC LIMIT 25
+    ]]) or {}
+end)
