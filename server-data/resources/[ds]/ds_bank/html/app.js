@@ -8,7 +8,7 @@ const state = { open: false, atm: false, accounts: [], selected: null, tab: 'dep
 const TEXT = {
     deposit: { button: 'Einzahlen', hint: 'Bargeld auf das ausgewählte Konto einzahlen.' },
     withdraw: { button: 'Abheben', hint: 'Geld vom ausgewählten Konto als Bargeld auszahlen.' },
-    transfer: { button: 'Überweisen', hint: 'Geld an eine Bürger-ID oder ein Firmenkonto überweisen. Die Bürger-ID steht im Personalausweis.' },
+    transfer: { button: 'Überweisen', hint: 'An eigene Konten (Privat ↔ Firma) per Klick, an andere Personen per Bürger-ID (steht im Personalausweis).' },
 };
 
 function post(name, data) {
@@ -108,6 +108,21 @@ function renderHistory() {
     renderTx($('tx-full'), list, 200);
 }
 
+// Eigene Konten als Empfänger (Privat ↔ Firma): Klick setzt die Kontonummer
+function renderOwnAccounts() {
+    const box = $('own-accounts');
+    box.replaceChildren();
+    const acc = current();
+    state.accounts.filter((a) => a !== acc).forEach((a, i) => {
+        const b = el('button', $('in-recipient').value === a.id ? 'sel' : '', `→ ${a === personal() ? 'Privatkonto' : (a.name || a.id)}`);
+        b.type = 'button';
+        b.title = a.id;
+        b.addEventListener('click', () => { $('in-recipient').value = a.id; renderOwnAccounts(); });
+        box.append(b);
+    });
+    box.classList.toggle('hidden', !box.children.length);
+}
+
 function renderAccount() {
     const acc = current();
     if (!acc) return;
@@ -120,6 +135,7 @@ function renderAccount() {
     renderTx($('tx-recent'), acc.transactions, 8);
     if (state.tab === 'history') renderHistory();
     $('btn-submit').disabled = !!acc.frozen;
+    renderOwnAccounts();
 }
 
 function select(id) {
@@ -153,6 +169,7 @@ function setTab(tab) {
     $('btn-submit').textContent = TEXT[tab].button;
     $('form-hint').textContent = TEXT[tab].hint;
     $('field-recipient').classList.toggle('hidden', tab !== 'transfer');
+    renderOwnAccounts();
     $('in-amount').value = '';
     $('in-amount').focus();
 }
@@ -172,7 +189,11 @@ async function submit(e) {
     if (amount > maxFor(state.tab)) {
         return toast(state.tab === 'deposit' ? 'So viel Bargeld hast du nicht dabei.' : 'Der Kontostand reicht nicht aus.', 'bad');
     }
-    const recipient = $('in-recipient').value.trim();
+    let recipient = $('in-recipient').value.trim();
+    // Kontoname eines eigenen Kontos (z. B. "Mechaniker") in die Kontonummer übersetzen
+    const named = state.accounts.find((a) => a.name && a.name.toLowerCase() === recipient.toLowerCase());
+    if (named) recipient = named.id;
+    if (state.tab === 'transfer' && recipient === acc.id) return toast('Das ist dasselbe Konto.', 'bad');
     if (state.tab === 'transfer' && !recipient) return toast('Bitte einen Empfänger angeben.', 'bad');
 
     state.busy = true;

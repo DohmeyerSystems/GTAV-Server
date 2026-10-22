@@ -161,6 +161,26 @@ interactionPoint(Config.Werkstatt.lager, 'Werkstatt-Lager', 'boxes-stacked', IsM
 end)
 interactionPoint(Config.Werkstatt.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', IsMechanicOnDuty, openFahrzeuge)
 
+local function openSpind()
+    lib.registerContext({
+        id = 'ds_mech_spind', title = 'Umkleide & Spind',
+        options = {
+            { title = 'Mein Spind', description = 'Persönliches Fach (nur du hast Zugriff)', icon = 'box-archive', onSelect = function()
+                exports.ox_inventory:openInventory('stash', 'ds_werkstatt_spind')
+            end },
+            { title = 'Umziehen', description = 'Eigene gespeicherte Outfits (z. B. Arbeitskleidung) anziehen', icon = 'shirt', onSelect = function()
+                TriggerEvent('illenium-appearance:client:openOutfitMenu')
+            end },
+            { title = 'Werkzeugausgabe', description = 'Werkzeugkasten holen (Firmeneigentum)', icon = 'toolbox', disabled = not IsMechanicOnDuty(), onSelect = function()
+                local ok, msg = lib.callback.await('ds_mechaniker:server:ausruestung', false)
+                wNotify(msg, ok and 'success' or 'error')
+            end },
+        },
+    })
+    lib.showContext('ds_mech_spind')
+end
+interactionPoint(Config.Werkstatt.spind, 'Umkleide & Spind', 'shirt', isEmployee, openSpind)
+
 ---------------------------------------------------------------------------
 -- Großhandel
 ---------------------------------------------------------------------------

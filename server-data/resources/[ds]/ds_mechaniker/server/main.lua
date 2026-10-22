@@ -391,6 +391,24 @@ end)
 
 CreateThread(function()
     exports.ox_inventory:RegisterStash('ds_werkstatt_lager', 'Werkstatt-Lager', 120, 2000000, false, { [Config.Job] = 0 })
+    -- owner = true: jeder Mitarbeiter hat seinen eigenen Spind
+    exports.ox_inventory:RegisterStash('ds_werkstatt_spind', 'Spind', Config.Spind.slots, Config.Spind.gewicht, true, { [Config.Job] = 0 })
+end)
+
+lib.callback.register('ds_mechaniker:server:ausruestung', function(src)
+    if not isMechanic(src) then return false, 'Nur im Dienst.' end
+    if not near(src, Config.Werkstatt.spind, 5.0) then return false, 'Zu weit vom Spind entfernt.' end
+    local ausgegeben = {}
+    for _, a in ipairs(Config.Ausruestung) do
+        local fehlt = a.anzahl - itemCount(src, a.item)
+        if fehlt > 0 and exports.ox_inventory:CanCarryItem(src, a.item, fehlt) then
+            exports.ox_inventory:AddItem(src, a.item, fehlt)
+            ausgegeben[#ausgegeben + 1] = ('%dx %s'):format(fehlt, exports.ox_inventory:Items(a.item)?.label or a.item)
+        end
+    end
+    if #ausgegeben == 0 then return false, 'Du hast schon alles dabei (oder keinen Platz).' end
+    log(('%s holt Ausrüstung: %s'):format(charName(src), table.concat(ausgegeben, ', ')), { source = src })
+    return true, ('Ausgegeben: %s'):format(table.concat(ausgegeben, ', '))
 end)
 
 lib.callback.register('ds_mechaniker:server:dienst', function(src)

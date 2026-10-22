@@ -10,6 +10,7 @@ Config.Werkstatt = {
     radius = 28.0,                          -- hier gelten Reparaturen als "in der Werkstatt"
     stempeluhr = vec3(-323.39, -129.71, 38.96),
     lager = vec3(-319.76, -131.88, 38.98),
+    spind = vec3(-325.6, -131.4, 38.98),    -- Umkleide: persönlicher Spind, Umziehen, Werkzeugausgabe
     fahrzeuge = { point = vec3(-366.5, -110.0, 38.7), spawn = vec4(-370.51, -107.88, 38.35, 72.56) },
     blip = { sprite = 446, color = 5 },
 }
@@ -52,6 +53,10 @@ Config.HU = {
     minRang = 2, gebuehr = 120, npcPreis = 150, dauer = 30000,
     minimum = { motor = 60, karosserie = 50, bremsen = 40, reifen = 30, kuehlung = 30, oel = 10, getriebe = 30 },
 }
+
+-- Werkzeugausgabe am Spind (kostenlos, Firmeneigentum; nur wenn man das Teil noch nicht dabeihat)
+Config.Ausruestung = { { item = 'werkzeugkasten', anzahl = 1 } }
+Config.Spind = { slots = 20, gewicht = 60000 }
 
 -- Werkzeug, das Mechaniker für jede Reparatur dabeihaben müssen (wird nicht verbraucht)
 Config.Werkzeug = 'werkzeugkasten'

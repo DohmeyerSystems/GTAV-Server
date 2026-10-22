@@ -105,6 +105,9 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
 .amount-wrap input { border: 0; background: none; font-size: 28px; font-weight: 800; padding: 10px; box-shadow: none !important; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { padding: 8px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--stroke); font-weight: 600; font-size: 13px; transition: .15s; }
+.chips.own { margin-bottom: 4px; }
+.chips.own button { font-size: 12px; padding: 7px 12px; }
+.chips.own button.sel { border-color: var(--a2); background: rgba(34, 211, 238, .14); color: #fff; }
 .chips button:hover { background: var(--glass-2); border-color: var(--a2); transform: translateY(-1px); }
 .primary { margin-top: 6px; padding: 15px; border-radius: 16px; font-size: 16px; font-weight: 800; letter-spacing: .04em; background: linear-gradient(120deg, var(--a1), var(--a3)); box-shadow: 0 12px 30px rgba(124, 92, 255, .4); transition: .2s; }
 .primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(255, 92, 138, .4); }
