@@ -77,6 +77,16 @@ end
 
 local exam = nil
 
+-- Statuszeile nur bei Änderung und höchstens alle 250 ms an die Oberfläche schicken
+local lastStatus, lastStatusAt = nil, 0
+local function status(text, icon)
+    local now = GetGameTimer()
+    if text == lastStatus or now - lastStatusAt < 250 then return end
+    lastStatus, lastStatusAt = text, now
+    lib.showTextUI(text, { icon = icon or 'car' })
+end
+
+
 local function say(text)
     BeginTextCommandPrint('STRING')
     AddTextComponentSubstringPlayerName(('~b~Prüfer:~s~ %s'):format(text))
@@ -116,6 +126,7 @@ local function cleanupExam()
     if exam.blip then RemoveBlip(exam.blip) end
     if exam.examiner and DoesEntityExist(exam.examiner) then DeleteEntity(exam.examiner) end
     lib.hideTextUI()
+    lastStatus = nil
     exam = nil
 end
 
@@ -190,12 +201,12 @@ local function examLoop(vehicle)
         local now = GetGameTimer()
         if not DoesEntityExist(vehicle) then return finishExam(false, 'Das Prüfungsfahrzeug ist weg.') end
         if exam.failReason then return finishExam(false, exam.failReason) end
-        if os.time() - exam.started > DS.timeLimit then return finishExam(false, 'Zeit überschritten.') end
+        if now - exam.started > DS.timeLimit * 1000 then return finishExam(false, 'Zeit überschritten.') end
 
         if cache.vehicle ~= vehicle then
             outsideSince = outsideSince or now
             if now - outsideSince > 15000 then return finishExam(false, 'Sie haben das Fahrzeug verlassen.') end
-            lib.showTextUI('Zurück ins Prüfungsfahrzeug!', { icon = 'triangle-exclamation' })
+            status('Zurück ins Prüfungsfahrzeug!', 'triangle-exclamation')
             Wait(250)
         else
             outsideSince = nil
@@ -276,7 +287,7 @@ local function examLoop(vehicle)
                 if dist < 4.0 then
                     if kmh < 1.0 then
                         if GetIsVehicleEngineRunning(vehicle) then
-                            lib.showTextUI('Eingeparkt – jetzt Motor aus ([G])', { icon = 'square-parking' })
+                            status('Eingeparkt – jetzt Motor aus ([G])', 'square-parking')
                         else
                             return finishExam(true)
                         end
@@ -304,8 +315,8 @@ local function examLoop(vehicle)
 
             local limitColor = kmh > DS.speedLimit + DS.speedTolerance and '⚠ ' or ''
             if not (exam.parking and dist < 4.0 and kmh < 1.0) then
-                lib.showTextUI(('Fahrprüfung · Auftrag %d/%d · Fehler %d/%d · %s%d/%d km/h'):format(
-                    math.min(exam.task, #exam.tasks), #exam.tasks, #exam.mistakes, DS.maxErrors, limitColor, math.floor(kmh), DS.speedLimit), { icon = 'car' })
+                status(('Fahrprüfung · Auftrag %d/%d · Fehler %d/%d · %s%d/%d km/h'):format(
+                    math.min(exam.task, #exam.tasks), #exam.tasks, #exam.mistakes, DS.maxErrors, limitColor, math.floor(kmh), DS.speedLimit))
             end
             Wait(0)
         end
@@ -322,7 +333,8 @@ local function runPractical()
     while vehicle == 0 and GetGameTimer() < timeout do vehicle = NetToVeh(netIdOrErr) Wait(50) end
     if vehicle == 0 then return notify('Prüfungsfahrzeug nicht gefunden.', 'error', 'Fahrprüfung') end
 
-    exam = { running = true, started = os.time(), task = 0, tasks = pickTasks(), mistakes = {} }
+    -- GetGameTimer statt os.time: die os-Bibliothek gibt es auf dem FiveM-Client nicht
+    exam = { running = true, started = GetGameTimer(), task = 0, tasks = pickTasks(), mistakes = {} }
 
     -- Prüfer auf den Beifahrersitz
     local hash = lib.requestModel(DS.examiner)
