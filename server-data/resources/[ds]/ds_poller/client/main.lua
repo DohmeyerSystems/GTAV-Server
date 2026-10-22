@@ -3,6 +3,15 @@
 local welt = {} -- [id] = { sig, ents = {}, basis = {}, hoehe = {}, hides = {}, unten, laeuft }
 local L = Config
 
+---Stabiler Abdruck der Poller-Liste (gerundet; json.encode kann nach dem Übertragen anders aussehen)
+local function signatur(liste)
+    local t = {}
+    for i, p in ipairs(liste or {}) do
+        t[i] = ('%.2f,%.2f,%.2f,%.0f,%s,%s'):format(p.x or 0, p.y or 0, p.z or 0, p.w or 0, tostring(p.model), p.ersetzt and 1 or 0)
+    end
+    return table.concat(t, ';')
+end
+
 local function notify(msg, kind) lib.notify({ title = 'Poller', description = msg, type = kind or 'inform' }) end
 local function gruppen() return GlobalState.ds_poller or {} end
 
@@ -80,7 +89,7 @@ end
 
 local function aufbauen(id, g)
     abbauen(id)
-    local w = { sig = json.encode(g.poller), ents = {}, basis = {}, hoehe = {}, hides = {}, versteckt = {}, unten = g.unten }
+    local w = { sig = signatur(g.poller), ents = {}, basis = {}, hoehe = {}, hides = {}, versteckt = {}, unten = g.unten == true }
     welt[id] = w
     local n = 0
     local function teil(e, hoehe, x, y, oben, heading)
@@ -199,7 +208,7 @@ end
 AddStateBagChangeHandler('ds_poller', 'global', function(_, _, wert)
     for id, g in pairs(wert or {}) do
         local w = welt[id]
-        if w and w.sig == json.encode(g.poller) then fahren(id, g.unten) end
+        if w then fahren(id, g.unten == true) end
     end
 end)
 
@@ -245,8 +254,9 @@ CreateThread(function()
         for id, g in pairs(gs) do
             local nah = #(g.poller or {}) > 0 and abstand(g) < L.Ladeabstand
             local w = welt[id]
-            if nah and (not w or w.sig ~= json.encode(g.poller)) then aufbauen(id, g)
-            elseif not nah and w then abbauen(id) end
+            if nah and (not w or w.sig ~= signatur(g.poller)) then aufbauen(id, g)
+            elseif not nah and w then abbauen(id)
+            elseif w and w.unten ~= (g.unten == true) then fahren(id, g.unten == true) end -- Zustand abgleichen, falls ein Ereignis fehlte
             if nah and welt[id] then kartenPollerAusblenden(welt[id]) end
         end
         for id in pairs(welt) do if not gs[id] then abbauen(id) end end
