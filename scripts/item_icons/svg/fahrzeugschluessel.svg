@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="fob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f58"/><stop offset="1" stop-color="#14151f"/></linearGradient><linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5e7eb"/><stop offset="1" stop-color="#6b7280"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+
+<circle cx="70" cy="66" r="22" fill="none" stroke="url(#ring)" stroke-width="8"/>
+<path d="M118 132 l70 70 l12 -4 l4 -12 l-8 -8 l8 -8 l-10 -10 l8 -8 l-12 -12 l-34 -34z" fill="url(#blade)"/>
+<path d="M140 150 l50 50" stroke="#6b7280" stroke-width="3"/>
+<g transform="rotate(-45 104 112)"><rect x="66" y="62" width="76" height="104" rx="34" fill="url(#fob)"/>
+<rect x="66" y="62" width="76" height="50" rx="30" fill="url(#gloss)" opacity=".25"/>
+<circle cx="104" cy="94" r="11" fill="#2a2f45"/><path d="M98 96 l6 -7 6 7" stroke="#22d3ee" stroke-width="3" fill="none"/>
+<circle cx="104" cy="124" r="11" fill="#2a2f45"/><path d="M98 122 l6 7 6 -7" stroke="#22d3ee" stroke-width="3" fill="none"/>
+<circle cx="104" cy="150" r="8" fill="#ff5c8a"/></g>
+<circle cx="83" cy="84" r="7" fill="#9ca3af"/>
+</svg>

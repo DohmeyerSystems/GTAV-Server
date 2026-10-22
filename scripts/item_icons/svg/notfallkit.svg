@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="bag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+
+<rect x="40" y="96" width="176" height="112" rx="18" fill="url(#bag)"/>
+<rect x="96" y="76" width="64" height="24" rx="10" fill="none" stroke="#7c2d12" stroke-width="9"/>
+<rect x="40" y="96" width="176" height="40" rx="18" fill="url(#gloss)" opacity=".3"/>
+<path d="M128 116 l40 70 h-80z" fill="#fff"/><path d="M128 130 l28 48 h-56z" fill="#ef4444"/><path d="M128 142 l17 29 h-34z" fill="#fff"/>
+<rect x="56" y="186" width="30" height="8" rx="4" fill="#fde68a"/>
+</svg>

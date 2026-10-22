@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fff6"/><stop offset="1" stop-color="#d3ecdc"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#15803d"/><stop offset="1" stop-color="#3ee08f"/></linearGradient><linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#c9a13c"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<g transform="rotate(-8 128 128)">
+<rect x="26" y="58" width="204" height="134" rx="16" fill="url(#k)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<path d="M26 74 a16 16 0 0 1 16 -16 h172 a16 16 0 0 1 16 16 v14 h-204z" fill="url(#h)"/>
+<text x="40" y="82" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="15" font-weight="800" fill="#fff" letter-spacing="1.5">WAFFENSCHEIN</text>
+<rect x="40" y="100" width="54" height="66" rx="7" fill="#c9d3ea"/>
+<circle cx="67" cy="124" r="13" fill="#8b98b8"/><path d="M45 166 q22 -30 44 0z" fill="#8b98b8"/>
+<rect x="106" y="104" width="86" height="8" rx="4" fill="#9aa6c2"/>
+<rect x="106" y="120" width="104" height="7" rx="3.5" fill="#c3cbe0"/>
+<rect x="106" y="134" width="70" height="7" rx="3.5" fill="#c3cbe0"/>
+<rect x="106" y="152" width="30" height="22" rx="4" fill="url(#chip)"/>
+<path d="M114 152v22M128 152v22M106 163h30" stroke="#a9852b" stroke-width="1.5"/>
+<circle cx="200" cy="160" r="13" fill="none" stroke="#15803d" stroke-width="3"/><path d="M200 141v38M181 160h38" stroke="#15803d" stroke-width="3"/><circle cx="200" cy="160" r="3" fill="#15803d"/>
+<rect x="26" y="58" width="204" height="60" rx="16" fill="url(#gloss)" opacity=".35"/>
+</g>
+</svg>

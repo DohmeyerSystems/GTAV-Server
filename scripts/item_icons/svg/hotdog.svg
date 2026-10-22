@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#d97706"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<g transform="rotate(-18 128 128)"><rect x="30" y="112" width="196" height="56" rx="28" fill="url(#b)"/>
+<rect x="22" y="104" width="212" height="34" rx="17" fill="url(#w)"/>
+<path d="M44 114 q16 -10 30 0 t30 0 t30 0 t30 0 t30 0 t22 0" stroke="#facc15" stroke-width="7" fill="none" stroke-linecap="round"/>
+<rect x="30" y="128" width="196" height="40" rx="20" fill="url(#b)"/></g>
+</svg>

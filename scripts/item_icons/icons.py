@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Erzeugt die Item-Icons (SVG) für eigene Items im einheitlichen Glass-&-Motion-Stil.
+Danach: node scripts/item_icons/render.js  (rendert PNGs nach ox_inventory/web/images)."""
+import os
+
+OUT = os.path.join(os.path.dirname(__file__), 'svg')
+
+def svg(body, defs=''):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+{defs}
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+{body}
+</svg>'''
+
+def lg(id, a, b, x2='0', y2='1'):
+    return f'<linearGradient id="{id}" x1="0" y1="0" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
+
+def rg(id, a, b):
+    return f'<radialGradient id="{id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></radialGradient>'
+
+FONT = "font-family=\"'Outfit','Segoe UI',Arial,sans-serif\""
+
+# ---------- Ausweise ----------
+def karte(farbe, farbe2, titel, emblem, koerper=('#f7f9ff', '#dfe6f5')):
+    defs = lg('k', *koerper) + lg('h', farbe, farbe2, '1', '0') + lg('chip', '#ffe9a3', '#c9a13c', '1', '1')
+    body = f'''<g transform="rotate(-8 128 128)">
+<rect x="26" y="58" width="204" height="134" rx="16" fill="url(#k)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<path d="M26 74 a16 16 0 0 1 16 -16 h172 a16 16 0 0 1 16 16 v14 h-204z" fill="url(#h)"/>
+<text x="40" y="82" {FONT} font-size="15" font-weight="800" fill="#fff" letter-spacing="1.5">{titel}</text>
+<rect x="40" y="100" width="54" height="66" rx="7" fill="#c9d3ea"/>
+<circle cx="67" cy="124" r="13" fill="#8b98b8"/><path d="M45 166 q22 -30 44 0z" fill="#8b98b8"/>
+<rect x="106" y="104" width="86" height="8" rx="4" fill="#9aa6c2"/>
+<rect x="106" y="120" width="104" height="7" rx="3.5" fill="#c3cbe0"/>
+<rect x="106" y="134" width="70" height="7" rx="3.5" fill="#c3cbe0"/>
+<rect x="106" y="152" width="30" height="22" rx="4" fill="url(#chip)"/>
+<path d="M114 152v22M128 152v22M106 163h30" stroke="#a9852b" stroke-width="1.5"/>
+{emblem}
+<rect x="26" y="58" width="204" height="60" rx="16" fill="url(#gloss)" opacity=".35"/>
+</g>'''
+    return svg(body, defs)
+
+ICONS = {}
+ICONS['id_card'] = karte('#2563eb', '#22d3ee', 'PERSONALAUSWEIS',
+    '<circle cx="200" cy="160" r="15" fill="#2563eb" opacity=".18"/><path d="M193 152 l7 -5 7 5 v8 a7 7 0 0 1 -14 0z" fill="#2563eb" opacity=".7"/>')
+ICONS['driver_license'] = karte('#d9568f', '#ff9ac2', 'FÜHRERSCHEIN',
+    '<circle cx="200" cy="160" r="16" fill="#1e3a8a"/><text x="200" y="166" text-anchor="middle" ' + FONT + ' font-size="16" font-weight="800" fill="#fff">D</text>'
+    + ''.join(f'<circle cx="{200+12*__import__("math").cos(i*0.5236)}" cy="{160+12*__import__("math").sin(i*0.5236)}" r="1.3" fill="#facc15"/>' for i in range(12)),
+    ('#fff2f8', '#f3d4e3'))
+ICONS['weaponlicense'] = karte('#15803d', '#3ee08f', 'WAFFENSCHEIN',
+    '<circle cx="200" cy="160" r="13" fill="none" stroke="#15803d" stroke-width="3"/><path d="M200 141v38M181 160h38" stroke="#15803d" stroke-width="3"/><circle cx="200" cy="160" r="3" fill="#15803d"/>',
+    ('#f2fff6', '#d3ecdc'))
+ICONS['lawyerpass'] = karte('#1e293b', '#7c5cff', 'ANWALTSAUSWEIS',
+    '<path d="M200 144v30M188 174h24M184 150h32" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/><path d="M184 150 l-7 13 h14z M216 150 l-7 13 h14z" fill="#7c5cff"/>')
+
+# ---------- Fahrzeug & Werkstatt ----------
+ICONS['fahrzeugschluessel'] = svg('''
+<circle cx="70" cy="66" r="22" fill="none" stroke="url(#ring)" stroke-width="8"/>
+<path d="M118 132 l70 70 l12 -4 l4 -12 l-8 -8 l8 -8 l-10 -10 l8 -8 l-12 -12 l-34 -34z" fill="url(#blade)"/>
+<path d="M140 150 l50 50" stroke="#6b7280" stroke-width="3"/>
+<g transform="rotate(-45 104 112)"><rect x="66" y="62" width="76" height="104" rx="34" fill="url(#fob)"/>
+<rect x="66" y="62" width="76" height="50" rx="30" fill="url(#gloss)" opacity=".25"/>
+<circle cx="104" cy="94" r="11" fill="#2a2f45"/><path d="M98 96 l6 -7 6 7" stroke="#22d3ee" stroke-width="3" fill="none"/>
+<circle cx="104" cy="124" r="11" fill="#2a2f45"/><path d="M98 122 l6 7 6 -7" stroke="#22d3ee" stroke-width="3" fill="none"/>
+<circle cx="104" cy="150" r="8" fill="#ff5c8a"/></g>
+<circle cx="83" cy="84" r="7" fill="#9ca3af"/>''',
+    lg('fob', '#3b3f58', '#14151f') + lg('blade', '#f1f5f9', '#94a3b8', '1', '1') + lg('ring', '#e5e7eb', '#6b7280', '1', '1'))
+
+ICONS['diagnosegeraet'] = svg('''
+<path d="M150 190 q40 20 60 -10 q12 -20 -6 -40" stroke="#1f2937" stroke-width="8" fill="none" stroke-linecap="round"/>
+<rect x="190" y="118" width="36" height="28" rx="6" fill="url(#plug)"/><rect x="196" y="112" width="24" height="8" rx="2" fill="#6b7280"/>
+<rect x="44" y="34" width="116" height="180" rx="22" fill="url(#body)"/>
+<rect x="44" y="34" width="116" height="180" rx="22" fill="none" stroke="#7c5cff" stroke-opacity=".6" stroke-width="3"/>
+<rect x="58" y="52" width="88" height="70" rx="10" fill="#0b1020"/>
+<polyline points="64,104 78,96 90,104 102,78 114,92 128,70 140,84" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linejoin="round"/>
+<text x="64" y="68" font-family="Arial" font-size="11" font-weight="700" fill="#3ee08f">OBD OK</text>
+<circle cx="102" cy="158" r="20" fill="#232742"/><circle cx="102" cy="158" r="8" fill="#7c5cff"/>
+<rect x="62" y="186" width="24" height="12" rx="6" fill="#3ee08f"/><rect x="118" y="186" width="24" height="12" rx="6" fill="#ff5c8a"/>
+<rect x="44" y="34" width="116" height="70" rx="22" fill="url(#gloss)" opacity=".18"/>''',
+    lg('body', '#2c2f48', '#11121c') + lg('plug', '#4b5563', '#1f2937'))
+
+ICONS['werkzeugkasten'] = svg('''
+<path d="M92 84 v-24 a12 12 0 0 1 12 -12 h48 a12 12 0 0 1 12 12 v24" fill="none" stroke="#9ca3af" stroke-width="12" stroke-linecap="round"/>
+<rect x="34" y="80" width="188" height="128" rx="16" fill="url(#box)"/>
+<rect x="34" y="80" width="188" height="44" rx="16" fill="url(#lid)"/>
+<rect x="34" y="118" width="188" height="8" fill="#7f1d1d" opacity=".5"/>
+<rect x="64" y="112" width="26" height="22" rx="4" fill="#d1d5db"/><rect x="166" y="112" width="26" height="22" rx="4" fill="#d1d5db"/>
+<rect x="34" y="80" width="188" height="40" rx="16" fill="url(#gloss)" opacity=".3"/>''',
+    lg('box', '#ef4444', '#991b1b') + lg('lid', '#f87171', '#dc2626'))
+
+ICONS['motoroel'] = svg('''
+<rect x="62" y="64" width="132" height="150" rx="18" fill="url(#can)"/>
+<path d="M150 64 v-18 h34 v18" fill="#111827"/><rect x="146" y="36" width="42" height="14" rx="4" fill="#facc15"/>
+<path d="M78 64 v-14 a14 14 0 0 1 14 -14 h28" stroke="#111827" stroke-width="10" fill="none" stroke-linecap="round"/>
+<rect x="76" y="104" width="104" height="78" rx="10" fill="#111827"/>
+<path d="M128 116 q-16 22 -16 32 a16 16 0 0 0 32 0 q0 -10 -16 -32z" fill="url(#drop)"/>
+<text x="128" y="178" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#facc15">5W-30 · 5L</text>
+<rect x="62" y="64" width="132" height="50" rx="18" fill="url(#gloss)" opacity=".35"/>''',
+    lg('can', '#fde047', '#ca8a04') + lg('drop', '#fbbf24', '#b45309'))
+
+ICONS['kuehlerteile'] = svg('''
+<rect x="30" y="70" width="150" height="120" rx="10" fill="url(#frame)"/>
+<rect x="42" y="82" width="126" height="96" rx="4" fill="#1f2937"/>
+''' + ''.join(f'<rect x="{46+i*10}" y="86" width="5" height="88" fill="#9ca3af"/>' for i in range(12)) + '''
+<rect x="164" y="104" width="22" height="16" rx="5" fill="#6b7280"/>
+<rect x="160" y="118" width="62" height="92" rx="14" fill="url(#bottle)"/>
+<rect x="178" y="104" width="26" height="18" rx="4" fill="#7c5cff"/>
+<rect x="170" y="150" width="42" height="34" rx="6" fill="#fff" opacity=".85"/>
+<path d="M191 154 l0 26 M180 167 l22 0 M183 158 l16 18 M199 158 l-16 18" stroke="#22d3ee" stroke-width="3"/>
+<rect x="160" y="118" width="62" height="40" rx="14" fill="url(#gloss)" opacity=".35"/>''',
+    lg('frame', '#9ca3af', '#4b5563') + lg('bottle', '#ff8ad8', '#c2318f'))
+
+ICONS['bremsbelaege'] = svg('''
+<circle cx="118" cy="126" r="86" fill="url(#disc)"/>
+<circle cx="118" cy="126" r="86" fill="none" stroke="#6b7280" stroke-width="3"/>
+''' + ''.join(f'<circle cx="{118+64*__import__("math").cos(i*0.785)}" cy="{126+64*__import__("math").sin(i*0.785)}" r="5" fill="#374151"/>' for i in range(8)) + '''
+<circle cx="118" cy="126" r="38" fill="url(#hub)"/>
+''' + ''.join(f'<circle cx="{118+20*__import__("math").cos(i*1.2566)}" cy="{126+20*__import__("math").sin(i*1.2566)}" r="5" fill="#1f2937"/>' for i in range(5)) + '''
+<path d="M170 46 a90 90 0 0 1 40 66 l-30 6 a60 60 0 0 0 -26 -44z" fill="url(#cal)"/>
+<text x="186" y="88" font-family="Arial" font-size="12" font-weight="800" fill="#fff" transform="rotate(55 186 88)">DS</text>''',
+    rg('disc', '#e5e7eb', '#6b7280') + rg('hub', '#9ca3af', '#374151') + lg('cal', '#ff5c8a', '#b91c1c', '1', '1'))
+
+ICONS['reifen'] = svg('''
+<circle cx="128" cy="124" r="96" fill="#111318"/>
+''' + ''.join(f'<rect x="124" y="26" width="8" height="18" rx="2" fill="#2a2d36" transform="rotate({i*15} 128 124)"/>' for i in range(24)) + '''
+<circle cx="128" cy="124" r="76" fill="#1c1f27"/>
+<circle cx="128" cy="124" r="56" fill="url(#rim)"/>
+''' + ''.join(f'<path d="M128 124 L{128+50*__import__("math").cos(i*1.2566-0.2)} {124+50*__import__("math").sin(i*1.2566-0.2)} L{128+50*__import__("math").cos(i*1.2566+0.2)} {124+50*__import__("math").sin(i*1.2566+0.2)}z" fill="#475569"/>' for i in range(5)) + '''
+<circle cx="128" cy="124" r="16" fill="#7c5cff"/><circle cx="128" cy="124" r="6" fill="#e5e7eb"/>
+<path d="M60 70 a90 90 0 0 1 60 -36" stroke="#fff" stroke-opacity=".18" stroke-width="8" fill="none" stroke-linecap="round"/>''',
+    rg('rim', '#f1f5f9', '#64748b'))
+
+def zahnrad(cx, cy, r, z, fill):
+    import math
+    pts = []
+    for i in range(z * 2):
+        a = i * math.pi / z
+        rr = r if i % 2 == 0 else r * 0.8
+        for d in (-0.12, 0.12):
+            pts.append(f'{cx + rr * math.cos(a + d):.1f},{cy + rr * math.sin(a + d):.1f}')
+    return f'<polygon points="{" ".join(pts)}" fill="{fill}"/>'
+
+ICONS['getriebeteile'] = svg(zahnrad(96, 112, 70, 12, 'url(#g1)') + '<circle cx="96" cy="112" r="24" fill="#1f2937"/><circle cx="96" cy="112" r="10" fill="#9ca3af"/>'
+    + zahnrad(180, 172, 44, 9, 'url(#g2)') + '<circle cx="180" cy="172" r="14" fill="#1f2937"/>',
+    lg('g1', '#e5e7eb', '#6b7280', '1', '1') + lg('g2', '#a78bfa', '#5b3fd6', '1', '1'))
+
+ICONS['motorteile'] = svg('''
+<rect x="56" y="40" width="96" height="78" rx="12" fill="url(#pis)"/>
+<rect x="56" y="58" width="96" height="6" fill="#6b7280"/><rect x="56" y="72" width="96" height="6" fill="#6b7280"/>
+<rect x="56" y="40" width="96" height="30" rx="12" fill="url(#gloss)" opacity=".4"/>
+<path d="M90 118 l-10 70 h48 l-10 -70z" fill="url(#rod)"/>
+<circle cx="104" cy="196" r="20" fill="none" stroke="#6b7280" stroke-width="10"/>
+<g transform="rotate(25 186 120)"><rect x="176" y="40" width="20" height="30" rx="4" fill="#e5e7eb"/>
+<rect x="170" y="70" width="32" height="54" rx="6" fill="#f8fafc"/><rect x="172" y="124" width="28" height="22" rx="3" fill="url(#hex)"/>
+<rect x="180" y="146" width="12" height="30" fill="#9ca3af"/><path d="M186 176 v12 h10" stroke="#9ca3af" stroke-width="4" fill="none"/></g>''',
+    lg('pis', '#e5e7eb', '#9ca3af') + lg('rod', '#9ca3af', '#4b5563') + lg('hex', '#cbd5e1', '#64748b'))
+
+ICONS['karosserieteile'] = svg('''
+<path d="M30 160 q8 -70 70 -84 h70 q36 6 56 44 v58 a12 12 0 0 1 -12 12 h-172 a12 12 0 0 1 -12 -12z" fill="url(#door)"/>
+<path d="M66 128 q6 -34 40 -40 h54 q22 4 36 32z" fill="#0b1020" opacity=".85"/>
+<path d="M66 128 q6 -34 40 -40 h54 q22 4 36 32z" fill="url(#glass)" opacity=".5"/>
+<rect x="168" y="146" width="34" height="9" rx="4.5" fill="#e5e7eb"/>
+<path d="M30 160 q8 -70 70 -84 h70 q36 6 56 44" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>''',
+    lg('door', '#a78bfa', '#5b3fd6', '1', '1') + lg('glass', '#22d3ee', '#0b1020', '1', '1'))
+
+ICONS['notfallkit'] = svg('''
+<rect x="40" y="96" width="176" height="112" rx="18" fill="url(#bag)"/>
+<rect x="96" y="76" width="64" height="24" rx="10" fill="none" stroke="#7c2d12" stroke-width="9"/>
+<rect x="40" y="96" width="176" height="40" rx="18" fill="url(#gloss)" opacity=".3"/>
+<path d="M128 116 l40 70 h-80z" fill="#fff"/><path d="M128 130 l28 48 h-56z" fill="#ef4444"/><path d="M128 142 l17 29 h-34z" fill="#fff"/>
+<rect x="56" y="186" width="30" height="8" rx="4" fill="#fde68a"/>''',
+    lg('bag', '#fb923c', '#c2410c'))
+
+# ---------- Medizin ----------
+def kreuz(cx, cy, s, fill='#fff'):
+    return f'<rect x="{cx-s/6}" y="{cy-s/2}" width="{s/3}" height="{s}" rx="3" fill="{fill}"/><rect x="{cx-s/2}" y="{cy-s/6}" width="{s}" height="{s/3}" rx="3" fill="{fill}"/>'
+
+ICONS['firstaid'] = svg('<rect x="96" y="56" width="64" height="26" rx="10" fill="none" stroke="#14532d" stroke-width="9"/>'
+    '<rect x="36" y="76" width="184" height="132" rx="20" fill="url(#b)"/>' + kreuz(128, 142, 64)
+    + '<rect x="36" y="76" width="184" height="48" rx="20" fill="url(#gloss)" opacity=".3"/>', lg('b', '#22c55e', '#15803d'))
+ICONS['pflaster'] = svg('<g transform="rotate(-35 128 128)"><rect x="24" y="100" width="208" height="56" rx="28" fill="url(#p)"/>'
+    '<rect x="98" y="104" width="60" height="48" rx="6" fill="#f5d0b0"/>'
+    + ''.join(f'<circle cx="{40+i*14}" cy="{116+(i%2)*24}" r="2" fill="#c08457" opacity=".6"/>' for i in range(4))
+    + ''.join(f'<circle cx="{172+i*14}" cy="{116+(i%2)*24}" r="2" fill="#c08457" opacity=".6"/>' for i in range(4))
+    + '</g><g transform="rotate(35 128 128)"><rect x="24" y="100" width="208" height="56" rx="28" fill="url(#p)"/><rect x="98" y="104" width="60" height="48" rx="6" fill="#f5d0b0"/></g>',
+    lg('p', '#f8c9a0', '#d99a6c'))
+ICONS['verband'] = svg('<path d="M150 170 q60 10 80 40 l-20 8 q-30 -24 -66 -30z" fill="#f1f5f9"/>'
+    '<ellipse cx="110" cy="128" rx="74" ry="74" fill="url(#r)"/>'
+    '<ellipse cx="110" cy="128" rx="28" ry="28" fill="#cbd5e1"/><ellipse cx="110" cy="128" rx="14" ry="14" fill="#94a3b8"/>'
+    + ''.join(f'<circle cx="110" cy="128" r="{36+i*9}" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>' for i in range(4))
+    + kreuz(170, 70, 30, '#ef4444'), rg('r', '#ffffff', '#cbd5e1'))
+ICONS['kuehlpack'] = svg('<rect x="44" y="60" width="168" height="140" rx="26" fill="url(#k)"/>'
+    '<rect x="44" y="60" width="168" height="50" rx="26" fill="url(#gloss)" opacity=".45"/>'
+    '<g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M128 92v76M95 111l66 38M95 149l66 -38"/>'
+    '<path d="M118 98l10 10 10 -10M118 162l10 -10 10 10"/></g>', lg('k', '#7dd3fc', '#2563eb', '1', '1'))
+ICONS['brandsalbe'] = svg('<g transform="rotate(-30 128 128)"><rect x="56" y="88" width="150" height="70" rx="14" fill="url(#t)"/>'
+    '<path d="M56 96 l-26 8 v38 l26 8z" fill="#e5e7eb"/><rect x="206" y="104" width="22" height="38" rx="4" fill="#7c5cff"/>'
+    '<path d="M122 102 q-16 18 -6 32 q4 -12 12 -14 q2 12 12 14 q8 -16 -18 -32z" fill="#fb923c"/>'
+    '<text x="160" y="132" font-family="Arial" font-size="14" font-weight="800" fill="#1e3a8a">SALBE</text>'
+    '<rect x="56" y="88" width="150" height="26" rx="14" fill="url(#gloss)" opacity=".4"/></g>', lg('t', '#f8fafc', '#cbd5e1'))
+ICONS['schmerzmittel'] = svg('<rect x="40" y="56" width="176" height="150" rx="18" fill="url(#bl)"/>'
+    + ''.join(f'<ellipse cx="{82+(i%3)*46}" cy="{100+(i//3)*58}" rx="17" ry="17" fill="url(#pill)"/><ellipse cx="{82+(i%3)*46}" cy="{100+(i//3)*58}" rx="17" ry="17" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>' for i in range(6))
+    + '<rect x="40" y="56" width="176" height="50" rx="18" fill="url(#gloss)" opacity=".35"/>',
+    lg('bl', '#e2e8f0', '#94a3b8', '1', '1') + rg('pill', '#ffffff', '#ff8fb1'))
+ICONS['schiene'] = svg('<g transform="rotate(-28 128 128)"><rect x="34" y="96" width="188" height="64" rx="14" fill="url(#s)"/>'
+    + ''.join(f'<rect x="{50+i*34}" y="96" width="4" height="64" fill="#9a3412" opacity=".35"/>' for i in range(5))
+    + '<rect x="34" y="96" width="188" height="22" rx="14" fill="url(#gloss)" opacity=".4"/>'
+    '<rect x="70" y="86" width="24" height="84" rx="4" fill="#1e3a8a" opacity=".85"/><rect x="164" y="86" width="24" height="84" rx="4" fill="#1e3a8a" opacity=".85"/></g>',
+    lg('s', '#fdba74', '#ea580c'))
+ICONS['infusion'] = svg('<rect x="118" y="20" width="20" height="16" rx="4" fill="#94a3b8"/>'
+    '<path d="M78 40 h100 a10 10 0 0 1 10 10 v96 q0 30 -30 34 h-60 q-30 -4 -30 -34 v-96 a10 10 0 0 1 10 -10z" fill="url(#bag)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>'
+    '<rect x="80" y="60" width="96" height="40" rx="8" fill="#fff" opacity=".85"/>'
+    '<text x="128" y="86" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#2563eb">NaCl 0,9%</text>'
+    '<path d="M128 180 v26 q0 18 -24 22" stroke="#cbd5e1" stroke-width="5" fill="none"/><rect x="120" y="186" width="16" height="22" rx="4" fill="#e2e8f0"/>',
+    lg('bag', '#e0f2fe', '#7dd3fc'))
+ICONS['nahtset'] = svg('<rect x="34" y="64" width="188" height="140" rx="18" fill="url(#c)"/>'
+    '<rect x="34" y="64" width="188" height="44" rx="18" fill="url(#gloss)" opacity=".3"/>'
+    '<path d="M70 168 a58 58 0 0 1 116 0" stroke="#e5e7eb" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    '<path d="M186 168 q20 -40 -10 -70 q-30 -30 -70 -10" stroke="#22d3ee" stroke-width="3" fill="none" stroke-dasharray="8 6"/>'
+    + kreuz(72, 96, 26, '#ef4444'), lg('c', '#334155', '#0f172a'))
+ICONS['gips'] = svg('<ellipse cx="128" cy="180" rx="70" ry="26" fill="#d6d3d1"/>'
+    '<rect x="58" y="80" width="140" height="100" fill="url(#g)"/>'
+    '<ellipse cx="128" cy="80" rx="70" ry="26" fill="#fafaf9"/><ellipse cx="128" cy="80" rx="20" ry="8" fill="#a8a29e"/>'
+    + ''.join(f'<path d="M58 {96+i*18} q70 26 140 0" stroke="#d6d3d1" stroke-width="2" fill="none"/>' for i in range(5)),
+    lg('g', '#fafaf9', '#d6d3d1', '1', '0'))
+ICONS['kleidungsstueck'] = svg('<path d="M96 46 q32 22 64 0 l56 28 l-20 46 l-24 -10 v94 h-88 v-94 l-24 10 l-20 -46z" fill="url(#t)"/>'
+    '<path d="M96 46 q32 22 64 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4"/>'
+    '<path d="M96 46 l56 28" stroke="none"/><rect x="84" y="110" width="88" height="40" fill="url(#gloss)" opacity=".15"/>'
+    '<circle cx="128" cy="140" r="16" fill="#22d3ee" opacity=".85"/>', lg('t', '#a78bfa', '#5b3fd6', '1', '1'))
+ICONS['handcuffs'] = svg('<g fill="none" stroke-width="16"><circle cx="82" cy="140" r="44" stroke="url(#m)"/><circle cx="174" cy="140" r="44" stroke="url(#m)"/></g>'
+    '<path d="M118 108 q10 -18 20 0" stroke="#9ca3af" stroke-width="9" fill="none"/>'
+    '<rect x="54" y="88" width="26" height="22" rx="4" fill="#4b5563"/><rect x="176" y="88" width="26" height="22" rx="4" fill="#4b5563"/>',
+    lg('m', '#f1f5f9', '#64748b', '1', '1'))
+
+# ---------- Essen & Trinken ----------
+def flasche(glas, glas2, label, etikett_text, hals_farbe='#1f2937', breit=56):
+    x = 128 - breit / 2
+    return svg(f'''<rect x="114" y="22" width="28" height="16" rx="4" fill="{hals_farbe}"/>
+<path d="M116 38 h24 v34 q{breit/2-12} 14 {breit/2-12} 40 v100 a12 12 0 0 1 -12 12 h-{breit-24} a12 12 0 0 1 -12 -12 v-100 q0 -26 {breit/2-12} -40z" fill="url(#gl)"/>
+<rect x="{x+4}" y="128" width="{breit-8}" height="56" rx="4" fill="{label}"/>
+<text x="128" y="162" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#fff">{etikett_text}</text>
+<path d="M{x+10} 120 v80" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>''', lg('gl', glas, glas2, '1', '0'))
+
+ICONS['beer'] = flasche('#a16207', '#422006', '#facc15', 'PILS', '#d4a017', 76)
+ICONS['wine'] = flasche('#4c0519', '#1c0209', '#f5f5f4', '', '#7f1d1d', 76).replace('font-size="13" font-weight="800" fill="#fff">', 'font-size="13" font-weight="800" fill="#7f1d1d">ROSSO')
+ICONS['vodka'] = flasche('#e0f2fe', '#7dd3fc', '#1e3a8a', 'VODKA', '#cbd5e1', 80)
+ICONS['whiskey'] = svg('''<rect x="114" y="26" width="28" height="18" rx="4" fill="#111827"/><rect x="118" y="42" width="20" height="22" fill="url(#gl)"/>
+<rect x="72" y="62" width="112" height="148" rx="14" fill="url(#gl)"/><rect x="82" y="112" width="92" height="56" rx="4" fill="#111827"/>
+<text x="128" y="146" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#fbbf24">WHISKEY</text>
+<path d="M86 76 v120" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>''', lg('gl', '#f59e0b', '#78350f', '1', '0'))
+
+def dose(c1, c2, text, deko=''):
+    return svg(f'''<ellipse cx="128" cy="44" rx="46" ry="12" fill="#cbd5e1"/>
+<rect x="82" y="44" width="92" height="160" fill="url(#d)"/><ellipse cx="128" cy="204" rx="46" ry="12" fill="url(#d)"/>
+<ellipse cx="128" cy="44" rx="40" ry="9" fill="#e5e7eb"/><rect x="118" y="38" width="20" height="8" rx="4" fill="#9ca3af"/>
+<text x="128" y="140" text-anchor="middle" font-family="Arial" font-size="20" font-weight="900" fill="#fff" transform="rotate(-8 128 132)">{text}</text>{deko}
+<rect x="92" y="50" width="10" height="148" fill="#fff" opacity=".28"/>''', lg('d', c1, c2, '1', '0'))
+
+ICONS['ecola'] = dose('#ef4444', '#7f1d1d', 'eCola', '<path d="M86 170 q42 -22 84 0" stroke="#fff" stroke-width="5" fill="none"/>')
+ICONS['energydrink'] = dose('#7c5cff', '#1e1b4b', 'VOLT', '<path d="M136 72 l-26 40 h18 l-10 34 l30 -46 h-18z" fill="#22d3ee"/>').replace('y="140"', 'y="176"')
+
+def karton(c1, c2, text, deko):
+    return svg(f'''<path d="M84 64 l22 -28 h44 l22 28z" fill="{c2}"/><rect x="138" y="22" width="18" height="18" rx="3" fill="#f8fafc"/>
+<rect x="84" y="64" width="88" height="146" rx="6" fill="url(#k)"/>{deko}
+<text x="128" y="188" text-anchor="middle" font-family="Arial" font-size="15" font-weight="900" fill="#fff">{text}</text>
+<rect x="84" y="64" width="22" height="146" fill="#fff" opacity=".18"/>''', lg('k', c1, c2, '1', '0'))
+
+ICONS['orangensaft'] = karton('#fb923c', '#c2410c', 'O-SAFT', '<circle cx="128" cy="122" r="28" fill="#fdba74"/><circle cx="128" cy="122" r="22" fill="#f97316"/>'
+    + ''.join(f'<path d="M128 122 L{128+20*__import__("math").cos(i*0.785)} {122+20*__import__("math").sin(i*0.785)}" stroke="#fed7aa" stroke-width="2"/>' for i in range(8)) + '<path d="M128 94 q10 -12 22 -6 q-8 10 -22 6z" fill="#22c55e"/>')
+ICONS['grapejuice'] = karton('#8b5cf6', '#4c1d95', 'TRAUBE', ''.join(f'<circle cx="{110+(i%3)*14 + (i//3)*7}" cy="{108+(i//3)*13}" r="8" fill="#c4b5fd"/>' for i in range(8)) + '<path d="M128 98 q6 -14 18 -10" stroke="#22c55e" stroke-width="4" fill="none"/>')
+
+ICONS['coffee'] = svg('''<path d="M70 70 h116 l-14 140 a10 10 0 0 1 -10 9 h-68 a10 10 0 0 1 -10 -9z" fill="url(#c)"/>
+<rect x="62" y="54" width="132" height="22" rx="8" fill="#f5f5f4"/><rect x="74" y="44" width="108" height="14" rx="6" fill="#e7e5e4"/>
+<rect x="76" y="112" width="104" height="52" fill="#78350f"/><text x="128" y="145" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#fef3c7">KAFFEE</text>
+<path d="M112 34 q-8 -12 2 -22 M136 34 q-8 -12 2 -22" stroke="#e5e7eb" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>''', lg('c', '#fafaf9', '#d6d3d1', '1', '0'))
+
+ICONS['brezel'] = svg('''<path d="M128 150 C 60 210, 20 120, 70 80 C 110 50, 140 110, 128 150 C 116 110, 146 50, 186 80 C 236 120, 196 210, 128 150 M 82 170 L 174 170"
+fill="none" stroke="url(#b)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+''' + ''.join(f'<circle cx="{x}" cy="{y}" r="3" fill="#fff"/>' for x, y in [(70, 92), (96, 76), (160, 76), (190, 98), (100, 168), (150, 168), (128, 140), (60, 130), (198, 130)]),
+    lg('b', '#b45309', '#78350f', '1', '1'))
+
+ICONS['kaesetoast'] = svg('''<path d="M40 190 l88 -150 l88 150z" fill="#d97706"/><path d="M52 180 l76 -128 l76 128z" fill="url(#t)"/>
+<path d="M58 172 l70 -110 l70 110 l-10 18 q-8 -12 -14 0 q-10 -14 -18 2 q-12 -12 -20 2 q-12 -12 -20 0 q-14 -10 -20 2 q-8 -8 -18 -6z" fill="url(#k)"/>
+<circle cx="112" cy="128" r="7" fill="#d97706" opacity=".5"/><circle cx="146" cy="150" r="6" fill="#d97706" opacity=".5"/>''',
+    lg('t', '#fde68a', '#f59e0b') + lg('k', '#fde047', '#facc15'))
+
+ICONS['hotdog'] = svg('''<g transform="rotate(-18 128 128)"><rect x="30" y="112" width="196" height="56" rx="28" fill="url(#b)"/>
+<rect x="22" y="104" width="212" height="34" rx="17" fill="url(#w)"/>
+<path d="M44 114 q16 -10 30 0 t30 0 t30 0 t30 0 t30 0 t22 0" stroke="#facc15" stroke-width="7" fill="none" stroke-linecap="round"/>
+<rect x="30" y="128" width="196" height="40" rx="20" fill="url(#b)"/></g>''',
+    lg('b', '#fcd34d', '#d97706') + lg('w', '#ef4444', '#991b1b'))
+
+ICONS['doener'] = svg('''<path d="M62 40 l132 0 l-60 176z" fill="url(#p)"/>
+<path d="M76 54 h104 l-14 42 h-76z" fill="#16a34a"/><path d="M84 70 h88" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/>
+<path d="M80 60 q48 30 96 0" stroke="#92400e" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M84 46 h88" stroke="#fef3c7" stroke-width="8" stroke-linecap="round"/>
+<path d="M62 40 l72 176" stroke="#e7cba0" stroke-width="5"/>''', lg('p', '#f5deb3', '#d4a76a', '1', '1'))
+
+ICONS['pommes'] = svg(''.join(f'<rect x="{70+i*15}" y="{44+(i%3)*10}" width="13" height="100" rx="4" fill="url(#f)" transform="rotate({(i-4)*5} {76+i*15} 140)"/>' for i in range(9)) + '''
+<path d="M56 112 h144 l-16 104 h-112z" fill="url(#box)"/><path d="M56 112 q72 30 144 0" fill="#b91c1c"/>
+<text x="128" y="180" text-anchor="middle" font-family="Arial" font-size="18" font-weight="900" fill="#facc15">POMMES</text>''',
+    lg('f', '#fde047', '#eab308') + lg('box', '#ef4444', '#991b1b'))
+
+ICONS['schokoriegel'] = svg('''<g transform="rotate(-24 128 128)"><rect x="24" y="96" width="208" height="64" rx="10" fill="url(#w)"/>
+<path d="M24 96 l14 32 l-14 32z M232 96 l-14 32 l14 32z" fill="#3b0764"/>
+<rect x="150" y="96" width="82" height="64" fill="#5b2a0e"/>''' + ''.join(f'<rect x="{156+i*24}" y="102" width="20" height="24" rx="3" fill="#7c3f16"/><rect x="{156+i*24}" y="130" width="20" height="24" rx="3" fill="#7c3f16"/>' for i in range(3)) + '''
+<text x="88" y="136" text-anchor="middle" font-family="Arial" font-size="20" font-weight="900" fill="#fff">CHOCO</text></g>''',
+    lg('w', '#7c5cff', '#4c1d95'))
+
+ICONS['sandwich'] = svg('''<path d="M36 176 l92 -120 l92 120z" fill="#d97706"/><path d="M44 172 l84 -108 l84 108z" fill="#fde68a"/>
+<path d="M44 168 h168 l-6 12 h-156z" fill="#16a34a"/><path d="M48 158 h160 v8 h-160z" fill="#f87171"/><path d="M52 150 h152 v8 h-152z" fill="#facc15"/>
+<path d="M36 196 l92 -120 l92 120z" fill="#d97706" opacity=".0"/><rect x="44" y="180" width="168" height="16" rx="6" fill="#d97706"/>''')
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for name, data in ICONS.items():
+        with open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8') as f:
+            f.write(data)
+    print(f'{len(ICONS)} Icons geschrieben nach {OUT}')
+
+if __name__ == '__main__':
+    main()

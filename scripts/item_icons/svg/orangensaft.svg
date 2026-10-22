@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<path d="M84 64 l22 -28 h44 l22 28z" fill="#c2410c"/><rect x="138" y="22" width="18" height="18" rx="3" fill="#f8fafc"/>
+<rect x="84" y="64" width="88" height="146" rx="6" fill="url(#k)"/><circle cx="128" cy="122" r="28" fill="#fdba74"/><circle cx="128" cy="122" r="22" fill="#f97316"/><path d="M128 122 L148.0 122.0" stroke="#fed7aa" stroke-width="2"/><path d="M128 122 L142.147765383344 136.1365036221073" stroke="#fed7aa" stroke-width="2"/><path d="M128 122 L128.01592653421466 141.9999936586367" stroke="#fed7aa" stroke-width="2"/><path d="M128 122 L113.8747671035999 136.15901817296864" stroke="#fed7aa" stroke-width="2"/><path d="M128 122 L108.0000253654492 122.03185305832973" stroke="#fed7aa" stroke-width="2"/><path d="M128 122 L113.82973801615455 107.88604678663046" stroke="#fed7aa" stroke-width="2"/><path d="M128 122 L127.95222043775436 102.00005707224564" stroke="#fed7aa" stroke-width="2"/><path d="M128 122 L142.10266458016847 107.81850319115566" stroke="#fed7aa" stroke-width="2"/><path d="M128 94 q10 -12 22 -6 q-8 10 -22 6z" fill="#22c55e"/>
+<text x="128" y="188" text-anchor="middle" font-family="Arial" font-size="15" font-weight="900" fill="#fff">O-SAFT</text>
+<rect x="84" y="64" width="22" height="146" fill="#fff" opacity=".18"/>
+</svg>

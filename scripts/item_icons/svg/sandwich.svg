@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<path d="M36 176 l92 -120 l92 120z" fill="#d97706"/><path d="M44 172 l84 -108 l84 108z" fill="#fde68a"/>
+<path d="M44 168 h168 l-6 12 h-156z" fill="#16a34a"/><path d="M48 158 h160 v8 h-160z" fill="#f87171"/><path d="M52 150 h152 v8 h-152z" fill="#facc15"/>
+<path d="M36 196 l92 -120 l92 120z" fill="#d97706" opacity=".0"/><rect x="44" y="180" width="168" height="16" rx="6" fill="#d97706"/>
+</svg>

@@ -190,19 +190,19 @@ return {
     },
 
     ['id_card'] = {
-        label = 'Identification Card',
+        label = 'Personalausweis',
     },
 
     ['driver_license'] = {
-        label = 'Drivers License',
+        label = 'Führerschein',
     },
 
     ['weaponlicense'] = {
-        label = 'Weapon License',
+        label = 'Waffenschein',
     },
 
     ['lawyerpass'] = {
-        label = 'Lawyer Pass',
+        label = 'Anwaltsausweis',
     },
 
     ['radio'] = {

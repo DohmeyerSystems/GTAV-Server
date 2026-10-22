@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<g transform="rotate(-28 128 128)"><rect x="34" y="96" width="188" height="64" rx="14" fill="url(#s)"/><rect x="50" y="96" width="4" height="64" fill="#9a3412" opacity=".35"/><rect x="84" y="96" width="4" height="64" fill="#9a3412" opacity=".35"/><rect x="118" y="96" width="4" height="64" fill="#9a3412" opacity=".35"/><rect x="152" y="96" width="4" height="64" fill="#9a3412" opacity=".35"/><rect x="186" y="96" width="4" height="64" fill="#9a3412" opacity=".35"/><rect x="34" y="96" width="188" height="22" rx="14" fill="url(#gloss)" opacity=".4"/><rect x="70" y="86" width="24" height="84" rx="4" fill="#1e3a8a" opacity=".85"/><rect x="164" y="86" width="24" height="84" rx="4" fill="#1e3a8a" opacity=".85"/></g>
+</svg>
