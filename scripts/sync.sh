@@ -23,6 +23,14 @@ fi
 nachricht="${1:-Änderungen vom Server}"
 # Reste eines abgebrochenen Laufs zurücksetzen (sonst greift .gitignore für bereits vorgemerkte Dateien nicht)
 git reset -q
+# Dateien, die inzwischen in .gitignore stehen, aber noch im Repo sind (z. B. server-data/db/):
+# aus dem Repo nehmen – sie bleiben auf der Platte erhalten
+verirrt="$(git ls-files -ci --exclude-standard)"
+if [[ -n "$verirrt" ]]; then
+  info "$(wc -l <<<"$verirrt") ignorierte Dateien werden aus dem Repo genommen (bleiben auf dem Server):"
+  awk -F/ '{ OFS="/"; NF = (NF > 3 ? 3 : NF); print "  " $0 }' <<<"$verirrt" | sort -u | head -n 10
+  git ls-files -ci --exclude-standard -z | xargs -0 git rm -q --cached --
+fi
 git add -A
 # bei Abbruch (Strg+C) nichts vorgemerkt lassen
 trap 'git reset -q; echo; warn "Abgebrochen, nichts hochgeladen."; exit 1' INT
@@ -31,13 +39,16 @@ if git diff --cached --quiet; then
   info "Keine eigenen Änderungen – hole nur neue Änderungen."
 else
   liste="$(git diff --cached --name-status)"
+  neu="$(git diff --cached --name-only --diff-filter=ACMR)" # Entfernen aus dem Repo ist immer erlaubt
   # Sicherheitsnetz 1: nichts Geheimes / Laufzeitdaten
-  if grep -Eiq '(secrets\.cfg|\.env$|\.sql$|txData/|server-data/cache/|server-data/db/|\.replxx_history|\.log$)' <<<"$liste"; then
+  geheim="$(grep -Ei '(secrets\.cfg|\.env$|\.sql$|txData/|server-data/cache/|server-data/db/|\.replxx_history|\.log$)' <<<"$neu" || true)"
+  if [[ -n "$geheim" ]]; then
     git reset -q
-    die "Darunter sind Geheimnisse oder Laufzeitdaten (secrets.cfg, .env, .sql, cache, Logs). Abgebrochen – bitte prüfen."
+    echo "$geheim" | head -n 10
+    die "Darunter sind Geheimnisse oder Laufzeitdaten (siehe Liste). Abgebrochen – bitte prüfen."
   fi
   # Sicherheitsnetz 2: keine Spieldateien (MLOs, Fahrzeuge) – die bleiben nur auf dem Server
-  spiel="$(grep -Ei '\.(ytd|ydr|ydd|yft|ybn|ymap|ytyp|ymf|ycd|ynv|ynd|ypt|awc|rpf|fxap)$' <<<"$liste" || true)"
+  spiel="$(grep -Ei '\.(ytd|ydr|ydd|yft|ybn|ymap|ytyp|ymf|ycd|ynv|ynd|ypt|awc|rpf|fxap)$' <<<"$neu" || true)"
   if [[ -n "$spiel" ]]; then
     git reset -q
     echo "$spiel" | head -n 10
