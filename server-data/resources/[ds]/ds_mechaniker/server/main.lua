@@ -1,0 +1,660 @@
+-- Mechaniker: Bauteil-Zustand (Statebag ds_teile, gespeichert je Spielerfahrzeug), Reparaturen durch
+-- Mechaniker, Großhandel, Firmenfahrzeuge, Pannenhilfe-Aufträge, NPC-Notdienst und Notfall-Kit.
+
+local WEAR = { 'oel', 'kuehlung', 'bremsen', 'reifen', 'getriebe' }
+local TEILE = {}
+for _, t in ipairs(Config.Teile) do TEILE[t.key] = t end
+
+local cache = {}       -- vehicle_id -> { daten, dirty }
+local arbeit = {}      -- source -> { { text, betrag } } erledigte Arbeiten für die Rechnung
+local firmenwagen = {} -- source -> entity
+local auftraege, auftragId = {}, 0
+local letzterRuf = {}
+local notdienst = {}   -- source -> { vehicle, start, preis, dauer, art }
+
+local function started(res) return GetResourceState(res) == 'started' end
+local function getPlayer(src) return exports.qbx_core:GetPlayer(src) end
+local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
+local function clamp(v, a, b) return math.max(a, math.min(b, v)) end
+local function round1(v) return math.floor(v * 10 + 0.5) / 10 end
+
+local function notify(src, msg, kind, title)
+    lib.notify(src, { title = title or 'Werkstatt', description = msg, type = kind or 'inform', duration = 7000 })
+end
+
+local function log(message, opts)
+    if started('ds_logs') then exports.ds_logs:Log('arbeit', message, opts) else print(('[werkstatt] %s'):format(message)) end
+end
+
+local function charName(src)
+    local p = getPlayer(src)
+    return p and ('%s %s'):format(p.PlayerData.charinfo.firstname, p.PlayerData.charinfo.lastname) or GetPlayerName(src)
+end
+
+local function isMechanic(src)
+    local p = getPlayer(src)
+    return p and p.PlayerData.job.name == Config.Job and p.PlayerData.job.onduty, p
+end
+
+local function mechanicsOnDuty()
+    local list = {}
+    for _, src in ipairs(GetPlayers()) do
+        src = tonumber(src)
+        if isMechanic(src) then list[#list + 1] = src end
+    end
+    return list
+end
+
+local function vehicleFromNet(netId)
+    if type(netId) ~= 'number' then return end
+    local veh = NetworkGetEntityFromNetworkId(netId)
+    if veh ~= 0 and DoesEntityExist(veh) and GetEntityType(veh) == 2 then return veh end
+end
+
+local function near(src, coords, dist)
+    return #(GetEntityCoords(GetPlayerPed(src)) - coords) <= dist
+end
+
+local function inWerkstatt(src)
+    return near(src, Config.Werkstatt.coords, Config.Werkstatt.radius)
+end
+
+---------------------------------------------------------------------------
+-- Datenbank
+---------------------------------------------------------------------------
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_fahrzeugzustand` (
+            `vehicle_id` int(11) NOT NULL,
+            `daten` longtext NOT NULL,
+            `aktualisiert` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+            PRIMARY KEY (`vehicle_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local function flush()
+    local rows = {}
+    for id, entry in pairs(cache) do
+        if entry.dirty then
+            entry.dirty = false
+            local data = json.encode(entry.daten)
+            rows[#rows + 1] = { id, data, data }
+        end
+    end
+    if #rows > 0 then
+        MySQL.prepare('INSERT INTO ds_fahrzeugzustand (vehicle_id, daten) VALUES (?, ?) ON DUPLICATE KEY UPDATE daten = ?', rows)
+    end
+end
+
+CreateThread(function()
+    while true do
+        Wait(60000)
+        flush()
+    end
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+    flush()
+    for _, veh in pairs(firmenwagen) do
+        if DoesEntityExist(veh) then DeleteEntity(veh) end
+    end
+end)
+
+---------------------------------------------------------------------------
+-- Zustand
+---------------------------------------------------------------------------
+
+---Spielerfahrzeug-ID (player_vehicles.id) oder false; wird pro Entity gemerkt
+local function vehicleId(veh)
+    local state = Entity(veh).state
+    if state.ds_vid ~= nil then return state.ds_vid end
+    local id = state.vehicleid
+    if not id and started('qbx_vehicles') then
+        id = exports.qbx_vehicles:GetVehicleIdByPlate(GetVehicleNumberPlateText(veh))
+    end
+    state:set('ds_vid', id or false, false)
+    return id or false
+end
+
+local function randomRange(a, b) return a + math.random() * (b - a) end
+
+local function neuerZustand(veh, owned)
+    local d = { v = 1 }
+    if owned then
+        for _, k in ipairs(WEAR) do d[k] = 100 end
+        d.km = math.random(5, 40)
+    elseif GetEntityPopulationType(veh) == 7 then
+        -- von Scripts erzeugt (Firmen-, Miet-, Dienstwagen): gewartet
+        for _, k in ipairs(WEAR) do d[k] = math.floor(randomRange(80, 100)) end
+        d.km = math.random(5000, 60000)
+    else
+        -- NPC-Verkehr: gebrauchte Autos in jedem Zustand
+        for _, k in ipairs(WEAR) do d[k] = math.floor(randomRange(math.random() < 0.3 and 10 or 35, 100)) end
+        d.km = math.random(20000, 250000)
+    end
+    return d
+end
+
+local function setZustand(veh, daten)
+    Entity(veh).state:set('ds_teile', daten, true)
+    local id = vehicleId(veh)
+    if id then cache[id] = { daten = daten, dirty = true } end
+end
+
+local function ensureZustand(veh)
+    local state = Entity(veh).state.ds_teile
+    if state then return state end
+    local id = vehicleId(veh)
+    local daten
+    if id then
+        if cache[id] then
+            daten = cache[id].daten
+        else
+            local row = MySQL.single.await('SELECT daten FROM ds_fahrzeugzustand WHERE vehicle_id = ?', { id })
+            daten = row and json.decode(row.daten) or nil
+            if daten then cache[id] = { daten = daten, dirty = false } end
+        end
+    end
+    if not daten then
+        daten = neuerZustand(veh, id ~= false)
+        if id then cache[id] = { daten = daten, dirty = true } end
+    end
+    -- fehlende Werte (ältere Einträge) ergänzen
+    for _, k in ipairs(WEAR) do daten[k] = tonumber(daten[k]) or 100 end
+    daten.km = tonumber(daten.km) or 0
+    daten.v = tonumber(daten.v) or 1
+    Entity(veh).state:set('ds_teile', daten, true)
+    return daten
+end
+
+lib.callback.register('ds_mechaniker:server:laden', function(src, netId)
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 15.0 then return end
+    return ensureZustand(veh)
+end)
+
+-- Verschleiß vom Fahrer: nur Abnahme (begrenzt), Kilometer nur Zunahme (begrenzt)
+RegisterNetEvent('ds_mechaniker:server:verschleiss', function(netId, data)
+    local src = source
+    local veh = vehicleFromNet(netId)
+    if not veh or type(data) ~= 'table' or GetPedInVehicleSeat(veh, -1) ~= GetPlayerPed(src) then return end
+    local state = Entity(veh).state.ds_teile
+    if not state or data.v ~= state.v then return end -- veraltet (inzwischen repariert)
+    local neu, changed = table.clone(state), false
+    for _, k in ipairs(WEAR) do
+        local val = tonumber(data[k])
+        if val and val < state[k] and val >= state[k] - 30 then
+            neu[k] = math.max(0, round1(val))
+            changed = true
+        end
+    end
+    local km = tonumber(data.km)
+    if km and km > state.km and km - state.km <= 10 then
+        neu.km = round1(km)
+        changed = true
+    end
+    if changed then setZustand(veh, neu) end
+end)
+
+---Werte des Owner-Clients setzen lassen (Motor-/Karosseriezustand, Reifen)
+local function applyOwner(veh, fallback, art, wert)
+    local owner = NetworkGetEntityOwner(veh)
+    if not owner or owner <= 0 then owner = fallback end
+    TriggerClientEvent('ds_mechaniker:client:anwenden', owner, NetworkGetNetworkIdFromEntity(veh), art, wert)
+end
+
+local function healthPercent(veh)
+    return clamp(math.floor(GetVehicleEngineHealth(veh) / 10 + 0.5), 0, 100), clamp(math.floor(GetVehicleBodyHealth(veh) / 10 + 0.5), 0, 100)
+end
+
+---Aktueller Wert eines Bauteils in %
+local function wertVon(veh, state, key)
+    local motor, karosserie = healthPercent(veh)
+    if key == 'motor' then return motor end
+    if key == 'karosserie' then return karosserie end
+    if key == 'reifen' then
+        for i = 0, 7 do
+            if IsVehicleTyreBurst(veh, i, false) then return 0 end -- platter Reifen
+        end
+    end
+    return state[key] or 100
+end
+
+---Alle Bauteile auf mindestens `ziele[key]` % bringen (Notdienst, Notreparatur)
+local function mindestens(veh, src, ziele, reifenFlicken)
+    local state = ensureZustand(veh)
+    local neu = table.clone(state)
+    for _, k in ipairs(WEAR) do
+        if ziele[k] and neu[k] < ziele[k] then neu[k] = ziele[k] end
+    end
+    neu.v = state.v + 1
+    setZustand(veh, neu)
+    local motor, karosserie = healthPercent(veh)
+    if ziele.motor and motor < ziele.motor then applyOwner(veh, src, 'motor', ziele.motor * 10) end
+    if ziele.karosserie and karosserie < ziele.karosserie then applyOwner(veh, src, 'karosserie', ziele.karosserie * 10) end
+    applyOwner(veh, src, reifenFlicken and 'reifenFlicken' or 'fahrbereit')
+end
+
+---------------------------------------------------------------------------
+-- Diagnose und Reparatur (Mechaniker)
+---------------------------------------------------------------------------
+
+local function menge(teil, fehlend, raeder)
+    if teil.menge == 'prozent' then return math.max(1, math.ceil(fehlend / 25)) end
+    if teil.menge == 'raeder' then return raeder end
+    if teil.menge == 'achsen' then return raeder <= 2 and 1 or 2 end
+    return teil.menge
+end
+
+---Ziel einer Reparatur: Werkstatt 100 %, unterwegs ggf. begrenzt
+local function zielVon(teil, werkstatt)
+    if werkstatt then return 100 end
+    if teil.werkstatt then return nil end
+    return teil.mobilMax or 100
+end
+
+local function itemCount(src, item)
+    return exports.ox_inventory:Search(src, 'count', item) or 0
+end
+
+local function diagnose(src, veh, raeder)
+    local state = ensureZustand(veh)
+    local werkstatt = inWerkstatt(src)
+    local hasTools = itemCount(src, Config.Werkzeug) > 0
+    local teile = {}
+    for _, teil in ipairs(Config.Teile) do
+        local wert = wertVon(veh, state, teil.key)
+        local ziel = zielVon(teil, werkstatt)
+        local entry = { key = teil.key, label = teil.label, wert = wert, item = teil.item, werkstatt = teil.werkstatt }
+        if not ziel then
+            entry.grund = 'Nur in der Werkstatt'
+        elseif wert >= ziel then
+            entry.grund = wert >= 100 and 'In Ordnung' or ('Unterwegs max. %d %%'):format(ziel)
+            entry.ok = wert >= 100
+        else
+            entry.ziel = ziel
+            entry.menge = menge(teil, ziel - wert, raeder)
+            entry.vorhanden = itemCount(src, teil.item)
+            entry.itemLabel = exports.ox_inventory:Items(teil.item)?.label or teil.item
+            if not hasTools then entry.grund = 'Werkzeugkasten fehlt'
+            elseif entry.vorhanden < entry.menge then entry.grund = 'Teile fehlen' end
+        end
+        teile[#teile + 1] = entry
+    end
+    return { teile = teile, km = state.km, werkstatt = werkstatt, werkzeug = hasTools }
+end
+
+lib.callback.register('ds_mechaniker:server:diagnose', function(src, netId, raeder)
+    if not isMechanic(src) then return end
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return end
+    return diagnose(src, veh, clamp(math.floor(tonumber(raeder) or 4), 2, 6))
+end)
+
+lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, key, raeder)
+    local ok = isMechanic(src)
+    if not ok then return false, 'Nur Mechaniker im Dienst.' end
+    local teil = TEILE[key]
+    local veh = vehicleFromNet(netId)
+    if not teil or not veh then return false, 'Fahrzeug nicht gefunden.' end
+    if #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then return false, 'Zu weit vom Fahrzeug entfernt.' end
+    if itemCount(src, Config.Werkzeug) < 1 then return false, 'Du brauchst einen Werkzeugkasten.' end
+    raeder = clamp(math.floor(tonumber(raeder) or 4), 2, 6)
+
+    local state = ensureZustand(veh)
+    local ziel = zielVon(teil, inWerkstatt(src))
+    if not ziel then return false, ('%s geht nur in der Werkstatt.'):format(teil.label) end
+    local wert = wertVon(veh, state, key)
+    if wert >= ziel then return false, 'Hier gibt es nichts zu reparieren.' end
+
+    local anzahl = menge(teil, ziel - wert, raeder)
+    if itemCount(src, teil.item) < anzahl then return false, 'Dir fehlen Ersatzteile.' end
+    if not exports.ox_inventory:RemoveItem(src, teil.item, anzahl) then return false, 'Teile konnten nicht entnommen werden.' end
+
+    if key == 'motor' then
+        applyOwner(veh, src, 'motor', ziel * 10)
+    elseif key == 'karosserie' then
+        applyOwner(veh, src, 'karosserie', 1000)
+    else
+        local neu = table.clone(state)
+        neu[key] = ziel
+        neu.v = state.v + 1
+        setZustand(veh, neu)
+        if key == 'reifen' then applyOwner(veh, src, 'reifen') end
+    end
+
+    local preis = (Config.Grosshandel.preise[teil.item] or 0) * anzahl * Config.Aufschlag + teil.lohn
+    arbeit[src] = arbeit[src] or {}
+    table.insert(arbeit[src], { text = ('%s (%dx %s)'):format(teil.label, anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item), betrag = math.floor(preis) })
+    log(('%s repariert: %s auf %d %% (%dx %s) – %s'):format(charName(src), teil.label, ziel, anzahl, teil.item, GetVehicleNumberPlateText(veh)), { source = src })
+    return true, ('%s repariert.'):format(teil.label)
+end)
+
+---------------------------------------------------------------------------
+-- Rechnung
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_mechaniker:server:rechnungDaten', function(src)
+    if not isMechanic(src) then return end
+    local ped = GetPlayerPed(src)
+    local leute = {}
+    for _, other in ipairs(GetPlayers()) do
+        other = tonumber(other)
+        if other ~= src and #(GetEntityCoords(GetPlayerPed(other)) - GetEntityCoords(ped)) < 10.0 and getPlayer(other) then
+            leute[#leute + 1] = { id = other, name = charName(other) }
+        end
+    end
+    return { arbeiten = arbeit[src] or {}, leute = leute }
+end)
+
+lib.callback.register('ds_mechaniker:server:rechnung', function(src, target, amount, reason)
+    local ok, player = isMechanic(src)
+    if not ok then return false, 'Nur Mechaniker im Dienst.' end
+    if not started('ds_billing') then return false, 'Rechnungssystem nicht gestartet.' end
+    target, amount = tonumber(target), math.floor(tonumber(amount) or 0)
+    local recipient = target and getPlayer(target)
+    if not recipient or target == src then return false, 'Empfänger nicht gefunden.' end
+    if #(GetEntityCoords(GetPlayerPed(target)) - GetEntityCoords(GetPlayerPed(src))) > 10.0 then return false, 'Empfänger ist zu weit weg.' end
+    if amount < 1 or amount > 50000 then return false, 'Betrag ungültig (1–50.000).' end
+    reason = type(reason) == 'string' and reason:sub(1, 250) or ''
+    if #reason < 3 then reason = 'Werkstattleistung' end
+    local id = exports.ds_billing:CreateBill({
+        recipient = recipient.PlayerData.citizenid, recipientName = charName(target),
+        issuer = player.PlayerData.citizenid, issuerName = charName(src),
+        job = Config.Job, jobLabel = player.PlayerData.job.label, typ = 'rechnung',
+        amount = amount, reason = reason,
+    })
+    if not id then return false, 'Rechnung konnte nicht erstellt werden.' end
+    arbeit[src] = nil
+    return true, ('Rechnung #%d über %s an %s gestellt.'):format(id, money(amount), charName(target))
+end)
+
+---------------------------------------------------------------------------
+-- Stempeluhr, Lager, Firmenfahrzeuge
+---------------------------------------------------------------------------
+
+CreateThread(function()
+    exports.ox_inventory:RegisterStash('ds_werkstatt_lager', 'Werkstatt-Lager', 120, 2000000, false, { [Config.Job] = 0 })
+end)
+
+lib.callback.register('ds_mechaniker:server:dienst', function(src)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.name ~= Config.Job then return false, 'Du arbeitest nicht in der Werkstatt.' end
+    if not near(src, Config.Werkstatt.stempeluhr, 5.0) then return false, 'Zu weit von der Stempeluhr entfernt.' end
+    local onduty = not p.PlayerData.job.onduty
+    exports.qbx_core:SetJobDuty(src, onduty)
+    log(('%s %s'):format(charName(src), onduty and 'hat sich zum Dienst gemeldet' or 'hat den Dienst beendet'), { source = src })
+    return true, onduty and 'Dienst begonnen. Gutes Schaffen!' or 'Dienst beendet.'
+end)
+
+local function deleteFirmenwagen(src)
+    local veh = firmenwagen[src]
+    firmenwagen[src] = nil
+    if veh and DoesEntityExist(veh) then DeleteEntity(veh) end
+end
+
+local function spawnFrei(coords)
+    for _, veh in ipairs(GetAllVehicles()) do
+        if #(GetEntityCoords(veh) - coords.xyz) < 4.0 then return false end
+    end
+    return true
+end
+
+lib.callback.register('ds_mechaniker:server:fahrzeug', function(src, index)
+    if not isMechanic(src) then return false, 'Nur im Dienst.' end
+    local cfg = Config.Fahrzeuge[tonumber(index) or 0]
+    if not cfg then return false end
+    if not near(src, Config.Werkstatt.fahrzeuge.point, 8.0) then return false, 'Zu weit entfernt.' end
+    if firmenwagen[src] and DoesEntityExist(firmenwagen[src]) then return false, 'Du hast schon ein Firmenfahrzeug draußen.' end
+    local spawn = Config.Werkstatt.fahrzeuge.spawn
+    if not spawnFrei(spawn) then return false, 'Der Stellplatz ist belegt.' end
+    local plate = ('WERK%04d'):format(math.random(0, 9999))
+    local okSpawn, netId, veh = pcall(qbx.spawnVehicle, { model = cfg.model, spawnSource = spawn, props = { plate = plate, fuelLevel = 100.0 } })
+    if not okSpawn or not netId then return false, 'Fahrzeug konnte nicht erzeugt werden.' end
+    Entity(veh).state:set('ds_init', true, true)
+    Entity(veh).state:set('fuel', 100.0, true)
+    Entity(veh).state:set('ds_firmenfahrzeug', true, true)
+    SetEntityOrphanMode(veh, 2)
+    if started('ds_vehiclekeys') then
+        exports.ds_vehiclekeys:GiveTempKey(src, plate)
+        exports.ds_vehiclekeys:SetLockState(veh, 'unlock')
+    end
+    firmenwagen[src] = veh
+    return true, ('%s steht bereit (%s).'):format(cfg.label, plate)
+end)
+
+lib.callback.register('ds_mechaniker:server:fahrzeugZurueck', function(src)
+    local veh = firmenwagen[src]
+    if not veh or not DoesEntityExist(veh) then firmenwagen[src] = nil return false, 'Du hast kein Firmenfahrzeug draußen.' end
+    if #(GetEntityCoords(veh) - Config.Werkstatt.fahrzeuge.point) > 25.0 then return false, 'Stell das Fahrzeug erst an der Werkstatt ab.' end
+    deleteFirmenwagen(src)
+    return true, 'Fahrzeug zurückgegeben.'
+end)
+
+---------------------------------------------------------------------------
+-- Großhandel
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_mechaniker:server:kaufen', function(src, item, anzahl)
+    local ok, player = isMechanic(src)
+    if not ok then return false, 'Nur Mechaniker im Dienst.' end
+    if player.PlayerData.job.grade.level < Config.Grosshandel.minRang then return false, 'Einkaufen dürfen erst Gesellen.' end
+    if not near(src, Config.Grosshandel.npc.coords.xyz, 6.0) then return false, 'Zu weit entfernt.' end
+    local preis = Config.Grosshandel.preise[item]
+    anzahl = math.floor(tonumber(anzahl) or 0)
+    if not preis or anzahl < 1 or anzahl > 50 then return false, 'Ungültige Menge.' end
+    if not exports.ox_inventory:CanCarryItem(src, item, anzahl) then return false, 'Das kannst du nicht mehr tragen.' end
+    local total = preis * anzahl
+    local bank = exports['Renewed-Banking']
+    if not bank:removeAccountMoney(Config.Job, total) then return false, ('Das Firmenkonto reicht nicht (%s).'):format(money(total)) end
+    local label = exports.ox_inventory:Items(item)?.label or item
+    bank:handleTransaction(Config.Job, Config.Grosshandel.label, total, ('%dx %s'):format(anzahl, label), charName(src), Config.Grosshandel.label, 'withdraw')
+    exports.ox_inventory:AddItem(src, item, anzahl)
+    log(('%s kauft %dx %s für %s (Firmenkonto)'):format(charName(src), anzahl, label, money(total)), { source = src })
+    return true, ('%dx %s gekauft (%s vom Firmenkonto).'):format(anzahl, label, money(total))
+end)
+
+-- Startkapital einmalig
+CreateThread(function()
+    Wait(10000)
+    if GetResourceKvpInt('startkapital') == 1 or not started('Renewed-Banking') then return end
+    local bank = exports['Renewed-Banking']
+    local amount = bank:getAccountMoney(Config.Job)
+    if amount == false then return end -- Konto existiert (noch) nicht
+    if amount == 0 then
+        bank:addAccountMoney(Config.Job, Config.Startkapital)
+        bank:handleTransaction(Config.Job, 'Startkapital', Config.Startkapital, 'Startkapital der Werkstatt', 'Stadt Los Santos', Config.Werkstatt.label, 'deposit')
+        log(('Werkstatt-Konto: Startkapital %s gebucht'):format(money(Config.Startkapital)))
+    end
+    SetResourceKvpInt('startkapital', 1)
+end)
+
+---------------------------------------------------------------------------
+-- Abschleppen (Ladung am Plateauwagen merken)
+---------------------------------------------------------------------------
+
+RegisterNetEvent('ds_mechaniker:server:ladung', function(flatbedNet, carNet)
+    local src = source
+    if not isMechanic(src) then return end
+    local flatbed = vehicleFromNet(flatbedNet)
+    if not flatbed or #(GetEntityCoords(flatbed) - GetEntityCoords(GetPlayerPed(src))) > 20.0 then return end
+    if carNet ~= nil and not vehicleFromNet(carNet) then return end
+    Entity(flatbed).state:set('ds_ladung', carNet, true)
+    if carNet then log(('%s lädt %s auf den Abschleppwagen'):format(charName(src), GetVehicleNumberPlateText(vehicleFromNet(carNet))), { source = src }) end
+end)
+
+---------------------------------------------------------------------------
+-- Pannenhilfe-Aufträge
+---------------------------------------------------------------------------
+
+local function aufraeumen()
+    local now = os.time()
+    for id, a in pairs(auftraege) do
+        if now - a.zeit > Config.Ruf.ablauf then auftraege[id] = nil end
+    end
+end
+
+lib.callback.register('ds_mechaniker:server:ruf', function(src, art, text, street)
+    local p = getPlayer(src)
+    if not p then return end
+    local now = os.time()
+    if letzterRuf[src] and now - letzterRuf[src] < Config.Ruf.cooldown then return { fehler = 'Du hast gerade erst angerufen.' } end
+    local mechaniker = mechanicsOnDuty()
+    if #mechaniker == 0 then return { keiner = true } end
+    letzterRuf[src] = now
+    aufraeumen()
+    auftragId = auftragId + 1
+    local a = {
+        id = auftragId, src = src, name = charName(src), telefon = p.PlayerData.charinfo.phone,
+        art = art == 'abschleppen' and 'abschleppen' or 'panne',
+        text = type(text) == 'string' and text:sub(1, 200) or '',
+        strasse = type(street) == 'string' and street:sub(1, 80) or '',
+        coords = GetEntityCoords(GetPlayerPed(src)), zeit = now,
+    }
+    auftraege[a.id] = a
+    for _, m in ipairs(mechaniker) do
+        TriggerClientEvent('ds_mechaniker:client:neuerAuftrag', m, { id = a.id, art = a.art, strasse = a.strasse, name = a.name })
+    end
+    log(('Pannenhilfe-Ruf #%d von %s (%s)'):format(a.id, a.name, a.art), { source = src })
+    return { ok = true, anzahl = #mechaniker }
+end)
+
+lib.callback.register('ds_mechaniker:server:auftraege', function(src)
+    if not isMechanic(src) then return end
+    aufraeumen()
+    local list, now = {}, os.time()
+    for _, a in pairs(auftraege) do
+        list[#list + 1] = { id = a.id, art = a.art, name = a.name, telefon = a.telefon, text = a.text, strasse = a.strasse,
+            minuten = math.floor((now - a.zeit) / 60), mechaniker = a.mechaniker and a.mechanikerName or nil }
+    end
+    table.sort(list, function(x, y) return x.id > y.id end)
+    return list
+end)
+
+lib.callback.register('ds_mechaniker:server:annehmen', function(src, id)
+    if not isMechanic(src) then return end
+    local a = auftraege[tonumber(id) or 0]
+    if not a then return false, 'Auftrag nicht mehr offen.' end
+    if a.mechaniker and a.mechaniker ~= src then return false, ('Schon übernommen von %s.'):format(a.mechanikerName) end
+    a.mechaniker, a.mechanikerName = src, charName(src)
+    if GetPlayerPed(a.src) ~= 0 then
+        notify(a.src, ('%s von %s ist auf dem Weg zu dir.'):format(a.mechanikerName, Config.Werkstatt.label), 'success', 'Pannenhilfe')
+        a.coords = GetEntityCoords(GetPlayerPed(a.src))
+    end
+    return true, a.coords
+end)
+
+lib.callback.register('ds_mechaniker:server:erledigt', function(src, id)
+    if not isMechanic(src) then return end
+    id = tonumber(id) or 0
+    if auftraege[id] then
+        log(('Pannenhilfe-Auftrag #%d erledigt von %s'):format(id, charName(src)), { source = src })
+        auftraege[id] = nil
+    end
+    return true
+end)
+
+---------------------------------------------------------------------------
+-- Ohne Mechaniker: Notdienst-Werkstatt, Pannendienst, Notfall-Kit
+---------------------------------------------------------------------------
+
+local function bezahlen(src, betrag, grund)
+    local p = getPlayer(src)
+    if not p then return false end
+    if p.Functions.GetMoney('cash') >= betrag then return p.Functions.RemoveMoney('cash', betrag, grund) end
+    if p.Functions.GetMoney('bank') >= betrag then return p.Functions.RemoveMoney('bank', betrag, grund) end
+    return false
+end
+
+local function naechsterNotdienst(coords)
+    for _, ort in ipairs(Config.Notdienst.orte) do
+        if #(coords - ort.coords) <= Config.Notdienst.radius then return ort end
+    end
+end
+
+lib.callback.register('ds_mechaniker:server:notdienstAngebot', function(src, netId)
+    local veh = vehicleFromNet(netId)
+    if not veh or GetPedInVehicleSeat(veh, -1) ~= GetPlayerPed(src) then return end
+    if not naechsterNotdienst(GetEntityCoords(veh)) then return end
+    if #mechanicsOnDuty() > 0 then return { besetzt = true } end
+    local state = ensureZustand(veh)
+    local ziel, preis, posten = Config.Notdienst.ziel, Config.Notdienst.grundpreis, {}
+    for _, teil in ipairs(Config.Teile) do
+        local fehlend = ziel - wertVon(veh, state, teil.key)
+        if fehlend > 0 then
+            local kosten = math.floor(fehlend * (Config.Notdienst.proProzent[teil.key] or 5))
+            preis = preis + kosten
+            posten[#posten + 1] = ('%s: %d %% → %d %% (%s)'):format(teil.label, ziel - fehlend, ziel, money(kosten))
+        end
+    end
+    if #posten == 0 then return { nichts = true } end
+    notdienst[src] = { vehicle = veh, start = os.time(), preis = preis, dauer = Config.Notdienst.dauer, art = 'werkstatt' }
+    return { preis = preis, posten = posten, dauer = Config.Notdienst.dauer }
+end)
+
+lib.callback.register('ds_mechaniker:server:pannendienst', function(src, netId)
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 15.0 then return false, 'Kein Fahrzeug in der Nähe.' end
+    if #mechanicsOnDuty() > 0 then return false, 'Es sind Mechaniker im Dienst – ruf sie mit /' .. Config.Ruf.befehl .. '.' end
+    local p = getPlayer(src)
+    if p.Functions.GetMoney('cash') + p.Functions.GetMoney('bank') < Config.Pannendienst.preis then return false, 'Du hast nicht genug Geld.' end
+    local anfahrt = math.random(Config.Pannendienst.anfahrt[1], Config.Pannendienst.anfahrt[2])
+    notdienst[src] = { vehicle = veh, start = os.time(), preis = Config.Pannendienst.preis, dauer = anfahrt + Config.Pannendienst.dauer, art = 'panne' }
+    return true, anfahrt
+end)
+
+lib.callback.register('ds_mechaniker:server:notdienstFertig', function(src)
+    local job = notdienst[src]
+    notdienst[src] = nil
+    if not job or not DoesEntityExist(job.vehicle) then return false, 'Auftrag abgebrochen.' end
+    if os.time() - job.start < job.dauer / 1000 - 3 then return false, 'Zu schnell.' end
+    if #(GetEntityCoords(job.vehicle) - GetEntityCoords(GetPlayerPed(src))) > 20.0 then return false, 'Du bist nicht beim Fahrzeug.' end
+    if not bezahlen(src, job.preis, job.art == 'panne' and 'Pannendienst' or 'Notdienst-Werkstatt') then return false, 'Du hast nicht genug Geld.' end
+    if job.art == 'panne' then
+        mindestens(job.vehicle, src, Config.Notreparatur, true)
+    else
+        local z = Config.Notdienst.ziel
+        mindestens(job.vehicle, src, { motor = z, karosserie = z, oel = z, kuehlung = z, bremsen = z, reifen = z, getriebe = z }, true)
+    end
+    log(('%s: %s für %s (%s)'):format(charName(src), job.art == 'panne' and 'Pannendienst' or 'Notdienst-Werkstatt', money(job.preis), GetVehicleNumberPlateText(job.vehicle)), { source = src })
+    return true, ('Erledigt. %s bezahlt.'):format(money(job.preis))
+end)
+
+exports('notfallkit', function(event, _, inventory)
+    if event ~= 'usingItem' then return end
+    local src = inventory.id
+    local netId = lib.callback.await('ds_mechaniker:client:notfallkit', src)
+    local veh = vehicleFromNet(netId)
+    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 6.0 then return false end
+    mindestens(veh, src, Config.Notreparatur, true)
+    log(('%s nutzt ein Pannen-Notfallset (%s)'):format(charName(src), GetVehicleNumberPlateText(veh)), { source = src })
+end)
+
+---------------------------------------------------------------------------
+-- Für andere Resources (z. B. Admin-Reparatur)
+---------------------------------------------------------------------------
+
+exports('ResetTeile', function(veh)
+    if not veh or not DoesEntityExist(veh) then return end
+    local state = ensureZustand(veh)
+    local neu = table.clone(state)
+    for _, k in ipairs(WEAR) do neu[k] = 100 end
+    neu.v = state.v + 1
+    setZustand(veh, neu)
+end)
+
+exports('GetZustand', function(veh)
+    if veh and DoesEntityExist(veh) then return ensureZustand(veh) end
+end)
+
+AddEventHandler('playerDropped', function()
+    local src = source
+    deleteFirmenwagen(src)
+    arbeit[src], letzterRuf[src], notdienst[src] = nil, nil, nil
+    for id, a in pairs(auftraege) do
+        if a.src == src then auftraege[id] = nil elseif a.mechaniker == src then a.mechaniker, a.mechanikerName = nil, nil end
+    end
+end)

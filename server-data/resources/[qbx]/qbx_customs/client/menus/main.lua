@@ -17,7 +17,8 @@ local menu = {
 }
 
 local function main()
-    if GetVehicleBodyHealth(vehicle) < 1000.0 then
+    -- [ds_mechaniker] Reparaturen laufen über Diagnose und Ersatzteile, nicht über das Tuning-Menü
+    if false then
         return {{
             label = locale('menus.main.repair'),
             description = ('%s%d'):format(config.currency, math.ceil(1000 - GetVehicleBodyHealth(vehicle))),

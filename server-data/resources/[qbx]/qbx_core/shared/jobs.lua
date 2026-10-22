@@ -233,29 +233,29 @@ return {
         },
     },
     ['mechanic'] = {
-        label = 'Mechanic',
+        label = 'Mechaniker',
         type = 'mechanic',
-        defaultDuty = true,
+        defaultDuty = false, -- [ds_mechaniker] Dienst über die Stempeluhr in der Werkstatt
         offDutyPay = false,
         grades = {
             [0] = {
-                name = 'Recruit',
+                name = 'Azubi',
                 payment = 150
             },
             [1] = {
-                name = 'Novice',
+                name = 'Geselle',
                 payment = 175
             },
             [2] = {
-                name = 'Experienced',
+                name = 'Mechaniker',
                 payment = 200
             },
             [3] = {
-                name = 'Advanced',
+                name = 'Meister',
                 payment = 225
             },
             [4] = {
-                name = 'Manager',
+                name = 'Werkstattleiter',
                 isboss = true,
                 bankAuth = true,
                 payment = 250

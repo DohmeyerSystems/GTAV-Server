@@ -24,6 +24,9 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
+| `/pannenhilfe` oder **Z** → Pannenhilfe rufen | Mechaniker rufen (Panne/Abschleppen); ist keiner im Dienst, kommt der NPC-Pannendienst | ds_mechaniker |
+| Item **Pannen-Notfallset** benutzen | Notreparatur am Fahrzeug (fahrbereit bis zur Werkstatt), gibt es im 24/7 | ds_mechaniker |
+| **E** in einer LS-Customs-Halle (am Steuer) | Werkstatt-Notdienst (NPC), nur wenn kein Mechaniker im Dienst | ds_mechaniker |
 
 ## Bewegung & Emotes
 
@@ -62,6 +65,17 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **F7** | Polizei-Computer (MDT) | ds_mdt |
 | **F9** | Notfallknopf | ds_police |
 | **Linke Alt-Taste** an Person | Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
+
+## Mechaniker (im Dienst)
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **E** an der Stempeluhr | Dienst beginnen/beenden, Aufträge, Verwaltung (Chef) | ds_mechaniker |
+| **E** am Lager / Fahrzeugpunkt | Werkstatt-Lager · Abschleppwagen/Servicewagen | ds_mechaniker |
+| **Linke Alt-Taste** am Fahrzeug | Diagnose / Reparatur (Diagnosegerät) · Auf Abschleppwagen laden | ds_mechaniker |
+| **Linke Alt-Taste** am Abschleppwagen | Fahrzeug abladen | ds_mechaniker |
+| **Z** → Werkstatt-Aufträge | Pannenhilfe-Rufe annehmen (Route), erledigt melden | ds_mechaniker |
+| **E** am Fahrzeug in LS Customs | Tuning (Teile zahlt das Firmenkonto, Kunde bekommt eine Rechnung) | qbx_customs |
 
 ## Team
 

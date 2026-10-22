@@ -652,4 +652,19 @@ return {
         close = true,
         description = 'Schlüssel für ein Fahrzeug',
     },
+
+    -- [ds_mechaniker] Ersatzteile (Großhandel), Werkzeug und Notfall-Kit
+    ['motoroel'] = { label = 'Motoröl (5 L)', weight = 4500, description = 'Für einen Ölwechsel' },
+    ['kuehlerteile'] = { label = 'Kühler & Kühlmittel', weight = 5000, description = 'Kühler, Schläuche und Kühlmittel' },
+    ['bremsbelaege'] = { label = 'Bremsbeläge & -scheiben', weight = 6000, description = 'Satz für eine Achse' },
+    ['reifen'] = { label = 'Reifen', weight = 9000, description = 'Ein Reifen inkl. Montage-Material' },
+    ['getriebeteile'] = { label = 'Kupplungs- & Getriebesatz', weight = 12000, description = 'Kupplung, Lager, Dichtungen' },
+    ['motorteile'] = { label = 'Motor-Ersatzteile', weight = 8000, description = 'Kolben, Dichtungen, Zündkerzen, Riemen' },
+    ['karosserieteile'] = { label = 'Karosserieteile', weight = 10000, description = 'Bleche, Stoßfänger, Scheiben, Lack' },
+    ['werkzeugkasten'] = { label = 'Werkzeugkasten', weight = 7000, stack = false, description = 'Werkzeug für Reparaturen (Mechaniker)' },
+    ['notfallkit'] = {
+        label = 'Pannen-Notfallset', weight = 3000,
+        description = 'Notreparatur: macht ein liegengebliebenes Fahrzeug fahrbereit bis zur Werkstatt',
+        server = { export = 'ds_mechaniker.notfallkit' },
+    },
 }

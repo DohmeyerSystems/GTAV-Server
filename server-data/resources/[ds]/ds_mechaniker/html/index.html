@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnosegerät</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="backdrop"></div>
+        <main class="panel" id="panel">
+            <header class="head">
+                <div class="brand">
+                    <div class="logo"><span></span></div>
+                    <div>
+                        <div class="eyebrow">Diagnosegerät · Los Santos Customs</div>
+                        <div class="veh" id="veh-name">–</div>
+                        <div class="meta"><span id="veh-plate" class="plate">–</span><span id="veh-km">0 km</span></div>
+                    </div>
+                </div>
+                <div class="chips">
+                    <span class="chip" id="chip-ort">Unterwegs</span>
+                    <span class="chip" id="chip-tools">Werkzeugkasten</span>
+                    <button class="close" id="btn-close">Schließen <kbd>ESC</kbd></button>
+                </div>
+            </header>
+
+            <div class="body">
+                <section class="parts" id="parts"></section>
+
+                <aside class="invoice">
+                    <div class="label">Rechnung</div>
+                    <div class="lines" id="lines"></div>
+                    <div class="sum"><span>Vorschlag</span><b id="sum">$0</b></div>
+                    <label class="field"><span>Kunde (in der Nähe)</span><select id="in-target"></select></label>
+                    <label class="field"><span>Betrag</span><input id="in-amount" inputmode="numeric" maxlength="7"></label>
+                    <label class="field"><span>Leistung</span><input id="in-reason" maxlength="250" placeholder="z. B. Ölwechsel und Bremsen"></label>
+                    <button class="primary" id="btn-bill">Rechnung stellen</button>
+                    <p class="hint">Der Kunde bezahlt mit /rechnungen oder im Tablet. 10 % Provision gehen an dich.</p>
+                </aside>
+            </div>
+        </main>
+        <div id="toasts"></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

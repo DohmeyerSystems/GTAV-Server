@@ -1,0 +1,137 @@
+Config = {}
+
+Config.Job = 'mechanic'
+
+-- Werkstatt der Spieler-Mechaniker (Los Santos Customs Burton). Koordinaten bitte ingame prüfen
+-- (Admin-Tablet → Werkzeuge → Koordinaten kopieren).
+Config.Werkstatt = {
+    label = 'Los Santos Customs',
+    coords = vec3(-334.3, -134.9, 38.6),   -- Mitte der Halle
+    radius = 28.0,                          -- hier gelten Reparaturen als "in der Werkstatt"
+    stempeluhr = vec3(-323.39, -129.71, 38.96),
+    lager = vec3(-319.76, -131.88, 38.98),
+    fahrzeuge = { point = vec3(-366.5, -110.0, 38.7), spawn = vec4(-370.51, -107.88, 38.35, 72.56) },
+    blip = { sprite = 446, color = 5 },
+}
+
+-- Firmenfahrzeuge (Kennzeichen-Präfix WERK)
+Config.Fahrzeuge = {
+    { model = 'flatbed', label = 'Abschleppwagen (Plateau)', icon = 'truck-pickup' },
+    { model = 'utillitruck3', label = 'Servicewagen', icon = 'truck' },
+}
+
+-- Startkapital für das Firmenkonto (einmalig, wenn das Konto leer ist), damit die ersten Teile gekauft werden können
+Config.Startkapital = 15000
+
+---------------------------------------------------------------------------
+-- Bauteile
+---------------------------------------------------------------------------
+-- motor/karosserie = GTA-Zustand (Motor-/Karosseriewert), Rest = Verschleiß in % (Statebag ds_teile)
+--   item       = Ersatzteil aus dem Großhandel
+--   menge      = Teile pro Reparatur ('prozent' = 1 Teil je angefangene 25 %, 'raeder' = 1 je Rad, 'achsen' = 1 je Achse)
+--   werkstatt  = nur in der Werkstatt möglich (sonst auch unterwegs mit Werkzeugkasten)
+--   mobilMax   = unterwegs nur bis zu diesem Wert (Rest in der Werkstatt)
+--   dauer      = Arbeitszeit in ms
+--   lohn       = vorgeschlagener Arbeitslohn für die Rechnung
+Config.Teile = {
+    { key = 'motor', label = 'Motor', item = 'motorteile', menge = 'prozent', werkstatt = false, mobilMax = 60, dauer = 20000, lohn = 400, anim = 'haube' },
+    { key = 'karosserie', label = 'Karosserie', item = 'karosserieteile', menge = 'prozent', werkstatt = true, dauer = 25000, lohn = 300, anim = 'schweissen' },
+    { key = 'oel', label = 'Motoröl', item = 'motoroel', menge = 1, werkstatt = false, dauer = 10000, lohn = 80, anim = 'haube' },
+    { key = 'kuehlung', label = 'Kühlsystem', item = 'kuehlerteile', menge = 1, werkstatt = false, dauer = 12000, lohn = 150, anim = 'haube' },
+    { key = 'bremsen', label = 'Bremsen', item = 'bremsbelaege', menge = 'achsen', werkstatt = true, dauer = 15000, lohn = 200, anim = 'rad' },
+    { key = 'reifen', label = 'Reifen', item = 'reifen', menge = 'raeder', werkstatt = false, dauer = 12000, lohn = 120, anim = 'rad' },
+    { key = 'getriebe', label = 'Getriebe & Kupplung', item = 'getriebeteile', menge = 1, werkstatt = true, dauer = 25000, lohn = 500, anim = 'unten' },
+}
+
+-- Werkzeug, das Mechaniker für jede Reparatur dabeihaben müssen (wird nicht verbraucht)
+Config.Werkzeug = 'werkzeugkasten'
+
+-- Rechnungsvorschlag: Teilepreis (Einkauf) × Aufschlag + Arbeitslohn
+Config.Aufschlag = 1.6
+
+---------------------------------------------------------------------------
+-- Verschleiß (pro gefahrenem Kilometer, in Prozentpunkten)
+---------------------------------------------------------------------------
+-- Ungefähr: Ölwechsel alle ~300 km, Bremsen ~400 km, Reifen ~500 km, Getriebe ~1.000 km.
+Config.Verschleiss = {
+    oel = 0.33,
+    bremsen = 0.25,
+    reifen = 0.2,
+    getriebe = 0.1,
+    kuehlung = 0.07,
+    -- zusätzlich
+    bremsenHart = 0.02,       -- pro Sekunde starkes Bremsen (ab ~30 km/h)
+    reifenBurnout = 0.15,     -- pro Sekunde Burnout
+    getriebeDrehzahl = 0.01,  -- pro Sekunde im Drehzahlbegrenzer
+    kuehlungUnfall = 0.04,    -- pro Punkt Karosserieschaden
+}
+
+Config.Warnung = 20          -- ab hier "Wartung fällig" beim Einsteigen
+Config.SyncInterval = 15000  -- Verschleiß an den Server melden (ms)
+
+-- Klassen ohne Verschleiß: Fahrräder, Boote, Helikopter, Flugzeuge, Züge
+Config.Ausgenommen = { [13] = true, [14] = true, [15] = true, [16] = true, [21] = true }
+
+---------------------------------------------------------------------------
+-- Großhandel (Einkauf über das Firmenkonto)
+---------------------------------------------------------------------------
+Config.Grosshandel = {
+    label = 'Autoteile-Großhandel',
+    npc = { model = 's_m_m_autoshop_02', coords = vec4(1197.08, -3253.56, 7.09, 90.0) },
+    blip = { sprite = 478, color = 47 },
+    minRang = 1,             -- ab Geselle
+    preise = {
+        motoroel = 60,
+        kuehlerteile = 250,
+        bremsbelaege = 180,
+        reifen = 120,
+        getriebeteile = 900,
+        motorteile = 500,
+        karosserieteile = 300,
+        werkzeugkasten = 350,
+        notfallkit = 150,
+    },
+}
+
+---------------------------------------------------------------------------
+-- Ohne Mechaniker im Dienst
+---------------------------------------------------------------------------
+-- Notdienst-Werkstatt (NPC): repariert nur das Nötigste (alles auf mind. `ziel` %), teurer
+Config.Notdienst = {
+    ziel = 60,
+    grundpreis = 250,
+    proProzent = { motor = 18, karosserie = 12, oel = 3, kuehlung = 5, bremsen = 5, reifen = 4, getriebe = 10 },
+    dauer = 45000,
+    radius = 14.0,
+    orte = {
+        { label = 'Los Santos Customs Burton', coords = vec3(-334.3, -134.9, 38.6) },
+        { label = 'Los Santos Customs Flughafen', coords = vec3(-1152.2, -2006.1, 13.15) },
+        { label = 'Los Santos Customs La Mesa', coords = vec3(731.2, -1078.8, 22.15) },
+        { label = 'Los Santos Customs Sandy Shores', coords = vec3(1180.8, 2640.1, 38.55) },
+        { label = 'Los Santos Customs Paleto Bay', coords = vec3(106.2, 6622.6, 31.75) },
+    },
+}
+
+-- Pannendienst (NPC) per /pannenhilfe, wenn kein Mechaniker im Dienst: Notreparatur vor Ort
+Config.Pannendienst = {
+    preis = 600,
+    anfahrt = { 45000, 90000 },  -- Wartezeit (ms)
+    dauer = 20000,
+}
+
+-- Notreparatur (Notfall-Kit und Pannendienst): fahrbereit bis zur Werkstatt, nicht mehr
+Config.Notreparatur = { motor = 35, oel = 15, kuehlung = 20 }
+
+-- Pannenhilfe-Ruf an Spieler-Mechaniker
+Config.Ruf = {
+    befehl = 'pannenhilfe',
+    cooldown = 120,     -- Sekunden zwischen zwei Rufen
+    ablauf = 15 * 60,   -- offene Aufträge verfallen nach (Sekunden)
+}
+
+-- Abschleppen mit dem Plateauwagen
+Config.Abschleppen = {
+    modelle = { flatbed = true },
+    offset = vec3(0.0, -2.35, 1.15),
+    abladen = vec3(0.0, -10.0, 0.0),
+}

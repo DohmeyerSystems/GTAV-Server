@@ -30,9 +30,23 @@ local function removeMoney(source, amount)
     return false
 end
 
+---[ds_mechaniker] Job-Beschränkung der Zone auch serverseitig prüfen (nur im Dienst)
+local function allowedInZone(source, zone)
+    local cfg = sharedConfig.zones[zone]
+    if not cfg then return false end
+    if not cfg.job then return true end
+    local job = exports.qbx_core:GetPlayer(source)?.PlayerData?.job
+    if not job or not job.onduty then return false end
+    for _, name in ipairs(cfg.job) do
+        if job.name == name then return true end
+    end
+    return false
+end
+
 -- Won't charge money for mods if the player's job is in the list
 lib.callback.register('qbx_customs:server:pay', function(source, mod, level)
     local zone = lib.callback.await('qbx_customs:client:zone', source)
+    if not allowedInZone(source, zone) then return false end
 
     for i, v in ipairs(sharedConfig.zones) do
         if i == zone and v.freeMods then
@@ -45,11 +59,24 @@ lib.callback.register('qbx_customs:server:pay', function(source, mod, level)
         end
     end
 
-    return removeMoney(source, getModPrice(mod, level))
+    -- [ds_mechaniker] Mechaniker kaufen Tuningteile über das Firmenkonto und stellen dem Kunden eine Rechnung
+    local job = exports.qbx_core:GetPlayer(source)?.PlayerData?.job?.name
+    local price = getModPrice(mod, level)
+    if job == 'mechanic' and GetResourceState('Renewed-Banking') == 'started' then
+        if price <= 0 then return true end
+        if exports['Renewed-Banking']:removeAccountMoney(job, price) then
+            exports['Renewed-Banking']:handleTransaction(job, 'Tuningteile', price, ('Teil %s Stufe %s'):format(tostring(mod), tostring(level or '-')), 'Werkstatt', 'Teilelieferant', 'withdraw')
+            return true
+        end
+        exports.qbx_core:Notify(source, 'Das Firmenkonto reicht für dieses Teil nicht.', 'error')
+        return false
+    end
+    return removeMoney(source, price)
 end)
 
 -- Won't charge money for repairs if the player's job is in the list
 lib.callback.register('qbx_customs:server:repair', function(source, bodyHealth)
+    if true then return false end -- [ds_mechaniker] Reparatur nur über Diagnose/Ersatzteile
     local zone = lib.callback.await('qbx_customs:client:zone', source)
 
     for i, v in ipairs(sharedConfig.zones) do

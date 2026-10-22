@@ -107,6 +107,16 @@ local function toggleEngine()
         return notify('Motor aus')
     end
     if not hasKeyFor(vehicle) then return notify('Kein Schlüssel – [J] zum Kurzschließen.', 'error') end
+    -- Motorschaden (ds_mechaniker): Anlasser dreht, Motor springt nicht oder nur schwer an
+    if GetResourceState('ds_mechaniker') == 'started' then
+        local ok, reason = exports.ds_mechaniker:CanStartEngine(vehicle)
+        if not ok then
+            starting = true
+            Wait(1200)
+            starting = false
+            return notify(reason, 'error')
+        end
+    end
     -- kurzes Anlassen statt sofort an
     starting = true
     SetVehicleEngineOn(vehicle, true, false, true)

@@ -572,6 +572,7 @@ end
 
 function handlers.vehicleFix(src, data)
     local ok, msg = ownerAction(src, data, 'ds_admin:client:fixVehicle', 'Fahrzeug repariert.')
+    if ok and started('ds_mechaniker') then exports.ds_mechaniker:ResetTeile(nearVehicle(src, data.netId)) end -- auch Verschleißteile
     if ok then log('Fahrzeug repariert', { source = src }) end
     return ok, msg
 end

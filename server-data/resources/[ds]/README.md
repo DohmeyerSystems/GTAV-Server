@@ -25,6 +25,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_loadscreen` | Ladebildschirm „Glass & Motion“: Begrüßung mit Spielername, Fortschritt mit Stufen und fahrendem Auto, Tipps, Mini-Spiel „Sterne fangen“. Der Standard-`loadscreen` wird in `server.cfg` gestoppt | `html/app.js` (Tipps oben) |
 | `ds_interaktion` | Umgebung per **[E]** (und Linke Alt-Taste): Geldautomaten und Bankschalter (Renewed-Banking), Getränkeautomaten (ox_inventory), Hinsetzen auf Bänke, Bushaltestellen und Stühle | `config.lua` |
 | `ds_bank` | Bank-Oberfläche (Glass & Motion) für Renewed-Banking: Bankschalter (Einzahlen, Abheben, Überweisen an Bürger-ID/Firmenkonto, Kontoauszug mit Suche, Konten verwalten) und Geldautomat (Einzahlen, Abheben, Kontoauszug, Karten-Animation). Konten und Buchungen bleiben in Renewed-Banking | – |
+| `ds_mechaniker` | Mechaniker-Job (LS Customs Burton): Bauteile mit Verschleiß (Öl, Kühlung, Bremsen, Reifen, Getriebe + Motor/Karosserie) mit Auswirkungen aufs Fahren, Kilometerstand, Diagnosegerät (NUI) mit Reparatur Teil für Teil, Ersatzteile aus dem Großhandel (Firmenkonto), Werkstatt-Lager, Abschleppwagen, Pannenhilfe-Ruf, Rechnung; ohne Mechaniker im Dienst NPC-Notdienst/Pannendienst; Pannen-Notfallset | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Charakterauswahl (`ds_multichar`)

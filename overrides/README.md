@@ -28,3 +28,6 @@ Regeln:
 | `[qbx]/qbx_garages/config/client.lua` | `engineOn = false` | Realismus: Motor startet man selbst mit [G] |
 | `[standalone]/Renewed-Banking/client/main.lua` | `openBankUI` öffnet `ds_bank`, wenn gestartet | Eigene Bank-Oberfläche; Renewed blendete Einzahlen am Geldautomaten aus |
 | `[standalone]/Renewed-Banking/server/main.lua` | Überweisung sucht den **Empfänger** (`getPlayerData(false, stateid)`), Überweisung an sich selbst gesperrt | Original übergab `source` → Geld landete beim Absender, Log „Konto nicht gefunden (…)“ |
+| `[qbx]/qbx_customs/config/shared.lua`, `client/zones.lua`, `client/menus/main.lua`, `server/main.lua` | Tuning nur für Mechaniker im Dienst (auch serverseitig geprüft); Teile zahlt das Firmenkonto; Reparatur-Option entfernt | Reparaturen laufen über `ds_mechaniker` (Diagnose + Ersatzteile) |
+| `[qbx]/qbx_core/shared/jobs.lua` | Mechaniker: deutsche Ränge, `defaultDuty = false` | Dienst über die Stempeluhr (`ds_mechaniker`) |
+| `[ox]/ox_inventory/data/items.lua`, `shops.lua` | Ersatzteile, Werkzeugkasten, Pannen-Notfallset (im 24/7) | `ds_mechaniker` |

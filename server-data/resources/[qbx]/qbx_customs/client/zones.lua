@@ -20,7 +20,7 @@ local function checkAccess()
         hasJob = false
         local playerJob = QBX.PlayerData.job.name
         for i = 1, #zone.job do
-            if playerJob == zone.job[i] then
+            if playerJob == zone.job[i] and QBX.PlayerData.job.onduty then -- [ds_mechaniker] nur im Dienst
                 hasJob = true
                 break
             end
