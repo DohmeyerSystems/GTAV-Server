@@ -141,3 +141,69 @@ end)
 AddEventHandler('playerDropped', function()
     ownedCharacters[source] = nil
 end)
+
+---------------------------------------------------------------------------
+-- Character Kill (nur Team): Charakter wird archiviert und dann gelöscht
+---------------------------------------------------------------------------
+
+local pendingKills = {} -- source -> { citizenid, expires }
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_charakterkills` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `citizenid` varchar(50) NOT NULL,
+            `license` varchar(255) NOT NULL,
+            `charinfo` text DEFAULT NULL,
+            `money` text DEFAULT NULL,
+            `job` text DEFAULT NULL,
+            `metadata` text DEFAULT NULL,
+            `inventory` longtext DEFAULT NULL,
+            `killed_by` varchar(255) DEFAULT NULL,
+            `reason` varchar(500) DEFAULT NULL,
+            `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+            PRIMARY KEY (`id`),
+            KEY `citizenid` (`citizenid`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local function ckReply(src, msg, kind)
+    if src == 0 then print(msg) return end
+    lib.notify(src, { title = 'Character Kill', description = msg, type = kind or 'inform', duration = 15000 })
+end
+
+lib.addCommand('charakterkill', {
+    help = 'Charakter endgültig töten (archivieren + löschen). Erst ohne "ja" aufrufen, dann mit "ja" bestätigen.',
+    params = {
+        { name = 'citizenid', type = 'string', help = 'Bürger-ID, z. B. ABC12345' },
+        { name = 'bestaetigung', type = 'string', help = 'ja', optional = true },
+        { name = 'grund', type = 'longString', help = 'Grund / Verweis auf Antrag', optional = true },
+    },
+    restricted = 'group.admin',
+}, function(src, args)
+    local citizenid = args.citizenid:upper()
+    local row = MySQL.single.await('SELECT citizenid, license, charinfo, money, job, metadata, inventory FROM players WHERE citizenid = ?', { citizenid })
+    if not row then return ckReply(src, ('Kein Charakter mit Bürger-ID %s gefunden.'):format(citizenid), 'error') end
+
+    local charinfo = json.decode(row.charinfo) or {}
+    local name = ('%s %s'):format(charinfo.firstname or '?', charinfo.lastname or '?')
+
+    local pending = pendingKills[src]
+    if args.bestaetigung ~= 'ja' or not pending or pending.citizenid ~= citizenid or pending.expires < os.time() then
+        pendingKills[src] = { citizenid = citizenid, expires = os.time() + 60 }
+        return ckReply(src, ('%s (%s) wirklich töten? Innerhalb von 60 Sekunden bestätigen mit:\n/charakterkill %s ja <Grund>'):format(name, citizenid, citizenid), 'warning')
+    end
+    pendingKills[src] = nil
+
+    local actor = src == 0 and 'console' or ('%s (%s)'):format(GetPlayerName(src), GetPlayerIdentifierByType(src, 'license2') or GetPlayerIdentifierByType(src, 'license'))
+    MySQL.insert.await([[
+        INSERT INTO ds_charakterkills (citizenid, license, charinfo, money, job, metadata, inventory, killed_by, reason)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ]], { row.citizenid, row.license, row.charinfo, row.money, row.job, row.metadata, row.inventory, actor, args.grund })
+
+    -- Ist der Spieler online, trennt qbx_core ihn mit einer Meldung
+    exports.qbx_core:DeleteCharacter(citizenid)
+    ckReply(src, ('%s (%s) wurde getötet und archiviert.'):format(name, citizenid), 'success')
+    lib.print.info(('CHARACTER KILL: %s (%s) durch %s – Grund: %s'):format(name, citizenid, actor, args.grund or '-'))
+end)

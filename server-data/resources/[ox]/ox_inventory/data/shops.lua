@@ -132,12 +132,14 @@ return {
 		blip = {
 			id = 403, colour = 69, scale = 0.8
 		}, inventory = {
-			{ name = 'medikit', price = 26 },
+			-- [ds_medical] 'medikit' existiert nicht in items.lua; firstaid wird zum Wiederbeleben benötigt
+			{ name = 'firstaid', price = 50 },
 			{ name = 'bandage', price = 5 }
 		}, locations = {
 			vec3(306.3687, -601.5139, 43.28406)
 		}, targets = {
-
+			-- [ds_medical] ohne Target ist der Schrank bei inventory:target true nicht nutzbar
+			{ loc = vec3(306.37, -601.51, 43.28), length = 1.0, width = 1.0, heading = 0.0, minZ = 42.8, maxZ = 44.3, distance = 2.0 }
 		}
 	},
 

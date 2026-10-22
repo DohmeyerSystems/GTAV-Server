@@ -15,3 +15,4 @@ Regeln:
 | `[standalone]/illenium-appearance/shared/config.lua` | `NewCharacterSections.Ped = false` | Seriöses RP: keine Tier-/NPC-Modelle bei Erstellung |
 | `[qbx]/qbx_core/config/shared.lua` | `starterItems = {}` | Upstream setzt `qbx_idcard` voraus (nicht installiert → SCRIPT ERROR); Ausweis + Handy vergibt `ds_einreise` |
 | `[qbx]/qbx_core/server/character.lua` | `createCharacter`-Callback und `deleteCharacter`-Event bei `useExternalCharacters` gesperrt | Sonst könnten Clients an `ds_multichar` (Prüfung, Einreise) vorbei Charaktere erstellen |
+| `[ox]/ox_inventory/data/shops.lua` | Medizinschrank (EMS): `firstaid` statt nicht existentem `medikit`, Target-Zone ergänzt | Sanitäter brauchen `firstaid` zum Wiederbeleben (`ds_medical`) |

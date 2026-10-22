@@ -7,6 +7,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_whitelist` | Account-Whitelist (DB). Abgelehnte Spieler sehen ihre Discord-ID zum Bewerben. | `config.lua` |
 | `ds_multichar` | Charakterauswahl und -erstellung (ersetzt die Auswahl aus qbx_core) | `config/shared.lua`, `config/server.lua` |
 | `ds_einreise` | Einreise neuer Charaktere: Aussehen → Regelwerk-Befragung → (Team-Freigabe) → Ausweis + Handy | `config/shared.lua`, `config/server.lua` |
+| `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
 
@@ -29,6 +30,17 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `/einreise freigeben <id>` | Support+ | Einreise sofort abschließen |
 | `/einreise zuruecksetzen <id>` | Support+ | Zurück in die Befragung |
 | `/einreise bereich` | Support+ | Einreisebereich betreten/verlassen |
+| `/revive [id]` | Mod+ | Spieler (oder sich selbst) wiederbeleben |
+| `/charakterkill <Bürger-ID>` | Admin | Character Kill vorbereiten, Bestätigung mit `/charakterkill <Bürger-ID> ja <Grund>` – Charakter wird in `ds_charakterkills` archiviert und gelöscht |
+
+## Tod und Rettungsdienst (`ds_medical`)
+
+- Bei 0 HP wird man **bewusstlos** statt tot (liegt am Boden, nur Kamera, Chat und Sprechen möglich). Andere können einen durchsuchen.
+- **[G]**: Notruf an alle Sanitäter im Dienst (Benachrichtigung + Marker + Wegpunkt), max. alle 2 Min.
+- Sanitäter im Dienst mit **Erste-Hilfe-Kasten** (`firstaid`, Medizinschrank im Pillbox) → ox_target am Spieler → „Wiederbeleben“ (10 s). Inventar bleibt komplett.
+- Nach **10 Minuten** automatisch im nächsten Krankenhaus (Pillbox, Sandy, Paleto). Dabei gehen **nur illegale Items** verloren (Liste in `config/server.lua`; Waffen/Munition zählen dazu, bis es einen Waffenschein gibt – außer für Polizei).
+- Ausloggen während der Bewusstlosigkeit bringt nichts: Zustand und Restzeit werden im Charakter gespeichert.
+- Rettungsdienst-Job zuweisen: `/setjob <id> ambulance <rang 0-4>` (qbx_core). Dienst an/aus: `[E]` am Empfang der Krankenhäuser.
 
 Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin`). Admins: `add_principal identifier.fivem:<id> group.admin` in `secrets.cfg`.
 
@@ -43,3 +55,8 @@ Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin
 - [ ] Durchfallen → Sperre; Bestehen → Ausweis + Handy, Bereich ist verlassen
 - [ ] Ausloggen/Neuverbinden mitten in der Einreise → man landet wieder im passenden Schritt
 - [ ] Bestehender Charakter spawnt an der letzten Position
+- [ ] Sterben (z. B. vom Dach springen) → bewusstlos, Countdown 10:00, [G] sendet Notruf
+- [ ] Sanitäter im Dienst mit `firstaid` kann über ox_target wiederbeleben
+- [ ] Nach Ablauf: Respawn im nächsten Krankenhaus, nur illegale Items weg
+- [ ] Bewusstlos ausloggen und wieder einloggen → wieder bewusstlos, Restzeit läuft weiter
+- [ ] `/charakterkill` fragt erst nach Bestätigung, danach Eintrag in `ds_charakterkills`

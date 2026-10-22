@@ -1,0 +1,224 @@
+-- Zustand wird im Charakter gespeichert (überlebt Relog -> kein "Combat Logging"):
+--   metadata.isdead       = true/false   (Standardfeld von qbx_core)
+--   metadata.ds_downedAt  = os.time() beim Bewusstlos-Werden
+-- Zusätzlich State Bags für andere Resources:
+--   isDead (qbx_core: kein Hunger-Schaden), dead (ox_inventory: Inventar gesperrt)
+
+local illegalItems = {}
+for _, name in ipairs(ServerConfig.IllegalItems) do illegalItems[name] = true end
+
+local lastDispatch = {} -- source -> os.time()
+
+---@param src number
+local function getPlayer(src)
+    return exports.qbx_core:GetPlayer(src)
+end
+
+---@param src number
+---@return boolean
+local function isDowned(src)
+    local player = getPlayer(src)
+    return player ~= nil and player.PlayerData.metadata.isdead == true
+end
+
+---@param src number
+---@param value boolean
+local function setDeadState(src, value)
+    local state = Player(src).state
+    state:set('isDead', value, true)
+    state:set('dead', value, true)
+end
+
+---@param src number
+---@return boolean
+local function isEmsOnDuty(src)
+    local player = getPlayer(src)
+    local job = player and player.PlayerData.job
+    return job ~= nil and job.type == Config.EmsJobType and job.onduty == true
+end
+
+---@return number[]
+local function getEmsOnDuty()
+    local list = {}
+    for _, id in ipairs(GetPlayers()) do
+        local src = tonumber(id) --[[@as number]]
+        if isEmsOnDuty(src) then list[#list + 1] = src end
+    end
+    return list
+end
+
+---@param src number
+---@return integer remaining Sekunden bis zum möglichen Respawn
+local function remainingTime(src)
+    local downedAt = getPlayer(src).PlayerData.metadata.ds_downedAt or 0
+    return math.max(0, Config.RespawnTime - (os.time() - downedAt))
+end
+
+---@param coords vector3
+local function nearestHospital(coords)
+    local best, bestDist
+    for _, h in ipairs(Config.Hospitals) do
+        local dist = #(coords - h.respawn.xyz)
+        if not bestDist or dist < bestDist then best, bestDist = h, dist end
+    end
+    return best
+end
+
+---@param src number
+---@return integer removed Anzahl entfernter Stapel
+local function removeIllegalItems(src)
+    local player = getPlayer(src)
+    local weaponsIllegal = ServerConfig.WeaponsAreIllegal and not ServerConfig.WeaponExemptJobs[player.PlayerData.job.name]
+    local items = exports.ox_inventory:GetInventoryItems(src) or {}
+    local removed = 0
+
+    for slot, item in pairs(items) do
+        local name = item.name
+        local illegal = illegalItems[name]
+            or (weaponsIllegal and (name:sub(1, 7) == 'WEAPON_' or name:sub(1, 5) == 'ammo-'))
+        if illegal and exports.ox_inventory:RemoveItem(src, name, item.count, nil, slot) then
+            removed = removed + 1
+        end
+    end
+    return removed
+end
+
+---@param src number
+---@param coords? vector4 Teleport-Ziel (nil = an Ort und Stelle)
+local function revive(src, coords)
+    exports.qbx_core:SetMetadata(src, 'isdead', false)
+    exports.qbx_core:SetMetadata(src, 'ds_downedAt', nil)
+    setDeadState(src, false)
+    TriggerClientEvent('ds_medical:client:revive', src, coords)
+end
+
+exports('IsDowned', isDowned)
+exports('Revive', function(src) if isDowned(src) then revive(src) end end)
+
+---------------------------------------------------------------------------
+-- Ablauf
+---------------------------------------------------------------------------
+
+RegisterNetEvent('ds_medical:server:downed', function(info)
+    local src = source
+    local player = getPlayer(src)
+    if not player or isDowned(src) then return end
+
+    exports.qbx_core:SetMetadata(src, 'isdead', true)
+    exports.qbx_core:SetMetadata(src, 'ds_downedAt', os.time())
+    setDeadState(src, true)
+
+    local killer = type(info) == 'table' and tonumber(info.killer)
+    lib.print.info(('%s ist bewusstlos (Ursache: %s, durch: %s)'):format(
+        GetPlayerName(src),
+        type(info) == 'table' and tostring(info.cause) or '?',
+        killer and killer > 0 and GetPlayerName(killer) or '-'))
+end)
+
+-- Beim Charakter-Login: war der Charakter bewusstlos? Dann Restzeit zurückgeben.
+lib.callback.register('ds_medical:server:getState', function(src)
+    if not isDowned(src) then
+        setDeadState(src, false)
+        return nil
+    end
+    setDeadState(src, true)
+    return remainingTime(src)
+end)
+
+RegisterNetEvent('ds_medical:server:respawn', function()
+    local src = source
+    if not isDowned(src) then return end
+    if remainingTime(src) > 0 then return end -- Client darf die Zeit nicht abkürzen
+
+    local hospital = nearestHospital(GetEntityCoords(GetPlayerPed(src)))
+    local removed = removeIllegalItems(src)
+    revive(src, hospital.respawn)
+
+    lib.notify(src, { title = 'Krankenhaus', description = Config.Text.respawned:format(hospital.label), type = 'inform', duration = 15000 })
+    lib.print.info(('%s im %s respawnt (%d illegale Stapel entfernt)'):format(GetPlayerName(src), hospital.label, removed))
+end)
+
+lib.callback.register('ds_medical:server:dispatch', function(src, street)
+    if not isDowned(src) then return false end
+
+    local now = os.time()
+    if lastDispatch[src] and now - lastDispatch[src] < Config.Dispatch.cooldown then
+        return false, Config.Dispatch.cooldown - (now - lastDispatch[src])
+    end
+    lastDispatch[src] = now
+
+    local coords = GetEntityCoords(GetPlayerPed(src))
+    local location = type(street) == 'string' and street:sub(1, 80) or 'Unbekannter Ort'
+    local ems = getEmsOnDuty()
+    for _, medic in ipairs(ems) do
+        TriggerClientEvent('ds_medical:client:dispatch', medic, coords, location)
+    end
+    return true, #ems
+end)
+
+---------------------------------------------------------------------------
+-- Rettungsdienst
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_medical:server:startRevive', function(src, targetId)
+    targetId = tonumber(targetId)
+    if not targetId or not isEmsOnDuty(src) or not isDowned(targetId) then return false end
+
+    local dist = #(GetEntityCoords(GetPlayerPed(src)) - GetEntityCoords(GetPlayerPed(targetId)))
+    if dist > Config.Revive.maxDistance + 2.0 then return false end
+
+    if Config.Revive.item and exports.ox_inventory:Search(src, 'count', Config.Revive.item) < 1 then
+        return false, 'missing_item'
+    end
+    return true
+end)
+
+RegisterNetEvent('ds_medical:server:finishRevive', function(targetId)
+    local src = source
+    targetId = tonumber(targetId)
+    if not targetId or not isEmsOnDuty(src) or not isDowned(targetId) then return end
+
+    local dist = #(GetEntityCoords(GetPlayerPed(src)) - GetEntityCoords(GetPlayerPed(targetId)))
+    if dist > Config.Revive.maxDistance + 2.0 then return end
+
+    if Config.Revive.item then
+        if exports.ox_inventory:Search(src, 'count', Config.Revive.item) < 1 then return end
+        if Config.Revive.consumeItem then exports.ox_inventory:RemoveItem(src, Config.Revive.item, 1) end
+    end
+
+    revive(targetId)
+    lib.notify(targetId, { title = 'Rettungsdienst', description = Config.Text.revived, type = 'success' })
+    lib.print.info(('%s hat %s wiederbelebt'):format(GetPlayerName(src), GetPlayerName(targetId)))
+end)
+
+RegisterNetEvent('ds_medical:server:toggleDuty', function(hospitalIndex)
+    local src = source
+    local hospital = Config.Hospitals[tonumber(hospitalIndex) or 0]
+    local player = getPlayer(src)
+    if not hospital or not player or player.PlayerData.job.type ~= Config.EmsJobType then return end
+    if #(GetEntityCoords(GetPlayerPed(src)) - hospital.duty) > 5.0 then return end
+
+    local onDuty = not player.PlayerData.job.onduty
+    exports.qbx_core:SetJobDuty(src, onDuty)
+    lib.notify(src, { title = 'Rettungsdienst', description = onDuty and 'Dienst begonnen' or 'Dienst beendet', type = 'inform' })
+end)
+
+---------------------------------------------------------------------------
+-- Team
+---------------------------------------------------------------------------
+
+lib.addCommand('revive', {
+    help = 'Spieler wiederbeleben (Team)',
+    params = { { name = 'id', type = 'playerId', help = 'Spieler-ID (leer = du selbst)', optional = true } },
+    restricted = 'group.mod',
+}, function(src, args)
+    local target = args.id or src
+    if target == 0 then return print('Spieler-ID angeben') end
+    if not getPlayer(target) then return end
+    revive(target)
+    lib.print.info(('Team-Revive: %s -> %s'):format(src == 0 and 'console' or GetPlayerName(src), GetPlayerName(target)))
+end)
+
+AddEventHandler('playerDropped', function()
+    lastDispatch[source] = nil
+end)

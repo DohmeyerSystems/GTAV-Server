@@ -1,0 +1,41 @@
+# Roadmap
+
+Ziel: seriöser, realistischer RP-Server. Reihenfolge = Priorität. Abhaken mit `[x]`.
+Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
+
+## Grundlage
+- [x] Server-Setup (Qbox, ox, Linux-Scripts, Overrides)
+- [x] Whitelist (`ds_whitelist`)
+- [x] Charakterauswahl und -erstellung (`ds_multichar`)
+- [x] Einreise mit Regelwerk-Befragung (`ds_einreise`)
+- [ ] Quizfragen an das eigene Regelwerk anpassen (`ds_einreise/config/server.lua`)
+- [ ] Spawn-/Krankenhaus-Koordinaten ingame geprüft
+
+## Stufe 1 – ohne das läuft kein RP
+- [x] Tod: Bewusstlosigkeit, 10 Min. bis Krankenhaus, nur illegale Items weg (`ds_medical`)
+- [x] Rettungsdienst: Notruf, Wiederbeleben, Dienst an/aus (`ds_medical`)
+- [x] Character Kill durch das Team mit Archiv (`ds_multichar`)
+- [ ] Rettungsdienst ausbauen: Behandeln von Verletzungen, Trage/Tragen, Fahrzeuge, Kleiderschrank, Lager
+- [ ] Rechnungen und Bußgelder (Grundlage für alle Dienstleister)
+- [ ] Logs auf Discord (Geld, Items, Tode, Admin-Aktionen, Charaktere)
+- [ ] Support-/Report-System (`/report`, Warteschlange fürs Team)
+- [ ] Fahrzeuge: Autohaus, Schlüssel, Kennzeichen/Zulassung
+- [ ] Polizei (LSPD): Dienst, Handschellen, Durchsuchen, Mitnehmen, Asservaten, Gefängnis-Anbindung
+
+## Stufe 2 – damit eine Stadt entsteht
+- [ ] Ausweis zeigen, Führerschein (Fahrschule), Waffenschein
+- [ ] Arbeitsamt und zivile Jobs (Gehalt pro Tour)
+- [ ] Mechaniker (Reparatur nur durch Spieler)
+- [ ] Firmen/Läden in Spielerhand (Lager, Kasse, Mitarbeiter)
+- [ ] Wohnungen/Immobilien
+- [ ] Wirtschafts-Tabelle: Gehälter, Preise, Strafen festlegen
+
+## Stufe 3 – erst wenn Polizei und Rettungsdienst stehen
+- [ ] Kriminalität: Drogen, Raubüberfälle, Schwarzmarkt (mit Mindestanzahl Polizei im Dienst)
+- [ ] Gangs und Gebiete
+- [ ] MDT (Akten, Fahndungen, Strafregister)
+
+## Infrastruktur
+- [ ] Server von außen erreichbar (Port 30120 TCP/UDP, Firewall beim Hoster)
+- [ ] Testserver (zweite Instanz + Test-DB), spätestens vor der Polizei
+- [ ] Tägliches DB-Backup per Cron (`scripts/backup-db.sh`)
