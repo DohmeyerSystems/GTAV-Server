@@ -264,6 +264,28 @@ end
 
 local zones = {}
 
+---[E]-Hinweis an einem Punkt (zusätzlich zu ox_target)
+local function pressPoint(coords, label, icon, onSelect)
+    local shown = false
+    lib.points.new({
+        coords = coords,
+        distance = 2.8,
+        nearby = function()
+            if cache.vehicle or ride then
+                if shown then lib.hideTextUI() shown = false end
+                return
+            end
+            if not shown then lib.showTextUI(('[E] %s'):format(label), { icon = icon }) shown = true end
+            if IsControlJustReleased(0, 38) then
+                lib.hideTextUI()
+                shown = false
+                CreateThread(onSelect)
+            end
+        end,
+        onExit = function() if shown then lib.hideTextUI() shown = false end end,
+    })
+end
+
 if Config.Taxi.enabled then
     for _, stand in ipairs(Config.Taxi.stands) do
         addBlip(stand.coords, 198, 5, stand.label)
@@ -271,6 +293,7 @@ if Config.Taxi.enabled then
             coords = stand.coords.xyz, radius = 2.5, debug = false,
             options = { { name = 'ds_taxi', icon = 'fa-solid fa-taxi', label = 'Taxi nehmen', onSelect = function() taxiFromStand(stand) end } },
         })
+        pressPoint(stand.coords.xyz, 'Taxi nehmen', 'taxi', function() taxiFromStand(stand) end)
     end
 end
 
@@ -279,20 +302,19 @@ if Config.Bus.enabled then
         local stop = Config.Destinations[index]
         if stop then
             addBlip(stop.coords, 513, 3, 'Bushaltestelle ' .. stop.label)
+            local function takeBus()
+                if not available('bus') then return end
+                chooseDestination('bus', index, function(destination, target, label)
+                    local vehicle, driver = spawnService('bus', roadNode(stop.coords))
+                    ride = { kind = 'bus', vehicle = vehicle, driver = driver, destination = destination, target = target, label = label }
+                    board(nil) -- erster freier Sitz
+                end)
+            end
             zones[#zones + 1] = exports.ox_target:addSphereZone({
                 coords = stop.coords, radius = 2.5, debug = false,
-                options = { {
-                    name = 'ds_bus', icon = 'fa-solid fa-bus', label = ('Bus nehmen (%s)'):format(money(Config.Bus.price)),
-                    onSelect = function()
-                        if not available('bus') then return end
-                        chooseDestination('bus', index, function(destination, target, label)
-                            local vehicle, driver = spawnService('bus', roadNode(stop.coords))
-                            ride = { kind = 'bus', vehicle = vehicle, driver = driver, destination = destination, target = target, label = label }
-                            board(nil) -- erster freier Sitz
-                        end)
-                    end,
-                } },
+                options = { { name = 'ds_bus', icon = 'fa-solid fa-bus', label = ('Bus nehmen (%s)'):format(money(Config.Bus.price)), onSelect = takeBus } },
             })
+            pressPoint(stop.coords, ('Bus nehmen (%s)'):format(money(Config.Bus.price)), 'bus', takeBus)
         end
     end
 end

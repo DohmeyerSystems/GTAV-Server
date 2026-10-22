@@ -23,6 +23,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_fahrzeug` | Fahrzeug-Interaktion: Motor (G), Gurt (B, ohne Gurt Herausschleudern bei Unfall), Blinker/Warnblinker (Pfeiltasten), Fenster, Türen, Motorhaube, Kofferraum, Sitzplatz, Innenlicht – per Taste, Radialmenü (Z) und ox_target | `config.lua` |
 | `ds_arbeitsamt` | Arbeitsamt (Rathaus Rockford Hills): Job annehmen/kündigen. Jobs mit Schicht am Depot, Firmenfahrzeug gegen Kaution und Lohn pro Tour: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer | `config.lua` |
 | `ds_loadscreen` | Ladebildschirm „Glass & Motion“: Begrüßung mit Spielername, Fortschritt mit Stufen und fahrendem Auto, Tipps, Mini-Spiel „Sterne fangen“. Der Standard-`loadscreen` wird in `server.cfg` gestoppt | `html/app.js` (Tipps oben) |
+| `ds_interaktion` | Umgebung per **[E]** (und Linke Alt-Taste): Geldautomaten und Bankschalter (Renewed-Banking), Getränkeautomaten (ox_inventory), Hinsetzen auf Bänke, Bushaltestellen und Stühle | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Charakterauswahl (`ds_multichar`)
@@ -324,3 +325,5 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - [ ] Blinker/Warnblinker und Fenster sieht ein zweiter Spieler; Z → Fahrzeug → Türen/Fenster/Sitzplatz funktionieren; von außen per L-ALT Kofferraum öffnen
 - [ ] Arbeitsamt: Job annehmen (ohne Führerschein gesperrt), Depot-Wegpunkt, Schicht starten (Kaution), je Job eine Tour abschließen, Schicht beenden → Kaution zurück
 - [ ] Charakterauswahl: Karten, Drehen per Maus, Spielen; neuer Charakter (Fehler bei ungültigem Namen); Löschen nur mit korrektem Namen, danach `/chararchiv` zeigt ihn, `/charwiederherstellen` holt ihn zurück
+- [ ] Am Flughafen: [E] am Mietwagen-Mitarbeiter, am Taxistand (gelb) und an der Bushaltestelle (blau)
+- [ ] [E] am Geldautomaten öffnet das Konto; Bankschalter; Getränkeautomat; auf eine Parkbank setzen und mit [E] aufstehen

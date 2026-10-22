@@ -177,6 +177,22 @@ for index, station in ipairs(Config.Stations) do
         end,
     })
 
+    -- [E] am Mitarbeiter (zusätzlich zu ox_target)
+    local pedHint = false
+    lib.points.new({
+        coords = station.ped.coords.xyz,
+        distance = 2.5,
+        nearby = function()
+            if cache.vehicle then
+                if pedHint then lib.hideTextUI() pedHint = false end
+                return
+            end
+            if not pedHint then lib.showTextUI('[E] Mietwagen', { icon = 'car' }) pedHint = true end
+            if IsControlJustReleased(0, 38) then CreateThread(openMenu) end
+        end,
+        onExit = function() if pedHint then lib.hideTextUI() pedHint = false end end,
+    })
+
     -- Rückgabe direkt aus dem Fahrzeug
     local shown = false
     lib.points.new({
