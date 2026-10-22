@@ -90,8 +90,8 @@ end)
 ---------------------------------------------------------------------------
 
 local function auswerten(z)
-    local r = { beine = 0, arme = false, kopf = false, schmerz = 0, blutet = false }
-    if not z then return r end
+    local r = { beine = 0, arme = false, kopf = false, schmerz = 0, blutet = false, blut = 100 }
+    if not z then return r end -- Zustand noch nicht geladen (z. B. direkt nach dem Einloggen)
     local schmerzmittel = (z.sm or 0) > GetCloudTimeAsInt()
     for zone, liste in pairs(z.z or {}) do
         for _, v in ipairs(liste) do
