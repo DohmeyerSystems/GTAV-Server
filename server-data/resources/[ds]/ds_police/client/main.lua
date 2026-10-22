@@ -385,11 +385,20 @@ RegisterNetEvent('ds_police:client:punktMenue', function(index)
                       end },
                 }
                 if c then sub[#sub + 1] = { title = 'Wegpunkt dorthin', icon = 'route', onSelect = function() SetNewWaypoint(c.x, c.y) end } end
+                sub[#sub + 1] = { title = 'Auf Standard zurücksetzen', description = 'Wert aus der Config (altes Revier)', icon = 'rotate-left', onSelect = function()
+                    local ok = lib.callback.await('ds_police:server:punktZuruecksetzen', false, index, p.key)
+                    lib.notify({ title = 'Revier', description = ok and ('„%s“ zurückgesetzt.'):format(p.label) or 'Nicht erlaubt.', type = ok and 'success' or 'error' })
+                end }
                 lib.registerContext({ id = 'ds_police_punkt', title = p.label, menu = 'ds_police_punkte', options = sub })
                 lib.showContext('ds_police_punkt')
             end,
         }
     end
+    options[#options + 1] = { title = 'Alle Punkte auf Standard zurücksetzen', icon = 'rotate-left', onSelect = function()
+        if lib.alertDialog({ header = 'Zurücksetzen', content = 'Alle gesetzten Revier-Punkte löschen und die Standardwerte aus der Config verwenden?', centered = true, cancel = true }) ~= 'confirm' then return end
+        local ok = lib.callback.await('ds_police:server:punktZuruecksetzen', false, index, '*')
+        lib.notify({ title = 'Revier', description = ok and 'Alle Punkte zurückgesetzt.' or 'Nicht erlaubt.', type = ok and 'success' or 'error' })
+    end }
     lib.registerContext({ id = 'ds_police_punkte', title = ('Revier-Punkte: %s'):format(station.label), options = options })
     lib.showContext('ds_police_punkte')
 end)

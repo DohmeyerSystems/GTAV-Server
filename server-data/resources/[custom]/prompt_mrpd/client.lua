@@ -1,5 +1,0 @@
-CreateThread(function()
-  local policeInteriorId = GetInteriorAtCoordsWithType(442.429565, -985.067, 29.8852863, "hei_heist_police_dlc")
-  DisableInterior(policeInteriorId, true)
-  UnpinInterior(policeInteriorId)
-end)

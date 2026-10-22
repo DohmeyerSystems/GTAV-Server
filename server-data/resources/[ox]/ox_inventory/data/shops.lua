@@ -162,7 +162,7 @@ return {
 			{ name = 'ammo-rifle', price = 2, grade = 2 },
 			{ name = 'WEAPON_CARBINERIFLE', price = 1800, metadata = { registered = true, serial = 'POL' }, grade = 2 },
 		},
-		-- [ds_police] kein fester Ort: geöffnet über den Revier-Punkt „Waffenkammer“ (/pdpunkt, MLO prompt_mrpd)
+		-- [ds_police] kein fester Ort: geöffnet über den Revier-Punkt „Waffenkammer“ (/pdpunkt)
 	},
 
 	Medicine = {

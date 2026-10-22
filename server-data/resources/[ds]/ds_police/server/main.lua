@@ -308,6 +308,17 @@ lib.callback.register('ds_police:server:punktSetzen', function(src, index, key)
     return true
 end)
 
+lib.callback.register('ds_police:server:punktZuruecksetzen', function(src, index, key)
+    if not IsPlayerAceAllowed(src, 'command.pdpunkt') then return false end
+    local idx = tostring(tonumber(index) or 1)
+    if key == '*' then punkte[idx] = nil elseif punkte[idx] then punkte[idx][key] = nil end
+    SetResourceKvp('pd_punkte', json.encode(punkte))
+    PunkteAnwenden(punkte)
+    GlobalState.ds_pd_punkte = punkte
+    log('support', ('Revier-Punkt „%s“ (Station %s) auf Standard zurückgesetzt'):format(key == '*' and 'alle' or key, idx), { source = src })
+    return true
+end)
+
 ---------------------------------------------------------------------------
 -- Dienst, Fahrzeuge, Status
 ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@ Config = {}
 -- Polizei = Jobs mit diesem Typ (qbx_core shared/jobs.lua: police, bcso, sasp)
 Config.JobType = 'leo'
 
--- Mission Row PD (MLO prompt_mrpd). Die Punkte setzt das Team ingame mit /pdpunkt – das gilt sofort
+-- Mission Row PD. Die Punkte setzt das Team ingame mit /pdpunkt – das gilt sofort
 -- und wird gespeichert (überschreibt diese Standardwerte). Standardwerte = altes Revier.
 Config.Stations = {
     {
@@ -38,8 +38,20 @@ Config.Punkte = {
 }
 Config.PunktRecht = 'group.admin'
 
----Gespeicherte Punkte (GlobalState.ds_pd_punkte, gesetzt per /pdpunkt) auf Config.Stations anwenden
+-- Standardwerte merken (für „Zurücksetzen“ in /pdpunkt)
+local STANDARD = {}
+for i, s in ipairs(Config.Stations) do
+    STANDARD[i] = table.clone(s)
+    STANDARD[i].garage = table.clone(s.garage)
+end
+
+---Gespeicherte Punkte (GlobalState.ds_pd_punkte, gesetzt per /pdpunkt) auf Config.Stations anwenden.
+---Beginnt immer bei den Standardwerten, damit zurückgesetzte Punkte wieder gelten.
 function PunkteAnwenden(over)
+    for i, s in ipairs(STANDARD) do
+        for k, v in pairs(s) do Config.Stations[i][k] = v end
+        Config.Stations[i].garage = table.clone(s.garage)
+    end
     for idx, punkte in pairs(over or {}) do
         local station = Config.Stations[tonumber(idx)]
         if station then

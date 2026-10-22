@@ -18,7 +18,6 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Z** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
 | **M** | Handy „iFruit 18“ öffnen/schließen (auch per Item im Inventar). Im Handy: Ziffern tippen, **Enter** wählt, **Esc** schließt | ds_handy |
 | `/pdpunkt` (Team) | Revier-Punkte setzen: Dienst, Umkleide, Waffenkammer, Spinde, Asservaten, MDT, Empfang, Waffenbehörde, Fuhrpark | ds_police |
-| `/mrpdset <bereich> <modus>` (Team) | Revier-MLO umschalten: `briefing classroom/briefing`, `gym on`, `training killhouse/cqb`, `lifts on` | prompt_mrpd |
 | `/plz <PLZ>` · `/adresse` | Wegpunkt zu einer Postleitzahl (ohne Nummer: eigene PLZ) · aktuelle Adresse mit PLZ | ds_karte |
 | **F6** | Spieler-Tablet (Charakter, Rechnungen, Jobs & Karriere, Support, Tasten) | ds_tablet |
 | `/karriere` | Stellenmarkt, Bewerbungen, eigene Laufbahn/Prüfungen, Team & Personal (auch **[E] am Empfang** einer Firma) | ds_karriere |

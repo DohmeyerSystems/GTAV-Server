@@ -1,6 +1,6 @@
 return {
 	{
-		-- [ds_police] kein fester Ort: geöffnet über den Revier-Punkt „Spinde“ (/pdpunkt, MLO prompt_mrpd)
+		-- [ds_police] kein fester Ort: geöffnet über den Revier-Punkt „Spinde“ (/pdpunkt)
 		name = 'policelocker',
 		label = 'Spind',
 		owner = true,
