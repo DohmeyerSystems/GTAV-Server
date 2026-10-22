@@ -288,22 +288,22 @@ lib.callback.register('ds_dokumente:server:startPractical', function(src)
     return true, NetworkGetNetworkIdFromEntity(vehicle)
 end)
 
-lib.callback.register('ds_dokumente:server:finishPractical', function(src, clientPassed, errors)
+lib.callback.register('ds_dokumente:server:finishPractical', function(src, clientPassed, errors, clientReason, summary)
     local test = practical[src]
     if not test then return false end
 
     local reason
     local vehicle = test.vehicle
     if not clientPassed then
-        reason = ('Zu viele Fehler (%d).'):format(tonumber(errors) or 0)
+        reason = type(clientReason) == 'string' and clientReason:sub(1, 200) or ('Zu viele Fehler (%d).'):format(tonumber(errors) or 0)
     elseif os.time() - test.started < Config.DrivingSchool.minDuration then
         reason = 'Prüfung ungültig (zu schnell beendet).'
     elseif not DoesEntityExist(vehicle) or GetVehiclePedIsIn(GetPlayerPed(src), false) ~= vehicle then
         reason = 'Du musst die Prüfung im Prüfungsfahrzeug beenden.'
     elseif GetVehicleBodyHealth(vehicle) < 1000.0 - Config.DrivingSchool.maxDamage then
         reason = 'Das Fahrzeug ist beschädigt.'
-    elseif not near(src, Config.DrivingSchool.route[#Config.DrivingSchool.route], 15.0) then
-        reason = 'Du bist nicht am Ziel.'
+    elseif not near(src, Config.DrivingSchool.vehicle.spawn, 15.0) then
+        reason = 'Du hast nicht an der Fahrschule eingeparkt.'
     end
 
     endPractical(src)
@@ -314,7 +314,7 @@ lib.callback.register('ds_dokumente:server:finishPractical', function(src, clien
     end
 
     exports.qbx_core:SetMetadata(src, 'ds_fahrschule', nil)
-    grantLicence(src, 'driver', 'Fahrprüfung bestanden')
+    grantLicence(src, 'driver', ('Fahrprüfung bestanden (Fehler: %s)'):format(type(summary) == 'string' and summary:sub(1, 200) or '-'))
     notify(src, 'Bestanden! Dein Führerschein ist in deinem Inventar.', 'success', 'Fahrprüfung')
     return true
 end)

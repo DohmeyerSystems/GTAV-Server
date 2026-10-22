@@ -22,30 +22,36 @@ Config.Fees = {
     duplicate = { id_card = 100, driver_license = 250, weaponlicense = 500 },
 }
 
--- Fahrschule (Strawberry). Koordinaten bitte ingame prüfen.
+-- Fahrschule (Strawberry). Praktische Prüfung wie im echten Leben: Prüfer auf dem Beifahrersitz,
+-- Fahraufträge mit GPS-Linie (keine Checkpoints), Bewertung nach Fehlerpunkten.
 Config.DrivingSchool = {
     label = 'Fahrschule Los Santos',
     npc = { model = 'a_m_y_business_03', coords = vec4(239.47, -1380.96, 32.74, 140.0) },
     blip = { sprite = 525, color = 3 },
+    -- Prüfungsfahrzeug: Start und Parkplatz zum Einparken am Ende
     vehicle = { model = 'blista', spawn = vec4(249.41, -1407.23, 30.41, 317.0) },
-    speedLimit = 80,      -- km/h innerorts
-    speedTolerance = 2,   -- Sekunden über dem Limit, bevor es ein Fehler ist
-    maxErrors = 3,
-    maxDamage = 100.0,    -- Karosserieschaden (0–1000), ab dem man durchfällt
-    minDuration = 60,     -- Sekunden, die eine echte Fahrt mindestens dauert
-    -- Strecke: Checkpoints der Reihe nach (bitte ingame abfahren/anpassen)
-    route = {
-        vec3(255.14, -1400.73, 29.54),
-        vec3(271.87, -1370.57, 30.93),
-        vec3(234.91, -1345.39, 29.54),
-        vec3(217.82, -1410.52, 28.29),
-        vec3(178.55, -1401.76, 28.73),
-        vec3(113.16, -1365.28, 28.73),
-        vec3(-73.54, -1364.34, 28.79),
-        vec3(-56.0, -1250.0, 28.9),
-        vec3(57.0, -1258.0, 29.0),
-        vec3(201.0, -1305.0, 29.0),
-        vec3(249.41, -1407.23, 30.41),
+    examiner = 'a_m_m_business_01',
+
+    speedLimit = 50,          -- km/h innerorts
+    speedTolerance = 5,       -- km/h Toleranz
+    speedGraceSeconds = 3,    -- so lange darf man drüber sein, bevor es ein Fehler ist
+    severeOverspeed = 25,     -- km/h über dem Limit = sofort durchgefallen
+    maxErrors = 3,            -- ab so vielen Fehlerpunkten durchgefallen
+    maxDamage = 150.0,        -- Karosserieschaden (0–1000), ab dem man sofort durchfällt
+    timeLimit = 15 * 60,      -- Sekunden
+    minDuration = 180,        -- Sekunden, die eine echte Prüfung mindestens dauert
+    tasks = 3,                -- Anzahl Fahraufträge, danach zurück und einparken
+
+    -- Mögliche Fahrziele (Innenstadt). Der Prüfer wählt zufällig; das Ziel wird auf die nächste
+    -- Straße gelegt, Autobahnen (Fwy/Highway) werden dabei ausgeschlossen.
+    destinations = {
+        { label = 'Legion Square', coords = vec3(195.0, -850.0, 30.7) },
+        { label = 'Polizeirevier Mission Row', coords = vec3(410.0, -980.0, 29.4) },
+        { label = 'Krankenhaus Pillbox', coords = vec3(298.0, -584.0, 43.3) },
+        { label = 'Davis', coords = vec3(100.0, -1750.0, 29.0) },
+        { label = 'Autohaus Premium Deluxe', coords = vec3(-60.0, -1110.0, 26.4) },
+        { label = 'Bürgeramt', coords = vec3(-262.0, -975.0, 31.2) },
+        { label = 'Strawberry Avenue', coords = vec3(260.0, -1250.0, 29.3) },
     },
 }
 
