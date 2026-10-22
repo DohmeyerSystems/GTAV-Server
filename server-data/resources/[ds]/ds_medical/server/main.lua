@@ -78,13 +78,16 @@ end
 local function removeIllegalItems(src)
     local player = getPlayer(src)
     local weaponsIllegal = ServerConfig.WeaponsAreIllegal and not ServerConfig.WeaponExemptJobs[player.PlayerData.job.name]
+    -- Mit Waffenschein sind registrierte Waffen (legal gekauft, metadata.registered) und Munition erlaubt
+    local hasWeaponLicence = (player.PlayerData.metadata.licences or {}).weapon == true
     local items = exports.ox_inventory:GetInventoryItems(src) or {}
     local removed = 0
 
     for slot, item in pairs(items) do
         local name = item.name
-        local illegal = illegalItems[name]
-            or (weaponsIllegal and (name:sub(1, 7) == 'WEAPON_' or name:sub(1, 5) == 'ammo-'))
+        local isWeapon, isAmmo = name:sub(1, 7) == 'WEAPON_', name:sub(1, 5) == 'ammo-'
+        local legalWithLicence = hasWeaponLicence and (isAmmo or (isWeapon and item.metadata and item.metadata.registered))
+        local illegal = illegalItems[name] or (weaponsIllegal and (isWeapon or isAmmo) and not legalWithLicence)
         if illegal and exports.ox_inventory:RemoveItem(src, name, item.count, nil, slot) then
             removed = removed + 1
         end

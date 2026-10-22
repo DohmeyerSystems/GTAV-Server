@@ -33,7 +33,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Strafkatalog und Rangstruktur an euer Regelwerk anpassen, Revier-Koordinaten ingame prüfen
 
 ## Stufe 2 – damit eine Stadt entsteht
-- [ ] Ausweis zeigen, Führerschein (Fahrschule), Waffenschein
+- [x] Ausweis zeigen, Führerschein (Fahrschule), Waffenschein (`ds_dokumente`)
+- [ ] Fahrschul-Strecke ingame abfahren und anpassen, Prüfungsfragen ans Regelwerk anpassen
 - [ ] Arbeitsamt und zivile Jobs (Gehalt pro Tour)
 - [ ] Mechaniker (Reparatur nur durch Spieler)
 - [ ] Firmen/Läden in Spielerhand (Lager, Kasse, Mitarbeiter)

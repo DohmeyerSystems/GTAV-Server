@@ -11,7 +11,8 @@ ServerConfig.IllegalItems = {
     'diamond', 'rolex', 'goldbar', 'goldchain', '10kgoldchain', 'diamond_ring', -- Diebesgut
 }
 
--- Waffen und Munition gelten als illegal, solange es keinen Waffenschein gibt.
--- Ausnahme: Spieler dieser Jobs (z. B. Polizei mit Dienstwaffe).
+-- Waffen und Munition gelten als illegal. Ausnahmen:
+--   * Spieler mit Waffenschein: registrierte Waffen (legal gekauft) und Munition
+--   * Spieler dieser Jobs (z. B. Polizei mit Dienstwaffe)
 ServerConfig.WeaponsAreIllegal = true
 ServerConfig.WeaponExemptJobs = { police = true }

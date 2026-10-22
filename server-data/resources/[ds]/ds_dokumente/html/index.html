@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Dokument</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="card" class="card hidden">
+        <div class="card-head">
+            <div>
+                <div class="state">STAAT SAN ANDREAS</div>
+                <div class="doc-title" id="doc-title">Personalausweis</div>
+            </div>
+            <div class="seal">SA</div>
+        </div>
+        <div class="card-body">
+            <div class="photo" id="photo"><span>Foto</span></div>
+            <dl class="fields">
+                <dt>Name</dt><dd id="f-name"></dd>
+                <dt>Geburtsdatum</dt><dd id="f-birth"></dd>
+                <dt>Staatsangehörigkeit</dt><dd id="f-nat"></dd>
+                <dt>Geschlecht</dt><dd id="f-gender"></dd>
+                <dt>Bürger-ID</dt><dd id="f-cid"></dd>
+                <dt>Ausgestellt</dt><dd id="f-issued"></dd>
+                <dt id="f-extra-label">Klasse</dt><dd id="f-extra"></dd>
+            </dl>
+        </div>
+        <div class="stamp hidden" id="stamp">UNGÜLTIG</div>
+        <div class="card-foot" id="foot"></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

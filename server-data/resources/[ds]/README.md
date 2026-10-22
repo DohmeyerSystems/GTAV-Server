@@ -15,6 +15,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_zulassung` | Zulassungsstelle & Schlüsseldienst: Wunschkennzeichen, Nachschlüssel, Halterwechsel, Halterabfrage | `config/shared.lua` |
 | `ds_police` | Polizei im Spiel: Handschellen, Durchsuchen, Eskortieren, Fahrzeug rein/raus, Kontrolle, Lizenz einziehen, Haft (xt-prison), Abschleppen, Dienst, Umkleide, Fuhrpark, `/notruf`, Notfallknopf, Kollegen auf der Karte | `config/shared.lua` |
 | `ds_mdt` | Polizei-Computer (F7 / Laptop im Revier): Leitstelle, Personenakten, Fahrzeuge, Fahndungen, Berichte, Strafkatalog | `config/shared.lua` |
+| `ds_dokumente` | Ausweis/Führerschein/Waffenschein vorzeigen (Karte mit Foto), Fahrschule (Theorie + Praxis), Waffenbehörde (Sachkunde + Prüfung Strafregister), Bürgeramt (Ersatzdokumente) | `config/shared.lua`, `config/server.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Ablauf für neue Spieler
@@ -42,6 +43,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `/reportstats` | Support+ | Statistik: erledigte Anfragen pro Teammitglied (7/30 Tage, gesamt, Ø Bearbeitungszeit) |
 | `/halterabfrage <Kennzeichen>` | Support+ | Halter und Modell zu einem Kennzeichen |
 | `/givekey <id> [Kennzeichen]` | Admin | Schlüssel-Item geben (ohne Kennzeichen: Fahrzeug, in dem der Spieler sitzt) |
+| `/lizenz <id> <driver\|weapon> <geben\|nehmen>` | Admin, Polizei ab Rang 3 | Lizenz manuell erteilen (inkl. Dokument) oder entziehen |
 | `/revive [id]` | Mod+ | Spieler (oder sich selbst) wiederbeleben |
 | `/charakterkill <Bürger-ID>` | Admin | Character Kill vorbereiten, Bestätigung mit `/charakterkill <Bürger-ID> ja <Grund>` – Charakter wird in `ds_charakterkills` archiviert und gelöscht |
 
@@ -141,6 +143,18 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - **Fahrzeuge:** Halterabfrage mit Halterwechsel-Historie · **Fahndungen:** Personen/Fahrzeuge ausschreiben (geht sofort an alle Streifen) und erledigen · **Berichte:** Einsatzberichte mit Beteiligten.
 - Beträge und Haftzeiten kommen ausschließlich aus dem serverseitigen Strafkatalog (`ds_mdt/config/shared.lua`).
 
+## Dokumente & Lizenzen (`ds_dokumente`)
+
+![Ausweis](../../../docs/images/dokument-ausweis.png)
+
+- **Vorzeigen:** Ausweis, Führerschein oder Waffenschein im Inventar **benutzen** → alle Spieler im Umkreis von 3 m (und man selbst) sehen die Karte 8 Sekunden lang. Foto = aktuelles Gesicht des Vorzeigenden, wenn es sein eigenes Dokument ist; bei fremden Dokumenten bleibt das Foto leer (gestohlene Papiere fallen auf).
+- **Gültigkeit:** Die Lizenz steht im Charakter. Wird sie eingezogen (Polizei), zeigt jedes alte Dokument den Stempel **UNGÜLTIG**.
+- **Neue Charaktere** haben **keinen Führerschein** mehr (vorher automatisch). Bestehende Charaktere behalten ihren.
+- **Fahrschule (Strawberry):** Theorie ($500, 6 Fragen, 5 richtig) → Praxis ($1.500): Prüfungsfahrzeug, markierte Strecke, max. 80 km/h, max. 3 Fehler, Fahrzeug darf nicht beschädigt werden. Bestanden → Führerschein ins Inventar. `/fahrpruefungabbrechen` bricht ab.
+- **Waffenschein (Empfang Mission Row):** $5.000 + Sachkundeprüfung (5/5 richtig). Nur ohne aktive Fahndung und ohne Strafregister-Einträge für Gewalt/Waffen/Drogen in den letzten 14 Tagen. Danach registrierte Waffen bei Ammu-Nation kaufbar; der direkte Lizenzkauf bei Ammu-Nation ist abgeschaltet.
+- **Bürgeramt** (neben der Zulassungsstelle): Ersatzdokumente gegen Gebühr – nur für gültige Lizenzen.
+- **Krankenhaus-Respawn:** Wer einen Waffenschein hat, behält registrierte Waffen und Munition.
+
 ## Testcheckliste nach dem Deploy
 
 - [ ] Server-Konsole: keine Fehler beim Start von `ds_whitelist`, `ds_multichar`, `ds_einreise`
@@ -183,3 +197,7 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - [ ] `/notruf Test` als Bürger → Polizei bekommt Meldung + Blip, MDT zeigt sie; F9 löst Notfallknopf aus
 - [ ] MDT: Person suchen, Notiz, Fahndung, Bericht, Strafe verhängen (Bußgeld erscheint bei der Person unter /rechnungen)
 - [ ] Abschleppen eines Spielerfahrzeugs → steht im Abschlepphof
+- [ ] Ausweis benutzen → Karte mit eigenem Foto, zweiter Spieler sieht sie auch
+- [ ] Neuer Charakter hat keinen Führerschein; Fahrschule Theorie + Praxis → Führerschein im Inventar
+- [ ] Polizei zieht Führerschein ein → altes Dokument zeigt UNGÜLTIG; Bürgeramt verweigert Ersatz
+- [ ] Waffenschein beantragen (Prüfung) → danach Pistole bei Ammu-Nation kaufbar, bleibt beim Krankenhaus-Respawn

@@ -70,7 +70,12 @@ local function giveItems(src)
                     c.firstname, c.lastname, c.birthdate, c.nationality, player.PlayerData.citizenid),
             }
         end
-        local ok, err = exports.ox_inventory:AddItem(src, item.name, item.amount, metadata)
+        local ok, err
+        if item.idCard and GetResourceState('ds_dokumente') == 'started' then
+            ok = exports.ds_dokumente:GiveDocument(src, 'id_card') -- einheitliches Ausweis-Format
+        else
+            ok, err = exports.ox_inventory:AddItem(src, item.name, item.amount, metadata)
+        end
         if not ok then
             lib.print.warn(('Einreise: %s konnte %s nicht erhalten (%s)'):format(playerLabel(src), item.name, err))
         end

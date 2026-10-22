@@ -20,3 +20,4 @@ Regeln:
 | `[qbx]/qbx_core/config/server.lua` | `giveVehicleKeys`/`setVehicleLock` → `ds_vehiclekeys` | `qbx_vehiclekeys` ist nicht installiert (`/car` warf einen Fehler) |
 | `[qbx]/qbx_core/config/client.lua` | zusätzlich `hasKeys` → `ds_vehiclekeys` | QB-Bridge fragt Schlüssel ab |
 | `[qbx]/qbx_adminmenu/server/main.lua` | Fahrzeug-Spawn gibt temporären Schlüssel über `ds_vehiclekeys` | wie oben |
+| `[ox]/ox_inventory/data/licenses.lua` | leer | Waffenschein war für $5.000 ohne Prüfung bei Ammu-Nation kaufbar; Lizenzen laufen über `ds_dokumente` |
