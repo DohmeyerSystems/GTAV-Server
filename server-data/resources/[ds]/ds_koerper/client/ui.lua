@@ -186,3 +186,64 @@ end)
 
 -- Medizin-Items im Inventar benutzen → Körper-Ansicht öffnen (dort Zone wählen und behandeln)
 exports('oeffnen', function() CreateThread(function() open() end) end)
+
+---------------------------------------------------------------------------
+-- Körper-Panel im Inventar (ox_inventory, Override): Daten liefern und Aktionen ausführen
+---------------------------------------------------------------------------
+
+local function inventarRefresh() TriggerEvent('ds_koerper:client:inventarRefresh') end
+
+exports('InventarDaten', function()
+    local data = laden()
+    if not data then return false end
+    return {
+        zustand = data.zustand, behandlungen = data.behandlungen, kleidung = kleidung(),
+        zonen = Config.Zonen, arten = Config.Arten, jetzt = GetCloudTimeAsInt(),
+    }
+end)
+
+AddEventHandler('ds_koerper:client:inventarAktion', function(data)
+    if type(data) ~= 'table' then return end
+    CreateThread(function()
+        if data.typ == 'ausziehen' then
+            lib.requestAnimDict('clothingshirt')
+            TaskPlayAnim(cache.ped, 'clothingshirt', 'try_shirt_positive_d', 8.0, -8.0, 1500, 49, 0, false, false, false)
+            local ok, msg = lib.callback.await('ds_koerper:server:ausziehen', false, data.key)
+            if not ok then notify(msg or 'Nicht möglich.', 'error') end
+        elseif data.typ == 'anziehen' then
+            lib.requestAnimDict('clothingshirt')
+            TaskPlayAnim(cache.ped, 'clothingshirt', 'try_shirt_positive_d', 8.0, -8.0, 1500, 49, 0, false, false, false)
+            local ok, msg = lib.callback.await('ds_koerper:server:anziehenSlot', false, data.slot)
+            if not ok then notify(msg or 'Nicht möglich.', 'error') end
+        elseif data.typ == 'behandeln' or data.typ == 'itemAufZone' then
+            local key, zone, index = data.key, data.zone, data.index
+            if data.typ == 'itemAufZone' then
+                -- passende Selbstbehandlung zum Item suchen und auf die erste passende Verletzung der Zone anwenden
+                local liste = Zustand and Zustand.z and Zustand.z[zone] or {}
+                for _, b in ipairs(Config.Behandlungen) do
+                    if b.wer == 'selbst' and b.item == data.name then
+                        if b.global then key, index = b.key, nil break end
+                        for i, v in ipairs(liste) do
+                            if b.arten[v.a] then key, index = b.key, i break end
+                        end
+                        if key then break end
+                    end
+                end
+                if not key then return notify('Damit lässt sich hier nichts behandeln.', 'error') end
+            end
+            local b
+            for _, x in ipairs(Config.Behandlungen) do if x.key == key then b = x break end end
+            if not b then return end
+            if lib.progressBar({ duration = b.dauer or 4000, label = ('%s …'):format(b.label), canCancel = true,
+                disable = { move = true, car = true, combat = true }, anim = { dict = 'clothingtie', clip = 'try_tie_neutral_a', flag = 49 } }) then
+                local ok, msg = lib.callback.await('ds_koerper:server:behandeln', false, nil, key, zone, index)
+                notify(msg or (ok and 'Erledigt.' or 'Nicht möglich.'), ok and 'success' or 'error')
+            end
+        end
+        Wait(300)
+        inventarRefresh()
+    end)
+end)
+
+AddStateBagChangeHandler('ds_koerper', ('player:%s'):format(cache.serverId), function() SetTimeout(100, inventarRefresh) end)
+RegisterNetEvent('ds_koerper:client:kleidung', function() SetTimeout(200, inventarRefresh) end)

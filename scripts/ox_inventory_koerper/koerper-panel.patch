@@ -1,0 +1,214 @@
+diff --git a/web/src/components/inventory/BodyPanel.tsx b/web/src/components/inventory/BodyPanel.tsx
+new file mode 100644
+index 0000000..5fdcc98
+--- /dev/null
++++ b/web/src/components/inventory/BodyPanel.tsx
+@@ -0,0 +1,152 @@
++// [ds_koerper] Körper-Panel im Inventar: Kleidung (Klick = ausziehen, Kleidungsstück hierher ziehen = anziehen),
++// Verletzungen je Körperzone (Medizin auf eine Zone ziehen = behandeln). Daten kommen von ds_koerper.
++import React, { useState } from 'react';
++import { useDrop } from 'react-dnd';
++import useNuiEvent from '../../hooks/useNuiEvent';
++import { fetchNui } from '../../utils/fetchNui';
++import type { DragSource } from '../../typings';
++
++type Verletzung = { a: string; s: number; b?: boolean; v?: boolean; g?: string };
++type Behandlung = { key: string; label: string; global?: boolean; arten?: Record<string, number>; itemLabel: string; vorhanden: number; item: string };
++type Kleidung = { key: string; label: string; gruppe: string; an: boolean };
++type KoerperDaten = {
++  zustand: { z: Record<string, Verletzung[]>; blut: number; sm?: number };
++  behandlungen: Behandlung[];
++  kleidung?: Kleidung[];
++  zonen: { key: string; label: string }[];
++  arten: Record<string, { label: string; heilt?: number }>;
++  jetzt: number;
++};
++
++const STUFE = ['', 'leicht', 'mittel', 'schwer'];
++const LINKS = ['Kopf', 'Oberkörper'];
++
++const ZONEN: { key: string; el: 'ellipse' | 'path'; props: Record<string, string | number> }[] = [
++  { key: 'kopf', el: 'ellipse', props: { cx: 100, cy: 42, rx: 27, ry: 33 } },
++  { key: 'brust', el: 'path', props: { d: 'M66 92 Q100 82 134 92 L141 168 Q100 178 59 168 Z' } },
++  { key: 'bauch', el: 'path', props: { d: 'M60 172 Q100 182 140 172 L135 246 Q100 258 65 246 Z' } },
++  { key: 'arm_r', el: 'path', props: { d: 'M62 96 L46 102 Q34 150 24 214 L30 262 L45 260 L50 216 Q58 170 64 140 Z' } },
++  { key: 'arm_l', el: 'path', props: { d: 'M138 96 L154 102 Q166 150 176 214 L170 262 L155 260 L150 216 Q142 170 136 140 Z' } },
++  { key: 'bein_r', el: 'path', props: { d: 'M66 250 Q83 258 98 258 L95 438 L72 440 Q66 340 66 250 Z' } },
++  { key: 'bein_l', el: 'path', props: { d: 'M134 250 Q117 258 102 258 L105 438 L128 440 Q134 340 134 250 Z' } },
++];
++
++const send = (data: Record<string, unknown>) => fetchNui('dsKoerper', data);
++
++const Zone: React.FC<{ z: (typeof ZONEN)[number]; cls: string; onClick: () => void }> = ({ z, cls, onClick }) => {
++  const [{ isOver }, drop] = useDrop<DragSource, void, { isOver: boolean }>(() => ({
++    accept: 'SLOT',
++    collect: (m) => ({ isOver: m.isOver() }),
++    canDrop: (source) => source.inventory === 'player',
++    drop: (source) => {
++      send({ typ: 'itemAufZone', slot: source.item.slot, name: source.item.name, zone: z.key });
++    },
++  }), [z.key]);
++  const props = { ...z.props, className: `ds-zone ${cls}${isOver ? ' over' : ''}`, onClick, ref: drop as unknown as React.Ref<SVGPathElement & SVGEllipseElement> };
++  return z.el === 'ellipse' ? <ellipse {...(props as any)} /> : <path {...(props as any)} />;
++};
++
++const KleidungSlot: React.FC<{ k: Kleidung }> = ({ k }) => {
++  const [{ isOver }, drop] = useDrop<DragSource, void, { isOver: boolean }>(() => ({
++    accept: 'SLOT',
++    collect: (m) => ({ isOver: m.isOver() }),
++    canDrop: (source) => source.inventory === 'player' && source.item.name === 'kleidungsstueck',
++    drop: (source) => {
++      send({ typ: 'anziehen', slot: source.item.slot });
++    },
++  }), []);
++  return (
++    <div
++      ref={drop as unknown as React.Ref<HTMLDivElement>}
++      className={`ds-kl${k.an ? ' an' : ''}${isOver ? ' over' : ''}`}
++      title={k.an ? 'Klicken zum Ausziehen' : 'Kleidungsstück hierher ziehen'}
++      onClick={() => k.an && send({ typ: 'ausziehen', key: k.key })}
++    >
++      <span className="n">{k.label}</span>
++      <span className="s">{k.an ? 'ausziehen' : '–'}</span>
++    </div>
++  );
++};
++
++const BodyPanel: React.FC = () => {
++  const [data, setData] = useState<KoerperDaten | false>(false);
++  const [zone, setZone] = useState<string | null>(null);
++  useNuiEvent<KoerperDaten | false>('dsKoerper', setData);
++  if (!data) return null;
++
++  const inj = (key: string) => (data.zustand?.z || {})[key] || [];
++  const schwere = (key: string) => inj(key).reduce((m, v) => Math.max(m, v.s), 0);
++  const blutet = (key: string) => inj(key).some((v) => v.b && !v.v);
++  const zl = (key: string) => data.zonen.find((z) => z.key === key)?.label || key;
++  const blut = Math.round(data.zustand?.blut ?? 100);
++  const links = (data.kleidung || []).filter((k) => LINKS.includes(k.gruppe));
++  const rechts = (data.kleidung || []).filter((k) => !LINKS.includes(k.gruppe));
++  const sel = zone || data.zonen.find((z) => inj(z.key).length)?.key || null;
++  const global = data.behandlungen.filter((b) => b.global);
++
++  return (
++    <div className="ds-body">
++      <div className="ds-head">
++        <span>Körper</span>
++        <span className={blut < 60 ? 'warn' : ''}>Blut {blut}%</span>
++      </div>
++      <div className="ds-main">
++        <div className="ds-col">{links.map((k) => <KleidungSlot key={k.key} k={k} />)}</div>
++        <svg viewBox="0 0 200 470" className="ds-svg">
++          <rect className="ds-neck" x="90" y="74" width="20" height="16" rx="6" />
++          {ZONEN.map((z) => {
++            const s = schwere(z.key);
++            const cls = `${s ? 's' + s : ''}${blutet(z.key) ? ' blutet' : ''}${sel === z.key ? ' sel' : ''}`;
++            return <Zone key={z.key} z={z} cls={cls} onClick={() => setZone(z.key)} />;
++          })}
++        </svg>
++        <div className="ds-col">{rechts.map((k) => <KleidungSlot key={k.key} k={k} />)}</div>
++      </div>
++      <div className="ds-info">
++        {sel ? (
++          <>
++            <div className="ds-zt">{zl(sel)}</div>
++            {inj(sel).length === 0 && <div className="ds-empty">Keine Verletzungen</div>}
++            {inj(sel).map((v, i) => {
++              const art = data.arten[v.a]?.label || v.a;
++              const opts = data.behandlungen.filter((b) => !b.global && b.arten && b.arten[v.a] !== undefined);
++              return (
++                <div key={i} className={`ds-inj s${v.s}`}>
++                  <div className="t">
++                    {art} ({STUFE[v.s]}){v.b && !v.v ? ' · blutet' : ''}{v.v ? ' · versorgt' : ''}{v.g === 'gips' ? ' · Gips' : ''}{v.g === 'schiene' ? ' · geschient' : ''}
++                  </div>
++                  <div className="acts">
++                    {opts.map((b) => {
++                      const max = b.arten![v.a];
++                      const zuSchwer = v.s > max;
++                      return (
++                        <button key={b.key} disabled={zuSchwer || b.vorhanden < 1} title={zuSchwer ? 'Zu schwer – Arzt/Krankenhaus' : `${b.itemLabel} (${b.vorhanden})`}
++                          onClick={() => send({ typ: 'behandeln', key: b.key, zone: sel, index: i + 1 })}>
++                          {b.label}
++                        </button>
++                      );
++                    })}
++                    {opts.length === 0 && <span className="ds-empty">Nur ärztlich behandelbar</span>}
++                  </div>
++                </div>
++              );
++            })}
++          </>
++        ) : (
++          <div className="ds-empty">Unverletzt. Kleidung anklicken zum Ausziehen, Kleidungsstücke auf den Körper ziehen.</div>
++        )}
++        {global.length > 0 && (
++          <div className="acts global">
++            {global.map((b) => (
++              <button key={b.key} disabled={b.vorhanden < 1} title={`${b.itemLabel} (${b.vorhanden})`} onClick={() => send({ typ: 'behandeln', key: b.key })}>
++                {b.label}
++              </button>
++            ))}
++          </div>
++        )}
++      </div>
++    </div>
++  );
++};
++
++export default BodyPanel;
+diff --git a/web/src/components/inventory/index.tsx b/web/src/components/inventory/index.tsx
+index b2226b1..5950841 100644
+--- a/web/src/components/inventory/index.tsx
++++ b/web/src/components/inventory/index.tsx
+@@ -13,6 +13,7 @@ import { closeTooltip } from '../../store/tooltip';
+ import InventoryContext from './InventoryContext';
+ import { closeContextMenu } from '../../store/contextMenu';
+ import Fade from '../utils/transitions/Fade';
++import BodyPanel from './BodyPanel'; // [ds_koerper]
+ 
+ const Inventory: React.FC = () => {
+   const [inventoryVisible, setInventoryVisible] = useState(false);
+@@ -44,6 +45,7 @@ const Inventory: React.FC = () => {
+     <>
+       <Fade in={inventoryVisible}>
+         <div className="inventory-wrapper">
++          <BodyPanel />
+           <LeftInventory />
+           <InventoryControl />
+           <RightInventory />
+diff --git a/web/src/index.scss b/web/src/index.scss
+index c19acc2..4eb2b21 100644
+--- a/web/src/index.scss
++++ b/web/src/index.scss
+@@ -562,3 +562,31 @@ body.inv-dragging {
+   transform: translateY(200px);
+   transition: all 200ms;
+ }
++
++// [ds_koerper] Körper-Panel
++.ds-body {
++  width: 40vh; height: $containerSize; display: flex; flex-direction: column; gap: 0.8vh;
++  color: $textColor; font-family: $mainFont; font-size: 1.35vh;
++  .ds-head { display: flex; justify-content: space-between; padding: 0.6vh 1vh; background: $secondaryColor; color: #fff; font-weight: 500;
++    .warn { color: #ff6b6b; } }
++  .ds-main { display: grid; grid-template-columns: 1fr 15vh 1fr; gap: 0.6vh; flex: 1; min-height: 0; align-items: center; }
++  .ds-col { display: flex; flex-direction: column; gap: 0.4vh; }
++  .ds-kl { background: $secondaryColor; padding: 0.5vh 0.7vh; cursor: pointer; border-left: 0.3vh solid transparent; transition: 150ms;
++    .n { display: block; color: #fff; font-size: 1.2vh; } .s { font-size: 1vh; opacity: .6; }
++    &.an { border-left-color: #3ee08f; } &:hover { background: $secondaryColorHighlight; } &.over { background: rgba(62, 224, 143, .25); } }
++  .ds-svg { width: 100%; height: 100%; max-height: 38vh; }
++  .ds-neck { fill: rgba(255, 255, 255, .12); }
++  .ds-zone { fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .25); stroke-width: 1.2; cursor: pointer; transition: fill 200ms;
++    &:hover, &.over { stroke: #22d3ee; stroke-width: 2.4; } &.sel { stroke: #fff; stroke-width: 2.4; }
++    &.s1 { fill: rgba(255, 209, 102, .6); } &.s2 { fill: rgba(255, 159, 67, .7); } &.s3 { fill: rgba(255, 77, 94, .8); }
++    &.blutet { animation: ds-bleed 1.4s ease-in-out infinite; } }
++  .ds-info { background: $secondaryColor; padding: 0.8vh; max-height: 16vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6vh; }
++  .ds-zt { color: #fff; font-weight: 500; }
++  .ds-empty { opacity: .6; font-size: 1.15vh; }
++  .ds-inj { border-left: 0.3vh solid #ffd166; padding-left: 0.6vh; &.s2 { border-color: #ff9f43; } &.s3 { border-color: #ff4d5e; }
++    .t { font-size: 1.2vh; margin-bottom: 0.3vh; } }
++  .acts { display: flex; flex-wrap: wrap; gap: 0.4vh; }
++  .acts button { font-size: 1.1vh; padding: 0.4vh 0.7vh; border: none; color: #fff; background: $secondaryColorHighlight; cursor: pointer;
++    &:disabled { opacity: .35; cursor: default; } &:hover:not(:disabled) { background: #3d6b8a; } }
++}
++@keyframes ds-bleed { 50% { fill: rgba(200, 0, 30, .9); } }

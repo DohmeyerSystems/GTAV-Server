@@ -107,33 +107,46 @@ lib.callback.register('ds_koerper:server:ausziehen', function(src, key)
     return true, ('%s ausgezogen – liegt im Inventar.'):format(slot.label)
 end)
 
----Kleidungsstück anziehen (Item benutzen); was dort getragen wird, kommt ins Inventar
-exports('kleidung', function(event, item, inventory, slotIndex)
-    if event ~= 'usingItem' then return end
-    local src = inventory.id
-    local meta = item.metadata or {}
+---Kleidungsstück anziehen; was dort getragen wird, kommt ins Inventar
+---@return boolean ok, string? fehler
+local function anziehen(src, meta)
+    meta = meta or {}
     local slot = SLOTS[meta.slot or '']
     local p = getPlayer(src)
-    if not p or not slot or type(meta.drawable) ~= 'number' then return false end
+    if not p or not slot or type(meta.drawable) ~= 'number' then return false, 'Das ist kein Kleidungsstück.' end
     local skin, model = getSkin(p.PlayerData.citizenid)
-    if not skin then return false end
-    if meta.model ~= model then
-        lib.notify(src, { title = 'Kleidung', description = 'Das passt dir nicht (anderer Schnitt).', type = 'error' })
-        return false
-    end
+    if not skin then return false, 'Aussehen nicht gefunden.' end
+    if meta.model ~= model then return false, 'Das passt dir nicht (anderer Schnitt).' end
     local g = geschlecht(model)
     local alt = getragen(skin, slot, g)
     if alt then
         local altMeta = itemFuer(slot, alt, model)
-        if not exports.ox_inventory:CanCarryItem(src, Config.KleidungItem, 1, altMeta) then
-            lib.notify(src, { title = 'Kleidung', description = 'Kein Platz für das, was du gerade trägst.', type = 'error' })
-            return false
-        end
+        if not exports.ox_inventory:CanCarryItem(src, Config.KleidungItem, 1, altMeta) then return false, 'Kein Platz für das, was du gerade trägst.' end
         exports.ox_inventory:AddItem(src, Config.KleidungItem, 1, altMeta)
     end
     local changes = setSlot(skin, slot, { drawable = meta.drawable, texture = meta.texture or 0, arme = meta.arme }, g)
     saveSkin(p.PlayerData.citizenid, model, skin)
     TriggerClientEvent('ds_koerper:client:kleidung', src, changes)
+    return true
+end
+
+-- Item benutzen (ox_inventory verbraucht es bei Erfolg)
+exports('kleidung', function(event, item, inventory)
+    if event ~= 'usingItem' then return end
+    local ok, err = anziehen(inventory.id, item.metadata)
+    if not ok then
+        lib.notify(inventory.id, { title = 'Kleidung', description = err, type = 'error' })
+        return false
+    end
+end)
+
+-- Im Inventar auf den Körper gezogen
+lib.callback.register('ds_koerper:server:anziehenSlot', function(src, slotIndex)
+    local item = exports.ox_inventory:GetSlot(src, tonumber(slotIndex) or 0)
+    if not item or item.name ~= Config.KleidungItem then return false, 'Das ist kein Kleidungsstück.' end
+    local ok, err = anziehen(src, item.metadata)
+    if ok then exports.ox_inventory:RemoveItem(src, Config.KleidungItem, 1, nil, item.slot) end
+    return ok, err
 end)
 
 ---Kleidungsladen: ersetzte Teile kommen als Items ins Inventar (statt zu verschwinden)

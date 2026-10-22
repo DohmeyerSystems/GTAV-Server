@@ -28,7 +28,10 @@ server_scripts {
     'init.lua'
 }
 
-client_script 'init.lua'
+client_scripts {
+    'init.lua',
+    'client_ds_koerper.lua', -- [ds_koerper] Körper-Panel im Inventar
+}
 
 ui_page 'web/build/index.html'
 

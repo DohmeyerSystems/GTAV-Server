@@ -44,3 +44,4 @@ Regeln:
 | `[ox]/ox_inventory/data/items.lua`, `shops.lua` | `kleidungsstueck`, Medizin (Pflaster, Verband, Kühlpack, Schmerzmittel, Brandsalbe, Erste-Hilfe-Set, Schiene, Infusion, Nahtset, Gips); Erste Hilfe im 24/7, Behandlungsmaterial im Medizinschrank (auch Krankenhaus) | `ds_koerper` |
 | `[qbx]/qbx_core/shared/jobs.lua` | Neuer Job `krankenhaus` (Typ `ems`) | Arzt/MFA (`ds_koerper`, `ds_karriere`) |
 | `[standalone]/illenium-appearance/server/server.lua` | Im Kleidungsladen ersetzte Teile kommen als Kleidungsstück ins Inventar | `ds_koerper` |
+| `[ox]/ox_inventory/web/build/*`, `fxmanifest.lua`, `client_ds_koerper.lua` | Inventar-Oberfläche mit **Körper-Panel** (Kleidung, Verletzungen, Drag & Drop) – neu gebaut aus dem Upstream-Quellcode + `scripts/ox_inventory_koerper/koerper-panel.patch` | Körper soll im Standard-Inventar sein. **Nach jedem ox_inventory-Update:** `bash scripts/build_ox_inventory_ui.sh` |
