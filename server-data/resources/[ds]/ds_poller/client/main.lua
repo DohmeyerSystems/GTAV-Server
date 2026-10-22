@@ -71,25 +71,39 @@ local function aufbauen(id, g)
     local w = { sig = json.encode(g.poller), ents = {}, basis = {}, hoehe = {}, hides = {}, versteckt = {}, unten = g.unten }
     welt[id] = w
     for i, p in ipairs(g.poller) do
-        local model = tonumber(p.hash) or joaat(p.model)
-        if not IsModelInCdimage(model) and p.model then model = joaat(p.model) end
-        if not IsModelInCdimage(model) then
-            print(('[ds_poller] Modell %s (%s) nicht gefunden – Poller %d der Gruppe „%s“ wird nicht angezeigt'):format(tostring(p.model), tostring(p.hash), i, g.name))
-        else
-            lib.requestModel(model)
-            if p.ersetzt then
-                -- fester Poller der Karte an dieser Stelle wird ausgeblendet (kartenPollerAusblenden) und durch einen beweglichen ersetzt
-                w.hides[i] = { x = p.x, y = p.y, z = p.z, model = model }
+        local original = tonumber(p.hash) or joaat(p.model)
+        if not IsModelInCdimage(original) and p.model then original = joaat(p.model) end
+        -- Objekt erzeugen; manche MLO-Modelle lassen sich nicht einzeln erzeugen → Ersatz: normaler GTA-Poller
+        local e, model = 0, nil
+        for _, m in ipairs({ original, joaat(L.Modell) }) do
+            if IsModelInCdimage(m) and pcall(lib.requestModel, m, 5000) then
+                local min, max = GetModelDimensions(m)
+                local hoehe = (max.z - min.z) + 0.05
+                local z = g.unten and p.z - hoehe or p.z
+                e = CreateObjectNoOffset(m, p.x, p.y, z, false, true, false)
+                if e == 0 then e = CreateObject(m, p.x, p.y, z, false, true, false) end
+                SetModelAsNoLongerNeeded(m)
+                if e ~= 0 then
+                    model, w.hoehe[i] = m, hoehe
+                    break
+                end
             end
-            local min, max = GetModelDimensions(model)
-            w.hoehe[i] = (max.z - min.z) + 0.05
+        end
+        if e == 0 then
+            -- nichts ausblenden: der Karten-Poller bleibt sichtbar
+            print(('[ds_poller] Poller %d der Gruppe „%s“ konnte nicht erzeugt werden (Modell %s / %s)'):format(i, g.name, tostring(p.model), tostring(p.hash)))
+        else
+            if model ~= original then
+                print(('[ds_poller] Modell %s lässt sich nicht als Objekt erzeugen – Ersatz %s (Poller %d, „%s“)'):format(tostring(p.model), L.Modell, i, g.name))
+            end
+            if p.ersetzt then
+                -- fester Poller der Karte an dieser Stelle wird ausgeblendet (kartenPollerAusblenden) und durch den beweglichen ersetzt
+                w.hides[i] = { x = p.x, y = p.y, z = p.z, model = original }
+            end
             w.basis[i] = vec3(p.x, p.y, p.z)
-            local z = g.unten and p.z - w.hoehe[i] or p.z
-            local e = CreateObjectNoOffset(model, p.x, p.y, z, false, true, false)
             SetEntityHeading(e, p.w or 0.0)
             FreezeEntityPosition(e, true)
             SetEntityCollision(e, not g.unten, not g.unten)
-            SetModelAsNoLongerNeeded(model)
             w.ents[i] = e
             exports.ox_target:addLocalEntity(e, { {
                 name = 'ds_poller', icon = 'fa-solid fa-road-barrier', label = ('Poller hoch/runter (%s)'):format(g.name), distance = 3.0,
