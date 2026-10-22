@@ -1,0 +1,301 @@
+-- Versenkbare Poller: Objekte in der Nähe erzeugen, Hoch-/Runterfahren animieren, Steuerung per Taste/Radialmenü/ox_target
+
+local welt = {} -- [id] = { sig, ents = {}, basis = {}, hoehe = {}, hides = {}, unten, laeuft }
+local L = Config
+
+local function notify(msg, kind) lib.notify({ title = 'Poller', description = msg, type = kind or 'inform' }) end
+local function gruppen() return GlobalState.ds_poller or {} end
+
+---Darf ich diese Gruppe schalten? (Server prüft erneut)
+local function darf(g)
+    local job = (exports.qbx_core:GetPlayerData() or {}).job
+    if not job then return false end
+    local mind = g.jobs and g.jobs[job.name]
+    if mind == nil or (job.grade and job.grade.level or 0) < mind then return false end
+    return not L.NurImDienst or job.onduty
+end
+
+local function abstand(g)
+    local c, best = GetEntityCoords(cache.ped), math.huge
+    for _, p in ipairs(g.poller or {}) do
+        local d = #(c - vec3(p.x, p.y, p.z))
+        if d < best then best = d end
+    end
+    return best
+end
+
+---------------------------------------------------------------------------
+-- Objekte
+---------------------------------------------------------------------------
+
+local schalten -- forward
+
+local function abbauen(id)
+    local w = welt[id]
+    if not w then return end
+    for i, e in pairs(w.ents) do
+        if DoesEntityExist(e) then
+            exports.ox_target:removeLocalEntity(e, 'ds_poller')
+            DeleteEntity(e)
+        end
+        local h = w.hides[i]
+        if h then RemoveModelHide(h.x, h.y, h.z, 0.6, h.model, false) end
+    end
+    welt[id] = nil
+end
+
+local function aufbauen(id, g)
+    abbauen(id)
+    local w = { sig = json.encode(g.poller), ents = {}, basis = {}, hoehe = {}, hides = {}, unten = g.unten }
+    welt[id] = w
+    for i, p in ipairs(g.poller) do
+        local model = joaat(p.model)
+        if IsModelInCdimage(model) then
+            lib.requestModel(model)
+            if p.ersetzt then
+                -- fester Poller der Karte an dieser Stelle wird ausgeblendet und durch einen beweglichen ersetzt
+                CreateModelHideExcludingScriptObjects(p.x, p.y, p.z, 0.6, model, true)
+                w.hides[i] = { x = p.x, y = p.y, z = p.z, model = model }
+            end
+            local min, max = GetModelDimensions(model)
+            w.hoehe[i] = (max.z - min.z) + 0.05
+            w.basis[i] = vec3(p.x, p.y, p.z)
+            local z = g.unten and p.z - w.hoehe[i] or p.z
+            local e = CreateObjectNoOffset(model, p.x, p.y, z, false, false, false)
+            SetEntityHeading(e, p.w or 0.0)
+            FreezeEntityPosition(e, true)
+            SetEntityCollision(e, not g.unten, not g.unten)
+            SetModelAsNoLongerNeeded(model)
+            w.ents[i] = e
+            exports.ox_target:addLocalEntity(e, { {
+                name = 'ds_poller', icon = 'fa-solid fa-road-barrier', label = ('Poller hoch/runter (%s)'):format(g.name), distance = 3.0,
+                canInteract = function() return darf(g) end,
+                onSelect = function() schalten(id) end,
+            } })
+        end
+    end
+end
+
+---Poller einer Gruppe hoch- oder runterfahren (Animation über Config.Dauer)
+local function fahren(id, zielUnten)
+    local w = welt[id]
+    if not w or w.unten == zielUnten then return end
+    w.unten = zielUnten
+    w.laeuft = (w.laeuft or 0) + 1
+    local lauf = w.laeuft
+    local erst = next(w.basis) and w.basis[next(w.basis)]
+    if erst then PlaySoundFromCoord(-1, 'Beep_Red', erst.x, erst.y, erst.z, 'DLC_HEIST_HACKING_SNAKE_SOUNDS', false, 25, false) end
+    CreateThread(function()
+        local start = {}
+        for i, e in pairs(w.ents) do
+            start[i] = GetEntityCoords(e).z
+            if not zielUnten then SetEntityCollision(e, true, true) end -- hochfahren: sofort fest
+        end
+        local t0 = GetGameTimer()
+        while true do
+            if not welt[id] or welt[id].laeuft ~= lauf then return end
+            local t = math.min(1.0, (GetGameTimer() - t0) / L.Dauer)
+            local k = t * t * (3 - 2 * t) -- weich anfahren und abbremsen
+            for i, e in pairs(w.ents) do
+                local b = w.basis[i]
+                local ziel = zielUnten and b.z - w.hoehe[i] or b.z
+                SetEntityCoordsNoOffset(e, b.x, b.y, start[i] + (ziel - start[i]) * k, false, false, false)
+            end
+            if t >= 1.0 then break end
+            Wait(0)
+        end
+        if zielUnten then
+            for _, e in pairs(w.ents) do SetEntityCollision(e, false, false) end -- unten: drüberfahren ohne Ruckeln
+        end
+    end)
+end
+
+AddStateBagChangeHandler('ds_poller', 'global', function(_, _, wert)
+    for id, g in pairs(wert or {}) do
+        local w = welt[id]
+        if w and w.sig == json.encode(g.poller) then fahren(id, g.unten) end
+    end
+end)
+
+---------------------------------------------------------------------------
+-- Steuerung
+---------------------------------------------------------------------------
+
+schalten = function(id)
+    local ok, msg = lib.callback.await('ds_poller:server:schalten', false, id)
+    if ok then notify(msg == 'runter' and 'Poller fahren runter.' or 'Poller fahren hoch.', 'success')
+    else notify(msg or 'Nicht möglich.', 'error') end
+end
+
+---nächste Gruppe in Reichweite, die ich schalten darf
+local function naechste()
+    local best, bd = nil, L.Reichweite
+    for id, g in pairs(gruppen()) do
+        if #(g.poller or {}) > 0 and darf(g) then
+            local d = abstand(g)
+            if d <= bd then best, bd = id, d end
+        end
+    end
+    return best
+end
+
+lib.addKeybind({
+    name = 'ds_poller',
+    description = 'Poller in der Nähe hoch/runter fahren (auch im Fahrzeug)',
+    defaultKey = L.Taste,
+    onPressed = function()
+        local id = naechste()
+        if id then schalten(id) end
+    end,
+})
+
+-- Objekte nachladen und Radialmenü-Eintrag (Z) in Reichweite
+CreateThread(function()
+    local radial = false
+    while true do
+        local gs = gruppen()
+        for id, g in pairs(gs) do
+            local nah = #(g.poller or {}) > 0 and abstand(g) < L.Ladeabstand
+            local w = welt[id]
+            if nah and (not w or w.sig ~= json.encode(g.poller)) then aufbauen(id, g)
+            elseif not nah and w then abbauen(id) end
+        end
+        for id in pairs(welt) do if not gs[id] then abbauen(id) end end
+        local id = naechste()
+        if id and not radial then
+            lib.addRadialItem({ id = 'ds_poller', icon = 'road-barrier', label = 'Poller', onSelect = function() local n = naechste() if n then schalten(n) end end })
+            radial = true
+        elseif not id and radial then
+            lib.removeRadialItem('ds_poller')
+            radial = false
+        end
+        Wait(1000)
+    end
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    for id in pairs(welt) do abbauen(id) end
+end)
+
+---------------------------------------------------------------------------
+-- Einrichten (/poller, Team)
+---------------------------------------------------------------------------
+
+local menue -- forward
+
+---Vorhandenen Poller der Karte anvisieren (LMB übernehmen, RMB abbrechen)
+local function anvisieren()
+    lib.showTextUI('Poller anvisieren  \n[LMB] übernehmen  \n[RMB] abbrechen', { icon = 'crosshairs' })
+    local letzte = 0
+    while true do
+        DisablePlayerFiring(cache.playerId, true)
+        DisableControlAction(0, 24, true)
+        DisableControlAction(0, 25, true)
+        local hit, e, c = lib.raycast.cam(16, 4, 30)
+        if letzte ~= e and letzte ~= 0 and DoesEntityExist(letzte) then SetEntityDrawOutline(letzte, false) end
+        letzte = 0
+        if hit and e and e > 0 and GetEntityType(e) == 3 then
+            SetEntityDrawOutline(e, true)
+            letzte = e
+            if IsDisabledControlJustPressed(0, 24) then
+                SetEntityDrawOutline(e, false)
+                lib.hideTextUI()
+                local p = GetEntityCoords(e)
+                return { x = p.x, y = p.y, z = p.z, w = GetEntityHeading(e), model = GetEntityArchetypeName(e), hash = GetEntityModel(e) }
+            end
+        elseif hit and c then
+            DrawMarker(28, c.x, c.y, c.z, 0, 0, 0, 0, 0, 0, 0.15, 0.15, 0.15, 255, 60, 60, 120, false, false, 0, false, false, false, false)
+        end
+        if IsDisabledControlJustPressed(0, 25) then
+            if letzte ~= 0 then SetEntityDrawOutline(letzte, false) end
+            lib.hideTextUI()
+            return nil
+        end
+        Wait(0)
+    end
+end
+
+local function gruppeMenue(id)
+    local g = gruppen()[id]
+    if not g then return menue() end
+    local function antwort(ok, msg, weiter)
+        notify(msg or (ok and 'Gespeichert.' or 'Nicht möglich.'), ok and 'success' or 'error')
+        SetTimeout(300, function() if weiter then weiter() end end)
+    end
+    local jobsText = {}
+    for job, rang in pairs(g.jobs or {}) do jobsText[#jobsText + 1] = rang > 0 and ('%s:%d'):format(job, rang) or job end
+    local options = {
+        { title = ('%d Poller · %s'):format(#g.poller, g.unten and 'unten' or 'oben'), description = 'Berechtigt: ' .. (next(jobsText) and table.concat(jobsText, ', ') or 'niemand'), icon = 'circle-info', disabled = true },
+        { title = 'Vorhandenen Poller übernehmen', description = 'Festen Poller der Karte anvisieren: er wird ausgeblendet und durch einen beweglichen ersetzt', icon = 'crosshairs', onSelect = function()
+            local p = anvisieren()
+            if not p then return gruppeMenue(id) end
+            if not p.model or p.model == '' then return antwort(false, 'Modellname des Objekts nicht lesbar – „Neuen Poller hier setzen“ nutzen.', function() gruppeMenue(id) end) end
+            p.ersetzt = true
+            antwort(lib.callback.await('ds_poller:server:pollerHinzufuegen', false, id, p), ('Poller übernommen (%s).'):format(p.model), function() gruppeMenue(id) end)
+        end },
+        { title = 'Neuen Poller hier setzen', description = ('Modell %s an deiner Position, Blickrichtung zählt'):format(L.Modell), icon = 'plus', onSelect = function()
+            local input = lib.inputDialog('Neuer Poller', { { type = 'input', label = 'Modell', default = L.Modell, required = true } })
+            if not input then return gruppeMenue(id) end
+            if not IsModelInCdimage(joaat(input[1])) then return antwort(false, 'Unbekanntes Modell.', function() gruppeMenue(id) end) end
+            local c = GetEntityCoords(cache.ped)
+            local ok, boden = GetGroundZFor_3dCoord(c.x, c.y, c.z + 1.0, false)
+            antwort(lib.callback.await('ds_poller:server:pollerHinzufuegen', false, id,
+                { x = c.x, y = c.y, z = ok and boden or c.z - 1.0, w = GetEntityHeading(cache.ped), model = input[1] }), nil, function() gruppeMenue(id) end)
+        end },
+        { title = 'Nächsten Poller entfernen', icon = 'trash', onSelect = function()
+            local c, best, bd = GetEntityCoords(cache.ped), nil, 5.0
+            for i, p in ipairs(g.poller) do
+                local d = #(c - vec3(p.x, p.y, p.z))
+                if d < bd then best, bd = i, d end
+            end
+            if not best then return antwort(false, 'Kein Poller dieser Gruppe innerhalb von 5 m.', function() gruppeMenue(id) end) end
+            antwort(lib.callback.await('ds_poller:server:pollerEntfernen', false, id, best), 'Poller entfernt.', function() gruppeMenue(id) end)
+        end },
+        { title = 'Name / berechtigte Jobs ändern', icon = 'user-shield', onSelect = function()
+            local input = lib.inputDialog(g.name, {
+                { type = 'input', label = 'Name', default = g.name, required = true },
+                { type = 'input', label = 'Jobs (Komma, optional :Mindestrang)', default = table.concat(jobsText, ', '), description = 'z. B. police, bcso, sasp:2' },
+            })
+            if not input then return gruppeMenue(id) end
+            antwort(lib.callback.await('ds_poller:server:gruppeAendern', false, id, input[1], input[2]), nil, function() gruppeMenue(id) end)
+        end },
+        { title = 'Testen: hoch/runter', icon = 'arrows-up-down', onSelect = function() schalten(id) end },
+        { title = 'Gruppe löschen', icon = 'ban', onSelect = function()
+            if lib.alertDialog({ header = 'Löschen', content = ('Gruppe **%s** mit allen Pollern löschen?'):format(g.name), centered = true, cancel = true }) ~= 'confirm' then return gruppeMenue(id) end
+            antwort(lib.callback.await('ds_poller:server:gruppeLoeschen', false, id), 'Gruppe gelöscht.', menue)
+        end },
+    }
+    lib.registerContext({ id = 'ds_poller_gruppe', title = g.name, menu = 'ds_poller', options = options })
+    lib.showContext('ds_poller_gruppe')
+end
+
+menue = function()
+    local options = {
+        { title = 'Neue Poller-Gruppe', description = 'Poller, die zusammen fahren (z. B. „Revier Einfahrt“)', icon = 'plus', onSelect = function()
+            local input = lib.inputDialog('Neue Poller-Gruppe', {
+                { type = 'input', label = 'Name', placeholder = 'Revier Einfahrt', required = true },
+                { type = 'input', label = 'Berechtigte Jobs (Komma, optional :Mindestrang)', default = L.StandardJobs },
+            })
+            if not input then return menue() end
+            local ok, id = lib.callback.await('ds_poller:server:gruppeAnlegen', false, input[1], input[2])
+            if not ok then return notify(id or 'Nicht möglich.', 'error') end
+            SetTimeout(300, function() gruppeMenue(id) end)
+        end },
+    }
+    local liste = {}
+    for id, g in pairs(gruppen()) do liste[#liste + 1] = { id = id, g = g } end
+    table.sort(liste, function(a, b) return a.g.name < b.g.name end)
+    for _, e in ipairs(liste) do
+        local d = abstand(e.g)
+        options[#options + 1] = { title = e.g.name, description = ('%d Poller · %s%s'):format(#e.g.poller, e.g.unten and 'unten' or 'oben', d < math.huge and (' · %d m entfernt'):format(math.floor(d)) or ''),
+            icon = 'road-barrier', arrow = true, onSelect = function() gruppeMenue(e.id) end }
+    end
+    lib.registerContext({ id = 'ds_poller', title = 'Versenkbare Poller', options = options })
+    lib.showContext('ds_poller')
+end
+
+RegisterNetEvent('ds_poller:client:menue', function()
+    if GetInvokingResource() then return end
+    menue()
+end)

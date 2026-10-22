@@ -17,6 +17,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **E** | Interaktion an Markierungen, NPCs und Objekten: Autohaus, Zulassungsstelle, Fahrschule, Bürgeramt, Waffenschein, Arbeitsamt, Mietwagen, Polizeirevier (Dienst, Umkleide, Fuhrpark, MDT), Werkstatt, Taxistand, Bushaltestelle, Geldautomat, Bank, Getränkeautomat, Hinsetzen/Aufstehen, Taxi überspringen … | verschiedene |
 | **Z** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
 | **M** | Handy „iFruit 18“ öffnen/schließen (auch per Item im Inventar). Im Handy: Ziffern tippen, **Enter** wählt, **Esc** schließt | ds_handy |
+| **Ende** | Versenkbare Poller in der Nähe hoch/runter (auch im Fahrzeug, nur Berechtigte im Dienst); alternativ Radialmenü (Z) → „Poller“ | ds_poller |
+| `/poller` (Team) | Poller einrichten: Gruppen, Poller setzen oder vorhandene Karten-Poller übernehmen, Berechtigungen | ds_poller |
 | `/pdpunkt` (Team) | Revier-Punkte setzen: Dienst, Umkleide, Waffenkammer, Spinde, Asservaten, MDT, Empfang, Waffenbehörde, Fuhrpark | ds_police |
 | `/plz <PLZ>` · `/adresse` | Wegpunkt zu einer Postleitzahl (ohne Nummer: eigene PLZ) · aktuelle Adresse mit PLZ | ds_karte |
 | **F6** | Spieler-Tablet (Charakter, Rechnungen, Jobs & Karriere, Support, Tasten) | ds_tablet |
