@@ -66,52 +66,88 @@ local function kartenPollerAusblenden(w)
     end
 end
 
+---Objekt (lokal, Skript-Objekt) mit Unterkante auf `boden` erzeugen; 0 wenn das Modell sich nicht erzeugen lässt
+local function erzeugen(m, x, y, boden, unten)
+    if not IsModelInCdimage(m) or not pcall(lib.requestModel, m, 5000) then return 0 end
+    local min, max = GetModelDimensions(m)
+    local hoehe = (max.z - min.z) + 0.05
+    local z = boden - min.z - (unten and hoehe or 0.0)
+    local e = CreateObjectNoOffset(m, x, y, z, false, true, false)
+    if e == 0 then e = CreateObject(m, x, y, z, false, true, false) end
+    SetModelAsNoLongerNeeded(m)
+    return e, hoehe, z + (unten and hoehe or 0.0)
+end
+
 local function aufbauen(id, g)
     abbauen(id)
     local w = { sig = json.encode(g.poller), ents = {}, basis = {}, hoehe = {}, hides = {}, versteckt = {}, unten = g.unten }
     welt[id] = w
+    local n = 0
+    local function teil(e, hoehe, x, y, oben, heading)
+        n += 1
+        SetEntityHeading(e, heading or 0.0)
+        FreezeEntityPosition(e, true)
+        SetEntityCollision(e, not g.unten, not g.unten)
+        w.ents[n], w.hoehe[n], w.basis[n] = e, hoehe, vec3(x, y, oben)
+        exports.ox_target:addLocalEntity(e, { {
+            name = 'ds_poller', icon = 'fa-solid fa-road-barrier', label = ('Poller hoch/runter (%s)'):format(g.name), distance = 3.0,
+            canInteract = function() return darf(g) end,
+            onSelect = function() schalten(id) end,
+        } })
+    end
     for i, p in ipairs(g.poller) do
         local original = tonumber(p.hash) or joaat(p.model)
         if not IsModelInCdimage(original) and p.model then original = joaat(p.model) end
-        -- Objekt erzeugen; manche MLO-Modelle lassen sich nicht einzeln erzeugen → Ersatz: normaler GTA-Poller
-        local e, model = 0, nil
-        for _, m in ipairs({ original, joaat(L.Modell) }) do
-            if IsModelInCdimage(m) and pcall(lib.requestModel, m, 5000) then
-                local min, max = GetModelDimensions(m)
-                local hoehe = (max.z - min.z) + 0.05
-                local z = g.unten and p.z - hoehe or p.z
-                e = CreateObjectNoOffset(m, p.x, p.y, z, false, true, false)
-                if e == 0 then e = CreateObject(m, p.x, p.y, z, false, true, false) end
-                SetModelAsNoLongerNeeded(m)
-                if e ~= 0 then
-                    model, w.hoehe[i] = m, hoehe
-                    break
-                end
-            end
-        end
-        if e == 0 then
-            -- nichts ausblenden: der Karten-Poller bleibt sichtbar
-            print(('[ds_poller] Poller %d der Gruppe „%s“ konnte nicht erzeugt werden (Modell %s / %s)'):format(i, g.name, tostring(p.model), tostring(p.hash)))
+        if IsModelInCdimage(original) then pcall(lib.requestModel, original, 5000) end -- für die Modellmaße
+        local omin = GetModelDimensions(original)
+        local boden = p.z + (omin and omin.z or 0.0) -- Unterkante des Karten-Objekts
+        local e, hoehe, oben = erzeugen(original, p.x, p.y, boden, g.unten)
+        if e ~= 0 then
+            teil(e, hoehe, p.x, p.y, oben, p.w)
+            if p.ersetzt then w.hides[i] = { x = p.x, y = p.y, z = p.z, model = original } end
         else
-            if model ~= original then
-                print(('[ds_poller] Modell %s lässt sich nicht als Objekt erzeugen – Ersatz %s (Poller %d, „%s“)'):format(tostring(p.model), L.Modell, i, g.name))
+            -- Modell lässt sich nicht einzeln erzeugen (z. B. ganze Poller-Reihe als ein Bauteil):
+            -- entlang der längeren Seite einzelne GTA-Poller aufstellen
+            local min, max = GetModelDimensions(original)
+            local lx, ly = max.x - min.x, max.y - min.y
+            local laenge = math.max(lx, ly)
+            local anzahl = (p.ersetzt and laenge > 2.0) and math.floor((laenge - 0.6) / 1.4) + 1 or 1
+            local r = math.rad(p.w or 0.0)
+            local cs, sn = math.cos(r), math.sin(r)
+            local cx, cy = (min.x + max.x) / 2, (min.y + max.y) / 2
+            local ersatz = joaat(L.Modell)
+            local gesetzt = 0
+            for k = 0, anzahl - 1 do
+                local t = anzahl > 1 and (k / (anzahl - 1)) or 0.5
+                local ox, oy = cx, cy
+                if lx >= ly then ox = min.x + 0.3 + (lx - 0.6) * t else oy = min.y + 0.3 + (ly - 0.6) * t end
+                if anzahl == 1 then ox, oy = 0.0, 0.0 end
+                local x, y = p.x + ox * cs - oy * sn, p.y + ox * sn + oy * cs
+                local e2, h2, o2 = erzeugen(ersatz, x, y, boden, g.unten)
+                if e2 ~= 0 then teil(e2, h2, x, y, o2, p.w) gesetzt += 1 end
             end
-            if p.ersetzt then
-                -- fester Poller der Karte an dieser Stelle wird ausgeblendet (kartenPollerAusblenden) und durch den beweglichen ersetzt
-                w.hides[i] = { x = p.x, y = p.y, z = p.z, model = original }
+            if gesetzt > 0 then
+                if p.ersetzt then w.hides[i] = { x = p.x, y = p.y, z = p.z, model = original } end
+                print(('[ds_poller] Modell %s lässt sich nicht als Objekt erzeugen – ersetzt durch %d× %s (Poller %d, „%s“)'):format(tostring(p.model), gesetzt, L.Modell, i, g.name))
+            else
+                -- nichts ausblenden: der Karten-Poller bleibt sichtbar
+                print(('[ds_poller] Poller %d der Gruppe „%s“ konnte nicht erzeugt werden (Modell %s)'):format(i, g.name, tostring(p.model)))
             end
-            w.basis[i] = vec3(p.x, p.y, p.z)
-            SetEntityHeading(e, p.w or 0.0)
-            FreezeEntityPosition(e, true)
-            SetEntityCollision(e, not g.unten, not g.unten)
-            w.ents[i] = e
-            exports.ox_target:addLocalEntity(e, { {
-                name = 'ds_poller', icon = 'fa-solid fa-road-barrier', label = ('Poller hoch/runter (%s)'):format(g.name), distance = 3.0,
-                canInteract = function() return darf(g) end,
-                onSelect = function() schalten(id) end,
-            } })
         end
     end
+end
+
+---Steht ein Fahrzeug auf einem Poller der Gruppe? (zusätzlich zur Server-Prüfung, deckt ganze Reihen ab)
+local function fahrzeugAufPollern(id)
+    local w = welt[id]
+    if not w then return false end
+    for _, v in ipairs(GetGamePool('CVehicle')) do
+        local c = GetEntityCoords(v)
+        for _, b in pairs(w.basis) do
+            if #(vec2(c.x, c.y) - vec2(b.x, b.y)) < 1.6 and math.abs(c.z - b.z) < 3.0 then return true end
+        end
+    end
+    return false
 end
 
 ---Poller einer Gruppe hoch- oder runterfahren (Animation über Config.Dauer)
@@ -160,6 +196,8 @@ end)
 ---------------------------------------------------------------------------
 
 schalten = function(id)
+    local g = gruppen()[id]
+    if g and g.unten and fahrzeugAufPollern(id) then return notify('Ein Fahrzeug steht auf den Pollern – Hochfahren blockiert.', 'error') end
     local ok, msg = lib.callback.await('ds_poller:server:schalten', false, id)
     if ok then notify(msg == 'runter' and 'Poller fahren runter.' or 'Poller fahren hoch.', 'success')
     else notify(msg or 'Nicht möglich.', 'error') end
