@@ -33,8 +33,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .panel {
     position: relative; width: min(1220px, 95vw); height: min(720px, 90vh);
     display: grid; grid-template-columns: 300px 1fr 360px;
-    background: linear-gradient(145deg, rgba(30, 24, 66, .82), rgba(10, 14, 32, .88));
-    border: 1px solid var(--stroke); border-radius: 28px; overflow: hidden; backdrop-filter: blur(22px) saturate(140%);
+    background: linear-gradient(145deg, rgba(30, 24, 66, .93), rgba(10, 14, 32, .96));
+    border: 1px solid var(--stroke); border-radius: 28px; overflow: hidden;
     box-shadow: 0 40px 120px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
     animation: rise .5s cubic-bezier(.2, .8, .2, 1) both;
 }

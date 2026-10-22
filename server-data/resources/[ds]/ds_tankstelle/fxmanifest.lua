@@ -26,4 +26,5 @@ dependencies {
     'ox_lib',
     'ox_fuel',
     'qbx_core',
+    'ox_target',
 }

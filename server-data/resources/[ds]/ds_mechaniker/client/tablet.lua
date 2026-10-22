@@ -153,7 +153,8 @@ RegisterNUICallback('diagnose', function(_, cb)
     if not diag then return cb({ keins = true }) end
     local daten = lib.callback.await('ds_mechaniker:server:diagnose', false, diag.netId, diag.raeder)
     if not daten or daten.fehler then return cb({ fehler = daten and daten.fehler or 'Diagnose nicht möglich.' }) end
-    cb({ fahrzeug = { name = vehicleName(diag.veh), kennzeichen = GetVehicleNumberPlateText(diag.veh), elektro = diag.elektro }, daten = daten })
+    local kraftstoff = GetResourceState('ds_tankstelle') == 'started' and exports.ds_tankstelle:KraftstoffInfo(diag.veh) or nil
+    cb({ fahrzeug = { name = vehicleName(diag.veh), kennzeichen = GetVehicleNumberPlateText(diag.veh), elektro = diag.elektro, kraftstoff = kraftstoff }, daten = daten })
 end)
 
 RegisterNUICallback('verbinden', function(_, cb)

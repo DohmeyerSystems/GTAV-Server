@@ -200,6 +200,13 @@ async function loadDiagnose() {
     $('veh-name').textContent = d.fahrzeug.name;
     $('veh-plate').textContent = d.fahrzeug.kennzeichen;
     $('veh-km').textContent = Math.round(d.daten.km).toLocaleString('de-DE') + ' km';
+    const fuel = $('chip-fuel');
+    const k = d.fahrzeug.kraftstoff;
+    fuel.classList.toggle('hidden', !k);
+    if (k) {
+        fuel.textContent = `⛽ ${k.sorte} · ${k.tank} ${k.einheit} · ${k.stand} %`;
+        fuel.title = k.warnung;
+    }
     const ort = $('chip-ort');
     ort.textContent = d.daten.werkstatt ? 'In der Werkstatt' : 'Unterwegs (mobile Reparatur)';
     ort.className = 'chip ' + (d.daten.werkstatt ? 'ok' : '');

@@ -60,9 +60,8 @@ h1 { font-size: 46px; font-weight: 800; line-height: 1.05; background: linear-gr
 
 /* Glas */
 .glass {
-    background: linear-gradient(145deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04));
+    background: linear-gradient(145deg, rgba(38, 30, 80, .88), rgba(10, 14, 32, .92));
     border: 1px solid var(--stroke);
-    backdrop-filter: blur(22px) saturate(140%);
     box-shadow: 0 24px 60px rgba(4, 2, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .18);
     border-radius: var(--radius);
 }
@@ -147,7 +146,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opaci
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 /* Modal */
-.modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 4, 20, .55); backdrop-filter: blur(6px); animation: appIn .25s; }
+.modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 4, 20, .55); animation: appIn .25s; }
 .modal-box { width: 460px; padding: 30px; text-align: center; border-color: rgba(255, 92, 108, .35); animation: rise .4s both cubic-bezier(.2, .8, .2, 1); }
 .modal-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #ff5c6c, #ff2f7a); box-shadow: 0 10px 30px rgba(255, 92, 108, .45); }
 .modal-box h3 { font-size: 22px; margin-bottom: 8px; }

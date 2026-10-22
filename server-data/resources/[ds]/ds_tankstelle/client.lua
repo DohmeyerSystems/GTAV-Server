@@ -122,3 +122,54 @@ CreateThread(function()
         end
     end
 end)
+
+---------------------------------------------------------------------------
+-- Kraftstoffsorte erkennen: Aufkleber in der Tankklappe (alle) und Diagnose (Mechaniker)
+---------------------------------------------------------------------------
+
+local ART_TEXT = {
+    benzin = { sorte = 'Benzin – Super E10 oder Super Plus', warnung = 'Kein Diesel tanken!', icon = 'gas-pump' },
+    diesel = { sorte = 'Diesel', warnung = 'Kein Benzin tanken!', icon = 'gas-pump' },
+    strom = { sorte = 'Elektro – Ladeanschluss (Schnellladen)', warnung = 'Nur an der Ladesäule laden.', icon = 'charging-station' },
+}
+
+---Kraftstoffart, Tankgröße und Füllstand eines Fahrzeugs
+---@return { art: string, sorte: string, warnung: string, tank: number, einheit: string, stand: number }?
+local function kraftstoffInfo(veh)
+    if not veh or not DoesEntityExist(veh) then return end
+    local art = fuelArt(veh)
+    local tank = art == 'strom' and Config.Akku or (Config.Tank[GetVehicleClass(veh)] or 60)
+    if tank <= 0 then return end
+    local stand = Entity(veh).state.fuel or GetVehicleFuelLevel(veh)
+    return { art = art, sorte = ART_TEXT[art].sorte, warnung = ART_TEXT[art].warnung, tank = tank, einheit = art == 'strom' and 'kWh' or 'L',
+        stand = math.floor(math.max(0, math.min(100, stand or 0)) + 0.5) }
+end
+exports('KraftstoffInfo', kraftstoffInfo)
+
+local function tankklappe(veh)
+    local info = kraftstoffInfo(veh)
+    if not info then return notify('Dieses Fahrzeug hat keinen Tank.', 'inform') end
+    local bone = GetEntityBoneIndexByName(veh, 'petrolcap')
+    local p = bone ~= -1 and GetWorldPositionOfEntityBone(veh, bone) or GetEntityCoords(veh)
+    TaskTurnPedToFaceCoord(cache.ped, p.x, p.y, p.z, 600)
+    Wait(600)
+    if not lib.progressBar({ duration = 1200, label = info.art == 'strom' and 'Ladeklappe öffnen …' or 'Tankklappe öffnen …', canCancel = true,
+        disable = { move = true, car = true, combat = true }, anim = { dict = 'mini@repair', clip = 'fixing_a_ped', flag = 49 } }) then return end
+    lib.alertDialog({
+        header = info.art == 'strom' and 'Ladeklappe' or 'Aufkleber in der Tankklappe', centered = true,
+        content = ('**%s**\n\n%s: %d %s\n\n⚠ %s'):format(info.sorte, info.art == 'strom' and 'Akku' or 'Tankinhalt', info.tank, info.einheit, info.warnung),
+        labels = { confirm = 'Klappe schließen' },
+    })
+end
+
+exports.ox_target:addGlobalVehicle({
+    {
+        name = 'ds_tankklappe', icon = 'fa-solid fa-gas-pump', label = 'Tankklappe ansehen (Kraftstoffsorte)', distance = 2.5,
+        canInteract = function(entity) return not cache.vehicle and not fueling and kraftstoffInfo(entity) ~= nil end,
+        onSelect = function(data) CreateThread(function() tankklappe(data.entity) end) end,
+    },
+})
+
+AddEventHandler('onResourceStop', function(res)
+    if res == GetCurrentResourceName() then exports.ox_target:removeGlobalVehicle({ 'ds_tankklappe' }) end
+end)

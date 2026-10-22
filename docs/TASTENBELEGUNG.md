@@ -27,6 +27,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
 | **E** / Alt-Taste am Verkäufer (24/7, Getränkemarkt, YouTool, Ammu-Nation) | Laden öffnen (Essen, Getränke, Erste Hilfe, Pannen-Notfallset …) | ox_inventory |
+| **Linke Alt-Taste** am Fahrzeug → Tankklappe ansehen | Zeigt, welcher Kraftstoff rein darf (Benzin/Diesel/Strom) und die Tankgröße | ds_tankstelle |
 | `/pannenhilfe` oder **Z** → Pannenhilfe rufen | Mechaniker rufen (Panne/Abschleppen); ist keiner im Dienst, kommt der NPC-Pannendienst | ds_mechaniker |
 | Item **Pannen-Notfallset** benutzen | Notreparatur am Fahrzeug (fahrbereit bis zur Werkstatt), gibt es im 24/7 | ds_mechaniker |
 | **E** in einer LS-Customs-Halle (am Steuer) | Werkstatt-Notdienst (NPC), nur wenn kein Mechaniker im Dienst | ds_mechaniker |

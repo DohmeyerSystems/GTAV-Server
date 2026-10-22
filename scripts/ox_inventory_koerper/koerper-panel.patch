@@ -190,7 +190,7 @@ index b2226b1..5950841 100644
            <InventoryControl />
            <RightInventory />
 diff --git a/web/src/index.scss b/web/src/index.scss
-index c19acc2..a93e159 100644
+index c19acc2..15764ac 100644
 --- a/web/src/index.scss
 +++ b/web/src/index.scss
 @@ -9,7 +9,7 @@ $secondaryColorDark: rgba(12, 12, 12, 0.8);
@@ -202,7 +202,7 @@ index c19acc2..a93e159 100644
  $gridGap: 2px;
  $containerSize: calc(#{$gridRows} * #{$gridSize + 0.22vh} + #{$gridRows} * #{$gridGap});
  
-@@ -562,3 +562,159 @@ body.inv-dragging {
+@@ -562,3 +562,158 @@ body.inv-dragging {
    transform: translateY(200px);
    transition: all 200ms;
  }
@@ -216,7 +216,7 @@ index c19acc2..a93e159 100644
 +$glass: rgba(255, 255, 255, 0.06);
 +$glass2: rgba(255, 255, 255, 0.11);
 +$stroke: rgba(255, 255, 255, 0.14);
-+$card: linear-gradient(150deg, rgba(30, 24, 66, 0.82), rgba(10, 14, 32, 0.86));
++$card: linear-gradient(150deg, rgba(30, 24, 66, 0.93), rgba(10, 14, 32, 0.96));
 +$dsFont: 'Outfit', 'Roboto', 'Segoe UI', sans-serif;
 +$radius: 1.6vh;
 +
@@ -251,7 +251,6 @@ index c19acc2..a93e159 100644
 +  padding: 1.6vh; gap: 1.2vh;
 +  background: $card; border: 1px solid $stroke; border-radius: 2.4vh;
 +  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-+  backdrop-filter: blur(1.8vh) saturate(140%);
 +  animation: ds-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 +}
 +.inventory-grid-header-wrapper {
@@ -288,7 +287,7 @@ index c19acc2..a93e159 100644
 +// Steuerung (Menge, Benutzen, Geben, Schließen)
 +.inventory-control .inventory-control-wrapper {
 +  padding: 2vh 1.6vh; gap: 1.2vh; border-radius: 2.4vh;
-+  background: $card; border: 1px solid $stroke; backdrop-filter: blur(1.8vh);
++  background: $card; border: 1px solid $stroke;
 +  animation: ds-rise 0.5s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 +}
 +.inventory-control .inventory-control-input {
@@ -306,7 +305,7 @@ index c19acc2..a93e159 100644
 +.tooltip-wrapper, .context-menu-list {
 +  background: linear-gradient(150deg, rgba(34, 26, 74, 0.96), rgba(12, 16, 36, 0.96));
 +  border: 1px solid $stroke; border-radius: 1.4vh; color: #e9ebf5; font-family: $dsFont;
-+  box-shadow: 0 2vh 5vh rgba(0, 0, 0, 0.5); backdrop-filter: blur(1.4vh);
++  box-shadow: 0 2vh 5vh rgba(0, 0, 0, 0.5);
 +}
 +.tooltip-wrapper { padding: 1.2vh; .divider { background: linear-gradient(90deg, $a1, $a2); height: 2px; border-radius: 2px; margin: 0.4vh 0; } }
 +.tooltip-header-wrapper p { font-weight: 800; font-size: 1.7vh; color: #fff; }
@@ -315,7 +314,7 @@ index c19acc2..a93e159 100644
 +// Hotbar und Item-Meldungen
 +.hotbar-container { gap: 0.8vh; bottom: 2.4vh; }
 +.hotbar-item-slot, .item-notification-item-box {
-+  background-color: rgba(14, 12, 34, 0.72); border: 1px solid $stroke; border-radius: 1.4vh; backdrop-filter: blur(1.2vh);
++  background-color: rgba(14, 12, 34, 0.9); border: 1px solid $stroke; border-radius: 1.4vh;
 +  box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.45);
 +}
 +.item-notification-container { gap: 0.8vh; }
@@ -331,7 +330,7 @@ index c19acc2..a93e159 100644
 +// [ds_koerper] Körper-Panel
 +.ds-body {
 +  width: 36vh; height: calc(#{$containerSize} + 6vh); display: flex; flex-direction: column; gap: 1vh;
-+  padding: 1.6vh; border-radius: 2.4vh; background: $card; border: 1px solid $stroke; backdrop-filter: blur(1.8vh);
++  padding: 1.6vh; border-radius: 2.4vh; background: $card; border: 1px solid $stroke;
 +  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 +  animation: ds-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 +  color: #e9ebf5; font-family: $dsFont; font-size: 1.35vh;
