@@ -24,11 +24,12 @@ Config.Nationalities = {
     'Südafrikanisch', 'Nigerianisch', 'Ägyptisch', 'Marokkanisch',
 }
 
--- Wo der Spieler während der Charakterauswahl steht (zufällig gewählt)
+-- Wo der Spieler während der Charakterauswahl steht (zufällig gewählt).
+-- Die Kamera richtet sich automatisch auf den Kopf aus; nur Position + Blickrichtung angeben.
 Config.PreviewLocations = {
-    { ped = vec4(-1004.5, -478.51, 50.03, 28.19), cam = vec4(-1006.36, -476.19, 50.50, 210.38) },
-    { ped = vec4(969.25, 72.61, 116.18, 276.55), cam = vec4(972.2, 72.9, 116.68, 97.27) },
-    { ped = vec4(-1023.45, -418.42, 67.66, 205.69), cam = vec4(-1021.8, -421.7, 68.14, 27.11) },
+    { ped = vec4(-1004.5, -478.51, 50.03, 28.19) },
+    { ped = vec4(969.25, 72.61, 116.18, 276.55) },
+    { ped = vec4(-1023.45, -418.42, 67.66, 205.69) },
 }
 
 -- Fallback-Spawn, wenn ds_einreise nicht läuft und keine letzte Position bekannt ist

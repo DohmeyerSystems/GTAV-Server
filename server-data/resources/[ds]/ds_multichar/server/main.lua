@@ -66,8 +66,18 @@ local function resolveSpawn(src)
     return Config.DefaultSpawn
 end
 
+---Erlaubter Bereich für das Geburtsdatum. Wird serverseitig berechnet,
+---weil os.date auf dem FiveM-Client nicht verfügbar ist.
+local function birthdateBounds()
+    local now = os.date('*t')
+    return {
+        min = ('%04d-%02d-%02d'):format(now.year - Config.MaxAge, now.month, now.day),
+        max = ('%04d-%02d-%02d'):format(now.year - Config.MinAge, now.month, now.day),
+    }
+end
+
 lib.callback.register('ds_multichar:server:getCharacters', function(src)
-    return fetchCharacters(src), getSlots(src)
+    return fetchCharacters(src), getSlots(src), birthdateBounds()
 end)
 
 lib.callback.register('ds_multichar:server:getPreview', function(src, citizenid)

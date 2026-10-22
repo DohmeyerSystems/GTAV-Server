@@ -1,5 +1,6 @@
 local previewCam
 local previewLocation
+local dateBounds -- { min = 'YYYY-MM-DD', max = 'YYYY-MM-DD' } vom Server
 
 local DEFAULT_MODELS = { [0] = `mp_m_freemode_01`, [1] = `mp_f_freemode_01` }
 
@@ -35,16 +36,33 @@ local function previewCharacter(citizenid)
     end
 
     local ped = PlayerPedId()
-    SetEntityCoords(ped, previewLocation.ped.x, previewLocation.ped.y, previewLocation.ped.z, false, false, false, false)
-    SetEntityHeading(ped, previewLocation.ped.w)
+    local pos = previewLocation.ped
+    FreezeEntityPosition(ped, false)
+    SetEntityCoords(ped, pos.x, pos.y, pos.z, false, false, false, false)
+    SetEntityHeading(ped, pos.w)
+
+    -- Kollision laden und den Ped kurz fallen lassen, damit er auf dem Boden steht
+    RequestCollisionAtCoord(pos.x, pos.y, pos.z)
+    local timeout = GetGameTimer() + 3000
+    while not HasCollisionLoadedAroundEntity(ped) and GetGameTimer() < timeout do Wait(0) end
+    Wait(500)
     FreezeEntityPosition(ped, true)
 end
 
-local function createPreviewCam()
-    local c = previewLocation.cam
-    previewCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, -6.0, 0.0, c.w, 40.0, false, 0)
+-- Kamera vor dem Ped, auf den Kopf gerichtet (unabhängig von der Höhe des Spawnpunkts)
+local function updatePreviewCam()
+    local ped = PlayerPedId()
+    local camPos = GetOffsetFromEntityInWorldCoords(ped, 0.0, 2.2, 0.35)
+    local head = GetPedBoneCoords(ped, 31086, 0.0, 0.0, 0.0) -- SKEL_Head
+
+    if not previewCam then
+        previewCam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+        SetCamFov(previewCam, 45.0)
+    end
+    SetCamCoord(previewCam, camPos.x, camPos.y, camPos.z)
+    PointCamAtCoord(previewCam, head.x, head.y, head.z - 0.35) -- Kopf bis Hüfte im Bild
     SetCamActive(previewCam, true)
-    RenderScriptCams(true, false, 1, true, true)
+    RenderScriptCams(true, false, 0, true, true)
 end
 
 local function destroyPreviewCam()
@@ -88,15 +106,9 @@ local function nationalityOptions()
     return options
 end
 
-local function birthdateBounds()
-    local now = os.date('*t')
-    return ('%04d-%02d-%02d'):format(now.year - Config.MaxAge, now.month, now.day),
-        ('%04d-%02d-%02d'):format(now.year - Config.MinAge, now.month, now.day)
-end
-
 ---@return boolean created
 local function createCharacter()
-    local minDate, maxDate = birthdateBounds()
+    local minDate, maxDate = dateBounds.min, dateBounds.max
     local fields = {
         { type = 'input', label = 'Vorname', required = true, icon = 'user-pen', min = Config.NameMinLength, max = Config.NameMaxLength },
         { type = 'input', label = 'Nachname', required = true, icon = 'user-pen', min = Config.NameMinLength, max = Config.NameMaxLength },
@@ -191,8 +203,10 @@ local function openCharacterMenu(character)
 end
 
 openSelection = function()
-    local characters, slots = lib.callback.await('ds_multichar:server:getCharacters', false)
+    local characters, slots
+    characters, slots, dateBounds = lib.callback.await('ds_multichar:server:getCharacters', false)
     previewCharacter(characters[1] and characters[1].citizenid)
+    updatePreviewCam()
 
     local options = {}
     for i = 1, slots do
@@ -212,6 +226,7 @@ openSelection = function()
                 },
                 onSelect = function()
                     previewCharacter(character.citizenid)
+                    updatePreviewCam()
                     openCharacterMenu(character)
                 end,
             }
@@ -256,7 +271,7 @@ local function startSelection()
     end)
 
     previewCharacter(nil)
-    createPreviewCam()
+    updatePreviewCam()
 
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
