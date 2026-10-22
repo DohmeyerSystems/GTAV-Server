@@ -1,7 +1,8 @@
 Config = {}
 
--- Spieler dürfen eigene Charaktere löschen? (Seriöses RP: nein, Charakter-Tod läuft über das Team)
-Config.AllowDelete = false
+-- Spieler dürfen eigene Charaktere löschen (vollen Namen eintippen; wird archiviert,
+-- das Team kann mit /charwiederherstellen <Bürger-ID> zurückholen)
+Config.AllowDelete = true
 
 -- Alter des Charakters (wird gegen das Geburtsdatum geprüft)
 Config.MinAge = 18

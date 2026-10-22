@@ -5,7 +5,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | Resource | Zweck | Config |
 |---|---|---|
 | `ds_whitelist` | Account-Whitelist (DB). Abgelehnte Spieler sehen ihre Discord-ID zum Bewerben. | `config.lua` |
-| `ds_multichar` | Charakterauswahl und -erstellung (ersetzt die Auswahl aus qbx_core) | `config/shared.lua`, `config/server.lua` |
+| `ds_multichar` | Charakterauswahl, -erstellung und -löschung im „Glass & Motion“-Design (NUI). Löschen mit Namensbestätigung, alles wird archiviert (`/chararchiv`, `/charwiederherstellen`) | `config/shared.lua`, `config/server.lua` |
 | `ds_einreise` | Einreise neuer Charaktere: Aussehen → Regelwerk-Befragung → (Team-Freigabe) → Ausweis + Handy | `config/shared.lua`, `config/server.lua` |
 | `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren | `config/shared.lua` |
 | `ds_tablet` | Spieler-Tablet (OOC, Taste F6): Charakter, Rechnungen bezahlen, Server-Status, Support-Anfragen, Einstellungen. Team: `/reports` | `config/shared.lua` |
@@ -23,6 +23,14 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_fahrzeug` | Fahrzeug-Interaktion: Motor (G), Gurt (B, ohne Gurt Herausschleudern bei Unfall), Blinker/Warnblinker (Pfeiltasten), Fenster, Türen, Motorhaube, Kofferraum, Sitzplatz, Innenlicht – per Taste, Radialmenü (Z) und ox_target | `config.lua` |
 | `ds_arbeitsamt` | Arbeitsamt (Rathaus Rockford Hills): Job annehmen/kündigen. Jobs mit Schicht am Depot, Firmenfahrzeug gegen Kaution und Lohn pro Tour: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer | `config.lua` |
 | `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
+
+## Charakterauswahl (`ds_multichar`)
+
+![Charakterauswahl](../../../docs/images/charakterauswahl.png)
+
+- Karten unten (Kippeffekt beim Drüberfahren), Details rechts, **Spielen** (oder Doppelklick auf die Karte / Enter). Figur in der Mitte mit gedrückter Maus drehen.
+- **Neuer Charakter** auf einem freien Slot: Formular im Glas-Panel, Geschlecht wechselt die Vorschau-Figur, Fehler (z. B. ungültiger Name) erscheinen direkt im Formular.
+- **Löschen** (`Config.AllowDelete`): vollen Namen eintippen. Vor dem Löschen werden alle Daten in `ds_archiv_<tabelle>` kopiert (Spielerdaten, Aussehen, Outfits, Fahrzeuge, Bankkonto, Handy-Kontakte/Notizen/Galerie/Profile) und in `ds_charakterarchiv` vermerkt. Das Team holt sie mit `/charwiederherstellen <Bürger-ID>` zurück – auch nach einem Character Kill. Achtung: Hat der Account inzwischen alle Slots belegt, ist der zurückgeholte Charakter erst sichtbar, wenn ein Slot frei ist (oder `ServerConfig.SlotOverrides`).
 
 ## Ablauf für neue Spieler
 
@@ -51,6 +59,8 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `/givekey <id> [Kennzeichen]` | Admin | Schlüssel-Item geben (ohne Kennzeichen: Fahrzeug, in dem der Spieler sitzt) |
 | `/lizenz <id> <driver\|weapon> <geben\|nehmen>` | Admin, Polizei ab Rang 3 | Lizenz manuell erteilen (inkl. Dokument) oder entziehen |
 | `/revive [id]` | Mod+ | Spieler (oder sich selbst) wiederbeleben |
+| `/chararchiv [Suche]` | Admin | Gelöschte/getötete Charaktere im Archiv anzeigen |
+| `/charwiederherstellen <Bürger-ID>` | Admin | Charakter samt Aussehen, Fahrzeugen, Bankkonto, Handydaten aus dem Archiv zurückholen |
 | `/charakterkill <Bürger-ID>` | Admin | Character Kill vorbereiten, Bestätigung mit `/charakterkill <Bürger-ID> ja <Grund>` – Charakter wird in `ds_charakterkills` archiviert und gelöscht |
 
 ## Tod und Rettungsdienst (`ds_medical`)
@@ -312,3 +322,4 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - [ ] G Motor aus/an, B Gurt (HUD zeigt es, F blockiert), ohne Gurt gegen eine Wand → herausgeschleudert
 - [ ] Blinker/Warnblinker und Fenster sieht ein zweiter Spieler; Z → Fahrzeug → Türen/Fenster/Sitzplatz funktionieren; von außen per L-ALT Kofferraum öffnen
 - [ ] Arbeitsamt: Job annehmen (ohne Führerschein gesperrt), Depot-Wegpunkt, Schicht starten (Kaution), je Job eine Tour abschließen, Schicht beenden → Kaution zurück
+- [ ] Charakterauswahl: Karten, Drehen per Maus, Spielen; neuer Charakter (Fehler bei ungültigem Namen); Löschen nur mit korrektem Namen, danach `/chararchiv` zeigt ihn, `/charwiederherstellen` holt ihn zurück

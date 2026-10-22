@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'ds_multichar'
 description 'Charakterauswahl und -erstellung (ersetzt die Auswahl in qbx_core)'
-version '1.0.0'
+version '2.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -18,6 +18,14 @@ server_scripts {
     'config/server.lua',
     'server/validation.lua',
     'server/main.lua',
+}
+
+ui_page 'html/index.html'
+
+files {
+    'html/index.html',
+    'html/style.css',
+    'html/app.js',
 }
 
 dependencies {

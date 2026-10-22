@@ -141,14 +141,26 @@ lib.callback.register('ds_multichar:server:createCharacter', function(src, data)
     return true, resolveSpawn(src)
 end)
 
-lib.callback.register('ds_multichar:server:deleteCharacter', function(src, citizenid)
-    if not Config.AllowDelete then return false end
-    if exports.qbx_core:GetPlayer(src) then return false end
-    if not (ownedCharacters[src] and ownedCharacters[src][citizenid]) then return false end
+local function normalizeName(value)
+    return (tostring(value or ''):lower():gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', ''))
+end
 
+lib.callback.register('ds_multichar:server:deleteCharacter', function(src, citizenid, typedName)
+    if not Config.AllowDelete then return false, 'Löschen ist deaktiviert.' end
+    if exports.qbx_core:GetPlayer(src) then return false, 'Bereits eingeloggt.' end
+    if not (ownedCharacters[src] and ownedCharacters[src][citizenid]) then return false, 'Nicht dein Charakter.' end
+
+    local row = MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { citizenid })
+    local charinfo = row and json.decode(row.charinfo) or {}
+    local fullName = ('%s %s'):format(charinfo.firstname or '', charinfo.lastname or '')
+    if normalizeName(typedName) ~= normalizeName(fullName) then
+        return false, 'Der eingegebene Name stimmt nicht überein.'
+    end
+
+    if not archiveCharacter(citizenid, src, 'Vom Spieler gelöscht', 'selbst') then return false, 'Archivieren fehlgeschlagen.' end
     exports.qbx_core:DeleteCharacter(citizenid)
     ownedCharacters[src][citizenid] = nil
-    log('charakter', ('Charakter %s selbst gelöscht'):format(citizenid), { source = src })
+    log('charakter', ('Charakter %s (%s) selbst gelöscht – archiviert'):format(fullName, citizenid), { source = src })
     return true
 end)
 
@@ -161,6 +173,66 @@ end)
 ---------------------------------------------------------------------------
 
 local pendingKills = {} -- source -> { citizenid, expires }
+
+---------------------------------------------------------------------------
+-- Archiv: Vor dem Löschen werden alle Zeilen des Charakters (Tabellen aus
+-- qbx_core config.characterDataTables) in Schattentabellen ds_archiv_<tabelle> kopiert.
+-- /charwiederherstellen spielt sie 1:1 zurück.
+---------------------------------------------------------------------------
+
+local characterTables = {
+    { 'players', 'citizenid' }, { 'playerskins', 'citizenid' }, { 'player_outfits', 'citizenid' },
+    { 'player_vehicles', 'citizenid' }, { 'player_groups', 'citizenid' }, { 'bank_accounts_new', 'id' },
+    { 'player_mails', 'citizenid' }, { 'properties', 'owner' },
+    { 'npwd_phone_contacts', 'identifier' }, { 'npwd_notes', 'identifier' }, { 'npwd_phone_gallery', 'identifier' },
+    { 'npwd_twitter_profiles', 'identifier' }, { 'npwd_match_profiles', 'identifier' }, { 'npwd_marketplace_listings', 'identifier' },
+}
+
+local function tableExists(name)
+    return MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', { name }) > 0
+end
+
+---@return boolean
+local function archiveCharacter(citizenid, src, reason, kind)
+    local row = MySQL.single.await('SELECT license, charinfo FROM players WHERE citizenid = ?', { citizenid })
+    if not row then return false end
+    local charinfo = json.decode(row.charinfo) or {}
+    for _, t in ipairs(characterTables) do
+        local name, column = t[1], t[2]
+        if tableExists(name) then
+            local archive = 'ds_archiv_' .. name
+            MySQL.query.await(('CREATE TABLE IF NOT EXISTS `%s` LIKE `%s`'):format(archive, name))
+            MySQL.query.await(('DELETE FROM `%s` WHERE `%s` = ?'):format(archive, column), { citizenid })
+            MySQL.query.await(('INSERT INTO `%s` SELECT * FROM `%s` WHERE `%s` = ?'):format(archive, name, column), { citizenid })
+        end
+    end
+    MySQL.insert.await('INSERT INTO ds_charakterarchiv (citizenid, license, name, art, grund, von) VALUES (?, ?, ?, ?, ?, ?)', {
+        citizenid, row.license, ('%s %s'):format(charinfo.firstname or '?', charinfo.lastname or '?'), kind, reason,
+        (not src or src == 0) and 'Konsole' or GetPlayerName(src),
+    })
+    return true
+end
+
+---@return boolean ok, string message
+local function restoreCharacter(citizenid)
+    local entry = MySQL.single.await('SELECT id, name FROM ds_charakterarchiv WHERE citizenid = ? AND wiederhergestellt_am IS NULL ORDER BY id DESC LIMIT 1', { citizenid })
+    if not entry then return false, 'Kein Archiv-Eintrag zu dieser Bürger-ID.' end
+    if MySQL.scalar.await('SELECT COUNT(*) FROM players WHERE citizenid = ?', { citizenid }) > 0 then
+        return false, 'Ein Charakter mit dieser Bürger-ID existiert bereits.'
+    end
+    for _, t in ipairs(characterTables) do
+        local name, column = t[1], t[2]
+        local archive = 'ds_archiv_' .. name
+        if tableExists(archive) and tableExists(name) then
+            MySQL.query.await(('INSERT IGNORE INTO `%s` SELECT * FROM `%s` WHERE `%s` = ?'):format(name, archive, column), { citizenid })
+            MySQL.query.await(('DELETE FROM `%s` WHERE `%s` = ?'):format(archive, column), { citizenid })
+        end
+    end
+    MySQL.update.await('UPDATE ds_charakterarchiv SET wiederhergestellt_am = NOW() WHERE id = ?', { entry.id })
+    return true, ('%s (%s) wiederhergestellt.'):format(entry.name, citizenid)
+end
+
+exports('RestoreCharacter', restoreCharacter)
 
 ---Charakter archivieren und löschen (auch für ds_admin)
 ---@param citizenid string
@@ -179,6 +251,7 @@ function CharacterKill(citizenid, src, reason)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ]], { row.citizenid, row.license, row.charinfo, row.money, row.job, row.metadata, row.inventory, actor, reason })
 
+    archiveCharacter(citizenid, src, reason, 'ck')
     -- Ist der Spieler online, trennt qbx_core ihn mit einer Meldung
     exports.qbx_core:DeleteCharacter(citizenid)
     log('team', ('CHARACTER KILL: %s (%s)'):format(name, citizenid), {
@@ -190,6 +263,21 @@ end
 exports('CharacterKill', CharacterKill)
 
 MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_charakterarchiv` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `citizenid` varchar(50) NOT NULL,
+            `license` varchar(255) DEFAULT NULL,
+            `name` varchar(100) DEFAULT NULL,
+            `art` varchar(20) NOT NULL,
+            `grund` varchar(500) DEFAULT NULL,
+            `von` varchar(255) DEFAULT NULL,
+            `erstellt_am` timestamp NOT NULL DEFAULT current_timestamp(),
+            `wiederhergestellt_am` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            KEY `citizenid` (`citizenid`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
     MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS `ds_charakterkills` (
             `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -238,4 +326,32 @@ lib.addCommand('charakterkill', {
     pendingKills[src] = nil
     CharacterKill(citizenid, src, args.grund)
     ckReply(src, ('%s (%s) wurde getötet und archiviert.'):format(name, citizenid), 'success')
+end)
+
+lib.addCommand('chararchiv', {
+    help = 'Archivierte (gelöschte) Charaktere anzeigen',
+    params = { { name = 'suche', type = 'string', help = 'Name oder Bürger-ID', optional = true } },
+    restricted = 'group.admin',
+}, function(src, args)
+    local like = '%' .. (args.suche or '') .. '%'
+    local rows = MySQL.query.await([[
+        SELECT citizenid, name, art, von, DATE_FORMAT(erstellt_am, '%d.%m.%Y %H:%i') AS datum
+        FROM ds_charakterarchiv WHERE wiederhergestellt_am IS NULL AND (name LIKE ? OR citizenid LIKE ?)
+        ORDER BY id DESC LIMIT 10
+    ]], { like, like }) or {}
+    local lines = {}
+    for _, r in ipairs(rows) do
+        lines[#lines + 1] = ('%s – %s (%s, %s, von %s)'):format(r.citizenid, r.name, r.art == 'ck' and 'Character Kill' or 'selbst gelöscht', r.datum, r.von)
+    end
+    ckReply(src, #lines > 0 and table.concat(lines, '\n') or 'Keine Einträge.')
+end)
+
+lib.addCommand('charwiederherstellen', {
+    help = 'Gelöschten Charakter aus dem Archiv wiederherstellen',
+    params = { { name = 'citizenid', type = 'string', help = 'Bürger-ID' } },
+    restricted = 'group.admin',
+}, function(src, args)
+    local ok, msg = restoreCharacter(args.citizenid:upper())
+    ckReply(src, msg, ok and 'success' or 'error')
+    if ok then log('team', ('Charakter wiederhergestellt: %s'):format(msg), { source = src ~= 0 and src or nil }) end
 end)
