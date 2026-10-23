@@ -23,3 +23,5 @@ Hier kommen **eigene / zusätzliche Resources** hin (eigene Scripts, MLOs, Fahrz
 **Neue MLOs einzeln testen:** Resource starten, FiveM-Cache leeren, vor Ort und in der Umgebung umsehen. Fehlende Nachbargebäude deuten auf mitgelieferte Occlusion-/Rockstar-Dateien hin (z. B. `hei_dt1_occl_05.ymap`, `m23_2_legacy_fixes.ymap` in `cfx-nteam-mapdata`).
 
 **Würfelpark (Legion Square) fehlte** mit `cfx-nteam-mapdata`: Ursache waren `hei_dt1_occl_05.ymap` und/oder `m23_2_legacy_fixes.ymap` aus dem Paket. Auf dem Server liegen beide in `server-data/_mapdata_test/` (nicht geladen). Nach einem Update von `cfx-nteam-mapdata` erneut herausnehmen.
+
+**Shells für leere Immobilien (`ds_immobilien`):** Ein kostenloses Shell-Paket (Starter-Paket eines Shell-Erstellers) als eigene Resource hier ablegen. Erwartete Modellnamen stehen in `ds_immobilien/config.lua` (`Config.Vorlagen`, Feld `shell`); fehlende Modelle werden im Makler-Menü ausgeblendet. Andere Namen im Paket → in der Config anpassen.

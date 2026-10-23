@@ -407,11 +407,15 @@ local ansicht = nil -- { modus = 'laden'|'innen'|'garten', immo }
 
 local function katalogDaten()
     local list = {}
+    -- möblierte Wohnung: nur Deko und Kleinkram (Möbelhaus und Garten zeigen alles)
+    local moebliert = ansicht and ansicht.modus == 'innen' and Drin and not Drin.shell
     for _, m in ipairs(Config.Moebel) do
+        if moebliert and not (Config.Moebliert.kategorien[m.kat] or Config.Moebliert.erlaubt[m.key]) then goto weiter end
         if m.bild or IsModelValid(joaat(m.model)) then
             list[#list + 1] = { key = m.key, label = m.label, kat = m.kat, preis = m.preis, garten = m.garten == true,
                 lager = m.lager and m.lager.slots or nil, kleiderschrank = m.kleiderschrank, bild = m.bild ~= nil, alarm = m.alarm }
         end
+        ::weiter::
     end
     return list
 end

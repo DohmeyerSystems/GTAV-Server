@@ -129,6 +129,7 @@ local function zeileZuObjekt(r)
         id = r.id, name = r.name, typ = r.typ, vorlage = r.vorlage, tuer = dec(r.tuer), garage = dec(r.garage), garten = dec(r.garten),
         preis = r.preis, miete = r.miete, besitzer = r.besitzer, besitzerName = r.besitzer_name, art = r.art,
         abgeschlossen = r.abgeschlossen == 1 or r.abgeschlossen == true, faellig = r.faellig, rueckstand = r.rueckstand, kaution = r.kaution,
+        stil = r.stil,
     }
 end
 
@@ -248,6 +249,7 @@ local function laden()
         moebel[r.immo_id][r.id] = { id = r.id, key = r.moebel, bereich = r.bereich, pos = { x = r.x, y = r.y, z = r.z }, rot = { x = r.rx, y = r.ry, z = r.rz }, daten = dec(r.daten) }
     end
     MySQL.query.await('ALTER TABLE `ds_immo_vorlagen` ADD COLUMN IF NOT EXISTS `ausstattung` longtext DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `stil` varchar(20) DEFAULT NULL')
     MySQL.query.await('ALTER TABLE `ds_immo_vorlagen` MODIFY `ausgang` varchar(200) DEFAULT NULL')
     local aus = {}
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_vorlagen') or {}) do
@@ -311,7 +313,7 @@ local function eingangVon(o)
     local v = Config.Vorlagen[o.vorlage]
     local a = ausgaenge[o.vorlage]
     if a then return vec4(a.x, a.y, a.z, a.w or 0.0) end
-    return vec4(v.mitte.x, v.mitte.y, v.mitte.z, 0.0)
+    return vec4(v.mitte.x, v.mitte.y, v.mitte.z + (v.shell and 1.0 or 0.0), 0.0) -- Shell: Ursprung liegt am Boden
 end
 
 local function rausSetzen(src, id)
@@ -337,7 +339,7 @@ lib.callback.register('ds_immo:server:betreten', function(src, id)
     if p then p.Functions.SetMetaData('ds_immo_drin', o.id) end
     local v = Config.Vorlagen[o.vorlage]
     return true, { id = o.id, name = o.name, vorlage = o.vorlage, eingang = eingangVon(o), mitte = v.mitte, radius = v.radius,
-        einrichten = darfEinrichten(src, o), besitzer = istBesitzer(src, o) }
+        einrichten = darfEinrichten(src, o), besitzer = istBesitzer(src, o), shell = v.shell, stile = v.stile, stil = o.stil }
 end)
 
 lib.callback.register('ds_immo:server:verlassen', function(src)
@@ -442,6 +444,8 @@ local function uebergeben(o, src, art, preis)
     o.abgeschlossen = true
     o.faellig = os.time() + Config.Kosten.intervallTage * 86400
     o.rueckstand = 0
+    o.stil = nil -- neuer Besitzer wählt den Stil einmal kostenlos
+    MySQL.update('UPDATE ds_immobilien SET stil = NULL WHERE id = ?', { o.id })
     if art == 'kauf' then o.preis = preis end
     schluessel[o.id] = {}
     MySQL.query.await('DELETE FROM ds_immo_schluessel WHERE immo_id = ?', { o.id })
@@ -749,6 +753,10 @@ lib.callback.register('ds_immo:server:setzen', function(src, id, d)
     local k = KATALOG[d.key]
     if not k then return false, 'Unbekanntes Möbelstück.' end
     if bereich == 'garten' and not k.garten then return false, 'Das ist nichts für draußen.' end
+    local v = Config.Vorlagen[o.vorlage]
+    if bereich == 'innen' and v and not v.shell and not (Config.Moebliert.kategorien[k.kat] or Config.Moebliert.erlaubt[k.key]) then
+        return false, 'Diese Wohnung ist möbliert – hier passen nur Deko und Kleinkram (Bilder, Pflanzen, Lampen, Technik, Tresor).'
+    end
     local n = 0
     for _, m in pairs(moebel[o.id] or {}) do if m.bereich == bereich then n = n + 1 end end
     if n >= Config.MaxMoebel[bereich] then return false, ('Maximal %d Möbel %s.'):format(Config.MaxMoebel[bereich], bereich == 'innen' and 'drinnen' or 'im Garten') end
@@ -970,6 +978,32 @@ lib.callback.register('ds_immo:server:einbauOeffnen', function(src, pid)
         end
     end
     return false
+end)
+
+---------------------------------------------------------------------------
+-- Innenarchitekt: Stil eines Penthauses ändern (erste Gestaltung kostenlos)
+---------------------------------------------------------------------------
+
+local STILE = {}
+for _, st in ipairs(Config.Stile) do STILE[st.key] = st.label end
+
+lib.callback.register('ds_immo:server:stilAendern', function(src, stil)
+    local o = drinnen[src] and objekte[drinnen[src]]
+    local v = o and Config.Vorlagen[o.vorlage]
+    if not v or not v.stile then return false, 'Hier gibt es keine Stile.' end
+    if not istBesitzer(src, o) then return false, 'Nur der Besitzer kann umgestalten.' end
+    if not STILE[stil] then return false end
+    if o.stil == stil then return false, 'Dieser Stil ist schon eingerichtet.' end
+    local preis = o.stil and Config.Innenarchitekt.preis or 0
+    if preis > 0 then
+        if not bankAbbuchen(src, preis, ('Innenarchitekt %s'):format(o.name)) then return false, ('Dein Konto reicht nicht (%s).'):format(money(preis)) end
+        firmenkonto(preis, ('Innenarchitekt %s'):format(o.name), charName(src))
+    end
+    o.stil = stil
+    MySQL.update.await('UPDATE ds_immobilien SET stil = ? WHERE id = ?', { stil, o.id })
+    for ziel in pairs(insassen[o.id] or {}) do TriggerClientEvent('ds_immo:client:stil', ziel, o.id, stil) end
+    log(('%s gestaltet %s (#%d) um: %s (%s)'):format(charName(src), o.name, o.id, STILE[stil], money(preis)), { source = src })
+    return true, preis > 0 and ('Umgestaltet: %s (%s).'):format(STILE[stil], money(preis)) or ('Eingerichtet im Stil „%s“.'):format(STILE[stil])
 end)
 
 ---------------------------------------------------------------------------

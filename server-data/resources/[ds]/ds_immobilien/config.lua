@@ -31,9 +31,9 @@ Config.Vorlagen = {
     tinsel = { label = 'Designerwohnung Tinsel Towers', typ = 'wohnung', mitte = vec3(-609.5669, 51.28212, 96.60023), radius = 18.0 },
     eclipse = { label = 'Designerwohnung Eclipse Towers', typ = 'wohnung', mitte = vec3(-778.5061, 331.316, 210.3972), radius = 18.0 },
     integrity_28 = { label = 'Designerwohnung 4 Integrity Way (Apt 28)', typ = 'wohnung', mitte = vec3(-22.61353, -590.1432, 78.43091), radius = 18.0 },
-    penthouse_1 = { label = 'Penthouse Eclipse Towers (Suite 1)', typ = 'penthouse', mitte = vec3(-787.7805, 334.9232, 215.8384), radius = 22.0 },
-    penthouse_2 = { label = 'Penthouse Eclipse Towers (Suite 2)', typ = 'penthouse', mitte = vec3(-773.2258, 322.8252, 194.8862), radius = 22.0 },
-    penthouse_3 = { label = 'Penthouse Eclipse Towers (Suite 3)', typ = 'penthouse', mitte = vec3(-787.7805, 334.9232, 186.1134), radius = 22.0 },
+    penthouse_1 = { label = 'Penthouse Eclipse Towers (Suite 1)', typ = 'penthouse', mitte = vec3(-787.7805, 334.9232, 215.8384), radius = 22.0, stile = 'GetExecApartment1Object' },
+    penthouse_2 = { label = 'Penthouse Eclipse Towers (Suite 2)', typ = 'penthouse', mitte = vec3(-773.2258, 322.8252, 194.8862), radius = 22.0, stile = 'GetExecApartment2Object' },
+    penthouse_3 = { label = 'Penthouse Eclipse Towers (Suite 3)', typ = 'penthouse', mitte = vec3(-787.7805, 334.9232, 186.1134), radius = 22.0, stile = 'GetExecApartment3Object' },
     haus_wildoats = { label = 'Haus 3655 Wild Oats Drive', typ = 'haus', mitte = vec3(-169.286, 486.4938, 137.4436), radius = 22.0 },
     haus_conker_44 = { label = 'Haus 2044 North Conker Avenue', typ = 'haus', mitte = vec3(340.9412, 437.1798, 149.3925), radius = 22.0 },
     haus_conker_45 = { label = 'Haus 2045 North Conker Avenue', typ = 'haus', mitte = vec3(373.023, 416.105, 145.7006), radius = 22.0 },
@@ -45,7 +45,32 @@ Config.Vorlagen = {
     villa_vinewood = { label = 'Villa The Vinewood Residence', typ = 'villa', mitte = vec3(543.852, 712.754, 201.0), radius = 45.0, dlc = 'mp2025_02' },
     villa_richman = { label = 'Villa Richman', typ = 'villa', mitte = vec3(-1630.434, 470.852, 128.0), radius = 45.0, dlc = 'mp2025_02' },
     villa_tongva = { label = 'Villa The Tongva Estate', typ = 'villa', mitte = vec3(-2601.712, 1874.826, 166.0), radius = 45.0, dlc = 'mp2025_02' },
+
+    -- Leere Innenräume (Shells) zum kompletten Selbst-Einrichten. Modelle aus kostenlosen Shell-Paketen in [custom] legen;
+    -- Vorlagen, deren Modell fehlt, blendet das Makler-Menü automatisch aus. Ein-/Ausgang je Shell einmal mit /immo_ausgang setzen.
+    -- Die Shells werden unter der Erde (Sandy Shores) erzeugt, jede an eigener Stelle.
+    leer_klein = { label = 'Leere Einzimmerwohnung', typ = 'wohnung', shell = 'shell_v16low', mitte = vec3(1800.0, 3300.0, -90.0), radius = 20.0 },
+    leer_mittel = { label = 'Leere Wohnung', typ = 'wohnung', shell = 'shell_v16mid', mitte = vec3(1900.0, 3300.0, -90.0), radius = 25.0 },
+    leer_trailer = { label = 'Leerer Wohnwagen', typ = 'wohnung', shell = 'shell_trailer', mitte = vec3(2000.0, 3300.0, -90.0), radius = 15.0 },
+    leer_trevor = { label = 'Leeres kleines Haus', typ = 'haus', shell = 'shell_trevor', mitte = vec3(2100.0, 3300.0, -90.0), radius = 25.0 },
+    leer_lester = { label = 'Leeres Altbauhaus', typ = 'haus', shell = 'shell_lester', mitte = vec3(2200.0, 3300.0, -90.0), radius = 25.0 },
+    leer_ranch = { label = 'Leeres Ranchhaus', typ = 'haus', shell = 'shell_ranch', mitte = vec3(2300.0, 3300.0, -90.0), radius = 30.0 },
+    leer_frankaunt = { label = 'Leeres Reihenhaus', typ = 'haus', shell = 'shell_frankaunt', mitte = vec3(2400.0, 3300.0, -90.0), radius = 25.0 },
+    leer_michael = { label = 'Leere Villa', typ = 'villa', shell = 'shell_michael', mitte = vec3(2500.0, 3300.0, -90.0), radius = 40.0 },
 }
+
+-- Möblierte Innenräume (alle ohne shell): Einrichtung gehört zur Wohnung. Dazukaufen nur Deko und Kleinkram:
+Config.Moebliert = {
+    kategorien = { deko = true, pflanze = true, bild = true, licht = true, technik = true, sicherheit = true },
+    erlaubt = { tresor = true }, -- einzelne Möbel aus anderen Kategorien
+}
+
+-- Innenarchitekt: Stil der Penthäuser (bob74_ipl, wie GTA Online). Erste Gestaltung nach dem Kauf kostenlos.
+Config.Stile = {
+    { key = 'modern', label = 'Modern' }, { key = 'moody', label = 'Moody' }, { key = 'vibrant', label = 'Lebhaft' }, { key = 'sharp', label = 'Klar' },
+    { key = 'monochrome', label = 'Monochrom' }, { key = 'seductive', label = 'Verführerisch' }, { key = 'regal', label = 'Königlich' }, { key = 'aqua', label = 'Aqua' },
+}
+Config.Innenarchitekt = { preis = 15000 } -- je Umgestaltung, ans Firmenkonto der Immobilienfirma
 
 ---------------------------------------------------------------------------
 -- Kosten (wöchentlich, echte Tage)

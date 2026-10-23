@@ -354,6 +354,10 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 
 **Einbruch:** An einer abgeschlossenen Tür → „Schloss knacken“ mit Dietrich (schwerer) oder Spezialdietrich. Bei Fehlversuch kann er brechen. Danach ist die Tür 10 Minuten für den Einbrecher offen. Mit Alarmanlage gibt es immer einen Polizei-Notruf, ohne Alarmanlage ruft ein Nachbar mit 40 % Wahrscheinlichkeit an.
 
+**Möbliert oder leer:** Alle GTA-Innenräume sind **möbliert** – die Einrichtung gehört zur Wohnung, dazukaufen kann man nur Deko und Kleinkram (`Config.Moebliert`: Bilder, Pflanzen, Lampen, Technik, Sicherheit, Tresor). **Leere** Innenräume (Shells, `shell = '<modell>'` in `Config.Vorlagen`) richtet man komplett selbst ein. Die Shell-Modelle kommen aus einem kostenlosen Shell-Paket in `[custom]`; Vorlagen ohne vorhandenes Modell blendet das Makler-Menü aus. Ein-/Ausgang je Shell einmal mit `/immo_ausgang` setzen.
+
+**Innenarchitekt (Penthäuser Eclipse Towers):** 8 Stile wie GTA Online (`bob74_ipl`), je Objekt gespeichert. Innen an der Tür → „Innenarchitekt“: erste Gestaltung nach dem Kauf kostenlos, danach `Config.Innenarchitekt.preis` ans Firmenkonto der Immobilienfirma.
+
 **Eingebaute Ausstattung:** Die Innenräume sind möbliert, aber die Möbel haben keine Funktion. Mit `/ausstattung` (Makler im Dienst oder Admin) stellt man sich einmal je Innenraum vor den vorhandenen Kleiderschrank, Schrank oder Kühlschrank und setzt den Punkt. Danach gibt es dort für jedes Objekt mit diesem Innenraum ein Lager (je Besitzer eigener Inhalt) bzw. „Umziehen“ (Target-Auge). Typen und Größen in `Config.Ausstattung`.
 
 **Geld:** Kaufpreis und Wochenmiete gehen aufs Firmenkonto `realestate` (Immobilienfirma als Verkäufer/Vermieter), Grunderwerb- und Grundsteuer an die Staatskasse. Der Rückkauf („an die Immobilienfirma verkaufen“, 70 %) wird vom Firmenkonto bezahlt und ist nur möglich, wenn genug darauf ist.

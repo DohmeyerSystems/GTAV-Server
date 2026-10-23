@@ -174,11 +174,43 @@ local function innenSchleife()
     end)
 end
 
+---Penthaus-Stil (bob74_ipl) anwenden
+local function stilAnwenden(info)
+    if not info or not info.stile or GetResourceState('bob74_ipl') ~= 'started' then return end
+    local ok, obj = pcall(function() return exports.bob74_ipl[info.stile]() end)
+    if not ok or not obj or not obj.Style then return end
+    local t = obj.Style.Theme[info.stil or 'modern'] or obj.Style.Theme.modern
+    if t then obj.Style.Set(t, true) end
+end
+
+---Leerer Innenraum (Shell): Modell lokal erzeugen (jede Instanz sieht ihre eigene)
+local shellObjekt
+local function shellWeg()
+    if shellObjekt and DoesEntityExist(shellObjekt) then DeleteEntity(shellObjekt) end
+    shellObjekt = nil
+end
+local function shellLaden(info)
+    shellWeg()
+    if not info.shell then return true end
+    local hash = joaat(info.shell)
+    if not IsModelInCdimage(hash) then return false end
+    lib.requestModel(hash, 15000)
+    shellObjekt = CreateObjectNoOffset(hash, info.mitte.x, info.mitte.y, info.mitte.z, false, false, false)
+    FreezeEntityPosition(shellObjekt, true)
+    SetModelAsNoLongerNeeded(hash)
+    return true
+end
+
 function Betreten(id)
     local ok, info = lib.callback.await('ds_immo:server:betreten', false, id)
     if not ok then return notify(info or 'Nicht möglich.', 'error') end
     local a = ausgaenge[info.vorlage]
     if a then info.eingang = vec4(a.x, a.y, a.z, a.w or 0.0) end
+    if not shellLaden(info) then
+        lib.callback.await('ds_immo:server:verlassen', false)
+        return notify(('Der Innenraum (%s) ist auf dem Server nicht installiert.'):format(info.shell), 'error')
+    end
+    stilAnwenden(info)
     Drin = info
     teleport(info.eingang)
     innenSchleife()
@@ -193,6 +225,7 @@ function Verlassen()
     if MoebelEntladen then MoebelEntladen('innen') end
     Drin = nil
     if ok and tuer then teleport(tuer) end
+    shellWeg()
 end
 
 RegisterNetEvent('ds_immo:client:vorDieTuer', function(tuer)
@@ -200,7 +233,20 @@ RegisterNetEvent('ds_immo:client:vorDieTuer', function(tuer)
     Drin = nil
     if EinrichtenBeenden then EinrichtenBeenden() end
     teleport(tuer)
+    shellWeg()
 end)
+
+RegisterNetEvent('ds_immo:client:stil', function(id, stil)
+    if not Drin or Drin.id ~= id then return end
+    Drin.stil = stil
+    DoScreenFadeOut(300)
+    while not IsScreenFadedOut() do Wait(10) end
+    stilAnwenden(Drin)
+    Wait(800)
+    DoScreenFadeIn(500)
+end)
+
+AddEventHandler('onResourceStop', function(res) if res == GetCurrentResourceName() then shellWeg() end end)
 
 ---------------------------------------------------------------------------
 -- Menüs
@@ -388,8 +434,25 @@ innenMenue = function()
             local ok, msg = lib.callback.await('ds_immo:server:abschliessen', false, Drin.id)
             notify(msg, ok and 'success' or 'error')
         end }
-        options[#options + 1] = { title = 'Einrichten', description = ('Möbel kaufen, aufstellen, verschieben – auch mit /%s'):format('einrichten'), icon = 'couch',
+        options[#options + 1] = { title = Drin.shell and 'Einrichten' or 'Deko & Kleinkram', description = Drin.shell and 'Möbel kaufen, aufstellen, verschieben – auch mit /einrichten'
+                or 'Möblierte Wohnung: Bilder, Pflanzen, Lampen, Technik, Tresor', icon = 'couch',
             onSelect = function() if OeffneEinrichten then OeffneEinrichten('innen') end end }
+    end
+    if Drin.stile and Drin.besitzer then
+        options[#options + 1] = { title = 'Innenarchitekt', description = Drin.stil and ('Umgestalten für %s'):format(money(Config.Innenarchitekt.preis)) or 'Stil wählen (erste Gestaltung kostenlos)',
+            icon = 'palette', arrow = true, onSelect = function()
+                local opts = {}
+                for _, st in ipairs(Config.Stile) do
+                    local aktiv = (Drin.stil or 'modern') == st.key
+                    opts[#opts + 1] = { title = st.label, description = aktiv and 'Aktueller Stil' or nil, icon = aktiv and 'check' or 'paintbrush', disabled = aktiv and Drin.stil ~= nil,
+                        onSelect = function()
+                            local ok, msg = lib.callback.await('ds_immo:server:stilAendern', false, st.key)
+                            notify(msg or (ok and 'Erledigt.' or 'Nicht möglich.'), ok and 'success' or 'error')
+                        end }
+                end
+                lib.registerContext({ id = 'ds_immo_stil', title = 'Innenarchitekt', menu = 'ds_immo_innen', options = opts })
+                lib.showContext('ds_immo_stil')
+            end }
     end
     lib.registerContext({ id = 'ds_immo_innen', title = Drin.name, options = options })
     lib.showContext('ds_immo_innen')
@@ -425,7 +488,8 @@ end)
 local function vorlagenOptionen(typ)
     local list = {}
     for key, v in pairs(Config.Vorlagen) do
-        if (not typ or v.typ == typ) and (not v.dlc or IsDlcPresent(joaat(v.dlc))) then list[#list + 1] = { value = key, label = v.label } end
+        local da = (not v.dlc or IsDlcPresent(joaat(v.dlc))) and (not v.shell or IsModelInCdimage(joaat(v.shell)))
+        if (not typ or v.typ == typ) and da then list[#list + 1] = { value = key, label = ('%s (%s)'):format(v.label, v.shell and 'leer' or 'möbliert') } end
     end
     table.sort(list, function(a, b) return a.label < b.label end)
     return list
