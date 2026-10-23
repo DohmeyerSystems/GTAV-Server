@@ -378,6 +378,7 @@ local ERLAUBT = {
     bankEmpfaenger = true, rechnungen = true, rechnungZahlen = true,
     mails = true, mailUngelesen = true, mailAktion = true, mailSenden = true,
     fotos = true, fotoBild = true, fotoVorschau = true, fotoLoeschen = true, fotoSichern = true, fotoSenden = true,
+    orte = true, ortMerken = true, ortLoeschen = true,
 }
 
 RegisterNUICallback('server', function(d, cb)
@@ -417,13 +418,14 @@ RegisterNUICallback('tippen', function(d, cb)
 end)
 
 -- Karten-App: Position und Wegpunkt an die Oberfläche, solange die App offen ist
-local karteAn = false
+local karteAn, naviAn = false, false
+RegisterNUICallback('navi', function(d, cb) naviAn = d.an == true cb(1) end)
 RegisterNUICallback('karte', function(d, cb)
     cb(1)
     if d.an and not karteAn then
         karteAn = true
         CreateThread(function()
-            while karteAn and offen do
+            while karteAn and (offen or naviAn) do -- Navigation läuft auch bei weggestecktem Handy weiter
                 local c = GetEntityCoords(cache.ped)
                 local blip = GetFirstBlipInfoId(8)
                 local w = DoesBlipExist(blip) and GetBlipInfoIdCoord(blip) or nil

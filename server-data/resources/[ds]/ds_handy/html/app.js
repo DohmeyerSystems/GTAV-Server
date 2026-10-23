@@ -163,7 +163,7 @@ function rendern(animation) {
     if (!top) return;
     const fn = ANSICHTEN[top.name];
     const res = fn(top.p || {});
-    if (aktuelleAnsicht === 'karten' && top.name !== 'karten') post('karte', { an: false });
+    if (aktuelleAnsicht === 'karten' && top.name !== 'karten') { karteZeigen(false); if (!S.navi) post('karte', { an: false }); }
     const el = document.createElement('div');
     el.className = `ansicht ${res.klasse || ''} ${animation || ''}`;
     el.innerHTML = res.html;
@@ -449,16 +449,24 @@ ANSICHTEN.notruf = (p) => {
     };
 };
 
-// Karten (ds_karte als iframe). Kostet mobile Daten, über WLAN nicht
+// Karten (ds_karte als iframe). Kostet mobile Daten, über WLAN nicht.
+// Das iframe bleibt bestehen (nur ausgeblendet), damit eine laufende Navigation beim App-Wechsel oder mit weggestecktem Handy weiterläuft.
 let karteFrame = null; let karteTimer = null;
-ANSICHTEN.karten = (p) => {
-    if (p.fehler) return { html: `<div class="leer" style="margin-top:6em"><b>Keine Internetverbindung</b>${esc(p.fehler)}</div>` };
+function karteFrameHolen() {
+    if (karteFrame) return karteFrame;
     const em = parseFloat(getComputedStyle($('#handy')).fontSize);
-    return {
-        klasse: 'karten',
-        html: `<iframe class="karte-frame" src="https://cfx-nui-ds_karte/html/karte.html?oben=${Math.round(em * 3.2)}&unten=${Math.round(em * 1.2)}&dunkel=${E().dunkel === false ? 0 : 1}"></iframe>`,
-        nachher(el) { karteFrame = el.querySelector('iframe'); },
-    };
+    karteFrame = document.createElement('iframe');
+    karteFrame.className = 'karte-frame dauer';
+    karteFrame.src = `https://cfx-nui-ds_karte/html/karte.html?oben=${Math.round(em * 3.2)}&unten=${Math.round(em * 1.2)}&dunkel=${E().dunkel === false ? 0 : 1}`;
+    $('#bildschirm').insertBefore(karteFrame, $('#statusleiste'));
+    return karteFrame;
+}
+function karteZeigen(an) { if (karteFrame) karteFrame.classList.toggle('sichtbar', !!an); }
+function karteSenden(d) { if (karteFrame && karteFrame.contentWindow) karteFrame.contentWindow.postMessage(d, '*'); }
+function karteWeg() { if (karteFrame) { karteFrame.remove(); karteFrame = null; } S.navi = false; clearInterval(karteTimer); }
+ANSICHTEN.karten = (p) => {
+    if (p.fehler) { karteZeigen(false); return { html: `<div class="leer" style="margin-top:6em"><b>Keine Internetverbindung</b>${esc(p.fehler)}</div>` }; }
+    return { klasse: 'karten transparent', html: '', nachher() { karteFrameHolen(); karteZeigen(true); karteSenden({ typ: 'dunkel', an: E().dunkel !== false }); } };
 };
 async function kartenOeffnen() {
     const [ok, msg] = await server('karteDaten');
@@ -467,9 +475,12 @@ async function kartenOeffnen() {
     post('karte', { an: true });
     clearInterval(karteTimer);
     karteTimer = setInterval(async () => {
-        if (aktuelleAnsicht !== 'karten' || !S.offen) { clearInterval(karteTimer); post('karte', { an: false }); return; }
+        if (!S.navi && (aktuelleAnsicht !== 'karten' || !S.offen)) { clearInterval(karteTimer); post('karte', { an: false }); return; }
         const [weiter, m] = await server('karteDaten');
-        if (!weiter) { clearInterval(karteTimer); post('karte', { an: false }); ersetze('karten', { fehler: m || 'Datenvolumen aufgebraucht.' }); }
+        if (!weiter) {
+            clearInterval(karteTimer); post('karte', { an: false }); S.navi = false; post('navi', { an: false }); naviAussen(null);
+            if (aktuelleAnsicht === 'karten') ersetze('karten', { fehler: m || 'Datenvolumen aufgebraucht.' });
+        }
     }, 60000);
 }
 window.addEventListener('message', (e) => {
@@ -967,7 +978,7 @@ const handler = {
         const neuesGeraet = !S.geraet || S.geraet.imei !== d.geraet.imei;
         S.geraet = d.geraet; S.cfg = d.config || S.cfg; S.offen = true;
         S.status.akku = d.geraet.akku; S.status.signal = d.geraet.signal; S.status.wlan = d.geraet.wlan;
-        if (neuesGeraet) { S.letzterStapel = null; S.mitteilungen = []; S.inhalte = { kontakte: [], chats: [], anrufe: [] }; }
+        if (neuesGeraet) { karteWeg(); S.letzterStapel = null; S.mitteilungen = []; S.inhalte = { kontakte: [], chats: [], anrufe: [] }; }
         $('#handy').className = `farbe-${d.geraet.farbe || 'Schwarz'}`;
         $('#aussen').innerHTML = '';
         S.entsperrt = false;
@@ -1033,9 +1044,9 @@ const handler = {
     klingeln(d) { klingelnStart(d.id, d.ton || 1, d.lautstaerke); },
     klingelnAus(d) { klingelnStop(d.id); },
     karte(d) {
-        if (aktuelleAnsicht !== 'karten' || !karteFrame || !karteFrame.contentWindow) return;
-        karteFrame.contentWindow.postMessage({ typ: 'position', x: d.x, y: d.y, h: d.h }, '*');
-        karteFrame.contentWindow.postMessage({ typ: 'wegpunkt', x: d.wx, y: d.wy }, '*');
+        if (!karteFrame || (aktuelleAnsicht !== 'karten' && !S.navi)) return;
+        karteSenden({ typ: 'position', x: d.x, y: d.y, h: d.h });
+        karteSenden({ typ: 'wegpunkt', x: d.wx, y: d.wy });
     },
     lampe(d) { S.lampe = !!d.an; },
 };

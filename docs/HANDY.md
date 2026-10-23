@@ -207,7 +207,7 @@ Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der S
 
 | App | Was | Daten |
 |---|---|---|
-| Karten | wie bisher, nur wenn installiert | 1 MB/Min. |
+| Karten | Navi mit Route über das gescannte Straßennetz (bevorzugt Haupt- und Schnellstraßen), Fahrzeit, Abbiegehinweise, Neuberechnung beim Verlassen der Route, läuft bei App-Wechsel und weggestecktem Handy weiter (Hinweis oben am Bildschirm). Gemerkte Orte (Zuhause, Arbeit, Favoriten; Tabelle `ds_handy_orte`), Standort per Nachricht senden (Karte im Chat, antippen öffnet Karten) | 1 MB/Min. |
 | Rechner | wie iOS, Tastatur geht auch | – |
 | Uhr | **Wecker** nach Handy-Uhrzeit (Spielzeit), klingelt auch bei geschlossenem Handy für alle im Umkreis von 25 m hörbar, einmalig oder täglich, max. 10. **Stoppuhr** mit Runden und **Timer** in echten Sekunden | – |
 | Notizen | erste Zeile = Titel, wird beim Verlassen gespeichert; im iFruit-Konto (Tabelle `ds_handy_notizen`), max. 200 | – |

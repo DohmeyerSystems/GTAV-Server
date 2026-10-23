@@ -568,3 +568,16 @@ select.feld-voll option { background: var(--gruppe); }
 .ku-blitzlicht { position: absolute; inset: 0; background: #fff; opacity: 0; }
 #kamera-ui.blitzt .ku-blitzlicht { animation: ku-blitz 0.35s ease-out; }
 @keyframes ku-blitz { from { opacity: 0.85; } to { opacity: 0; } }
+.karte-frame.dauer { visibility: hidden; pointer-events: none; }
+.karte-frame.dauer.sichtbar { visibility: visible; pointer-events: auto; }
+
+/* Standort in Nachrichten, Navi-Hinweis bei weggestecktem Handy */
+.blase.ort { padding: 0 0 0.5em; overflow: hidden; cursor: pointer; min-width: 11em; }
+.blase.ort .ort-karte { height: 5.5em; background: linear-gradient(135deg, #cfe3c8, #e9e4d8 45%, #b9d7f0); display: flex; align-items: center; justify-content: center; font-size: 1.8em; margin-bottom: 0.3em; }
+.blase.ort b, .blase.ort small { display: block; padding: 0 0.8em; }
+.blase.ort small { opacity: 0.75; font-size: 0.8em; }
+#navi-aussen { position: fixed; top: 2.5vh; left: 50%; transform: translateX(-50%); background: #1f6b3a; color: #fff; border-radius: 1.2vh; padding: 1vh 1.6vh; display: flex; gap: 1.2vh; align-items: center; font-family: Inter, sans-serif; box-shadow: 0 0.6vh 2vh rgba(0,0,0,0.35); min-width: 26vh; }
+#navi-aussen svg { width: 4vh; height: 4vh; flex-shrink: 0; }
+#navi-aussen b { display: block; font-size: 2.4vh; line-height: 1.1; }
+#navi-aussen span { display: block; font-size: 1.5vh; }
+#navi-aussen small { display: block; font-size: 1.2vh; opacity: 0.75; margin-top: 0.2vh; }

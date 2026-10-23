@@ -144,12 +144,12 @@ function strassenBauen() {
         if (anders) add(i, anders[0]);
     }
     const m = liste.length / 2;
-    kanten = { xy: new Float32Array(m * 4), klasse: new Uint8Array(m), strasse: new Int32Array(m), weg: new Uint8Array(m) };
+    kanten = { xy: new Float32Array(m * 4), klasse: new Uint8Array(m), strasse: new Int32Array(m), weg: new Uint8Array(m), a: new Int32Array(m), b: new Int32Array(m) };
     kantenEimer = new Map();
     for (let e = 0; e < m; e++) {
         const a = liste[e * 2], b = liste[e * 2 + 1];
         const x1 = k[a * 4], y1 = k[a * 4 + 1], x2 = k[b * 4], y2 = k[b * 4 + 1];
-        kanten.xy.set([x1, y1, x2, y2], e * 4);
+        kanten.xy.set([x1, y1, x2, y2], e * 4); kanten.a[e] = a; kanten.b[e] = b;
         const sa = k[a * 4 + 2], sb = k[b * 4 + 2];
         const ka = KLASSEN.indexOf(strassenKlasse[sa - 1]), kb = KLASSEN.indexOf(strassenKlasse[sb - 1]);
         kanten.klasse[e] = (k[a * 4 + 3] && k[b * 4 + 3]) ? 0 : Math.max(1, Math.min(ka, kb));
@@ -246,6 +246,7 @@ function zeichnen() {
         }
         ctx.stroke();
     }
+    naviZeichnen();
     beschriften(sb, f);
     markerZeichnen();
 }
@@ -386,10 +387,14 @@ function ortText(zone) { const p = PLZ[zone]; return p ? `${p.plz} ${p.ort}${p.t
 // ------------------------------------------------------------------ Info-Karte, Wegpunkt
 function info(titel, text, x, y) {
     const el = $('#karte-info');
-    el.innerHTML = `<b>${esc(titel)}</b><span>${esc(text)}</span><div class="k-knoepfe"><button class="primaer" id="k-weg">Wegpunkt setzen</button><button id="k-zu">Schließen</button></div>`;
+    el.innerHTML = `<b>${esc(titel)}</b><span>${esc(text)}</span><div class="k-knoepfe"><button class="primaer" id="k-route">Route</button><button id="k-weg">Wegpunkt</button>`
+        + `${ELTERN.orte ? '<button id="k-merken" class="klein" title="Ort merken">☆</button>' : ''}${ELTERN.teilen ? '<button id="k-teilen" class="klein" title="Standort senden">⇪</button>' : ''}<button id="k-zu" class="klein" title="Schließen">✕</button></div>`;
     el.classList.remove('weg');
+    $('#k-route').onclick = () => { infoZu(); routeVorschau(x, y, titel); };
     $('#k-weg').onclick = () => { wegpunktSetzen(x, y, `${titel}, ${text}`); infoZu(); };
     $('#k-zu').onclick = () => { infoZu(); };
+    if ($('#k-merken')) $('#k-merken').onclick = () => ortMerken(x, y, titel);
+    if ($('#k-teilen')) $('#k-teilen').onclick = () => window.parent.postMessage({ quelle: 'ds_karte', typ: 'teilen', x, y, text: `${titel}, ${text}` }, '*');
 }
 function infoZu() { $('#karte-info').classList.add('weg'); markiert = null; neu(); }
 function wegpunktSetzen(x, y, text) {
@@ -403,7 +408,7 @@ const suche = $('#suche'); const treffer = $('#treffer');
 function suchen(q) {
     q = q.trim().toLowerCase();
     $('#suche-x').classList.toggle('weg', !q);
-    if (!q) { treffer.classList.add('weg'); return; }
+    if (!q) { orteZeigen(); return; }
     const out = [];
     // „Strawberry Ave 24“
     const mitNr = q.match(/^(.*[a-zäöüß.].*?)\s+(\d{1,4})$/i);
@@ -509,7 +514,11 @@ window.addEventListener('message', (e) => {
         ich = { x: d.x, y: d.y, h: d.h };
         if (erstes || folgen) { V.cx = ich.x; V.cy = ich.y; if (erstes) { V.s = 0.3; folgen = true; $('#ich').classList.add('folgt'); } }
         neu();
+        naviPosition();
     } else if (d.typ === 'wegpunkt') { wegpunkt = d.x != null ? { x: d.x, y: d.y } : null; neu(); }
+    else if (d.typ === 'faehig') { Object.assign(ELTERN, d); }
+    else if (d.typ === 'orte') { ORTE = Array.isArray(d.liste) ? d.liste : []; }
+    else if (d.typ === 'ziel') { zielZeigen(d.x, d.y, d.text); }
     else if (d.typ === 'dunkel') { document.body.classList.toggle('dunkel', !!d.an); if (D && D.raster) gelaendeBauen(); neu(); }
 });
 

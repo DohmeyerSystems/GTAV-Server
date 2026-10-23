@@ -631,3 +631,44 @@ lib.callback.register('ds_handy:server:fotoSenden', function(src, id, an)
 end)
 
 AddEventHandler('playerDropped', function() letztesFoto[source] = nil end)
+
+---------------------------------------------------------------------------
+-- Karten: gemerkte Orte (Zuhause, Arbeit, Favoriten) im iFruit-Konto
+---------------------------------------------------------------------------
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_orte` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `konto` varchar(50) NOT NULL,
+            `name` varchar(40) NOT NULL,
+            `x` float NOT NULL,
+            `y` float NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `konto` (`konto`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+lib.callback.register('ds_handy:server:orte', function(src)
+    local item, _, g = mitApp(src, 'karten')
+    if not item then return {} end
+    return MySQL.query.await('SELECT id, name, x, y FROM ds_handy_orte WHERE konto = ? ORDER BY (name = "Zuhause") DESC, (name = "Arbeit") DESC, name', { g.konto }) or {}
+end)
+
+lib.callback.register('ds_handy:server:ortMerken', function(src, name, x, y)
+    local item, _, g = mitApp(src, 'karten')
+    x, y = tonumber(x), tonumber(y)
+    name = tostring(name or ''):sub(1, 40)
+    if not item or not x or not y or not name:find('%S') then return false end
+    if name == 'Zuhause' or name == 'Arbeit' then MySQL.update.await('DELETE FROM ds_handy_orte WHERE konto = ? AND name = ?', { g.konto, name }) end
+    if (MySQL.scalar.await('SELECT COUNT(*) FROM ds_handy_orte WHERE konto = ?', { g.konto }) or 0) >= 30 then return false, 'Maximal 30 gemerkte Orte.' end
+    return true, MySQL.insert.await('INSERT INTO ds_handy_orte (konto, name, x, y) VALUES (?, ?, ?, ?)', { g.konto, name, x, y })
+end)
+
+lib.callback.register('ds_handy:server:ortLoeschen', function(src, id)
+    local item, _, g = mitApp(src, 'karten')
+    if not item then return false end
+    MySQL.update('DELETE FROM ds_handy_orte WHERE id = ? AND konto = ?', { tonumber(id), g.konto })
+    return true
+end)

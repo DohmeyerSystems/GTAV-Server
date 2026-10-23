@@ -198,3 +198,11 @@ Die Pausemenü-Karte ist eine Spieltextur. Sie lässt sich nur als `.ytd`-Datei 
 5. Passen Lage oder Maßstab nicht, oben in `scripts/karte/pausemap.js` `WELT` (Weltausschnitt) und `KACHELN` (Raster, Dateinamen) anpassen und Schritt 1 wiederholen. Wenn alles stimmt, ohne `--kalibrierung` rendern und neu packen.
 
 **Unsicher:** Die Texturnamen (`minimap_sea_*`, 2×3 Kacheln) und welchen Weltausschnitt sie abdecken, sind nicht offiziell dokumentiert. Das Skript ist dafür einstellbar, deshalb Schritt 4 nicht überspringen.
+
+## Navi (`html/navi.js`)
+
+- Route mit A* über die Kanten der Karte (gleiche Verknüpfung wie beim Zeichnen). Kosten je Meter: Feldweg 1,8 · Nebenstraße 1,0 · Hauptstraße 0,85 · Schnellstraße 0,7; Fahrzeit mit 25/45/60/100 km/h.
+- Abbiegehinweise an Straßenwechseln (Kreuzungsstücke unter 25 m zählen nicht), Winkel → geradeaus / leicht / abbiegen / wenden.
+- Abweichung über 45 m → Neuberechnung (höchstens alle 4 s). Ziel erreicht unter 30 m.
+- Einbahnstraßen kennt der Scan nicht – die Route kann eine Einbahnstraße in Gegenrichtung nutzen.
+- Nachrichten ans Elternfenster: `navi` (an/aus, angekommen), `naviHinweis` (Pfeil, Meter, Text), `ortMerken`, `ortLoeschen`, `teilen`. Vom Elternfenster: `faehig` ({ orte, teilen }), `orte` (Liste), `ziel` ({ x, y, text }).
