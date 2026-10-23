@@ -357,6 +357,39 @@ lib.callback.register('ds_handy:server:dienstStatus', function(src, n)
     return true
 end)
 
+---Taxi-Auftrag übernehmen (Dienste-App und Dienst-Tablet)
+function TaxiAnnehmen(src, id)
+    local a = taxi[tonumber(id) or 0]
+    if not a then return false, 'Auftrag nicht mehr offen.' end
+    if a.fahrer and a.fahrer ~= src then return false, ('Schon übernommen von %s.'):format(a.fahrerName) end
+    local _, meta = Handy.mitApp(src)
+    a.fahrer, a.fahrerName, a.fahrerNummer = src, Handy.charName(src), type(meta) == 'table' and meineNummer(meta) or nil
+    if GetPlayerPed(a.src) ~= 0 then
+        local c = GetEntityCoords(GetPlayerPed(a.src))
+        a.x, a.y, a.z = c.x, c.y, c.z
+        mitteilen(a.src, 'taxi', 'Dein Taxi kommt', ('%s ist unterwegs zu dir.%s'):format(a.fahrerName, a.fahrerNummer and (' Tel. ' .. a.fahrerNummer) or ''))
+    end
+    return true, vec3(a.x, a.y, a.z)
+end
+
+-- Für das Dienst-Tablet (ds_diensttablet)
+exports('GetTaxiAuftraege', function()
+    taxiAufraeumen()
+    local l = {}
+    for _, a in pairs(taxi) do
+        l[#l + 1] = { id = a.id, name = a.name, nummer = a.nummer, strasse = a.strasse, text = a.text, minuten = math.floor((os.time() - a.zeit) / 60),
+            x = a.x, y = a.y, fahrer = a.fahrerName }
+    end
+    table.sort(l, function(x, y) return x.id > y.id end)
+    return l
+end)
+exports('TaxiAnnehmen', function(src, id) return TaxiAnnehmen(src, id) end)
+exports('TaxiErledigt', function(src, id)
+    local a = taxi[tonumber(id) or 0]
+    if a and (a.fahrer == src or not a.fahrer) then taxi[a.id] = nil return true end
+    return false
+end)
+
 lib.callback.register('ds_handy:server:dienstUebernehmen', function(src, id)
     local item, fehler = online(src, 'dienste', 0.02)
     if not item then return false, fehler end
@@ -375,17 +408,9 @@ lib.callback.register('ds_handy:server:dienstUebernehmen', function(src, id)
         if not ok then return false, c or 'Auftrag nicht mehr offen.' end
         ziel = c
     elseif art == 'taxi' then
-        local a = taxi[id]
-        if not a then return false, 'Auftrag nicht mehr offen.' end
-        if a.fahrer and a.fahrer ~= src then return false, ('Schon übernommen von %s.'):format(a.fahrerName) end
-        local _, meta = Handy.mitApp(src)
-        a.fahrer, a.fahrerName, a.fahrerNummer = src, Handy.charName(src), type(meta) == 'table' and meineNummer(meta) or nil
-        if GetPlayerPed(a.src) ~= 0 then
-            local c = GetEntityCoords(GetPlayerPed(a.src))
-            a.x, a.y, a.z = c.x, c.y, c.z
-            mitteilen(a.src, 'taxi', 'Dein Taxi kommt', ('%s ist unterwegs zu dir.%s'):format(a.fahrerName, a.fahrerNummer and (' Tel. ' .. a.fahrerNummer) or ''))
-        end
-        ziel = vec3(a.x, a.y, a.z)
+        local ok, c = TaxiAnnehmen(src, id)
+        if not ok then return false, c end
+        ziel = c
     else
         return false, 'Nicht im Dienst.'
     end

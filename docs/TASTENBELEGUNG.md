@@ -89,6 +89,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | Taste | Funktion | Quelle |
 |---|---|---|
 | **F4** | Werkstatt-Tablet: Übersicht, Diagnose, Aufträge, Teile bestellen (Lieferung/Abholung), Lagerbestand, Rechnung (alle Mitarbeiter, Funktionen im Dienst) | ds_mechaniker |
+| **F4** | Dienst-Tablet: Rettungsdienst, Krankenhaus, Taxi (Taxameter), Autohaus, Immobilien (`/diensttablet`) | ds_diensttablet |
 | **E** an der Stempeluhr | Dienst beginnen/beenden, Werkstatt-Tablet, Verwaltung (Chef) | ds_mechaniker |
 | **E** am Spind | Eigener Spind, Umziehen, Werkzeugausgabe (Werkzeugkasten + OBD-Diagnosegerät) | ds_mechaniker |
 | **E** am Lager / Fahrzeugpunkt | Werkstatt-Lager (Teile entnehmen) · Abschleppwagen/Servicewagen | ds_mechaniker |

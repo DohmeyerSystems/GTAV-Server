@@ -76,6 +76,33 @@ lib.callback.register('ds_vehicleshop:server:getCatalog', function()
     return getCatalog()
 end)
 
+-- Für das Dienst-Tablet (ds_diensttablet): Katalog und Verkaufsbuch
+exports('GetCatalog', function() return getCatalog() end)
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_autohaus_verkaeufe` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `modell` varchar(60) NOT NULL,
+            `fahrzeug` varchar(100) NOT NULL,
+            `kennzeichen` varchar(12) DEFAULT NULL,
+            `preis` int(11) NOT NULL,
+            `rabatt` int(11) NOT NULL DEFAULT 0,
+            `provision` int(11) NOT NULL DEFAULT 0,
+            `haendler` varchar(50) DEFAULT NULL,
+            `haendler_name` varchar(100) DEFAULT NULL,
+            `kunde_name` varchar(100) DEFAULT NULL,
+            `zeit` int(11) NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `zeit` (`zeit`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+exports('GetVerkaeufe', function(limit)
+    return MySQL.query.await('SELECT * FROM ds_autohaus_verkaeufe ORDER BY id DESC LIMIT ?', { math.min(200, tonumber(limit) or 50) }) or {}
+end)
+
 local function vehicleLabel(entry)
     return entry.brand and ('%s %s'):format(entry.brand, entry.name) or entry.name
 end
@@ -216,6 +243,11 @@ lib.callback.register('ds_vehicleshop:server:dealerSell', function(src, targetId
     if commission > 0 then exports.qbx_core:AddMoney(src, 'bank', commission, ('Provision %s'):format(plate)) end
     addSocietyMoney(math.floor((price - commission) * Config.Dealer.toSociety), ('Verkauf %s'):format(plate), vehicleLabel(entry), dealerName)
 
+    local kunde = exports.qbx_core:GetPlayer(targetId)
+    MySQL.insert('INSERT INTO ds_autohaus_verkaeufe (modell, fahrzeug, kennzeichen, preis, rabatt, provision, haendler, haendler_name, kunde_name, zeit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', {
+        entry.model, vehicleLabel(entry), plate, price, discount, commission, dealer.PlayerData.citizenid, dealerName,
+        kunde and ('%s %s'):format(kunde.PlayerData.charinfo.firstname, kunde.PlayerData.charinfo.lastname) or '?', os.time(),
+    })
     notify(targetId, ('Glückwunsch zu deinem %s! Kennzeichen: %s'):format(vehicleLabel(entry), plate), 'success')
     log('fahrzeug', ('Händlerverkauf: %s für %s (%d %% Rabatt, %s)'):format(vehicleLabel(entry), formatMoney(price), discount, plate), {
         source = src, target = targetId, fields = { { name = 'Provision', value = formatMoney(commission), inline = true } },
