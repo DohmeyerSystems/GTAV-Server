@@ -18,9 +18,11 @@ const ICONS = {
     voice: '<path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm-7 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11z"/>',
     radio: '<path d="M7 2h2v4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1zm1 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm6 0v2h4v-2zm0 4v2h4v-2z"/>',
     parachute: '<path d="M12 3C6.5 3 2 7 2 11h20c0-4-4.5-8-10-8zM4 12l7 7h2l7-7h-2l-5.4 5.4L12 12l-.6 5.4L6 12z"/>',
+    hygiene: '<path d="M7 4a3 3 0 0 1 5.8-1H18v2h-5.2A3 3 0 0 1 10 7v1h1a5 5 0 0 1 5 5v7H6v-7a5 5 0 0 1 3-4.6V7a3 3 0 0 1-2-3zm3 0a1 1 0 1 0 0 0zM8 14v4h6v-4z"/><circle cx="18.5" cy="9" r="1.2"/><circle cx="20" cy="12.5" r="1"/>',
+    blase: '<path d="M7 2h10v2h-1v3l3 4v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9l3-4V4H7zm3 2v3.7L7.5 11H17l-3-3.3V4z"/>',
 };
-const FARBEN = { health: '#3ee08f', armor: '#5b8cff', hunger: '#f5b942', thirst: '#38bdf8', stress: '#ff5c8a', oxygen: '#c4b5fd', voice: '#f4f6fb', radio: '#22d3ee', parachute: '#fbbf24' };
-const RINGE = ['health', 'armor', 'hunger', 'thirst', 'stress', 'oxygen', 'voice', 'radio', 'parachute'];
+const FARBEN = { health: '#3ee08f', armor: '#5b8cff', hunger: '#f5b942', thirst: '#38bdf8', stress: '#ff5c8a', oxygen: '#c4b5fd', voice: '#f4f6fb', radio: '#22d3ee', parachute: '#fbbf24', hygiene: '#7dd3fc', blase: '#facc15' };
+const RINGE = ['health', 'armor', 'hunger', 'thirst', 'hygiene', 'blase', 'stress', 'oxygen', 'voice', 'radio', 'parachute'];
 const UMFANG = 2 * Math.PI * 22;
 const ringe = {};
 
@@ -64,6 +66,9 @@ function hudtick(d) {
     ring('armor', d.armor, !d.dynamicArmor || d.armor > 0);
     ring('hunger', d.hunger, !d.dynamicHunger || d.hunger < 90, { kritisch: d.hunger <= 15 });
     ring('thirst', d.thirst, !d.dynamicThirst || d.thirst < 90, { kritisch: d.thirst <= 15 });
+    // [ds_alltag] Hygiene (100 = frisch) und Blase (0 = leer) – nur zeigen, wenn es relevant wird
+    if (d.hygiene !== undefined) ring('hygiene', d.hygiene, d.hygiene < 60, { kritisch: d.hygiene <= 20 });
+    if (d.blase !== undefined) ring('blase', d.blase, d.blase > 40, { kritisch: d.blase >= 85 });
     ring('stress', d.stress, !d.dynamicStress || d.stress > 0, { kritisch: d.stress >= 80 });
     // qbx_hud liefert an Land die verbrauchte Ausdauer (0 = ausgeruht) → Ring zeigt die verbleibende Ausdauer
     const verbraucht = Math.max(0, Math.min(100, Number(d.oxygen) || 0));

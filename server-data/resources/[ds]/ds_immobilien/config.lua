@@ -124,6 +124,11 @@ Config.Ausstattung = {
     kleiderschrank = { label = 'Kleiderschrank', icon = 'shirt', lager = { slots = 20, gewicht = 40000 }, outfits = true },
     schrank = { label = 'Schrank', icon = 'box-archive', lager = { slots = 15, gewicht = 30000 } },
     kuehlschrank = { label = 'Kühlschrank', icon = 'temperature-low', lager = { slots = 15, gewicht = 30000 } },
+    -- Bad (ds_alltag): beim Setzen vor Toilette/Waschbecken stellen und es ansehen; in Dusche/Wanne hineinstellen, Blick zur Tür
+    toilette = { label = 'Toilette', icon = 'toilet', funktion = 'toilette' },
+    waschbecken = { label = 'Waschbecken', icon = 'hands-bubbles', funktion = 'waschbecken' },
+    dusche = { label = 'Dusche', icon = 'shower', funktion = 'dusche' },
+    badewanne = { label = 'Badewanne', icon = 'bath', funktion = 'badewanne' },
 }
 
 -- Möbelhaus (NPC; dort ohne Liefergebühr). Standort ingame mit /moebelhaus setzen (Admin), sonst diese Werte
@@ -195,11 +200,13 @@ Config.Moebel = {
     { key = 'mikrowelle', label = 'Mikrowelle', kat = 'kueche', model = 'prop_micro_01', preis = 120 },
     { key = 'kaffeemaschine', label = 'Kaffeemaschine', kat = 'kueche', model = 'prop_coffee_mac_02', preis = 250 },
     { key = 'toaster', label = 'Toaster', kat = 'kueche', model = 'prop_toaster_01', preis = 40 },
-    { key = 'spuele', label = 'Spüle', kat = 'kueche', model = 'prop_sink_02', preis = 300 },
+    { key = 'spuele', label = 'Spüle', kat = 'kueche', model = 'prop_sink_02', preis = 300, funktion = 'waschbecken' },
     { key = 'waschmaschine', label = 'Waschmaschine', kat = 'kueche', model = 'prop_washer_02', preis = 550 },
     -- Bad
-    { key = 'toilette', label = 'Toilette', kat = 'bad', model = 'prop_toilet_01', preis = 300 },
-    { key = 'waschbecken', label = 'Waschbecken', kat = 'bad', model = 'prop_sink_06', preis = 250 },
+    { key = 'toilette', label = 'Toilette', kat = 'bad', model = 'prop_toilet_01', preis = 300, funktion = 'toilette' },
+    { key = 'waschbecken', label = 'Waschbecken', kat = 'bad', model = 'prop_sink_06', preis = 250, funktion = 'waschbecken' },
+    { key = 'dusche', label = 'Dusche', kat = 'bad', model = 'prop_shower_rack_01', preis = 900, funktion = 'dusche' },
+    { key = 'badewanne', label = 'Badewanne', kat = 'bad', model = 'v_res_mbath', preis = 1400, funktion = 'badewanne' },
     { key = 'handtuch', label = 'Handtuchhalter', kat = 'bad', model = 'prop_towel_rail_01', preis = 60 },
     -- Technik
     { key = 'tv_gross', label = 'Fernseher 75"', kat = 'technik', model = 'prop_tv_flat_01', preis = 2200 },

@@ -26,6 +26,16 @@ local function zonenBauen()
                         if not ok and msg then notify(msg, 'error') end
                     end }
             end
+            if t.funktion and GetResourceState('ds_alltag') == 'started' then
+                local aktion = exports.ds_alltag:Aktionen()[t.funktion]
+                if aktion then
+                    -- Blickrichtung: Toilette/Waschbecken = Blick des Teams beim Setzen; Dusche/Wanne: umgekehrt (hinein)
+                    local ziel = (t.funktion == 'dusche' or t.funktion == 'badewanne') and vec3(p.x, p.y, p.z)
+                        or vec3(p.x + math.sin(-math.rad(p.w or 0)) * 0.8, p.y + math.cos(math.rad(p.w or 0)) * 0.8, p.z)
+                    opts[#opts + 1] = { name = 'ds_immo_einbau_fn_' .. p.id, icon = 'fa-solid fa-' .. aktion.icon, label = aktion.label, distance = 2.0,
+                        onSelect = function() exports.ds_alltag:Benutzen(t.funktion, { coords = ziel, heading = (t.funktion == 'dusche' or t.funktion == 'badewanne') and ((p.w or 0) + 180.0) or p.w }) end }
+                end
+            end
             if t.outfits then
                 opts[#opts + 1] = { name = 'ds_immo_einbau_outfit_' .. p.id, icon = 'fa-solid fa-shirt', label = 'Umziehen (Outfits)', distance = 2.0,
                     canInteract = function() return Drin and Drin.einrichten end,
@@ -58,7 +68,8 @@ local function menue()
     zeigen = GetGameTimer() + 60000
     local opts = {}
     for key, t in pairs(Config.Ausstattung) do
-        opts[#opts + 1] = { title = ('%s hier setzen'):format(t.label), description = 'Vor das vorhandene Möbelstück stellen (gilt für alle Objekte mit diesem Innenraum)', icon = t.icon or 'box',
+        opts[#opts + 1] = { title = ('%s hier setzen'):format(t.label), description = (key == 'dusche' or key == 'badewanne') and 'In die Dusche/Wanne stellen, Blick nach draußen (gilt für alle Objekte mit diesem Innenraum)'
+                or 'Vor das vorhandene Möbelstück stellen und es ansehen (gilt für alle Objekte mit diesem Innenraum)', icon = t.icon or 'box',
             onSelect = function()
                 local ok, msg = lib.callback.await('ds_immo:server:ausstattung', false, 'setzen', key)
                 notify(msg or (ok and 'Gesetzt.' or 'Nicht möglich.'), ok and 'success' or 'error')

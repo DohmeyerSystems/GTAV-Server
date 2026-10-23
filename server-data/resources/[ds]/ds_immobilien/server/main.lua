@@ -950,7 +950,7 @@ lib.callback.register('ds_immo:server:ausstattung', function(src, aktion, wert)
         if not Config.Ausstattung[wert] then return false end
         local id = 1
         for _, p in ipairs(liste) do id = math.max(id, (p.id or 0) + 1) end
-        liste[#liste + 1] = { id = id, typ = wert, x = c.x, y = c.y, z = c.z }
+        liste[#liste + 1] = { id = id, typ = wert, x = c.x, y = c.y, z = c.z, w = GetEntityHeading(GetPlayerPed(src)) }
         ausstattungSpeichern(o.vorlage, liste)
         return true, ('%s für alle „%s“ gesetzt.'):format(Config.Ausstattung[wert].label, Config.Vorlagen[o.vorlage].label)
     elseif aktion == 'entfernen' then

@@ -135,6 +135,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | `/immo_ausgang` | Admin: Ein-/Ausgang eines Innenraums setzen | ds_immobilien |
 | `/ausstattung` | Makler/Admin: im Innenraum Kleiderschrank, Schrank oder Kühlschrank auf vorhandene Möbel setzen (gilt für alle Objekte dieses Innenraums) | ds_immobilien |
 | `/moebelhaus` | Admin: Möbelhaus-Verkäufer an die eigene Position stellen | ds_immobilien |
+| `/alltag` | Team: öffentliche Toiletten und Duschen setzen/entfernen | ds_alltag |
+| `/immo_shells` | Prüfen, welche Shell-Modelle das Spiel findet (F8) | ds_immobilien |
 
 ## Team
 

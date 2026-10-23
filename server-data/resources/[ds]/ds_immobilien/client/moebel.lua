@@ -107,6 +107,14 @@ local function zielOptionen(immo, m)
             if not ok and msg then notify(msg, 'error') end
         end }
     end
+    if k.funktion and GetResourceState('ds_alltag') == 'started' then
+        local aktion = exports.ds_alltag:Aktionen()[k.funktion]
+        if aktion then
+            opts[#opts + 1] = { name = 'ds_immo_fn_' .. m.id, icon = 'fa-solid fa-' .. aktion.icon, label = aktion.label, distance = 2.0,
+                canInteract = function() return darf(immo) or (Drin and Drin.id == immo) end,
+                onSelect = function() exports.ds_alltag:Benutzen(k.funktion, { coords = vec3(m.pos.x, m.pos.y, m.pos.z), heading = (m.rot.z or 0.0) + 180.0, boden = true }) end }
+        end
+    end
     if k.kleiderschrank then
         opts[#opts + 1] = { name = 'ds_immo_outfit', icon = 'fa-solid fa-shirt', label = 'Umziehen (Outfits)', distance = 2.0,
             canInteract = function() return darf(immo) end, onSelect = function() TriggerEvent('illenium-appearance:client:openOutfitMenu') end }

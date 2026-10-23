@@ -518,3 +518,13 @@ Ausführlich: `docs/HANDY.md` (Plan, Umsetzung Phase 1).
 - [ ] Charakterauswahl: Karten, Drehen per Maus, Spielen; neuer Charakter (Fehler bei ungültigem Namen); Löschen nur mit korrektem Namen, danach `/chararchiv` zeigt ihn, `/charwiederherstellen` holt ihn zurück
 - [ ] Am Flughafen: [E] am Mietwagen-Mitarbeiter und am wartenden Taxi; irgendwo an der Straße `/taxi` → Winken → Taxi hält; an einem Bushaltestellen-Häuschen [E] Fahrplan → Bus kommt
 - [ ] [E] am Geldautomaten öffnet das Konto; Bankschalter; Getränkeautomat; auf eine Parkbank setzen und mit [E] aufstehen
+
+## ds_alltag – Körperpflege
+
+- **Hygiene** (100 = frisch) sinkt ~0,35/Min., schneller beim Sprinten/Schwimmen. Unter 40 ein Hinweis, unter 20 **Fliegen** um die Figur (für alle sichtbar) und alle 5 Min. Stress +2.
+- **Blase** (0 = leer) steigt ~0,5/Min. und je Getränk +12. Ab 70 Hinweis, ab 90 kein Sprinten, bei 100 ein Malheur (Blase leer, Hygiene auf 10).
+- HUD: zwei neue Ringe (Hygiene hellblau, Blase gelb), sichtbar ab Hygiene < 60 bzw. Blase > 40.
+- **Aktionen** (Target-Auge): Toilette, Waschbecken (+15, max. 70), Dusche (100, Stress −10, Blut/Schmutz weg), Badewanne (100, Stress −25).
+- **Wohnungen:** gekaufte Toilette/Waschbecken/Spüle/Dusche/Badewanne; in möblierten Innenräumen mit `/ausstattung` die vorhandenen Bad-Möbel setzen (vor Toilette/Waschbecken stellen und es ansehen; in Dusche/Wanne hineinstellen, Blick nach draußen).
+- **Öffentlich:** `/alltag` (Team) setzt Toiletten ($1) und Duschen ($5) an der eigenen Position, z. B. in Läden, Tankstellen, Krankenhaus, Fitnessstudio, Strand.
+- Exporte: `Benutzen(art, ort)`, `Werte(src)`, `Setzen(src, hygiene, blase)`.

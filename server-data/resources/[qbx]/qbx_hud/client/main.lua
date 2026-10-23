@@ -511,7 +511,7 @@ local function isWhitelistedWeaponArmed(weapon)
     return false
 end
 
-local prevPlayerStats = {nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil}
+local prevPlayerStats = {}
 
 local function updatePlayerHud(data)
     local shouldUpdate = false
@@ -555,6 +555,8 @@ local function updatePlayerHud(data)
             engine = data[28],
             cinematic = data[29],
             dev = data[30],
+            hygiene = data[31], -- [ds_alltag] Statebags hygiene/blase
+            blase = data[32],
         })
     end
 end
@@ -674,6 +676,8 @@ CreateThread(function()
                 -1,
                 sharedConfig.menu.isCineamticModeChecked,
                 dev,
+                LocalPlayer.state.hygiene or 100,
+                LocalPlayer.state.blase or 0,
             })
             end
             -- Vehicle hud
@@ -717,6 +721,8 @@ CreateThread(function()
                     (GetVehicleEngineHealth(cache.vehicle) / 10),
                     sharedConfig.menu.isCineamticModeChecked,
                     dev,
+                    LocalPlayer.state.hygiene or 100,
+                    LocalPlayer.state.blase or 0,
                 })
                 updateVehicleHud({
                     show,
