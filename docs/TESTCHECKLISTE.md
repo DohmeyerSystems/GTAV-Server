@@ -25,9 +25,9 @@ Nützliche Befehle (Team): `/giveitem [ID] [Item] [Menge]`, `/setjob [ID] [Job] 
 
 ## B. Körperpflege (`ds_alltag`)
 
-- [ ] **B1** `/alltag` → „Öffentliche Toilette hier setzen“ vor einer Toilette (z. B. 24/7, Tankstelle). Das Target-Auge zeigt „Toilette benutzen ($1)“.
-- [ ] **B2** Toilette benutzen: Geld wird abgezogen, Blase geht auf 0 und ein Fortschrittsbalken erscheint. ⚠ Animation männlich und weiblich prüfen.
-- [ ] **B3** `/alltag` → öffentliche Dusche setzen und benutzen: Hygiene geht auf 100, Blut und Schmutz verschwinden. ⚠ Steht die Figur in der Dusche? Kommt Wasser? Läuft die Animation?
+- [X] **B1** `/alltag` → „Öffentliche Toilette hier setzen“ vor einer Toilette (z. B. 24/7, Tankstelle). Das Target-Auge zeigt „Toilette benutzen ($1)“.
+- [X] **B2** Toilette benutzen: Geld wird abgezogen, Blase geht auf 0 und ein Fortschrittsbalken erscheint. ⚠ Animation männlich und weiblich prüfen.
+- [X] **B3** `/alltag` → öffentliche Dusche setzen und benutzen: Hygiene geht auf 100, Blut und Schmutz verschwinden. ⚠ Steht die Figur in der Dusche? Kommt Wasser? Läuft die Animation?
 - [X] **B4** In einer Wohnung mit Möbel-Dusche, Badewanne, Toilette und Waschbecken (`/einrichten`) die Funktion am Möbel testen. ⚠ Blickrichtung in Dusche und Wanne.
 - [X] **B5** `/ausstattung` in einem möblierten Innenraum: Bad-Einbauten setzen (vor Toilette und Waschbecken stehen; in Dusche und Wanne hineinstellen, Blick nach draußen). Danach benutzen.
 - [X] **B6** Hygiene unter 20: Hinweis kommt, für andere sind Fliegen um die Figur sichtbar (👥).
@@ -77,7 +77,7 @@ Alle Apps zuerst im **App Store** laden (über WLAN zu Hause kostenlos).
 - [X] **F2** Status 1–6 setzen, Schwarzes Brett: Aushang schreiben und löschen.
 - [X] **F3** Einsätze: Sich selbst bewusstlos machen (`/bewusstlos` bzw. Testhilfe) und den Notruf absetzen, dann zweiter Charakter oder 👥: Einsatz erscheint, übernehmen.
 - [X] **F4** Patientenakten: Suchen, Eintrag schreiben, Eintrag erscheint.
-- [ ] **F4b** Eigenen Eintrag „bearbeiten“ → Text ändern → Speichern. Darunter steht „Geändert … von …“, „1 frühere Fassung“ zeigt den alten Text. Fremde Einträge haben (ohne Leitung) keinen Bearbeiten-Link.
+- [X] **F4b** Eigenen Eintrag „bearbeiten“ → Text ändern → Speichern. Darunter steht „Geändert … von …“, „1 frühere Fassung“ zeigt den alten Text. Fremde Einträge haben (ohne Leitung) keinen Bearbeiten-Link.
 - [X] **F5** Untersuchung (👥): Vitalwerte und Verletzungen werden angezeigt, „In Akte übernehmen“ funktioniert.
 - [X] **F6** Rechnungen: „Personen in der Nähe“ (👥), Vorlage wählen, Rechnung stellen, stornieren.
 - [X] **F7** `/setjob [ID] taxi 0` + Dienst, im Fahrzeug: Taxameter starten, fahren, der Betrag steigt (auch bei geschlossenem Tablet rechts sichtbar). Beenden → „Bar kassiert“ → Eintrag im Fahrtenbuch.
