@@ -246,7 +246,7 @@ function zeichnen() {
         }
         ctx.stroke();
     }
-    naviZeichnen();
+    if (typeof naviZeichnen === 'function') naviZeichnen();
     beschriften(sb, f);
     markerZeichnen();
 }
@@ -408,7 +408,7 @@ const suche = $('#suche'); const treffer = $('#treffer');
 function suchen(q) {
     q = q.trim().toLowerCase();
     $('#suche-x').classList.toggle('weg', !q);
-    if (!q) { orteZeigen(); return; }
+    if (!q) { if (typeof orteZeigen === 'function') orteZeigen(); else treffer.classList.add('weg'); return; }
     const out = [];
     // „Strawberry Ave 24“
     const mitNr = q.match(/^(.*[a-zäöüß.].*?)\s+(\d{1,4})$/i);
@@ -514,11 +514,11 @@ window.addEventListener('message', (e) => {
         ich = { x: d.x, y: d.y, h: d.h };
         if (erstes || folgen) { V.cx = ich.x; V.cy = ich.y; if (erstes) { V.s = 0.3; folgen = true; $('#ich').classList.add('folgt'); } }
         neu();
-        naviPosition();
+        if (typeof naviPosition === 'function') naviPosition();
     } else if (d.typ === 'wegpunkt') { wegpunkt = d.x != null ? { x: d.x, y: d.y } : null; neu(); }
-    else if (d.typ === 'faehig') { Object.assign(ELTERN, d); }
-    else if (d.typ === 'orte') { ORTE = Array.isArray(d.liste) ? d.liste : []; }
-    else if (d.typ === 'ziel') { zielZeigen(d.x, d.y, d.text); }
+    else if (d.typ === 'faehig') { if (typeof ELTERN === 'object') Object.assign(ELTERN, d); }
+    else if (d.typ === 'orte') { if (typeof ORTE !== 'undefined') ORTE = Array.isArray(d.liste) ? d.liste : []; }
+    else if (d.typ === 'ziel') { if (typeof zielZeigen === 'function') zielZeigen(d.x, d.y, d.text); }
     else if (d.typ === 'dunkel') { document.body.classList.toggle('dunkel', !!d.an); if (D && D.raster) gelaendeBauen(); neu(); }
 });
 

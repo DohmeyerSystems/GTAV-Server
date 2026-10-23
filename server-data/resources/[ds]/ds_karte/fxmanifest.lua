@@ -27,6 +27,7 @@ files {
     'html/karte.html',
     'html/karte.css',
     'html/karte.js',
+    'html/navi.js',
 }
 
 dependencies {
