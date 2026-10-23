@@ -372,6 +372,7 @@ local ERLAUBT = {
     kontakt = true, verlauf = true, senden = true, anrufen = true, annehmen = true, auflegen = true, notruf = true,
     datenpaket = true, aufladen = true, karteDaten = true,
     appLaden = true, appFertig = true, appLoeschen = true, appDaten = true, notizen = true, notiz = true, termine = true, termin = true, wecker = true,
+    bankEmpfaenger = true, rechnungen = true, rechnungZahlen = true,
 }
 
 RegisterNUICallback('server', function(d, cb)

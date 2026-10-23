@@ -123,7 +123,8 @@ lib.callback.register('ds_billing:server:getMine', function(src)
     ]], { player.PlayerData.citizenid, STATUS_OPEN })
 end)
 
-lib.callback.register('ds_billing:server:pay', function(src, id)
+---Rechnung vom Bankkonto des Spielers bezahlen (Menü, Tablet, Handy-App)
+local function bezahlen(src, id)
     local player = getPlayer(src)
     id = tonumber(id)
     if not player or not id then return false, 'Ungültige Rechnung.' end
@@ -181,7 +182,10 @@ lib.callback.register('ds_billing:server:pay', function(src, id)
         },
     })
     return true
-end)
+end
+
+lib.callback.register('ds_billing:server:pay', bezahlen)
+exports('Bezahlen', bezahlen)
 
 ---------------------------------------------------------------------------
 -- Ausgestellte Rechnungen der Firma

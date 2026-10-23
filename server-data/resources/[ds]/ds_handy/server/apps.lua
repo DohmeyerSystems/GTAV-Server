@@ -304,3 +304,51 @@ RegisterNetEvent('ds_handy:server:weckerAus', function()
 end)
 
 AddEventHandler('playerDropped', function() weckerZuletzt[source] = nil end)
+
+---------------------------------------------------------------------------
+-- Banking (Renewed-Banking; der Client ruft dessen Callbacks nach der Datenprüfung auf)
+---------------------------------------------------------------------------
+
+-- Empfänger einer Überweisung an eine Handynummer: Bürger-ID und Name des SIM-Inhabers
+lib.callback.register('ds_handy:server:bankEmpfaenger', function(src, nummer)
+    local item = mitApp(src, 'banking')
+    if not item then return false end
+    nummer = type(nummer) == 'string' and nummer:gsub('[^%d+]', '') or ''
+    local iccid = Handy.nachNummer[nummer]
+    local s = iccid and Handy.sims[iccid]
+    if not s then return false, 'Zu dieser Nummer gibt es kein Konto.' end
+    if s.citizenid == Handy.cidOf(src) then return false, 'Das ist deine eigene Nummer.' end
+    if not exports.qbx_core:GetPlayerByCitizenId(s.citizenid) then return false, 'Empfänger ist nicht erreichbar (Überweisung nur an Personen in der Stadt).' end
+    return true, s.citizenid, s.name
+end)
+
+---------------------------------------------------------------------------
+-- Rechnungen (ds_billing): offene Rechnungen und Bußgelder des Spielers
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_handy:server:rechnungen', function(src)
+    local item, meta, g = mitApp(src, 'rechnungen')
+    if not item then return false, meta end
+    if GetResourceState('ds_billing') ~= 'started' then return false, 'Dienst nicht erreichbar.' end
+    local ok, fehler = internet(src, meta, g, Config.AppDaten.rechnungen or 0, 'Rechnungen')
+    if not ok then return false, fehler end
+    local liste = {}
+    for _, r in ipairs(exports.ds_billing:GetOpenBills(Handy.cidOf(src)) or {}) do
+        local t = r.erstellt_am
+        liste[#liste + 1] = {
+            id = r.id, typ = r.typ, firma = r.job_label, aussteller = r.aussteller_name, betrag = r.betrag, grund = r.grund,
+            zeit = type(t) == 'number' and math.floor(t > 1e11 and t / 1000 or t) or nil,
+        }
+    end
+    table.sort(liste, function(a, b) return a.id > b.id end)
+    return true, liste
+end)
+
+lib.callback.register('ds_handy:server:rechnungZahlen', function(src, id)
+    local item, meta, g = mitApp(src, 'rechnungen')
+    if not item then return false, meta end
+    if GetResourceState('ds_billing') ~= 'started' then return false, 'Dienst nicht erreichbar.' end
+    local ok, fehler = internet(src, meta, g, Config.AppDaten.rechnungen or 0, 'Rechnungen')
+    if not ok then return false, fehler end
+    return exports.ds_billing:Bezahlen(src, id)
+end)

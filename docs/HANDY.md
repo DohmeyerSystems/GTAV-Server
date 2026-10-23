@@ -197,7 +197,7 @@ Alle Apps außer den System-Apps (Telefon, Nachrichten, Kontakte, Einstellungen,
 | Etappe | Apps | Stand |
 |---|---|---|
 | 1 | App Store, Karten (jetzt im Store), Rechner, Uhr, Notizen, Kalender, Wetter | fertig |
-| 2 | Banking, Rechnungen | geplant |
+| 2 | Banking, Rechnungen | fertig |
 | 3 | Mail | geplant |
 | 4 | Kamera, Fotos | geplant |
 
@@ -212,6 +212,8 @@ Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der S
 | Uhr | **Wecker** nach Handy-Uhrzeit (Spielzeit), klingelt auch bei geschlossenem Handy für alle im Umkreis von 25 m hörbar, einmalig oder täglich, max. 10. **Stoppuhr** mit Runden und **Timer** in echten Sekunden | – |
 | Notizen | erste Zeile = Titel, wird beim Verlassen gespeichert; im iFruit-Konto (Tabelle `ds_handy_notizen`), max. 200 | – |
 | Kalender | Monatsansicht, Termine mit Ort und Erinnerung als Mitteilung; **echte Uhrzeit**, damit Termine über Spieltage hinweg planbar sind (Tabelle `ds_handy_termine`) | – |
+| Banking | Girokonto und Firmenkonten mit Berechtigung (Renewed-Banking), Umsätze, Überweisen an Handynummer (Inhaber der SIM), Bürger-ID oder Firmenkonto; Empfänger muss in der Stadt sein | 0,2 MB je Abruf |
+| Rechnungen | offene Rechnungen und Bußgelder (`ds_billing`), bezahlen vom Girokonto (`exports.ds_billing:Bezahlen`) | 0,1 MB je Abruf |
 | Wetter | aktuelles Wetter, Wind und Vorhersage aus Renewed-Weathersync; Temperatur aus Monat, Uhrzeit und Wetterlage (Klima von Los Angeles) | 0,1 MB je Abruf |
 
 Für die Vorhersage veröffentlicht ein Override von `Renewed-Weathersync/server/weather.lua` die Wetterliste als `GlobalState.ds_wettervorhersage`.

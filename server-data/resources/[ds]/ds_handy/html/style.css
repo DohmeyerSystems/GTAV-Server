@@ -482,3 +482,25 @@ select.feld-rechts option { background: var(--gruppe); color: var(--text); }
 .w-stunde small { font-size: 0.72em; opacity: 0.8; text-align: center; }
 .w-kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; }
 .w-kacheln b { font-size: 1.4em; font-weight: 500; }
+
+/* Banking + Rechnungen */
+.g-banking { background: linear-gradient(180deg, #2fd27a, #0e8f4c); }
+.g-rechnungen { background: linear-gradient(180deg, #ff9f45, #e85d12); }
+.bank-app .link, .bank-app .reihe.blau { color: var(--gruen); }
+.bank-karten { display: flex; gap: 0.7em; overflow-x: auto; margin-bottom: 1.4em; padding-bottom: 0.2em; }
+.bank-karten::-webkit-scrollbar { height: 0; }
+.bank-karte { min-width: 13.5em; border-radius: 1em; padding: 0.9em 1em; background: linear-gradient(135deg, #1f8f55, #0d5b35); color: #fff; display: flex; flex-direction: column; gap: 0.15em; cursor: pointer; opacity: 0.55; position: relative; }
+.bank-karte.firma { background: linear-gradient(135deg, #3a4a63, #1f2838); }
+.bank-karte.an { opacity: 1; box-shadow: 0 0.3em 1em rgba(0,0,0,0.35); }
+.bank-karte small { font-size: 0.72em; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.03em; }
+.bank-karte b { font-size: 0.95em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bank-karte span { font-size: 1.6em; font-weight: 600; margin-top: 0.5em; }
+.bank-karte em { position: absolute; top: 0.8em; right: 0.9em; font-style: normal; font-size: 0.7em; background: var(--rot); padding: 0.1em 0.5em; border-radius: 0.6em; }
+.umsatz .betrag, .reihe .betrag { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 500; }
+.reihe .betrag.plus { color: var(--gruen); }
+.reihe .betrag.rot { color: var(--rot); }
+.r-summe { text-align: center; display: flex; flex-direction: column; gap: 0.15em; margin: 0.4em 0 1.4em; }
+.r-summe small { color: var(--text2); font-size: 0.8em; }
+.r-summe b { font-size: 2.6em; font-weight: 600; letter-spacing: -0.02em; }
+select.feld-voll { color: var(--text); cursor: pointer; }
+select.feld-voll option { background: var(--gruppe); }

@@ -129,6 +129,15 @@ local function getBankData(source)
     return bankData
 end
 
+-- [ds_bank] Darf der Spieler über dieses Konto verfügen? (Original prüfte das bei Abheben/Überweisen nicht:
+-- jeder Client konnte z. B. von „police“ abheben). Eigenes Konto = Bürger-ID, sonst Job/Gang/Gemeinschaftskonto mit Berechtigung.
+local function darfKonto(source, account)
+    for _, konto in ipairs(getBankData(source)) do
+        if konto.id == account then return not (konto.frozen == true or konto.frozen == 1) end
+    end
+    return false
+end
+
 lib.callback.register('renewed-banking:server:initalizeBanking', function(source)
     local bankData = getBankData(source)
     return bankData
@@ -281,6 +290,8 @@ lib.callback.register('Renewed-Banking:server:withdraw', function(source, data)
     if not data.comment or data.comment == "" then data.comment = locale("comp_transaction", name, "withdrawed", amount) else sanitizeMessage(data.comment) end
 
     local canWithdraw
+    if cachedAccounts[data.fromAccount] and not darfKonto(source, data.fromAccount) then return false end -- [ds_bank]
+    if not cachedAccounts[data.fromAccount] then data.fromAccount = GetIdentifier(Player) end -- [ds_bank] Privatkonto = immer das eigene
     if cachedAccounts[data.fromAccount] then
         canWithdraw = RemoveAccountMoney(data.fromAccount, amount)
     else
@@ -308,6 +319,8 @@ lib.callback.register('Renewed-Banking:server:transfer', function(source, data)
     end
     local name = GetCharacterName(Player)
     if not data.comment or data.comment == "" then data.comment = locale("comp_transaction", name, "transfered", amount) else sanitizeMessage(data.comment) end
+    if cachedAccounts[data.fromAccount] and not darfKonto(source, data.fromAccount) then return false end -- [ds_bank]
+    if not cachedAccounts[data.fromAccount] then data.fromAccount = GetIdentifier(Player) end -- [ds_bank] Privatkonto = immer das eigene
     if cachedAccounts[data.fromAccount] then
         if cachedAccounts[data.stateid] then
             local canTransfer = RemoveAccountMoney(data.fromAccount, amount)

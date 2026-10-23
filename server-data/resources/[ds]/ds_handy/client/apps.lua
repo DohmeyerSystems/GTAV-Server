@@ -80,3 +80,23 @@ RegisterNUICallback('wetter', function(_, cb)
         h = GetClockHours(), m = GetClockMinutes(), monat = GetClockMonth(), ort = GetResourceState('ds_karte') == 'started' and exports.ds_karte:Adresse().kurz or nil,
     })
 end)
+
+-- Banking-App: Konten laden und überweisen über Renewed-Banking (vorher Netz/Daten über ds_handy prüfen)
+RegisterNUICallback('bank', function(d, cb)
+    local ok, fehler = lib.callback.await('ds_handy:server:appDaten', false, 'banking')
+    if not ok then return cb({ ok = false, fehler = fehler }) end
+    if GetResourceState('Renewed-Banking') ~= 'started' then return cb({ ok = false, fehler = 'Bank nicht erreichbar.' }) end
+    if d.art == 'ueberweisen' then
+        local betrag = math.floor(tonumber(d.betrag) or 0)
+        if betrag < 1 then return cb({ ok = false, fehler = 'Bitte einen Betrag eingeben.' }) end
+        local an = type(d.an) == 'string' and d.an:gsub('%s+', '') or ''
+        if an:match('^%w+$') and an:find('%d') then an = an:upper() end -- Bürger-ID groß, Kontonamen (z. B. police) unverändert
+        local konten = lib.callback.await('Renewed-Banking:server:transfer', false, {
+            fromAccount = tostring(d.von or ''), amount = betrag, stateid = an,
+            comment = type(d.zweck) == 'string' and d.zweck:sub(1, 120) or '',
+        })
+        if not konten then return cb({ ok = false, fehler = 'Überweisung nicht möglich (Kontostand, Empfänger oder Konto prüfen).' }) end
+        return cb({ ok = true, konten = konten })
+    end
+    cb({ ok = true, konten = lib.callback.await('renewed-banking:server:initalizeBanking', false) or {} })
+end)
