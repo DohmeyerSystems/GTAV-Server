@@ -223,6 +223,30 @@ local torZonen = {}  -- [immoId] = { zoneId }
 
 local function torHash(id, i) return joaat(('ds_immo_tor_%d_%d'):format(id, i)) end
 
+---Kennung des Tors im Türsystem: vorhandene Tür des Spiels übernehmen (z. B. Einfahrtstore von NPC-Häusern,
+---die das Spiel nachts selbst verriegelt), sonst eigene anlegen. eigen = von uns angelegt (beim Aufräumen entfernen)
+local function torAnmelden(id, i, t)
+    local ok, gefunden, vorhanden = pcall(DoorSystemFindExistingDoor, t.x + 0.0, t.y + 0.0, t.z + 0.0, t.model)
+    if ok and gefunden and vorhanden and vorhanden ~= 0 then return vorhanden, false end
+    local hash = torHash(id, i)
+    AddDoorToSystem(hash, t.model, t.x + 0.0, t.y + 0.0, t.z + 0.0, false, false, false)
+    return hash, true
+end
+
+---Zustand durchsetzen: zu = verriegelt und geschlossen, offen = entriegelt und aufgehalten (Schiebetore fahren auf)
+local function torAnwenden(e)
+    local h = e.hash
+    if e.t.zu then
+        DoorSystemSetHoldOpen(h, false)
+        DoorSystemSetOpenRatio(h, 0.0, false, true)
+        DoorSystemSetDoorState(h, 1, false, true)
+    else
+        DoorSystemSetDoorState(h, 0, false, true)
+        DoorSystemSetHoldOpen(h, true)
+        DoorSystemSetOpenRatio(h, 1.0, false, true)
+    end
+end
+
 local torMenue -- forward
 
 function GrundstueckAktualisieren(o)
@@ -235,18 +259,24 @@ function GrundstueckAktualisieren(o)
     end
     -- Tore im Türsystem des Spiels
     for _, t in ipairs(tore[o.id] or {}) do
-        if IsDoorRegisteredWithSystem(t.hash) then RemoveDoorFromSystem(t.hash) end
+        if t.eigen then
+            if IsDoorRegisteredWithSystem(t.hash) then RemoveDoorFromSystem(t.hash) end
+        else
+            -- Tür des Spiels: wieder der Spiellogik überlassen
+            DoorSystemSetHoldOpen(t.hash, false)
+            DoorSystemSetDoorState(t.hash, 0, false, true)
+        end
     end
     for _, z in ipairs(torZonen[o.id] or {}) do exports.ox_target:removeZone(z) end
     tore[o.id], torZonen[o.id] = {}, {}
     for i, t in ipairs(o.tore or {}) do
-        local hash = torHash(o.id, i)
-        AddDoorToSystem(hash, t.model, t.x, t.y, t.z, false, false, false)
-        DoorSystemSetDoorState(hash, t.zu and 1 or 0, false, true)
-        tore[o.id][#tore[o.id] + 1] = { hash = hash, t = t }
+        local hash, eigen = torAnmelden(o.id, i, t)
+        local e = { hash = hash, t = t, eigen = eigen }
+        torAnwenden(e)
+        tore[o.id][#tore[o.id] + 1] = e
         torZonen[o.id][#torZonen[o.id] + 1] = exports.ox_target:addSphereZone({ coords = vec3(t.x, t.y, t.z), radius = 1.6, options = { {
             name = ('ds_immo_tor_%d_%d'):format(o.id, i), icon = t.zu and 'fa-solid fa-lock-open' or 'fa-solid fa-lock', distance = 3.0,
-            label = t.zu and 'Tor aufschließen' or 'Tor abschließen',
+            label = t.zu and 'Tor öffnen (aufschließen)' or 'Tor schließen und abschließen',
             canInteract = function() return ImmoRolle(o.id) ~= nil end,
             onSelect = function()
                 local ok, msg = lib.callback.await('ds_immo:server:torSchalten', false, o.id, i)
@@ -255,6 +285,19 @@ function GrundstueckAktualisieren(o)
         } } })
     end
 end
+
+-- Spiellogik (z. B. Nachtverriegelung an NPC-Häusern) überschreibt sonst den Zustand: in der Nähe regelmäßig neu setzen
+CreateThread(function()
+    while true do
+        local hier = GetEntityCoords(cache.ped)
+        for _, liste in pairs(tore) do
+            for _, e in ipairs(liste) do
+                if #(hier - vec3(e.t.x, e.t.y, e.t.z)) < 80.0 then torAnwenden(e) end
+            end
+        end
+        Wait(2000)
+    end
+end)
 
 function GrundstueckEntfernt(id)
     GrundstueckAktualisieren({ id = id })
@@ -346,6 +389,8 @@ function GrundstueckMenue(id, makler)
                 local probe = joaat('ds_immo_torprobe')
                 local tuer = true
                 pcall(function()
+                    local gefunden = DoorSystemFindExistingDoor(c.x, c.y, c.z, model)
+                    if gefunden then tuer = true return end -- vom Spiel schon als Tür geführt
                     AddDoorToSystem(probe, model, c.x, c.y, c.z, false, false, false)
                     Wait(400)
                     tuer = DoorSystemGetIsPhysicsLoaded(probe)

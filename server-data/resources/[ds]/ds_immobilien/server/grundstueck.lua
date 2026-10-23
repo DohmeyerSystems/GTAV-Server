@@ -107,7 +107,7 @@ lib.callback.register('ds_immo:server:torSchalten', function(src, id, i)
     if #(I.pedPos(src) - vec3(t.x, t.y, t.z)) > G.torReichweite then return false, 'Zu weit entfernt.' end
     t.zu = not t.zu
     aendern(o)
-    return true, t.zu and 'Tor abgeschlossen.' or 'Tor aufgeschlossen.', t.zu
+    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or 'Tor aufgeschlossen – es öffnet sich.', t.zu
 end)
 
 ---------------------------------------------------------------------------
