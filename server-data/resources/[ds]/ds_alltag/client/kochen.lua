@@ -84,6 +84,12 @@ end
 
 exports('Kochen', KochenMenue)
 
+---Minigame für andere Resources (Gastro-Küchen): gibt { werte, heiss } oder { abbruch = true } zurück, nil wenn schon eines läuft
+exports('Minigame', function(titel, item, schritte, portionen)
+    if aktiv or type(schritte) ~= 'table' then return nil end
+    return minigame({ label = titel, item = item, menge = 1 }, schritte, portionen or 1)
+end)
+
 -- Öffentliche Grills in der Welt (Strand, Parks). Möbel-Grills (Script-Objekte) haben eigene Optionen.
 exports.ox_target:addModel(Config.Kochen.weltGrills, { {
     name = 'ds_alltag_weltgrill', icon = 'fa-solid fa-fire', label = 'Grillen', distance = 2.0,

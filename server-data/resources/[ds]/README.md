@@ -411,6 +411,8 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - **Tresen:** Kunden kaufen selbst ein, solange der Laden geöffnet ist und Ware im Regal liegt. Für Personal: Kassieren (Kunde bestätigt, zahlt bar oder mit Karte), Regal einräumen.
 - **Lager:** Lieferungen aus dem Großhandel landen hier.
 - **Arbeitsplatz:** Rezepte. Die Zutaten müssen im eigenen Inventar sein. Bis zu 10 Durchgänge am Stück, nur im Dienst.
+- **Gastro-Küche** (Imbiss/Restaurant, Café, Bäckerei – Gerichte mit `schritte`): statt Fortschrittsbalken das **Koch-Minigame** aus `ds_alltag`, ein Durchgang für die ganze Menge, danach kurz anrichten. Ergebnis 1–3 Sterne (Beschreibung „★★☆ Zubereitet bei <Firma>“), angebrannt = verkohltes Essen, die Zutaten sind dann weg. Abbruch kostet nichts. Der Imbiss/Restaurant kann zusätzlich Spaghetti Bolognese, Bratkartoffeln, Hähnchen mit Reis, Steak, Rührei und Pfannkuchen kochen (Zutaten im Großhandel). Getränke, Bier/Wein und Grundzutaten (Brötchen) bleiben beim Fortschrittsbalken.
+- **Hinweis Qualität:** Die Sterne bleiben erhalten, wenn das Essen von Hand übergeben wird (Inventar → Geben). Das **Selbstbedienungsregal** verkauft Standardware ohne Sterne.
 - **Büro** (oder `/firma` in der Nähe):
   - Dienst an/aus
   - Laden öffnen/schließen

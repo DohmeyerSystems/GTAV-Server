@@ -105,12 +105,17 @@ Config.Grosshandel = {
         { item = 'broetchen', menge = 20, preis = 8 }, { item = 'hackfleisch', menge = 10, preis = 12 }, { item = 'salat', menge = 10, preis = 3 },
         { item = 'tomate', menge = 10, preis = 3 }, { item = 'kaese', menge = 10, preis = 4 }, { item = 'kartoffeln', menge = 20, preis = 6 },
         { item = 'frittieroel', menge = 5, preis = 15 }, { item = 'wuerstchen', menge = 20, preis = 10 },
+        -- Restaurant-Küche (ds_alltag-Rezepte)
+        { item = 'nudeln', menge = 10, preis = 12 }, { item = 'reis', menge = 10, preis = 16 }, { item = 'haehnchen', menge = 10, preis = 38 },
+        { item = 'steak', menge = 10, preis = 75 }, { item = 'zwiebel', menge = 20, preis = 8 }, { item = 'paprika', menge = 10, preis = 12 },
+        { item = 'speck', menge = 10, preis = 18 }, { item = 'butter', menge = 10, preis = 22 }, { item = 'ei', menge = 30, preis = 18 },
         { item = 'ecola', menge = 24, preis = 28 }, { item = 'sprunk', menge = 24, preis = 28 }, { item = 'water', menge = 24, preis = 14 },
     },
     cafe = {
         { item = 'kaffeebohnen', menge = 10, preis = 12 }, { item = 'milch', menge = 10, preis = 6 }, { item = 'mehl', menge = 10, preis = 8 },
         { item = 'zucker', menge = 10, preis = 5 }, { item = 'broetchen', menge = 20, preis = 8 }, { item = 'kaese', menge = 10, preis = 4 },
         { item = 'salat', menge = 10, preis = 3 }, { item = 'orangensaft', menge = 12, preis = 22 }, { item = 'water', menge = 24, preis = 14 },
+        { item = 'ei', menge = 30, preis = 18 },
     },
     bar = {
         { item = 'bierfass', menge = 1, preis = 35 }, { item = 'wine', menge = 12, preis = 64 }, { item = 'vodka', menge = 6, preis = 54 },
@@ -130,18 +135,48 @@ Config.Grosshandel = {
 local KOCHEN = { dict = 'amb@prop_human_bbq@male@base', clip = 'base' }
 local ARBEIT = { dict = 'anim@amb@business@coc@coc_unpack_cut@', clip = 'fullcut_cycle_v1_cokecutter' }
 
+-- schritte = Koch-Minigame aus ds_alltag (Qualität 1–3 Sterne, angebrannt = verkohltes Essen). Ohne ds_alltag: Fortschrittsbalken.
+local function S(typ, wert, text, extra)
+    local s = { typ = typ, text = text }
+    if typ == 'schneiden' then s.n = wert elseif wert then s.dauer = wert end
+    for k, v in pairs(extra or {}) do s[k] = v end
+    return s
+end
+
 Config.Rezepte = {
     imbiss = {
-        { item = 'burger', menge = 1, zutaten = { broetchen = 1, hackfleisch = 1, salat = 1, tomate = 1, kaese = 1 }, dauer = 8000, label = 'Burger braten', anim = KOCHEN },
-        { item = 'pommes', menge = 2, zutaten = { kartoffeln = 2, frittieroel = 1 }, dauer = 7000, label = 'Pommes frittieren', anim = KOCHEN },
-        { item = 'hotdog', menge = 1, zutaten = { broetchen = 1, wuerstchen = 1 }, dauer = 5000, label = 'Hotdog machen', anim = KOCHEN },
-        { item = 'doener', menge = 1, zutaten = { broetchen = 1, hackfleisch = 1, salat = 1, tomate = 1 }, dauer = 8000, label = 'Döner zubereiten', anim = KOCHEN },
-        { item = 'kaesetoast', menge = 1, zutaten = { broetchen = 1, kaese = 1 }, dauer = 5000, label = 'Käsetoast', anim = KOCHEN },
+        { item = 'burger', menge = 1, zutaten = { broetchen = 1, hackfleisch = 1, salat = 1, tomate = 1, kaese = 1 }, dauer = 8000, label = 'Burger braten', anim = KOCHEN,
+            schritte = { S('schneiden', 4, 'Tomate und Salat schneiden'), S('braten', 10000, 'Patty braten, Käse drauf', { wenden = 1 }) } },
+        { item = 'pommes', menge = 2, zutaten = { kartoffeln = 2, frittieroel = 1 }, dauer = 7000, label = 'Pommes frittieren', anim = KOCHEN,
+            schritte = { S('schneiden', 5, 'Kartoffeln in Stifte schneiden'), S('braten', 9000, 'Frittieren – Öl auf Temperatur halten'), S('abschmecken', nil, 'Salzen') } },
+        { item = 'hotdog', menge = 1, zutaten = { broetchen = 1, wuerstchen = 1 }, dauer = 5000, label = 'Hotdog machen', anim = KOCHEN,
+            schritte = { S('braten', 8000, 'Würstchen braten', { wenden = 1 }) } },
+        { item = 'doener', menge = 1, zutaten = { broetchen = 1, hackfleisch = 1, salat = 1, tomate = 1 }, dauer = 8000, label = 'Döner zubereiten', anim = KOCHEN,
+            schritte = { S('braten', 9000, 'Fleisch am Spieß grillen'), S('schneiden', 5, 'Fleisch abschneiden, Salat und Tomate'), S('abschmecken', nil, 'Soße') } },
+        { item = 'kaesetoast', menge = 1, zutaten = { broetchen = 1, kaese = 1 }, dauer = 5000, label = 'Käsetoast', anim = KOCHEN,
+            schritte = { S('braten', 6000, 'Im Kontaktgrill rösten') } },
+        -- Restaurant
+        { item = 'spaghetti_bolognese', menge = 2, zutaten = { nudeln = 1, hackfleisch = 1, tomate = 2, zwiebel = 1 }, dauer = 12000, label = 'Spaghetti Bolognese', anim = KOCHEN,
+            schritte = { S('schneiden', 5, 'Zwiebel und Tomaten schneiden'), S('braten', 10000, 'Hack scharf anbraten'), S('ruehren', 8000, 'Soße köcheln, Nudeln umrühren'), S('abschmecken', nil, 'Abschmecken') } },
+        { item = 'bratkartoffeln', menge = 2, zutaten = { kartoffeln = 1, zwiebel = 1, speck = 1, butter = 1 }, dauer = 12000, label = 'Bratkartoffeln', anim = KOCHEN,
+            schritte = { S('schneiden', 6, 'Kartoffeln in Scheiben schneiden'), S('braten', 14000, 'Goldbraun braten', { wenden = 2 }), S('abschmecken', nil, 'Würzen') } },
+        { item = 'haehnchen_reis', menge = 1, zutaten = { haehnchen = 1, reis = 1, paprika = 1 }, dauer = 12000, label = 'Hähnchen mit Reis', anim = KOCHEN,
+            schritte = { S('schneiden', 5, 'Hähnchen und Paprika schneiden'), S('braten', 12000, 'Hähnchen durchbraten', { wenden = 1 }), S('ruehren', 6000, 'Reis umrühren'), S('abschmecken', nil, 'Abschmecken') } },
+        { item = 'steak_gegrillt', menge = 1, zutaten = { steak = 1, kartoffeln = 1, butter = 1 }, dauer = 12000, label = 'Steak mit Ofenkartoffel', anim = KOCHEN,
+            schritte = { S('braten', 14000, 'Medium grillen – nicht zu heiß', { wenden = 1, zone = 0.16 }), S('abschmecken', nil, 'Salz und Pfeffer') } },
+        { item = 'ruehrei', menge = 1, zutaten = { ei = 3, speck = 1, butter = 1 }, dauer = 8000, label = 'Rührei mit Speck (Frühstück)', anim = KOCHEN,
+            schritte = { S('ruehren', 6000, 'Eier verquirlen'), S('braten', 10000, 'Stocken lassen'), S('abschmecken', nil, 'Salzen und pfeffern') } },
+        { item = 'pfannkuchen', menge = 2, zutaten = { mehl = 1, ei = 2, milch = 1, zucker = 1 }, dauer = 9000, label = 'Pfannkuchen', anim = KOCHEN,
+            schritte = { S('ruehren', 8000, 'Teig glatt rühren'), S('braten', 12000, 'Ausbacken – rechtzeitig wenden', { wenden = 1 }) } },
     },
     cafe = {
         { item = 'coffee', menge = 2, zutaten = { kaffeebohnen = 1, milch = 1 }, dauer = 5000, label = 'Kaffee kochen', anim = ARBEIT },
-        { item = 'sandwich', menge = 1, zutaten = { broetchen = 1, kaese = 1, salat = 1 }, dauer = 5000, label = 'Sandwich belegen', anim = ARBEIT },
-        { item = 'donut', menge = 2, zutaten = { mehl = 1, zucker = 1 }, dauer = 7000, label = 'Donuts backen', anim = ARBEIT },
+        { item = 'sandwich', menge = 1, zutaten = { broetchen = 1, kaese = 1, salat = 1 }, dauer = 5000, label = 'Sandwich belegen', anim = ARBEIT,
+            schritte = { S('schneiden', 4, 'Brötchen aufschneiden, Salat und Käse') } },
+        { item = 'donut', menge = 2, zutaten = { mehl = 1, zucker = 1 }, dauer = 7000, label = 'Donuts backen', anim = ARBEIT,
+            schritte = { S('ruehren', 7000, 'Teig kneten'), S('braten', 9000, 'In Fett ausbacken', { wenden = 1 }) } },
+        { item = 'pfannkuchen', menge = 2, zutaten = { mehl = 1, ei = 2, milch = 1, zucker = 1 }, dauer = 9000, label = 'Pfannkuchen', anim = KOCHEN,
+            schritte = { S('ruehren', 8000, 'Teig glatt rühren'), S('braten', 12000, 'Ausbacken – rechtzeitig wenden', { wenden = 1 }) } },
     },
     bar = {
         { item = 'beer', menge = 20, zutaten = { bierfass = 1 }, dauer = 10000, label = 'Bier zapfen (Fass anstechen)', anim = ARBEIT },
@@ -149,7 +184,8 @@ Config.Rezepte = {
     baeckerei = {
         { item = 'broetchen', menge = 4, zutaten = { mehl = 1 }, dauer = 8000, label = 'Brötchen backen', anim = ARBEIT },
         { item = 'brezel', menge = 3, zutaten = { mehl = 1 }, dauer = 8000, label = 'Brezeln backen', anim = ARBEIT },
-        { item = 'donut', menge = 3, zutaten = { mehl = 1, zucker = 1 }, dauer = 9000, label = 'Donuts backen', anim = ARBEIT },
+        { item = 'donut', menge = 3, zutaten = { mehl = 1, zucker = 1 }, dauer = 9000, label = 'Donuts backen', anim = ARBEIT,
+            schritte = { S('ruehren', 7000, 'Teig kneten'), S('braten', 9000, 'In Fett ausbacken', { wenden = 1 }) } },
         { item = 'kaesetoast', menge = 2, zutaten = { mehl = 1, kaese = 1 }, dauer = 8000, label = 'Käsetoast backen', anim = ARBEIT },
     },
     brauerei = {

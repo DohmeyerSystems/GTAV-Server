@@ -75,12 +75,25 @@ local function herstellen(s)
     local options = {}
     for i, r in ipairs(rezepte) do
         options[#options + 1] = {
-            title = ('%s → %dx %s'):format(r.label, r.menge, itemLabel(r.item)), description = zutatenText(r), icon = 'utensils',
+            title = ('%s → %dx %s'):format(r.label, r.menge, itemLabel(r.item)), description = zutatenText(r) .. (r.schritte and ' · Kochen mit Qualität' or ''), icon = 'utensils',
             onSelect = function()
                 local input = lib.inputDialog(r.label, { { type = 'slider', label = 'Wie oft?', min = 1, max = Config.MaxProDurchgang, default = 1 } })
                 if not input then return end
-                local ok, dauer = call('herstellenStart', meine.firma, i, input[1])
+                local ok, dauer, schritte = call('herstellenStart', meine.firma, i, input[1])
                 if not ok then return notify(dauer or 'Nicht möglich.', 'error') end
+                if schritte then
+                    -- Koch-Minigame (ds_alltag): ein Durchgang für die ganze Menge, danach anrichten
+                    lib.requestAnimDict(r.anim.dict)
+                    TaskPlayAnim(cache.ped, r.anim.dict, r.anim.clip, 3.0, 3.0, -1, 1, 0, false, false, false)
+                    local erg = exports.ds_alltag:Minigame(r.label, r.item, schritte, r.menge * input[1])
+                    if erg and not erg.abbruch and input[1] > 1 then
+                        lib.progressBar({ duration = (input[1] - 1) * 1000, label = ('Anrichten (%dx) …'):format(r.menge * input[1]), canCancel = false,
+                            disable = { move = true, car = true, combat = true } })
+                    end
+                    ClearPedTasks(cache.ped)
+                    RemoveAnimDict(r.anim.dict)
+                    return antwort(call('herstellen', erg or { abbruch = true }))
+                end
                 local fertig = lib.progressBar({ duration = dauer, label = ('%s (%dx) …'):format(r.label, input[1]), canCancel = true,
                     disable = { move = true, car = true, combat = true }, anim = { dict = r.anim.dict, clip = r.anim.clip, flag = 1 } })
                 if not fertig then return notify('Abgebrochen.', 'inform') end

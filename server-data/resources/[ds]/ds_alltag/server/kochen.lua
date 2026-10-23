@@ -14,6 +14,26 @@ local function minDauer(r)
     return d
 end
 
+---Qualität aus dem Minigame-Ergebnis: 0 = angebrannt, sonst 1–3 Sterne
+local function bewerten(schritte, ergebnis)
+    local summe, n = 0, 0
+    for i = 1, #schritte do
+        local v = tonumber(type(ergebnis) == 'table' and type(ergebnis.werte) == 'table' and ergebnis.werte[i]) or 0
+        summe, n = summe + math.max(0, math.min(1, v)), n + 1
+    end
+    local schnitt = n > 0 and summe / n or 0
+    local heiss = math.max(0, math.min(1, tonumber(type(ergebnis) == 'table' and ergebnis.heiss) or 0))
+    if schnitt < Config.Kochen.verbrannt.schnitt or heiss > Config.Kochen.verbrannt.heiss then return 0 end
+    return schnitt >= Config.Kochen.sterne[2] and 3 or schnitt >= Config.Kochen.sterne[1] and 2 or 1
+end
+
+local function sterne(q) return ('★'):rep(q) .. ('☆'):rep(3 - q) end
+
+-- Für andere Resources (Gastro-Küchen in ds_firmen)
+exports('Bewerten', bewerten)
+exports('Mindestdauer', function(schritte) return minDauer({ schritte = schritte }) end)
+exports('Sterne', sterne)
+
 local function zutatenListe(r, portionen)
     local t = {}
     for item, n in pairs(r.zutaten) do t[item] = n * portionen end
@@ -64,28 +84,19 @@ lib.callback.register('ds_alltag:server:kochenFertig', function(src, ergebnis)
     end
     if dauer < l.minDauer * 0.8 then return false end
 
-    -- Schnitt der Schritte (Werte vom Client, begrenzt auf 0–1)
-    local summe, n = 0, 0
-    for i = 1, #r.schritte do
-        local v = tonumber(type(ergebnis.werte) == 'table' and ergebnis.werte[i]) or 0
-        summe, n = summe + math.max(0, math.min(1, v)), n + 1
-    end
-    local schnitt = n > 0 and summe / n or 0
-    local heiss = math.max(0, math.min(1, tonumber(ergebnis.heiss) or 0))
+    local q = bewerten(r.schritte, ergebnis)
     local menge = r.menge * l.portionen
 
-    if schnitt < Config.Kochen.verbrannt.schnitt or heiss > Config.Kochen.verbrannt.heiss then
+    if q == 0 then
         inv:AddItem(src, 'verkohltes_essen', menge)
         notify(src, ('%s ist angebrannt. Du hast %dx verkohltes Essen.'):format(r.label, menge), 'error')
         return true, 0
     end
-    local q = schnitt >= Config.Kochen.sterne[2] and 3 or schnitt >= Config.Kochen.sterne[1] and 2 or 1
     local p = exports.qbx_core:GetPlayer(src)
     local koch = p and p.PlayerData.charinfo and p.PlayerData.charinfo.firstname or 'dir'
-    local sterne = ('★'):rep(q) .. ('☆'):rep(3 - q)
     local ok = inv:AddItem(src, r.item, menge, {
         qualitaet = q,
-        description = ('%s  Selbst gekocht von %s'):format(sterne, koch),
+        description = ('%s  Selbst gekocht von %s'):format(sterne(q), koch),
     })
     if not ok then
         notify(src, 'Kein Platz im Inventar – das Essen ist leider verloren.', 'error')
