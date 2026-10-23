@@ -69,7 +69,17 @@ Config.Vorlagen = {
     k4_store = { label = 'Ladenlokal', typ = 'gewerbe', shell = 'k4_store1_shell', mitte = vec3(2400.0, 3450.0, -90.0), radius = 25.0 },
     k4_warehouse1 = { label = 'Lagerhalle', typ = 'gewerbe', shell = 'k4_warehouse1_shell', mitte = vec3(2500.0, 3450.0, -90.0), radius = 40.0 },
     k4_warehouse4 = { label = 'Große Lagerhalle', typ = 'gewerbe', shell = 'k4_warehouse4_shell', mitte = vec3(2600.0, 3450.0, -90.0), radius = 50.0 },
-    -- Fury-Shells: Modellnamen nachtragen, sobald bekannt (Format wie oben)
+    -- Fury-Shells (fury_shell01–05): _u = leer, _f = möbliert. Bezeichnungen bei Bedarf anpassen.
+    fury1_u = { label = 'Fury-Wohnung 1', typ = 'wohnung', shell = 'fury_shell01_u', mitte = vec3(1800.0, 3600.0, -90.0), radius = 30.0 },
+    fury1_f = { label = 'Fury-Wohnung 1', typ = 'wohnung', shell = 'fury_shell01_f', mitte = vec3(1900.0, 3600.0, -90.0), radius = 30.0, moebliert = true },
+    fury2_u = { label = 'Fury-Wohnung 2', typ = 'wohnung', shell = 'fury_shell02_u', mitte = vec3(2000.0, 3600.0, -90.0), radius = 30.0 },
+    fury2_f = { label = 'Fury-Wohnung 2', typ = 'wohnung', shell = 'fury_shell02_f', mitte = vec3(2100.0, 3600.0, -90.0), radius = 30.0, moebliert = true },
+    fury3_u = { label = 'Fury-Wohnung 3', typ = 'wohnung', shell = 'fury_shell03_u', mitte = vec3(2200.0, 3600.0, -90.0), radius = 30.0 },
+    fury3_f = { label = 'Fury-Wohnung 3', typ = 'wohnung', shell = 'fury_shell03_f', mitte = vec3(2300.0, 3600.0, -90.0), radius = 30.0, moebliert = true },
+    fury4_u = { label = 'Fury-Wohnung 4', typ = 'wohnung', shell = 'fury_shell04_u', mitte = vec3(2400.0, 3600.0, -90.0), radius = 30.0 },
+    fury4_f = { label = 'Fury-Wohnung 4', typ = 'wohnung', shell = 'fury_shell04_f', mitte = vec3(2500.0, 3600.0, -90.0), radius = 30.0, moebliert = true },
+    fury5_u = { label = 'Fury-Wohnung 5', typ = 'wohnung', shell = 'fury_shell05_u', mitte = vec3(2600.0, 3600.0, -90.0), radius = 30.0 },
+    fury5_f = { label = 'Fury-Wohnung 5', typ = 'wohnung', shell = 'fury_shell05_f', mitte = vec3(2700.0, 3600.0, -90.0), radius = 30.0, moebliert = true },
 }
 
 -- Möblierte Innenräume (GTA-Interiors und Shells mit moebliert = true): Einrichtung gehört zur Wohnung. Dazukaufen nur Deko und Kleinkram:
