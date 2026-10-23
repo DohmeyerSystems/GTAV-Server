@@ -590,3 +590,84 @@ select.feld-voll option { background: var(--gruppe); }
 .mailbox-text { margin-top: 0.4em; line-height: 1.4; font-style: italic; color: var(--text); white-space: pre-wrap; }
 .mailbox-knoepfe { display: flex; gap: 1.2em; margin-top: 0.5em; font-size: 0.92em; }
 .anruf .a-status { text-align: center; padding: 0 1em; }
+
+/* ---------------------------------------------------------------- Phase 3: Stadtleben */
+.g-garage { background: linear-gradient(180deg, #4b6cb7, #182848); }
+.g-arbeit { background: linear-gradient(180deg, #c98a4b, #8a5523); }
+.g-dienste { background: linear-gradient(135deg, #ff453a 0%, #ff453a 48%, #0a84ff 52%, #0a84ff 100%); }
+.g-taxi { background: linear-gradient(180deg, #ffd60a, #f5a700); }
+.g-taxi svg { color: #1c1c1e !important; }
+.g-markt { background: linear-gradient(180deg, #30d158, #0e9f6e); }
+.g-birdy { background: linear-gradient(180deg, #4cb5f9, #1d8ae0); }
+.g-news { background: linear-gradient(180deg, #e0262b, #8e0e12); }
+
+.chip { font-size: 0.72em; font-weight: 600; padding: 0.25em 0.65em; border-radius: 1em; white-space: nowrap; background: var(--gruppe2); color: var(--text2); }
+.chip.gruen { background: rgba(48, 209, 88, 0.18); color: var(--gruen); }
+.chip.blau { background: rgba(10, 132, 255, 0.18); color: var(--blau); }
+.chip.rot { background: rgba(255, 69, 58, 0.18); color: var(--rot); }
+.rot-text { color: var(--rot) !important; }
+.zustand { height: 0.35em; border-radius: 1em; background: var(--gruppe2); margin-top: 0.35em; overflow: hidden; }
+.zustand i { display: block; height: 100%; border-radius: 1em; }
+
+.chips { display: flex; gap: 0.4em; overflow-x: auto; margin: 0 -1em 0.9em; padding: 0 1em; }
+.chips::-webkit-scrollbar { height: 0; }
+.chips button { flex-shrink: 0; padding: 0.4em 0.85em; border-radius: 1em; background: var(--gruppe); color: var(--text); font-size: 0.82em; cursor: pointer; }
+.chips button.an { background: var(--blau); color: #fff; }
+.anzeige .betrag { font-weight: 600; color: var(--text); }
+.anzeige-preis { font-size: 1.35em; font-weight: 700; color: var(--gruen); }
+
+.medium { border-radius: 0.9em; overflow: hidden; margin-top: 0.5em; background: var(--gruppe2); cursor: pointer; }
+.medium img { display: block; width: 100%; max-height: 18em; object-fit: cover; }
+.medium.leer-bild { height: 7em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3em; color: var(--text2); font-size: 0.8em; }
+.medium.leer-bild svg { width: 2.2em; height: 2.2em; opacity: 0.6; }
+.kachel-platz { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--text3); }
+.kachel-platz svg { width: 40%; }
+
+.fms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4em; margin-bottom: 1.1em; }
+.fms button { background: var(--gruppe); border-radius: 0.7em; padding: 0.5em 0.3em; display: flex; flex-direction: column; align-items: center; gap: 0.15em; color: var(--text); cursor: pointer; }
+.fms button b { font-size: 1.3em; }
+.fms button span { font-size: 0.62em; color: var(--text2); text-align: center; line-height: 1.15; }
+.fms button.an { background: var(--blau); }
+.fms button.an span { color: rgba(255, 255, 255, 0.85); }
+.einsatz { background: var(--gruppe); border-radius: 0.9em; padding: 0.75em 0.9em; margin-bottom: 0.6em; }
+.e-kopf { display: flex; justify-content: space-between; gap: 0.5em; }
+.e-kopf span { color: var(--text2); font-size: 0.8em; white-space: nowrap; }
+.e-ort { color: var(--text2); font-size: 0.85em; margin-top: 0.15em; }
+.e-text { font-size: 0.9em; margin-top: 0.35em; line-height: 1.3; }
+.e-wer { font-size: 0.78em; color: var(--orange); margin-top: 0.35em; }
+.e-knoepfe { display: flex; gap: 0.4em; margin-top: 0.6em; flex-wrap: wrap; }
+.e-knoepfe button { flex: 1; padding: 0.5em 0.4em; border-radius: 0.6em; background: var(--gruppe2); color: var(--blau); font-size: 0.82em; font-weight: 600; cursor: pointer; }
+.e-knoepfe button.blau { background: var(--blau); color: #fff; }
+.e-knoepfe button.gruen { background: var(--gruen); color: #fff; }
+
+.taxi-karte { background: var(--gruppe); border-radius: 1.1em; padding: 1.5em 1.2em; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.4em; margin: 0.5em 0 0.9em; }
+.taxi-karte b { font-size: 1.2em; }
+.taxi-karte span { color: var(--text2); font-size: 0.88em; line-height: 1.35; }
+.taxi-symbol { width: 4em; height: 4em; border-radius: 1em; background: linear-gradient(180deg, #ffd60a, #f5a700); color: #1c1c1e; display: flex; align-items: center; justify-content: center; margin-bottom: 0.4em; }
+.taxi-symbol svg { width: 62%; }
+
+.b-liste { padding-left: 0; padding-right: 0; }
+.b-post { display: flex; gap: 0.7em; padding: 0.8em 1em; border-bottom: 1px solid var(--trenner); cursor: pointer; }
+.b-post.gross .b-text { font-size: 1.12em; }
+.b-av { width: 2.5em; height: 2.5em; font-size: 0.85em; flex-shrink: 0; }
+.b-inhalt { flex: 1; min-width: 0; }
+.b-kopf { display: flex; gap: 0.35em; align-items: baseline; font-size: 0.9em; overflow: hidden; white-space: nowrap; }
+.b-kopf span { color: var(--text2); overflow: hidden; text-overflow: ellipsis; }
+.b-text { margin-top: 0.15em; line-height: 1.32; white-space: pre-wrap; word-wrap: break-word; }
+.b-handle { color: var(--blau); cursor: pointer; }
+.b-aktionen { display: flex; gap: 1.6em; margin-top: 0.5em; color: var(--text2); font-size: 0.85em; }
+.b-aktionen span { cursor: pointer; }
+.b-aktionen .geliked { color: #f91880; }
+.b-profil { display: flex; flex-direction: column; align-items: center; gap: 0.2em; padding: 0.5em 1em 1em; border-bottom: 1px solid var(--trenner); text-align: center; }
+.b-profil b { font-size: 1.2em; margin-top: 0.3em; }
+.b-profil span, .b-profil small { color: var(--text2); }
+.b-antworten { display: flex; gap: 0.5em; align-items: center; padding: 0.8em 1em; }
+.b-antworten input { flex: 1; background: var(--gruppe); border: 0; outline: 0; border-radius: 1.2em; padding: 0.55em 0.9em; color: var(--text); font-size: 0.95em; }
+.b-zaehler { text-align: right; color: var(--text2); font-size: 0.8em; margin-top: 0.3em; }
+
+.artikel { background: var(--gruppe); border-radius: 0.9em; padding: 0.85em 1em; margin-bottom: 0.6em; cursor: pointer; }
+.artikel b { display: block; font-size: 1.05em; line-height: 1.25; }
+.artikel p { color: var(--text2); font-size: 0.86em; line-height: 1.35; margin: 0.35em 0; }
+.artikel small { color: var(--text3); font-size: 0.75em; }
+.eil { display: inline-block; background: var(--rot); color: #fff; font-size: 0.65em; font-weight: 800; letter-spacing: 0.08em; padding: 0.2em 0.55em; border-radius: 0.35em; margin-bottom: 0.4em; }
+.reihe .wert.lang { white-space: normal; text-align: right; max-width: 62%; }

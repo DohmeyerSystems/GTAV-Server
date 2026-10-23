@@ -1022,8 +1022,7 @@ lib.callback.register('ds_mechaniker:server:ruf', function(src, art, text, stree
     return { ok = true, anzahl = #mechaniker }
 end)
 
-lib.callback.register('ds_mechaniker:server:auftraege', function(src)
-    if not isMechanic(src) then return end
+local function auftragsListe()
     aufraeumen()
     local list, now = {}, os.time()
     for _, a in pairs(auftraege) do
@@ -1032,10 +1031,14 @@ lib.callback.register('ds_mechaniker:server:auftraege', function(src)
     end
     table.sort(list, function(x, y) return x.id > y.id end)
     return list
+end
+
+lib.callback.register('ds_mechaniker:server:auftraege', function(src)
+    if not isMechanic(src) then return end
+    return auftragsListe()
 end)
 
-lib.callback.register('ds_mechaniker:server:annehmen', function(src, id)
-    if not isMechanic(src) then return end
+local function annehmen(src, id)
     local a = auftraege[tonumber(id) or 0]
     if not a then return false, 'Auftrag nicht mehr offen.' end
     if a.mechaniker and a.mechaniker ~= src then return false, ('Schon übernommen von %s.'):format(a.mechanikerName) end
@@ -1045,17 +1048,31 @@ lib.callback.register('ds_mechaniker:server:annehmen', function(src, id)
         a.coords = GetEntityCoords(GetPlayerPed(a.src))
     end
     return true, a.coords
+end
+
+lib.callback.register('ds_mechaniker:server:annehmen', function(src, id)
+    if not isMechanic(src) then return end
+    return annehmen(src, id)
 end)
 
-lib.callback.register('ds_mechaniker:server:erledigt', function(src, id)
-    if not isMechanic(src) then return end
+local function erledigt(src, id)
     id = tonumber(id) or 0
     if auftraege[id] then
         log(('Pannenhilfe-Auftrag #%d erledigt von %s'):format(id, charName(src)), { source = src })
         auftraege[id] = nil
     end
     return true
+end
+
+lib.callback.register('ds_mechaniker:server:erledigt', function(src, id)
+    if not isMechanic(src) then return end
+    return erledigt(src, id)
 end)
+
+-- Dienste-App im Handy (ds_handy)
+exports('GetAuftraege', function() aufraeumen() return auftragsListe() end)
+exports('Annehmen', function(src, id) if isMechanic(src) then return annehmen(src, id) end end)
+exports('Erledigt', function(src, id) if isMechanic(src) then return erledigt(src, id) end end)
 
 ---------------------------------------------------------------------------
 -- Werkstatt-Aufträge (vom Mechaniker angelegt: Kunde in der Halle, Anruf, Termin)

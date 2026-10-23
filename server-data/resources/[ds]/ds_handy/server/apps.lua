@@ -672,3 +672,6 @@ lib.callback.register('ds_handy:server:ortLoeschen', function(src, id)
     MySQL.update('DELETE FROM ds_handy_orte WHERE id = ? AND konto = ?', { tonumber(id), g.konto })
     return true
 end)
+
+-- Für server/stadt.lua (Apps aus Phase 3)
+Handy.mitApp, Handy.internet = mitApp, internet

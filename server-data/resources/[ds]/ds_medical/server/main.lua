@@ -155,6 +155,39 @@ RegisterNetEvent('ds_medical:server:respawn', function()
     log('medizin', ('Respawn im %s, %d illegale Stapel entfernt'):format(hospital.label, removed), { target = src })
 end)
 
+-- Einsätze für die Dienste-App im Handy (ds_handy): letzte Alarmierungen, übernehmen, erledigt
+local einsaetze, einsatzId = {}, 0
+local function einsatzMerken(titel, text, location, coords)
+    einsatzId = einsatzId + 1
+    table.insert(einsaetze, 1, { id = einsatzId, titel = titel, text = text, strasse = location, x = coords.x, y = coords.y, z = coords.z, zeit = os.time() })
+    if #einsaetze > 20 then table.remove(einsaetze) end
+end
+
+exports('GetEinsaetze', function()
+    local jetzt, liste = os.time(), {}
+    for _, e in ipairs(einsaetze) do
+        if jetzt - e.zeit < 3600 and not e.erledigt then liste[#liste + 1] = e end
+    end
+    return liste
+end)
+
+exports('Uebernehmen', function(src, id)
+    for _, e in ipairs(einsaetze) do
+        if e.id == tonumber(id) and not e.erledigt then
+            local p = getPlayer(src)
+            e.uebernommen = p and ('%s %s'):format(p.PlayerData.charinfo.firstname, p.PlayerData.charinfo.lastname) or 'Rettungsdienst'
+            return vec3(e.x, e.y, e.z)
+        end
+    end
+end)
+
+exports('Erledigt', function(_, id)
+    for _, e in ipairs(einsaetze) do
+        if e.id == tonumber(id) then e.erledigt = true return true end
+    end
+    return false
+end)
+
 lib.callback.register('ds_medical:server:dispatch', function(src, street)
     if not isDowned(src) then return false end
 
@@ -170,6 +203,7 @@ lib.callback.register('ds_medical:server:dispatch', function(src, street)
     for _, medic in ipairs(ems) do
         TriggerClientEvent('ds_medical:client:dispatch', medic, coords, location)
     end
+    einsatzMerken('Bewusstlose Person', 'Notruf über das Handy einer bewusstlosen Person', location, coords)
     return true, #ems
 end)
 
@@ -183,6 +217,7 @@ exports('Notruf', function(src, text, strasse, nummer)
     for _, medic in ipairs(ems) do
         TriggerClientEvent('ds_medical:client:dispatch', medic, coords, location, info)
     end
+    einsatzMerken(info.titel, info.text, location, coords)
     log('medizin', ('Notruf 112 (%s): %s'):format(location, info.text), { source = src })
     return #ems
 end)

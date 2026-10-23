@@ -182,6 +182,7 @@ local function oeffnen(slot)
     daten.akku = akku
     SendNUIMessage({ aktion = 'oeffnen', geraet = daten, anruf = anruf, config = {
         modell = Config.Modell, notruf = Config.Notruf, datenpakete = Config.Datenpakete, vorwahlen = Config.Vorwahlen, apps = Config.Apps,
+        markt = Config.Markt.kategorien, fms = Config.FMS,
     } })
     local e = daten.einstellungen or {}
     TriggerEvent('ds_handy:client:weckerSetzen', (e.apps or {}).uhr and e.wecker or {}, daten.imei)
@@ -380,6 +381,13 @@ local ERLAUBT = {
     fotos = true, fotoBild = true, fotoVorschau = true, fotoLoeschen = true, fotoSichern = true, fotoSenden = true,
     orte = true, ortMerken = true, ortLoeschen = true,
     mailbox = true, mailboxListe = true, mailboxAktion = true, sperre = true, gruppeErstellen = true, gruppeAendern = true,
+    -- Phase 3 (server/stadt.lua)
+    medium = true, garage = true, garageOrten = true, arbeit = true,
+    dienste = true, dienstStatus = true, dienstUebernehmen = true, dienstErledigt = true,
+    taxi = true, taxiRufen = true, taxiStornieren = true,
+    markt = true, marktAnzeige = true, marktLoeschen = true,
+    birdy = true, birdyProfil = true, birdyPost = true, birdyLike = true, birdyLoeschen = true,
+    news = true, newsSchreiben = true, newsLoeschen = true,
 }
 
 RegisterNUICallback('server', function(d, cb)
@@ -390,6 +398,8 @@ RegisterNUICallback('server', function(d, cb)
         table.insert(args, 1, h and h.slot or -1)
     elseif name == 'notruf' then
         args[3] = strasse()
+    elseif name == 'taxiRufen' then
+        args[2] = strasse()
     end
     local res = table.pack(lib.callback.await('ds_handy:server:' .. name, false, table.unpack(args, 1, #args)))
     if name == 'anrufen' and res[1] and type(res[2]) == 'table' and res[2].id then

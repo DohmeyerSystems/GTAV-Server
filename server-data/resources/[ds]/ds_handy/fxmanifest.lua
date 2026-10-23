@@ -21,6 +21,7 @@ server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
     'server/apps.lua',
+    'server/stadt.lua',
 }
 
 ui_page 'html/index.html'

@@ -2,7 +2,7 @@
 
 Ziel: ein Handy, das sich wie ein echtes Smartphone verhält. Ein Gerät ist ein Gegenstand, eine **SIM-Karte** bringt Nummer, Tarif und Datenvolumen. Es gibt Netzabdeckung, einen Akku und Apps. Das Design ist ein modernes iPhone (Dynamic Island, iOS-Optik).
 
-Status: **Phase 1 gebaut** (`ds_handy`, siehe unten „Umsetzung Phase 1“). Phase 2 und 3 sind noch Plan. Entscheidungen stehen am Ende.
+Status: **Phase 1, 2 und 3 gebaut** (`ds_handy`, siehe Abschnitte 7–9). Offen ist nur das Darknet (kommt mit der Kriminalität). Entscheidungen stehen am Ende.
 
 ---
 
@@ -243,3 +243,31 @@ Ein Foto hat ca. 100–250 KB (WebP). Bei 200 Fotos je Konto sind das bis zu ~50
 | Mailbox | Wird ein Anruf nicht angenommen oder ist der Teilnehmer nicht erreichbar, kann man nach dem Signalton eine Nachricht hinterlassen (als Text/Transkript, max. 500 Zeichen, kostet im Prepaid eine Gesprächsminute). Empfänger: Telefon → Mailbox, rotes Abzeichen, Mitteilung. Tabelle `ds_handy_mailbox` |
 | Sperrliste | Kontakt → „Anrufer blockieren“ oder Einstellungen → Telefon → Blockierte Kontakte. Wie beim iPhone: Anrufe ergeben „nicht erreichbar“, Nachrichten erscheinen beim Absender als gesendet, kommen aber nicht an, Mailbox-Nachrichten verschwinden. Je iFruit-Konto (`ds_handy_sperrliste`) |
 | Gruppen | Nachrichten → Stift → „Gruppe“: Name und mindestens zwei weitere Nummern (max. 12). Nur iMessage (mobile Daten oder WLAN). Umbenennen, Mitglied hinzufügen, verlassen; Systemmeldungen im Verlauf. Tabelle `ds_handy_gruppen`, Nachrichten mit `an = 'g:<id>'` |
+
+## 9. Phase 3: Stadtleben
+
+Alle Apps aus dem App Store. Server-Logik in `server/stadt.lua`, Oberflächen in `html/apps/*.js`. Jeder Abruf kostet Datenvolumen, über WLAN ist er kostenlos.
+
+| App | Was | Daten |
+|---|---|---|
+| Garage | Eigene Fahrzeuge (`qbx_vehicles`) mit Status: unterwegs, in Garage X oder Verwahrstelle mit Gebühr. Dazu Tank, Motor, Karosserie, Zulassung, Versicherung und HU (`ds_zulassung`). „Orten“ setzt einen Wegpunkt: unterwegs per GPS am Fahrzeug, sonst an der Garage bzw. Verwahrstelle | 0,1 MB, Orten 0,05 MB |
+| Arbeit | Job, Rang und Dienststatus. Laufbahn mit den Anforderungen für den nächsten Rang, Theorie und Praxis (`ds_karriere`). Eigene Bewerbungen mit Status, zurückziehen. Stellenangebote mit **Bewerben direkt vom Handy**. Firma (`ds_firmen`) und eigene Immobilien mit Navi zur Haustür | 0,1 MB |
+| Dienste | Mobile Leitstelle für **Polizei** (Notrufe aus `ds_police`, wie im MDT), **Rettungsdienst** (Alarmierungen aus `ds_medical`), **Werkstatt** (Pannenhilfe-Rufe aus `ds_mechaniker`) und **Taxi** (Bestellungen aus der Taxi-App), jeweils nur im Dienst. Einsatz übernehmen (setzt Status 3 und Wegpunkt), Navi, Anrufer anrufen, erledigt. Statusmeldung 1–6 (Polizei auch im MDT). Kollegen im Dienst mit Status. Aktualisiert sich alle 20 s | 0,05 MB je Abruf |
+| Taxi | Abholung am aktuellen Standort mit Hinweis (Ziel, Personen). Sind Fahrer (Job `taxi`) im Dienst, bekommen sie eine Mitteilung und übernehmen in der Dienste-App. Der Kunde sieht dann Namen und Nummer des Fahrers. Ohne Fahrer im Dienst kommt ein NPC-Taxi von Downtown Cab Co. (`ds_nahverkehr`, `/taxi`) | 0,02 MB |
+| Marktplatz | Kleinanzeigen in 7 Kategorien (Fahrzeuge, Immobilien, Dienstleistungen, Jobs, Zu verkaufen, Gesuche, Sonstiges), mit Preis oder „VB“ und Foto aus der Mediathek. Laufzeit 7 Tage, max. 5 aktive je iFruit-Konto. Kontakt per Anruf oder Nachricht. Tabelle `ds_handy_anzeigen` | 0,3 MB, Bild 0,3 MB |
+| Birdy | Kurzbeiträge (280 Zeichen) mit Foto, Antworten, Likes, @Erwähnungen (antippbar), Profil mit eindeutigem @Namen, Anzeigename und Bio. Eigene Beiträge löschen (Antworten verschwinden mit). Max. ein Beitrag je 15 s. Tabellen `ds_handy_birdy*` | 0,5 MB je Aktualisierung |
+| Weazel News | Artikel lesen. **Reporter im Dienst** (Job `reporter`) schreiben Artikel mit Foto. „Eilmeldung“ schickt eine Mitteilung an alle, die die App installiert haben. Löschen: Autor oder Leitung. Tabelle `ds_handy_news` | 0,3 MB |
+
+**Fotos in Beiträgen:** Beim Veröffentlichen wird das Foto aus der Mediathek kopiert (`ds_handy_medien`). Löscht man es später in der Mediathek, bleibt der Beitrag vollständig. Bilder lädt das Handy über WLAN automatisch, sonst erst beim Antippen („Foto laden · 0,3 MB“).
+
+**Schnittstellen, die dafür ergänzt wurden:**
+- `ds_medical`: `GetEinsaetze()`, `Uebernehmen(src, id)`, `Erledigt(src, id)`. Die letzten 20 Alarmierungen bleiben 1 Stunde in der Liste.
+- `ds_mechaniker`: `GetAuftraege()`, `Annehmen(src, id)`, `Erledigt(src, id)`.
+
+**Einstellungen** (`config.lua`): `Config.TaxiJob`, `Config.WerkstattJob`, `Config.ReporterJob`, `Config.FMS` (Statustexte), `Config.Markt` (Laufzeit, Maximum, Kategorien), Datenverbrauch in `Config.AppDaten`.
+
+**Bewusste Grenzen:**
+- Die Taxi-Bezahlung regelt der Fahrer selbst (Rechnung über `ds_billing` oder bar). Es gibt kein automatisches Taxameter.
+- Birdy-Erwähnungen lösen keine Mitteilung aus.
+- Die Dienste-App ersetzt das MDT nicht. Personen- und Fahrzeugabfragen bleiben im MDT bzw. im Tablet.
+

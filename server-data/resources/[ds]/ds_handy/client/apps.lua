@@ -100,3 +100,24 @@ RegisterNUICallback('bank', function(d, cb)
     end
     cb({ ok = true, konten = lib.callback.await('renewed-banking:server:initalizeBanking', false) or {} })
 end)
+
+-- Arbeit-App: Laufbahn und Bewerbungen kommen aus ds_karriere (Datenverbrauch über ds_handy)
+RegisterNUICallback('karriere', function(d, cb)
+    if GetResourceState('ds_karriere') ~= 'started' then return cb({ ok = false }) end
+    if d.art == 'bewerben' then
+        local ok, msg = lib.callback.await('ds_karriere:server:bewerben', false, tostring(d.job or ''), tostring(d.text or ''))
+        return cb({ ok = ok == true, msg = msg })
+    elseif d.art == 'zurueckziehen' then
+        return cb({ ok = lib.callback.await('ds_karriere:server:zurueckziehen', false, tonumber(d.id)) == true })
+    end
+    cb({ ok = true, daten = lib.callback.await('ds_karriere:server:daten', false) })
+end)
+
+-- Taxi-App: ohne Fahrer im Dienst ein NPC-Taxi von Downtown Cab Co. (ds_nahverkehr) rufen
+RegisterNUICallback('npcTaxi', function(_, cb)
+    if GetResourceState('ds_nahverkehr') ~= 'started' then return cb({ ok = false, fehler = 'Kein Taxiunternehmen erreichbar.' }) end
+    local ok, fehler = lib.callback.await('ds_nahverkehr:server:available', false, 'taxi')
+    if not ok then return cb({ ok = false, fehler = fehler }) end
+    cb({ ok = true })
+    ExecuteCommand('taxi')
+end)
