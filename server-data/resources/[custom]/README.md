@@ -17,3 +17,7 @@ Hier kommen **eigene / zusätzliche Resources** hin (eigene Scripts, MLOs, Fahrz
 | `(MLO) Fivem Supply - Astos & Shett 15 Locations` | MLO-Paket (15 Orte) | Braucht `/assetpacks` (verschlüsselt). Ordnername mit Leer- und Sonderzeichen – Lizenz und Startmeldungen in der Server-Konsole prüfen. |
 
 **Nie zwei MLOs für denselben Ort gleichzeitig** (z. B. zwei Mission-Row-Reviere) – das erzeugt unsichtbare Kollisionen und Lücken.
+
+**Keine geleakten/entschlüsselten Pakete** (z. B. „Decrypted by … FXAP“ im `fxmanifest.lua`): Verstoß gegen die Cfx.re-Bedingungen (Lizenzsperre möglich) und oft unvollständig. Gekaufte MLOs laufen verschlüsselt über `/assetpacks`.
+
+**Neue MLOs einzeln testen:** Resource starten, FiveM-Cache leeren, vor Ort und in der Umgebung umsehen. Fehlende Nachbargebäude deuten auf mitgelieferte Occlusion-/Rockstar-Dateien hin (z. B. `hei_dt1_occl_05.ymap`, `m23_2_legacy_fixes.ymap` in `cfx-nteam-mapdata`).
