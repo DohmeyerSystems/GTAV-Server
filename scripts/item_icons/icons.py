@@ -521,10 +521,6 @@ ICONS['bohrer'] = svg('<rect x="70" y="80" width="110" height="56" rx="16" fill=
 ICONS['hackgeraet'] = svg('<g transform="rotate(-6 128 128)"><rect x="46" y="62" width="164" height="104" rx="10" fill="#111827" stroke="#374151" stroke-width="4"/><rect x="56" y="72" width="144" height="84" rx="4" fill="#020617"/>'
     + ''.join(f'<rect x="{64+(i%5)*26}" y="{82+(i//5)*14}" width="{8+(i*7)%14}" height="6" rx="2" fill="#22c55e" opacity="{0.4+(i%3)*0.25}"/>' for i in range(25))
     + '<path d="M30 172 h196 l-14 22 h-168z" fill="#374151"/></g>')
-ICONS['darknet_stick'] = svg('<g transform="rotate(-30 128 128)"><rect x="88" y="40" width="80" height="130" rx="14" fill="url(#ds)"/><rect x="104" y="170" width="48" height="40" rx="4" fill="#9ca3af"/>'
-    '<rect x="114" y="182" width="10" height="8" fill="#4b5563"/><rect x="132" y="182" width="10" height="8" fill="#4b5563"/>'
-    '<circle cx="128" cy="96" r="24" fill="none" stroke="#a855f7" stroke-width="5"/><path d="M128 72 v48 M104 96 h48" stroke="#a855f7" stroke-width="3" opacity=".7"/></g>', lg('ds', '#1f1b2e', '#0b0a12'))
-
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

@@ -63,7 +63,7 @@ local function katalog()
     return l
 end
 
----Auftrag holen (am Hehler oder im Darknet). abgabe = Index des Hehler-Orts (optional)
+---Auftrag holen (am Hehler). abgabe = Index des Hehler-Orts (optional)
 function HehlerAuftrag(src, abgabe)
     local cid = Krimi.cid(src)
     if not cid then return false end

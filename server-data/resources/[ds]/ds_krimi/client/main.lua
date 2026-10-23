@@ -11,7 +11,6 @@ end
 local ARTEN = {
     { key = 'waescher', label = 'Geldwäscher (NPC hier, Blickrichtung zählt)' },
     { key = 'hehler', label = 'Hehler-Abgabe (Fahrzeuge abliefern)' },
-    { key = 'briefkasten', label = 'Toter Briefkasten (Darknet-Lieferungen)' },
     { key = 'banken', label = 'Bank: Hacking-Panel an der Tresortür' },
 }
 
@@ -84,6 +83,28 @@ local function waschen()
     Krimi.notify(ok2 and ('Sauber: $%d in bar.'):format(r) or (r or 'Abgebrochen.'), ok2 and 'success' or 'error')
 end
 
+local function wareKaufen()
+    local ok, liste, schwarz = lib.callback.await('ds_krimi:server:wareListe', false)
+    if not ok then return end
+    local opts = {}
+    for _, w in ipairs(liste) do
+        opts[#opts + 1] = { title = w.label, description = ('$%d Schwarzgeld je Stück · heute noch %d'):format(w.preis, w.rest), icon = 'box',
+            image = ('nui://ox_inventory/web/images/%s.png'):format(w.item), disabled = w.rest < 1 or schwarz < w.preis,
+            onSelect = function()
+                local menge = 1
+                if w.rest > 1 then
+                    local i = lib.inputDialog(w.label, { { type = 'slider', label = 'Menge', min = 1, max = math.min(w.rest, math.max(1, math.floor(schwarz / w.preis))), default = 1 } })
+                    if not i then return end
+                    menge = i[1]
+                end
+                local ok2, msg = lib.callback.await('ds_krimi:server:wareKaufen', false, w.item, menge)
+                Krimi.notify(ok2 and ('%dx %s gekauft.'):format(menge, w.label) or (msg or 'Nicht möglich.'), ok2 and 'success' or 'error')
+            end }
+    end
+    lib.registerContext({ id = 'ds_krimi_ware', title = ('Ware · du hast $%d Schwarzgeld'):format(schwarz), options = opts })
+    lib.showContext('ds_krimi_ware')
+end
+
 local function waescherBauen()
     for _, p in ipairs(waescherPeds) do if DoesEntityExist(p) then exports.ox_target:removeLocalEntity(p) DeleteEntity(p) end end
     waescherPeds = {}
@@ -102,13 +123,8 @@ local function waescherBauen()
             canInteract = function() return (exports.ox_inventory:Search('count', Config.Schwarzgeld) or 0) > 0 end,
             onSelect = waschen,
         }, {
-            name = 'ds_krimi_stick', icon = 'fa-solid fa-user-secret', label = 'Nach Kontakten fragen', distance = 2.5,
-            onSelect = function()
-                if lib.alertDialog({ header = '„Du suchst Kontakte?“', centered = true, cancel = true, labels = { confirm = ('$%d zahlen'):format(Config.Waesche.stickPreis) },
-                    content = ('„Auf dem Stick ist alles, was du brauchst. Steck ihn ein, dann siehst du am Handy, wo man einkauft. $%d, bar. Und du hast mich nie gesehen.“'):format(Config.Waesche.stickPreis) }) ~= 'confirm' then return end
-                local ok, msg = lib.callback.await('ds_krimi:server:stick', false)
-                Krimi.notify(ok and 'Du hast einen USB-Stick bekommen.' or (msg or 'Nicht möglich.'), ok and 'success' or 'error')
-            end,
+            name = 'ds_krimi_ware', icon = 'fa-solid fa-box', label = 'Ware kaufen', distance = 2.5,
+            onSelect = wareKaufen,
         } })
         waescherPeds[#waescherPeds + 1] = ped
     end

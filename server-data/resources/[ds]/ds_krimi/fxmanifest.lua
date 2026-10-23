@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_krimi'
-description 'Kriminalität: Schwarzgeld und Geldwäsche, Drogen (Anbau, Abpacken, Straßenverkauf), Ladenraub, Fahrzeug-Hehler, Bankraub (Fleeca), Darknet'
+description 'Kriminalität: Schwarzgeld und Geldwäsche, Drogen (Anbau, Abpacken, Straßenverkauf), Ladenraub, Fahrzeug-Hehler, Bankraub (Fleeca)'
 version '1.0.0'
 
 shared_scripts {

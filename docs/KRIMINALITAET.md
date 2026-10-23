@@ -6,7 +6,7 @@ Ziel laut `docs/WIRTSCHAFT.md`: Kriminalität lohnt sich mehr als ein legaler Jo
 
 - **Schwarzgeld** (Item `black_money`, 1 Stück = $1): Beute aus Straftaten. Nicht als Bargeld nutzbar, die Polizei kann es bei einer Durchsuchung beschlagnahmen. Beim Respawn im Krankenhaus geht es verloren (wie alle illegalen Items, `ds_medical`).
 - **Geldwäsche:** beim Geldwäscher (NPC). Er nimmt **30 % Gebühr** und höchstens **$25.000 pro Tag und Charakter**. Das Zählen dauert etwa 4 Sekunden je $1.000. Ein Abbruch gibt das Schwarzgeld zurück.
-- **Einstieg:** Der Geldwäscher verkauft auch den **USB-Stick (Tails)** für $1.500 bar. Mit ihm im Inventar erscheint im Handy die **Darknet-App**.
+- **Ware unter der Hand:** Der Geldwäscher verkauft gegen **Schwarzgeld** Cannabis-Samen ($150, max. 10 pro Tag), Kokain-Ziegel ($6.500, max. 2) und den Laptop mit Hacking-Tool ($14.000, max. 1). Die Tageslimits gelten je Charakter (`Config.Waesche.ware`). Das Startkapital für Kriminelle kommt also aus Ladenraub oder dem Hehler.
 - **Alarm:** Straftaten melden sich als Einsatz bei der Polizei: Leitstelle, MDT und Handy-App „Dienste“, mit Adresse aus `ds_karte`.
 
 ## Orte setzen (Team)
@@ -14,15 +14,14 @@ Ziel laut `docs/WIRTSCHAFT.md`: Kriminalität lohnt sich mehr als ein legaler Jo
 `/krimi` (ACE `command.krimi`, Standard `group.admin`) öffnet das Menü:
 - **Geldwäscher:** Hinstellen und in die Richtung blicken, in die der NPC schauen soll. Gute Orte sind z. B. Hinterhöfe, ein Waschsalon oder ein Hafenbüro.
 - **Hehler-Abgabe:** Hier liefert man gestohlene Fahrzeuge ab.
-- **Toter Briefkasten:** Hier holt man Darknet-Lieferungen ab. Mehrere Orte sind besser, dann wird zufällig einer gewählt.
 - **Bank:** Am Hacking-Panel neben der Tresortür stehen, dann im Unterpunkt die **Schließfächer** setzen.
 
 ## Drogen
 
 | Schritt | Ablauf |
 |---|---|
-| Anbau | **Cannabis-Samen** (Darknet) benutzen: Nur draußen auf Boden möglich, höchstens 6 Pflanzen je Spieler. Die Pflanze wächst nur mit Wasser (Item `water`, reicht 25 Min.) und ist in 60 Min. erntereif, mit **Dünger** (YouTool) 25 % schneller und mit mehr Ertrag. Nach 45 Min. ohne Wasser vertrocknet sie. Die Ernte bringt 8–14 g Blüten, mit Dünger 4 g mehr, und mit 50 % Chance einen neuen Samen. |
-| Abpacken | **Feinwaage** (YouTool) benutzen: 5 g + 1 Tütchen ergeben 1 Tüte Gras. Aus 1 Kokain-Ziegel (Darknet), 2 Backpulver und 25 Tütchen werden 25 Tüten Kokain. Tütchen und Backpulver gibt es im 24/7. |
+| Anbau | **Cannabis-Samen** (Geldwäscher) benutzen: Nur draußen auf Boden möglich, höchstens 6 Pflanzen je Spieler. Die Pflanze wächst nur mit Wasser (Item `water`, reicht 25 Min.) und ist in 60 Min. erntereif, mit **Dünger** (YouTool) 25 % schneller und mit mehr Ertrag. Nach 45 Min. ohne Wasser vertrocknet sie. Die Ernte bringt 8–14 g Blüten, mit Dünger 4 g mehr, und mit 50 % Chance einen neuen Samen. |
+| Abpacken | **Feinwaage** (YouTool) benutzen: 5 g + 1 Tütchen ergeben 1 Tüte Gras. Aus 1 Kokain-Ziegel (Geldwäscher), 2 Backpulver und 25 Tütchen werden 25 Tüten Kokain. Tütchen und Backpulver gibt es im 24/7. |
 | Verkauf | **Target-Auge an einem Passanten** → „Etwas anbieten“. Etwa 65 % kaufen 1–3 Tüten (Gras $45–75, Kokain $95–160 je Tüte) und zahlen in Schwarzgeld. Etwa 12 % rufen stattdessen die Polizei; der Alarm kommt nach 8–20 s. Jede Person fragt man nur einmal, ab 1 Polizist im Dienst. |
 | Polizei | Pflanzen lassen sich mit dem Target-Auge „ausreißen / sicherstellen“. Drogen und Schwarzgeld beschlagnahmt die Polizei über die Durchsuchung (Inventar). |
 
@@ -39,7 +38,7 @@ Wird abgebrochen oder entfernt man sich, ist die Beute weg.
 
 ## Fahrzeug-Hehler
 
-1. Am **Hehler** (NPC an der Hehler-Abgabe, Ort per `/krimi`) oder in der Darknet-App einen Auftrag holen. Er nennt ein gesuchtes Modell, setzt einen Wegpunkt zur Abgabe und gibt dir 40 Minuten Zeit. Ab 1 Polizist im Dienst.
+1. Am **Hehler** (NPC an der Hehler-Abgabe, Ort per `/krimi`) einen Auftrag holen. Er nennt ein gesuchtes Modell, setzt einen Wegpunkt zur Abgabe und gibt dir 40 Minuten Zeit. Ab 1 Polizist im Dienst.
 2. Das Fahrzeug stehlen: **Knacken mit Dietrich** (Target-Auge) und **Kurzschließen** gibt es schon in `ds_vehiclekeys`.
 3. An der Abgabe im Fahrzeug **[E]** drücken. Bezahlt werden **12 % des Autohauspreises × Zustand**, mindestens $1.500 und höchstens $15.000, in Schwarzgeld. Danach 20 Minuten Pause.
 4. Angenommen werden nur Fahrzeuge von der Straße. **Zugelassene Fahrzeuge von Spielern nimmt der Hehler nicht** („viel zu heiß“). So verliert niemand sein Auto endgültig.
@@ -51,4 +50,4 @@ Wird abgebrochen oder entfernt man sich, ist die Beute weg.
 3. Erfolg: Das Zeitschloss öffnet die Tresortür nach 60 s, für alle sichtbar. Sie bleibt 15 Min. offen, danach ist die Bank 2 Std. gesperrt. Fehlversuch: 2 Min. Sperre, mit 50 % Chance ist der Laptop kaputt.
 4. Schließfächer mit **Bohrmaschine** aufbohren: 30 s, je **$3.000–6.000** Schwarzgeld. Jedes Fach gibt es einmal.
 
-Hinweis: Für den Laptop gibt es noch keine Bezugsquelle im Spiel.
+Den Laptop verkauft der Geldwäscher.

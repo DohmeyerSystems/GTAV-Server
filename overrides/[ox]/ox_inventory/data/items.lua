@@ -729,7 +729,7 @@ return {
     ['steak_gegrillt'] = { label = 'Steak mit Ofenkartoffel', weight = 500 },
     ['verkohltes_essen'] = { label = 'Verkohltes Essen', weight = 300, description = 'Angebrannt. Essbar – aber nicht gut.' },
 
-    -- [ds_krimi] Drogen, Werkzeug, Darknet
+    -- [ds_krimi] Drogen und Werkzeug
     ['cannabis_samen'] = { label = 'Cannabis-Samen', weight = 2, description = 'Draußen einpflanzen (Benutzen) – braucht Wasser', client = { export = 'ds_krimi.samen' } },
     ['cannabis_knospe'] = { label = 'Cannabis-Blüten (1 g)', weight = 1 },
     ['gras_tuete'] = { label = 'Gras (5 g, abgepackt)', weight = 6 },
@@ -741,7 +741,6 @@ return {
     ['duenger'] = { label = 'Pflanzendünger', weight = 500 },
     ['bohrer'] = { label = 'Akku-Bohrmaschine', weight = 2500 },
     ['hackgeraet'] = { label = 'Laptop mit Hacking-Tool', weight = 2200 },
-    ['darknet_stick'] = { label = 'USB-Stick (Tails, Zugangsdaten)', weight = 20, description = 'Schaltet im Handy die Darknet-App frei, solange du ihn dabeihast' },
 
     -- [ds_koerper] Kleidung als Item und Medizin (Behandlung in der Körper-Ansicht, F3)
     ['kleidungsstueck'] = { label = 'Kleidungsstück', weight = 400, stack = false, close = true, server = { export = 'ds_koerper.kleidung' } },

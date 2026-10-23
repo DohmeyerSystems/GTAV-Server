@@ -85,9 +85,6 @@ CreateThread(function()
 end)
 AddStateBagChangeHandler('ds_krimi_orte', 'global', function() SetTimeout(300, hehlerBauen) end)
 
--- Vom Darknet angenommen
-RegisterNetEvent('ds_krimi:client:hehlerAuftrag', function(a) auftragZeigen(a) end)
-
 -- Abliefern: im gesuchten Fahrzeug an der Abgabe [E]
 CreateThread(function()
     local gezeigt = false

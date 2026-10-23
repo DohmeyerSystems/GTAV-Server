@@ -1,6 +1,6 @@
 Config = {}
 
-Config.Recht = 'group.admin' -- /krimi: Orte setzen (Geldwäscher, Hehler, tote Briefkästen, Banken)
+Config.Recht = 'group.admin' -- /krimi: Orte setzen (Geldwäscher, Hehler, Banken)
 Config.Schwarzgeld = 'black_money'
 
 -- Mindestanzahl Polizei im Dienst (ds_police), sonst ist die Straftat nicht möglich
@@ -19,7 +19,12 @@ Config.Waesche = {
     mindestens = 500,
     sekundenJe1000 = 4,
     ped = 'a_m_m_business_01',
-    stickPreis = 1500, -- der Wäscher verkauft den Zugang zum Darknet (USB-Stick), bar
+    -- Ware unter der Hand: Bezahlung nur mit Schwarzgeld, Tageslimit je Charakter
+    ware = {
+        { item = 'cannabis_samen', preis = 150, tagesMax = 10 },
+        { item = 'koks_ziegel', preis = 6500, tagesMax = 2 },
+        { item = 'hackgeraet', preis = 14000, tagesMax = 1 },
+    },
 }
 
 ---------------------------------------------------------------------------

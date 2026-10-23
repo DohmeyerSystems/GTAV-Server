@@ -10,7 +10,7 @@ ServerConfig.IllegalItems = {
     'weed_ak47_seed', 'weed_skunk_seed', 'weed_amnesia_seed',
     'diamond', 'rolex', 'goldbar', 'goldchain', '10kgoldchain', 'diamond_ring', -- Diebesgut
     -- ds_krimi
-    'cannabis_samen', 'cannabis_knospe', 'gras_tuete', 'koks_ziegel', 'koks_tuete', 'hackgeraet', 'darknet_stick',
+    'cannabis_samen', 'cannabis_knospe', 'gras_tuete', 'koks_ziegel', 'koks_tuete', 'hackgeraet',
 }
 
 -- Waffen und Munition gelten als illegal. Ausnahmen:

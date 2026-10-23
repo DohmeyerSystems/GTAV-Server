@@ -2,7 +2,7 @@
 
 Ziel: ein Handy, das sich wie ein echtes Smartphone verhält. Ein Gerät ist ein Gegenstand, eine **SIM-Karte** bringt Nummer, Tarif und Datenvolumen. Es gibt Netzabdeckung, einen Akku und Apps. Das Design ist ein modernes iPhone (Dynamic Island, iOS-Optik).
 
-Status: **Phase 1, 2 und 3 gebaut** (`ds_handy`, siehe Abschnitte 7–9). Offen ist nur das Darknet (kommt mit der Kriminalität). Entscheidungen stehen am Ende.
+Status: **Phase 1, 2 und 3 gebaut** (`ds_handy`, siehe Abschnitte 7–9). Ein Darknet im Handy gibt es nicht; illegale Ware verkauft der Geldwäscher (`ds_krimi`). Entscheidungen stehen am Ende.
 
 ---
 
@@ -130,7 +130,7 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 | Arbeit | Karriere (`ds_karriere`), Firma (`ds_firmen`: Dienst, Bestellungen), Immobilien (`ds_immobilien`) |
 | Dienste | Polizei/Rettungsdienst/Mechaniker: Leitstelle mobil, Statusmeldungen |
 | App Store | Apps installieren und löschen (Speicherplatz, Datenvolumen) |
-| Darknet (später) | nur mit Spezial-SIM/VPN, für Kriminalität (Stufe 3) |
+| ~~Darknet~~ | entfällt – illegale Ware gibt es beim Geldwäscher (`ds_krimi`) |
 
 ---
 

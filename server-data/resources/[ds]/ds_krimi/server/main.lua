@@ -49,14 +49,14 @@ function Krimi.schwarzgeld(src, betrag)
 end
 
 ---------------------------------------------------------------------------
--- Orte: Geldwäscher, Hehler-Abgabe, tote Briefkästen, Banken (ingame gesetzt, KVP)
+-- Orte: Geldwäscher, Hehler-Abgabe, Banken (ingame gesetzt, KVP)
 ---------------------------------------------------------------------------
 
 local ORTE
 do
     local ok, t = pcall(json.decode, GetResourceKvpString('orte') or '')
     ORTE = ok and type(t) == 'table' and t or {}
-    for _, k in ipairs({ 'waescher', 'hehler', 'briefkasten', 'banken' }) do ORTE[k] = ORTE[k] or {} end
+    for _, k in ipairs({ 'waescher', 'hehler', 'banken' }) do ORTE[k] = ORTE[k] or {} end
     GlobalState.ds_krimi_orte = ORTE
 end
 Krimi.orte = function() return ORTE end
@@ -65,7 +65,7 @@ function Krimi.orteSpeichern()
     GlobalState.ds_krimi_orte = ORTE
 end
 
-lib.addCommand('krimi', { help = 'Kriminalität: Orte setzen/entfernen (Geldwäscher, Hehler, tote Briefkästen, Banken)', restricted = Config.Recht }, function(src)
+lib.addCommand('krimi', { help = 'Kriminalität: Orte setzen/entfernen (Geldwäscher, Hehler, Banken)', restricted = Config.Recht }, function(src)
     TriggerClientEvent('ds_krimi:client:admin', src)
 end)
 
@@ -164,12 +164,49 @@ lib.callback.register('ds_krimi:server:waescheFertig', function(src, abbruch)
     return true, sauber
 end)
 
-lib.callback.register('ds_krimi:server:stick', function(src)
-    if not nahWaescher(src) then return false end
-    if (inv:Search(src, 'count', 'darknet_stick') or 0) > 0 then return false, 'Du hast doch schon einen.' end
-    if not exports.qbx_core:RemoveMoney(src, 'cash', Config.Waesche.stickPreis, 'Kontakt') then return false, ('Kostet $%d – bar.'):format(Config.Waesche.stickPreis) end
-    inv:AddItem(src, 'darknet_stick', 1)
-    Krimi.log(('%s kauft einen Darknet-Stick'):format(Krimi.name(src)), { source = src })
+-- Ware beim Wäscher (Schwarzgeld, Tageslimit je Charakter und Gegenstand)
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_krimi_kaeufe` (
+            `citizenid` varchar(50) NOT NULL,
+            `tag` varchar(10) NOT NULL,
+            `item` varchar(50) NOT NULL,
+            `menge` int(11) NOT NULL DEFAULT 0,
+            PRIMARY KEY (`citizenid`, `tag`, `item`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local function ware(item) for _, w in ipairs(Config.Waesche.ware) do if w.item == item then return w end end end
+local function heuteGekauft(cid, item)
+    return MySQL.scalar.await('SELECT menge FROM ds_krimi_kaeufe WHERE citizenid = ? AND tag = ? AND item = ?', { cid, os.date('%Y-%m-%d'), item }) or 0
+end
+
+lib.callback.register('ds_krimi:server:wareListe', function(src)
+    local cid = Krimi.cid(src)
+    if not cid or not nahWaescher(src) then return false end
+    local l = {}
+    for _, w in ipairs(Config.Waesche.ware) do
+        local it = inv:Items(w.item)
+        l[#l + 1] = { item = w.item, label = it and it.label or w.item, preis = w.preis, rest = math.max(0, w.tagesMax - heuteGekauft(cid, w.item)) }
+    end
+    return true, l, inv:Search(src, 'count', Config.Schwarzgeld) or 0
+end)
+
+lib.callback.register('ds_krimi:server:wareKaufen', function(src, item, menge)
+    local cid = Krimi.cid(src)
+    local w = ware(item)
+    menge = math.floor(tonumber(menge) or 0)
+    if not cid or not w or menge < 1 or not nahWaescher(src) then return false end
+    if menge > w.tagesMax - heuteGekauft(cid, item) then return false, 'Mehr hab ich heute nicht für dich.' end
+    local preis = w.preis * menge
+    if (inv:Search(src, 'count', Config.Schwarzgeld) or 0) < preis then return false, ('Kostet $%d Schwarzgeld.'):format(preis) end
+    if not inv:CanCarryItem(src, item, menge) then return false, 'Du kannst das nicht tragen.' end
+    if not inv:RemoveItem(src, Config.Schwarzgeld, preis) then return false end
+    inv:AddItem(src, item, menge)
+    MySQL.insert.await('INSERT INTO ds_krimi_kaeufe (citizenid, tag, item, menge) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE menge = menge + VALUES(menge)',
+        { cid, os.date('%Y-%m-%d'), item, menge })
+    Krimi.log(('%s kauft beim Wäscher %dx %s für $%d Schwarzgeld'):format(Krimi.name(src), menge, item, preis), { source = src })
     return true
 end)
 
