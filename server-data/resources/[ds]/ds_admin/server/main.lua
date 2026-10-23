@@ -757,6 +757,16 @@ function handlers.whitelistRemove(src, data)
     return true, 'Von der Whitelist entfernt.'
 end
 
+function handlers.gangsManage(src, data)
+    if not started('ds_gangs') then return false, 'ds_gangs läuft nicht.' end
+    return exports.ds_gangs:AdminEntscheiden(src, tonumber(data.id), data.annehmen == true, cleanText(data.grund, 500) or '')
+end
+
+function handlers.gangDissolve(src, data)
+    if not started('ds_gangs') or type(data.name) ~= 'string' then return false, 'ds_gangs läuft nicht.' end
+    return exports.ds_gangs:AdminAufloesen(src, data.name)
+end
+
 lib.callback.register('ds_admin:server:action', function(src, action, data)
     if type(action) ~= 'string' or not handlers[action] then return false, 'Unbekannte Aktion.' end
     local permission = action == 'spectateStop' and 'spectate' or action
@@ -1196,6 +1206,11 @@ lib.callback.register('ds_admin:server:sanctions', function(src)
         data.whitelist = exports.ds_whitelist:GetEntries() or {}
     end
     return data
+end)
+
+lib.callback.register('ds_admin:server:gangs', function(src)
+    if not can(src, 'gangsView') or not started('ds_gangs') then return nil end
+    return exports.ds_gangs:AdminDaten()
 end)
 
 lib.callback.register('ds_admin:server:logs', function(src, category)

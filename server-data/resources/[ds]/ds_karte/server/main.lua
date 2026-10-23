@@ -113,6 +113,24 @@ exports('Adresse', function(coords)
     }
 end)
 
+---Stadtteil (GTA-Zone) an einer Position auf dem Server: { code, teil, plz }
+exports('Zone', function(coords)
+    if not coords then return end
+    local code = Hausnummern.zone(coords.x, coords.y)
+    if not code then return end
+    local p = PLZ[code]
+    return { code = code, teil = p and p.teil or code, plz = p and p.plz }
+end)
+
+---Mittelpunkt und Fläche aller Zonen: [code] = { x, y, flaeche, teil }
+exports('Zonen', function()
+    local l = {}
+    for code, z in pairs(Hausnummern.zonenInfo() or {}) do
+        l[code] = { x = z.x, y = z.y, flaeche = z.flaeche, teil = PLZ[code] and PLZ[code].teil or code }
+    end
+    return l
+end)
+
 local function log(msg, opts) if GetResourceState('ds_logs') == 'started' then exports.ds_logs:Log('team', '[Karte] ' .. msg, opts) else print('[ds_karte] ' .. msg) end end
 
 lib.addCommand('kartescan', {

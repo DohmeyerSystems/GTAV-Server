@@ -108,11 +108,12 @@ Config.Apps = {
     { key = 'markt', name = 'Marktplatz', groesse = 40, kategorie = 'Shopping', beschreibung = 'Kleinanzeigen: Fahrzeuge, Immobilien, Dienstleistungen, Jobs und mehr.' },
     { key = 'birdy', name = 'Birdy', groesse = 70, kategorie = 'Soziale Netze', beschreibung = 'Was passiert gerade in Los Santos? Kurzbeiträge mit Fotos, Antworten und Likes.' },
     { key = 'news', name = 'Weazel News', groesse = 50, kategorie = 'Nachrichten', beschreibung = 'Nachrichten aus Los Santos – geschrieben von den Reportern von Weazel News. Eilmeldungen als Mitteilung.' },
+    { key = 'crew', name = 'Crew', groesse = 18, kategorie = 'Soziale Netze', beschreibung = 'Deine Leute, eure Gebiete, eure Kasse. Ohne Crew: Einladungen annehmen oder eine eigene gründen.' },
 }
 
 -- Datenverbrauch der Apps in MB je Aufruf (über WLAN kostenlos)
 Config.AppDaten = { banking = 0.2, rechnungen = 0.1, mail = 0.05, wetter = 0.1, foto = 1.0,
-    garage = 0.1, arbeit = 0.1, dienste = 0.05, taxi = 0.02, markt = 0.3, birdy = 0.5, news = 0.3 }
+    garage = 0.1, arbeit = 0.1, dienste = 0.05, taxi = 0.02, markt = 0.3, birdy = 0.5, news = 0.3, crew = 0.1 }
 
 -- Jobs für Taxi, Dienste und News
 Config.TaxiJob = 'taxi'

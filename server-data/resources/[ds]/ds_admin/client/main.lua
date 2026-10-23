@@ -392,7 +392,7 @@ end)
 local fetchable = {
     dashboard = true, players = true, player = true, offlineSearch = true, offlinePlayer = true,
     reports = true, world = true, economy = true, sanctions = true, logs = true,
-    tickets = true, ticket = true,
+    tickets = true, ticket = true, gangs = true,
 }
 
 RegisterNUICallback('close', function(_, cb)

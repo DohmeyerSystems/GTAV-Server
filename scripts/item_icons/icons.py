@@ -521,6 +521,23 @@ ICONS['bohrer'] = svg('<rect x="70" y="80" width="110" height="56" rx="16" fill=
 ICONS['hackgeraet'] = svg('<g transform="rotate(-6 128 128)"><rect x="46" y="62" width="164" height="104" rx="10" fill="#111827" stroke="#374151" stroke-width="4"/><rect x="56" y="72" width="144" height="84" rx="4" fill="#020617"/>'
     + ''.join(f'<rect x="{64+(i%5)*26}" y="{82+(i//5)*14}" width="{8+(i*7)%14}" height="6" rx="2" fill="#22c55e" opacity="{0.4+(i%3)*0.25}"/>' for i in range(25))
     + '<path d="M30 172 h196 l-14 22 h-168z" fill="#374151"/></g>')
+# [ds_gangs] Graffiti
+ICONS['spraydose'] = svg('''<g transform="rotate(12 128 128)">
+<rect x="92" y="76" width="72" height="140" rx="14" fill="url(#sd1)"/>
+<rect x="92" y="112" width="72" height="56" fill="url(#sd2)"/>
+<path d="M100 76 q28 -26 56 0z" fill="#9ca3af"/><rect x="118" y="38" width="20" height="26" rx="5" fill="#e5e7eb"/><rect x="138" y="44" width="10" height="8" rx="2" fill="#6b7280"/>
+<rect x="100" y="84" width="10" height="120" rx="5" fill="url(#gloss)" opacity=".7"/>
+</g>
+<circle cx="196" cy="58" r="6" fill="#e84fa6" opacity=".8"/><circle cx="212" cy="74" r="4" fill="#e84fa6" opacity=".6"/><circle cx="204" cy="40" r="3.5" fill="#e84fa6" opacity=".55"/><circle cx="222" cy="52" r="3" fill="#e84fa6" opacity=".45"/>''',
+    lg('sd1', '#d1d5db', '#6b7280', '1', '0') + lg('sd2', '#f472b6', '#9d174d', '1', '0'))
+ICONS['graffiti_entferner'] = svg('''<rect x="80" y="92" width="96" height="126" rx="18" fill="url(#ge1)"/>
+<path d="M104 92 v-22 h40 l26 -14 v14 l-14 8 v14z" fill="#1f2937"/><rect x="112" y="48" width="20" height="24" rx="4" fill="#374151"/>
+<rect x="92" y="126" width="72" height="54" rx="8" fill="#fff" opacity=".92"/>
+<text x="128" y="152" text-anchor="middle" ''' + FONT + ''' font-size="15" font-weight="800" fill="#0f766e">GRAFFITI</text>
+<text x="128" y="170" text-anchor="middle" ''' + FONT + ''' font-size="12" font-weight="700" fill="#334155">ENTFERNER</text>
+<rect x="88" y="100" width="10" height="110" rx="5" fill="url(#gloss)" opacity=".6"/>''',
+    lg('ge1', '#2dd4bf', '#0f766e', '1', '0'))
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

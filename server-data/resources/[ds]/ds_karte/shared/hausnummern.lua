@@ -212,6 +212,29 @@ function Hausnummern.zone(x, y)
     return z and R.zonen[z]
 end
 
+---Mittelpunkt und Fläche je Zone aus dem Raster (einmal berechnet), z. B. für Gebiets-Blips
+local zonenCache
+function Hausnummern.zonenInfo()
+    if zonenCache or not R or not B then return zonenCache end
+    local summe = {}
+    for j = 0, R.ny - 1 do
+        for i = 0, R.nx - 1 do
+            local z = R.zone[j * R.nx + i + 1]
+            local code = z and R.zonen[z]
+            if code then
+                local e = summe[code]
+                if not e then e = { x = 0, y = 0, n = 0 } summe[code] = e end
+                e.x, e.y, e.n = e.x + B.x0 + i * R.schritt, e.y + B.y0 + j * R.schritt, e.n + 1
+            end
+        end
+    end
+    zonenCache = {}
+    for code, e in pairs(summe) do
+        zonenCache[code] = { x = e.x / e.n, y = e.y / e.n, flaeche = e.n * R.schritt * R.schritt }
+    end
+    return zonenCache
+end
+
 ---Hausnummer an einer Position
 ---@param name string? Straßenname (bevorzugt, z. B. aus GetStreetNameAtCoord)
 ---@return { strasse: string, nr: string?, km: string? }?

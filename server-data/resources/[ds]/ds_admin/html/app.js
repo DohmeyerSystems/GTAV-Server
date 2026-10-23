@@ -949,6 +949,81 @@ async function loadEconomy() {
 }
 
 // ---------------------------------------------------------------------------
+// Gangs (ds_gangs)
+// ---------------------------------------------------------------------------
+
+const GANG_STATUS = { offen: ['In Prüfung', 'info'], angenommen: ['Genehmigt', 'good'], abgelehnt: ['Abgelehnt', 'bad'] };
+
+function farbPunkt(hex) {
+    const p = el('span');
+    p.style.cssText = `display:inline-block;width:10px;height:10px;border-radius:50%;background:${/^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#888'}`;
+    return p;
+}
+
+async function loadGangs() {
+    const d = await fetchData('gangs');
+    const antraege = asArray(d && d.antraege);
+    const gangs = asArray(d && d.gangs);
+    const offen = antraege.filter((a) => a.status === 'offen').length;
+    $('nav-gangs').textContent = offen;
+    $('nav-gangs').classList.toggle('hidden', !offen);
+
+    const aBox = $('gang-antraege');
+    if (!d) emptyInfo(aBox, 'ds_gangs läuft nicht.');
+    else if (!antraege.length) emptyInfo(aBox, 'Keine Anträge.');
+    else aBox.replaceChildren(...antraege.map((a) => {
+        const item = el('div', 'list-item');
+        const main = el('div', 'main');
+        const title = el('div', 'title');
+        const [st, kind] = GANG_STATUS[a.status] || [a.status, ''];
+        title.append(farbPunkt(a.hex), document.createTextNode(`${a.label} [${a.kuerzel}]`), tag(st, kind));
+        const datum = new Date(Number(a.zeit) * 1000).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+        main.append(title, el('div', 'meta', `${a.antragsteller} (${a.citizenid}) · ${datum} · Farbe ${a.farbeLabel}${a.bearbeiter ? ' · bearbeitet von ' + a.bearbeiter : ''}`),
+            el('div', 'reason', a.konzept));
+        if (a.grund) main.appendChild(el('div', 'meta', 'Begründung: ' + a.grund));
+        item.appendChild(main);
+        if (a.status === 'offen') {
+            const actions = el('div', 'actions');
+            actions.append(
+                button('Genehmigen', 'small primary', async () => {
+                    const v = await prompt({ title: `„${a.label}“ genehmigen?`, text: 'Die Gang wird angelegt, der Antragsteller wird Boss und bekommt eine Mail.', fields: [
+                        { name: 'grund', label: 'Hinweis an den Boss (optional)', type: 'textarea', max: 500 },
+                    ], ok: 'Genehmigen' });
+                    if (v) act('gangsManage', { id: a.id, annehmen: true, grund: v.grund }, loadGangs);
+                }, 'gangsManage'),
+                button('Ablehnen', 'small danger', async () => {
+                    const v = await prompt({ title: `„${a.label}“ ablehnen?`, text: 'Der Grund geht per Mail an den Antragsteller.', fields: [
+                        { name: 'grund', label: 'Grund', type: 'textarea', max: 500 },
+                    ], ok: 'Ablehnen', danger: true });
+                    if (v) act('gangsManage', { id: a.id, annehmen: false, grund: v.grund }, loadGangs);
+                }, 'gangsManage'),
+            );
+            item.appendChild(actions);
+        }
+        return item;
+    }));
+
+    const gBox = $('gang-liste');
+    if (!d) emptyInfo(gBox, '–');
+    else if (!gangs.length) emptyInfo(gBox, 'Noch keine Gangs.');
+    else gBox.replaceChildren(...gangs.map((g) => {
+        const item = el('div', 'list-item');
+        const main = el('div', 'main');
+        const title = el('div', 'title');
+        title.append(farbPunkt(g.hex), document.createTextNode(`${g.label} [${g.kuerzel}]`));
+        if (!g.versteck) title.appendChild(tag('kein Versteck', 'warn'));
+        main.append(title, el('div', 'meta', `Boss: ${g.boss || '–'} · ${g.mitglieder} Mitglieder (${g.online} online) · ${g.gebiete} Gebiet${g.gebiete === 1 ? "" : "e"} · Kasse ${money(g.bar)} bar / ${money(g.schwarz)} schwarz`));
+        const actions = el('div', 'actions');
+        actions.appendChild(button('Auflösen', 'small danger', async () => {
+            const v = await prompt({ title: `„${g.label}“ auflösen?`, text: 'Alle Mitglieder fliegen raus, Gebiete, Tags, Lager und Kasse werden gelöscht. Das lässt sich nicht rückgängig machen.', ok: 'Auflösen', danger: true });
+            if (v) act('gangDissolve', { name: g.name }, loadGangs);
+        }, 'gangDissolve'));
+        item.append(main, actions);
+        return item;
+    }));
+}
+
+// ---------------------------------------------------------------------------
 // Sanktionen
 // ---------------------------------------------------------------------------
 
@@ -1099,7 +1174,7 @@ function renderSettings() {
 
 const loaders = {
     dashboard: loadDashboard, spieler: loadPlayers, reports: loadReports, welt: loadWorld,
-    wirtschaft: loadEconomy, sanktionen: loadSanctions, logs: loadLogs,
+    wirtschaft: loadEconomy, sanktionen: loadSanctions, logs: loadLogs, gangs: loadGangs,
     werkzeuge: renderTools, einstellungen: renderSettings,
     charaktere: () => {}, fahrzeuge: () => {},
 };

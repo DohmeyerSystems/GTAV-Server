@@ -9,6 +9,8 @@ Ziel laut `docs/WIRTSCHAFT.md`: Kriminalität lohnt sich mehr als ein legaler Jo
 - **Ware unter der Hand:** Der Geldwäscher verkauft gegen **Schwarzgeld** Cannabis-Samen ($150, max. 10 pro Tag), Kokain-Ziegel ($6.500, max. 2) und den Laptop mit Hacking-Tool ($14.000, max. 1). Die Tageslimits gelten je Charakter (`Config.Waesche.ware`). Das Startkapital für Kriminelle kommt also aus Ladenraub oder dem Hehler.
 - **Alarm:** Straftaten melden sich als Einsatz bei der Polizei: Leitstelle, MDT und Handy-App „Dienste“, mit Adresse aus `ds_karte`.
 
+- **Gangs:** Im eigenen Gang-Gebiet bringen Drogen mehr und Passanten rufen seltener die Polizei – siehe `docs/GANGS.md`.
+
 ## Orte setzen (Team)
 
 `/krimi` (ACE `command.krimi`, Standard `group.admin`) öffnet das Menü:

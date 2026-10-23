@@ -107,6 +107,8 @@ return {
 			{ name = 'duenger', price = 12 }, -- [ds_krimi] (legal erhältlich)
 			{ name = 'feinwaage', price = 35 },
 			{ name = 'bohrer', price = 220 },
+			{ name = 'spraydose', price = 9 }, -- [ds_gangs]
+			{ name = 'graffiti_entferner', price = 22 },
 			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
 			{ name = 'rucksack_mittel', price = 95 },
 			{ name = 'rucksack_gross', price = 180 },

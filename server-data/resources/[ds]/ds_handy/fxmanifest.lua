@@ -22,6 +22,7 @@ server_scripts {
     'server/main.lua',
     'server/apps.lua',
     'server/stadt.lua',
+    'server/crew.lua',
 }
 
 ui_page 'html/index.html'

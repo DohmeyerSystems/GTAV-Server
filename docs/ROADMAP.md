@@ -73,10 +73,11 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 ## Stufe 3 – erst wenn Polizei und Rettungsdienst stehen
 - [x] Kriminalität: Schwarzgeld/Geldwäsche, Drogen, Ladenraub, Fahrzeug-Hehler, Fleeca-Bankraub (mit Mindestanzahl Polizei im Dienst, `ds_krimi`)
 - [ ] Kriminalität: Orte mit `/krimi` setzen (Geldwäscher, Hehler, Banken), Preise/Beute nach Tests justieren
-- [ ] Gangs und Gebiete
+- [x] Gangs und Gebiete: Antrag + Team-Freigabe, Stadtteile mit Einfluss, Graffiti, Versteck mit Lager/Kasse, Crew-App (`ds_gangs`, `docs/GANGS.md`)
+- [ ] Gangs: Graffiti-Darstellung ingame prüfen (`Config.Graffiti.drehung`), Einflusswerte nach den ersten Wochen justieren
 - [x] MDT (Akten, Fahndungen, Strafregister) – siehe `ds_mdt`
 
 ## Infrastruktur
 - [ ] Server von außen erreichbar (Port 30120 TCP/UDP, Firewall beim Hoster)
-- [ ] Testserver (zweite Instanz + Test-DB), spätestens vor der Polizei
-- [ ] Tägliches DB-Backup per Cron (`scripts/backup-db.sh`)
+- [ ] Testserver (zweite Instanz + Test-DB) – vorerst nicht nötig, solange der Server nicht öffentlich ist
+- [x] Tägliches DB-Backup per Cron (vom Betreiber eingerichtet)

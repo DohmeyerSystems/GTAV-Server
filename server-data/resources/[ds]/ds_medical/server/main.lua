@@ -130,6 +130,8 @@ RegisterNetEvent('ds_medical:server:downed', function(info)
         source = killer and killer > 0 and killer ~= src and killer or nil,
         fields = { { name = 'Ursache (Waffen-Hash)', value = type(info) == 'table' and tostring(info.cause) or '?' } },
     })
+    -- für andere Resources (z. B. ds_gangs: gegnerisches Mitglied ausgeschaltet)
+    TriggerEvent('ds_medical:server:bewusstlos', src, killer and killer > 0 and killer ~= src and killer or nil)
 end)
 
 -- Beim Charakter-Login: war der Charakter bewusstlos? Dann Restzeit zurückgeben.

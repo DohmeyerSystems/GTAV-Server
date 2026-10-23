@@ -191,7 +191,13 @@ lib.callback.register('ds_krimi:server:verkaufen', function(src, pedNet)
     end
     if #angebot == 0 then return false, 'Du hast nichts zu verkaufen.' end
     local c = Krimi.pos(src)
-    if math.random() < Config.Verkauf.polizeiRuf then
+    -- eigenes Gang-Gebiet: besserer Preis, Anwohner rufen seltener die Polizei (ds_gangs)
+    local bonus = { preis = 1.0, polizeiRuf = 1.0 }
+    if GetResourceState('ds_gangs') == 'started' then
+        local ok, b = pcall(function() return exports.ds_gangs:VerkaufBonus(src) end)
+        if ok and type(b) == 'table' then bonus = b end
+    end
+    if math.random() < Config.Verkauf.polizeiRuf * bonus.polizeiRuf then
         SetTimeout(math.random(8000, 20000), function()
             Krimi.alarm('Verdacht auf Drogenhandel', 'Anrufer meldet: Person bietet auf offener Straße Drogen an.', c)
         end)
@@ -202,8 +208,10 @@ lib.callback.register('ds_krimi:server:verkaufen', function(src, pedNet)
     local menge = math.min(a.n, math.random(1, Config.Verkauf.maxStueck))
     local preis = 0
     for _ = 1, menge do preis = preis + math.random(Config.Verkauf.preise[a.item][1], Config.Verkauf.preise[a.item][2]) end
+    preis = math.floor(preis * bonus.preis)
     if not inv:RemoveItem(src, a.item, menge) then return false end
     Krimi.schwarzgeld(src, preis)
+    if GetResourceState('ds_gangs') == 'started' then pcall(function() exports.ds_gangs:Verkauf(src, menge) end) end
     Krimi.log(('%s verkauft %dx %s für $%d'):format(Krimi.name(src), menge, a.item, preis), { source = src })
     return true, 'kauf', { menge = menge, label = (inv:Items(a.item) or {}).label or a.item, preis = preis }
 end)

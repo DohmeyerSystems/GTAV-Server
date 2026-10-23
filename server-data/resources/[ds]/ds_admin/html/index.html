@@ -39,6 +39,7 @@
                         <button class="nav-item" data-tab="welt"><span class="nav-icon">🌦</span>Welt &amp; Server</button>
                         <button class="nav-item" data-tab="wirtschaft" data-perm="economyView"><span class="nav-icon">💰</span>Wirtschaft</button>
                         <button class="nav-item" data-tab="sanktionen" data-perm="bansView"><span class="nav-icon">⚖️</span>Sanktionen</button>
+                        <button class="nav-item" data-tab="gangs" data-perm="gangsView"><span class="nav-icon">🏴</span>Gangs<span class="badge hidden" id="nav-gangs">0</span></button>
                         <button class="nav-item" data-tab="logs" data-perm="logsView"><span class="nav-icon">📜</span>Logs</button>
                         <button class="nav-item" data-tab="werkzeuge"><span class="nav-icon">🛠</span>Werkzeuge</button>
                         <button class="nav-item" data-tab="einstellungen"><span class="nav-icon">⚙️</span>Einstellungen</button>
@@ -215,6 +216,22 @@
                                 <button class="btn primary" id="whitelist-add-btn">Hinzufügen</button>
                             </div>
                             <div class="list compact top-gap" id="sanction-list"></div>
+                        </section>
+
+                        <!-- Gangs -->
+                        <section class="tab" id="tab-gangs">
+                            <h1>Gangs</h1>
+                            <p class="subtitle">Gründungsanträge aus der Crew-App prüfen. Verstecke setzt du ingame mit <b>/gangs</b>.</p>
+                            <div class="grid-2">
+                                <div class="card">
+                                    <h2>Anträge</h2>
+                                    <div class="list compact scroll-sm" id="gang-antraege"></div>
+                                </div>
+                                <div class="card">
+                                    <h2>Gangs</h2>
+                                    <div class="list compact scroll-sm" id="gang-liste"></div>
+                                </div>
+                            </div>
                         </section>
 
                         <!-- Logs -->

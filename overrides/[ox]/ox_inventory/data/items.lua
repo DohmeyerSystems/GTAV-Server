@@ -742,6 +742,10 @@ return {
     ['bohrer'] = { label = 'Akku-Bohrmaschine', weight = 2500 },
     ['hackgeraet'] = { label = 'Laptop mit Hacking-Tool', weight = 2200 },
 
+    -- [ds_gangs] Graffiti
+    ['spraydose'] = { label = 'Spraydose', weight = 400, description = 'Benutzen: Gang-Tag an eine Wand sprühen', client = { export = 'ds_gangs.spruehen' } },
+    ['graffiti_entferner'] = { label = 'Graffiti-Entferner', weight = 900, description = 'Lösungsmittel – entfernt ein Graffiti (am Tag: Target-Auge)' },
+
     -- [ds_koerper] Kleidung als Item und Medizin (Behandlung in der Körper-Ansicht, F3)
     ['kleidungsstueck'] = { label = 'Kleidungsstück', weight = 400, stack = false, close = true, server = { export = 'ds_koerper.kleidung' } },
     ['pflaster'] = { label = 'Pflaster', weight = 10, close = true, client = { export = 'ds_koerper.oeffnen' }, description = 'Kleine Schnittwunden' },

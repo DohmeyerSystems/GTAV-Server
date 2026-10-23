@@ -38,6 +38,8 @@ Config.Actions = {
     bansView = 1, unban = 2, warningsView = 1, warningDelete = 3, whitelistView = 1, whitelistRemove = 2,
     -- Logs
     logsView = 1,
+    -- Gangs (ds_gangs): ansehen, Anträge entscheiden, auflösen
+    gangsView = 1, gangsManage = 2, gangDissolve = 3,
     -- Eigene Werkzeuge
     noclip = 1, names = 1, blips = 1, tpWaypoint = 1, coords = 1,
     godmode = 2, invisible = 2,

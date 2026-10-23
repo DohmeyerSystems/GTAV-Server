@@ -105,6 +105,24 @@ Vorher **0.4** erledigen, also `Config.Polizei` auf 0 setzen.
 
 ---
 
+## H. Gangs und Gebiete (`ds_gangs`, siehe `docs/GANGS.md`)
+
+Vorher: `refresh` und `ensure ds_gangs` (neue Resource), `restart ds_handy`, `restart ds_admin`, `restart ds_karte`, `restart ds_krimi`, `restart ds_medical`, `restart ox_inventory`. Die Gebiete brauchen einen Kartenscan (`/kartescan`).
+
+- [ ] **H1** App Store → **Crew** laden → „Eigene Gang gründen“: Name, Kürzel, Farbe, Konzept (≥ 150 Zeichen) → Senden. Das Team bekommt eine Benachrichtigung.
+- [ ] **H2** Admin-Tablet (F10) → **Gangs**: Der Antrag steht mit Badge da. **Ablehnen** mit Grund → Mail im Handy. Neuer Antrag geht erst nach 3 Tagen (zum Testen in der DB `ds_gang_antraege` löschen).
+- [ ] **H3** Antrag **genehmigen** → Mail, Crew-App zeigt die Gang, du bist **Boss**. Server-Konsole ohne Fehler.
+- [ ] **H4** `/gangs` → Gang → „Versteck hier setzen“. Am Ort per Target-Auge **Lager** und **Kasse** (Bar- und Schwarzgeld ein- und auszahlen). Buchungen erscheinen in der Crew-App unter „Kasse“.
+- [ ] **H5** Crew-App → Gebiete: Liste der Stadtteile. In einem Gebiet (z. B. Davis) 10 Min. stehen → Einfluss steigt (je 5 Min. +0,4).
+- [ ] **H6** Spraydose (YouTool) benutzen → Vorschau an der Wand → **E**. ⚠ Steht das Tag richtig herum an der Wand (nicht gespiegelt/verdreht/liegend)? Sonst `Config.Graffiti.drehung` anpassen und melden. Einfluss +5.
+- [ ] **H7** Graffiti-Entferner benutzen (Target-Auge am Tag) → Tag weg, Mitteilung „Eins eurer Tags wurde entfernt“.
+- [ ] **H8** Drogen im eigenen Gebiet (≥ 40 Einfluss, notfalls Verfall abwarten bzw. mehrere Tags) verkaufen: Preis +20 %. Karte (Pause-Menü): Gebiet als farbiger Kreis.
+- [ ] **H9** 👥 Einladen per Handynummer, Annehmen in der Crew-App, Rang ändern, Rauswerfen, Boss übergeben, Austreten.
+- [ ] **H10** 👥 Gegnerisches Gangmitglied im Gebiet bewusstlos machen → Einfluss +3.
+- [ ] **H11** Admin-Tablet → Gangs → **Auflösen** → alle raus, Tags weg, Gebiete frei.
+
+---
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären
