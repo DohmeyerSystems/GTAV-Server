@@ -57,7 +57,7 @@ Config.Kosten = {
     courtage = 0.03,            -- Makler-Courtage beim Kauf über einen Makler (Firmenkonto Immobilien)
     kautionWochen = 2,          -- Mietkaution in Wochenmieten (zurück bei Kündigung ohne Rückstand)
     staatskonto = 'staat',
-    stadtRueckkauf = 0.7,       -- Verkauf an die Stadt: 70 % vom Listenpreis
+    stadtRueckkauf = 0.7,       -- Rückkauf durch die Immobilienfirma: 70 % vom Listenpreis (zahlt das Firmenkonto)
     rueckstandKuendigung = 2,   -- Mieter: nach so vielen offenen Wochen Kündigung
     rueckstandPfaendung = 4,    -- Eigentümer: Zwangsversteigerung (Erlös 60 % minus Schulden)
 }
@@ -70,7 +70,15 @@ Config.Einbruch = {
     nachbarChance = 0.4,       -- ohne Alarmanlage: Nachbar ruft die Polizei
 }
 
--- Möbelhaus (NPC; dort ohne Liefergebühr) – Koordinaten bitte ingame prüfen
+-- Eingebaute Ausstattung der Innenräume (vom Team je Innenraum-Stil mit /ausstattung auf die vorhandenen Möbel gesetzt).
+-- Jeder Besitzer hat eigenen Inhalt; lager = Stauraum (Slots, Gewicht in g), outfits = Umziehen
+Config.Ausstattung = {
+    kleiderschrank = { label = 'Kleiderschrank', icon = 'shirt', lager = { slots = 20, gewicht = 40000 }, outfits = true },
+    schrank = { label = 'Schrank', icon = 'box-archive', lager = { slots = 15, gewicht = 30000 } },
+    kuehlschrank = { label = 'Kühlschrank', icon = 'temperature-low', lager = { slots = 15, gewicht = 30000 } },
+}
+
+-- Möbelhaus (NPC; dort ohne Liefergebühr). Standort ingame mit /moebelhaus setzen (Admin), sonst diese Werte
 Config.Moebelhaus = {
     label = 'Möbelhaus Los Santos',
     npc = { model = 'a_m_y_business_02', coords = vec4(-591.62, -275.56, 35.68, 210.0) },

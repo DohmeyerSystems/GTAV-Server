@@ -509,36 +509,45 @@ end)
 -- Möbelhaus (NPC)
 ---------------------------------------------------------------------------
 
-do
+-- Standort: per /moebelhaus gesetzt (GlobalState), sonst Config
+local moebelhausPunkt, moebelhausBlip, moebelhausPed
+local function moebelhausBauen()
     local npc = Config.Moebelhaus.npc
-    local ped
-    lib.points.new({
-        coords = npc.coords.xyz, distance = 60.0,
+    local o = GlobalState.ds_moebelhaus
+    local c = o and vec4(o.x, o.y, o.z, o.w or 0.0) or npc.coords
+    if moebelhausPunkt then moebelhausPunkt:remove() end
+    if moebelhausPed and DoesEntityExist(moebelhausPed) then exports.ox_target:removeLocalEntity(moebelhausPed) DeleteEntity(moebelhausPed) end
+    if moebelhausBlip then RemoveBlip(moebelhausBlip) end
+    moebelhausPed = nil
+    moebelhausPunkt = lib.points.new({
+        coords = c.xyz, distance = 60.0,
         onEnter = function()
             local hash = lib.requestModel(npc.model)
-            ped = CreatePed(4, hash, npc.coords.x, npc.coords.y, npc.coords.z - 1.0, npc.coords.w, false, true)
+            moebelhausPed = CreatePed(4, hash, c.x, c.y, c.z - 1.0, c.w, false, true)
             SetModelAsNoLongerNeeded(hash)
-            FreezeEntityPosition(ped, true)
-            SetEntityInvincible(ped, true)
-            SetBlockingOfNonTemporaryEvents(ped, true)
-            TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
-            exports.ox_target:addLocalEntity(ped, { { name = 'ds_immo_moebelhaus', icon = 'fa-solid fa-couch', label = 'Möbel kaufen', distance = 3.0,
+            FreezeEntityPosition(moebelhausPed, true)
+            SetEntityInvincible(moebelhausPed, true)
+            SetBlockingOfNonTemporaryEvents(moebelhausPed, true)
+            TaskStartScenarioInPlace(moebelhausPed, 'WORLD_HUMAN_CLIPBOARD', 0, true)
+            exports.ox_target:addLocalEntity(moebelhausPed, { { name = 'ds_immo_moebelhaus', icon = 'fa-solid fa-couch', label = 'Möbel kaufen', distance = 3.0,
                 onSelect = function() katalogOeffnen('laden') end } })
         end,
         onExit = function()
-            if ped and DoesEntityExist(ped) then exports.ox_target:removeLocalEntity(ped) DeleteEntity(ped) end
-            ped = nil
+            if moebelhausPed and DoesEntityExist(moebelhausPed) then exports.ox_target:removeLocalEntity(moebelhausPed) DeleteEntity(moebelhausPed) end
+            moebelhausPed = nil
         end,
     })
-    local b = AddBlipForCoord(npc.coords.x, npc.coords.y, npc.coords.z)
-    SetBlipSprite(b, Config.Moebelhaus.blip.sprite)
-    SetBlipColour(b, Config.Moebelhaus.blip.color)
-    SetBlipScale(b, 0.75)
-    SetBlipAsShortRange(b, true)
+    moebelhausBlip = AddBlipForCoord(c.x, c.y, c.z)
+    SetBlipSprite(moebelhausBlip, Config.Moebelhaus.blip.sprite)
+    SetBlipColour(moebelhausBlip, Config.Moebelhaus.blip.color)
+    SetBlipScale(moebelhausBlip, 0.75)
+    SetBlipAsShortRange(moebelhausBlip, true)
     BeginTextCommandSetBlipName('STRING')
     AddTextComponentSubstringPlayerName(Config.Moebelhaus.label)
-    EndTextCommandSetBlipName(b)
+    EndTextCommandSetBlipName(moebelhausBlip)
 end
+moebelhausBauen()
+AddStateBagChangeHandler('ds_moebelhaus', 'global', function() SetTimeout(0, moebelhausBauen) end)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end

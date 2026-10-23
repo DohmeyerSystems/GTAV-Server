@@ -133,6 +133,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Linke Alt-Taste** an einem Möbelstück | Lager öffnen, Umziehen (Kleiderschrank), Verschieben, Einlagern | ds_immobilien |
 | **Z** → „Immobilien“ / `/immo` | Makler im Dienst: Objekt anlegen, Objekte verwalten | ds_immobilien |
 | `/immo_ausgang` | Admin: Ein-/Ausgang eines Innenraums setzen | ds_immobilien |
+| `/ausstattung` | Makler/Admin: im Innenraum Kleiderschrank, Schrank oder Kühlschrank auf vorhandene Möbel setzen (gilt für alle Objekte dieses Innenraums) | ds_immobilien |
+| `/moebelhaus` | Admin: Möbelhaus-Verkäufer an die eigene Position stellen | ds_immobilien |
 
 ## Team
 

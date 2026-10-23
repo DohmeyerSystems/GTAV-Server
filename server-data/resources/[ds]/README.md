@@ -354,6 +354,12 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 
 **Einbruch:** An einer abgeschlossenen Tür → „Schloss knacken“ mit Dietrich (schwerer) oder Spezialdietrich. Bei Fehlversuch kann er brechen. Danach ist die Tür 10 Minuten für den Einbrecher offen. Mit Alarmanlage gibt es immer einen Polizei-Notruf, ohne Alarmanlage ruft ein Nachbar mit 40 % Wahrscheinlichkeit an.
 
+**Eingebaute Ausstattung:** Die Innenräume sind möbliert, aber die Möbel haben keine Funktion. Mit `/ausstattung` (Makler im Dienst oder Admin) stellt man sich einmal je Innenraum vor den vorhandenen Kleiderschrank, Schrank oder Kühlschrank und setzt den Punkt. Danach gibt es dort für jedes Objekt mit diesem Innenraum ein Lager (je Besitzer eigener Inhalt) bzw. „Umziehen“ (Target-Auge). Typen und Größen in `Config.Ausstattung`.
+
+**Geld:** Kaufpreis und Wochenmiete gehen aufs Firmenkonto `realestate` (Immobilienfirma als Verkäufer/Vermieter), Grunderwerb- und Grundsteuer an die Staatskasse. Der Rückkauf („an die Immobilienfirma verkaufen“, 70 %) wird vom Firmenkonto bezahlt und ist nur möglich, wenn genug darauf ist.
+
+**Möbelhaus:** Standort mit `/moebelhaus` (Admin) setzen, sonst `Config.Moebelhaus.npc`.
+
 **Admin:** `/immo_ausgang` im Objekt an der Innentür setzt Ein- und Ausgang des Innenraums für alle Objekte mit dieser Vorlage. Die Ausgangswerte sind aus bob74_ipl geschätzt, deshalb einmal je Innenraum prüfen. Die **Villen** brauchen den DLC „A Safehouse in the Hills“: Bei `sv_enforceGameBuild 3258` sind sie ausgeblendet.
 
 ## Rucksäcke (`ds_rucksack`)

@@ -301,10 +301,10 @@ local function verkaufenMenue(id, info)
         end }
     end
     options[#options + 1] = {
-        title = o.art == 'miete' and 'Mietvertrag kündigen' or ('An die Stadt verkaufen (%s)'):format(money(o.preis * Config.Kosten.stadtRueckkauf)),
+        title = o.art == 'miete' and 'Mietvertrag kündigen' or ('An die Immobilienfirma verkaufen (%s)'):format(money(o.preis * Config.Kosten.stadtRueckkauf)),
         description = 'Möbel kommen in dein Möbellager. Vorher Schränke ausräumen – deren Inhalt geht sonst verloren!',
         icon = 'file-signature', onSelect = function()
-            if lib.alertDialog({ header = o.art == 'miete' and 'Kündigen?' or 'An die Stadt verkaufen?', content = 'Das kann nicht rückgängig gemacht werden.', cancel = true, centered = true }) ~= 'confirm' then return end
+            if lib.alertDialog({ header = o.art == 'miete' and 'Kündigen?' or 'An die Immobilienfirma verkaufen?', content = 'Das kann nicht rückgängig gemacht werden.', cancel = true, centered = true }) ~= 'confirm' then return end
             local ok, msg = lib.callback.await('ds_immo:server:kuendigen', false, id)
             notify(msg, ok and 'success' or 'error')
         end,

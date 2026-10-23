@@ -247,7 +247,14 @@ local function laden()
         moebel[r.immo_id] = moebel[r.immo_id] or {}
         moebel[r.immo_id][r.id] = { id = r.id, key = r.moebel, bereich = r.bereich, pos = { x = r.x, y = r.y, z = r.z }, rot = { x = r.rx, y = r.ry, z = r.rz }, daten = dec(r.daten) }
     end
-    for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_vorlagen') or {}) do ausgaenge[r.vorlage] = dec(r.ausgang) end
+    MySQL.query.await('ALTER TABLE `ds_immo_vorlagen` ADD COLUMN IF NOT EXISTS `ausstattung` longtext DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_immo_vorlagen` MODIFY `ausgang` varchar(200) DEFAULT NULL')
+    local aus = {}
+    for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_vorlagen') or {}) do
+        ausgaenge[r.vorlage] = dec(r.ausgang)
+        aus[r.vorlage] = dec(r.ausstattung)
+    end
+    GlobalState.ds_immo_ausstattung = aus
     for id, o in pairs(objekte) do
         garageRegistrieren(o)
         for _, m in pairs(moebel[id] or {}) do lagerRegistrieren(o, m) end
@@ -418,6 +425,7 @@ end
 
 local function firmenkonto(betrag, text, von)
     if betrag <= 0 or not started('Renewed-Banking') then return end
+    if not exports['Renewed-Banking']:GetJobAccount(Config.MaklerJob) then exports['Renewed-Banking']:CreateJobAccount({ name = Config.MaklerJob, label = 'Immobilien' }, 0) end
     exports['Renewed-Banking']:addAccountMoney(Config.MaklerJob, betrag)
     exports['Renewed-Banking']:handleTransaction(Config.MaklerJob, text, betrag, text, von or 'Kunde', 'Immobilien', 'deposit')
 end
@@ -454,6 +462,7 @@ local function abschliessen(src, o, art, preis, extra)
         local gesamt = preis + steuer + courtage
         if not bankAbbuchen(src, gesamt, ('Kauf %s'):format(o.name)) then return false, ('Dein Konto reicht nicht (%s inkl. Steuer).'):format(money(gesamt)) end
         staatskasse(steuer, ('Grunderwerbsteuer %s'):format(o.name), charName(src))
+        firmenkonto(preis, ('Verkauf %s'):format(o.name), charName(src)) -- Erlös an die Immobilienfirma (Verkäufer)
         firmenkonto(courtage, ('Courtage %s'):format(o.name), charName(src))
         uebergeben(o, src, 'kauf', preis)
         log(('%s kauft %s (#%d) für %s (+%s Steuer, %s Courtage)'):format(charName(src), o.name, o.id, money(preis), money(steuer), money(courtage)), { source = src })
@@ -466,6 +475,7 @@ local function abschliessen(src, o, art, preis, extra)
     if not bankAbbuchen(src, gesamt, ('Miete + Kaution %s'):format(o.name)) then return false, ('Dein Konto reicht nicht (%s erste Miete + Kaution).'):format(money(gesamt)) end
     o.kaution = kaution
     o.miete = preis
+    firmenkonto(preis, ('Miete %s'):format(o.name), charName(src)) -- erste Wochenmiete an die Immobilienfirma (Vermieter)
     uebergeben(o, src, 'miete', o.preis)
     log(('%s mietet %s (#%d) für %s/Woche'):format(charName(src), o.name, o.id, money(preis)), { source = src })
     return true, ('Mietvertrag unterschrieben: %s/Woche (erste Woche + %s Kaution bezahlt).'):format(money(preis), money(kaution))
@@ -507,10 +517,15 @@ lib.callback.register('ds_immo:server:kuendigen', function(src, id)
     end
     -- Eigentum: Verkauf an die Stadt
     local erloes = math.floor(o.preis * Config.Kosten.stadtRueckkauf)
-    freigeben(o, 'Verkauf an die Stadt')
+    -- Rückkauf zahlt die Immobilienfirma (kein Geld aus dem Nichts)
+    if started('Renewed-Banking') and not exports['Renewed-Banking']:removeAccountMoney(Config.MaklerJob, erloes) then
+        return false, ('Die Immobilienfirma kann gerade nicht zurückkaufen (Firmenkonto unter %s). Verkaufe an eine Person oder versuche es später.'):format(money(erloes))
+    end
+    pcall(function() exports['Renewed-Banking']:handleTransaction(Config.MaklerJob, ('Rückkauf %s'):format(o.name), erloes, ('Rückkauf %s'):format(o.name), 'Immobilien', o.besitzerName or 'Eigentümer', 'withdraw') end)
+    freigeben(o, 'Verkauf an die Immobilienfirma')
     getPlayer(src).Functions.AddMoney('bank', erloes, ('Verkauf %s an die Stadt'):format(o.name))
     TriggerClientEvent('ds_immo:client:meineNeu', src)
-    return true, ('An die Stadt verkauft für %s. Möbel sind in deinem Möbellager.'):format(money(erloes))
+    return true, ('An die Immobilienfirma verkauft für %s. Möbel sind in deinem Möbellager.'):format(money(erloes))
 end)
 
 -- Angebote (Weiterverkauf von Spieler zu Spieler, Makler-Angebote)
@@ -683,7 +698,7 @@ lib.callback.register('ds_immo:server:katalogKaufen', function(src, key, anzahl,
     if not k then return false, 'Unbekanntes Möbelstück.' end
     local p = getPlayer(src)
     if not p then return false end
-    local npc = Config.Moebelhaus.npc.coords
+    local npc = GlobalState.ds_moebelhaus or Config.Moebelhaus.npc.coords
     local imHaus = #(pedPos(src) - vec3(npc.x, npc.y, npc.z)) < 8.0
     if not imHaus and not liefern then return false, 'Im Möbelhaus kaufen oder mit Lieferung bestellen.' end
     local summe = k.preis * anzahl
@@ -906,6 +921,76 @@ end)
 lib.callback.register('ds_immo:server:ausgaenge', function() return ausgaenge end)
 
 ---------------------------------------------------------------------------
+-- Eingebaute Ausstattung je Innenraum-Vorlage (Kleiderschrank, Schrank, Kühlschrank)
+---------------------------------------------------------------------------
+
+local function ausstattungSpeichern(vorlage, liste)
+    local alle = GlobalState.ds_immo_ausstattung or {}
+    alle[vorlage] = liste
+    GlobalState.ds_immo_ausstattung = alle
+    MySQL.query.await('INSERT INTO ds_immo_vorlagen (vorlage, ausstattung) VALUES (?, ?) ON DUPLICATE KEY UPDATE ausstattung = VALUES(ausstattung)', { vorlage, enc(liste) })
+end
+
+-- Team: im Objekt vor das Möbelstück stellen, Typ wählen
+lib.callback.register('ds_immo:server:ausstattung', function(src, aktion, wert)
+    if not darfVerwalten(src) then return false, 'Nur Makler im Dienst oder Admins.' end
+    local o = drinnen[src] and objekte[drinnen[src]]
+    if not o or not o.vorlage then return false, 'Nur in einem Innenraum möglich.' end
+    local liste = table.clone((GlobalState.ds_immo_ausstattung or {})[o.vorlage] or {})
+    local c = pedPos(src)
+    if aktion == 'setzen' then
+        if not Config.Ausstattung[wert] then return false end
+        local id = 1
+        for _, p in ipairs(liste) do id = math.max(id, (p.id or 0) + 1) end
+        liste[#liste + 1] = { id = id, typ = wert, x = c.x, y = c.y, z = c.z }
+        ausstattungSpeichern(o.vorlage, liste)
+        return true, ('%s für alle „%s“ gesetzt.'):format(Config.Ausstattung[wert].label, Config.Vorlagen[o.vorlage].label)
+    elseif aktion == 'entfernen' then
+        for i, p in ipairs(liste) do
+            if p.id == tonumber(wert) then table.remove(liste, i) ausstattungSpeichern(o.vorlage, liste) return true, 'Entfernt.' end
+        end
+    end
+    return false, 'Nicht gefunden.'
+end)
+
+-- Bewohner: Einbau-Schrank öffnen (eigenes Lager je Besitzer)
+lib.callback.register('ds_immo:server:einbauOeffnen', function(src, pid)
+    local o = drinnen[src] and objekte[drinnen[src]]
+    if not o or not o.vorlage then return false end
+    if not (hatSchluessel(src, o) or tempZugang(src, o.id)) then return false, 'Das gehört dir nicht.' end
+    for _, p in ipairs(((GlobalState.ds_immo_ausstattung or {})[o.vorlage]) or {}) do
+        if p.id == tonumber(pid) then
+            local t = Config.Ausstattung[p.typ]
+            if not t or not t.lager then return false end
+            if #(pedPos(src) - vec3(p.x, p.y, p.z)) > 3.0 then return false, 'Zu weit entfernt.' end
+            local stash = ('immo_e%d_%d_%s'):format(o.id, p.id, o.besitzer or 'frei')
+            exports.ox_inventory:RegisterStash(stash, ('%s – %s'):format(t.label, o.name), t.lager.slots, t.lager.gewicht, false, { ['__ds_immo'] = 99 })
+            exports.ox_inventory:forceOpenInventory(src, 'stash', stash)
+            return true
+        end
+    end
+    return false
+end)
+
+---------------------------------------------------------------------------
+-- Möbelhaus-Standort (Admin: /moebelhaus an der gewünschten Stelle)
+---------------------------------------------------------------------------
+
+do
+    local ok, ort = pcall(json.decode, GetResourceKvpString('moebelhaus') or '')
+    GlobalState.ds_moebelhaus = ok and type(ort) == 'table' and ort or nil
+end
+
+lib.addCommand('moebelhaus', { help = 'Immobilien: Möbelhaus-Verkäufer hier hinstellen (Admin)' }, function(src)
+    if not istAdmin(src) then return notify(src, 'Nur für Admins.', 'error') end
+    local c = pedPos(src)
+    local ort = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(GetPlayerPed(src)) }
+    SetResourceKvp('moebelhaus', json.encode(ort))
+    GlobalState.ds_moebelhaus = ort
+    notify(src, 'Möbelhaus-Verkäufer steht jetzt hier.', 'success')
+end)
+
+---------------------------------------------------------------------------
 -- Einbruch
 ---------------------------------------------------------------------------
 
@@ -969,7 +1054,8 @@ local function kostenPruefen()
             local online = exports.qbx_core:GetPlayerByCitizenId(o.besitzer)
             o.faellig = o.faellig + Config.Kosten.intervallTage * 86400
             if bank >= betrag and exports.qbx_core:RemoveMoney(o.besitzer, 'bank', betrag, text) then
-                if o.art ~= 'miete' then staatskasse(grundsteuer(o), ('Grundsteuer %s'):format(o.name), o.besitzerName) end
+                if o.art ~= 'miete' then staatskasse(grundsteuer(o), ('Grundsteuer %s'):format(o.name), o.besitzerName)
+                else firmenkonto(o.miete, ('Miete %s'):format(o.name), o.besitzerName) end
                 o.rueckstand = 0
                 if online then notify(online.PlayerData.source, ('%s abgebucht: %s'):format(text, money(betrag))) end
                 mail(o.besitzer, o.art == 'miete' and 'Hausverwaltung Los Santos' or 'Stadt Los Santos – Steueramt', ('Abrechnung %s'):format(o.name),
