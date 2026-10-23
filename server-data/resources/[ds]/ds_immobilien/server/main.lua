@@ -14,6 +14,11 @@ local einbruchStart = {}
 local KATALOG = {}
 for _, m in ipairs(Config.Moebel) do KATALOG[m.key] = m end
 
+---Mail ins Handy-Postfach (ds_handy), kommt auch offline an
+local function mail(citizenid, von, betreff, text)
+    if citizenid and GetResourceState('ds_handy') == 'started' then exports.ds_handy:Mail(citizenid, von, betreff, text) end
+end
+
 local function started(res) return GetResourceState(res) == 'started' end
 local function getPlayer(src) return exports.qbx_core:GetPlayer(src) end
 local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
@@ -957,16 +962,26 @@ local function kostenPruefen()
                 if o.art ~= 'miete' then staatskasse(grundsteuer(o), ('Grundsteuer %s'):format(o.name), o.besitzerName) end
                 o.rueckstand = 0
                 if online then notify(online.PlayerData.source, ('%s abgebucht: %s'):format(text, money(betrag))) end
+                mail(o.besitzer, o.art == 'miete' and 'Hausverwaltung Los Santos' or 'Stadt Los Santos – Steueramt', ('Abrechnung %s'):format(o.name),
+                    ('Guten Tag,\n\nfür %s wurden %s von Ihrem Konto abgebucht (%s).\n\nNächste Abbuchung: %s\n\nMit freundlichen Grüßen'):format(o.name, money(betrag), text, os.date('%d.%m.%Y', o.faellig)))
                 speichern(o)
             else
                 o.rueckstand = o.rueckstand + 1
                 if online then notify(online.PlayerData.source, ('%s konnte nicht abgebucht werden (%s). Rückstand: %d Woche(n).'):format(text, money(betrag), o.rueckstand), 'error') end
+                local grenze = o.art == 'miete' and Config.Kosten.rueckstandKuendigung or Config.Kosten.rueckstandPfaendung
+                mail(o.besitzer, o.art == 'miete' and 'Hausverwaltung Los Santos' or 'Stadt Los Santos – Steueramt', ('Zahlungserinnerung %s'):format(o.name),
+                    ('Guten Tag,\n\n%s über %s konnte nicht von Ihrem Konto abgebucht werden. Rückstand: %d Woche(n).\n\nBitte sorgen Sie für ausreichende Deckung. Ab %d Wochen Rückstand droht %s.\n\nMit freundlichen Grüßen'):format(
+                        text, money(betrag), o.rueckstand, grenze, o.art == 'miete' and 'die fristlose Kündigung' or 'die Zwangsversteigerung'))
                 if o.art == 'miete' and o.rueckstand >= Config.Kosten.rueckstandKuendigung then
+                    mail(o.besitzer, 'Hausverwaltung Los Santos', ('Fristlose Kündigung %s'):format(o.name),
+                        ('Guten Tag,\n\nwegen eines Mietrückstands von %d Wochen kündigen wir das Mietverhältnis für %s fristlos.\n\nIhre Möbel wurden ins Möbellager gebracht.\n\nMit freundlichen Grüßen\nHausverwaltung Los Santos'):format(o.rueckstand, o.name))
                     freigeben(o, 'Kündigung wegen Mietrückstand')
                     if online then notify(online.PlayerData.source, ('Fristlose Kündigung: %s. Deine Möbel sind im Möbellager.'):format(o.name), 'error') end
                 elseif o.art == 'kauf' and o.rueckstand >= Config.Kosten.rueckstandPfaendung then
                     local alt = o.besitzer
                     local erloes = math.max(0, math.floor(o.preis * 0.6) - betrag * o.rueckstand)
+                    mail(alt, 'Amtsgericht Los Santos', ('Zwangsversteigerung %s'):format(o.name),
+                        ('Guten Tag,\n\nwegen offener Grundsteuer und Nebenkosten (%d Wochen Rückstand) wurde %s zwangsversteigert.\n\nErlös nach Abzug der Rückstände: %s (wird Ihrem Konto gutgeschrieben).\n\nAmtsgericht Los Santos'):format(o.rueckstand, o.name, money(erloes)))
                     freigeben(o, 'Zwangsversteigerung')
                     if erloes > 0 then exports.qbx_core:AddMoney(alt, 'bank', erloes, ('Erlös Zwangsversteigerung %s'):format(o.name)) end
                 else

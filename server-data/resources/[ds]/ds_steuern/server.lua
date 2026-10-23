@@ -4,6 +4,11 @@
 
 local T = Config.VehicleTax
 
+---Mail ins Handy-Postfach (ds_handy), kommt auch offline an
+local function mail(citizenid, von, betreff, text)
+    if citizenid and GetResourceState('ds_handy') == 'started' then exports.ds_handy:Mail(citizenid, von, betreff, text) end
+end
+
 local function log(category, message, opts)
     if GetResourceState('ds_logs') == 'started' then
         exports.ds_logs:Log(category, message, opts)
@@ -82,6 +87,8 @@ local function collect()
         if exports.qbx_core:RemoveMoney(citizenid, 'bank', owner.total, reason) then
             sum = sum + owner.total
             payers = payers + 1
+            mail(citizenid, 'Finanzamt Los Santos', 'Bescheid über Kraftfahrzeugsteuer',
+                ('Sehr geehrte Steuerpflichtige, sehr geehrter Steuerpflichtiger,\n\nfür folgende Fahrzeuge wurde die Kraftfahrzeugsteuer festgesetzt und abgebucht:\n%s\n\nBetrag: %s\n\nMit freundlichen Grüßen\nFinanzamt Los Santos'):format(table.concat(owner.plates, ', '), formatMoney(owner.total)))
             local online = exports.qbx_core:GetPlayerByCitizenId(citizenid)
             if online then
                 lib.notify(online.PlayerData.source, {

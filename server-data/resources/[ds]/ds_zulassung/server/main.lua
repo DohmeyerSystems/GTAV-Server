@@ -1,6 +1,11 @@
 local STATE_LABELS = { [0] = 'Unterwegs', [1] = 'In der Garage', [2] = 'Abgeschleppt' }
 local pendingOffers = {} -- Käufer-source -> true
 
+---Mail ins Handy-Postfach (ds_handy), kommt auch offline an
+local function mail(citizenid, von, betreff, text)
+    if citizenid and GetResourceState('ds_handy') == 'started' then exports.ds_handy:Mail(citizenid, von, betreff, text) end
+end
+
 local function log(category, message, opts)
     if GetResourceState('ds_logs') == 'started' then
         exports.ds_logs:Log(category, message, opts)
@@ -426,6 +431,9 @@ local function beitraegeEinziehen()
                 MySQL.update.await('UPDATE ds_fahrzeugpapiere SET versicherung = NULL WHERE vehicle_id = ?', { row.vehicle_id })
                 log('fahrzeug', ('Versicherung für %s wegen Nichtzahlung gekündigt'):format(plate))
             end
+            mail(row.citizenid, 'Los Santos Versicherung', paid and ('Beitragsrechnung %s'):format(plate) or ('Kündigung Kfz-Versicherung %s'):format(plate),
+                paid and ('Sehr geehrte Kundin, sehr geehrter Kunde,\n\nfür Ihr Fahrzeug %s haben wir den Beitrag von %s von Ihrem Konto abgebucht.\n\nIhr Versicherungsschutz besteht weiter.\n\nMit freundlichen Grüßen\nLos Santos Versicherung'):format(plate, formatMoney(preis))
+                    or ('Sehr geehrte Kundin, sehr geehrter Kunde,\n\nder Beitrag von %s für Ihr Fahrzeug %s konnte nicht abgebucht werden. Der Versicherungsvertrag ist damit beendet – ohne Versicherung darf das Fahrzeug nicht bewegt werden.\n\nEinen neuen Vertrag schließen Sie bei der Zulassungsstelle ab.\n\nMit freundlichen Grüßen\nLos Santos Versicherung'):format(formatMoney(preis), plate))
             if online then
                 lib.notify(online.PlayerData.source, {
                     title = 'Kfz-Versicherung', duration = 12000, type = paid and 'inform' or 'error',

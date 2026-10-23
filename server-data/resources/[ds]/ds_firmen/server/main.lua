@@ -15,6 +15,11 @@ local herstellung = {} -- [src] = { firma, rezept, anzahl, start }
 -- Hilfsfunktionen
 ---------------------------------------------------------------------------
 
+---Mail ins Handy-Postfach (ds_handy), kommt auch offline an
+local function mail(citizenid, von, betreff, text)
+    if citizenid and GetResourceState('ds_handy') == 'started' then exports.ds_handy:Mail(citizenid, von, betreff, text) end
+end
+
 local function started(res) return GetResourceState(res) == 'started' end
 local function getPlayer(src) return exports.qbx_core:GetPlayer(src) end
 local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
@@ -516,6 +521,7 @@ local function aufloesen(f, grund, restAnInhaber)
     MySQL.query.await('DELETE FROM ds_firmen WHERE id = ?', { f.id })
     firmen[f.id], mitglieder[f.id] = nil, nil
     for _, cid in ipairs(alle) do
+        mail(cid, f.name, 'Firma aufgelöst', ('„%s“ wurde aufgelöst: %s'):format(f.name, grund))
         local p = exports.qbx_core:GetPlayerByCitizenId(cid)
         if p then
             notify(p.PlayerData.source, ('„%s“ wurde aufgelöst: %s'):format(f.name, grund), 'warning')
@@ -633,6 +639,7 @@ lib.callback.register('ds_firmen:server:einstellen', function(src, firmaId, ziel
     meineSenden(ziel)
     kontoZugriff(f)
     notify(ziel, ('Willkommen bei „%s“!'):format(f.name), 'success')
+    mail(cid, f.name, 'Arbeitsvertrag', ('Hallo %s,\n\nwillkommen bei „%s“! Du bist ab sofort als %s eingestellt.\n\nViele Grüße\n%s'):format(name, f.name, f.daten.raenge[1].name, charName(src)))
     log(('%s stellt %s bei „%s“ ein'):format(charName(src), name, f.name), { source = src, target = ziel })
     return true, ('%s eingestellt.'):format(name)
 end)
@@ -657,6 +664,7 @@ lib.callback.register('ds_firmen:server:entlassen', function(src, firmaId, cid)
         meineSenden(p.PlayerData.source)
         if not selbst then notify(p.PlayerData.source, ('Du wurdest bei „%s“ entlassen.'):format(f.name), 'warning') end
     end
+    if not selbst then mail(cid, f.name, 'Kündigung', ('Hallo %s,\n\nhiermit beenden wir das Arbeitsverhältnis bei „%s“ mit sofortiger Wirkung.\n\n%s'):format(m.name, f.name, f.name)) end
     kontoZugriff(f)
     log(('%s %s bei „%s“'):format(charName(src), selbst and 'kündigt' or ('entlässt ' .. m.name), f.name), { source = src })
     return true, selbst and 'Du hast gekündigt.' or ('%s entlassen.'):format(m.name)
@@ -673,6 +681,7 @@ lib.callback.register('ds_firmen:server:rangSetzen', function(src, firmaId, cid,
     MySQL.update.await('UPDATE ds_firmen_mitglieder SET rang = ? WHERE firma = ? AND citizenid = ?', { rang, f.id, cid })
     local p = exports.qbx_core:GetPlayerByCitizenId(cid)
     if p then meineSenden(p.PlayerData.source) notify(p.PlayerData.source, ('Neuer Rang bei „%s“: %s'):format(f.name, f.daten.raenge[rang].name), 'inform') end
+    mail(cid, f.name, 'Neue Position', ('Hallo %s,\n\ndu bist bei „%s“ ab sofort %s.\n\n%s'):format(m.name, f.name, f.daten.raenge[rang].name, f.name))
     kontoZugriff(f)
     return true, ('%s ist jetzt %s.'):format(m.name, f.daten.raenge[rang].name)
 end)

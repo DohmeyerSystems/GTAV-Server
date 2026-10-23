@@ -1,4 +1,9 @@
 -- Logs: Konsole + Discord über ds_logs (falls gestartet)
+---Mail ins Handy-Postfach (ds_handy), kommt auch offline an
+local function mail(citizenid, von, betreff, text)
+    if citizenid and GetResourceState('ds_handy') == 'started' then exports.ds_handy:Mail(citizenid, von, betreff, text) end
+end
+
 local function log(category, message, opts)
     if GetResourceState('ds_logs') == 'started' then
         exports.ds_logs:Log(category, message, opts)
@@ -103,6 +108,8 @@ lib.callback.register('ds_billing:server:create', function(src, targetId, data)
 
     local label = Config.Labels[jobConfig.typ]
     notify(targetId, ('%s von %s über %s: %s\nBezahlen mit /%s'):format(label, job.label, formatMoney(amount), reason, Config.Command), 'warning')
+    mail(recipient, job.label, ('%s #%d über %s'):format(label, id, formatMoney(amount)),
+        ('%s #%d\n\nBetrag: %s\nGrund: %s\nAusgestellt von: %s\n\nBezahlen mit /%s, im Tablet oder in der Rechnungen-App.'):format(label, id, formatMoney(amount), reason, charName(issuer), Config.Command))
     if jobConfig.typ == 'bussgeld' and amount >= 100 then if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'bussgeld') end end
     log('rechnung', ('%s #%d über %s ausgestellt (%s)'):format(label, id, formatMoney(amount), job.label), {
         source = src, target = targetId, fields = { { name = 'Grund', value = reason } },
@@ -216,6 +223,8 @@ lib.callback.register('ds_billing:server:cancel', function(src, id)
         { STATUS_CANCELLED, charName(player), id, STATUS_OPEN })
     if changed ~= 1 then return false end
 
+    mail(bill.empfaenger, job.label, ('Storno: %s #%d'):format(Config.Labels[bill.typ] or 'Rechnung', id),
+        ('%s #%d wurde storniert. Sie müssen nichts mehr bezahlen.'):format(Config.Labels[bill.typ] or 'Rechnung', id))
     local recipient = exports.qbx_core:GetPlayerByCitizenId(bill.empfaenger)
     if recipient then
         notify(recipient.PlayerData.source, ('%s #%d wurde storniert.'):format(Config.Labels[bill.typ] or 'Rechnung', id), 'inform')
@@ -238,6 +247,9 @@ exports('CreateBill', function(data)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ]], { data.typ, data.recipient, data.recipientName, data.issuer, data.issuerName, data.job, data.jobLabel, amount, reason })
 
+    mail(data.recipient, data.jobLabel, ('%s #%d über %s'):format(Config.Labels[data.typ], id, formatMoney(amount)),
+        ('%s #%d\n\nBetrag: %s\nGrund: %s\nAusgestellt von: %s\n\nBezahlen mit /%s, im Tablet oder in der Rechnungen-App.'):format(
+            Config.Labels[data.typ], id, formatMoney(amount), reason, data.issuerName or data.jobLabel, Config.Command))
     local target = exports.qbx_core:GetPlayerByCitizenId(data.recipient)
     if target then
         notify(target.PlayerData.source, ('%s von %s über %s: %s\nBezahlen mit /%s oder im Tablet (F6)'):format(
