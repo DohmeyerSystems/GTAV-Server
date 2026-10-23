@@ -14,12 +14,14 @@ shared_scripts {
 client_scripts {
     'client/main.lua',
     'client/drogen.lua',
+    'client/raub.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
     'server/drogen.lua',
+    'server/raub.lua',
 }
 
 dependencies {

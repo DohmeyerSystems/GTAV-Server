@@ -27,3 +27,19 @@ Ziel laut `docs/WIRTSCHAFT.md`: Kriminalität lohnt sich mehr als ein legaler Jo
 | Polizei | Pflanzen lassen sich mit dem Target-Auge „ausreißen / sicherstellen“. Drogen und Schwarzgeld beschlagnahmt die Polizei über die Durchsuchung (Inventar). |
 
 Pflanzen werden in `ds_krimi_pflanzen` gespeichert und überstehen einen Neustart.
+
+## Ladenraub
+
+| Ziel | Ablauf |
+|---|---|
+| **Kasse** (24/7, Tankstellen usw., Modelle `prop_till_*`) | Mit einer **Schusswaffe in der Hand** → Target-Auge an der Kasse → „Kasse ausrauben“. Das Leeren dauert 20 s und bringt **$400–1.200** Schwarzgeld. Der stille Alarm erreicht die Polizei nach 5–20 s. Danach ist dieselbe Kasse 30 Min. leer. Ab 2 Polizisten im Dienst. |
+| **Tresor** (`prop_ld_int_safe_01`, `p_v_43_safe_s`, z. B. im Hinterzimmer) | Mit **Bohrmaschine** (YouTool) → „Tresor aufbohren“. Zuerst kommt ein Geschicklichkeitstest (Bohrer nicht überhitzen), dann 25 s Bohren. Beute **$2.500–6.000**, Alarm wie oben, danach 60 Min. Sperre. Ab 3 Polizisten. Schlägt der Test fehl, ist der Versuch verbraucht und der Alarm trotzdem ausgelöst. |
+
+Wird abgebrochen oder entfernt man sich, ist die Beute weg.
+
+## Fahrzeug-Hehler
+
+1. Am **Hehler** (NPC an der Hehler-Abgabe, Ort per `/krimi`) oder in der Darknet-App einen Auftrag holen. Er nennt ein gesuchtes Modell, setzt einen Wegpunkt zur Abgabe und gibt dir 40 Minuten Zeit. Ab 1 Polizist im Dienst.
+2. Das Fahrzeug stehlen: **Knacken mit Dietrich** (Target-Auge) und **Kurzschließen** gibt es schon in `ds_vehiclekeys`.
+3. An der Abgabe im Fahrzeug **[E]** drücken. Bezahlt werden **12 % des Autohauspreises × Zustand**, mindestens $1.500 und höchstens $15.000, in Schwarzgeld. Danach 20 Minuten Pause.
+4. Angenommen werden nur Fahrzeuge von der Straße. **Zugelassene Fahrzeuge von Spielern nimmt der Hehler nicht** („viel zu heiß“). So verliert niemand sein Auto endgültig.

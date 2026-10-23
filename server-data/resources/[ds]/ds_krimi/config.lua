@@ -54,3 +54,30 @@ Config.Verkauf = {
     polizeiRuf = 0.12,       -- Chance, dass sie stattdessen die Polizei ruft (auch bei Ablehnung)
     sperreSek = 8,           -- Mindestabstand zwischen zwei Verkäufen
 }
+
+---------------------------------------------------------------------------
+-- Ladenraub: Kasse (mit Waffe in der Hand) und Tresor (knacken oder bohren)
+---------------------------------------------------------------------------
+Config.Laden = {
+    kassen = { 'prop_till_01', 'prop_till_02', 'prop_till_03' },
+    kasseBeute = { 400, 1200 },
+    kasseDauer = 20000,
+    kasseSperre = 1800,      -- Sekunden bis dieselbe Kasse wieder voll ist
+    tresore = { 'prop_ld_int_safe_01', 'p_v_43_safe_s' },
+    tresorBeute = { 2500, 6000 },
+    tresorDauer = 25000,     -- mit Bohrmaschine
+    tresorSperre = 3600,
+    alarmVerzoegerung = { 5, 20 }, -- Sekunden bis der stille Alarm bei der Polizei ankommt
+}
+
+---------------------------------------------------------------------------
+-- Fahrzeug-Hehler: Auftrag an der Hehler-Abgabe holen, gesuchtes Modell stehlen und abliefern
+---------------------------------------------------------------------------
+Config.Hehler = {
+    ped = 'g_m_y_mexgoon_01',
+    kategorien = { 'sports', 'sportsclassics', 'super', 'muscle', 'suvs', 'sedans', 'coupes' },
+    anteil = 0.12,           -- Auszahlung = Anteil am Autohauspreis × Zustand
+    min = 1500, max = 15000,
+    minuten = 40,            -- Zeit für einen Auftrag
+    sperreMin = 20,          -- Pause nach einem Auftrag
+}
