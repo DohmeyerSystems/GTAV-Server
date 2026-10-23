@@ -492,6 +492,39 @@ ICONS['steak_gegrillt'] = teller('<path d="M74 146 q8 -34 66 -32 q44 2 40 32 q-4
 ICONS['verkohltes_essen'] = teller('<path d="M80 148 q10 -30 50 -26 q40 -6 50 22 q0 22 -50 24 q-50 -2 -50 -20z" fill="url(#vk)"/>'
     '<path d="M110 110 q-10 -20 6 -36 M140 108 q10 -22 -4 -40" stroke="#6b7280" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/>', rg('vk', '#44403c', '#0c0a09'))
 
+# ---------- Kriminalität (ds_krimi) ----------
+ICONS['black_money'] = svg('<g transform="rotate(-10 128 128)">' + ''.join(f'<rect x="{46+i*6}" y="{78-i*8}" width="164" height="92" rx="10" fill="url(#bm)" stroke="#14532d" stroke-width="2"/>' for i in range(3))
+    + '<circle cx="140" cy="108" r="22" fill="none" stroke="#14532d" stroke-width="4" opacity=".6"/><text x="140" y="117" text-anchor="middle" ' + FONT + ' font-size="26" font-weight="800" fill="#14532d" opacity=".7">$</text>'
+    + '<rect x="58" y="62" width="164" height="92" rx="10" fill="#ef4444" opacity=".18"/><path d="M80 70 l40 80 M150 64 l30 60" stroke="#991b1b" stroke-width="5" opacity=".55"/></g>', lg('bm', '#86efac', '#16a34a'))
+ICONS['cannabis_samen'] = svg('<path d="M74 70 h108 l-12 140 h-84z" fill="url(#ts)" opacity=".9"/><rect x="70" y="56" width="116" height="20" rx="6" fill="#16a34a"/>'
+    + ''.join(f'<ellipse cx="{96+(i%4)*22}" cy="{120+(i//4)*26}" rx="8" ry="5" fill="#78350f"/>' for i in range(12)), lg('ts', '#f0fdf4', '#bbf7d0'))
+def blatt(cx, cy, s, rot):
+    return f'<g transform="translate({cx} {cy}) rotate({rot}) scale({s})">' + ''.join(f'<path d="M0 0 q-10 -40 0 -80 q10 40 0 80z" fill="url(#bl)" transform="rotate({a})"/>' for a in (-70, -35, 0, 35, 70)) + '</g>'
+ICONS['cannabis_knospe'] = svg(blatt(128, 170, 1.3, 0) + '<ellipse cx="128" cy="170" rx="30" ry="20" fill="#65a30d"/>' + ''.join(f'<circle cx="{110+i*9}" cy="{165+(i%2)*6}" r="4" fill="#facc15" opacity=".7"/>' for i in range(5)), lg('bl', '#4ade80', '#15803d'))
+ICONS['tuetchen'] = svg('<rect x="70" y="60" width="116" height="150" rx="8" fill="#e0f2fe" opacity=".75" stroke="#93c5fd" stroke-width="3"/><rect x="70" y="60" width="116" height="16" fill="#ef4444" opacity=".8"/>'
+    '<rect x="84" y="90" width="30" height="110" rx="6" fill="#fff" opacity=".35"/>')
+ICONS['gras_tuete'] = svg('<rect x="70" y="60" width="116" height="150" rx="8" fill="#e0f2fe" opacity=".7" stroke="#93c5fd" stroke-width="3"/><rect x="70" y="60" width="116" height="16" fill="#22c55e" opacity=".85"/>'
+    + ''.join(f'<ellipse cx="{98+(i%3)*30}" cy="{140+(i//3)*28}" rx="16" ry="12" fill="url(#gt)"/>' for i in range(6)), rg('gt', '#a3e635', '#3f6212'))
+ICONS['koks_tuete'] = svg('<rect x="70" y="60" width="116" height="150" rx="8" fill="#e0f2fe" opacity=".7" stroke="#93c5fd" stroke-width="3"/><rect x="70" y="60" width="116" height="16" fill="#3b82f6" opacity=".85"/>'
+    '<path d="M80 200 q48 -70 96 0z" fill="#f8fafc"/><path d="M96 196 q32 -40 64 0" fill="#e2e8f0"/>')
+ICONS['koks_ziegel'] = svg('<path d="M40 150 l88 -44 l88 44 l-88 44z" fill="#f1f5f9"/><path d="M40 150 v26 l88 44 v-26z" fill="url(#kz1)"/><path d="M216 150 v26 l-88 44 v-26z" fill="url(#kz2)"/>'
+    '<path d="M70 150 l58 -29 l58 29" stroke="#a16207" stroke-width="6" fill="none" opacity=".6"/><text x="128" y="160" text-anchor="middle" ' + FONT + ' font-size="20" font-weight="800" fill="#475569">1 KG</text>',
+    lg('kz1', '#e2e8f0', '#94a3b8') + lg('kz2', '#cbd5e1', '#64748b'))
+ICONS['backpulver'] = svg(f"""<rect x="72" y="50" width="112" height="160" rx="10" fill="url(#bp)"/><rect x="72" y="50" width="112" height="40" rx="10" fill="#fff" opacity=".85"/>
+<text x="128" y="78" text-anchor="middle" {FONT} font-size="14" font-weight="800" fill="#c2410c">BACKPULVER</text><circle cx="128" cy="150" r="30" fill="#fff" opacity=".8"/>""", lg('bp', '#fb923c', '#c2410c'))
+ICONS['feinwaage'] = svg(f"""<rect x="48" y="96" width="160" height="100" rx="16" fill="url(#fw)"/><rect x="64" y="110" width="128" height="40" rx="6" fill="#0b1020"/>
+<text x="180" y="140" text-anchor="end" font-family="monospace" font-size="26" font-weight="700" fill="#22d3ee">0.00g</text><circle cx="88" cy="174" r="8" fill="#ef4444"/><circle cx="116" cy="174" r="8" fill="#9ca3af"/>
+<rect x="60" y="80" width="136" height="20" rx="6" fill="#e5e7eb"/>""", lg('fw', '#4b5563', '#1f2937'))
+ICONS['duenger'] = flasche_gross('#86efac', '#166534', 'DÜNGER')
+ICONS['bohrer'] = svg('<rect x="70" y="80" width="110" height="56" rx="16" fill="url(#bo1)"/><rect x="180" y="96" width="44" height="22" rx="4" fill="#9ca3af"/><path d="M224 104 h20 M224 110 h20" stroke="#6b7280" stroke-width="4"/>'
+    '<path d="M96 136 l-14 70 h44 l10 -70z" fill="url(#bo1)"/><rect x="74" y="196" width="60" height="22" rx="6" fill="#1f2937"/><circle cx="104" cy="108" r="10" fill="#1f2937" opacity=".4"/>', lg('bo1', '#facc15', '#ca8a04'))
+ICONS['hackgeraet'] = svg('<g transform="rotate(-6 128 128)"><rect x="46" y="62" width="164" height="104" rx="10" fill="#111827" stroke="#374151" stroke-width="4"/><rect x="56" y="72" width="144" height="84" rx="4" fill="#020617"/>'
+    + ''.join(f'<rect x="{64+(i%5)*26}" y="{82+(i//5)*14}" width="{8+(i*7)%14}" height="6" rx="2" fill="#22c55e" opacity="{0.4+(i%3)*0.25}"/>' for i in range(25))
+    + '<path d="M30 172 h196 l-14 22 h-168z" fill="#374151"/></g>')
+ICONS['darknet_stick'] = svg('<g transform="rotate(-30 128 128)"><rect x="88" y="40" width="80" height="130" rx="14" fill="url(#ds)"/><rect x="104" y="170" width="48" height="40" rx="4" fill="#9ca3af"/>'
+    '<rect x="114" y="182" width="10" height="8" fill="#4b5563"/><rect x="132" y="182" width="10" height="8" fill="#4b5563"/>'
+    '<circle cx="128" cy="96" r="24" fill="none" stroke="#a855f7" stroke-width="5"/><path d="M128 72 v48 M104 96 h48" stroke="#a855f7" stroke-width="3" opacity=".7"/></g>', lg('ds', '#1f1b2e', '#0b0a12'))
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

@@ -189,9 +189,7 @@ return {
         label = 'Money',
     },
 
-    ['black_money'] = {
-        label = 'Dirty Money',
-    },
+    ['black_money'] = { label = 'Schwarzgeld', weight = 0, description = 'Markierte Scheine aus Straftaten – müssen gewaschen werden' }, -- [ds_krimi]
 
     ['id_card'] = {
         label = 'Personalausweis',
@@ -730,6 +728,20 @@ return {
     ['haehnchen_reis'] = { label = 'Hähnchen mit Reis', weight = 550 },
     ['steak_gegrillt'] = { label = 'Steak mit Ofenkartoffel', weight = 500 },
     ['verkohltes_essen'] = { label = 'Verkohltes Essen', weight = 300, description = 'Angebrannt. Essbar – aber nicht gut.' },
+
+    -- [ds_krimi] Drogen, Werkzeug, Darknet
+    ['cannabis_samen'] = { label = 'Cannabis-Samen', weight = 2, description = 'Draußen einpflanzen (Benutzen) – braucht Wasser', client = { export = 'ds_krimi.samen' } },
+    ['cannabis_knospe'] = { label = 'Cannabis-Blüten (1 g)', weight = 1 },
+    ['gras_tuete'] = { label = 'Gras (5 g, abgepackt)', weight = 6 },
+    ['koks_ziegel'] = { label = 'Kokain-Ziegel (1 kg)', weight = 1100 },
+    ['koks_tuete'] = { label = 'Kokain (1 g, abgepackt)', weight = 2 },
+    ['backpulver'] = { label = 'Backpulver', weight = 100, description = 'Haushalt … oder Streckmittel' },
+    ['tuetchen'] = { label = 'Druckverschlusstütchen', weight = 1 },
+    ['feinwaage'] = { label = 'Feinwaage', weight = 300, description = 'Benutzen: Drogen abpacken', client = { export = 'ds_krimi.feinwaage' } },
+    ['duenger'] = { label = 'Pflanzendünger', weight = 500 },
+    ['bohrer'] = { label = 'Akku-Bohrmaschine', weight = 2500 },
+    ['hackgeraet'] = { label = 'Laptop mit Hacking-Tool', weight = 2200 },
+    ['darknet_stick'] = { label = 'USB-Stick (Tails, Zugangsdaten)', weight = 20, description = 'Schaltet im Handy die Darknet-App frei, solange du ihn dabeihast' },
 
     -- [ds_koerper] Kleidung als Item und Medizin (Behandlung in der Körper-Ansicht, F3)
     ['kleidungsstueck'] = { label = 'Kleidungsstück', weight = 400, stack = false, close = true, server = { export = 'ds_koerper.kleidung' } },

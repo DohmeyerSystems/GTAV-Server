@@ -23,6 +23,7 @@ return {
 			{ name = 'tomate', price = 1 }, { name = 'paprika', price = 2 }, { name = 'salat', price = 2 }, { name = 'kaese', price = 1 },
 			{ name = 'broetchen', price = 1 }, { name = 'hackfleisch', price = 4 }, { name = 'haehnchen', price = 6 }, { name = 'speck', price = 3 },
 			{ name = 'wuerstchen', price = 1 }, { name = 'steak', price = 12 },
+			{ name = 'backpulver', price = 2 }, { name = 'tuetchen', price = 1 }, -- [ds_krimi] Haushalt
 			{ name = 'pflaster', price = 3 }, -- [ds_koerper] Erste Hilfe
 			{ name = 'verband', price = 6 },
 			{ name = 'kuehlpack', price = 4 },
@@ -103,6 +104,9 @@ return {
 			{ name = 'autobatterie', price = 180 }, -- [ds_mechaniker] Einbau durch die Werkstatt
 			{ name = 'starthilfekabel', price = 25 },
 			{ name = 'lockpick', price = 10 },
+			{ name = 'duenger', price = 12 }, -- [ds_krimi] (legal erhältlich)
+			{ name = 'feinwaage', price = 35 },
+			{ name = 'bohrer', price = 220 },
 			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
 			{ name = 'rucksack_mittel', price = 95 },
 			{ name = 'rucksack_gross', price = 180 },
