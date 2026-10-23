@@ -49,7 +49,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Koordinaten Arbeitsamt und Depots ingame prüfen, Löhne nach ersten Tests feinjustieren
 - [x] Mechaniker: Verschleiß, Diagnose, Ersatzteile, Abschleppen, Pannenhilfe, Tuning nur durch Mechaniker (`ds_mechaniker`)
 - [x] Werkstatt-Tablet (F4), Teilebestellung mit Lieferung/Abholung, Reparatur als Arbeitsschritte-Minigame (`ds_mechaniker`)
-- [ ] Eigene Job-Tablets für Polizei, Rettungsdienst/Krankenhaus, Taxi, Autohaus, Immobilien
+- [x] Job-Tablets: Polizei-MDT (`ds_mdt`), Dienst-Tablet für Rettungsdienst/Krankenhaus, Taxi, Autohaus, Immobilien (`ds_diensttablet`)
 - [ ] Koordinaten Werkstatt (Stempeluhr, Lager, Fahrzeugpunkt) und Großhandel ingame prüfen
 - [x] Bewerbung, Ausbildung, Prüfungen und Beförderungen für Firmen-Jobs (`ds_karriere`)
 - [x] Realistische Läden, Tanken, Kleidung/Friseur/Tattoo, Fahrzeugpapiere (Zulassung, Versicherung, HU)
@@ -64,11 +64,15 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Eigene Karte mit Straßennamen und 5-stelligen PLZ: Handy-App, Tablet, HUD, Notruf-Adressen, `/plz`, `/adresse` (`ds_karte`, `docs/KARTE.md`)
 - [x] Hausnummern (deutsche Zählweise, Autobahn-km), Adressen für Immobilien (`ds_karte`)
 - [ ] Karte: `/kartescan` ingame ausführen, `data/karte.json` ins Repo übernehmen; optional Pausemenü-Textur kalibrieren und packen
-- [ ] Handy Phase 2: Kamera/Fotos, Banking, Rechnungen, Mail, Notizen, Uhr, Rechner, Navi mit Route
-- [ ] Handy Phase 3: Social, Marktplatz, News, Taxi, Garage, Arbeit, Dienste, App Store
+- [x] Handy Phase 2: Kamera/Fotos, Banking, Rechnungen, Mail, Notizen, Uhr, Rechner, Navi mit Route
+- [x] Handy Phase 3: Social, Marktplatz, News, Taxi, Garage, Arbeit, Dienste, App Store
+- [x] Alltag: Hygiene und Blase, Toilette/Dusche/Bad, Kochen mit Minigame, Gastro-Küchen (`ds_alltag`, `ds_firmen`)
+- [x] Immobilien: Grundstücksgrenze, abschließbare Tore, Welt-Objekte entfernen
+- [ ] Große Testrunde nach `docs/TESTCHECKLISTE.md`
 
 ## Stufe 3 – erst wenn Polizei und Rettungsdienst stehen
-- [ ] Kriminalität: Drogen, Raubüberfälle, Schwarzmarkt (mit Mindestanzahl Polizei im Dienst)
+- [x] Kriminalität: Schwarzgeld/Geldwäsche, Drogen, Ladenraub, Fahrzeug-Hehler, Fleeca-Bankraub (mit Mindestanzahl Polizei im Dienst, `ds_krimi`)
+- [ ] Kriminalität: Orte mit `/krimi` setzen (Geldwäscher, Hehler, Banken), Preise/Beute nach Tests justieren
 - [ ] Gangs und Gebiete
 - [x] MDT (Akten, Fahndungen, Strafregister) – siehe `ds_mdt`
 
