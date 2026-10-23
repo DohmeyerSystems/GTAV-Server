@@ -120,6 +120,13 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **TAB** | Inventar – der getragene Rucksack erscheint als drittes Fenster (rechts unten) | ds_rucksack |
 | **Rechtsklick** auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager | Rucksack im dritten Fenster zeigen (Kofferraum bleibt offen) | ds_rucksack |
 
+## Grundstück
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| **Pos1** | Grundstückstor öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug) | ds_immobilien |
+| **E** / **Rücktaste** / **Enter** / **X** | Grenze ziehen (Makler): Ecke setzen / letzte weg / speichern / abbrechen | ds_immobilien |
+
 ## Kochen (Minigame)
 
 | Taste | Funktion | Quelle |

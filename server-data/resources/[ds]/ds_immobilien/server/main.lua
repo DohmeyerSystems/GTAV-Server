@@ -126,7 +126,7 @@ end)
 
 local function zeileZuObjekt(r)
     return {
-        id = r.id, name = r.name, typ = r.typ, vorlage = r.vorlage, tuer = dec(r.tuer), garage = dec(r.garage), garten = dec(r.garten),
+        id = r.id, name = r.name, typ = r.typ, vorlage = r.vorlage, tuer = dec(r.tuer), garage = dec(r.garage), garten = Grenze.normalisieren(dec(r.garten)), grundstueck = dec(r.grundstueck) or {},
         preis = r.preis, miete = r.miete, besitzer = r.besitzer, besitzerName = r.besitzer_name, art = r.art,
         abgeschlossen = r.abgeschlossen == 1 or r.abgeschlossen == true, faellig = r.faellig, rueckstand = r.rueckstand, kaution = r.kaution,
         stil = r.stil,
@@ -135,9 +135,9 @@ end
 
 local function speichern(o)
     MySQL.update.await([[UPDATE ds_immobilien SET name = ?, typ = ?, vorlage = ?, tuer = ?, garage = ?, garten = ?, preis = ?, miete = ?,
-        besitzer = ?, besitzer_name = ?, art = ?, abgeschlossen = ?, faellig = ?, rueckstand = ?, kaution = ? WHERE id = ?]], {
+        besitzer = ?, besitzer_name = ?, art = ?, abgeschlossen = ?, faellig = ?, rueckstand = ?, kaution = ?, grundstueck = ? WHERE id = ?]], {
         o.name, o.typ, o.vorlage, enc(o.tuer), enc(o.garage), enc(o.garten), o.preis, o.miete,
-        o.besitzer, o.besitzerName, o.art, o.abgeschlossen and 1 or 0, o.faellig or 0, o.rueckstand or 0, o.kaution or 0, o.id,
+        o.besitzer, o.besitzerName, o.art, o.abgeschlossen and 1 or 0, o.faellig or 0, o.rueckstand or 0, o.kaution or 0, enc(o.grundstueck), o.id,
     })
 end
 
@@ -164,6 +164,7 @@ local function oeffentlich(o)
         id = o.id, name = o.name, adresse = adresseVon(o), typ = o.typ, vorlage = o.vorlage, tuer = o.tuer, garten = o.garten,
         garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
+        tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
     }
 end
 
@@ -239,6 +240,9 @@ end
 local geladen = false
 
 local function laden()
+    -- Grundstücksgrenze (Polygon) braucht mehr Platz; Tore und ausgeblendete Objekte
+    MySQL.query.await('ALTER TABLE `ds_immobilien` MODIFY `garten` text DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `grundstueck` longtext DEFAULT NULL')
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immobilien') or {}) do objekte[r.id] = zeileZuObjekt(r) end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_schluessel') or {}) do
         schluessel[r.immo_id] = schluessel[r.immo_id] or {}
@@ -725,8 +729,7 @@ local function imBereich(o, bereich, pos)
         local v = Config.Vorlagen[o.vorlage]
         return v and #(vec3(pos.x, pos.y, pos.z) - v.mitte) <= v.radius + 2.0
     end
-    local g = o.garten
-    return g and #(vec2(pos.x, pos.y) - vec2(g.x, g.y)) <= g.r and math.abs(pos.z - g.z) < 15.0
+    return Grenze.enthaelt(o.garten, pos)
 end
 
 lib.callback.register('ds_immo:server:setzen', function(src, id, d)
@@ -735,7 +738,7 @@ lib.callback.register('ds_immo:server:setzen', function(src, id, d)
     if not darfEinrichten(src, o) then return false, 'Nur Bewohner mit Schlüssel dürfen einrichten.' end
     local bereich = d.bereich == 'garten' and 'garten' or 'innen'
     if bereich == 'innen' and drinnen[src] ~= o.id then return false, 'Du bist nicht im Objekt.' end
-    if bereich == 'garten' and (not o.garten or #(pedPos(src) - vec3(o.garten.x, o.garten.y, o.garten.z)) > o.garten.r + 15.0) then return false, 'Du bist nicht auf dem Grundstück.' end
+    if bereich == 'garten' and not Grenze.enthaelt(o.garten, pedPos(src), 15.0) then return false, 'Du bist nicht auf dem Grundstück.' end
     local pos = { x = tonumber(d.pos.x) or 0, y = tonumber(d.pos.y) or 0, z = tonumber(d.pos.z) or 0 }
     local rot = { x = clamp(tonumber(d.rot.x) or 0, -180, 180), y = clamp(tonumber(d.rot.y) or 0, -180, 180), z = (tonumber(d.rot.z) or 0) % 360 }
     if not imBereich(o, bereich, pos) then return false, bereich == 'garten' and 'Außerhalb des Grundstücks.' or 'Außerhalb der Wohnung.' end
@@ -875,8 +878,10 @@ lib.callback.register('ds_immo:server:bearbeiten', function(src, id, feld, wert)
     elseif feld == 'garageEntfernen' then
         o.garage = nil
     elseif feld == 'garten' then
-        local r = clamp(tonumber(wert) or 15, 5, 60)
-        o.garten = { x = c.x, y = c.y, z = c.z, r = r }
+        -- Grundstücksgrenze: wert = Liste der Ecken (server/grundstueck.lua prüft)
+        local g, fehler = GrenzePruefen(o, wert)
+        if not g then return false, fehler end
+        o.garten = g
     elseif feld == 'gartenEntfernen' then
         o.garten = nil
     else
@@ -1135,3 +1140,9 @@ exports('GetObjekte', function(citizenid)
     for _, o in pairs(objekte) do if o.besitzer == citizenid then list[#list + 1] = oeffentlich(o) end end
     return list
 end)
+
+-- Für server/grundstueck.lua (Grenze, Tore, ausgeblendete Objekte)
+ImmoIntern = {
+    objekte = objekte, speichern = speichern, senden = senden, pedPos = pedPos, notify = notify, log = log, charName = charName,
+    istBesitzer = istBesitzer, hatSchluessel = hatSchluessel, darfVerwalten = darfVerwalten,
+}

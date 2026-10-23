@@ -268,3 +268,17 @@ Config.Moebel = {
 
 Config.MaxMoebel = { innen = 150, garten = 40 } -- je Objekt
 Config.Bild = { maxLaenge = 300, sichtweite = 20.0, maxGleichzeitig = 12 }
+
+-- Grundstück: Grenze zieht der Makler/Admin (Ecke für Ecke ablaufen), Besitzer darf darin Gartenmöbel stellen,
+-- einzelne Welt-Objekte ausblenden (Büsche, Mülltonnen, Zaunteile …) und Tore als abschließbar registrieren.
+Config.Grundstueck = {
+    minPunkte = 3,
+    maxPunkte = 24,
+    maxFlaeche = 8000,          -- m²
+    maxAbstandTuer = 150.0,     -- jede Ecke höchstens so weit von der Haustür
+    hoehe = { unten = 6.0, oben = 20.0 }, -- erlaubter Höhenbereich um die Bodenhöhe der Grenze
+    maxEntfernt = 40,           -- ausgeblendete Welt-Objekte je Grundstück
+    maxTore = 8,
+    torToleranz = 3.0,          -- Tore dürfen bis zu 3 m außerhalb der Grenzlinie stehen (sie liegen meist auf ihr)
+    torReichweite = 25.0,       -- Fernbedienung aus dem Fahrzeug
+}

@@ -3,23 +3,26 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_immobilien'
-description 'Immobilien: Häuser, Wohnungen, Penthäuser, Garagen – Kauf/Miete, Makler, Schlüssel, Nebenkosten, Einbruch, Möbel & Bilder'
+description 'Immobilien: Häuser, Wohnungen, Penthäuser, Garagen – Kauf/Miete, Makler, Schlüssel, Nebenkosten, Einbruch, Möbel & Bilder, Grundstücksgrenze, Tore'
 version '1.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
+    'shared/grenze.lua',
 }
 
 client_scripts {
     'client/main.lua',
     'client/moebel.lua',
     'client/ausstattung.lua',
+    'client/grundstueck.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
+    'server/grundstueck.lua',
 }
 
 ui_page 'html/index.html'

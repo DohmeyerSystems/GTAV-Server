@@ -102,6 +102,7 @@ local function objektAktualisieren(o)
     punktSetzen(o)
     blipSetzen(o)
     if GartenAktualisieren then GartenAktualisieren(o) end
+    if GrundstueckAktualisieren then GrundstueckAktualisieren(o) end
 end
 
 ---Rolle des Spielers für ein Objekt (Eigentümer/Mieter/Schlüssel) oder nil
@@ -124,6 +125,7 @@ RegisterNetEvent('ds_immo:client:objekt', function(o) objektAktualisieren(o) end
 RegisterNetEvent('ds_immo:client:entfernt', function(id)
     if punkte[id] then punkte[id]:remove() punkte[id] = nil end
     if blips[id] then RemoveBlip(blips[id]) blips[id] = nil end
+    if GrundstueckEntfernt then GrundstueckEntfernt(id) end
     Objekte[id] = nil
 end)
 RegisterNetEvent('ds_immo:client:meineNeu', meineLaden)
@@ -335,7 +337,7 @@ local function expose(info)
             o.preis > 0 and ('Kaufpreis: **%s** (+ %s Grunderwerbsteuer)'):format(money(o.preis), money(k.grunderwerb)) or 'Nicht zu kaufen',
             o.miete > 0 and ('\nMiete: **%s/Woche** (+ %s Kaution)'):format(money(o.miete), money(k.kaution)) or '',
             money(k.nebenkosten), money(k.grundsteuer),
-            o.garage and ('🚗 Garage: %d %s\n'):format(o.stellplaetze or 1, (o.stellplaetze or 1) == 1 and 'Stellplatz' or 'Stellplätze') or '', o.garten and ('🌳 Garten (%d m Radius) – Gartenmöbel möglich'):format(math.floor(o.garten.r)) or '',
+            o.garage and ('🚗 Garage: %d %s\n'):format(o.stellplaetze or 1, (o.stellplaetze or 1) == 1 and 'Stellplatz' or 'Stellplätze') or '', o.garten and ('🌳 Grundstück %d m² – Gartenmöbel, abschließbare Tore'):format(math.floor(o.garten.flaeche or Grenze.flaeche(o.garten.punkte))) or '',
             info.meineAnzahl, info.max),
         labels = { confirm = 'Schließen' },
     })
@@ -437,6 +439,7 @@ tuerMenue = function(id)
         end
         if info.besitzer then
             options[#options + 1] = { title = 'Schlüssel verwalten', icon = 'key', onSelect = function() schluesselMenue(id) end }
+            if o.garten then options[#options + 1] = { title = 'Grundstück', description = 'Grenze, Tore, Objekte entfernen', icon = 'draw-polygon', arrow = true, onSelect = function() GrundstueckMenue(id, false) end } end
             options[#options + 1] = { title = 'Vertrag & Kosten', icon = 'file-invoice-dollar', onSelect = function() vertragInfo(info) end }
             options[#options + 1] = { title = o.art == 'miete' and 'Kündigen' or 'Verkaufen', icon = 'handshake', arrow = true, onSelect = function() verkaufenMenue(id, info) end }
         end
@@ -629,11 +632,8 @@ maklerBearbeiten = function(id, info)
         punktSetzen(id, 'garagenSpawn', 'Ausparkplatz: mit dem Fahrzeug in Fahrtrichtung hinstellen')
     end }
     if o.typ ~= 'garage' then
-        options[#options + 1] = { title = o.garten and 'Garten neu setzen' or 'Garten festlegen', description = 'Mitte = deine Position', icon = 'tree', onSelect = function()
-            local input = lib.inputDialog('Garten', { { type = 'slider', label = 'Radius (m)', min = 5, max = 60, default = o.garten and o.garten.r or 15 } })
-            if input then punktSetzen(id, 'garten', ('Garten (%d m): zur Mitte des Gartens gehen'):format(input[1]), input[1]) end
-        end }
-        if o.garten then options[#options + 1] = { title = 'Garten entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'gartenEntfernen') end } end
+        options[#options + 1] = { title = 'Grundstück', description = o.garten and 'Grenze, Tore, Objekte' or 'Grundstücksgrenze ziehen (Ecke für Ecke)', icon = 'draw-polygon', arrow = true,
+            onSelect = function() GrundstueckMenue(id, true) end }
         if o.garage then options[#options + 1] = { title = 'Garage entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'garageEntfernen') end } end
     end
     if o.frei then

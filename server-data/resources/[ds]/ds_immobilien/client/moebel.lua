@@ -258,8 +258,8 @@ local function bereichOk(p)
     if p.bereich == 'innen' then
         return Drin and #(pos - Drin.mitte) <= Drin.radius
     end
-    local g = Objekte[p.immo] and Objekte[p.immo].garten
-    return g and #(vec2(pos.x, pos.y) - vec2(g.x, g.y)) <= g.r
+    local o = Objekte[p.immo]
+    return o and Grenze.enthaelt(o.garten, pos)
 end
 
 local HILFE = '[Maus] zielen · [Mausrad]/[Q][E] drehen · [Bild↑][Bild↓] Höhe · [Pfeile] fein verschieben\n[Leertaste] Maus folgen an/aus · [G] auf Boden · [Tab] Zahlen · [Enter] speichern · [Rücktaste] abbrechen'
@@ -460,8 +460,9 @@ function OeffneEinrichten(bereich)
     end
     local pos = GetEntityCoords(cache.ped)
     for id, o in pairs(Objekte) do
-        if o.garten and ImmoRolle(id) and #(vec2(pos.x, pos.y) - vec2(o.garten.x, o.garten.y)) <= o.garten.r then
+        if o.garten and ImmoRolle(id) and Grenze.enthaelt(o.garten, pos, 2.0) then
             if not gespawnt.garten[id] then MoebelLaden(id, 'garten') end
+            if GrenzeZeigen then GrenzeZeigen(id, 60) end
             return katalogOeffnen('garten', id)
         end
     end
