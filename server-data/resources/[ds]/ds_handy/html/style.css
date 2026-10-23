@@ -581,3 +581,12 @@ select.feld-voll option { background: var(--gruppe); }
 #navi-aussen b { display: block; font-size: 2.4vh; line-height: 1.1; }
 #navi-aussen span { display: block; font-size: 1.5vh; }
 #navi-aussen small { display: block; font-size: 1.2vh; opacity: 0.75; margin-top: 0.2vh; }
+
+/* Gruppen, Mailbox */
+.avatar.gruppe { background: linear-gradient(180deg, #a1a1aa, #6e6e76); font-size: 1.1em; }
+.absender { font-size: 0.72em; color: var(--text2); margin: 0.4em 0 -0.15em 0.9em; }
+.mailbox-zeile { align-items: flex-start; padding-top: 0.6em; padding-bottom: 0.6em; }
+.mailbox-zeile .punkt-blau, .mailbox-zeile .punkt-leer { margin-top: 0.45em; }
+.mailbox-text { margin-top: 0.4em; line-height: 1.4; font-style: italic; color: var(--text); white-space: pre-wrap; }
+.mailbox-knoepfe { display: flex; gap: 1.2em; margin-top: 0.5em; font-size: 0.92em; }
+.anruf .a-status { text-align: center; padding: 0 1em; }

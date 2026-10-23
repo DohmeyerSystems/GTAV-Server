@@ -81,7 +81,7 @@ function homeApps() {
     return ['appstore', ...inst, ...Object.keys(S.downloads).filter((k) => !inst.includes(k))];
 }
 // Lua schickt leere Tabellen als {} – hier immer Listen
-function setzeInhalte(inh) { if (inh) S.inhalte = { kontakte: liste(inh.kontakte), chats: liste(inh.chats), anrufe: liste(inh.anrufe) }; }
+function setzeInhalte(inh) { if (inh) S.inhalte = { kontakte: liste(inh.kontakte), chats: liste(inh.chats), anrufe: liste(inh.anrufe), mailboxNeu: Number(inh.mailboxNeu) || 0, sperrliste: liste(inh.sperrliste) }; }
 
 function nummerHuebsch(n) {
     n = String(n || '');
@@ -89,8 +89,12 @@ function nummerHuebsch(n) {
     return n;
 }
 function kontaktVon(nummer) { return S.inhalte.kontakte.find((k) => k.nummer === nummer); }
+const istGruppe = (p) => /^g:\d+$/.test(String(p || ''));
+const gruppeVon = (p) => S.inhalte.chats.find((c) => c.partner === p && c.gruppe);
+const gesperrt = (n) => liste(S.inhalte.sperrliste).includes(n);
 function nameVon(nummer) {
     if (!nummer) return 'Unbekannt';
+    if (istGruppe(nummer)) { const g = gruppeVon(nummer); return g ? g.gruppe : 'Gruppe'; }
     if (S.cfg.notruf && S.cfg.notruf[nummer]) return `Notruf ${nummer}`;
     const k = kontaktVon(nummer);
     return k ? k.name : nummerHuebsch(nummer);
@@ -351,7 +355,7 @@ ANSICHTEN.home = () => {
             <div class="w-name">Mobilfunk</div>
             <div class="raster">${homeApps().map((k) => (S.downloads[k] ? iconLaedt(k) : icon(k, BADGE[k] ? BADGE[k]() : 0))).join('')}</div>
             <div class="seitenpunkte"><i></i></div>
-            <div class="dock">${icon('telefon', S.verpasst)}${icon('nachrichten', ungelesen)}${icon('kontakte')}${icon('einstellungen')}</div>`,
+            <div class="dock">${icon('telefon', S.verpasst + (S.inhalte.mailboxNeu || 0))}${icon('nachrichten', ungelesen)}${icon('kontakte')}${icon('einstellungen')}</div>`,
     };
 };
 
@@ -377,14 +381,17 @@ ANSICHTEN.telefon = (p) => {
         const f = S.inhalte.kontakte.filter((k) => Number(k.favorit) === 1);
         inhalt = `<div class="kopf"><h1>Favoriten</h1></div><div class="inhalt">${f.length ? `<div class="gruppe">${f.map((k) => `<div class="reihe mit-icon" data-act="anrufen" data-arg="${esc(k.nummer)}"><div class="avatar">${initialen(k.name)}</div><div class="label">${esc(k.name)}<small>mobil</small></div><span class="info-i" data-act="kontaktZeigen" data-arg="${k.id}">i</span></div>`).join('')}</div>`
             : '<div class="leer"><b>Keine Favoriten</b>Markiere Kontakte als Favorit, um sie hier schnell anzurufen.</div>'}</div>`;
+    } else if (tab === 'mailbox') {
+        inhalt = mailboxInhalt(p);
     } else {
         inhalt = kontaktListe(p.suche || '', 'kontakteTelefon');
     }
-    const tabs = [['favoriten', 'Favoriten', I.stern], ['zuletzt', 'Anrufe', I.uhr], ['kontakte', 'Kontakte', I.kontakt], ['tasten', 'Ziffernblock', I.tasten]];
+    const tabs = [['favoriten', 'Favoriten', I.stern], ['zuletzt', 'Anrufe', I.uhr], ['kontakte', 'Kontakte', I.kontakt], ['tasten', 'Ziffernblock', I.tasten],
+        ['mailbox', 'Mailbox', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 7a5 5 0 0 1 4 8h3a5 5 0 1 1 4 2h-11a5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm11 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>']];
     return {
         klasse: '',
         html: `<div style="flex:1;display:flex;flex-direction:column;min-height:0">${inhalt}</div>
-            <div class="tabs">${tabs.map(([k, l, ic]) => `<div class="tab ${k === tab ? 'an' : ''}" data-act="telefonTab" data-arg="${k}">${ic}<span>${l}</span></div>`).join('')}</div>`,
+            <div class="tabs">${tabs.map(([k, l, ic]) => `<div class="tab ${k === tab ? 'an' : ''}" data-act="telefonTab" data-arg="${k}" style="position:relative">${ic}<span>${l}</span>${k === 'mailbox' && S.inhalte.mailboxNeu ? `<div class="badge" style="top:-0.2em;right:1.2em;font-size:0.9em">${S.inhalte.mailboxNeu}</div>` : ''}</div>`).join('')}</div>`,
         ohneHomebar: false,
     };
 };
@@ -497,7 +504,7 @@ ANSICHTEN.nachrichten = () => {
     return {
         html: `<div class="kopf"><div class="zeile"><span></span><button class="link" data-act="chatNeu" style="width:1.5em">${I.stift}</button></div><h1>Nachrichten</h1></div>
             <div class="inhalt">${!meineNummer() ? '<div class="leer"><b>Keine SIM-Karte</b>Lege eine SIM-Karte ein, um Nachrichten zu senden.</div>' : l.length ? `<div class="gruppe" style="background:transparent">${l.map((c) => `<div class="reihe chatzeile" data-act="chat" data-arg="${esc(c.partner)}">
-                ${Number(c.ungelesen) > 0 ? '<span class="punkt-blau"></span>' : '<span class="punkt-leer"></span>'}<div class="avatar">${initialen(kontaktVon(c.partner) ? nameVon(c.partner) : '')}</div>
+                ${Number(c.ungelesen) > 0 ? '<span class="punkt-blau"></span>' : '<span class="punkt-leer"></span>'}<div class="avatar ${c.gruppe ? 'gruppe' : ''}">${c.gruppe ? '👥' : initialen(kontaktVon(c.partner) ? nameVon(c.partner) : '')}</div>
                 <div class="label"><div style="display:flex;justify-content:space-between"><b>${esc(nameVon(c.partner))}</b><span class="zeit">${esc(zeitKurz(c.zeit))} ›</span></div><small>${esc(c.letzte)}</small></div></div>`).join('')}</div>`
                 : '<div class="leer"><b>Keine Nachrichten</b></div>'}</div>`,
     };
@@ -516,6 +523,8 @@ ANSICHTEN.chat = (p) => {
             if (!letzteZeit || n.zeit - letzteZeit > 1800) teile.push(`<div class="zeitstempel">${esc(zeitKurz(n.zeit))}${zeitKurz(n.zeit).includes(':') ? '' : ` ${zwei(new Date(n.zeit * 1000).getHours())}:${zwei(new Date(n.zeit * 1000).getMinutes())}`}</div>`);
             letzteZeit = n.zeit;
             const ich = n.von === meineNummer();
+            if (n.von === 'system') { teile.push(`<div class="zeitstempel">${esc(String(n.text).replace(/\b0\d{6,}\b/g, (x) => (x === meineNummer() ? 'Du' : nameVon(x))))}</div>`); return; }
+            if (!ich && istGruppe(p.partner)) teile.push(`<div class="absender">${esc(nameVon(n.von))}</div>`);
             teile.push(`<div class="blase ${ich ? 'ich' : 'du'} ${n.art === 'sms' ? 'sms' : ''}">${esc(n.text)}</div>`);
         });
         const letzte = v[0];
@@ -524,8 +533,8 @@ ANSICHTEN.chat = (p) => {
     }
     return {
         html: `<div class="chat-kopf"><button class="link" data-act="zurueck"><span class="chev"></span></button>
-                <div class="mitte">${neu ? '<b style="font-size:1.3em;font-weight:600">Neue Nachricht</b>' : `<div class="avatar">${initialen(kontaktVon(p.partner) ? nameVon(p.partner) : '')}</div><span>${esc(nameVon(p.partner))} ›</span>`}</div>
-                ${neu ? '<button class="link" data-act="zurueck">Abbrechen</button>' : `<button class="link" data-act="anrufen" data-arg="${esc(p.partner)}" style="justify-content:flex-end"><span style="width:1.3em;display:inline-flex">${I.telefon}</span></button>`}</div>
+                <div class="mitte" ${!neu && istGruppe(p.partner) ? `data-act="gruppeInfo" data-arg="${esc(p.partner)}"` : ''}>${neu ? '<b style="font-size:1.3em;font-weight:600">Neue Nachricht</b>' : `<div class="avatar ${istGruppe(p.partner) ? 'gruppe' : ''}">${istGruppe(p.partner) ? '👥' : initialen(kontaktVon(p.partner) ? nameVon(p.partner) : '')}</div><span>${esc(nameVon(p.partner))} ›</span>`}</div>
+                ${neu ? '<button class="link" data-act="zurueck">Abbrechen</button>' : istGruppe(p.partner) ? '<span></span>' : `<button class="link" data-act="anrufen" data-arg="${esc(p.partner)}" style="justify-content:flex-end"><span style="width:1.3em;display:inline-flex">${I.telefon}</span></button>`}</div>
             ${neu ? `<div class="an-feld">An: <input id="an" placeholder="Nummer" value="${esc(p.an || '')}" list="kontaktliste"><button class="link" data-act="kontaktWaehlen" style="width:1.4em">${I.plus}</button></div>
                 <datalist id="kontaktliste">${S.inhalte.kontakte.map((k) => `<option value="${esc(k.nummer)}">${esc(k.name)}</option>`).join('')}</datalist>` : ''}
             <div class="verlauf" id="verlauf">${bl}</div>
@@ -551,6 +560,7 @@ ANSICHTEN.kontakt = (p) => {
             <div class="gruppe"><div class="feld" data-act="anrufen" data-arg="${esc(k.nummer)}" style="cursor:pointer"><label>mobil</label><span class="wert-b">${esc(nummerHuebsch(k.nummer))}</span></div>
                 ${k.notiz ? `<div class="feld"><label>Notiz</label><span>${esc(k.notiz)}</span></div>` : ''}</div>
             <div class="gruppe"><div class="reihe blau" data-act="kontaktFavorit" data-arg="${k.id}">${Number(k.favorit) === 1 ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen'}</div></div>
+            <div class="gruppe"><div class="reihe rot" data-act="nummerSperren" data-arg="${esc(k.nummer)}">${gesperrt(k.nummer) ? 'Anrufer nicht mehr blockieren' : 'Anrufer blockieren'}</div></div>
             <div class="gruppe"><div class="reihe rot" data-act="kontaktLoeschen" data-arg="${k.id}">Kontakt löschen</div></div></div>`,
     };
 };
@@ -762,7 +772,7 @@ function anrufVorbei(grund) {
     } else {
         S.stapel = S.stapel.filter((x) => x.name !== 'anruf');
     }
-    if (S.entsperrt) server('aktualisieren').then(([ok, inh, g]) => { if (ok) { setzeInhalte(inh); S.geraet = g; if (['telefon', 'home'].includes(aktuelleAnsicht)) neuZeichnen(); } });
+    if (S.entsperrt) server('aktualisieren').then(([ok, inh, g]) => { if (ok) { setzeInhalte(inh); if (g) S.geraet = g; if (['telefon', 'home'].includes(aktuelleAnsicht)) neuZeichnen(); } });
 }
 
 function notrufBeginnen(nummer) {
@@ -917,7 +927,7 @@ const aktionen = {
 
 async function neuLaden() {
     const [ok, inh, g] = await server('aktualisieren');
-    if (ok) { setzeInhalte(inh); S.geraet = g; }
+    if (ok) { setzeInhalte(inh); if (g) S.geraet = g; }
 }
 
 // Klicks über data-act
@@ -1003,17 +1013,20 @@ const handler = {
     },
     nachricht(d) {
         const n = d.nachricht;
+        const partner = istGruppe(n.an) ? n.an : n.von;
         const top = aktuell();
-        if (S.offen && S.entsperrt && aktuelleAnsicht === 'chat' && top.p.partner === n.von) {
+        if (istGruppe(n.an) && !gruppeVon(n.an)) S.inhalte.chats.unshift({ partner: n.an, gruppe: n.gruppe || 'Gruppe', letzte: '', zeit: n.zeit, ungelesen: 0 });
+        if (S.offen && S.entsperrt && aktuelleAnsicht === 'chat' && top.p.partner === partner) {
             top.p.verlauf = [n, ...(top.p.verlauf || [])];
-            server('verlauf', n.von); neuZeichnen();
+            server('verlauf', partner); neuZeichnen();
         } else {
-            const c = S.inhalte.chats.find((x) => x.partner === n.von);
-            if (c) { c.letzte = n.text; c.zeit = n.zeit; c.ungelesen = Number(c.ungelesen || 0) + 1; } else S.inhalte.chats.unshift({ partner: n.von, letzte: n.text, zeit: n.zeit, ungelesen: 1 });
+            const c = S.inhalte.chats.find((x) => x.partner === partner);
+            if (c) { c.letzte = n.text; c.zeit = n.zeit; c.ungelesen = Number(c.ungelesen || 0) + (n.von === 'system' ? 0 : 1); } else S.inhalte.chats.unshift({ partner, letzte: n.text, zeit: n.zeit, ungelesen: 1 });
             S.inhalte.chats.sort((a, b) => b.zeit - a.zeit);
-            if (E().nichtStoeren) return;
-            S.mitteilungen.push({ app: 'nachrichten', titel: nameVon(n.von), text: n.text, zeit: 'jetzt' });
-            if (!(S.offen && aktuelleAnsicht === 'sperre')) mitteilung({ app: 'nachrichten', titel: nameVon(n.von), text: esc(n.text), stumm: d.stumm, ziel: () => chatOeffnen(n.von) });
+            if (E().nichtStoeren || n.von === 'system') return;
+            const titel = istGruppe(partner) ? `${nameVon(partner)} · ${nameVon(n.von)}` : nameVon(n.von);
+            S.mitteilungen.push({ app: 'nachrichten', titel, text: n.text, zeit: 'jetzt' });
+            if (!(S.offen && aktuelleAnsicht === 'sperre')) mitteilung({ app: 'nachrichten', titel, text: esc(n.text), stumm: d.stumm, ziel: () => chatOeffnen(partner) });
             if (S.offen && ['home', 'nachrichten', 'sperre'].includes(aktuelleAnsicht)) neuZeichnen();
         }
         if (!d.stumm) nachrichtenTon();

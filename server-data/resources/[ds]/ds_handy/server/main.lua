@@ -130,6 +130,35 @@ MySQL.ready(function()
             KEY `an` (`an`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_sperrliste` (
+            `konto` varchar(50) NOT NULL,
+            `nummer` varchar(20) NOT NULL,
+            PRIMARY KEY (`konto`, `nummer`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_mailbox` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `an` varchar(20) NOT NULL,
+            `von` varchar(20) NOT NULL,
+            `text` varchar(500) NOT NULL,
+            `gehoert` tinyint(1) NOT NULL DEFAULT 0,
+            `zeit` int(11) NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `an` (`an`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_gruppen` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `name` varchar(40) NOT NULL,
+            `mitglieder` longtext NOT NULL,
+            `gelesen` longtext DEFAULT NULL,
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await('ALTER TABLE `ds_handy_nachrichten` ADD COLUMN IF NOT EXISTS `blockiert` tinyint(1) NOT NULL DEFAULT 0')
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_handy_sims') or {}) do
         r.verbrauch = dec(r.verbrauch) or {}
         r.abo_aktiv = r.abo_aktiv == 1 or r.abo_aktiv == true
@@ -160,6 +189,40 @@ end
 
 local function geraetSpeichern(g)
     MySQL.update('UPDATE ds_handy_geraete SET konto = ?, code = ?, einstellungen = ? WHERE imei = ?', { g.konto, g.code, enc(g.einstellungen), g.imei })
+end
+
+---------------------------------------------------------------------------
+-- Sperrliste (je iFruit-Konto) und Gruppen
+---------------------------------------------------------------------------
+
+local sperrCache = {} -- [konto] = { [nummer] = true }
+local function sperrliste(konto)
+    if not konto then return {} end
+    if not sperrCache[konto] then
+        local l = {}
+        for _, r in ipairs(MySQL.query.await('SELECT nummer FROM ds_handy_sperrliste WHERE konto = ?', { konto }) or {}) do l[r.nummer] = true end
+        sperrCache[konto] = l
+    end
+    return sperrCache[konto]
+end
+
+---Hat der Inhaber der Nummer `an` die Nummer `von` gesperrt?
+local function blockiert(an, von)
+    local s = nachNummer[an] and sims[nachNummer[an]]
+    return s ~= nil and sperrliste(s.citizenid)[von] == true
+end
+
+local function gruppeLaden(id)
+    local r = MySQL.single.await('SELECT id, name, mitglieder, gelesen FROM ds_handy_gruppen WHERE id = ?', { tonumber(id) })
+    if not r then return end
+    r.mitglieder = dec(r.mitglieder) or {}
+    r.gelesen = dec(r.gelesen) or {}
+    return r
+end
+
+local function istMitglied(gr, nummer)
+    for _, m in ipairs(gr.mitglieder) do if m == nummer then return true end end
+    return false
 end
 
 ---------------------------------------------------------------------------
@@ -322,9 +385,17 @@ local function inhalte(src, meta, g)
             SELECT IF(von = ?, an, von) AS partner, MAX(zeit) AS zeit,
                    SUBSTRING_INDEX(GROUP_CONCAT(text ORDER BY zeit DESC SEPARATOR '\n\u{1F}'), '\n\u{1F}', 1) AS letzte,
                    SUM(an = ? AND gelesen = 0) AS ungelesen
-            FROM ds_handy_nachrichten WHERE von = ? OR an = ?
+            FROM ds_handy_nachrichten WHERE (von = ? OR (an = ? AND blockiert = 0)) AND an NOT LIKE 'g:%'
             GROUP BY partner ORDER BY zeit DESC LIMIT 50
         ]], { nummer, nummer, nummer, nummer }) or {}
+        for _, gr in ipairs(MySQL.query.await('SELECT id, name, mitglieder, gelesen FROM ds_handy_gruppen WHERE JSON_CONTAINS(mitglieder, JSON_QUOTE(?))', { nummer }) or {}) do
+            local gl = dec(gr.gelesen) or {}
+            local letzte = MySQL.single.await("SELECT text, zeit, von FROM ds_handy_nachrichten WHERE an = ? ORDER BY zeit DESC, id DESC LIMIT 1", { 'g:' .. gr.id })
+            local neu = MySQL.scalar.await('SELECT COUNT(*) FROM ds_handy_nachrichten WHERE an = ? AND von <> ? AND zeit > ?', { 'g:' .. gr.id, nummer, tonumber(gl[nummer]) or 0 }) or 0
+            chats[#chats + 1] = { partner = 'g:' .. gr.id, gruppe = gr.name, mitglieder = dec(gr.mitglieder) or {}, zeit = letzte and letzte.zeit or 0,
+                letzte = letzte and letzte.text or 'Gruppe erstellt', ungelesen = neu }
+        end
+        table.sort(chats, function(a, b) return (tonumber(a.zeit) or 0) > (tonumber(b.zeit) or 0) end)
         anrufliste = MySQL.query.await([[
             SELECT id, IF(von = ?, an, von) AS partner, IF(von = ?, 'raus', 'rein') AS richtung, status, dauer, anonym, zeit
             FROM ds_handy_anrufe WHERE von = ? OR an = ? ORDER BY zeit DESC LIMIT 60
@@ -334,7 +405,9 @@ local function inhalte(src, meta, g)
         end
         MySQL.update('UPDATE ds_handy_anrufe SET gesehen = 1 WHERE an = ? AND gesehen = 0', { nummer })
     end
-    return { kontakte = kontakte, chats = chats, anrufe = anrufliste, jetzt = os.time() }
+    local mailboxNeu = nummer and MySQL.scalar.await('SELECT COUNT(*) FROM ds_handy_mailbox WHERE an = ? AND gehoert = 0', { nummer }) or 0
+    return { kontakte = kontakte, chats = chats, anrufe = anrufliste, mailboxNeu = mailboxNeu, sperrliste = (function()
+        local l = {} for n in pairs(sperrliste(g.konto)) do l[#l + 1] = n end return l end)(), jetzt = os.time() }
 end
 
 lib.callback.register('ds_handy:server:einrichten', function(src, slot, code)
@@ -507,9 +580,17 @@ lib.callback.register('ds_handy:server:verlauf', function(src, partner)
     local item, meta, g = gueltigeSitzung(src)
     local s = item and simVon(meta)
     if not s then return {} end
+    local gid = type(partner) == 'string' and tonumber(partner:match('^g:(%d+)$'))
+    if gid then
+        local gr = gruppeLaden(gid)
+        if not gr or not istMitglied(gr, s.nummer) then return {} end
+        gr.gelesen[s.nummer] = os.time()
+        MySQL.update('UPDATE ds_handy_gruppen SET gelesen = ? WHERE id = ?', { enc(gr.gelesen), gid })
+        return MySQL.query.await('SELECT id, von, an, text, art, zeit FROM ds_handy_nachrichten WHERE an = ? ORDER BY zeit DESC, id DESC LIMIT 100', { 'g:' .. gid }) or {}
+    end
     partner = nummerFormat(partner)
     MySQL.update('UPDATE ds_handy_nachrichten SET gelesen = 1 WHERE von = ? AND an = ? AND gelesen = 0', { partner, s.nummer })
-    return MySQL.query.await('SELECT id, von, an, text, art, zeit FROM ds_handy_nachrichten WHERE (von = ? AND an = ?) OR (von = ? AND an = ?) ORDER BY zeit DESC, id DESC LIMIT 100',
+    return MySQL.query.await('SELECT id, von, an, text, art, zeit FROM ds_handy_nachrichten WHERE (von = ? AND an = ?) OR (von = ? AND an = ? AND blockiert = 0) ORDER BY zeit DESC, id DESC LIMIT 100',
         { s.nummer, partner, partner, s.nummer }) or {}
 end)
 
@@ -520,8 +601,25 @@ lib.callback.register('ds_handy:server:senden', function(src, an, text)
     local s, fehler = simVon(meta)
     if not s then return false, fehler end
     if netz(src) == 0 then return false, 'Kein Netz.' end
-    an = nummerFormat(an)
+    local gid = type(an) == 'string' and tonumber(an:match('^g:(%d+)$'))
+    an = gid and ('g:' .. gid) or nummerFormat(an)
     text = tostring(text or ''):gsub('^%s+', ''):gsub('%s+$', ''):sub(1, 1000)
+    if gid then
+        -- Gruppen gehen nur als iMessage (mobile Daten oder WLAN)
+        local gr = gruppeLaden(gid)
+        if not gr or not istMitglied(gr, s.nummer) then return false, 'Du bist nicht in dieser Gruppe.' end
+        if #text == 0 then return false end
+        local _, wlan = netz(src)
+        if not wlan then
+            if not datenVerfuegbar(s, Config.Daten.imessage) then return false, 'Gruppennachrichten gehen nur per iMessage – kein Datenvolumen.' end
+            datenVerbrauchen(s, Config.Daten.imessage, 'Nachrichten')
+        end
+        local zeit = os.time()
+        local id = MySQL.insert.await("INSERT INTO ds_handy_nachrichten (von, an, text, art, zeit) VALUES (?, ?, ?, 'imsg', ?)", { s.nummer, an, text, zeit })
+        local n = { id = id, von = s.nummer, an = an, text = text, art = 'imsg', zeit = zeit, gruppe = gr.name }
+        for _, m in ipairs(gr.mitglieder) do if m ~= s.nummer and not blockiert(m, s.nummer) then zustellen(m, n) end end
+        return true, n
+    end
     if #text == 0 or #an < 3 then return false end
     if Config.Notruf[an] then return false, 'Notrufe bitte anrufen (SMS an den Notruf geht nicht).' end
     local art = 'sms'
@@ -540,9 +638,10 @@ lib.callback.register('ds_handy:server:senden', function(src, an, text)
         end
     end
     local zeit = os.time()
-    local id = MySQL.insert.await('INSERT INTO ds_handy_nachrichten (von, an, text, art, zeit) VALUES (?, ?, ?, ?, ?)', { s.nummer, an, text, art, zeit })
+    local gesperrt = blockiert(an, s.nummer) -- wie beim iPhone: Absender sieht „gesendet“, Empfänger bekommt nichts
+    local id = MySQL.insert.await('INSERT INTO ds_handy_nachrichten (von, an, text, art, zeit, blockiert) VALUES (?, ?, ?, ?, ?, ?)', { s.nummer, an, text, art, zeit, gesperrt and 1 or 0 })
     local n = { id = id, von = s.nummer, an = an, text = text, art = art, zeit = zeit }
-    zustellen(an, n)
+    if not gesperrt then zustellen(an, n) end
     return true, n
 end)
 
@@ -601,7 +700,7 @@ lib.callback.register('ds_handy:server:anrufen', function(src, nummer)
     local a = { id = id, von = { src = src, nummer = s.nummer, iccid = s.iccid }, an = { nummer = nummer }, status = 'klingelt',
         anonym = g.einstellungen.anonym == true, zeit = os.time() }
     local zielSrc, _, zg, aktiv = erreichbar(nummer)
-    if not zielSrc or not aktiv then
+    if not zielSrc or not aktiv or blockiert(nummer, s.nummer) then
         anrufEintrag(a, 'nicht_erreichbar', 0)
         return false, 'Der Teilnehmer ist zurzeit nicht erreichbar.', 'nicht_erreichbar'
     end
@@ -1049,6 +1148,125 @@ exports('Nachricht', function(von, an, text)
     local zeit = os.time()
     local id = MySQL.insert.await('INSERT INTO ds_handy_nachrichten (von, an, text, art, zeit) VALUES (?, ?, ?, ?, ?)', { tostring(von):sub(1, 20), an, text:sub(1, 1000), 'sms', zeit })
     zustellen(an, { id = id, von = tostring(von):sub(1, 20), an = an, text = text:sub(1, 1000), art = 'sms', zeit = zeit })
+    return true
+end)
+
+---------------------------------------------------------------------------
+-- Mailbox: nicht erreicht / nicht angenommen → Nachricht aufs Band (als Transkript gespeichert)
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_handy:server:mailbox', function(src, an, text)
+    local item, meta, g = gueltigeSitzung(src)
+    if not item then return false end
+    local s, fehler = simVon(meta)
+    if not s then return false, fehler end
+    if g.einstellungen.flugmodus or netz(src) == 0 then return false, 'Kein Netz.' end
+    an = nummerFormat(an)
+    text = tostring(text or ''):gsub('^%s+', ''):gsub('%s+$', ''):sub(1, 500)
+    if #text < 2 or not nachNummer[an] then return false, 'Keine Mailbox unter dieser Nummer.' end
+    local kosten = preis(s, 'minute')
+    if kosten > 0 then
+        if s.guthaben < kosten then return false, 'Nicht genug Guthaben.' end
+        s.guthaben = s.guthaben - kosten
+        simSpeichern(s)
+    end
+    if blockiert(an, s.nummer) then return true end -- gesperrt: verschwindet still
+    MySQL.insert.await('INSERT INTO ds_handy_mailbox (an, von, text, zeit) VALUES (?, ?, ?, ?)', { an, g.einstellungen.anonym and 'Unbekannt' or s.nummer, text, os.time() })
+    local zielSrc, _, zg, aktiv = erreichbar(an)
+    if zielSrc and aktiv then
+        TriggerClientEvent('ds_handy:client:mitteilung', zielSrc, { app = 'telefon', titel = 'Neue Sprachnachricht', text = g.einstellungen.anonym and 'Unbekannt' or s.nummer,
+            stumm = zg.einstellungen.lautlos or zg.einstellungen.nichtStoeren, mailbox = true })
+    end
+    return true
+end)
+
+lib.callback.register('ds_handy:server:mailboxListe', function(src)
+    local item, meta = gueltigeSitzung(src)
+    local s = item and simVon(meta)
+    if not s then return {} end
+    return MySQL.query.await('SELECT id, von, text, gehoert, zeit FROM ds_handy_mailbox WHERE an = ? ORDER BY zeit DESC LIMIT 50', { s.nummer }) or {}
+end)
+
+lib.callback.register('ds_handy:server:mailboxAktion', function(src, id, aktion)
+    local item, meta = gueltigeSitzung(src)
+    local s = item and simVon(meta)
+    if not s then return false end
+    if aktion == 'loeschen' then
+        MySQL.update('DELETE FROM ds_handy_mailbox WHERE id = ? AND an = ?', { tonumber(id), s.nummer })
+    else
+        MySQL.update('UPDATE ds_handy_mailbox SET gehoert = 1 WHERE id = ? AND an = ?', { tonumber(id), s.nummer })
+    end
+    return true
+end)
+
+-- Nummer sperren / entsperren (Anrufe → „nicht erreichbar“, Nachrichten kommen nicht an)
+lib.callback.register('ds_handy:server:sperre', function(src, nummer, an)
+    local item, _, g = gueltigeSitzung(src)
+    if not item then return false end
+    nummer = nummerFormat(nummer)
+    if #nummer < 3 then return false end
+    if an then
+        MySQL.insert.await('INSERT IGNORE INTO ds_handy_sperrliste (konto, nummer) VALUES (?, ?)', { g.konto, nummer })
+    else
+        MySQL.update.await('DELETE FROM ds_handy_sperrliste WHERE konto = ? AND nummer = ?', { g.konto, nummer })
+    end
+    sperrCache[g.konto] = nil
+    return true
+end)
+
+---------------------------------------------------------------------------
+-- Gruppen-Chats (iMessage)
+---------------------------------------------------------------------------
+
+local function gruppeSystem(gr, text)
+    local n = { id = 0, von = 'system', an = 'g:' .. gr.id, text = text, art = 'imsg', zeit = os.time(), gruppe = gr.name }
+    n.id = MySQL.insert.await("INSERT INTO ds_handy_nachrichten (von, an, text, art, zeit) VALUES ('system', ?, ?, 'imsg', ?)", { n.an, text, n.zeit })
+    for _, m in ipairs(gr.mitglieder) do zustellen(m, n) end
+end
+
+lib.callback.register('ds_handy:server:gruppeErstellen', function(src, name, nummern)
+    local item, meta = gueltigeSitzung(src)
+    local s, fehler = item and simVon(meta)
+    if not s then return false, fehler end
+    name = tostring(name or ''):sub(1, 40)
+    if not name:find('%S') then return false, 'Bitte einen Gruppennamen angeben.' end
+    local mitglieder, gesehen = { s.nummer }, { [s.nummer] = true }
+    for _, n in ipairs(type(nummern) == 'table' and nummern or {}) do
+        n = nummerFormat(n)
+        if nachNummer[n] and not gesehen[n] and #mitglieder < 12 then mitglieder[#mitglieder + 1] = n gesehen[n] = true end
+    end
+    if #mitglieder < 3 then return false, 'Eine Gruppe braucht mindestens zwei weitere gültige Nummern.' end
+    local id = MySQL.insert.await('INSERT INTO ds_handy_gruppen (name, mitglieder, gelesen) VALUES (?, ?, ?)', { name, enc(mitglieder), enc({ [s.nummer] = os.time() }) })
+    gruppeSystem({ id = id, name = name, mitglieder = mitglieder }, ('%s hat die Gruppe „%s“ erstellt.'):format(s.nummer, name))
+    return true, 'g:' .. id
+end)
+
+lib.callback.register('ds_handy:server:gruppeAendern', function(src, gruppe, d)
+    local item, meta = gueltigeSitzung(src)
+    local s = item and simVon(meta)
+    local gid = type(gruppe) == 'string' and tonumber(gruppe:match('^g:(%d+)$'))
+    local gr = s and gid and gruppeLaden(gid)
+    if not gr or not istMitglied(gr, s.nummer) or type(d) ~= 'table' then return false end
+    if d.verlassen then
+        for i, m in ipairs(gr.mitglieder) do if m == s.nummer then table.remove(gr.mitglieder, i) break end end
+        MySQL.update.await('UPDATE ds_handy_gruppen SET mitglieder = ? WHERE id = ?', { enc(gr.mitglieder), gid })
+        gruppeSystem(gr, ('%s hat die Gruppe verlassen.'):format(s.nummer))
+        return true
+    end
+    if d.name and tostring(d.name):find('%S') then
+        gr.name = tostring(d.name):sub(1, 40)
+        MySQL.update.await('UPDATE ds_handy_gruppen SET name = ? WHERE id = ?', { gr.name, gid })
+        gruppeSystem(gr, ('%s hat die Gruppe in „%s“ umbenannt.'):format(s.nummer, gr.name))
+    end
+    if d.hinzu then
+        local n = nummerFormat(d.hinzu)
+        if not nachNummer[n] then return false, 'Unbekannte Nummer.' end
+        if istMitglied(gr, n) then return false, 'Ist schon in der Gruppe.' end
+        if #gr.mitglieder >= 12 then return false, 'Maximal 12 Mitglieder.' end
+        gr.mitglieder[#gr.mitglieder + 1] = n
+        MySQL.update.await('UPDATE ds_handy_gruppen SET mitglieder = ? WHERE id = ?', { enc(gr.mitglieder), gid })
+        gruppeSystem(gr, ('%s hat %s hinzugefügt.'):format(s.nummer, n))
+    end
     return true
 end)
 

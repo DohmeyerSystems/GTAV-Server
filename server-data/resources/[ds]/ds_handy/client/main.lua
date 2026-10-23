@@ -379,6 +379,7 @@ local ERLAUBT = {
     mails = true, mailUngelesen = true, mailAktion = true, mailSenden = true,
     fotos = true, fotoBild = true, fotoVorschau = true, fotoLoeschen = true, fotoSichern = true, fotoSenden = true,
     orte = true, ortMerken = true, ortLoeschen = true,
+    mailbox = true, mailboxListe = true, mailboxAktion = true, sperre = true, gruppeErstellen = true, gruppeAendern = true,
 }
 
 RegisterNUICallback('server', function(d, cb)

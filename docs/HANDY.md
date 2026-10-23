@@ -235,3 +235,11 @@ exports.ds_handy:Mail(citizenid, { name = 'Benny\'s', adresse = 'werkstatt@benny
 ### Speicherbedarf Fotos
 
 Ein Foto hat ca. 100–250 KB (WebP). Bei 200 Fotos je Konto sind das bis zu ~50 MB je Spieler in der Datenbank. Bei Bedarf `MAX_FOTOS` in `server/apps.lua` senken. Die Datenbank-Sicherung (`scripts/backup-db.sh`) wird entsprechend größer.
+
+### Telefon und Nachrichten (Ergänzungen)
+
+| Funktion | Was |
+|---|---|
+| Mailbox | Wird ein Anruf nicht angenommen oder ist der Teilnehmer nicht erreichbar, kann man nach dem Signalton eine Nachricht hinterlassen (als Text/Transkript, max. 500 Zeichen, kostet im Prepaid eine Gesprächsminute). Empfänger: Telefon → Mailbox, rotes Abzeichen, Mitteilung. Tabelle `ds_handy_mailbox` |
+| Sperrliste | Kontakt → „Anrufer blockieren“ oder Einstellungen → Telefon → Blockierte Kontakte. Wie beim iPhone: Anrufe ergeben „nicht erreichbar“, Nachrichten erscheinen beim Absender als gesendet, kommen aber nicht an, Mailbox-Nachrichten verschwinden. Je iFruit-Konto (`ds_handy_sperrliste`) |
+| Gruppen | Nachrichten → Stift → „Gruppe“: Name und mindestens zwei weitere Nummern (max. 12). Nur iMessage (mobile Daten oder WLAN). Umbenennen, Mitglied hinzufügen, verlassen; Systemmeldungen im Verlauf. Tabelle `ds_handy_gruppen`, Nachrichten mit `an = 'g:<id>'` |
