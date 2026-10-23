@@ -13,6 +13,7 @@ const S = {
     inhalte: { kontakte: [], chats: [], anrufe: [] },
     entsperrt: false, status: { signal: 0, wlan: false, akku: 100, laden: false, uhr: { h: 12, m: 0, tag: 1, monat: 1, wochentag: 1 } },
     anruf: null, offen: false, stapel: [], mitteilungen: [], lampe: false, verpasst: 0, letzterStapel: null,
+    downloads: {}, // [key] = { start, dauer }
 };
 
 const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -57,6 +58,7 @@ const APPS = {
     nachrichten: { name: 'Nachrichten', klasse: 'g-nachrichten', icon: I.nachricht },
     kontakte: { name: 'Kontakte', klasse: 'g-kontakte', icon: I.kontakt },
     einstellungen: { name: 'Einstellungen', klasse: 'g-einstellungen', icon: I.zahnrad },
+    appstore: { name: 'App Store', klasse: 'g-appstore', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.5 4.5 16 16M14.5 4.5 8 16M5 16h14M6.5 19.5 5.5 21M17.5 19.5l1 1.5"/></svg>' },
     karten: { name: 'Karten', klasse: 'g-karten', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>' },
 };
 
@@ -67,6 +69,16 @@ const datumText = () => `${TAGE[S.status.uhr.wochentag] || ''}, ${S.status.uhr.t
 const E = () => (S.geraet && S.geraet.einstellungen) || {};
 const meineNummer = () => S.geraet && S.geraet.sim && S.geraet.sim.nummer;
 const liste = (x) => (Array.isArray(x) ? x : []);
+// Apps aus dem App Store: installiert? (Lua schickt leere Tabellen evtl. als [])
+const installiert = (k) => !!(E().apps && E().apps[k]);
+const STORE_APP = (k) => !!liste(S.cfg.apps).find((a) => a.key === k);
+const APP_OEFFNEN = {}; // [key] = () => {...} – eigene Startlogik einer App (apps/*.js)
+const TASTEN = {};      // [ansicht] = (event) => true, wenn die Taste verarbeitet wurde
+// Home-Raster: App Store, dann die installierten Apps in Installationsreihenfolge, laufende Downloads am Ende
+function homeApps() {
+    const inst = Object.entries(E().apps || {}).filter(([k]) => APPS[k]).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+    return ['appstore', ...inst, ...Object.keys(S.downloads).filter((k) => !inst.includes(k))];
+}
 // Lua schickt leere Tabellen als {} – hier immer Listen
 function setzeInhalte(inh) { if (inh) S.inhalte = { kontakte: liste(inh.kontakte), chats: liste(inh.chats), anrufe: liste(inh.anrufe) }; }
 
@@ -114,6 +126,7 @@ const MUSTER = [
     [3.0, (z, t) => { for (let i = 0; i < 22; i++) note(z, i % 2 ? 1520 : 1250, t + i * 0.045, 0.05, 'square', 0.12); for (let i = 0; i < 22; i++) note(z, i % 2 ? 1520 : 1250, t + 1.25 + i * 0.045, 0.05, 'square', 0.12); }],
     [1.6, (z, t) => { note(z, 880, t, 0.18, 'triangle', 0.4); note(z, 880, t + 0.25, 0.18, 'triangle', 0.4); note(z, 1320, t + 0.5, 0.3, 'triangle', 0.35); }],
     [2.2, (z, t) => { [523, 659, 784, 659, 880, 784].forEach((f, i) => { note(z, f, t + i * 0.18, 0.4, 'sine', 0.3); note(z, f * 2, t + i * 0.18, 0.15, 'sine', 0.08); }); }],
+    [1.2, (z, t) => { for (let i = 0; i < 4; i++) note(z, 2093, t + i * 0.14, 0.09, 'square', 0.14); }], // 5: Wecker / Timer
 ];
 const klingeln = {}; // [id] = { gain, timer }
 function klingelnStart(id, ton, vol) {
@@ -317,6 +330,12 @@ ANSICHTEN.einrichten = (p) => {
     };
 };
 
+// App-Symbol während des Downloads (grau mit Fortschrittsring wie im App Store)
+function iconLaedt(k) {
+    const d = S.downloads[k]; const rest = Math.max(0, d.dauer - (Date.now() - d.start));
+    return `<div class="app-icon laedt"><div class="ico ${APPS[k].klasse}">${APPS[k].icon}<div class="ring-klein"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="fort" cx="18" cy="18" r="15" style="animation-duration:${d.dauer}ms;animation-delay:-${d.dauer - rest}ms"/></svg></div></div><span>Laden …</span></div>`;
+}
+
 // Home
 ANSICHTEN.home = () => {
     const ungelesen = S.inhalte.chats.reduce((s, c) => s + Number(c.ungelesen || 0), 0);
@@ -329,7 +348,7 @@ ANSICHTEN.home = () => {
         html: `<div class="widget"><div><div class="w-tag">${esc(TAGE[S.status.uhr.wochentag] || '')}</div><div class="w-gross">${S.status.uhr.tag}</div><div class="w-klein">${esc(MONATE[(S.status.uhr.monat || 0) % 12])}</div></div>
                 <div class="w-rechts"><div class="w-klein">${esc(sim ? nummerHuebsch(sim.nummer) : 'Keine SIM')}</div><div><div style="font-size:1.35em;font-weight:500">${esc(daten)}</div><div class="w-klein">${sim ? (sim.art === 'prepaid' ? `Guthaben ${esc(sim.guthabenText)}` : esc(sim.tarif)) : ''}</div></div></div></div>
             <div class="w-name">Mobilfunk</div>
-            <div class="raster">${icon('karten')}${icon('kontakte')}${icon('einstellungen')}</div>
+            <div class="raster">${homeApps().map((k) => (S.downloads[k] ? iconLaedt(k) : icon(k))).join('')}</div>
             <div class="seitenpunkte"><i></i></div>
             <div class="dock">${icon('telefon', S.verpasst)}${icon('nachrichten', ungelesen)}${icon('kontakte')}${icon('einstellungen')}</div>`,
     };
@@ -749,6 +768,8 @@ async function chatOeffnen(partner, ersetzen) {
 
 const aktionen = {
     app(k) {
+        if (STORE_APP(k) && !installiert(k)) return S.downloads[k] ? null : oeffne('storeApp', { key: k }, 'auf');
+        if (APP_OEFFNEN[k]) return APP_OEFFNEN[k]();
         if (k === 'karten') return kartenOeffnen();
         S.stapel.push({ name: k === 'telefon' ? 'telefon' : k, p: {} }); if (k === 'telefon') S.verpasst = 0; rendern('auf'); },
     home() { if (S.entsperrt) heim(); else entsperrenStart(); },
@@ -924,6 +945,7 @@ document.addEventListener('keydown', (e) => {
     if (tippt) return;
     if (e.key.toLowerCase() === 'm') return post('schliessen');
     const v = aktuelleAnsicht;
+    if (TASTEN[v] && TASTEN[v](e)) return;
     if (/^[0-9]$/.test(e.key)) {
         if (v === 'code') return codeEingabe(e.key);
         if (v === 'einrichten' && aktuell().p.schritt > 1) return aktionen.einrichtenZiffer(e.key);

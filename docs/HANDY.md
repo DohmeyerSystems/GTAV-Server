@@ -189,3 +189,31 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 - Standort des Ladens: Verkaufsstand mit Tresen (die Elektronikläden in GTA sind nicht begehbar). Ingame mit `/handyladen` (Team) an die eigene Position setzen – dort stehen, wo der Verkäufer stehen soll, Blick zu den Kunden. Gilt sofort, wird gespeichert.
 - Funkmasten-Abdeckung (geschätzt, Berge/Wüste sollen Löcher haben).
 - Klingeln und Gespräch mit zwei Spielern (pma-voice-Kanal 2000 + Anruf-ID).
+
+## 8. Phase 2: App Store und Apps
+
+Alle Apps außer den System-Apps (Telefon, Nachrichten, Kontakte, Einstellungen, App Store) werden im **App Store** geladen und können wieder gelöscht werden (im Store unter der App oder Rechtsklick auf das Symbol im Home-Bildschirm). Installiert wird **je Gerät**; beim Zurücksetzen im iFruit Store sind die Apps weg.
+
+| Etappe | Apps | Stand |
+|---|---|---|
+| 1 | App Store, Karten (jetzt im Store), Rechner, Uhr, Notizen, Kalender, Wetter | fertig |
+| 2 | Banking, Rechnungen | geplant |
+| 3 | Mail | geplant |
+| 4 | Kamera, Fotos | geplant |
+
+Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der Store aus.
+
+**Laden:** Die Größe (`Config.Apps[].groesse`, MB) wird vom Datenvolumen abgezogen. Über WLAN (zu Hause) ist das Laden kostenlos. Die Dauer hängt vom Netz ab: WLAN 20 MB/s, 5G 15 bzw. 8 MB/s, LTE 3 bzw. 1 MB/s. Karten mit 85 MB dauert über LTE also etwa 30 s. Der Server prüft beim Start und am Ende Netz und Volumen und ob die Mindestdauer abgelaufen ist (`server/apps.lua`).
+
+| App | Was | Daten |
+|---|---|---|
+| Karten | wie bisher, nur wenn installiert | 1 MB/Min. |
+| Rechner | wie iOS, Tastatur geht auch | – |
+| Uhr | **Wecker** nach Handy-Uhrzeit (Spielzeit), klingelt auch bei geschlossenem Handy für alle im Umkreis von 25 m hörbar, einmalig oder täglich, max. 10. **Stoppuhr** mit Runden und **Timer** in echten Sekunden | – |
+| Notizen | erste Zeile = Titel, wird beim Verlassen gespeichert; im iFruit-Konto (Tabelle `ds_handy_notizen`), max. 200 | – |
+| Kalender | Monatsansicht, Termine mit Ort und Erinnerung als Mitteilung; **echte Uhrzeit**, damit Termine über Spieltage hinweg planbar sind (Tabelle `ds_handy_termine`) | – |
+| Wetter | aktuelles Wetter, Wind und Vorhersage aus Renewed-Weathersync; Temperatur aus Monat, Uhrzeit und Wetterlage (Klima von Los Angeles) | 0,1 MB je Abruf |
+
+Für die Vorhersage veröffentlicht ein Override von `Renewed-Weathersync/server/weather.lua` die Wetterliste als `GlobalState.ds_wettervorhersage`.
+
+Notizen und Termine bleiben beim Löschen der App erhalten (iFruit-Konto). Wecker gehören zum Gerät und werden beim Löschen der Uhr entfernt.

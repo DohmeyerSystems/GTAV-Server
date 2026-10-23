@@ -83,3 +83,24 @@ Config.Akku = {
     powerbank = 3,   -- je Minute, solange Powerbank-Ladung da ist
     powerbankKapazitaet = 150, -- 1,5 volle Ladungen
 }
+
+---------------------------------------------------------------------------
+-- App Store: Apps zum Laden/Löschen (groesse in MB = Datenvolumen beim Laden ohne WLAN)
+-- System-Apps (Telefon, Nachrichten, Kontakte, Einstellungen, App Store) sind immer da.
+---------------------------------------------------------------------------
+Config.Apps = {
+    { key = 'karten', name = 'Karten', groesse = 85, kategorie = 'Navigation', beschreibung = 'Straßenkarte mit PLZ und Hausnummern, Suche, Wegpunkt. Ca. 1 MB pro Minute.' },
+    { key = 'banking', name = 'Banking', groesse = 60, kategorie = 'Finanzen', beschreibung = 'Kontostand, Umsätze, Überweisen – auch an eine Handynummer. Firmenkonten mit Berechtigung.' },
+    { key = 'rechnungen', name = 'Rechnungen', groesse = 15, kategorie = 'Finanzen', beschreibung = 'Offene Rechnungen und Bußgelder ansehen und bezahlen.' },
+    { key = 'mail', name = 'Mail', groesse = 40, kategorie = 'Produktivität', beschreibung = 'Postfach für Mails von Behörden, Arbeitgebern und Firmen.' },
+    { key = 'kamera', name = 'Kamera', groesse = 30, kategorie = 'Foto & Video', beschreibung = 'Fotos und Selfies aufnehmen.' },
+    { key = 'fotos', name = 'Fotos', groesse = 25, kategorie = 'Foto & Video', beschreibung = 'Deine Fotos ansehen, löschen, als Hintergrund nutzen oder per iMessage senden.' },
+    { key = 'notizen', name = 'Notizen', groesse = 8, kategorie = 'Produktivität', beschreibung = 'Notizen schreiben – im iFruit-Konto gesichert.' },
+    { key = 'kalender', name = 'Kalender', groesse = 12, kategorie = 'Produktivität', beschreibung = 'Termine mit Erinnerung.' },
+    { key = 'uhr', name = 'Uhr', groesse = 6, kategorie = 'Dienstprogramme', beschreibung = 'Wecker, Timer und Stoppuhr.' },
+    { key = 'rechner', name = 'Rechner', groesse = 3, kategorie = 'Dienstprogramme', beschreibung = 'Taschenrechner.' },
+    { key = 'wetter', name = 'Wetter', groesse = 10, kategorie = 'Wetter', beschreibung = 'Aktuelles Wetter in Los Santos.' },
+}
+
+-- Datenverbrauch der Apps in MB je Aufruf (über WLAN kostenlos)
+Config.AppDaten = { banking = 0.2, rechnungen = 0.1, mail = 0.05, wetter = 0.1, foto = 1.0 }

@@ -9,12 +9,30 @@ local weatherList = buildWeatherList()
 local overrideWeather = false
 
 -- weatherList executor --
+-- [ds_handy] Vorhersage für die Wetter-App: { { weather, ab = Unix-Zeit (0 = jetzt), wind } } für die nächsten ca. 12 Stunden
+local letzteVorhersage
+local function vorhersage()
+    local out, ab = {}, os.time()
+    for i = 1, #weatherList do
+        local w = weatherList[i]
+        out[#out + 1] = { weather = w.weather, ab = i == 1 and 0 or ab - ab % 60, wind = w.windSpeed } -- 0 = jetzt
+        ab += (w.time or 0) * 60
+        if #out >= 12 or ab - os.time() > 12 * 3600 then break end
+    end
+    local text = json.encode(out)
+    if text ~= letzteVorhersage then
+        letzteVorhersage = text
+        GlobalState.ds_wettervorhersage = out
+    end
+end
+
 local function executeCurrentWeather()
     local weather = weatherList[1]
 
     if weather then
         GlobalState.weather = weather:GetWeatherData()
     end
+    vorhersage()
 
     return weather
 end
@@ -30,6 +48,8 @@ local function runWeatherList()
             if currentWeather.time <= 0 then
                 table.remove(weatherList, 1)
                 currentWeather = executeCurrentWeather()
+            else
+                vorhersage()
             end
         else
             currentWeather = executeCurrentWeather()
@@ -44,6 +64,7 @@ CreateThread(runWeatherList)
 RegisterNetEvent('Renewed-Weather:server:removeWeatherEvent', function(index)
     if IsPlayerAceAllowed(source, 'command.weather') and weatherList[index] then
         table.remove(weatherList, index)
+        vorhersage()
     end
 end)
 
@@ -57,6 +78,7 @@ lib.callback.register('Renewed-Weathersync:server:setWeatherType', function(sour
         if index == 1 then
             GlobalState.weather = weatherEvent:GetWeatherData()
         end
+        vorhersage()
 
         return weatherType
     end
@@ -69,6 +91,7 @@ lib.callback.register('Renewed-Weathersync:server:setEventTime', function(source
 
     if IsPlayerAceAllowed(source, 'command.weather') and weatherEvent then
         weatherEvent:SetEventTime(eventTime)
+        vorhersage()
 
         return eventTime
     end

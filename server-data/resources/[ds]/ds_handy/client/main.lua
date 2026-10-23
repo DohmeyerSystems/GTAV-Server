@@ -178,8 +178,10 @@ local function oeffnen(slot)
     offen = true
     daten.akku = akku
     SendNUIMessage({ aktion = 'oeffnen', geraet = daten, anruf = anruf, config = {
-        modell = Config.Modell, notruf = Config.Notruf, datenpakete = Config.Datenpakete, vorwahlen = Config.Vorwahlen,
+        modell = Config.Modell, notruf = Config.Notruf, datenpakete = Config.Datenpakete, vorwahlen = Config.Vorwahlen, apps = Config.Apps,
     } })
+    local e = daten.einstellungen or {}
+    TriggerEvent('ds_handy:client:weckerSetzen', (e.apps or {}).uhr and e.wecker or {}, daten.imei)
     SendNUIMessage(status())
     fokus(true)
     haltung()
@@ -369,6 +371,7 @@ local ERLAUBT = {
     einrichten = true, entsperren = true, aktualisieren = true, einstellung = true, codeAendern = true, simEntnehmen = true,
     kontakt = true, verlauf = true, senden = true, anrufen = true, annehmen = true, auflegen = true, notruf = true,
     datenpaket = true, aufladen = true, karteDaten = true,
+    appLaden = true, appFertig = true, appLoeschen = true, appDaten = true, notizen = true, notiz = true, termine = true, termin = true, wecker = true,
 }
 
 RegisterNUICallback('server', function(d, cb)
@@ -391,6 +394,10 @@ RegisterNUICallback('server', function(d, cb)
         anruf.status = 'aktiv'
     elseif name == 'simEntnehmen' and res[1] then
         SetTimeout(100, schliessen)
+    elseif name == 'wecker' and res[1] then
+        TriggerEvent('ds_handy:client:weckerSetzen', res[2], imei)
+    elseif name == 'appLoeschen' and res[1] and args[1] == 'uhr' then
+        TriggerEvent('ds_handy:client:weckerSetzen', {}, imei)
     end
     cb({ table.unpack(res, 1, res.n) })
 end)

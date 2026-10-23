@@ -675,10 +675,8 @@ end)
 -- Klingelton für Umstehende (3D über die Oberfläche der Spieler in der Nähe)
 local klingelt = {} -- [src] = { [hoerer] = true }
 
-RegisterNetEvent('ds_handy:server:klingeln', function(ton)
-    local src = source
-    local a = anrufe[imAnruf[src] or 0]
-    if not a or a.an.src ~= src or a.status ~= 'klingelt' then return end
+---Klingelton (oder Wecker) für alle im Umkreis von 25 m hörbar
+local function klingelnAn(src, ton)
     local hoerer, eigen = {}, pos(src)
     local bucket = GetPlayerRoutingBucket(src)
     for _, id in ipairs(GetPlayers()) do
@@ -689,6 +687,13 @@ RegisterNetEvent('ds_handy:server:klingeln', function(ton)
         end
     end
     klingelt[src] = hoerer
+end
+
+RegisterNetEvent('ds_handy:server:klingeln', function(ton)
+    local src = source
+    local a = anrufe[imAnruf[src] or 0]
+    if not a or a.an.src ~= src or a.status ~= 'klingelt' then return end
+    klingelnAn(src, ton)
 end)
 
 AddEventHandler('ds_handy:server:klingelnAus', function(src)
@@ -739,6 +744,7 @@ lib.callback.register('ds_handy:server:karteDaten', function(src)
     if not item then return false end
     if g.einstellungen.flugmodus then return false, 'Flugmodus ist an.' end
     local stufe, wlan = netz(src)
+    if not (g.einstellungen.apps or {}).karten then return false, 'Karten ist nicht installiert – im App Store laden.' end
     if wlan then return true end
     local s, fehler = simVon(meta)
     if not s then return false, fehler end
@@ -1045,3 +1051,13 @@ exports('Nachricht', function(von, an, text)
     zustellen(an, { id = id, von = tostring(von):sub(1, 20), an = an, text = text:sub(1, 1000), art = 'sms', zeit = zeit })
     return true
 end)
+
+---------------------------------------------------------------------------
+-- Für server/apps.lua (App Store und Apps)
+---------------------------------------------------------------------------
+Handy = {
+    sitzung = gueltigeSitzung, netz = netz, simVon = simVon, datenVerfuegbar = datenVerfuegbar, datenVerbrauchen = datenVerbrauchen,
+    geraetSpeichern = geraetSpeichern, cidOf = cidOf, charName = charName, notify = notify, log = log,
+    nachNummer = nachNummer, sims = sims, erreichbar = erreichbar, handysVon = handysVon, geraet = geraet,
+    simInfo = simInfo, klingelnAn = klingelnAn, enc = enc, dec = dec,
+}

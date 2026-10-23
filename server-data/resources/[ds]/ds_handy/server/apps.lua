@@ -1,0 +1,306 @@
+-- App Store und Apps: Laden/Löschen (Datenvolumen oder WLAN), Notizen, Kalender, Wecker, Datenverbrauch der Apps.
+-- Nutzt die Hilfsfunktionen aus server/main.lua (globale Tabelle Handy).
+
+local APPS = {}
+for _, a in ipairs(Config.Apps) do APPS[a.key] = a end
+
+---Installierte Apps des Geräts: { [key] = Installationszeit }
+local function apps(g)
+    if type(g.einstellungen.apps) ~= 'table' then g.einstellungen.apps = {} end
+    return g.einstellungen.apps
+end
+
+---Entsperrtes Gerät mit installierter App (sonst nil + Grund)
+local function mitApp(src, key)
+    local item, meta, g = Handy.sitzung(src)
+    if not item then return nil, 'Handy gesperrt.' end
+    if key and not apps(g)[key] then return nil, ('%s ist nicht installiert.'):format(APPS[key] and APPS[key].name or key) end
+    return item, meta, g
+end
+
+---Internet für eine App: WLAN kostenlos, sonst Netz + Datenvolumen. Verbraucht mb sofort.
+---@return boolean, string?
+local function internet(src, meta, g, mb, app)
+    if g.einstellungen.flugmodus then return false, 'Flugmodus ist an.' end
+    local stufe, wlan = Handy.netz(src)
+    if wlan then return true end
+    local s, fehler = Handy.simVon(meta)
+    if not s then return false, fehler end
+    if stufe == 0 then return false, 'Kein Netz.' end
+    if not Handy.datenVerfuegbar(s, mb) then return false, 'Kein Datenvolumen. Buche ein Datenpaket unter Einstellungen → Mobilfunk.' end
+    if mb > 0 then Handy.datenVerbrauchen(s, mb, app) end
+    return true
+end
+
+---------------------------------------------------------------------------
+-- App Store
+---------------------------------------------------------------------------
+
+-- Download-Geschwindigkeit in MB/s: WLAN, sonst nach Signalstufe 1–4 (LTE … 5G)
+local TEMPO = { wlan = 20, [1] = 1, [2] = 3, [3] = 8, [4] = 15 }
+local laden = {} -- [src] = { key, imei, ab, dauer }
+
+lib.callback.register('ds_handy:server:appLaden', function(src, key)
+    local item, meta, g = mitApp(src)
+    local a = APPS[key]
+    if not item or not a then return false, 'App nicht gefunden.' end
+    if apps(g)[key] then return false, 'Bereits installiert.' end
+    if g.einstellungen.flugmodus then return false, 'Flugmodus ist an.' end
+    local stufe, wlan = Handy.netz(src)
+    if not wlan then
+        local s, fehler = Handy.simVon(meta)
+        if not s then return false, fehler end
+        if stufe == 0 then return false, 'Kein Netz.' end
+        if not Handy.datenVerfuegbar(s, a.groesse) then
+            return false, ('Nicht genug Datenvolumen für %s (%d MB). Lade die App zu Hause über WLAN oder buche ein Datenpaket.'):format(a.name, a.groesse)
+        end
+    end
+    local dauer = math.max(1500, math.floor(a.groesse / (wlan and TEMPO.wlan or TEMPO[stufe]) * 1000))
+    laden[src] = { key = key, imei = meta.imei, ab = GetGameTimer(), dauer = dauer }
+    return true, dauer, wlan
+end)
+
+lib.callback.register('ds_handy:server:appFertig', function(src, key)
+    local l = laden[src]
+    laden[src] = nil
+    local item, meta, g = mitApp(src)
+    if not item or not l or l.key ~= key or l.imei ~= meta.imei then return false, 'Download abgebrochen.' end
+    if GetGameTimer() < l.ab + l.dauer - 1000 then return false, 'Download abgebrochen.' end
+    local a = APPS[key]
+    local ok, fehler = internet(src, meta, g, a.groesse, 'App Store')
+    if not ok then return false, ('Download abgebrochen: %s'):format(fehler) end
+    apps(g)[key] = os.time()
+    Handy.geraetSpeichern(g)
+    local s = meta.sim and Handy.sims[meta.sim]
+    return true, Handy.simInfo(s)
+end)
+
+lib.callback.register('ds_handy:server:appLoeschen', function(src, key)
+    local item, meta, g = mitApp(src)
+    if not item or not APPS[key] then return false end
+    apps(g)[key] = nil
+    if key == 'uhr' then g.einstellungen.wecker = nil end
+    Handy.geraetSpeichern(g)
+    return true
+end)
+
+-- Datenverbrauch einer App je Aufruf (Config.AppDaten), z. B. Wetter
+lib.callback.register('ds_handy:server:appDaten', function(src, key)
+    local item, meta, g = mitApp(src, key)
+    if not item then return false, meta end
+    return internet(src, meta, g, Config.AppDaten[key] or 0, APPS[key].name)
+end)
+
+AddEventHandler('playerDropped', function() laden[source] = nil end)
+
+---------------------------------------------------------------------------
+-- Datenbank: Notizen und Termine (im iFruit-Konto, bleiben beim Löschen der App erhalten)
+---------------------------------------------------------------------------
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_notizen` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `konto` varchar(50) NOT NULL,
+            `text` text NOT NULL,
+            `geaendert` int(11) NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `konto` (`konto`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_termine` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `konto` varchar(50) NOT NULL,
+            `titel` varchar(80) NOT NULL,
+            `ort` varchar(80) DEFAULT NULL,
+            `beginn` int(11) NOT NULL,
+            `erinnerung` int(11) NOT NULL DEFAULT 0,
+            `erinnert` tinyint(1) NOT NULL DEFAULT 0,
+            PRIMARY KEY (`id`),
+            KEY `konto` (`konto`),
+            KEY `beginn` (`beginn`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+---------------------------------------------------------------------------
+-- Notizen
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_handy:server:notizen', function(src)
+    local item, _, g = mitApp(src, 'notizen')
+    if not item then return {} end
+    return MySQL.query.await('SELECT id, text, geaendert FROM ds_handy_notizen WHERE konto = ? ORDER BY geaendert DESC LIMIT 200', { g.konto }) or {}
+end)
+
+lib.callback.register('ds_handy:server:notiz', function(src, d)
+    local item, _, g = mitApp(src, 'notizen')
+    if not item or type(d) ~= 'table' then return false end
+    local id = tonumber(d.id)
+    if d.loeschen then
+        MySQL.update.await('DELETE FROM ds_handy_notizen WHERE id = ? AND konto = ?', { id, g.konto })
+        return true
+    end
+    local text = tostring(d.text or ''):sub(1, 5000)
+    local jetzt = os.time()
+    if not text:find('%S') then
+        if id then MySQL.update.await('DELETE FROM ds_handy_notizen WHERE id = ? AND konto = ?', { id, g.konto }) end
+        return true
+    end
+    if id then
+        MySQL.update.await('UPDATE ds_handy_notizen SET text = ?, geaendert = ? WHERE id = ? AND konto = ?', { text, jetzt, id, g.konto })
+    else
+        local anzahl = MySQL.scalar.await('SELECT COUNT(*) FROM ds_handy_notizen WHERE konto = ?', { g.konto }) or 0
+        if anzahl >= 200 then return false, 'Maximal 200 Notizen.' end
+        id = MySQL.insert.await('INSERT INTO ds_handy_notizen (konto, text, geaendert) VALUES (?, ?, ?)', { g.konto, text, jetzt })
+    end
+    return true, id, jetzt
+end)
+
+---------------------------------------------------------------------------
+-- Kalender (echte Uhrzeit, damit Termine wie „Gerichtstermin Samstag 20 Uhr“ planbar sind)
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_handy:server:termine', function(src)
+    local item, _, g = mitApp(src, 'kalender')
+    if not item then return {} end
+    return MySQL.query.await('SELECT id, titel, ort, beginn, erinnerung FROM ds_handy_termine WHERE konto = ? AND beginn > ? ORDER BY beginn LIMIT 300',
+        { g.konto, os.time() - 60 * 86400 }) or {}
+end)
+
+local ERINNERUNG = { [0] = true, [5] = true, [15] = true, [30] = true, [60] = true, [120] = true, [1440] = true }
+
+lib.callback.register('ds_handy:server:termin', function(src, d)
+    local item, _, g = mitApp(src, 'kalender')
+    if not item or type(d) ~= 'table' then return false end
+    local id = tonumber(d.id)
+    if d.loeschen then
+        MySQL.update.await('DELETE FROM ds_handy_termine WHERE id = ? AND konto = ?', { id, g.konto })
+        return true
+    end
+    local titel = tostring(d.titel or ''):sub(1, 80)
+    local ort = d.ort and tostring(d.ort):sub(1, 80) or nil
+    local beginn = math.floor(tonumber(d.beginn) or 0)
+    local erinnerung = ERINNERUNG[tonumber(d.erinnerung)] and tonumber(d.erinnerung) or 0
+    if not titel:find('%S') then return false, 'Titel fehlt.' end
+    if beginn < os.time() - 86400 or beginn > os.time() + 2 * 365 * 86400 then return false, 'Ungültiges Datum.' end
+    if id then
+        MySQL.update.await('UPDATE ds_handy_termine SET titel = ?, ort = ?, beginn = ?, erinnerung = ?, erinnert = 0 WHERE id = ? AND konto = ?',
+            { titel, ort, beginn, erinnerung, id, g.konto })
+    else
+        local anzahl = MySQL.scalar.await('SELECT COUNT(*) FROM ds_handy_termine WHERE konto = ? AND beginn > ?', { g.konto, os.time() }) or 0
+        if anzahl >= 100 then return false, 'Maximal 100 anstehende Termine.' end
+        id = MySQL.insert.await('INSERT INTO ds_handy_termine (konto, titel, ort, beginn, erinnerung) VALUES (?, ?, ?, ?, ?)', { g.konto, titel, ort, beginn, erinnerung })
+    end
+    return true, id
+end)
+
+---Spieler mit eingeschaltetem Handy dieses iFruit-Kontos und installierter App
+local function geraetMitApp(konto, key)
+    local p = exports.qbx_core:GetPlayerByCitizenId(konto)
+    if not p then return end
+    local src = p.PlayerData.source
+    for _, h in ipairs(Handy.handysVon(src)) do
+        local g = Handy.geraet(h.metadata.imei)
+        if g.konto == konto and apps(g)[key] and (h.metadata.akku or 100) > 0 then return src, g end
+    end
+end
+
+-- Erinnerungen (alle 30 s)
+CreateThread(function()
+    while true do
+        Wait(30000)
+        local jetzt = os.time()
+        local faellig = MySQL.query.await('SELECT id, konto, titel, ort, beginn, erinnerung FROM ds_handy_termine WHERE erinnert = 0 AND erinnerung > 0 AND beginn - erinnerung * 60 <= ? AND beginn > ?',
+            { jetzt, jetzt - 3600 }) or {}
+        for _, t in ipairs(faellig) do
+            local src, g = geraetMitApp(t.konto, 'kalender')
+            if src then
+                local min = math.max(0, math.floor((t.beginn - jetzt) / 60 + 0.5))
+                local wann = min == 0 and 'jetzt' or min < 60 and ('in %d Min.'):format(min) or min < 1440 and ('in %d Std.'):format(math.floor(min / 60 + 0.5)) or 'morgen'
+                TriggerClientEvent('ds_handy:client:mitteilung', src, {
+                    app = 'kalender', titel = t.titel, text = ('%s%s'):format(wann, t.ort and (' · ' .. t.ort) or ''),
+                    stumm = g.einstellungen.lautlos or g.einstellungen.nichtStoeren,
+                })
+                MySQL.update('UPDATE ds_handy_termine SET erinnert = 1 WHERE id = ?', { t.id })
+            elseif t.beginn <= jetzt then
+                MySQL.update('UPDATE ds_handy_termine SET erinnert = 1 WHERE id = ?', { t.id }) -- verpasst (Handy aus oder offline)
+            end
+        end
+    end
+end)
+
+---------------------------------------------------------------------------
+-- Uhr: Wecker (Spielzeit wie die Uhr im Handy), am Gerät gespeichert
+---------------------------------------------------------------------------
+
+local function weckerPruefen(liste)
+    if type(liste) ~= 'table' then return {} end
+    local out = {}
+    for i = 1, math.min(10, #liste) do
+        local w = liste[i]
+        if type(w) == 'table' then
+            out[#out + 1] = {
+                h = math.max(0, math.min(23, math.floor(tonumber(w.h) or 0))), m = math.max(0, math.min(59, math.floor(tonumber(w.m) or 0))),
+                an = w.an == true, taeglich = w.taeglich == true, name = tostring(w.name or 'Wecker'):sub(1, 30),
+            }
+        end
+    end
+    return out
+end
+
+lib.callback.register('ds_handy:server:wecker', function(src, liste)
+    local item, _, g = mitApp(src, 'uhr')
+    if not item then return false end
+    g.einstellungen.wecker = weckerPruefen(liste)
+    Handy.geraetSpeichern(g)
+    return true, g.einstellungen.wecker
+end)
+
+-- Wecker des Handys im Inventar (für den Client, auch ohne das Handy zu öffnen)
+lib.callback.register('ds_handy:server:weckerListe', function(src, imei)
+    local liste = Handy.handysVon(src)
+    table.sort(liste, function(a, b) return (a.metadata.imei == imei and 0 or 1) < (b.metadata.imei == imei and 0 or 1) end)
+    for _, h in ipairs(liste) do
+        local g = Handy.geraet(h.metadata.imei)
+        if apps(g).uhr then return g.einstellungen.wecker or {}, h.metadata.imei end
+    end
+    return {}
+end)
+
+local weckerZuletzt = {}
+
+RegisterNetEvent('ds_handy:server:weckerKlingeln', function()
+    local src = source
+    if weckerZuletzt[src] and os.time() - weckerZuletzt[src] < 20 then return end
+    for _, h in ipairs(Handy.handysVon(src)) do
+        local g = Handy.geraet(h.metadata.imei)
+        if apps(g).uhr and (h.metadata.akku or 100) > 0 then
+            weckerZuletzt[src] = os.time()
+            Handy.klingelnAn(src, 5)
+            return
+        end
+    end
+end)
+
+-- Einmaliger Wecker hat geläutet → ausschalten
+RegisterNetEvent('ds_handy:server:weckerErledigt', function(imei, index)
+    for _, h in ipairs(Handy.handysVon(source)) do
+        if h.metadata.imei == imei then
+            local g = Handy.geraet(imei)
+            local w = type(g.einstellungen.wecker) == 'table' and g.einstellungen.wecker[tonumber(index) or 0]
+            if w and not w.taeglich and w.an then
+                w.an = false
+                Handy.geraetSpeichern(g)
+            end
+            return
+        end
+    end
+end)
+
+RegisterNetEvent('ds_handy:server:weckerAus', function()
+    TriggerEvent('ds_handy:server:klingelnAus', source)
+end)
+
+AddEventHandler('playerDropped', function() weckerZuletzt[source] = nil end)
