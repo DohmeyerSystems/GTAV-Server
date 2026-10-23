@@ -550,6 +550,8 @@ Ausführlich: `docs/HANDY.md` (Plan, Umsetzung Phase 1).
 
 Taste **F4** (wie das Werkstatt-Tablet; jedes Tablet reagiert nur auf die eigenen Jobs) oder `/diensttablet`. Ansehen geht immer, Aktionen nur im Dienst. Polizei: weiter das MDT (F7).
 
+**Zum Dienst melden – überall, über jedes Job-Tablet:** Dienst-Tablet (Übersicht → „Zum Dienst melden“ / „Dienst beenden“ oder Klick auf das Dienst-Abzeichen links unten), Polizei-MDT (F7 außer Dienst fragt „Zum Dienst melden?“, im MDT oben „Dienst beenden“), Werkstatt-Tablet (Klick auf das Dienst-Abzeichen). Die Dienstpunkte in Wache, Krankenhaus und an der Stempeluhr funktionieren weiterhin.
+
 | Bereich | Inhalt |
 |---|---|
 | Alle | Übersicht mit Kennzahlen (Leitung: Kontostand der Firma), Status 1–6 (gleicher Status wie in der Handy-App „Dienste“), Schwarzes Brett (`ds_dt_brett`), Mitarbeiter online, Rechnungen an Personen in der Nähe mit Vorlagen (`Config.Vorlagen`), offene Rechnungen der Firma stornieren |

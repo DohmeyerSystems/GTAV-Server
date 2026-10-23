@@ -651,6 +651,16 @@ lib.callback.register('ds_mechaniker:server:ausruestung', function(src)
     return true, ('Ausgegeben: %s'):format(table.concat(ausgegeben, ', '))
 end)
 
+---Dienst über das Werkstatt-Tablet (überall)
+lib.callback.register('ds_mechaniker:server:dienstTablet', function(src)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.name ~= Config.Job then return false, 'Du arbeitest nicht in der Werkstatt.' end
+    local onduty = not p.PlayerData.job.onduty
+    exports.qbx_core:SetJobDuty(src, onduty)
+    log(('%s %s (Tablet)'):format(charName(src), onduty and 'hat sich zum Dienst gemeldet' or 'hat den Dienst beendet'), { source = src })
+    return true, onduty and 'Dienst begonnen. Gutes Schaffen!' or 'Dienst beendet.'
+end)
+
 lib.callback.register('ds_mechaniker:server:dienst', function(src)
     local p = getPlayer(src)
     if not p or p.PlayerData.job.name ~= Config.Job then return false, 'Du arbeitest nicht in der Werkstatt.' end

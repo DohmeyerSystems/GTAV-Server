@@ -165,6 +165,13 @@ copCallback('getDashboard', function(src)
     }
 end)
 
+-- Zum Dienst melden / abmelden über das MDT (auch außer Dienst erreichbar, nur Polizei-Jobs)
+lib.callback.register('ds_mdt:server:dienst', function(src, an)
+    local p = getPlayer(src)
+    if not p or p.PlayerData.job.type ~= 'leo' or GetResourceState('ds_police') ~= 'started' then return false end
+    return exports.ds_police:SetDienst(src, an == true)
+end)
+
 copCallback('setStatus', function(src, status)
     return exports.ds_police:SetStatus(src, status)
 end)

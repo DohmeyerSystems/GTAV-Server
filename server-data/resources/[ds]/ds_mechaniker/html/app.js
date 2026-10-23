@@ -59,8 +59,8 @@ function renderBasis() {
     $('me-name').textContent = basis.name || '–';
     $('me-rang').textContent = basis.rang || '';
     const d = $('me-dienst');
-    d.textContent = basis.dienst ? 'Im Dienst' : 'Nicht im Dienst';
-    d.className = 'chip ' + (basis.dienst ? 'ok' : 'no');
+    d.textContent = basis.dienst ? 'Im Dienst · beenden' : 'Nicht im Dienst · melden';
+    d.className = 'chip klickbar ' + (basis.dienst ? 'ok' : 'no');
     const ba = $('badge-auftraege');
     ba.textContent = basis.auftraege || 0;
     ba.classList.toggle('hidden', !basis.auftraege);
@@ -88,6 +88,16 @@ setInterval(tick, 10000);
 tick();
 
 /* ---------------- Übersicht ---------------- */
+
+// Zum Dienst melden / abmelden (überall)
+$('me-dienst').addEventListener('click', async () => {
+    const r = await post('dienst');
+    if (!r) return;
+    toast(r.msg || (r.ok ? 'Erledigt.' : 'Nicht möglich.'), r.ok ? 'good' : '');
+    const b = await post('basis');
+    if (b && b.name) { basis = b; renderBasis(); }
+    if (typeof setTab === 'function') setTab(tab);
+});
 
 async function loadUebersicht() {
     const b = await post('basis');

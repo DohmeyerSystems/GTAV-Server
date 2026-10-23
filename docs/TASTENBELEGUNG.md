@@ -76,7 +76,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **F7** | Polizei-Computer (MDT) | ds_mdt |
+| **F7** | Polizei-Computer (MDT); außer Dienst: zum Dienst melden, im MDT „Dienst beenden“ | ds_mdt |
 | **F9** | Notfallknopf | ds_police |
 | **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Tragen (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
 | **G** | Beim Tragen: absetzen · getragen/auf der Trage (wach): losreißen/aufstehen · Trage schieben: abstellen | ds_medical |
@@ -89,7 +89,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | Taste | Funktion | Quelle |
 |---|---|---|
 | **F4** | Werkstatt-Tablet: Übersicht, Diagnose, Aufträge, Teile bestellen (Lieferung/Abholung), Lagerbestand, Rechnung (alle Mitarbeiter, Funktionen im Dienst) | ds_mechaniker |
-| **F4** | Dienst-Tablet: Rettungsdienst, Krankenhaus, Taxi (Taxameter), Autohaus, Immobilien (`/diensttablet`) | ds_diensttablet |
+| **F4** | Dienst-Tablet: Rettungsdienst, Krankenhaus, Taxi (Taxameter), Autohaus, Immobilien (`/diensttablet`); zum Dienst melden/beenden in der Übersicht | ds_diensttablet |
 | **E** an der Stempeluhr | Dienst beginnen/beenden, Werkstatt-Tablet, Verwaltung (Chef) | ds_mechaniker |
 | **E** am Spind | Eigener Spind, Umziehen, Werkzeugausgabe (Werkzeugkasten + OBD-Diagnosegerät) | ds_mechaniker |
 | **E** am Lager / Fahrzeugpunkt | Werkstatt-Lager (Teile entnehmen) · Abschleppwagen/Servicewagen | ds_mechaniker |

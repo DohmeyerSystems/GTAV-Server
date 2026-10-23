@@ -270,6 +270,17 @@ RegisterNetEvent('ds_medical:server:toggleDuty', function(hospitalIndex)
     lib.notify(src, { title = 'Rettungsdienst', description = onDuty and 'Dienst begonnen' or 'Dienst beendet', type = 'inform' })
 end)
 
+---Dienst über das Dienst-Tablet (überall); nil = umschalten
+exports('SetDienst', function(src, onDuty)
+    local player = getPlayer(src)
+    if not player or player.PlayerData.job.type ~= Config.EmsJobType then return false end
+    if onDuty == nil then onDuty = not player.PlayerData.job.onduty end
+    exports.qbx_core:SetJobDuty(src, onDuty)
+    lib.notify(src, { title = 'Rettungsdienst', description = onDuty and 'Dienst begonnen' or 'Dienst beendet', type = 'inform' })
+    log('medizin', onDuty and 'Dienstbeginn (Tablet)' or 'Dienstende (Tablet)', { source = src })
+    return true, onDuty
+end)
+
 ---------------------------------------------------------------------------
 -- Team
 ---------------------------------------------------------------------------

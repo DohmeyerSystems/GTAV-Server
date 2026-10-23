@@ -546,6 +546,7 @@ function switchTab(name, keepContent) {
 
 document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 $('btn-close').addEventListener('click', () => post('close'));
+$('btn-dienst').addEventListener('click', () => post('dienstEnde'));
 $('modal-close').addEventListener('click', closeModal);
 
 document.addEventListener('keydown', (e) => {

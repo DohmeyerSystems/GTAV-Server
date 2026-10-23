@@ -207,6 +207,12 @@ RegisterNUICallback('close', function(_, cb)
     cb(true)
 end)
 
+RegisterNUICallback('dienst', function(_, cb)
+    local ok, msg = lib.callback.await('ds_mechaniker:server:dienstTablet', false)
+    Wait(300) -- Dienststatus kommt per Event
+    cb({ ok = ok == true, msg = msg })
+end)
+
 RegisterNUICallback('basis', function(_, cb)
     cb(lib.callback.await('ds_mechaniker:server:tablet', false) or {})
 end)

@@ -127,6 +127,20 @@ cb('start', false, function(src, p, j, modul)
     return true, d
 end)
 
+-- Zum Dienst melden / abmelden (überall)
+cb('dienst', false, function(src, p, j, modul)
+    local an = not j.onduty
+    if modul == 'rettung' and GetResourceState('ds_medical') == 'started' then
+        exports.ds_medical:SetDienst(src, an)
+    else
+        exports.qbx_core:SetJobDuty(src, an)
+        lib.notify(src, { title = j.label, description = an and 'Dienst begonnen.' or 'Dienst beendet.', type = 'inform' })
+    end
+    Player(src).state:set('ds_fms', an and 2 or nil, true)
+    log(('%s %s (%s)'):format(nameVon(p), an and 'meldet sich zum Dienst' or 'beendet den Dienst', j.label), { source = src })
+    return true, an
+end)
+
 cb('status', true, function(src, _, _, _, n)
     n = tonumber(n)
     if not Config.FMS[n] then return false end

@@ -73,6 +73,7 @@ Alle Apps zuerst im **App Store** laden (über WLAN zu Hause kostenlos).
 
 ## F. Dienst-Tablet (`ds_diensttablet`, Taste F4)
 
+- [ ] **F0** Zum Dienst melden über die Tablets (überall): Dienst-Tablet (F4 → Übersicht → „Zum Dienst melden“, auch für Taxi/Autohaus/Immobilien), Polizei-MDT (`/setjob [ID] police 0`, außer Dienst **F7** → „Zum Dienst melden“; im MDT „Dienst beenden“), Werkstatt-Tablet (`/setjob [ID] mechanic 0`, Klick auf das Dienst-Abzeichen). Gehalt und Status passen danach.
 - [ ] **F1** `/setjob [ID] ambulance 0` + Dienst: **F4** öffnet das Tablet, die Tablet-Animation ist zu sehen. F4 öffnet nicht zusätzlich das Werkstatt-Tablet.
 - [ ] **F2** Status 1–6 setzen, Schwarzes Brett: Aushang schreiben und löschen.
 - [ ] **F3** Einsätze: Sich selbst bewusstlos machen (`/bewusstlos` bzw. Testhilfe) und den Notruf absetzen, dann zweiter Charakter oder 👥: Einsatz erscheint, übernehmen.

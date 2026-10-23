@@ -50,7 +50,7 @@ function navRendern() {
     $('#modul').textContent = 'Dienst-Tablet';
     $('#firm').textContent = S.d.firma;
     $('#me-name').textContent = i.name; $('#me-rang').textContent = i.rang + (i.chef ? ' · Leitung' : '');
-    $('#me-dienst').textContent = i.dienst ? 'Im Dienst' : 'Außer Dienst'; $('#me-dienst').className = `chip ${i.dienst ? 'ok' : 'no'}`;
+    $('#me-dienst').textContent = i.dienst ? 'Im Dienst' : 'Außer Dienst'; $('#me-dienst').className = `chip klickbar ${i.dienst ? 'ok' : 'no'}`;
 }
 
 async function zeigen(tab) {
@@ -77,7 +77,10 @@ VIEWS.start = async () => {
     if (d.konto !== undefined && d.konto !== null) stats.push({ label: 'Firmenkonto', wert: geld(d.konto) });
     stats.push({ label: 'Kollegen im Dienst', wert: liste(d.kollegen).filter((k) => k.dienst).length });
     const fms = liste(d.fms);
-    return `<div class="stats">${stats.slice(0, 4).map((s) => `<div class="stat"><span>${esc(s.label)}</span><b>${esc(s.wert)}</b></div>`).join('')}</div>
+    return `<div class="card dienst-karte ${d.ich.dienst ? 'an' : ''}"><div><b>${d.ich.dienst ? 'Du bist im Dienst' : 'Du bist außer Dienst'}</b>
+            <p class="hint">${d.ich.dienst ? 'Einsätze, Status und Rechnungen sind aktiv. Gehalt läuft nur im Dienst.' : 'Melde dich zum Dienst, um Einsätze zu übernehmen und Rechnungen zu stellen.'}</p></div>
+            <button class="${d.ich.dienst ? 'ghost' : 'primary'}" data-act="dienst">${d.ich.dienst ? 'Dienst beenden' : 'Zum Dienst melden'}</button></div>
+        <div class="stats">${stats.slice(0, 4).map((s) => `<div class="stat"><span>${esc(s.label)}</span><b>${esc(s.wert)}</b></div>`).join('')}</div>
         <div class="card"><div class="sec-head"><b>Status</b><span class="hint">Für Kollegen und Leitstelle sichtbar</span></div>
             <div class="fms">${fms.map((f, i) => `<button class="${d.ich.status === i + 1 ? 'on' : ''}" data-act="status" data-arg="${i + 1}" ${d.ich.dienst ? '' : 'disabled'}><b>${i + 1}</b><span>${esc(f)}</span></button>`).join('')}</div>
             ${d.ich.dienst ? '' : '<p class="hint">Status, Einsätze und Rechnungen gibt es nur im Dienst.</p>'}</div>
@@ -241,6 +244,12 @@ async function neuLaden() { const [ok, d] = await call('start'); if (ok) S.d = d
 async function personen(mitfahrer) { return liste(await post('naehe', { mitfahrer: !!mitfahrer })); }
 
 const AKT = {
+    async dienst() {
+        if (S.d.ich.dienst && S.meter.an) return toast('Erst das Taxameter beenden.');
+        const [ok] = await call('dienst');
+        if (!ok) return toast('Nicht möglich.');
+        await neuLaden(); zeigen(S.tab);
+    },
     async status(n) { const [ok] = await call('status', Number(n)); if (ok) { S.d.ich.status = Number(n); zeigen('start'); } },
     navi(arg) { const [x, y] = String(arg).split('|').map(Number); post('wegpunkt', { x, y }); },
     async einsatzUebernehmen(id) { const [ok, z] = await call('einsatz', 'uebernehmen', Number(id)); if (!ok) return toast(z || 'Nicht möglich.'); if (z) post('wegpunkt', z); toast('Einsatz übernommen, Status 3.', 'good'); zeigen('einsaetze'); },
@@ -322,6 +331,7 @@ const AKT = {
 };
 
 document.addEventListener('click', (e) => {
+    if (e.target.closest('#me-dienst')) return AKT.dienst();
     const t = e.target.closest('[data-tab]');
     if (t && !e.target.closest('[data-act]')) { S.akte = t.dataset.tab === 'patienten' ? S.akte : null; return zeigen(t.dataset.tab); }
     const a = e.target.closest('[data-act]');

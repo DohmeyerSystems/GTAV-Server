@@ -284,3 +284,5 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .shop { grid-template-columns: minmax(0, 1fr) 280px; }
 }
+.chip.klickbar { cursor: pointer; font-family: inherit; color: inherit; }
+.chip.klickbar:hover { filter: brightness(1.25); }

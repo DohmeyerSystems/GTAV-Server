@@ -23,8 +23,23 @@ local function close()
     ClearPedTasks(cache.ped)
 end
 
+local function istPolizist()
+    local job = exports.qbx_core:GetPlayerData()?.job
+    return job ~= nil and job.type == 'leo'
+end
+
 local function open()
-    if isOpen or not isCopOnDuty() or IsPauseMenuActive() then return end
+    if isOpen or IsPauseMenuActive() then return end
+    if not isCopOnDuty() then
+        -- Außer Dienst: über das MDT zum Dienst melden
+        if not istPolizist() then return end
+        if lib.alertDialog({ header = 'Außer Dienst', content = 'Möchtest du dich zum Dienst melden?', centered = true, cancel = true,
+            labels = { confirm = 'Zum Dienst melden', cancel = 'Abbrechen' } }) ~= 'confirm' then return end
+        if not lib.callback.await('ds_mdt:server:dienst', false, true) then return end
+        local bis = GetGameTimer() + 3000
+        while not isCopOnDuty() and GetGameTimer() < bis do Wait(100) end
+        if not isCopOnDuty() then return end
+    end
     local data = lib.callback.await('ds_mdt:server:getDashboard', false)
     if not data then return end
     isOpen = true
@@ -55,6 +70,12 @@ RegisterNUICallback('request', function(data, cb)
     local args = type(data.args) == 'table' and data.args or {}
     local result, extra = lib.callback.await('ds_mdt:server:' .. data.name, false, table.unpack(args, 1, 4))
     cb({ result = result, extra = extra })
+end)
+
+RegisterNUICallback('dienstEnde', function(_, cb)
+    cb(true)
+    close()
+    lib.callback.await('ds_mdt:server:dienst', false, false)
 end)
 
 RegisterNUICallback('waypoint', function(data, cb)

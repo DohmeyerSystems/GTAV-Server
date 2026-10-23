@@ -331,14 +331,22 @@ local function nearStationPoint(src, stationIndex, key, maxDist)
     return station
 end
 
-RegisterNetEvent('ds_police:server:toggleDuty', function(stationIndex)
-    local src = source
-    if not isCop(src, false) or not nearStationPoint(src, stationIndex, 'duty', 4.0) then return end
-    local onDuty = not getPlayer(src).PlayerData.job.onduty
+---Dienst setzen (Dienstpunkt in der Wache oder MDT); nil = umschalten
+local function setDienst(src, onDuty)
+    if not isCop(src, false) then return false end
+    if onDuty == nil then onDuty = not getPlayer(src).PlayerData.job.onduty end
     exports.qbx_core:SetJobDuty(src, onDuty)
     if onDuty then officerStatus[src] = 2 else officerStatus[src] = nil end
     notify(src, onDuty and 'Dienst begonnen.' or 'Dienst beendet.')
     log('team', onDuty and 'Polizei: Dienstbeginn' or 'Polizei: Dienstende', { source = src })
+    return true, onDuty
+end
+exports('SetDienst', setDienst)
+
+RegisterNetEvent('ds_police:server:toggleDuty', function(stationIndex)
+    local src = source
+    if not isCop(src, false) or not nearStationPoint(src, stationIndex, 'duty', 4.0) then return end
+    setDienst(src)
 end)
 
 lib.callback.register('ds_police:server:spawnVehicle', function(src, stationIndex, model)
