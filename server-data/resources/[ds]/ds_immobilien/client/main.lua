@@ -201,6 +201,28 @@ local function shellLaden(info)
     return true
 end
 
+---Ohne gesetzten Eingang: Boden der Shell suchen (Strahl von der Decke nach unten, an mehreren Stellen)
+local function shellBoden(info)
+    if not shellObjekt then return end
+    local min, max = GetModelDimensions(GetEntityModel(shellObjekt))
+    local c = GetEntityCoords(shellObjekt)
+    local t = GetGameTimer() + 3000
+    RequestCollisionAtCoord(c.x, c.y, c.z)
+    while not HasCollisionForModelLoaded(GetEntityModel(shellObjekt)) and GetGameTimer() < t do Wait(10) end
+    local mx, my = (min.x + max.x) / 2, (min.y + max.y) / 2
+    for _, o in ipairs({ { 0, 0 }, { 0.25, 0 }, { -0.25, 0 }, { 0, 0.25 }, { 0, -0.25 }, { 0.25, 0.25 }, { -0.25, -0.25 } }) do
+        local x = c.x + mx + o[1] * (max.x - min.x)
+        local y = c.y + my + o[2] * (max.y - min.y)
+        for _, startZ in ipairs({ c.z + max.z - 0.4, c.z + (min.z + max.z) / 2 }) do
+            local ray = StartExpensiveSynchronousShapeTestLosProbe(x, y, startZ, x, y, c.z + min.z - 1.0, 1 + 16, cache.ped, 7)
+            local _, hit, pos = GetShapeTestResult(ray)
+            if hit == 1 and pos.z < startZ - 1.8 then -- genug Kopffreiheit über dem Boden
+                return vec4(pos.x, pos.y, pos.z + 1.0, info.eingang.w or 0.0)
+            end
+        end
+    end
+end
+
 function Betreten(id)
     local ok, info = lib.callback.await('ds_immo:server:betreten', false, id)
     if not ok then return notify(info or 'Nicht möglich.', 'error') end
@@ -211,6 +233,10 @@ function Betreten(id)
         return notify(('Der Innenraum (%s) ist auf dem Server nicht installiert.'):format(info.shell), 'error')
     end
     stilAnwenden(info)
+    if info.shell and not ausgaenge[info.vorlage] then
+        info.eingang = shellBoden(info) or info.eingang
+        notify('Für diesen Innenraum ist noch kein Eingang gesetzt – Team: an der Innentür /immo_ausgang.', 'inform')
+    end
     Drin = info
     teleport(info.eingang)
     innenSchleife()
