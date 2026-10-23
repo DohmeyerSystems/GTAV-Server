@@ -82,3 +82,18 @@ end
 RegisterCommand('ausstattung', function() menue() end, false)
 
 AddEventHandler('onResourceStop', function(res) if res == GetCurrentResourceName() then zonenWeg() end end)
+
+-- Prüfen, welche Shell-Modelle das Spiel findet (fehlende werden im Makler-Menü ausgeblendet)
+RegisterCommand('immo_shells', function()
+    local da, fehlt = {}, {}
+    for key, v in pairs(Config.Vorlagen) do
+        if v.shell then
+            local zeile = ('%s (%s)'):format(v.shell, key)
+            if IsModelInCdimage(joaat(v.shell)) then da[#da + 1] = zeile else fehlt[#fehlt + 1] = zeile end
+        end
+    end
+    table.sort(da) table.sort(fehlt)
+    print(('^2[ds_immobilien] Gefunden (%d):^7\n  %s'):format(#da, table.concat(da, '\n  ')))
+    print(('^1[ds_immobilien] Fehlt (%d):^7\n  %s'):format(#fehlt, table.concat(fehlt, '\n  ')))
+    lib.notify({ title = 'Shells', description = ('%d gefunden, %d fehlen – Details in der F8-Konsole.'):format(#da, #fehlt), type = #fehlt > 0 and 'warning' or 'success', duration = 8000 })
+end, false)
