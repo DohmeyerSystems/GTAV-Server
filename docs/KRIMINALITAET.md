@@ -43,3 +43,12 @@ Wird abgebrochen oder entfernt man sich, ist die Beute weg.
 2. Das Fahrzeug stehlen: **Knacken mit Dietrich** (Target-Auge) und **Kurzschließen** gibt es schon in `ds_vehiclekeys`.
 3. An der Abgabe im Fahrzeug **[E]** drücken. Bezahlt werden **12 % des Autohauspreises × Zustand**, mindestens $1.500 und höchstens $15.000, in Schwarzgeld. Danach 20 Minuten Pause.
 4. Angenommen werden nur Fahrzeuge von der Straße. **Zugelassene Fahrzeuge von Spielern nimmt der Hehler nicht** („viel zu heiß“). So verliert niemand sein Auto endgültig.
+
+## Bankraub (Fleeca)
+
+1. Team: `/krimi` → „Bank“ am Hacking-Panel neben der Tresortür setzen, danach im Unterpunkt die Schließfächer.
+2. Mit **Laptop mit Hacking-Tool** (`hackgeraet`) am Panel → „Sicherheitssystem hacken“. Der Alarm geht sofort an die Polizei, ab 4 Polizisten im Dienst. Minispiel: `mhacking`, ohne die Ressource ein Geschicklichkeitstest.
+3. Erfolg: Das Zeitschloss öffnet die Tresortür nach 60 s, für alle sichtbar. Sie bleibt 15 Min. offen, danach ist die Bank 2 Std. gesperrt. Fehlversuch: 2 Min. Sperre, mit 50 % Chance ist der Laptop kaputt.
+4. Schließfächer mit **Bohrmaschine** aufbohren: 30 s, je **$3.000–6.000** Schwarzgeld. Jedes Fach gibt es einmal.
+
+Hinweis: Für den Laptop gibt es noch keine Bezugsquelle im Spiel.

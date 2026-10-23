@@ -81,3 +81,19 @@ Config.Hehler = {
     minuten = 40,            -- Zeit für einen Auftrag
     sperreMin = 20,          -- Pause nach einem Auftrag
 }
+
+---------------------------------------------------------------------------
+-- Bankraub (Fleeca): Panel hacken (Laptop), Tresortür öffnet nach einer Wartezeit, Schließfächer aufbohren
+---------------------------------------------------------------------------
+Config.Bank = {
+    tuerModelle = { 'v_ilev_gb_vauldr', 'hei_prop_heist_sec_door' },
+    tuerWinkel = -100.0,     -- Drehung der Tür beim Öffnen
+    tuerSek = 60,            -- nach dem Hack öffnet sich die Tür (Zeitschloss)
+    offenMin = 15,           -- danach schließt der Tresor wieder
+    sperreMin = 120,         -- Bank danach gesperrt (Tresor leer)
+    fehlversuchSperreSek = 120,
+    laptopKaputtChance = 0.5, -- bei Fehlversuch
+    beute = { 3000, 6000 },  -- je Schließfach
+    beuteDauer = 30000,
+    hack = { bloecke = 4, sekunden = 35 }, -- mhacking (falls vorhanden), sonst Geschicklichkeitstest
+}
