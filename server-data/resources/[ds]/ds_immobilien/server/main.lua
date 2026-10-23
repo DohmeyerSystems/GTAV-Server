@@ -822,6 +822,11 @@ lib.callback.register('ds_immo:server:bearbeiten', function(src, id, feld, wert)
     if not o or not darfVerwalten(src) then return false, 'Nicht erlaubt.' end
     local c = pedPos(src)
     local hier = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(GetPlayerPed(src)) }
+    -- Garage/Ausparkplatz/Garten müssen zum Grundstück gehören (max. 150 m von der Tür)
+    if (feld == 'garage' or feld == 'garagenSpawn' or feld == 'garten') and o.tuer and feld ~= 'tuer'
+        and #(vec3(c.x, c.y, c.z) - vec3(o.tuer.x, o.tuer.y, o.tuer.z)) > 150.0 and o.typ ~= 'garage' then
+        return false, 'Zu weit von der Tür entfernt (max. 150 m).'
+    end
     if feld == 'preis' or feld == 'miete' then
         o[feld] = math.max(0, math.floor(tonumber(wert) or 0))
     elseif feld == 'name' and type(wert) == 'string' and #wert >= 3 then

@@ -464,6 +464,34 @@ local function bearbeiten(id, feld, wert)
     notify(msg, ok and 'success' or 'error')
 end
 
+---Platzierungsmodus: frei hinlaufen/-fahren, [E] setzt den Punkt an der eigenen Position, [Rücktaste] bricht ab
+local platzieren = false
+local function punktSetzen(id, feld, text, wert)
+    if platzieren then return end
+    platzieren = true
+    lib.showTextUI(('%s  \n[E] Hier setzen · [Rücktaste] Abbrechen'):format(text), { icon = 'location-crosshairs' })
+    CreateThread(function()
+        local ende = GetGameTimer() + 300000
+        while platzieren and GetGameTimer() < ende do
+            local c = GetEntityCoords(cache.vehicle or cache.ped)
+            DrawMarker(1, c.x, c.y, c.z - (cache.vehicle and 0.6 or 1.0), 0, 0, 0, 0, 0, 0, 1.6, 1.6, 0.4, 10, 132, 255, 140, false, false, 2, false, nil, nil, false)
+            DisableControlAction(0, 177, true)
+            if IsControlJustPressed(0, 38) then
+                platzieren = false
+                lib.hideTextUI()
+                bearbeiten(id, feld, wert)
+                return
+            elseif IsDisabledControlJustPressed(0, 177) then
+                break
+            end
+            Wait(0)
+        end
+        platzieren = false
+        lib.hideTextUI()
+        notify('Abgebrochen.', 'inform')
+    end)
+end
+
 maklerBearbeiten = function(id, info)
     local o = info.objekt
     local options = {}
@@ -497,19 +525,23 @@ maklerBearbeiten = function(id, info)
         local input = lib.inputDialog('Name / Adresse', { { type = 'input', label = 'Name', default = o.name, required = true } })
         if input then bearbeiten(id, 'name', input[1]) end
     end }
-    options[#options + 1] = { title = 'Tür hierher verlegen', icon = 'door-closed', onSelect = function() bearbeiten(id, 'tuer') end }
-    if o.typ ~= 'garage' then
-        options[#options + 1] = { title = o.garage and 'Garagen-Zugang hierher verlegen' or 'Garage hinzufügen (Zugang = hier)', icon = 'warehouse', onSelect = function() bearbeiten(id, 'garage') end }
-    end
+    options[#options + 1] = { title = 'Tür verlegen', description = 'Hingehen und mit [E] setzen', icon = 'door-closed', onSelect = function()
+        punktSetzen(id, 'tuer', 'Neue Tür: zur Eingangstür gehen')
+    end }
+    options[#options + 1] = { title = o.garage and 'Garagen-Zugang verlegen' or 'Garage hinzufügen', description = 'Zum Garagentor gehen oder fahren und mit [E] setzen', icon = 'warehouse', onSelect = function()
+        punktSetzen(id, 'garage', 'Garagen-Zugang: zum Garagentor gehen oder fahren')
+    end }
     options[#options + 1] = { title = 'Stellplätze', description = o.garage and ('%d Fahrzeuge'):format(o.stellplaetze or 1) or 'Erst Garage setzen', icon = 'square-parking', disabled = not o.garage, onSelect = function()
         local input = lib.inputDialog('Stellplätze', { { type = 'number', label = 'Anzahl Fahrzeuge', default = o.stellplaetze or 1, min = 1, max = 20, required = true } })
         if input then bearbeiten(id, 'stellplaetze', input[1]) end
     end }
-    options[#options + 1] = { title = 'Ausparkplatz setzen', description = 'Im Fahrzeug sitzend: Position + Richtung', icon = 'car', disabled = not o.garage, onSelect = function() bearbeiten(id, 'garagenSpawn') end }
+    options[#options + 1] = { title = 'Ausparkplatz setzen', description = 'Mit einem Fahrzeug hinfahren (Position + Richtung) und [E]', icon = 'car', disabled = not o.garage, onSelect = function()
+        punktSetzen(id, 'garagenSpawn', 'Ausparkplatz: mit dem Fahrzeug in Fahrtrichtung hinstellen')
+    end }
     if o.typ ~= 'garage' then
         options[#options + 1] = { title = o.garten and 'Garten neu setzen' or 'Garten festlegen', description = 'Mitte = deine Position', icon = 'tree', onSelect = function()
             local input = lib.inputDialog('Garten', { { type = 'slider', label = 'Radius (m)', min = 5, max = 60, default = o.garten and o.garten.r or 15 } })
-            if input then bearbeiten(id, 'garten', input[1]) end
+            if input then punktSetzen(id, 'garten', ('Garten (%d m): zur Mitte des Gartens gehen'):format(input[1]), input[1]) end
         end }
         if o.garten then options[#options + 1] = { title = 'Garten entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'gartenEntfernen') end } end
         if o.garage then options[#options + 1] = { title = 'Garage entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'garageEntfernen') end } end
