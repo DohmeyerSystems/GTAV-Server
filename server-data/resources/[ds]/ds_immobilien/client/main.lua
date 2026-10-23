@@ -434,7 +434,7 @@ innenMenue = function()
             local ok, msg = lib.callback.await('ds_immo:server:abschliessen', false, Drin.id)
             notify(msg, ok and 'success' or 'error')
         end }
-        options[#options + 1] = { title = Drin.shell and 'Einrichten' or 'Deko & Kleinkram', description = Drin.shell and 'Möbel kaufen, aufstellen, verschieben – auch mit /einrichten'
+        options[#options + 1] = { title = Drin.leer and 'Einrichten' or 'Deko & Kleinkram', description = Drin.leer and 'Möbel kaufen, aufstellen, verschieben – auch mit /einrichten'
                 or 'Möblierte Wohnung: Bilder, Pflanzen, Lampen, Technik, Tresor', icon = 'couch',
             onSelect = function() if OeffneEinrichten then OeffneEinrichten('innen') end end }
     end
@@ -489,7 +489,7 @@ local function vorlagenOptionen(typ)
     local list = {}
     for key, v in pairs(Config.Vorlagen) do
         local da = (not v.dlc or IsDlcPresent(joaat(v.dlc))) and (not v.shell or IsModelInCdimage(joaat(v.shell)))
-        if (not typ or v.typ == typ) and da then list[#list + 1] = { value = key, label = ('%s (%s)'):format(v.label, v.shell and 'leer' or 'möbliert') } end
+        if (not typ or v.typ == typ) and da then list[#list + 1] = { value = key, label = ('%s (%s)'):format(v.label, (v.shell and not v.moebliert) and 'leer' or 'möbliert') } end
     end
     table.sort(list, function(a, b) return a.label < b.label end)
     return list

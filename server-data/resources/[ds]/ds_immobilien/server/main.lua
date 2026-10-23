@@ -339,7 +339,7 @@ lib.callback.register('ds_immo:server:betreten', function(src, id)
     if p then p.Functions.SetMetaData('ds_immo_drin', o.id) end
     local v = Config.Vorlagen[o.vorlage]
     return true, { id = o.id, name = o.name, vorlage = o.vorlage, eingang = eingangVon(o), mitte = v.mitte, radius = v.radius,
-        einrichten = darfEinrichten(src, o), besitzer = istBesitzer(src, o), shell = v.shell, stile = v.stile, stil = o.stil }
+        einrichten = darfEinrichten(src, o), besitzer = istBesitzer(src, o), shell = v.shell, leer = v.shell ~= nil and not v.moebliert, stile = v.stile, stil = o.stil }
 end)
 
 lib.callback.register('ds_immo:server:verlassen', function(src)
@@ -754,7 +754,7 @@ lib.callback.register('ds_immo:server:setzen', function(src, id, d)
     if not k then return false, 'Unbekanntes Möbelstück.' end
     if bereich == 'garten' and not k.garten then return false, 'Das ist nichts für draußen.' end
     local v = Config.Vorlagen[o.vorlage]
-    if bereich == 'innen' and v and not v.shell and not (Config.Moebliert.kategorien[k.kat] or Config.Moebliert.erlaubt[k.key]) then
+    if bereich == 'innen' and v and not (v.shell and not v.moebliert) and not (Config.Moebliert.kategorien[k.kat] or Config.Moebliert.erlaubt[k.key]) then
         return false, 'Diese Wohnung ist möbliert – hier passen nur Deko und Kleinkram (Bilder, Pflanzen, Lampen, Technik, Tresor).'
     end
     local n = 0

@@ -12,6 +12,7 @@ Config.Typen = {
     haus = { label = 'Haus', blip = 40, nebenkosten = 140, stellplaetze = 2 },
     villa = { label = 'Villa', blip = 492, nebenkosten = 400, stellplaetze = 6 },
     garage = { label = 'Garage', blip = 357, nebenkosten = 25, stellplaetze = 2 },
+    gewerbe = { label = 'Gewerbefläche', blip = 473, nebenkosten = 180, stellplaetze = 2 },
 }
 
 ---------------------------------------------------------------------------
@@ -46,20 +47,32 @@ Config.Vorlagen = {
     villa_richman = { label = 'Villa Richman', typ = 'villa', mitte = vec3(-1630.434, 470.852, 128.0), radius = 45.0, dlc = 'mp2025_02' },
     villa_tongva = { label = 'Villa The Tongva Estate', typ = 'villa', mitte = vec3(-2601.712, 1874.826, 166.0), radius = 45.0, dlc = 'mp2025_02' },
 
-    -- Leere Innenräume (Shells) zum kompletten Selbst-Einrichten. Modelle aus kostenlosen Shell-Paketen in [custom] legen;
-    -- Vorlagen, deren Modell fehlt, blendet das Makler-Menü automatisch aus. Ein-/Ausgang je Shell einmal mit /immo_ausgang setzen.
-    -- Die Shells werden unter der Erde (Sandy Shores) erzeugt, jede an eigener Stelle.
-    leer_klein = { label = 'Leere Einzimmerwohnung', typ = 'wohnung', shell = 'shell_v16low', mitte = vec3(1800.0, 3300.0, -90.0), radius = 20.0 },
-    leer_mittel = { label = 'Leere Wohnung', typ = 'wohnung', shell = 'shell_v16mid', mitte = vec3(1900.0, 3300.0, -90.0), radius = 25.0 },
-    leer_trailer = { label = 'Leerer Wohnwagen', typ = 'wohnung', shell = 'shell_trailer', mitte = vec3(2000.0, 3300.0, -90.0), radius = 15.0 },
-    leer_trevor = { label = 'Leeres kleines Haus', typ = 'haus', shell = 'shell_trevor', mitte = vec3(2100.0, 3300.0, -90.0), radius = 25.0 },
-    leer_lester = { label = 'Leeres Altbauhaus', typ = 'haus', shell = 'shell_lester', mitte = vec3(2200.0, 3300.0, -90.0), radius = 25.0 },
-    leer_ranch = { label = 'Leeres Ranchhaus', typ = 'haus', shell = 'shell_ranch', mitte = vec3(2300.0, 3300.0, -90.0), radius = 30.0 },
-    leer_frankaunt = { label = 'Leeres Reihenhaus', typ = 'haus', shell = 'shell_frankaunt', mitte = vec3(2400.0, 3300.0, -90.0), radius = 25.0 },
-    leer_michael = { label = 'Leere Villa', typ = 'villa', shell = 'shell_michael', mitte = vec3(2500.0, 3300.0, -90.0), radius = 40.0 },
+    -- Shells (K4MB1 Starter Pack in [custom]). Ohne `moebliert` = leer (komplett selbst einrichten), mit `moebliert` = fertig eingerichtet.
+    -- Fehlende Modelle blendet das Makler-Menü aus. Ein-/Ausgang je Shell einmal mit /immo_ausgang setzen.
+    -- Erzeugt unter der Erde bei Sandy Shores, jede an eigener Stelle (100 m Abstand).
+    k4_container = { label = 'Container-Wohnung', typ = 'wohnung', shell = 'k4_container_shell', mitte = vec3(1800.0, 3300.0, -90.0), radius = 15.0 },
+    k4_trailer = { label = 'Wohnwagen', typ = 'wohnung', shell = 'k4_trailer1_shell', mitte = vec3(1900.0, 3300.0, -90.0), radius = 15.0 },
+    k4_v16low = { label = 'Einzimmerwohnung', typ = 'wohnung', shell = 'k4_v16low1_shell', mitte = vec3(2000.0, 3300.0, -90.0), radius = 20.0 },
+    k4_v16mid = { label = 'Zweizimmerwohnung', typ = 'wohnung', shell = 'k4_v16mid1_shell', mitte = vec3(2100.0, 3300.0, -90.0), radius = 22.0 },
+    k4_medium = { label = 'Mittlere Wohnung', typ = 'wohnung', shell = 'k4_shell_medium1', mitte = vec3(2200.0, 3300.0, -90.0), radius = 25.0 },
+    k4_motel = { label = 'Motelzimmer', typ = 'wohnung', shell = 'k4_motel2_furn', mitte = vec3(2300.0, 3300.0, -90.0), radius = 15.0, moebliert = true },
+    k4_hotel = { label = 'Hotelzimmer', typ = 'wohnung', shell = 'k4_hotel4_furn', mitte = vec3(2400.0, 3300.0, -90.0), radius = 18.0, moebliert = true },
+    k4_trevor = { label = 'Kleines Haus', typ = 'haus', shell = 'k4_trevor1_shell', mitte = vec3(2500.0, 3300.0, -90.0), radius = 25.0 },
+    k4_lester = { label = 'Altbauhaus', typ = 'haus', shell = 'k4_lester1_shell', mitte = vec3(2600.0, 3300.0, -90.0), radius = 25.0 },
+    k4_house3 = { label = 'Einfamilienhaus', typ = 'haus', shell = 'k4_house3_shell', mitte = vec3(2700.0, 3300.0, -90.0), radius = 30.0 },
+    k4_house4 = { label = 'Einfamilienhaus', typ = 'haus', shell = 'k4_house4_furn', mitte = vec3(1800.0, 3450.0, -90.0), radius = 30.0, moebliert = true },
+    k4_modern9 = { label = 'Modernes Haus', typ = 'haus', shell = 'k4_modern9_shell', mitte = vec3(1900.0, 3450.0, -90.0), radius = 35.0 },
+    k4_ranch = { label = 'Ranchhaus', typ = 'haus', shell = 'k4_ranch1_shell', mitte = vec3(2000.0, 3450.0, -90.0), radius = 35.0 },
+    k4_house11 = { label = 'Großes Haus', typ = 'haus', shell = 'k4_house11_shell', mitte = vec3(2100.0, 3450.0, -90.0), radius = 40.0 },
+    k4_michael = { label = 'Villa', typ = 'villa', shell = 'k4_michael_shell', mitte = vec3(2200.0, 3450.0, -90.0), radius = 45.0 },
+    k4_office = { label = 'Büro', typ = 'gewerbe', shell = 'k4_office6_shell', mitte = vec3(2300.0, 3450.0, -90.0), radius = 25.0 },
+    k4_store = { label = 'Ladenlokal', typ = 'gewerbe', shell = 'k4_store1_shell', mitte = vec3(2400.0, 3450.0, -90.0), radius = 25.0 },
+    k4_warehouse1 = { label = 'Lagerhalle', typ = 'gewerbe', shell = 'k4_warehouse1_shell', mitte = vec3(2500.0, 3450.0, -90.0), radius = 40.0 },
+    k4_warehouse4 = { label = 'Große Lagerhalle', typ = 'gewerbe', shell = 'k4_warehouse4_shell', mitte = vec3(2600.0, 3450.0, -90.0), radius = 50.0 },
+    -- Fury-Shells: Modellnamen nachtragen, sobald bekannt (Format wie oben)
 }
 
--- Möblierte Innenräume (alle ohne shell): Einrichtung gehört zur Wohnung. Dazukaufen nur Deko und Kleinkram:
+-- Möblierte Innenräume (GTA-Interiors und Shells mit moebliert = true): Einrichtung gehört zur Wohnung. Dazukaufen nur Deko und Kleinkram:
 Config.Moebliert = {
     kategorien = { deko = true, pflanze = true, bild = true, licht = true, technik = true, sicherheit = true },
     erlaubt = { tresor = true }, -- einzelne Möbel aus anderen Kategorien
