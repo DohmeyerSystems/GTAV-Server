@@ -47,11 +47,13 @@ end
 
 ---Welt-Objekt aus dem Client (Modell + Position) prüfen
 local function weltObjekt(src, d, maxAbstand)
-    if type(d) ~= 'table' then return nil end
+    if type(d) ~= 'table' then return nil, nil, 'Ungültige Auswahl.' end
     local model, x, y, z = math.floor(zahl(d.model) or 0), zahl(d.x), zahl(d.y), zahl(d.z)
-    if model == 0 or not x or not y or not z then return nil end
+    if model == 0 or not x or not y or not z then return nil, nil, 'Ungültige Auswahl (kein Modell/keine Position).' end
     local pos = vec3(x, y, z)
-    if #(I.pedPos(src) - pos) > maxAbstand then return nil end
+    -- Bezugspunkt großer Tore liegt oft an einem Ende, daher großzügig
+    local abstand = #(I.pedPos(src) - pos)
+    if abstand > maxAbstand then return nil, nil, ('Zu weit weg (%.0f m) – geh näher an das Objekt.'):format(abstand) end
     return { model = model, x = rund(x), y = rund(y), z = rund(z), label = type(d.label) == 'string' and d.label:sub(1, 40) or nil }, pos
 end
 
@@ -68,8 +70,8 @@ lib.callback.register('ds_immo:server:torRegistrieren', function(src, id, d)
     local o = objekt(id)
     if not o or not darfGrundstueck(src, o) then return false, 'Nur der Eigentümer (oder Makler) kann Tore einrichten.' end
     if not o.garten then return false, 'Diese Immobilie hat kein Grundstück.' end
-    local t, pos = weltObjekt(src, d, 10.0)
-    if not t then return false, 'Kein Tor erkannt.' end
+    local t, pos, grund = weltObjekt(src, d, 20.0)
+    if not t then return false, grund or 'Kein Tor erkannt.' end
     if not Grenze.enthaelt(o.garten, pos, G.torToleranz) then return false, 'Das Tor gehört nicht zu diesem Grundstück.' end
     for _, a in pairs(I.objekte) do
         for _, v in ipairs(a.grundstueck and a.grundstueck.tore or {}) do
@@ -116,8 +118,8 @@ lib.callback.register('ds_immo:server:objektAusblenden', function(src, id, d)
     local o = objekt(id)
     if not o or not darfGrundstueck(src, o) then return false, 'Nur der Eigentümer kann hier etwas entfernen.' end
     if not o.garten then return false, 'Diese Immobilie hat kein Grundstück.' end
-    local e, pos = weltObjekt(src, d, 20.0)
-    if not e then return false, 'Kein Objekt erkannt.' end
+    local e, pos, grund = weltObjekt(src, d, 25.0)
+    if not e then return false, grund or 'Kein Objekt erkannt.' end
     if not Grenze.enthaelt(o.garten, pos, 0.5) then return false, 'Das steht nicht auf deinem Grundstück.' end
     local g = gs(o)
     for _, t in ipairs(g.tore) do

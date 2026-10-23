@@ -279,6 +279,6 @@ Config.Grundstueck = {
     hoehe = { unten = 6.0, oben = 20.0 }, -- erlaubter Höhenbereich um die Bodenhöhe der Grenze
     maxEntfernt = 40,           -- ausgeblendete Welt-Objekte je Grundstück
     maxTore = 8,
-    torToleranz = 3.0,          -- Tore dürfen bis zu 3 m außerhalb der Grenzlinie stehen (sie liegen meist auf ihr)
+    torToleranz = 6.0,          -- Tore dürfen bis zu 6 m außerhalb der Grenzlinie stehen (sie liegen auf ihr; der Bezugspunkt breiter Tore sitzt oft an einem Ende)
     torReichweite = 25.0,       -- Fernbedienung aus dem Fahrzeug
 }
