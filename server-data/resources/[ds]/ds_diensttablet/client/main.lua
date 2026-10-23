@@ -50,7 +50,7 @@ RegisterNUICallback('schliessen', function(_, cb) schliessen() cb(1) end)
 
 -- Server-Callbacks des Tablets (Whitelist)
 local ERLAUBT = {
-    start = true, dienst = true, status = true, brett = true, personen = true, einsaetze = true, einsatz = true, patientSuche = true, akte = true, akteEintrag = true,
+    start = true, dienst = true, status = true, brett = true, personen = true, einsaetze = true, einsatz = true, patientSuche = true, akte = true, akteEintrag = true, akteBearbeiten = true, akteVerlauf = true,
     untersuchen = true, fahrten = true, fahrtAktion = true, katalog = true, verkaeufe = true,
 }
 RegisterNUICallback('call', function(d, cb)

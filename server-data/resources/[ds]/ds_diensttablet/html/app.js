@@ -118,7 +118,8 @@ function akteHtml(a) {
             <div class="form-grid"><label class="field"><span>Art</span><select id="ak-art">${liste(S.d.akteArten).map((x) => `<option>${esc(x)}</option>`).join('')}</select></label><span></span></div>
             <label class="field"><span>Text</span><textarea id="ak-text" rows="3" maxlength="2000" placeholder="Befund, Maßnahmen, Medikamente, Übergabe …"></textarea></label>
             <div class="sheet-actions"><button class="primary small" data-act="akteSpeichern" data-arg="${esc(a.citizenid)}" ${S.d.ich.dienst ? '' : 'disabled'}>Eintragen</button></div></div>
-        <div class="list">${liste(a.eintraege).map((e) => `<div class="eintrag"><div class="kopf"><b>${esc(e.art)}</b><span>${datum(e.zeit)} · ${esc(e.autor_name)}</span></div><p>${esc(e.text)}</p></div>`).join('')
+        <div class="list">${liste(a.eintraege).map((e) => `<div class="eintrag"><div class="kopf"><b>${esc(e.art)}</b><span>${datum(e.zeit)} · ${esc(e.autor_name)}${e.bearbeitbar && S.d.ich.dienst ? ` · <a class="link" data-act="akteBearbeiten" data-arg="${e.id}">bearbeiten</a>` : ''}</span></div><p>${esc(e.text)}</p>
+            ${e.geaendert ? `<div class="geaendert">Geändert ${datum(e.geaendert)} von ${esc(e.geaendert_von)}${e.fassungen ? ` · <a class="link" data-act="akteVerlauf" data-arg="${e.id}">${e.fassungen} frühere Fassung${e.fassungen === 1 ? '' : 'en'}</a>` : ''}</div>` : ''}</div>`).join('')
             || '<div class="empty">Noch keine Einträge.</div>'}</div>`;
 }
 
@@ -261,6 +262,24 @@ const AKT = {
     },
     async akteOeffnen(cid) { const [ok, a] = await call('akte', cid); if (!ok) return toast(a || 'Nicht gefunden.'); S.akte = a; zeigen('patienten'); },
     akteZu() { S.akte = null; zeigen('patienten'); },
+    akteBearbeiten(id) {
+        const e = liste(S.akte && S.akte.eintraege).find((x) => String(x.id) === String(id)); if (!e) return;
+        sheet(`<h2>Eintrag bearbeiten</h2><p class="hint">Die bisherige Fassung bleibt im Verlauf der Akte erhalten.</p>
+            <label class="field"><span>Art</span><select id="akb-art">${liste(S.d.akteArten).map((x) => `<option ${x === e.art ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+            <label class="field"><span>Text</span><textarea id="akb-text" rows="6" maxlength="2000">${esc(e.text)}</textarea></label>
+            <div class="sheet-actions"><button class="ghost" data-act="sheetZu">Abbrechen</button><button class="primary small" data-act="akteAenderungSpeichern" data-arg="${e.id}">Speichern</button></div>`);
+    },
+    async akteAenderungSpeichern(id) {
+        const [ok, msg] = await call('akteBearbeiten', Number(id), $('#akb-art').value, $('#akb-text').value);
+        if (!ok) return toast(msg || 'Nicht gespeichert.');
+        sheetZu(); toast('Eintrag geändert.', 'good'); AKT.akteOeffnen(S.akte.citizenid);
+    },
+    async akteVerlauf(id) {
+        const [ok, l] = await call('akteVerlauf', Number(id));
+        if (!ok) return toast('Verlauf nicht verfügbar.');
+        sheet(`<h2>Frühere Fassungen</h2><div class="list" style="max-height:55vh;overflow:auto">${liste(l).map((v) => `<div class="eintrag"><div class="kopf"><b>${esc(v.art)}</b><span>${datum(v.zeit)} · ${esc(v.von)}</span></div><p>${esc(v.text)}</p></div>`).join('') || '<div class="empty">Keine früheren Fassungen.</div>'}</div>
+            <div class="sheet-actions"><button class="ghost" data-act="sheetZu">Schließen</button></div>`);
+    },
     async akteSpeichern(cid) {
         const [ok, msg] = await call('akteEintrag', cid, $('#ak-art').value, $('#ak-text').value);
         if (!ok) return toast(msg || 'Nicht gespeichert.');

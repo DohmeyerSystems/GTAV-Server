@@ -77,6 +77,7 @@ Alle Apps zuerst im **App Store** laden (über WLAN zu Hause kostenlos).
 - [X] **F2** Status 1–6 setzen, Schwarzes Brett: Aushang schreiben und löschen.
 - [X] **F3** Einsätze: Sich selbst bewusstlos machen (`/bewusstlos` bzw. Testhilfe) und den Notruf absetzen, dann zweiter Charakter oder 👥: Einsatz erscheint, übernehmen.
 - [X] **F4** Patientenakten: Suchen, Eintrag schreiben, Eintrag erscheint.
+- [ ] **F4b** Eigenen Eintrag „bearbeiten“ → Text ändern → Speichern. Darunter steht „Geändert … von …“, „1 frühere Fassung“ zeigt den alten Text. Fremde Einträge haben (ohne Leitung) keinen Bearbeiten-Link.
 - [X] **F5** Untersuchung (👥): Vitalwerte und Verletzungen werden angezeigt, „In Akte übernehmen“ funktioniert.
 - [X] **F6** Rechnungen: „Personen in der Nähe“ (👥), Vorlage wählen, Rechnung stellen, stornieren.
 - [X] **F7** `/setjob [ID] taxi 0` + Dienst, im Fahrzeug: Taxameter starten, fahren, der Betrag steigt (auch bei geschlossenem Tablet rechts sichtbar). Beenden → „Bar kassiert“ → Eintrag im Fahrtenbuch.

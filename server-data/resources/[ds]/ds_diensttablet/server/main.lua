@@ -41,6 +41,22 @@ MySQL.ready(function()
             KEY `citizenid` (`citizenid`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
+    -- Bearbeiten: Urheber (citizenid) und letzte Änderung; frühere Fassungen bleiben im Verlauf erhalten
+    MySQL.query.await('ALTER TABLE `ds_dt_akten` ADD COLUMN IF NOT EXISTS `autor` varchar(50) DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_dt_akten` ADD COLUMN IF NOT EXISTS `geaendert` int(11) DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_dt_akten` ADD COLUMN IF NOT EXISTS `geaendert_von` varchar(100) DEFAULT NULL')
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_dt_akten_verlauf` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `eintrag` int(11) NOT NULL,
+            `art` varchar(20) NOT NULL,
+            `text` text NOT NULL,
+            `von` varchar(100) NOT NULL,
+            `zeit` int(11) NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `eintrag` (`eintrag`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
     MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS `ds_dt_fahrten` (
             `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -225,7 +241,27 @@ cb('patientSuche', false, function(_, _, _, modul, q)
     return true, l
 end)
 
-cb('akte', false, function(_, _, _, modul, cid)
+---Darf diesen Akteneintrag ändern: Verfasser selbst oder Leitung (Alt-Einträge ohne citizenid: über den Namen)
+local function darfAendern(p, j, e)
+    if j.isboss then return true end
+    if e.autor then return e.autor == p.PlayerData.citizenid end
+    return e.autor_name == nameVon(p)
+end
+
+local function eintraegeVon(_, p, j, cid)
+    local l = MySQL.query.await([[
+        SELECT e.id, e.art, e.text, e.autor, e.autor_name, e.zeit, e.geaendert, e.geaendert_von,
+            (SELECT COUNT(*) FROM ds_dt_akten_verlauf v WHERE v.eintrag = e.id) AS fassungen
+        FROM ds_dt_akten e WHERE e.citizenid = ? ORDER BY e.zeit DESC LIMIT 100
+    ]], { cid }) or {}
+    for _, e in ipairs(l) do
+        e.bearbeitbar = darfAendern(p, j, e)
+        e.autor = nil
+    end
+    return l
+end
+
+cb('akte', false, function(src, p, j, modul, cid)
     if modul ~= 'rettung' or type(cid) ~= 'string' then return false end
     local row = MySQL.single.await('SELECT charinfo, metadata FROM players WHERE citizenid = ?', { cid })
     if not row then return false, 'Person nicht gefunden.' end
@@ -234,7 +270,7 @@ cb('akte', false, function(_, _, _, modul, cid)
     return true, {
         citizenid = cid, name = ('%s %s'):format(c.firstname or '', c.lastname or ''), geburt = c.birthdate, geschlecht = c.gender == 1 and 'weiblich' or 'männlich',
         blutgruppe = m.bloodtype, telefon = c.phone,
-        eintraege = MySQL.query.await('SELECT id, art, text, autor_name, zeit FROM ds_dt_akten WHERE citizenid = ? ORDER BY zeit DESC LIMIT 100', { cid }) or {},
+        eintraege = eintraegeVon(src, p, j, cid),
     }
 end)
 
@@ -245,9 +281,33 @@ cb('akteEintrag', true, function(src, p, j, modul, cid, art, t)
     t = text(t, 3, 2000)
     if not gueltig or not t then return false, 'Art und Text (mind. 3 Zeichen) angeben.' end
     if not MySQL.scalar.await('SELECT 1 FROM players WHERE citizenid = ?', { cid }) then return false, 'Person nicht gefunden.' end
-    MySQL.insert.await('INSERT INTO ds_dt_akten (citizenid, art, text, autor_name, job, zeit) VALUES (?, ?, ?, ?, ?, ?)', { cid, art, t, nameVon(p), j.name, os.time() })
+    MySQL.insert.await('INSERT INTO ds_dt_akten (citizenid, art, text, autor, autor_name, job, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        { cid, art, t, p.PlayerData.citizenid, nameVon(p), j.name, os.time() })
     log(('%s schreibt in die Patientenakte %s (%s)'):format(nameVon(p), cid, art), { source = src })
     return true
+end)
+
+cb('akteBearbeiten', true, function(src, p, j, modul, id, art, t)
+    if modul ~= 'rettung' then return false end
+    local gueltig = false
+    for _, a in ipairs(Config.AkteArten) do if a == art then gueltig = true end end
+    t = text(t, 3, 2000)
+    if not gueltig or not t then return false, 'Art und Text (mind. 3 Zeichen) angeben.' end
+    local e = MySQL.single.await('SELECT id, citizenid, art, text, autor, autor_name, zeit, geaendert, geaendert_von FROM ds_dt_akten WHERE id = ?', { tonumber(id) or 0 })
+    if not e then return false, 'Eintrag nicht gefunden.' end
+    if not darfAendern(p, j, e) then return false, 'Nur der Verfasser oder die Leitung kann diesen Eintrag ändern.' end
+    if e.art == art and e.text == t then return true end
+    -- alte Fassung sichern (Dokumentationspflicht: nichts geht verloren)
+    MySQL.insert.await('INSERT INTO ds_dt_akten_verlauf (eintrag, art, text, von, zeit) VALUES (?, ?, ?, ?, ?)',
+        { e.id, e.art, e.text, e.geaendert_von or e.autor_name, e.geaendert or e.zeit })
+    MySQL.update.await('UPDATE ds_dt_akten SET art = ?, text = ?, geaendert = ?, geaendert_von = ? WHERE id = ?', { art, t, os.time(), nameVon(p), e.id })
+    log(('%s ändert Eintrag #%d in der Patientenakte %s'):format(nameVon(p), e.id, e.citizenid), { source = src })
+    return true
+end)
+
+cb('akteVerlauf', false, function(_, _, _, modul, id)
+    if modul ~= 'rettung' then return false end
+    return true, MySQL.query.await('SELECT art, text, von, zeit FROM ds_dt_akten_verlauf WHERE eintrag = ? ORDER BY id DESC', { tonumber(id) or 0 }) or {}
 end)
 
 cb('untersuchen', true, function(src, _, _, modul, ziel)
