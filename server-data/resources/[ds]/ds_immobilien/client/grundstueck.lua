@@ -131,29 +131,75 @@ end
 local zielt = false
 
 ---Zielmodus: onWahl(entity, model, coords) wird bei [E] aufgerufen; mehrfach = nach der Wahl weiter zielen
+---Welt-Objekte (keine Script-Objekte) im Umkreis, nach Abstand sortiert
+local function objekteUm(c, radius)
+    local l = {}
+    for _, obj in ipairs(GetGamePool('CObject')) do
+        if DoesEntityExist(obj) and not IsEntityAMissionEntity(obj) then
+            local d = #(GetEntityCoords(obj) - c)
+            if d <= radius then l[#l + 1] = { obj = obj, d = d } end
+        end
+    end
+    table.sort(l, function(a, b) return a.d < b.d end)
+    return l
+end
+
+local function gueltig(ent) return ent and ent ~= 0 and DoesEntityExist(ent) and GetEntityType(ent) == 3 and not IsEntityAMissionEntity(ent) end
+
+---Zielmodus: onWahl(entity, model, coords) bei [E]; mehrfach = nach der Wahl weiter.
+---Zielen mit der Kamera; trifft der Strahl kein Welt-Objekt, zählt das nächste Objekt am Zielpunkt.
+---[Tab] wechselt in die Nahbereich-Liste: [←][→] blättern durch alle Objekte in 10 m (für Tore, die schwer zu treffen sind).
 local function zielen(text, mehrfach, onWahl)
     if zielt then return end
     zielt = true
-    lib.showTextUI(('%s  \n[E] auswählen · [Rücktaste] fertig'):format(text), { icon = 'crosshairs' })
+    local liste, index, zuletzt, letzterText = nil, 1, nil, nil
+    local function hilfe(info)
+        local t = liste and ('%s  \nNahbereich: Objekt %d/%d%s  \n[←][→] blättern · [E] auswählen · [Tab] zurück zum Zielen · [Rücktaste] fertig'):format(text, index, #liste, info or '')
+            or ('%s  \n[E] auswählen · [Tab] Objekte in der Nähe durchblättern · [Rücktaste] fertig%s'):format(text, info or '')
+        if t ~= letzterText then lib.showTextUI(t, { icon = 'crosshairs' }) letzterText = t end
+    end
     CreateThread(function()
-        local zuletzt
         while zielt do
             DisableControlAction(0, 177, true)
-            local hit, ent = lib.raycast.cam(1 | 16, 4, 25.0)
-            local gueltig = hit and ent and ent ~= 0 and DoesEntityExist(ent) and GetEntityType(ent) == 3 and not IsEntityAMissionEntity(ent)
+            DisableControlAction(0, 37, true)  -- Tab (Waffenrad)
+            DisableControlAction(0, 174, true) -- ←
+            DisableControlAction(0, 175, true) -- →
+            local ent
+            if IsDisabledControlJustPressed(0, 37) then
+                if liste then liste = nil else liste, index = objekteUm(GetEntityCoords(cache.ped), 10.0), 1 end
+            end
+            if liste then
+                if #liste > 0 then
+                    if IsDisabledControlJustPressed(0, 175) then index = index % #liste + 1 end
+                    if IsDisabledControlJustPressed(0, 174) then index = (index - 2) % #liste + 1 end
+                    ent = liste[index].obj
+                    if not DoesEntityExist(ent) then ent = nil end
+                end
+            else
+                local hit, e, ende = lib.raycast.cam(1 | 16, 4, 25.0)
+                if hit and gueltig(e) then
+                    ent = e
+                elseif hit and ende then
+                    local nah = objekteUm(ende, 2.0)[1]
+                    ent = nah and nah.obj
+                end
+            end
             if zuletzt and zuletzt ~= ent and DoesEntityExist(zuletzt) then SetEntityDrawOutline(zuletzt, false) end
-            if gueltig then
+            if ent then
                 SetEntityDrawOutline(ent, true)
                 SetEntityDrawOutlineColor(34, 211, 238, 255)
                 zuletzt = ent
+                hilfe((' · %.1f m · Modell %d'):format(#(GetEntityCoords(ent) - GetEntityCoords(cache.ped)), GetEntityModel(ent)))
                 if IsControlJustPressed(0, 38) then
                     local model, c = GetEntityModel(ent), GetEntityCoords(ent)
                     SetEntityDrawOutline(ent, false)
+                    print(('[ds_immobilien] gewähltes Objekt: Modell %d (0x%X) bei %.2f, %.2f, %.2f'):format(model, model & 0xFFFFFFFF, c.x, c.y, c.z))
                     onWahl(ent, model, c)
                     if not mehrfach then break end
                 end
             else
                 zuletzt = nil
+                hilfe(liste and ' · keine Objekte in der Nähe' or nil)
             end
             if IsDisabledControlJustPressed(0, 177) then break end
             Wait(0)
@@ -290,9 +336,17 @@ function GrundstueckMenue(id, makler)
         end } end
     end
     if g then
-        opts[#opts + 1] = { title = 'Tor einrichten', description = 'Auf ein Tor/Gartentor zielen – danach abschließbar', icon = 'dungeon', onSelect = function()
+        opts[#opts + 1] = { title = 'Tor einrichten', description = 'Auf ein Tor zielen – oder [Tab] und mit ←/→ durch die Objekte in der Nähe blättern', icon = 'dungeon', onSelect = function()
             GrenzeZeigen(id, 60)
             zielen('Auf das Tor zielen', false, function(_, model, c)
+                -- Probe: ist das Objekt im Spiel eine bewegliche Tür/ein Tor? (sonst wirkt Abschließen nicht)
+                local probe = joaat('ds_immo_torprobe')
+                AddDoorToSystem(probe, model, c.x, c.y, c.z, false, false, false)
+                Wait(400)
+                local tuer = DoorSystemGetIsPhysicsLoaded(probe)
+                RemoveDoorFromSystem(probe)
+                if not tuer and lib.alertDialog({ header = 'Kein bewegliches Tor?', centered = true, cancel = true,
+                    content = ('Das gewählte Objekt (Modell %d) ist im Spiel vermutlich **keine bewegliche Tür**. Abschließen hat dann keine Wirkung.\n\nTrotzdem einrichten?'):format(model) }) ~= 'confirm' then return end
                 local ok, msg = lib.callback.await('ds_immo:server:torRegistrieren', false, id, { model = model, x = c.x, y = c.y, z = c.z })
                 notify(msg, ok and 'success' or 'error')
             end)

@@ -53,7 +53,7 @@ Nützliche Befehle (Team): `/giveitem [ID] [Item] [Menge]`, `/setjob [ID] [Job] 
 - [ ] **D2** Überschneidung mit einem Nachbargrundstück wird abgelehnt. Nachbargrenzen werden rot angezeigt.
 - [ ] **D3** Ein alter Garten mit Radius ist automatisch ein Achteck.
 - [ ] **D4** Als Besitzer im Garten `/einrichten`: Die Grenze wird angezeigt, Gartenmöbel nur innerhalb.
-- [ ] **D5** „Tor einrichten“ → auf ein Gartentor zielen → **E**. Das Tor ist abgeschlossen. ⚠ Prüfen, ob Flügel- und Schiebetore gesperrt sind.
+- [ ] **D5** „Tor einrichten“ → auf das Tor zielen → **E**. Wird das Tor nicht hervorgehoben, **[Tab]** drücken und mit **←/→** durch die Objekte in der Nähe blättern. Wird das Tor dabei nie hervorgehoben, ist es Teil der Map und nicht abschließbar. Erscheint „Kein bewegliches Tor?“, bitte die angezeigte Modell-Nummer melden.
 - [ ] **D6** Tor per Target-Auge und per **Pos1** (Fernbedienung, auch im Auto) auf- und zuschließen. ⚠ Öffnet sich ein Schiebetor nach dem Aufschließen?
 - [ ] **D7** „Objekte entfernen“ → auf Busch oder Mülltonne zielen → **E**: Das Objekt ist weg, auch nach erneutem Einloggen. „Entfernte Objekte“ → wiederherstellen.
 
