@@ -148,30 +148,33 @@ local function gueltig(ent) return ent and ent ~= 0 and DoesEntityExist(ent) and
 
 ---Zielmodus: onWahl(entity, model, coords) bei [E]; mehrfach = nach der Wahl weiter.
 ---Zielen mit der Kamera; trifft der Strahl kein Welt-Objekt, zählt das nächste Objekt am Zielpunkt.
----[Tab] wechselt in die Nahbereich-Liste: [←][→] blättern durch alle Objekte in 10 m (für Tore, die schwer zu treffen sind).
+---[Mausrad] oder [Bild↑][Bild↓] blättern durch alle Objekte in 10 m (für Tore, die schwer zu treffen sind), [Leertaste] zurück zum Zielen.
+---(Tab geht nicht: ox_inventory belegt es über eine Tastenzuordnung, die sich nicht sperren lässt.)
 local function zielen(text, mehrfach, onWahl)
     if zielt then return end
     zielt = true
     local liste, index, zuletzt, letzterText = nil, 1, nil, nil
     local function hilfe(info)
-        local t = liste and ('%s  \nNahbereich: Objekt %d/%d%s  \n[←][→] blättern · [E] auswählen · [Tab] zurück zum Zielen · [Rücktaste] fertig'):format(text, index, #liste, info or '')
-            or ('%s  \n[E] auswählen · [Tab] Objekte in der Nähe durchblättern · [Rücktaste] fertig%s'):format(text, info or '')
+        local t = liste and ('%s  \nNahbereich: Objekt %d/%d%s  \n[Mausrad]/[Bild↑][Bild↓] blättern · [E] auswählen · [Leertaste] zurück zum Zielen · [Rücktaste] fertig'):format(text, index, #liste, info or '')
+            or ('%s  \n[E] auswählen · [Mausrad]/[Bild↑][Bild↓] Objekte in der Nähe durchblättern · [Rücktaste] fertig%s'):format(text, info or '')
         if t ~= letzterText then lib.showTextUI(t, { icon = 'crosshairs' }) letzterText = t end
     end
     CreateThread(function()
         while zielt do
             DisableControlAction(0, 177, true)
-            DisableControlAction(0, 37, true)  -- Tab (Waffenrad)
-            DisableControlAction(0, 174, true) -- ←
-            DisableControlAction(0, 175, true) -- →
+            for _, c in ipairs({ 10, 11, 14, 15, 16, 17, 22 }) do DisableControlAction(0, c, true) end -- Bild↑/↓, Mausrad (Waffenwechsel), Leertaste
             local ent
-            if IsDisabledControlJustPressed(0, 37) then
-                if liste then liste = nil else liste, index = objekteUm(GetEntityCoords(cache.ped), 10.0), 1 end
+            local vor = IsDisabledControlJustPressed(0, 11) or IsDisabledControlJustPressed(0, 14) or IsDisabledControlJustPressed(0, 16)
+            local zurueckBl = IsDisabledControlJustPressed(0, 10) or IsDisabledControlJustPressed(0, 15) or IsDisabledControlJustPressed(0, 17)
+            if (vor or zurueckBl) and not liste then
+                liste, index = objekteUm(GetEntityCoords(cache.ped), 10.0), 1
+                vor, zurueckBl = false, false
             end
+            if liste and IsDisabledControlJustPressed(0, 22) then liste = nil end
             if liste then
                 if #liste > 0 then
-                    if IsDisabledControlJustPressed(0, 175) then index = index % #liste + 1 end
-                    if IsDisabledControlJustPressed(0, 174) then index = (index - 2) % #liste + 1 end
+                    if vor then index = index % #liste + 1 end
+                    if zurueckBl then index = (index - 2) % #liste + 1 end
                     ent = liste[index].obj
                     if not DoesEntityExist(ent) then ent = nil end
                 end
@@ -336,15 +339,18 @@ function GrundstueckMenue(id, makler)
         end } end
     end
     if g then
-        opts[#opts + 1] = { title = 'Tor einrichten', description = 'Auf ein Tor zielen – oder [Tab] und mit ←/→ durch die Objekte in der Nähe blättern', icon = 'dungeon', onSelect = function()
+        opts[#opts + 1] = { title = 'Tor einrichten', description = 'Auf ein Tor zielen – oder mit dem Mausrad durch die Objekte in der Nähe blättern', icon = 'dungeon', onSelect = function()
             GrenzeZeigen(id, 60)
             zielen('Auf das Tor zielen', false, function(_, model, c)
                 -- Probe: ist das Objekt im Spiel eine bewegliche Tür/ein Tor? (sonst wirkt Abschließen nicht)
                 local probe = joaat('ds_immo_torprobe')
-                AddDoorToSystem(probe, model, c.x, c.y, c.z, false, false, false)
-                Wait(400)
-                local tuer = DoorSystemGetIsPhysicsLoaded(probe)
-                RemoveDoorFromSystem(probe)
+                local tuer = true
+                pcall(function()
+                    AddDoorToSystem(probe, model, c.x, c.y, c.z, false, false, false)
+                    Wait(400)
+                    tuer = DoorSystemGetIsPhysicsLoaded(probe)
+                    RemoveDoorFromSystem(probe)
+                end)
                 if not tuer and lib.alertDialog({ header = 'Kein bewegliches Tor?', centered = true, cancel = true,
                     content = ('Das gewählte Objekt (Modell %d) ist im Spiel vermutlich **keine bewegliche Tür**. Abschließen hat dann keine Wirkung.\n\nTrotzdem einrichten?'):format(model) }) ~= 'confirm' then return end
                 local ok, msg = lib.callback.await('ds_immo:server:torRegistrieren', false, id, { model = model, x = c.x, y = c.y, z = c.z })
