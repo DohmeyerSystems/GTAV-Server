@@ -13,9 +13,27 @@ zweig="$(git branch --show-current)"
 [[ -n "$zweig" ]] || die "Kein Branch ausgecheckt (detached HEAD)."
 info "Branch: $zweig"
 
+# Neue/geänderte Resources seit dem Holen anzeigen (neue starten erst nach "refresh" + "ensure" oder Serverneustart)
+hinweise() {
+  local vorher="$1" neu geaendert
+  [[ "$vorher" == "$(git rev-parse HEAD)" ]] && return
+  neu="$(git diff --name-only --diff-filter=A "$vorher" HEAD -- 'server-data/resources/*/fxmanifest.lua' 'server-data/resources/*/*/fxmanifest.lua' | xargs -r -n1 dirname | xargs -r -n1 basename | sort -u)"
+  geaendert="$(git diff --name-only "$vorher" HEAD -- server-data/resources | awk -F/ '{ print ($3 ~ /^\[/ ? $4 : $3) }' | grep -v '\.' | sort -u)"
+  if [[ -n "$neu" ]]; then
+    warn "Neue Resources – in der Server-Konsole (txAdmin) eingeben, sonst laufen sie erst nach einem Serverneustart:"
+    echo "  refresh"; sed 's/^/  ensure /' <<<"$neu"
+  fi
+  if [[ -n "$geaendert" ]]; then
+    info "Geänderte Resources (neu starten):"
+    comm -23 <(echo "$geaendert") <(echo "$neu") | sed '/^$/d; s/^/  restart /'
+  fi
+}
+
 if [[ "${1:-}" == "--nur-holen" ]]; then
+  vorher="$(git rev-parse HEAD)"
   git pull --rebase --autostash origin "$zweig"
   rechte
+  hinweise "$vorher"
   info "Fertig. Server bzw. geänderte Resources neu starten."
   exit 0
 fi
@@ -72,7 +90,9 @@ else
 fi
 trap - INT
 
+vorher="$(git rev-parse HEAD)"
 git pull --rebase --autostash origin "$zweig" || die "Konflikt beim Holen. 'git status' zeigt die betroffenen Dateien – oder Claude fragen."
 git push origin "$zweig"
 rechte
+hinweise "$vorher"
 info "Fertig: hochgeladen und auf dem neuesten Stand. Geänderte Resources ggf. neu starten."

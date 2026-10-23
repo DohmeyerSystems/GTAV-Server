@@ -352,3 +352,166 @@ lib.callback.register('ds_handy:server:rechnungZahlen', function(src, id)
     if not ok then return false, fehler end
     return exports.ds_billing:Bezahlen(src, id)
 end)
+
+---------------------------------------------------------------------------
+-- Mail: Postfach je iFruit-Konto (Bürger-ID), Adresse vorname.nachname@eyefind.ls
+---------------------------------------------------------------------------
+
+local DOMAIN = 'eyefind.ls'
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_mailadressen` (
+            `konto` varchar(50) NOT NULL,
+            `adresse` varchar(80) NOT NULL,
+            PRIMARY KEY (`konto`),
+            UNIQUE KEY `adresse` (`adresse`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_mails` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `konto` varchar(50) NOT NULL,
+            `ordner` varchar(10) NOT NULL DEFAULT 'eingang',
+            `von_name` varchar(80) NOT NULL,
+            `von_adresse` varchar(80) DEFAULT NULL,
+            `an_adresse` varchar(80) DEFAULT NULL,
+            `betreff` varchar(120) NOT NULL,
+            `text` text NOT NULL,
+            `gelesen` tinyint(1) NOT NULL DEFAULT 0,
+            `zeit` int(11) NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `konto` (`konto`, `ordner`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local UMLAUTE = { ['ä'] = 'ae', ['ö'] = 'oe', ['ü'] = 'ue', ['ß'] = 'ss', ['Ä'] = 'ae', ['Ö'] = 'oe', ['Ü'] = 'ue', ['é'] = 'e', ['è'] = 'e' }
+local function teil(s)
+    s = tostring(s or ''):gsub('[\195][\128-\191]', function(c) return UMLAUTE[c] or '' end)
+    return s:lower():gsub('[^a-z0-9]', '')
+end
+
+---Mail-Adresse des Kontos (wird beim ersten Mal angelegt)
+local function adresseVon(konto)
+    local a = MySQL.scalar.await('SELECT adresse FROM ds_handy_mailadressen WHERE konto = ?', { konto })
+    if a then return a end
+    local ci = Handy.dec(MySQL.scalar.await('SELECT charinfo FROM players WHERE citizenid = ?', { konto }) or '') or {}
+    local basis = ('%s.%s'):format(teil(ci.firstname), teil(ci.lastname)):gsub('^%.', ''):gsub('%.$', '')
+    if basis == '' then basis = teil(konto) end
+    for i = 0, 50 do
+        local versuch = ('%s%s@%s'):format(basis, i == 0 and '' or tostring(i + 1), DOMAIN)
+        if (MySQL.update.await('INSERT IGNORE INTO ds_handy_mailadressen (konto, adresse) VALUES (?, ?)', { konto, versuch }) or 0) > 0 then return versuch end
+        a = MySQL.scalar.await('SELECT adresse FROM ds_handy_mailadressen WHERE konto = ?', { konto })
+        if a then return a end
+    end
+end
+
+---Mail ins Postfach legen und – falls das Handy an ist und Mail installiert – eine Mitteilung zeigen
+local function zustellenMail(konto, d)
+    local id = MySQL.insert.await('INSERT INTO ds_handy_mails (konto, ordner, von_name, von_adresse, an_adresse, betreff, text, gelesen, zeit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', {
+        konto, d.ordner or 'eingang', tostring(d.vonName or 'Unbekannt'):sub(1, 80), d.vonAdresse and tostring(d.vonAdresse):sub(1, 80) or nil,
+        d.anAdresse and tostring(d.anAdresse):sub(1, 80) or nil, tostring(d.betreff or '(Kein Betreff)'):sub(1, 120), tostring(d.text or ''):sub(1, 4000),
+        d.ordner == 'gesendet' and 1 or 0, os.time(),
+    })
+    if d.ordner ~= 'gesendet' then
+        local src, g = geraetMitApp(konto, 'mail')
+        if src then
+            TriggerClientEvent('ds_handy:client:mitteilung', src, {
+                app = 'mail', titel = tostring(d.vonName or 'Mail'), text = tostring(d.betreff or ''), stumm = g.einstellungen.lautlos or g.einstellungen.nichtStoeren,
+            })
+        end
+    end
+    return id
+end
+
+lib.callback.register('ds_handy:server:mails', function(src, ordner)
+    local item, meta, g = mitApp(src, 'mail')
+    if not item then return false, meta end
+    local ok, fehler = internet(src, meta, g, Config.AppDaten.mail or 0, 'Mail')
+    if not ok then return false, fehler end
+    ordner = ordner == 'gesendet' and 'gesendet' or 'eingang'
+    local liste = MySQL.query.await('SELECT id, von_name, von_adresse, an_adresse, betreff, text, gelesen, zeit FROM ds_handy_mails WHERE konto = ? AND ordner = ? ORDER BY zeit DESC, id DESC LIMIT 100',
+        { g.konto, ordner }) or {}
+    return true, liste, adresseVon(g.konto)
+end)
+
+lib.callback.register('ds_handy:server:mailUngelesen', function(src)
+    local item, _, g = mitApp(src, 'mail')
+    if not item then return 0 end
+    return MySQL.scalar.await("SELECT COUNT(*) FROM ds_handy_mails WHERE konto = ? AND ordner = 'eingang' AND gelesen = 0", { g.konto }) or 0
+end)
+
+lib.callback.register('ds_handy:server:mailAktion', function(src, id, aktion)
+    local item, _, g = mitApp(src, 'mail')
+    if not item then return false end
+    if aktion == 'gelesen' then
+        MySQL.update('UPDATE ds_handy_mails SET gelesen = 1 WHERE id = ? AND konto = ?', { tonumber(id), g.konto })
+    elseif aktion == 'loeschen' then
+        MySQL.update.await('DELETE FROM ds_handy_mails WHERE id = ? AND konto = ?', { tonumber(id), g.konto })
+    end
+    return true
+end)
+
+local letzteMail = {}
+
+lib.callback.register('ds_handy:server:mailSenden', function(src, an, betreff, text)
+    local item, meta, g = mitApp(src, 'mail')
+    if not item then return false, meta end
+    an = tostring(an or ''):lower():gsub('%s', ''):sub(1, 80)
+    betreff = tostring(betreff or ''):sub(1, 120)
+    text = tostring(text or ''):sub(1, 4000)
+    if not an:match('^[%w%._%-]+@[%w%.%-]+%.%a+$') then return false, 'Ungültige Mail-Adresse.' end
+    if not text:find('%S') and not betreff:find('%S') then return false, 'Die Mail ist leer.' end
+    if letzteMail[src] and os.time() - letzteMail[src] < 10 then return false, 'Bitte kurz warten.' end
+    local ok, fehler = internet(src, meta, g, Config.AppDaten.mail or 0, 'Mail')
+    if not ok then return false, fehler end
+    letzteMail[src] = os.time()
+    local eigene = adresseVon(g.konto)
+    local name = Handy.charName(src)
+    if g.konto ~= Handy.cidOf(src) then
+        local ci = Handy.dec(MySQL.scalar.await('SELECT charinfo FROM players WHERE citizenid = ?', { g.konto }) or '') or {}
+        name = ('%s %s'):format(ci.firstname or '', ci.lastname or ''):gsub('^%s+', '')
+    end
+    if betreff == '' then betreff = '(Kein Betreff)' end
+    zustellenMail(g.konto, { ordner = 'gesendet', vonName = name, vonAdresse = eigene, anAdresse = an, betreff = betreff, text = text })
+    local ziel = MySQL.scalar.await('SELECT konto FROM ds_handy_mailadressen WHERE adresse = ?', { an })
+    if ziel then
+        zustellenMail(ziel, { vonName = name, vonAdresse = eigene, anAdresse = an, betreff = betreff, text = text })
+    else
+        -- unzustellbar: Rückläufer wie bei einem echten Mailserver
+        SetTimeout(4000, function()
+            zustellenMail(g.konto, { vonName = 'Mail Delivery System', vonAdresse = 'mailer-daemon@' .. DOMAIN, betreff = 'Unzustellbar: ' .. betreff,
+                text = ('Ihre Nachricht an %s konnte nicht zugestellt werden: Die Adresse existiert nicht.\n\n--- Ursprüngliche Nachricht ---\n%s'):format(an, text) })
+        end)
+    end
+    return true
+end)
+
+AddEventHandler('playerDropped', function() letzteMail[source] = nil end)
+
+---Mail an einen Charakter (auch offline). Für andere Resources (Behörden, Arbeitgeber, Firmen).
+---@param citizenid string
+---@param von string|{ name: string, adresse?: string } Absender
+---@param betreff string
+---@param text string
+exports('Mail', function(citizenid, von, betreff, text)
+    if type(citizenid) ~= 'string' or citizenid == '' then return false end
+    local vonName, vonAdresse = von, nil
+    if type(von) == 'table' then vonName, vonAdresse = von.name, von.adresse end
+    return zustellenMail(citizenid, { vonName = vonName or 'Unbekannt', vonAdresse = vonAdresse, betreff = betreff, text = text }) ~= nil
+end)
+
+-- Kompatibilität: Qbox-Resources, die noch qb-phone-Mails schicken (z. B. qbx_truckrobbery)
+local function qbMail(citizenid, m)
+    if type(m) ~= 'table' or not citizenid then return end
+    local text = tostring(m.message or ''):gsub('<br%s*/?>', '\n'):gsub('<[^>]+>', '')
+    zustellenMail(citizenid, { vonName = m.sender or 'Unbekannt', betreff = m.subject or '(Kein Betreff)', text = text })
+end
+RegisterNetEvent('qb-phone:server:sendNewMail', function(m)
+    local cid = Handy.cidOf(source)
+    if letzteMail['qb' .. source] and os.time() - letzteMail['qb' .. source] < 5 then return end
+    letzteMail['qb' .. source] = os.time()
+    qbMail(cid, m)
+end)
+AddEventHandler('qb-phone:server:sendNewMailToOffline', function(citizenid, m) qbMail(citizenid, m) end)

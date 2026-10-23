@@ -21,12 +21,10 @@ local function charName(pd)
     return ('%s %s'):format(pd.charinfo.firstname, pd.charinfo.lastname)
 end
 
----Nachricht an den Charakter: als SMS an alle seine Handynummern (ds_handy), sonst npwd-Mail
+---Nachricht an den Charakter: als Mail ins Postfach (ds_handy, kommt auch offline an), sonst npwd-Mail
 local function mail(citizenid, sender, subject, message)
     if GetResourceState('ds_handy') == 'started' then
-        for _, nummer in ipairs(exports.ds_handy:GetNummern(citizenid) or {}) do
-            exports.ds_handy:Nachricht(sender, nummer, ('%s\n%s'):format(subject, message))
-        end
+        exports.ds_handy:Mail(citizenid, sender, subject, message)
         return
     end
     if GetResourceState('npwd_qbx_mail') ~= 'started' then return end

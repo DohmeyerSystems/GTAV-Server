@@ -100,7 +100,7 @@ handler.appMitteilung = (d) => {
     const m = d.mitteilung || {};
     if (!APPS[m.app]) return;
     S.mitteilungen.push({ app: m.app, titel: m.titel, text: m.text, zeit: 'jetzt' });
-    if (!(S.offen && aktuelleAnsicht === 'sperre')) mitteilung({ app: m.app, titel: m.titel, text: esc(m.text), stumm: m.stumm, dauer: 8000, ziel: m.app === 'kalender' ? APP_OEFFNEN.kalender : null });
+    if (!(S.offen && aktuelleAnsicht === 'sperre')) mitteilung({ app: m.app, titel: m.titel, text: esc(m.text), stumm: m.stumm, dauer: 8000, ziel: APP_OEFFNEN[m.app] || null });
     else neuZeichnen();
     if (!m.stumm) nachrichtenTon();
 };

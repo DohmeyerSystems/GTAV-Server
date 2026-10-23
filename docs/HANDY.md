@@ -198,7 +198,7 @@ Alle Apps außer den System-Apps (Telefon, Nachrichten, Kontakte, Einstellungen,
 |---|---|---|
 | 1 | App Store, Karten (jetzt im Store), Rechner, Uhr, Notizen, Kalender, Wetter | fertig |
 | 2 | Banking, Rechnungen | fertig |
-| 3 | Mail | geplant |
+| 3 | Mail | fertig |
 | 4 | Kamera, Fotos | geplant |
 
 Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der Store aus.
@@ -214,8 +214,18 @@ Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der S
 | Kalender | Monatsansicht, Termine mit Ort und Erinnerung als Mitteilung; **echte Uhrzeit**, damit Termine über Spieltage hinweg planbar sind (Tabelle `ds_handy_termine`) | – |
 | Banking | Girokonto und Firmenkonten mit Berechtigung (Renewed-Banking), Umsätze, Überweisen an Handynummer (Inhaber der SIM), Bürger-ID oder Firmenkonto; Empfänger muss in der Stadt sein | 0,2 MB je Abruf |
 | Rechnungen | offene Rechnungen und Bußgelder (`ds_billing`), bezahlen vom Girokonto (`exports.ds_billing:Bezahlen`) | 0,1 MB je Abruf |
+| Mail | Postfach je iFruit-Konto mit Adresse `vorname.nachname@eyefind.ls` (bei Doppelung mit Zahl). Lesen, Antworten, Schreiben an andere Spieler, Gesendet-Ordner, unzustellbare Mails kommen als Rückläufer zurück. Abzeichen mit ungelesenen Mails. Mails kommen auch an, wenn man offline ist oder die App (noch) nicht installiert hat | 0,05 MB je Abruf/Mail |
 | Wetter | aktuelles Wetter, Wind und Vorhersage aus Renewed-Weathersync; Temperatur aus Monat, Uhrzeit und Wetterlage (Klima von Los Angeles) | 0,1 MB je Abruf |
 
 Für die Vorhersage veröffentlicht ein Override von `Renewed-Weathersync/server/weather.lua` die Wetterliste als `GlobalState.ds_wettervorhersage`.
 
 Notizen und Termine bleiben beim Löschen der App erhalten (iFruit-Konto). Wecker gehören zum Gerät und werden beim Löschen der Uhr entfernt.
+
+### Mail für andere Resources
+
+```lua
+exports.ds_handy:Mail(citizenid, 'Los Santos Police Department', 'Betreff', 'Text')
+exports.ds_handy:Mail(citizenid, { name = 'Benny\'s', adresse = 'werkstatt@bennys.ls' }, 'Betreff', 'Text')
+```
+
+`ds_karriere` schickt Einladungen, Zusagen, Absagen und Beförderungen jetzt als Mail (vorher SMS). Alte qb-phone-Mails (`qb-phone:server:sendNewMail`, `…sendNewMailToOffline`, z. B. aus `qbx_truckrobbery`) landen ebenfalls im Postfach.

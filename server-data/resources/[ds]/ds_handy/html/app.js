@@ -74,6 +74,7 @@ const installiert = (k) => !!(E().apps && E().apps[k]);
 const STORE_APP = (k) => !!liste(S.cfg.apps).find((a) => a.key === k);
 const APP_OEFFNEN = {}; // [key] = () => {...} – eigene Startlogik einer App (apps/*.js)
 const TASTEN = {};      // [ansicht] = (event) => true, wenn die Taste verarbeitet wurde
+const BADGE = {};       // [app] = () => Zahl für das rote Abzeichen im Home-Bildschirm
 // Home-Raster: App Store, dann die installierten Apps in Installationsreihenfolge, laufende Downloads am Ende
 function homeApps() {
     const inst = Object.entries(E().apps || {}).filter(([k]) => APPS[k]).sort((a, b) => a[1] - b[1]).map(([k]) => k);
@@ -348,7 +349,7 @@ ANSICHTEN.home = () => {
         html: `<div class="widget"><div><div class="w-tag">${esc(TAGE[S.status.uhr.wochentag] || '')}</div><div class="w-gross">${S.status.uhr.tag}</div><div class="w-klein">${esc(MONATE[(S.status.uhr.monat || 0) % 12])}</div></div>
                 <div class="w-rechts"><div class="w-klein">${esc(sim ? nummerHuebsch(sim.nummer) : 'Keine SIM')}</div><div><div style="font-size:1.35em;font-weight:500">${esc(daten)}</div><div class="w-klein">${sim ? (sim.art === 'prepaid' ? `Guthaben ${esc(sim.guthabenText)}` : esc(sim.tarif)) : ''}</div></div></div></div>
             <div class="w-name">Mobilfunk</div>
-            <div class="raster">${homeApps().map((k) => (S.downloads[k] ? iconLaedt(k) : icon(k))).join('')}</div>
+            <div class="raster">${homeApps().map((k) => (S.downloads[k] ? iconLaedt(k) : icon(k, BADGE[k] ? BADGE[k]() : 0))).join('')}</div>
             <div class="seitenpunkte"><i></i></div>
             <div class="dock">${icon('telefon', S.verpasst)}${icon('nachrichten', ungelesen)}${icon('kontakte')}${icon('einstellungen')}</div>`,
     };
