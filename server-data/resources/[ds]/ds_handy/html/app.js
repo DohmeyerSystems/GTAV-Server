@@ -161,6 +161,7 @@ function vorhoeren(ton) { klingelnStart('vorschau', ton, 0.6); setTimeout(() => 
 // ------------------------------------------------------------------ Grundgerüst
 const app = $('#app');
 let aktuelleAnsicht = null;
+let ansichtSchluessel = null; // Ansicht + Tab: Scroll nur innerhalb desselben Tabs behalten
 
 function rendern(animation) {
     const top = S.stapel[S.stapel.length - 1];
@@ -168,17 +169,38 @@ function rendern(animation) {
     const fn = ANSICHTEN[top.name];
     const res = fn(top.p || {});
     if (aktuelleAnsicht === 'karten' && top.name !== 'karten') { karteZeigen(false); if (!S.navi) post('karte', { an: false }); }
+    // Neu zeichnen derselben Ansicht (z. B. Download fertig): Scrollposition behalten statt nach oben zu springen
+    const schluessel = `${top.name}|${(top.p && top.p.tab) || ''}`;
+    const scroll = !animation && ansichtSchluessel === schluessel ? scrollMerken(app.firstElementChild) : null;
     const el = document.createElement('div');
     el.className = `ansicht ${res.klasse || ''} ${animation || ''}`;
     el.innerHTML = res.html;
     app.innerHTML = '';
     app.appendChild(el);
+    if (scroll) scrollSetzen(el, scroll);
     aktuelleAnsicht = top.name;
+    ansichtSchluessel = schluessel;
     $('#wallpaper').classList.toggle('unscharf', !!res.unscharf);
     $('#statusleiste').classList.toggle('weiss', !!res.weiss);
     $('#homebar').style.display = res.ohneHomebar ? 'none' : '';
     if (res.nachher) res.nachher(el);
     island();
+}
+function scrollMerken(el) {
+    if (!el) return null;
+    const l = [];
+    const alle = el.querySelectorAll('*');
+    alle.forEach((x, i) => { if (x.scrollTop || x.scrollLeft) l.push({ i, k: x.className, top: x.scrollTop, left: x.scrollLeft }); });
+    return l.length ? l : null;
+}
+function scrollSetzen(el, l) {
+    const alle = el.querySelectorAll('*');
+    for (const s of l) {
+        // gleiche Stelle im neuen Inhalt, sonst erstes Element mit derselben Klasse
+        let x = alle[s.i];
+        if (!x || x.className !== s.k) x = [...alle].find((y) => y.className === s.k);
+        if (x) { x.scrollTop = s.top; x.scrollLeft = s.left; }
+    }
 }
 function oeffne(name, p = {}, animation = 'rein') { S.stapel.push({ name, p }); rendern(animation); }
 function ersetze(name, p = {}, animation = '') { S.stapel[S.stapel.length - 1] = { name, p }; rendern(animation); }
