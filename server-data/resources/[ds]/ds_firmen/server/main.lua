@@ -440,7 +440,18 @@ end)
 -- Gewerbeamt: freie Standorte, Kauf
 ---------------------------------------------------------------------------
 
-local function amGewerbeamt(src) return #(pedPos(src) - Config.Gewerbeamt.npc.coords.xyz) <= 5.0 end
+-- Ort: ingame per /firmenadmin gesetzt (KVP), sonst Config.Gewerbeamt.npc.coords
+local function gewerbeamtOrt()
+    local ok, v = pcall(json.decode, GetResourceKvpString('gewerbeamt') or '')
+    if ok and type(v) == 'table' and v.x then return vec4(v.x, v.y, v.z, v.w or 0.0) end
+    return Config.Gewerbeamt.npc.coords
+end
+do
+    local o = gewerbeamtOrt()
+    GlobalState.ds_firmen_gewerbeamt = { x = o.x, y = o.y, z = o.z, w = o.w }
+end
+
+local function amGewerbeamt(src) return #(pedPos(src) - gewerbeamtOrt().xyz) <= 5.0 end
 
 local function standortFrei(s)
     for _, f in pairs(firmen) do if f.standort == s.id then return false end end
@@ -1015,6 +1026,16 @@ lib.callback.register('ds_firmen:server:adminListe', function(src)
     for k, t in pairs(Config.Typen) do typen[#typen + 1] = { value = k, label = t.label, preis = t.preis, pacht = t.pacht } end
     table.sort(typen, function(a, b) return a.label < b.label end)
     return { standorte = list, typen = typen }
+end)
+
+lib.callback.register('ds_firmen:server:adminGewerbeamt', function(src)
+    if not istAdmin(src) then return false, 'Nicht erlaubt.' end
+    local ped = GetPlayerPed(src)
+    local c = GetEntityCoords(ped)
+    local o = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ped) }
+    SetResourceKvp('gewerbeamt', json.encode(o))
+    GlobalState.ds_firmen_gewerbeamt = o
+    return true, 'Gewerbeamt hierher verlegt (Mitarbeiter schaut in deine Blickrichtung).'
 end)
 
 lib.callback.register('ds_firmen:server:adminAnlegen', function(src, d)

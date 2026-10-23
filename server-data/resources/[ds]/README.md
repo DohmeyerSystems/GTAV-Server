@@ -393,7 +393,7 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 
 ## Firmen in Spielerhand (`ds_firmen`)
 
-**Gründen:** Im **Gewerbeamt** (Rathaus Rockford Hills, neben dem Arbeitsamt) stehen alle freien Standorte mit Kaufpreis und Wochenpacht. Dort Wegpunkt setzen oder direkt kaufen: Kaufpreis + $250 Gewerbeanmeldung, Firmenname frei wählbar. Pro Charakter gibt es eine Firma (als Inhaber **oder** Mitarbeiter).
+**Gründen:** Im **Gewerbeamt** (Rathaus Rockford Hills, neben dem Arbeitsamt) stehen alle freien Standorte mit Kaufpreis und Wochenpacht. Dort Wegpunkt setzen oder direkt kaufen: Kaufpreis + $250 Gewerbeanmeldung, Firmenname frei wählbar. Pro Charakter gibt es eine Firma (als Inhaber **oder** Mitarbeiter). Den Ort des Gewerbeamts setzt das Team ingame: `/firmenadmin` → „Gewerbeamt hier hinstellen“ (NPC steht dann an der eigenen Position und blickt in die eigene Richtung).
 
 **Firmenarten:**
 

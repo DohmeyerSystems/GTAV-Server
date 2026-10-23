@@ -432,38 +432,47 @@ local function gewerbeamt()
     lib.showContext('ds_firma_gewerbeamt')
 end
 
-do
-    local npc = Config.Gewerbeamt.npc
-    local ped
-    lib.points.new({
-        coords = npc.coords.xyz, distance = 40.0,
+-- Ort aus GlobalState (ingame per /firmenadmin gesetzt), sonst aus der Config
+local gw = { punkte = {}, blip = nil, ped = nil, shown = false }
+
+local function gewerbeamtBauen()
+    for _, p in ipairs(gw.punkte) do p:remove() end
+    gw.punkte = {}
+    if gw.ped and DoesEntityExist(gw.ped) then exports.ox_target:removeLocalEntity(gw.ped) DeleteEntity(gw.ped) end
+    gw.ped = nil
+    if gw.shown then lib.hideTextUI() gw.shown = false end
+    if gw.blip then RemoveBlip(gw.blip) end
+    local o = GlobalState.ds_firmen_gewerbeamt
+    local c = o and vec4(o.x, o.y, o.z, o.w or 0.0) or Config.Gewerbeamt.npc.coords
+    local model = Config.Gewerbeamt.npc.model
+    gw.punkte[1] = lib.points.new({
+        coords = c.xyz, distance = 40.0,
         onEnter = function()
-            local hash = lib.requestModel(npc.model)
-            ped = CreatePed(4, hash, npc.coords.x, npc.coords.y, npc.coords.z - 1.0, npc.coords.w, false, true)
+            local hash = lib.requestModel(model)
+            gw.ped = CreatePed(4, hash, c.x, c.y, c.z - 1.0, c.w, false, true)
             SetModelAsNoLongerNeeded(hash)
-            FreezeEntityPosition(ped, true)
-            SetEntityInvincible(ped, true)
-            SetBlockingOfNonTemporaryEvents(ped, true)
-            TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
-            exports.ox_target:addLocalEntity(ped, { { name = 'ds_firma_gewerbeamt', icon = 'fa-solid fa-file-signature', label = 'Gewerbeamt', distance = 3.0, onSelect = function() CreateThread(gewerbeamt) end } })
+            FreezeEntityPosition(gw.ped, true)
+            SetEntityInvincible(gw.ped, true)
+            SetBlockingOfNonTemporaryEvents(gw.ped, true)
+            TaskStartScenarioInPlace(gw.ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
+            exports.ox_target:addLocalEntity(gw.ped, { { name = 'ds_firma_gewerbeamt', icon = 'fa-solid fa-file-signature', label = 'Gewerbeamt', distance = 3.0, onSelect = function() CreateThread(gewerbeamt) end } })
         end,
         onExit = function()
-            if ped and DoesEntityExist(ped) then exports.ox_target:removeLocalEntity(ped) DeleteEntity(ped) end
-            ped = nil
+            if gw.ped and DoesEntityExist(gw.ped) then exports.ox_target:removeLocalEntity(gw.ped) DeleteEntity(gw.ped) end
+            gw.ped = nil
         end,
     })
-    local shown = false
-    lib.points.new({
-        coords = npc.coords.xyz, distance = 3.0,
+    gw.punkte[2] = lib.points.new({
+        coords = c.xyz, distance = 3.0,
         nearby = function(self)
             local show = self.currentDistance < 2.2 and not cache.vehicle
-            if show and not shown then lib.showTextUI('[E] Gewerbeamt', { icon = 'file-signature' }) shown = true end
-            if not show and shown then lib.hideTextUI() shown = false end
+            if show and not gw.shown then lib.showTextUI('[E] Gewerbeamt', { icon = 'file-signature' }) gw.shown = true end
+            if not show and gw.shown then lib.hideTextUI() gw.shown = false end
             if show and IsControlJustReleased(0, 38) then CreateThread(gewerbeamt) end
         end,
-        onExit = function() if shown then lib.hideTextUI() shown = false end end,
+        onExit = function() if gw.shown then lib.hideTextUI() gw.shown = false end end,
     })
-    local b = AddBlipForCoord(npc.coords.x, npc.coords.y, npc.coords.z)
+    local b = AddBlipForCoord(c.x, c.y, c.z)
     SetBlipSprite(b, Config.Gewerbeamt.blip.sprite)
     SetBlipColour(b, Config.Gewerbeamt.blip.color)
     SetBlipScale(b, 0.75)
@@ -471,7 +480,11 @@ do
     BeginTextCommandSetBlipName('STRING')
     AddTextComponentSubstringPlayerName(Config.Gewerbeamt.label)
     EndTextCommandSetBlipName(b)
+    gw.blip = b
 end
+
+gewerbeamtBauen()
+AddStateBagChangeHandler('ds_firmen_gewerbeamt', 'global', function() SetTimeout(200, gewerbeamtBauen) end)
 
 ---------------------------------------------------------------------------
 -- Team: Standorte verwalten (/firmenadmin)
@@ -529,6 +542,9 @@ adminMenue = function()
     local d = lib.callback.await('ds_firmen:server:adminListe', false)
     if not d then return notify('Keine Berechtigung.', 'error') end
     local options = {
+        { title = 'Gewerbeamt hier hinstellen', description = 'Mitarbeiter (NPC) und Blip an deine Position, Blick in deine Richtung', icon = 'file-signature', onSelect = function()
+            antwort(call('adminGewerbeamt'))
+        end },
         { title = 'Neuen Standort hier anlegen', description = 'Alle Punkte werden auf deine Position gesetzt – danach einzeln verschieben', icon = 'plus', onSelect = function()
             local typen = {}
             for _, t in ipairs(d.typen) do typen[#typen + 1] = { value = t.value, label = ('%s (%s / %s pro Woche)'):format(t.label, money(t.preis), money(t.pacht)) } end
@@ -557,4 +573,6 @@ AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for id in pairs(punkte) do punkteEntfernen(id) end
     for _, b in pairs(blips) do RemoveBlip(b) end
+    if gw.ped and DoesEntityExist(gw.ped) then DeleteEntity(gw.ped) end
+    if gw.shown then lib.hideTextUI() end
 end)
