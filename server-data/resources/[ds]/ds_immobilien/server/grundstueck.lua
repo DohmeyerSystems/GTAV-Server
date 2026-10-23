@@ -99,6 +99,17 @@ lib.callback.register('ds_immo:server:torEntfernen', function(src, id, i)
     return true, 'Tor ist wieder ein normales Tor (immer offen).'
 end)
 
+-- Manche Spiel-Tore (z. B. Schiebetore an NPC-Häusern) reagieren spiegelverkehrt – je Tor umschaltbar
+lib.callback.register('ds_immo:server:torUmkehren', function(src, id, i)
+    local o = objekt(id)
+    if not o or not darfGrundstueck(src, o) then return false, 'Nicht erlaubt.' end
+    local t = gs(o).tore[tonumber(i) or 0]
+    if not t then return false, 'Tor nicht gefunden.' end
+    t.umgekehrt = not t.umgekehrt or nil
+    aendern(o)
+    return true, t.umgekehrt and 'Richtung umgekehrt – prüfe jetzt: „abgeschlossen“ muss physisch zu sein.' or 'Richtung wieder normal.'
+end)
+
 lib.callback.register('ds_immo:server:torSchalten', function(src, id, i)
     local o = objekt(id)
     if not o or not I.hatSchluessel(src, o) then return false, 'Du hast keinen Schlüssel.' end

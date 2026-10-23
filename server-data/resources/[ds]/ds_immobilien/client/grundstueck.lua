@@ -234,9 +234,10 @@ local function torAnmelden(id, i, t)
 end
 
 ---Zustand durchsetzen: zu = verriegelt und geschlossen, offen = entriegelt und aufgehalten (Schiebetore fahren auf)
+---Bei „umgekehrt“ (spiegelverkehrt reagierende Spiel-Tore) werden die Befehle getauscht
 local function torAnwenden(e)
     local h = e.hash
-    if e.t.zu then
+    if e.t.zu ~= (e.t.umgekehrt == true) then
         DoorSystemSetHoldOpen(h, false)
         DoorSystemSetOpenRatio(h, 0.0, false, true)
         DoorSystemSetDoorState(h, 1, false, true)
@@ -335,11 +336,23 @@ torMenue = function(id)
     local opts = {}
     for i, t in ipairs(o.tore or {}) do
         local d = #(GetEntityCoords(cache.ped) - vec3(t.x, t.y, t.z))
-        opts[#opts + 1] = { title = ('Tor %d – %s'):format(i, t.zu and 'abgeschlossen' or 'offen'), description = ('%.0f m entfernt · Klicken: austragen'):format(d),
-            icon = t.zu and 'lock' or 'lock-open', onSelect = function()
-                if lib.alertDialog({ header = 'Tor austragen?', content = 'Es ist dann ein normales Tor, das jeder öffnen kann.', cancel = true, centered = true }) ~= 'confirm' then return end
-                local ok, msg = lib.callback.await('ds_immo:server:torEntfernen', false, id, i)
-                notify(msg, ok and 'success' or 'error')
+        opts[#opts + 1] = { title = ('Tor %d – %s'):format(i, t.zu and 'abgeschlossen' or 'offen'),
+            description = ('%.0f m entfernt%s'):format(d, t.umgekehrt and ' · Richtung umgekehrt' or ''),
+            icon = t.zu and 'lock' or 'lock-open', arrow = true, onSelect = function()
+                lib.registerContext({ id = 'ds_immo_tor', title = ('Tor %d'):format(i), menu = 'ds_immo_tore', options = {
+                    { title = 'Richtung umkehren', icon = 'right-left',
+                        description = 'Falls das Tor offen steht, obwohl es „abgeschlossen“ meldet (manche Schiebetore reagieren spiegelverkehrt).',
+                        onSelect = function()
+                            local ok, msg = lib.callback.await('ds_immo:server:torUmkehren', false, id, i)
+                            notify(msg, ok and 'success' or 'error')
+                        end },
+                    { title = 'Austragen', icon = 'trash', description = 'Wird wieder ein normales Tor, das jeder öffnen kann.', onSelect = function()
+                        if lib.alertDialog({ header = 'Tor austragen?', content = 'Es ist dann ein normales Tor, das jeder öffnen kann.', cancel = true, centered = true }) ~= 'confirm' then return end
+                        local ok, msg = lib.callback.await('ds_immo:server:torEntfernen', false, id, i)
+                        notify(msg, ok and 'success' or 'error')
+                    end },
+                } })
+                lib.showContext('ds_immo_tor')
             end }
     end
     if #opts == 0 then opts[1] = { title = 'Noch keine Tore eingerichtet', disabled = true } end
