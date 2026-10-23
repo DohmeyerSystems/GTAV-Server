@@ -215,7 +215,11 @@ end
 ---------------------------------------------------------------------------
 
 local function garageRegistrieren(o)
-    if not o.garage or not started('qbx_garages') then return end
+    if not started('qbx_garages') then return end
+    if not o.garage or not objekte[o.id] then -- entfernt: bei qbx_garages abmelden (Markierungen weg; Override)
+        pcall(function() exports.qbx_garages:UnregisterGarage(('immo_%d'):format(o.id)) end)
+        return
+    end
     local g = o.garage
     exports.qbx_garages:RegisterGarage(('immo_%d'):format(o.id), {
         label = ('Garage: %s'):format(o.name),
@@ -866,6 +870,7 @@ lib.callback.register('ds_immo:server:loeschen', function(src, id)
     if not o or not darfVerwalten(src) then return false, 'Nicht erlaubt.' end
     if o.besitzer then return false, 'Nur freie Objekte können gelöscht werden.' end
     objekte[o.id] = nil
+    garageRegistrieren(o)
     MySQL.query.await('DELETE FROM ds_immobilien WHERE id = ?', { o.id })
     MySQL.query.await('DELETE FROM ds_immo_moebel WHERE immo_id = ?', { o.id })
     TriggerClientEvent('ds_immo:client:entfernt', -1, o.id)

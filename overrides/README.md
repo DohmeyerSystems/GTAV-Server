@@ -71,3 +71,4 @@ Regeln:
 | `[standalone]/Renewed-Weathersync/server/weather.lua` | Wetterliste zusätzlich als `GlobalState.ds_wettervorhersage` ({ weather, ab, wind }, ca. 12 h) | Vorhersage in der Wetter-App (`ds_handy`) |
 | `[standalone]/Renewed-Banking/server/main.lua` (`darfKonto`) | Abheben/Überweisen von Firmen-/Gemeinschaftskonten nur mit Berechtigung (wie in `initalizeBanking`), gesperrte Konten blockiert; Privatkonto ist immer das eigene | Sicherheitslücke: jeder Client konnte z. B. vom Konto `police` abheben |
 | `[qbx]/qbx_hud/client/main.lua` | HUD aus, solange `LocalPlayer.state.ds_hudAus` gesetzt ist | Kamera-App (`ds_handy`): kein HUD im Sucher und auf Fotos |
+| `[qbx]/qbx_garages/server/main.lua`, `client/main.lua` | Export `UnregisterGarage`; Zonen/Blips je Garage gemerkt und beim erneuten Registrieren bzw. Abmelden entfernt | `ds_immobilien`: verlegte oder entfernte Garagen ließen die alten Markierungen stehen |

@@ -42,6 +42,15 @@ end
 
 exports('RegisterGarage', registerGarage)
 
+---[ds_immobilien] Garage wieder abmelden (z. B. Garage am Haus entfernt); Markierungen verschwinden bei allen
+---@param name string
+local function unregisterGarage(name)
+    if not Garages[name] then return end
+    Garages[name] = nil
+    TriggerClientEvent('qbx_garages:client:garageUnregistered', -1, name)
+end
+exports('UnregisterGarage', unregisterGarage)
+
 ---Sets the vehicle's garage. It is the caller's responsibility to make sure the vehicle is not currently spawned in the world, or else this may have no effect.
 ---@param vehicleId integer
 ---@param garageName string

@@ -272,11 +272,29 @@ end
 ---@param garage GarageConfig
 ---@param accessPoint AccessPoint
 ---@param accessPointIndex integer
+-- [ds_immobilien] Zonen/Blips je Garage merken, damit sie beim Verlegen oder Entfernen verschwinden
+local garagenTeile = {} -- [garageName] = { zonen = { {haupt, innen = {}} }, blips = {} }
+
+local function garageAbbauen(name)
+    local t = garagenTeile[name]
+    if not t then return end
+    for _, z in ipairs(t.zonen) do
+        for _, i in pairs(z.innen) do if i then i:remove() end end
+        if z.haupt then z.haupt:remove() end
+    end
+    for _, b in ipairs(t.blips) do RemoveBlip(b) end
+    garagenTeile[name] = nil
+    lib.hideTextUI()
+end
+
 local function createZones(garageName, garage, accessPoint, accessPointIndex)
+    local eintrag = { innen = {} }
+    garagenTeile[garageName] = garagenTeile[garageName] or { zonen = {}, blips = {} }
+    table.insert(garagenTeile[garageName].zonen, eintrag)
     CreateThread(function()
         accessPoint.dropPoint = accessPoint.dropPoint or accessPoint.spawn
         local dropZone, coordsZone
-        lib.zones.sphere({
+        eintrag.haupt = lib.zones.sphere({
             coords = accessPoint.coords,
             radius = 15,
             onEnter = function()
@@ -300,6 +318,7 @@ local function createZones(garageName, garage, accessPoint, accessPointIndex)
                         end,
                         debug = config.debugPoly
                     })
+                    eintrag.innen.drop = dropZone
                 end
                 coordsZone = lib.zones.sphere({
                     coords = accessPoint.coords,
@@ -324,6 +343,7 @@ local function createZones(garageName, garage, accessPoint, accessPointIndex)
                     end,
                     debug = config.debugPoly
                 })
+                eintrag.innen.coords = coordsZone
             end,
             onExit = function()
                 if dropZone then
@@ -332,6 +352,7 @@ local function createZones(garageName, garage, accessPoint, accessPointIndex)
                 if coordsZone then
                     coordsZone:remove()
                 end
+                eintrag.innen = {}
             end,
             inside = function()
                 if accessPoint.dropPoint then
@@ -356,15 +377,18 @@ local function createBlips(garageInfo, accessPoint)
     BeginTextCommandSetBlipName('STRING')
     AddTextComponentSubstringPlayerName(accessPoint.blip.name or garageInfo.label)
     EndTextCommandSetBlipName(blip)
+    return blip
 end
 
 local function createGarage(name, garage)
+    garageAbbauen(name) -- [ds_immobilien] neu registriert (z. B. verlegt): alte Zonen weg
     local accessPoints = garage.accessPoints
     for i = 1, #accessPoints do
         local accessPoint = accessPoints[i]
 
         if accessPoint.blip then
-            createBlips(garage, accessPoint)
+            garagenTeile[name] = garagenTeile[name] or { zonen = {}, blips = {} }
+            table.insert(garagenTeile[name].blips, createBlips(garage, accessPoint))
         end
 
         createZones(name, garage, accessPoint, i)
@@ -381,6 +405,8 @@ end
 RegisterNetEvent('qbx_garages:client:garageRegistered', function(name, garage)
     createGarage(name, garage)
 end)
+
+RegisterNetEvent('qbx_garages:client:garageUnregistered', function(name) garageAbbauen(name) end) -- [ds_immobilien]
 
 AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
     createGarages()
