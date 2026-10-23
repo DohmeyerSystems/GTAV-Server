@@ -520,3 +520,22 @@ select.feld-voll option { background: var(--gruppe); }
 .mail-kopf .zeit { color: var(--text2); font-size: 0.72em; white-space: nowrap; }
 .mail-titel { font-size: 1.25em; font-weight: 700; margin: 0.8em 0 0.6em; }
 .mail-text { white-space: pre-wrap; line-height: 1.45; font-size: 0.95em; word-wrap: break-word; }
+
+/* Kamera + Fotos */
+.g-kamera { background: linear-gradient(180deg, #d1d1d6, #8e8e93); }
+.g-kamera svg { color: #1c1c1e !important; }
+.g-fotos { background: #fff; }
+.app-icon .ico.g-fotos svg { width: 2.8em; height: 2.8em; }
+#handy.kamera-modus { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.foto-raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.15em; }
+.foto-kachel { aspect-ratio: 1; background: var(--gruppe2); overflow: hidden; cursor: pointer; }
+.foto-kachel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-kachel img:not([src]) { visibility: hidden; }
+.foto-ansicht { background: #000; color: #fff; }
+.foto-gross { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.foto-gross img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.foto-gross img:not([src]) { visibility: hidden; }
+.foto-leiste { display: flex; justify-content: space-around; padding: 0.9em 0.6em 2.4em; background: rgba(28,28,30,0.9); font-size: 0.9em; }
+.blase.foto { padding: 0.2em; background: transparent !important; cursor: pointer; max-width: 70%; }
+.blase.foto img { display: block; width: 100%; min-width: 9em; min-height: 6em; border-radius: 1em; background: var(--gruppe2); }
+#wallpaper[style*="background-image"] { background-size: cover !important; background-position: center !important; }

@@ -9,6 +9,8 @@ local prop
 local tippt = false
 local taschenlampe = false
 local powerbankSlot
+local kamera       -- { selfie } solange die Kamera-App aktiv ist
+local kameraEnde   -- (vorab deklariert, unten definiert)
 
 local function notify(msg, kind) lib.notify({ title = Config.Modell, description = msg, type = kind or 'inform' }) end
 
@@ -133,6 +135,7 @@ end
 local geschlossenAm = 0
 
 local function schliessen()
+    if kamera then kameraEnde() end
     if not offen then return end
     offen, tippt, geschlossenAm = false, false, GetGameTimer()
     fokus(false)
@@ -143,7 +146,7 @@ end
 local function steuerungSperren()
     CreateThread(function()
         while offen do
-            if not tippt then
+            if not tippt and not kamera then
                 DisableControlAction(0, 1, true)   -- Umsehen
                 DisableControlAction(0, 2, true)
                 DisableControlAction(0, 24, true)  -- Angriff
@@ -374,6 +377,7 @@ local ERLAUBT = {
     appLaden = true, appFertig = true, appLoeschen = true, appDaten = true, notizen = true, notiz = true, termine = true, termin = true, wecker = true,
     bankEmpfaenger = true, rechnungen = true, rechnungZahlen = true,
     mails = true, mailUngelesen = true, mailAktion = true, mailSenden = true,
+    fotos = true, fotoBild = true, fotoVorschau = true, fotoLoeschen = true, fotoSichern = true, fotoSenden = true,
 }
 
 RegisterNUICallback('server', function(d, cb)
@@ -448,8 +452,75 @@ RegisterNUICallback('lampe', function(d, cb)
     cb(1)
 end)
 
+---------------------------------------------------------------------------
+-- Kamera-App: GTA-Handykamera (Selfie mit ↑), Foto über screencapture (Server)
+---------------------------------------------------------------------------
+
+local function selfie(an) Citizen.InvokeNative(0x2491A93618B7D838, an) end -- CELL_CAM_ACTIVATE_SELFIE_MODE
+
+kameraEnde = function()
+    if not kamera then return end
+    kamera = nil
+    lib.hideTextUI()
+    selfie(false)
+    CellCamActivate(false, false)
+    DestroyMobilePhone()
+    SendNUIMessage({ aktion = 'kameraModus', an = false })
+    if offen then fokus(true) haltung() end
+end
+
+local KAMERA_HILFE = '[Enter / Linksklick] Foto  \n[↑] Selfie  \n[Rücktaste] Zurück'
+
+local function fotoMachen()
+    if kamera.blitz then return end
+    kamera.blitz = true
+    lib.hideTextUI()
+    Wait(60)
+    PlaySoundFrontend(-1, 'Camera_Shoot', 'Phone_Soundset_Franklin', true)
+    local ok, ergebnis = lib.callback.await('ds_handy:server:fotoAufnehmen', false, strasse())
+    if not kamera then return end
+    kamera.blitz = false
+    lib.showTextUI(KAMERA_HILFE)
+    if ok then
+        SendNUIMessage({ aktion = 'fotoNeu', id = ergebnis })
+        notify('Foto gespeichert.', 'success')
+    elseif ergebnis then
+        notify(ergebnis, 'error')
+    end
+end
+
+local function kameraStart()
+    if kamera or not offen then return end
+    kamera = { selfie = false }
+    SendNUIMessage({ aktion = 'kameraModus', an = true })
+    SetNuiFocus(false, false)
+    propAus()
+    ClearPedSecondaryTask(cache.ped)
+    CreateMobilePhone(0)
+    CellCamActivate(true, true)
+    lib.showTextUI(KAMERA_HILFE)
+    CreateThread(function()
+        while kamera do
+            HideHudAndRadarThisFrame()
+            for _, c in ipairs({ 24, 25, 140, 141, 142, 257, 263, 37, 199, 200, 177 }) do DisableControlAction(0, c, true) end
+            if IsControlJustPressed(0, 172) then -- Pfeil hoch
+                kamera.selfie = not kamera.selfie
+                selfie(kamera.selfie)
+            elseif IsControlJustPressed(0, 176) or IsDisabledControlJustPressed(0, 24) then -- Enter / Linksklick
+                CreateThread(fotoMachen)
+            elseif IsDisabledControlJustPressed(0, 177) or IsDisabledControlJustPressed(0, 200) or gesperrt() or (akku or 0) <= 0 then
+                kameraEnde()
+            end
+            Wait(0)
+        end
+    end)
+end
+
+RegisterNUICallback('kamera', function(_, cb) cb(1) kameraStart() end)
+
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
+    if kamera then kameraEnde() end
     if offen then SetNuiFocus(false, false) end
     propAus()
 end)

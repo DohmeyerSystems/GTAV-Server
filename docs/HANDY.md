@@ -199,7 +199,7 @@ Alle Apps außer den System-Apps (Telefon, Nachrichten, Kontakte, Einstellungen,
 | 1 | App Store, Karten (jetzt im Store), Rechner, Uhr, Notizen, Kalender, Wetter | fertig |
 | 2 | Banking, Rechnungen | fertig |
 | 3 | Mail | fertig |
-| 4 | Kamera, Fotos | geplant |
+| 4 | Kamera, Fotos | fertig |
 
 Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der Store aus.
 
@@ -215,6 +215,8 @@ Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der S
 | Banking | Girokonto und Firmenkonten mit Berechtigung (Renewed-Banking), Umsätze, Überweisen an Handynummer (Inhaber der SIM), Bürger-ID oder Firmenkonto; Empfänger muss in der Stadt sein | 0,2 MB je Abruf |
 | Rechnungen | offene Rechnungen und Bußgelder (`ds_billing`), bezahlen vom Girokonto (`exports.ds_billing:Bezahlen`) | 0,1 MB je Abruf |
 | Mail | Postfach je iFruit-Konto mit Adresse `vorname.nachname@eyefind.ls` (bei Doppelung mit Zahl). Lesen, Antworten, Schreiben an andere Spieler, Gesendet-Ordner, unzustellbare Mails kommen als Rückläufer zurück. Abzeichen mit ungelesenen Mails. Mails kommen auch an, wenn man offline ist oder die App (noch) nicht installiert hat | 0,05 MB je Abruf/Mail |
+| Kamera | echte GTA-Handykamera ohne HUD und Handy im Bild: [Enter]/Linksklick Foto, [↑] Selfie, [Rücktaste] zurück. Aufnahme über `screencapture` (WebP, max. 1280 × 720) | – |
+| Fotos | Mediathek im iFruit-Konto (Tabelle `ds_handy_fotos`, max. 200 Fotos), Vorschaubilder werden einmal im Handy erzeugt. Senden per iMessage (kein SMS/MMS), als Hintergrundbild, löschen; empfangene Fotos im Chat ansehen und in die eigene Mediathek sichern | 1 MB je gesendetem Foto |
 | Wetter | aktuelles Wetter, Wind und Vorhersage aus Renewed-Weathersync; Temperatur aus Monat, Uhrzeit und Wetterlage (Klima von Los Angeles) | 0,1 MB je Abruf |
 
 Für die Vorhersage veröffentlicht ein Override von `Renewed-Weathersync/server/weather.lua` die Wetterliste als `GlobalState.ds_wettervorhersage`.
@@ -229,3 +231,7 @@ exports.ds_handy:Mail(citizenid, { name = 'Benny\'s', adresse = 'werkstatt@benny
 ```
 
 `ds_karriere` schickt Einladungen, Zusagen, Absagen und Beförderungen jetzt als Mail (vorher SMS). Alte qb-phone-Mails (`qb-phone:server:sendNewMail`, `…sendNewMailToOffline`, z. B. aus `qbx_truckrobbery`) landen ebenfalls im Postfach.
+
+### Speicherbedarf Fotos
+
+Ein Foto hat ca. 100–250 KB (WebP). Bei 200 Fotos je Konto sind das bis zu ~50 MB je Spieler in der Datenbank. Bei Bedarf `MAX_FOTOS` in `server/apps.lua` senken. Die Datenbank-Sicherung (`scripts/backup-db.sh`) wird entsprechend größer.

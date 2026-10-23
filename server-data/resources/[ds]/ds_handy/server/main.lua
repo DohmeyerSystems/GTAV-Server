@@ -385,7 +385,7 @@ AddEventHandler('playerDropped', function() sitzung[source] = nil end)
 -- Einstellungen, Code, Akku
 ---------------------------------------------------------------------------
 
-local EINSTELLBAR = { flugmodus = 'boolean', nichtStoeren = 'boolean', lautlos = 'boolean', dunkel = 'boolean', anonym = 'boolean', hintergrund = 'number', klingelton = 'number', helligkeit = 'number' }
+local EINSTELLBAR = { flugmodus = 'boolean', nichtStoeren = 'boolean', lautlos = 'boolean', dunkel = 'boolean', anonym = 'boolean', hintergrund = 'number', klingelton = 'number', helligkeit = 'number', hintergrundFoto = 'number' }
 
 lib.callback.register('ds_handy:server:einstellung', function(src, key, wert)
     local item, meta, g = gueltigeSitzung(src)
@@ -1059,5 +1059,5 @@ Handy = {
     sitzung = gueltigeSitzung, netz = netz, simVon = simVon, datenVerfuegbar = datenVerfuegbar, datenVerbrauchen = datenVerbrauchen,
     geraetSpeichern = geraetSpeichern, cidOf = cidOf, charName = charName, notify = notify, log = log,
     nachNummer = nachNummer, sims = sims, erreichbar = erreichbar, handysVon = handysVon, geraet = geraet,
-    simInfo = simInfo, klingelnAn = klingelnAn, enc = enc, dec = dec,
+    simInfo = simInfo, klingelnAn = klingelnAn, enc = enc, dec = dec, zustellen = zustellen, nummerFormat = nummerFormat,
 }

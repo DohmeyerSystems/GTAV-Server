@@ -515,3 +515,119 @@ RegisterNetEvent('qb-phone:server:sendNewMail', function(m)
     qbMail(cid, m)
 end)
 AddEventHandler('qb-phone:server:sendNewMailToOffline', function(citizenid, m) qbMail(citizenid, m) end)
+
+---------------------------------------------------------------------------
+-- Kamera und Fotos: Aufnahme über screencapture (WebP, max. 1280 × 720), gespeichert im iFruit-Konto
+---------------------------------------------------------------------------
+
+local MAX_FOTOS = 200
+
+MySQL.ready(function()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_handy_fotos` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `konto` varchar(50) NOT NULL,
+            `bild` longtext NOT NULL,
+            `vorschau` mediumtext DEFAULT NULL,
+            `ort` varchar(120) DEFAULT NULL,
+            `zeit` int(11) NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `konto` (`konto`, `zeit`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end)
+
+local function istBild(d, max) return type(d) == 'string' and d:sub(1, 11) == 'data:image/' and #d <= max end
+local letztesFoto = {}
+
+lib.callback.register('ds_handy:server:fotoAufnehmen', function(src, ort)
+    local item, meta, g = mitApp(src, 'kamera')
+    if not item then return false, meta end
+    if GetResourceState('screencapture') ~= 'started' then return false, 'Kamera nicht verfügbar.' end
+    if letztesFoto[src] and GetGameTimer() - letztesFoto[src] < 1500 then return false end
+    letztesFoto[src] = GetGameTimer()
+    local anzahl = MySQL.scalar.await('SELECT COUNT(*) FROM ds_handy_fotos WHERE konto = ?', { g.konto }) or 0
+    if anzahl >= MAX_FOTOS then return false, ('Speicher voll (%d Fotos). Lösche alte Fotos.'):format(MAX_FOTOS) end
+    local p, fertig = promise.new(), false
+    local function ende(data) if not fertig then fertig = true p:resolve(data) end end
+    exports.screencapture:serverCapture(src, { encoding = 'webp', maxWidth = 1280, maxHeight = 720 }, ende)
+    SetTimeout(15000, function() ende(nil) end)
+    local data = Citizen.Await(p)
+    if not istBild(data, 3 * 1024 * 1024) then return false, 'Foto konnte nicht gespeichert werden.' end
+    local id = MySQL.insert.await('INSERT INTO ds_handy_fotos (konto, bild, ort, zeit) VALUES (?, ?, ?, ?)',
+        { g.konto, data, type(ort) == 'string' and ort:sub(1, 120) or nil, os.time() })
+    return id ~= nil, id
+end)
+
+lib.callback.register('ds_handy:server:fotos', function(src)
+    local item, _, g = mitApp(src, 'fotos')
+    if not item then return {} end
+    return MySQL.query.await('SELECT id, vorschau, ort, zeit FROM ds_handy_fotos WHERE konto = ? ORDER BY zeit DESC, id DESC LIMIT ?', { g.konto, MAX_FOTOS }) or {}
+end)
+
+---Darf das Gerät das Foto sehen? (eigenes Konto oder per Nachricht an/von der eigenen Nummer bekommen)
+local function fotoZugriff(src, id)
+    local item, meta, g = Handy.sitzung(src)
+    if not item then return end
+    local f = MySQL.single.await('SELECT id, konto, bild, ort, zeit FROM ds_handy_fotos WHERE id = ?', { tonumber(id) })
+    if not f then return end
+    if f.konto == g.konto then return f, true, g end
+    local s = Handy.simVon(meta)
+    if s and MySQL.scalar.await('SELECT id FROM ds_handy_nachrichten WHERE text = ? AND (an = ? OR von = ?) LIMIT 1', { ('[foto:%d]'):format(f.id), s.nummer, s.nummer }) then
+        return f, false, g
+    end
+end
+
+lib.callback.register('ds_handy:server:fotoBild', function(src, id)
+    local f, eigen = fotoZugriff(src, id)
+    if not f then return false end
+    return true, f.bild, eigen, f.ort, f.zeit
+end)
+
+lib.callback.register('ds_handy:server:fotoVorschau', function(src, id, data)
+    local item, _, g = mitApp(src, 'fotos')
+    if not item or not istBild(data, 80000) then return false end
+    MySQL.update('UPDATE ds_handy_fotos SET vorschau = ? WHERE id = ? AND konto = ?', { data, tonumber(id), g.konto })
+    return true
+end)
+
+lib.callback.register('ds_handy:server:fotoLoeschen', function(src, id)
+    local item, _, g = mitApp(src, 'fotos')
+    if not item then return false end
+    MySQL.update.await('DELETE FROM ds_handy_fotos WHERE id = ? AND konto = ?', { tonumber(id), g.konto })
+    if g.einstellungen.hintergrundFoto == tonumber(id) then g.einstellungen.hintergrundFoto = 0 Handy.geraetSpeichern(g) end
+    return true
+end)
+
+-- Empfangenes Foto in die eigene Mediathek übernehmen
+lib.callback.register('ds_handy:server:fotoSichern', function(src, id)
+    local f, eigen, g = fotoZugriff(src, id)
+    if not f or eigen then return false end
+    if not apps(g).fotos then return false, 'Fotos ist nicht installiert – im App Store laden.' end
+    local anzahl = MySQL.scalar.await('SELECT COUNT(*) FROM ds_handy_fotos WHERE konto = ?', { g.konto }) or 0
+    if anzahl >= MAX_FOTOS then return false, 'Speicher voll.' end
+    MySQL.insert.await('INSERT INTO ds_handy_fotos (konto, bild, ort, zeit) VALUES (?, ?, ?, ?)', { g.konto, f.bild, f.ort, os.time() })
+    return true
+end)
+
+-- Foto per iMessage senden (nur mit mobilen Daten oder WLAN – per SMS geht kein Foto)
+lib.callback.register('ds_handy:server:fotoSenden', function(src, id, an)
+    local f, eigen = fotoZugriff(src, id)
+    local item, meta, g = Handy.sitzung(src)
+    if not f or not eigen or not item then return false end
+    if g.einstellungen.flugmodus then return false, 'Flugmodus ist an.' end
+    local s, fehler = Handy.simVon(meta)
+    if not s then return false, fehler end
+    an = Handy.nummerFormat(an)
+    if #an < 3 or Config.Notruf[an] then return false, 'Ungültige Nummer.' end
+    local ok, grund = internet(src, meta, g, Config.AppDaten.foto or 1, 'Nachrichten')
+    if not ok then return false, ('Fotos gehen nur per iMessage: %s'):format(grund) end
+    local zeit = os.time()
+    local text = ('[foto:%d]'):format(f.id)
+    local mid = MySQL.insert.await("INSERT INTO ds_handy_nachrichten (von, an, text, art, zeit) VALUES (?, ?, ?, 'imsg', ?)", { s.nummer, an, text, zeit })
+    local n = { id = mid, von = s.nummer, an = an, text = text, art = 'imsg', zeit = zeit }
+    Handy.zustellen(an, n)
+    return true, n
+end)
+
+AddEventHandler('playerDropped', function() letztesFoto[source] = nil end)
