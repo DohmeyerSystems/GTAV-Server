@@ -106,9 +106,32 @@ Object.assign(aktionen, {
     },
 });
 
-// Kamera-Modus: Handy ausblenden, solange die Spielkamera aktiv ist
-handler.kameraModus = (d) => { $('#handy').classList.toggle('kamera-modus', !!d.an); };
-handler.fotoNeu = (d) => { if (d.id) FOTOS.liste.unshift({ id: d.id, zeit: Math.floor(Date.now() / 1000) }); };
+// Kamera-Modus: Handy ausblenden, Vollbild-Sucher zeigen (Bedienung über Tasten im Spiel)
+const MIMIK_NAMEN = ['Neutral', 'Lächeln', 'Wütend', 'Gestresst'];
+handler.kameraModus = (d) => {
+    const ku = $('#kamera-ui');
+    $('#handy').classList.toggle('kamera-modus', !!d.an);
+    ku.classList.toggle('aus', !d.an);
+    ku.classList.toggle('selfie', !!d.selfie);
+    ku.querySelector('.ku-mimik').textContent = '';
+    ku.querySelector('.ku-hilfe').innerHTML = d.selfie
+        ? '<b>Enter</b> / <b>Klick</b> Auslösen · <b>↑</b> Rückkamera · <b>1–4</b> Mimik · <b>Rücktaste</b> Zurück'
+        : '<b>Enter</b> / <b>Klick</b> Auslösen · <b>↑</b> Selfie · <b>Maus</b> Ausrichten · <b>Rücktaste</b> Zurück';
+    const letztes = FOTOS.liste[0];
+    if (d.an && letztes) fotoBildHolen(letztes.id).then((x) => { if (x) ku.querySelector('.ku-vorschau img').src = x.bild; });
+};
+handler.kameraUI = (d) => {
+    const ku = $('#kamera-ui');
+    ku.classList.toggle('versteckt', !d.sichtbar);
+    if (d.blitz) { ku.classList.remove('blitzt'); void ku.offsetWidth; ku.classList.add('blitzt'); }
+};
+handler.kameraMimik = (d) => { $('#kamera-ui .ku-mimik').textContent = MIMIK_NAMEN[d.index - 1] || ''; };
+handler.fotoNeu = async (d) => {
+    if (!d.id) return;
+    FOTOS.liste.unshift({ id: d.id, zeit: Math.floor(Date.now() / 1000) });
+    const x = await fotoBildHolen(d.id);
+    if (x) { const img = $('#kamera-ui .ku-vorschau img'); img.src = x.bild; img.parentElement.classList.remove('neu'); void img.offsetWidth; img.parentElement.classList.add('neu'); }
+};
 
 // Hintergrundbild aus der Mediathek
 const hintergrundOhneFoto = hintergrund;

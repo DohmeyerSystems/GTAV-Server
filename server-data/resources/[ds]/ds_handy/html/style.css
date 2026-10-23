@@ -539,3 +539,32 @@ select.feld-voll option { background: var(--gruppe); }
 .blase.foto { padding: 0.2em; background: transparent !important; cursor: pointer; max-width: 70%; }
 .blase.foto img { display: block; width: 100%; min-width: 9em; min-height: 6em; border-radius: 1em; background: var(--gruppe2); }
 #wallpaper[style*="background-image"] { background-size: cover !important; background-position: center !important; }
+
+/* Kamera-Sucher (Vollbild) */
+#kamera-ui { position: fixed; inset: 0; pointer-events: none; color: #fff; font-family: Inter, sans-serif; z-index: 50; }
+#kamera-ui.aus, #kamera-ui.versteckt { display: none; }
+.ku-oben { position: absolute; top: 0; left: 0; right: 0; height: 5.5vh; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: space-between; padding: 0 3vw; font-size: 1.6vh; font-weight: 600; letter-spacing: 0.08em; }
+.ku-modus { color: #ffd60a; }
+.ku-raster { position: absolute; top: 5.5vh; bottom: 14vh; left: 0; right: 0; }
+.ku-raster i { position: absolute; background: rgba(255,255,255,0.22); }
+.ku-raster i:nth-child(1), .ku-raster i:nth-child(2) { top: 0; bottom: 0; width: 1px; }
+.ku-raster i:nth-child(1) { left: 33.33%; } .ku-raster i:nth-child(2) { left: 66.66%; }
+.ku-raster i:nth-child(3), .ku-raster i:nth-child(4) { left: 0; right: 0; height: 1px; }
+.ku-raster i:nth-child(3) { top: 33.33%; } .ku-raster i:nth-child(4) { top: 66.66%; }
+.ku-mimik { position: absolute; top: 7.5vh; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.5); border-radius: 1em; padding: 0.3em 0.9em; font-size: 1.5vh; }
+.ku-mimik:empty { display: none; }
+.ku-unten { position: absolute; bottom: 0; left: 0; right: 0; height: 14vh; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: space-between; padding: 0 12vw 2vh; }
+.ku-vorschau { width: 6vh; height: 6vh; border-radius: 0.8vh; overflow: hidden; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.8); }
+.ku-vorschau img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ku-vorschau img:not([src]) { visibility: hidden; }
+.ku-vorschau.neu { animation: ku-neu 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+@keyframes ku-neu { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.ku-ausloeser { width: 8vh; height: 8vh; border-radius: 50%; border: 0.55vh solid #fff; display: flex; align-items: center; justify-content: center; }
+.ku-ausloeser i { width: 6.4vh; height: 6.4vh; border-radius: 50%; background: #fff; }
+.ku-wechsel { width: 6vh; height: 6vh; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 3vh; }
+#kamera-ui.selfie .ku-wechsel { background: rgba(255,214,10,0.35); }
+.ku-hilfe { position: absolute; bottom: 1vh; left: 0; right: 0; text-align: center; font-size: 1.25vh; opacity: 0.8; }
+.ku-hilfe b { background: rgba(255,255,255,0.18); border-radius: 0.3em; padding: 0 0.35em; font-weight: 600; }
+.ku-blitzlicht { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#kamera-ui.blitzt .ku-blitzlicht { animation: ku-blitz 0.35s ease-out; }
+@keyframes ku-blitz { from { opacity: 0.85; } to { opacity: 0; } }

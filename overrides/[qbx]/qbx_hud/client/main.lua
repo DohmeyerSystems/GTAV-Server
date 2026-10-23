@@ -639,7 +639,7 @@ CreateThread(function()
             if LocalPlayer.state.proximity then
                 voice = LocalPlayer.state.proximity.distance
             end
-            if IsPauseMenuActive() then
+            if IsPauseMenuActive() or LocalPlayer.state.ds_hudAus then -- [ds_handy] Kamera blendet das HUD aus
                 show = false
             end
             if not (cache.vehicle and not IsThisModelABicycle(cache.vehicle)) then

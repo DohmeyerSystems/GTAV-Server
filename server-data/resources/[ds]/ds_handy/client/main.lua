@@ -453,37 +453,78 @@ RegisterNUICallback('lampe', function(d, cb)
 end)
 
 ---------------------------------------------------------------------------
--- Kamera-App: GTA-Handykamera (Selfie mit ↑), Foto über screencapture (Server)
+-- Kamera-App wie im Story-Modus: Vollbild-Sucher (iFruit-Oberfläche in der NUI), Selfie mit ↑.
+-- Andere Spieler sehen die Figur das Handy hochhalten (Animation + Handy-Requisite, synchronisiert).
 ---------------------------------------------------------------------------
 
 local function selfie(an) Citizen.InvokeNative(0x2491A93618B7D838, an) end -- CELL_CAM_ACTIVATE_SELFIE_MODE
 
+-- Haltung beim Fotografieren für andere Spieler: erste vorhandene Animation nehmen
+local FOTO_ANIMS = {
+    { 'amb@world_human_tourist_mobile@male@base', 'base' }, -- Tourist fotografiert mit dem Handy
+    { 'cellphone@', 'cellphone_photo_idle' },
+    { 'cellphone@', 'cellphone_text_read_base' },
+}
+local MIMIK = { 'mood_normal_1', 'mood_happy_1', 'mood_angry_1', 'mood_stressed_1' }
+
+local function fotoHaltung(an)
+    if not an then
+        for _, a in ipairs(FOTO_ANIMS) do StopAnimTask(cache.ped, a[1], a[2], 2.0) end
+        return
+    end
+    for _, a in ipairs(FOTO_ANIMS) do
+        if DoesAnimDictExist(a[1]) then
+            local dict = lib.requestAnimDict(a[1])
+            if GetAnimDuration(dict, a[2]) > 0 then
+                TaskPlayAnim(cache.ped, dict, a[2], 3.0, 3.0, -1, 49, 0, false, false, false)
+                RemoveAnimDict(dict)
+                return
+            end
+            RemoveAnimDict(dict)
+        end
+    end
+end
+
+local function kameraUmschalten(selfieAn)
+    kamera.selfie = selfieAn
+    selfie(selfieAn)
+    if selfieAn then
+        -- Selfie: die Figur hält das Handy selbst (GTA-Selfie-Arm), eigene Requisite/Animation würden doppelt erscheinen
+        fotoHaltung(false)
+        propAus()
+    else
+        ClearFacialIdleAnimOverride(cache.ped)
+        propAn()
+        fotoHaltung(true)
+    end
+    SendNUIMessage({ aktion = 'kameraModus', an = true, selfie = selfieAn })
+end
+
 kameraEnde = function()
     if not kamera then return end
     kamera = nil
-    lib.hideTextUI()
+    LocalPlayer.state:set('ds_hudAus', false, false)
     selfie(false)
     CellCamActivate(false, false)
     DestroyMobilePhone()
+    fotoHaltung(false)
+    ClearFacialIdleAnimOverride(cache.ped)
     SendNUIMessage({ aktion = 'kameraModus', an = false })
-    if offen then fokus(true) haltung() end
+    if offen then fokus(true) haltung() else propAus() end
 end
-
-local KAMERA_HILFE = '[Enter / Linksklick] Foto  \n[↑] Selfie  \n[Rücktaste] Zurück'
 
 local function fotoMachen()
     if kamera.blitz then return end
     kamera.blitz = true
-    lib.hideTextUI()
-    Wait(60)
     PlaySoundFrontend(-1, 'Camera_Shoot', 'Phone_Soundset_Franklin', true)
+    SendNUIMessage({ aktion = 'kameraUI', sichtbar = false }) -- Sucher-Oberfläche nicht mit aufs Foto
+    Wait(0) Wait(0)
     local ok, ergebnis = lib.callback.await('ds_handy:server:fotoAufnehmen', false, strasse())
     if not kamera then return end
     kamera.blitz = false
-    lib.showTextUI(KAMERA_HILFE)
+    SendNUIMessage({ aktion = 'kameraUI', sichtbar = true, blitz = ok == true })
     if ok then
         SendNUIMessage({ aktion = 'fotoNeu', id = ergebnis })
-        notify('Foto gespeichert.', 'success')
     elseif ergebnis then
         notify(ergebnis, 'error')
     end
@@ -492,24 +533,29 @@ end
 local function kameraStart()
     if kamera or not offen then return end
     kamera = { selfie = false }
-    SendNUIMessage({ aktion = 'kameraModus', an = true })
+    LocalPlayer.state:set('ds_hudAus', true, false) -- qbx_hud (Override) blendet sich aus
     SetNuiFocus(false, false)
-    propAus()
-    ClearPedSecondaryTask(cache.ped)
     CreateMobilePhone(0)
     CellCamActivate(true, true)
-    lib.showTextUI(KAMERA_HILFE)
+    kameraUmschalten(false)
     CreateThread(function()
         while kamera do
             HideHudAndRadarThisFrame()
-            for _, c in ipairs({ 24, 25, 140, 141, 142, 257, 263, 37, 199, 200, 177 }) do DisableControlAction(0, c, true) end
-            if IsControlJustPressed(0, 172) then -- Pfeil hoch
-                kamera.selfie = not kamera.selfie
-                selfie(kamera.selfie)
+            for _, c in ipairs({ 24, 25, 140, 141, 142, 257, 263, 37, 199, 200, 177, 157, 158, 160, 164 }) do DisableControlAction(0, c, true) end
+            if IsControlJustPressed(0, 172) then -- Pfeil hoch: Selfie / Rückkamera
+                kameraUmschalten(not kamera.selfie)
             elseif IsControlJustPressed(0, 176) or IsDisabledControlJustPressed(0, 24) then -- Enter / Linksklick
                 CreateThread(fotoMachen)
             elseif IsDisabledControlJustPressed(0, 177) or IsDisabledControlJustPressed(0, 200) or gesperrt() or (akku or 0) <= 0 then
                 kameraEnde()
+            elseif kamera.selfie then
+                -- Mimik beim Selfie: 1 neutral, 2 lächeln, 3 wütend, 4 gestresst
+                for i, taste in ipairs({ 157, 158, 160, 164 }) do
+                    if IsDisabledControlJustPressed(0, taste) then
+                        SetFacialIdleAnimOverride(cache.ped, MIMIK[i], 0)
+                        SendNUIMessage({ aktion = 'kameraMimik', index = i })
+                    end
+                end
             end
             Wait(0)
         end
