@@ -146,6 +146,7 @@ local function spawnen(immo, m)
     SetModelAsNoLongerNeeded(hash)
     SetEntityRotation(obj, m.rot.x + 0.0, m.rot.y + 0.0, m.rot.z + 0.0, 2, true)
     FreezeEntityPosition(obj, true)
+    SetEntityAsMissionEntity(obj, true, true) -- Script-Möbel von Welt-Objekten unterscheidbar (z. B. öffentliche Grills in ds_alltag)
     exports.ox_target:addLocalEntity(obj, zielOptionen(immo, m))
     return { entity = obj, daten = m }
 end

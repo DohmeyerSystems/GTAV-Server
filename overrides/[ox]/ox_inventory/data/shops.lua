@@ -17,6 +17,12 @@ return {
 			{ name = 'donut', price = 2 },
 			{ name = 'schokoriegel', price = 1 },
 			{ name = 'beer', price = 2 },
+			-- [ds_alltag] Zutaten zum Kochen
+			{ name = 'ei', price = 1 }, { name = 'milch', price = 3 }, { name = 'butter', price = 4 }, { name = 'mehl', price = 3 }, { name = 'zucker', price = 3 },
+			{ name = 'nudeln', price = 2 }, { name = 'reis', price = 3 }, { name = 'kartoffeln', price = 3 }, { name = 'zwiebel', price = 1 },
+			{ name = 'tomate', price = 1 }, { name = 'paprika', price = 2 }, { name = 'salat', price = 2 }, { name = 'kaese', price = 1 },
+			{ name = 'broetchen', price = 1 }, { name = 'hackfleisch', price = 4 }, { name = 'haehnchen', price = 6 }, { name = 'speck', price = 3 },
+			{ name = 'wuerstchen', price = 1 }, { name = 'steak', price = 12 },
 			{ name = 'pflaster', price = 3 }, -- [ds_koerper] Erste Hilfe
 			{ name = 'verband', price = 6 },
 			{ name = 'kuehlpack', price = 4 },

@@ -102,7 +102,15 @@ for food, params in pairs(config.consumables.food) do
         if not exports.ox_inventory:RemoveItem(source, item.name, 1, nil, item.slot) then return end
 
         local sustenance = math.random(params.min, params.max)
-        relieveStress(source, params.stressRelief.min, params.stressRelief.max)
+        -- [ds_alltag] Selbst gekochtes Essen: Qualität (1–3 Sterne) in den Metadaten wirkt auf Sättigung und Stress
+        local q = item.metadata and tonumber(item.metadata.qualitaet)
+        if q then
+            sustenance = math.floor(sustenance * (({ 0.85, 1.0, 1.2 })[q] or 1.0))
+            if q >= 3 then relieveStress(source, params.stressRelief.min + 2, params.stressRelief.max + 4)
+            else relieveStress(source, params.stressRelief.min, params.stressRelief.max) end
+        else
+            relieveStress(source, params.stressRelief.min, params.stressRelief.max)
+        end
 
         addHunger(source, sustenance)
     end)

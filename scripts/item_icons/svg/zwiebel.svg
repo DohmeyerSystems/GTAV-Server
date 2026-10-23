@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="zw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fcd9a8"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<path d="M128 46 q-10 20 -6 34 q-62 18 -62 72 q0 56 68 58 q68 -2 68 -58 q0 -54 -62 -72 q4 -14 -6 -34z" fill="url(#zw)"/><path d="M128 84 q-36 40 0 124 M128 84 q36 40 0 124" stroke="#92400e" stroke-opacity=".45" stroke-width="3" fill="none"/>
+</svg>

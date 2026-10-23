@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+</defs>
+<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<g transform="rotate(-12 128 128)"><path d="M40 92 q44 -16 88 0 t88 0 v22 q-44 -16 -88 0 t-88 0z" fill="url(#sp)"/><path d="M40 100 q44 -16 88 0 t88 0" stroke="#fde2e4" stroke-width="5" fill="none"/><path d="M40 126 q44 -16 88 0 t88 0 v22 q-44 -16 -88 0 t-88 0z" fill="url(#sp)"/><path d="M40 134 q44 -16 88 0 t88 0" stroke="#fde2e4" stroke-width="5" fill="none"/><path d="M40 160 q44 -16 88 0 t88 0 v22 q-44 -16 -88 0 t-88 0z" fill="url(#sp)"/><path d="M40 168 q44 -16 88 0 t88 0" stroke="#fde2e4" stroke-width="5" fill="none"/></g>
+</svg>

@@ -4,6 +4,8 @@
 local function prop(model, pos, rot)
     return { model = model, bone = 18905, pos = pos or { x = 0.13, y = 0.05, z = 0.02 }, rot = rot or { x = -50.0, y = 16.0, z = 60.0 } }
 end
+-- [ds_alltag] Teller in der linken Hand (Gerichte)
+local TELLER = { model = 'prop_cs_plate_01', bone = 60309, pos = { x = 0.05, y = 0.03, z = -0.02 }, rot = { x = -70.0, y = 0.0, z = 0.0 } }
 local DRINK_CAN = { model = 'prop_ecola_can', bone = 28422, pos = { x = 0.0, y = 0.0, z = 0.0 }, rot = { x = 0.0, y = 0.0, z = 0.0 } }
 local CUP_ANIM = { clip = 'idle_c', dict = 'amb@world_human_drinking@coffee@male@idle_a', flag = 49 }
 local CUP = { model = 'p_amb_coffeecup_01', bone = 28422, pos = { x = 0.0, y = 0.0, z = 0.0 }, rot = { x = 0.0, y = 0.0, z = 0.0 } }
@@ -24,6 +26,15 @@ return {
             pommes = { min = 18, max = 25, prop = prop('prop_food_bs_chips'), stressRelief = { min = 1, max = 3 } },
             donut = { min = 10, max = 15, prop = prop('prop_amb_donut'), stressRelief = { min = 2, max = 5 } },
             schokoriegel = { min = 6, max = 10, prop = prop('prop_choc_ego'), stressRelief = { min = 2, max = 5 } },
+            -- [ds_alltag] selbst gekocht (Qualität über Metadaten, siehe server.lua)
+            burger = { min = 40, max = 50, prop = prop('prop_cs_burger_01'), stressRelief = { min = 2, max = 4 } },
+            ruehrei = { min = 28, max = 35, prop = TELLER, stressRelief = { min = 1, max = 3 } },
+            pfannkuchen = { min = 30, max = 38, prop = TELLER, stressRelief = { min = 2, max = 4 } },
+            spaghetti_bolognese = { min = 55, max = 68, prop = TELLER, stressRelief = { min = 2, max = 5 } },
+            bratkartoffeln = { min = 45, max = 55, prop = TELLER, stressRelief = { min = 2, max = 4 } },
+            haehnchen_reis = { min = 55, max = 65, prop = TELLER, stressRelief = { min = 2, max = 4 } },
+            steak_gegrillt = { min = 60, max = 72, prop = TELLER, stressRelief = { min = 3, max = 6 } },
+            verkohltes_essen = { min = 4, max = 8, prop = TELLER, stressRelief = { min = -6, max = -2 } },
         },
 
         drink = {

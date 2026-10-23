@@ -129,6 +129,8 @@ Config.Ausstattung = {
     waschbecken = { label = 'Waschbecken', icon = 'hands-bubbles', funktion = 'waschbecken' },
     dusche = { label = 'Dusche', icon = 'shower', funktion = 'dusche' },
     badewanne = { label = 'Badewanne', icon = 'bath', funktion = 'badewanne' },
+    -- Küche (ds_alltag): vor den Herd stellen und ihn ansehen
+    herd = { label = 'Herd', icon = 'fire-burner', funktion = 'herd' },
 }
 
 -- Möbelhaus (NPC; dort ohne Liefergebühr). Standort ingame mit /moebelhaus setzen (Admin), sonst diese Werte
@@ -196,7 +198,7 @@ Config.Moebel = {
     -- Küche
     { key = 'kuehlschrank', label = 'Kühlschrank', kat = 'kueche', model = 'prop_fridge_01', preis = 800, lager = { slots = 15, gewicht = 30000 } },
     { key = 'kuehlschrank_gross', label = 'Side-by-Side-Kühlschrank', kat = 'kueche', model = 'prop_fridge_03', preis = 1600, lager = { slots = 25, gewicht = 50000 } },
-    { key = 'herd', label = 'Herd', kat = 'kueche', model = 'prop_cooker_03', preis = 650 },
+    { key = 'herd', label = 'Herd', kat = 'kueche', model = 'prop_cooker_03', preis = 650, funktion = 'herd' },
     { key = 'mikrowelle', label = 'Mikrowelle', kat = 'kueche', model = 'prop_micro_01', preis = 120 },
     { key = 'kaffeemaschine', label = 'Kaffeemaschine', kat = 'kueche', model = 'prop_coffee_mac_02', preis = 250 },
     { key = 'toaster', label = 'Toaster', kat = 'kueche', model = 'prop_toaster_01', preis = 40 },
@@ -246,8 +248,8 @@ Config.Moebel = {
     { key = 'bild_gross', label = 'Leinwand groß (160×90)', kat = 'bild', bild = { 1.6, 0.9 }, preis = 180 },
     { key = 'bild_xxl', label = 'Wandbild XXL (240×135)', kat = 'bild', bild = { 2.4, 1.35 }, preis = 300 },
     -- Garten
-    { key = 'grill', label = 'Grill', kat = 'garten', model = 'prop_bbq_1', preis = 450, garten = true },
-    { key = 'grill_gas', label = 'Gasgrill', kat = 'garten', model = 'prop_bbq_5', preis = 900, garten = true },
+    { key = 'grill', label = 'Grill', kat = 'garten', model = 'prop_bbq_1', preis = 450, garten = true, funktion = 'grill' },
+    { key = 'grill_gas', label = 'Gasgrill', kat = 'garten', model = 'prop_bbq_5', preis = 900, garten = true, funktion = 'grill' },
     { key = 'liege', label = 'Sonnenliege', kat = 'garten', model = 'prop_patio_lounger1', preis = 250, garten = true },
     { key = 'liege_tisch', label = 'Liege-Beistelltisch', kat = 'garten', model = 'prop_patio_lounger1_table', preis = 80, garten = true },
     { key = 'sonnenschirm', label = 'Sonnenschirm', kat = 'garten', model = 'prop_parasol_01', preis = 180, garten = true },

@@ -519,7 +519,7 @@ Ausführlich: `docs/HANDY.md` (Plan, Umsetzung Phase 1).
 - [ ] Am Flughafen: [E] am Mietwagen-Mitarbeiter und am wartenden Taxi; irgendwo an der Straße `/taxi` → Winken → Taxi hält; an einem Bushaltestellen-Häuschen [E] Fahrplan → Bus kommt
 - [ ] [E] am Geldautomaten öffnet das Konto; Bankschalter; Getränkeautomat; auf eine Parkbank setzen und mit [E] aufstehen
 
-## ds_alltag – Körperpflege
+## ds_alltag – Körperpflege und Kochen
 
 - **Hygiene** (100 = frisch) sinkt ~0,35/Min., schneller beim Sprinten/Schwimmen. Unter 40 ein Hinweis, unter 20 **Fliegen** um die Figur (für alle sichtbar) und alle 5 Min. Stress +2.
 - **Blase** (0 = leer) steigt ~0,5/Min. und je Getränk +12. Ab 70 Hinweis, ab 90 kein Sprinten, bei 100 ein Malheur (Blase leer, Hygiene auf 10).
@@ -527,4 +527,11 @@ Ausführlich: `docs/HANDY.md` (Plan, Umsetzung Phase 1).
 - **Aktionen** (Target-Auge): Toilette, Waschbecken (+15, max. 70), Dusche (100, Stress −10, Blut/Schmutz weg), Badewanne (100, Stress −25).
 - **Wohnungen:** gekaufte Toilette/Waschbecken/Spüle/Dusche/Badewanne; in möblierten Innenräumen mit `/ausstattung` die vorhandenen Bad-Möbel setzen (vor Toilette/Waschbecken stellen und es ansehen; in Dusche/Wanne hineinstellen, Blick nach draußen).
 - **Öffentlich:** `/alltag` (Team) setzt Toiletten ($1) und Duschen ($5) an der eigenen Position, z. B. in Läden, Tankstellen, Krankenhaus, Fitnessstudio, Strand.
-- Exporte: `Benutzen(art, ort)`, `Werte(src)`, `Setzen(src, hygiene, blase)`.
+- Exporte: `Benutzen(art, ort)`, `Kochen(geraet, ort)` (Client), `Werte(src)`, `Setzen(src, hygiene, blase)`.
+
+**Kochen**
+- **Wo:** gekaufter Herd (Möbel), Herd per `/ausstattung` in möblierten Innenräumen, Grill/Gasgrill im Garten, **öffentliche Grills** in der Welt (`prop_bbq_*`, z. B. Strand/Parks).
+- **Rezepte** (`Config.Rezepte`): Rührei mit Speck, Pfannkuchen (2 Portionen), Spaghetti Bolognese (2), Bratkartoffeln (2), Hähnchen mit Reis, Steak mit Ofenkartoffel, Burger, Hotdog, Käsetoast. Die Zutaten verkauft der 24/7. Pro Durchgang 1–4× (Zutaten entsprechend mehr).
+- **Minigame** in Schritten: *Schneiden* (Leertaste, wenn das Messer im Feld ist), *Rühren* (A/D abwechselnd, Balken im grünen Bereich), *Braten* (Leertaste halten = Hitze, im grünen Bereich halten, bei „Wenden!“ **E**), *Abschmecken* (Leertaste im richtigen Moment). Esc bricht ab (innerhalb von 8 s gibt es die Zutaten zurück).
+- **Ergebnis:** 1–3 Sterne in den Item-Metadaten (Beschreibung „★★☆ Selbst gekocht von …“). Wirkung beim Essen: 1★ 85 % Sättigung, 2★ 100 %, 3★ 120 % und zusätzlich Stressabbau. Zu lange zu heiß, verpasstes Wenden oder ein sehr schlechter Schnitt → **verkohltes Essen** (kaum sättigend, Stress +).
+- Der Server prüft Zutaten, Abstand zum Gerät (4 m) und Mindestdauer; die Punkte je Schritt kommen vom Client (beeinflussen nur die Qualität).

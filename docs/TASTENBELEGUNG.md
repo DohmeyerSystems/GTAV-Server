@@ -120,6 +120,15 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **TAB** | Inventar – der getragene Rucksack erscheint als drittes Fenster (rechts unten) | ds_rucksack |
 | **Rechtsklick** auf einen Rucksack im Kofferraum/Handschuhfach/Boden/Lager | Rucksack im dritten Fenster zeigen (Kofferraum bleibt offen) | ds_rucksack |
 
+## Kochen (Minigame)
+
+| Taste | Funktion | Quelle |
+|---|---|---|
+| Leertaste | Schneiden / Hitze (halten) / Abschmecken | ds_alltag |
+| A / D | Rühren (abwechselnd) | ds_alltag |
+| E | Wenden beim Braten | ds_alltag |
+| Esc | Abbrechen | ds_alltag |
+
 ## Immobilien
 
 | Taste | Funktion | Quelle |

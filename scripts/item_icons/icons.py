@@ -446,6 +446,52 @@ ICONS['powerbank'] = svg('''<g transform="rotate(-8 128 128)">
 <rect x="110" y="44" width="36" height="12" rx="4" fill="#1f2937"/>
 </g>''', lg('pb', '#3b3b46', '#111118', '1', '1'))
 
+# ---------- Kochen (ds_alltag) ----------
+def teller(inhalt, defs=''):
+    return svg('<ellipse cx="128" cy="150" rx="104" ry="58" fill="url(#tl)"/><ellipse cx="128" cy="146" rx="78" ry="40" fill="#e2e8f0"/>'
+        '<ellipse cx="128" cy="146" rx="78" ry="40" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>' + inhalt
+        + '<path d="M40 136 q88 -56 176 0" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none"/>',
+        lg('tl', '#ffffff', '#94a3b8') + defs)
+
+def packung(a, b, text, fenster=''):
+    return svg(f"""<g transform="rotate(-6 128 128)"><rect x="58" y="44" width="140" height="170" rx="14" fill="url(#pk)"/>
+<rect x="74" y="70" width="108" height="34" rx="8" fill="#fff" opacity=".9"/>
+<text x="128" y="94" text-anchor="middle" {FONT} font-size="20" font-weight="800" fill="{b}">{text}</text>{fenster}
+<rect x="58" y="44" width="140" height="56" rx="14" fill="url(#gloss)" opacity=".3"/></g>""", lg('pk', a, b))
+
+ICONS['ei'] = svg('<ellipse cx="128" cy="140" rx="56" ry="74" fill="url(#ei)"/><ellipse cx="108" cy="104" rx="16" ry="24" fill="#fff" opacity=".5"/>', rg('ei', '#fff7ed', '#d6a77a'))
+ICONS['nudeln'] = packung('#fde68a', '#b45309', 'SPAGHETTI', ''.join(f'<rect x="{86+i*10}" y="118" width="4" height="80" rx="2" fill="#f59e0b"/>' for i in range(9)))
+ICONS['reis'] = packung('#e0f2fe', '#0f766e', 'REIS', ''.join(f'<ellipse cx="{90+(i%6)*15}" cy="{130+(i//6)*18}" rx="5" ry="3" fill="#f8fafc" stroke="#94a3b8"/>' for i in range(24)))
+ICONS['haehnchen'] = svg('<rect x="40" y="100" width="176" height="92" rx="20" fill="#e5e7eb"/><path d="M70 150 q20 -46 90 -36 q36 8 30 36 q-6 30 -60 30 q-56 0 -60 -30z" fill="url(#hh)"/>'
+    '<ellipse cx="120" cy="134" rx="34" ry="10" fill="#fff" opacity=".35"/>', rg('hh', '#fecdd3', '#e88f8f'))
+ICONS['zwiebel'] = svg('<path d="M128 46 q-10 20 -6 34 q-62 18 -62 72 q0 56 68 58 q68 -2 68 -58 q0 -54 -62 -72 q4 -14 -6 -34z" fill="url(#zw)"/>'
+    '<path d="M128 84 q-36 40 0 124 M128 84 q36 40 0 124" stroke="#92400e" stroke-opacity=".45" stroke-width="3" fill="none"/>', rg('zw', '#fcd9a8', '#b45309'))
+ICONS['paprika'] = svg('<path d="M128 70 q-70 -10 -70 60 q0 70 40 78 q20 4 30 -10 q10 14 30 10 q40 -8 40 -78 q0 -70 -70 -60z" fill="url(#pa)"/>'
+    '<path d="M128 70 q0 -20 18 -30" stroke="#15803d" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="96" cy="112" rx="12" ry="24" fill="#fff" opacity=".35"/>', rg('pa', '#f87171', '#991b1b'))
+ICONS['speck'] = svg('<g transform="rotate(-12 128 128)">' + ''.join(f'<path d="M40 {92+i*34} q44 -16 88 0 t88 0 v22 q-44 -16 -88 0 t-88 0z" fill="url(#sp)"/><path d="M40 {100+i*34} q44 -16 88 0 t88 0" stroke="#fde2e4" stroke-width="5" fill="none"/>' for i in range(3)) + '</g>',
+    lg('sp', '#f87171', '#b91c1c'))
+ICONS['butter'] = svg('<path d="M48 150 l80 -40 l80 40 l-80 40z" fill="#fef3c7"/><path d="M48 150 v28 l80 40 v-28z" fill="url(#bu1)"/><path d="M208 150 v28 l-80 40 v-28z" fill="url(#bu2)"/>'
+    '<text x="128" y="158" text-anchor="middle" ' + FONT + ' font-size="20" font-weight="800" fill="#b45309">BUTTER</text>', lg('bu1', '#fde68a', '#f59e0b') + lg('bu2', '#fcd34d', '#d97706'))
+ICONS['steak'] = svg('<rect x="40" y="100" width="176" height="92" rx="20" fill="#e5e7eb"/><path d="M66 146 q10 -42 78 -38 q52 4 46 40 q-6 34 -64 32 q-66 -2 -60 -34z" fill="url(#st)"/>'
+    '<path d="M86 140 q40 -20 84 4" stroke="#fde2e4" stroke-width="7" fill="none"/>', rg('st', '#f87171', '#7f1d1d'))
+
+ICONS['ruehrei'] = teller('<path d="M74 146 q14 -30 44 -22 q20 -16 42 0 q30 -4 30 22 q-4 22 -58 22 q-52 0 -58 -22z" fill="url(#re)"/>'
+    + ''.join(f'<circle cx="{90+i*18}" cy="{140+(i%2)*8}" r="3" fill="#15803d"/>' for i in range(5)), rg('re', '#fef08a', '#eab308'))
+ICONS['pfannkuchen'] = teller(''.join(f'<ellipse cx="128" cy="{150-i*9}" rx="62" ry="20" fill="url(#pf)" stroke="#b45309" stroke-opacity=".4"/>' for i in range(4))
+    + '<path d="M90 118 q38 18 76 0 q-6 20 -38 22 q-32 -2 -38 -22z" fill="#7c2d12" opacity=".8"/>', lg('pf', '#fde68a', '#d97706'))
+ICONS['spaghetti_bolognese'] = teller(''.join(f'<path d="M70 {146+i*3} q30 {-22+i*4} 58 0 t58 0" stroke="#fcd34d" stroke-width="5" fill="none"/>' for i in range(6))
+    + '<ellipse cx="128" cy="136" rx="36" ry="16" fill="url(#bo)"/>' + ''.join(f'<circle cx="{112+i*12}" cy="{132+(i%2)*6}" r="4" fill="#7f1d1d"/>' for i in range(3)), rg('bo', '#ef4444', '#7f1d1d'))
+ICONS['bratkartoffeln'] = teller(''.join(f'<ellipse cx="{82+(i%5)*23}" cy="{132+(i//5)*16}" rx="15" ry="10" fill="url(#bk)" stroke="#92400e" stroke-opacity=".5"/>' for i in range(10))
+    + ''.join(f'<rect x="{94+i*26}" y="{140-(i%2)*10}" width="12" height="6" rx="2" fill="#b91c1c"/>' for i in range(3)), rg('bk', '#fde68a', '#c2410c'))
+ICONS['haehnchen_reis'] = teller('<ellipse cx="104" cy="148" rx="40" ry="20" fill="#f8fafc" stroke="#cbd5e1"/>'
+    '<path d="M126 140 q10 -30 50 -22 q22 8 14 28 q-10 18 -40 16 q-28 -2 -24 -22z" fill="url(#hr)"/>'
+    '<rect x="96" y="128" width="10" height="6" rx="2" fill="#ef4444"/><rect x="112" y="150" width="10" height="6" rx="2" fill="#22c55e"/>', rg('hr', '#fbbf24', '#b45309'))
+ICONS['steak_gegrillt'] = teller('<path d="M74 146 q8 -34 66 -32 q44 2 40 32 q-4 26 -54 26 q-56 0 -52 -26z" fill="url(#sg)"/>'
+    + ''.join(f'<path d="M{92+i*20} 124 l-18 40" stroke="#1c0a00" stroke-width="5" stroke-linecap="round" opacity=".7"/>' for i in range(4))
+    + '<ellipse cx="176" cy="150" rx="18" ry="12" fill="#fde68a"/>', rg('sg', '#b45309', '#451a03'))
+ICONS['verkohltes_essen'] = teller('<path d="M80 148 q10 -30 50 -26 q40 -6 50 22 q0 22 -50 24 q-50 -2 -50 -20z" fill="url(#vk)"/>'
+    '<path d="M110 110 q-10 -20 6 -36 M140 108 q10 -22 -4 -40" stroke="#6b7280" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/>', rg('vk', '#44403c', '#0c0a09'))
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

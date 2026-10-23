@@ -1,0 +1,82 @@
+:root {
+    --a1: #7c5cff;
+    --a2: #22d3ee;
+    --a3: #ff5c8a;
+    --glass: rgba(255, 255, 255, .06);
+    --glass-2: rgba(255, 255, 255, .11);
+    --stroke: rgba(255, 255, 255, .14);
+    --text: #f4f6fb;
+    --muted: rgba(244, 246, 251, .6);
+    --bad: #ff5c6c;
+    --good: #3ee08f;
+    --warm: #ffb347;
+    --font: 'Outfit', 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: var(--font); color: var(--text); user-select: none; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.eyebrow { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
+
+#koch {
+    position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%); width: min(600px, 92vw);
+    padding: 20px 22px; border-radius: 24px; display: flex; flex-direction: column; gap: 14px;
+    background: linear-gradient(145deg, rgba(30, 24, 66, .94), rgba(10, 14, 32, .95));
+    border: 1px solid var(--stroke); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); animation: rise .35s both;
+}
+.kopf { display: flex; align-items: center; gap: 14px; }
+.kopf img { width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(135deg, rgba(124, 92, 255, .35), rgba(34, 211, 238, .18)); padding: 4px; }
+.kopf h1 { font-size: 20px; font-weight: 800; }
+#punkte { margin-left: auto; display: flex; gap: 6px; }
+#punkte i { width: 26px; height: 6px; border-radius: 99px; background: var(--glass-2); transition: .3s; }
+#punkte i.aktiv { background: linear-gradient(90deg, var(--a1), var(--a2)); }
+#punkte i.gut { background: var(--good); }
+#punkte i.mittel { background: var(--warm); }
+#punkte i.schlecht { background: var(--bad); }
+
+.schritt { padding: 16px; border-radius: 18px; background: var(--glass); border: 1px solid var(--stroke); display: flex; flex-direction: column; gap: 10px; }
+.schritt-kopf { display: flex; justify-content: space-between; align-items: baseline; }
+.schritt-kopf b { font-size: 16px; }
+#s-zeit { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+
+/* Balken (Schneiden, Abschmecken, Rühren) */
+.bahn { position: relative; height: 34px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--stroke); overflow: hidden; }
+.zone { position: absolute; top: 0; bottom: 0; border-radius: 10px; background: linear-gradient(90deg, rgba(62, 224, 143, .25), rgba(62, 224, 143, .55)); border: 1px solid rgba(62, 224, 143, .9); }
+.zone.kern { background: rgba(62, 224, 143, .7); border: 0; }
+.zeiger { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 12px rgba(255, 255, 255, .9); }
+.messer { position: absolute; top: 2px; font-size: 22px; margin-left: -12px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .7)); }
+.fuellung { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--a1), var(--a2)); border-radius: 10px; }
+.schnitte { display: flex; gap: 6px; }
+.schnitte i { flex: 1; height: 6px; border-radius: 99px; background: var(--glass-2); }
+.schnitte i.gut { background: var(--good); }
+.schnitte i.mittel { background: var(--warm); }
+.schnitte i.schlecht { background: var(--bad); }
+
+/* Braten: Hitze */
+.hitze { position: relative; height: 40px; border-radius: 12px; overflow: hidden; border: 1px solid var(--stroke);
+    background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 25%, #f59e0b 60%, #ef4444 85%, #7f1d1d 100%); }
+.hitze .zone { background: rgba(62, 224, 143, .35); border: 2px solid var(--good); }
+.hitze .rot { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(45deg, rgba(0, 0, 0, .25) 0 6px, transparent 6px 12px); }
+.pfanne { display: flex; align-items: center; gap: 12px; }
+.pfanne .garbalken { flex: 1; height: 8px; border-radius: 99px; background: var(--glass-2); overflow: hidden; }
+.pfanne .garbalken div { height: 100%; background: linear-gradient(90deg, var(--warm), var(--good)); }
+.flamme { font-size: 26px; transition: transform .1s; }
+.flamme.an { transform: scale(1.3); }
+.wenden { align-self: center; padding: 8px 18px; border-radius: 99px; font-weight: 800; background: linear-gradient(120deg, var(--a3), var(--warm)); animation: puls .5s infinite alternate; }
+
+#meldung { min-height: 20px; font-weight: 600; text-align: center; transition: .2s; }
+#meldung.gut { color: var(--good); }
+#meldung.mittel { color: var(--warm); }
+#meldung.schlecht { color: var(--bad); }
+
+.fuss { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; color: var(--muted); font-size: 13px; }
+kbd { display: inline-block; min-width: 26px; padding: 3px 8px; margin-right: 6px; border-radius: 8px; text-align: center; font-family: inherit; font-weight: 800; color: var(--text);
+    background: var(--glass-2); border: 1px solid var(--stroke); border-bottom-width: 3px; }
+
+.ergebnis { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 6px 0; }
+.ergebnis .sterne { font-size: 34px; letter-spacing: 6px; color: var(--warm); }
+.ergebnis.verbrannt .sterne { color: var(--bad); }
+
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes puls { from { transform: scale(1); } to { transform: scale(1.08); } }

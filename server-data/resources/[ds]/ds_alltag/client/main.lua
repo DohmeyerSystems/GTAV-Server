@@ -28,6 +28,7 @@ local beschaeftigt = false
 ---Aktion ausführen. ort = { coords = vec3, heading = Zahl, ortId = öffentlicher Ort, boden = coords liegen am Boden (Möbel) statt auf Körperhöhe }
 local function benutzen(art, ort)
     local a = Config.Aktionen[art]
+    if a and a.geraet then return KochenMenue(art, ort) end -- Herd/Grill: client/kochen.lua
     if not a or beschaeftigt or cache.vehicle or LocalPlayer.state.dead then return end
     local ok, msg = lib.callback.await('ds_alltag:server:start', false, art, ort and ort.ortId)
     if not ok then if msg then notify(msg, 'error') end return end

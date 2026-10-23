@@ -58,17 +58,7 @@ return {
         weight = 115,
     },
 
-    ['burger'] = {
-        label = 'Burger',
-        weight = 220,
-        client = {
-            status = { hunger = 200000 },
-            anim = 'eating',
-            prop = 'burger',
-            usetime = 2500,
-            notification = 'Lecker – satt.'
-        },
-    },
+    ['burger'] = { label = 'Burger', weight = 220 }, -- [ds_alltag] verzehrbar über qbx_consumables (Qualität aus Metadaten)
 
     ['sprunk'] = {
         label = 'Sprunk',
@@ -722,6 +712,24 @@ return {
     ['malz'] = { label = 'Malz', weight = 1000, description = 'Rohstoff zum Bierbrauen' },
     ['trauben'] = { label = 'Weintrauben', weight = 500, description = 'Rohstoff für Wein und Traubensaft' },
     ['bierfass'] = { label = 'Bierfass (30 L)', weight = 35000, stack = false, description = 'Zum Zapfen bzw. Abfüllen (20 Flaschen)' },
+
+    -- [ds_alltag] Kochen: Zutaten (24/7) und selbst gekochte Gerichte (Qualität 1–3 Sterne in den Metadaten)
+    ['ei'] = { label = 'Ei', weight = 60, description = 'Zutat' },
+    ['nudeln'] = { label = 'Spaghetti (500 g)', weight = 500, description = 'Zutat' },
+    ['reis'] = { label = 'Reis (500 g)', weight = 500, description = 'Zutat' },
+    ['haehnchen'] = { label = 'Hähnchenbrust', weight = 300, description = 'Zutat – roh, nicht essen' },
+    ['zwiebel'] = { label = 'Zwiebel', weight = 100, description = 'Zutat' },
+    ['paprika'] = { label = 'Paprika', weight = 150, description = 'Zutat' },
+    ['speck'] = { label = 'Speckwürfel', weight = 150, description = 'Zutat' },
+    ['butter'] = { label = 'Butter', weight = 250, description = 'Zutat' },
+    ['steak'] = { label = 'Rindersteak', weight = 300, description = 'Zutat – roh, zum Braten oder Grillen' },
+    ['ruehrei'] = { label = 'Rührei mit Speck', weight = 300 },
+    ['pfannkuchen'] = { label = 'Pfannkuchen', weight = 300 },
+    ['spaghetti_bolognese'] = { label = 'Spaghetti Bolognese', weight = 550 },
+    ['bratkartoffeln'] = { label = 'Bratkartoffeln', weight = 450 },
+    ['haehnchen_reis'] = { label = 'Hähnchen mit Reis', weight = 550 },
+    ['steak_gegrillt'] = { label = 'Steak mit Ofenkartoffel', weight = 500 },
+    ['verkohltes_essen'] = { label = 'Verkohltes Essen', weight = 300, description = 'Angebrannt. Essbar – aber nicht gut.' },
 
     -- [ds_koerper] Kleidung als Item und Medizin (Behandlung in der Körper-Ansicht, F3)
     ['kleidungsstueck'] = { label = 'Kleidungsstück', weight = 400, stack = false, close = true, server = { export = 'ds_koerper.kleidung' } },
