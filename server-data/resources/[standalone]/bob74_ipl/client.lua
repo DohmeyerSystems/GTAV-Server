@@ -7,7 +7,8 @@ CreateThread(function()
     Michael.LoadDefault()
 
     -- Simeon: -47.16170 -1115.3327 26.5
-    Simeon.LoadDefault()
+    -- [Aurelia-Life] aus: PDM kommt von FM Maps (cfx-fm-pdm-interior-ph-v1-sub), sonst liegen zwei Autohäuser übereinander
+    -- Simeon.LoadDefault()
 
     -- Franklin's aunt: -9.96562, -1438.54, 31.1015
     FranklinAunt.LoadDefault()
@@ -182,7 +183,8 @@ CreateThread(function()
     -- =------------------- [DLC: The Criminal Enterprise] ---------------------=
     -- ====================================================================
     if GetGameBuildNumber() >= 2699 then
-        CriminalEnterpriseSmeonFix.LoadDefault() -- -50.2248, -1098.8325, 26.049742
+        -- [Aurelia-Life] aus, siehe Simeon oben (FM-PDM)
+        -- CriminalEnterpriseSmeonFix.LoadDefault() -- -50.2248, -1098.8325, 26.049742
         CriminalEnterpriseVehicleWarehouse.LoadDefault() -- 800.13696, -3001.4297, -65.14074
         CriminalEnterpriseWarehouse.LoadDefault() -- 849.1047, -3000.209, -45.974354
     end

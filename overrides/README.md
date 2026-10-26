@@ -80,3 +80,4 @@ Regeln:
 | `[ox]/ox_inventory/data/items.lua`, `web/images/*.png` | Qbox-Items `diamond`, `diamond_ring`, `rolex`, `goldchain`: deutsche Namen, realistische Gewichte (1–150 g statt 1,5 kg), Beschreibung und Icons | `ds_krimi` Juwelierraub |
 | `[ox]/ox_inventory/data/shops.lua` (Ende) | Verkäufer/Laden-Punkte, die das Team mit `/orte` verschoben hat, werden beim Laden übernommen (`ds_orte/data/orte.json` bzw. `GlobalState.ds_orte`) | `ds_orte` |
 | `[qbx]/qbx_divegear/locales/de.json`, `[qbx]/qbx_radio/locales/de.json`, `[standalone]/xt-prison/locales/de.json` | Deutsche Sprachdateien ergänzt (fehlten, Konsole meldete „could not load locales/de.json“) | Deutsch |
+| `[standalone]/bob74_ipl/client.lua` | `Simeon.LoadDefault()` und `CriminalEnterpriseSmeonFix.LoadDefault()` auskommentiert (GTA-eigenes PDM-Interior und dessen Umbau) | FM-PDM (`cfx-fm-pdm-interior-ph-v1-sub`) am selben Ort – sonst liegen zwei Autohäuser übereinander |

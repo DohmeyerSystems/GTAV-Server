@@ -13,7 +13,7 @@ Gestartet wird **einzeln** nach der Anleitung des Herstellers (`server-data/reso
 
 - **`cfx-fm-map-data-sub`** liegt absichtlich **direkt in `resources/`** (lädt Dateien über den festen Pfad) und startet zuerst. Nach dem Start meldet die Server-Konsole „[FM Maps] All good!“ – sonst steht dort, was fehlt.
 - **Rathaus:** Version **Little Seoul** (`cfx-fm-city-hall-*-ls-sub`). Gewerbeamt und Arbeitsamt dorthin verlegen: `/firmenadmin` → „Gewerbeamt hier hinstellen“, `/arbeitsamtsetzen`.
-- **PDM:** Version `ph` am Original-Autohaus. Die vier drehenden Ausstellungsfahrzeuge stehen in `cfx-fm-pdm-interior-ph-v1-sub/config.lua` (offen).
+- **PDM:** Version `ph` am Original-Autohaus. Dafür lädt `bob74_ipl` das GTA-eigene PDM (Simeon) nicht mehr (siehe `overrides/README.md`). Die vier drehenden Ausstellungsfahrzeuge stehen in `cfx-fm-pdm-interior-ph-v1-sub/config.lua` (offen).
 - **24/7:** nur `supermarkets-interior-v2` (v1 liegt bei, wird nicht gestartet).
 - **Skripte (offen nur `config/config.lua`, Rest verschlüsselt):** `cfx-fm-lapuerta-pd-elevators` (Aufzüge La-Puerta-Wache), `cfx-fm-medical-center-machines` (Aufzüge, Röntgen, MRT, OP-Tisch im Medical Center) – beide auf **[E]-Hinweis** eingestellt (`Interaction = "drawtext"`, vor dem Aufzug/Gerät stehen → „[E] - Aufzug nach oben“), Texte auf Deutsch. Andere FM-Gebäude (MRPD, Rathaus …) haben **kein** Aufzugsskript – dafür gibt es **`ds_aufzug`** (`/aufzug`, Haltepunkte je Etage ingame anlegen).
 
