@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Erzeugt die Item-Icons (SVG) im Stil des Design Systems „GTAV Server UI“ (Abschnitt Item-Icons).
 Bausteine: nightline.py · Icons: set_*.py (je ein Dict ICONS).
-Danach: node scripts/item_icons/render.js  (rendert PNGs nach ox_inventory/web/images)."""
+Danach: node scripts/item_icons/render.js  (rendert nur FEHLENDE PNGs nach ox_inventory/web/images;
+vorhandene werden nicht überschrieben – erzwingen mit --alle)."""
 import glob
 import importlib
 import os

@@ -30,8 +30,9 @@ lib.callback.register('ds_tablet:server:getData', function(src)
 
     return {
         server = {
-            name = Config.ServerName,
-            discord = Config.DiscordLink,
+            name = GetConvar('ds:servername', 'Aurelia-Life'),
+            website = GetConvar('ds:website', ''),
+            discord = GetConvar('ds:discord', ''),
             rules = Config.RulesLink,
             online = #GetPlayers(),
             maxPlayers = GetConvarInt('sv_maxclients', 48),

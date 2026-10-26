@@ -10,6 +10,7 @@ Config.Polizei = {
     tresor = 0,      -- Tresor im Laden
     hehler = 0,      -- Fahrzeug-Auftrag
     bank = 0,        -- Fleeca-Bank
+    juwelier = 0,    -- Juwelier (Vangelico)
 }
 
 -- Geldwäsche beim Wäscher (NPC, Ort mit /krimi): Gebühr, Tageslimit je Charakter, Dauer
@@ -101,4 +102,30 @@ Config.Bank = {
     beute = { 3000, 6000 },  -- je Schließfach
     beuteDauer = 30000,
     hack = { bloecke = 4, sekunden = 35 }, -- mhacking (falls vorhanden), sonst Geschicklichkeitstest
+}
+
+---------------------------------------------------------------------------
+-- Juwelierraub (Vangelico): Vitrinen mit Waffe einschlagen, Alarm sofort, Schmuck beim Hehler verkaufen.
+-- Juwelier und Vitrinen setzt das Team mit /krimi (funktioniert mit jeder Juwelier-Map).
+---------------------------------------------------------------------------
+Config.Juwelier = {
+    dauer = 5500,             -- ms je Vitrine
+    sperreMin = 120,          -- danach ist der Laden leer (Vitrinen werden ersetzt)
+    alarmVerzoegerung = { 4, 12 }, -- Sekunden bis der Einsatz bei der Polizei ankommt (Glasbruchmelder)
+    alarmDauer = 180,         -- Sekunden Alarmsirene vor Ort
+    -- Beute je Vitrine: Chance und Menge je Gegenstand
+    beute = {
+        { item = 'diamond_ring', chance = 0.7, menge = { 1, 4 } },
+        { item = 'goldchain', chance = 0.6, menge = { 1, 3 } },
+        { item = 'rolex', chance = 0.35, menge = { 1, 1 } },
+        { item = 'diamond', chance = 0.12, menge = { 1, 1 } },
+    },
+    -- Ankauf beim Hehler in Schwarzgeld je Stück (heiße Ware: etwa 20–30 % vom Ladenpreis)
+    ankauf = {
+        diamond_ring = { 120, 260 },
+        goldchain = { 250, 450 },
+        rolex = { 900, 1400 },
+        diamond = { 2500, 4000 },
+    },
+    ankaufTagesMax = 40000,   -- je Charakter und Tag beim Hehler
 }

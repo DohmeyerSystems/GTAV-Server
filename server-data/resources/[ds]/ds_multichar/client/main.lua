@@ -123,7 +123,7 @@ local function openSelection()
     SendNUIMessage({
         action = 'open',
         data = {
-            serverName = GetConvar('sv_projectName', GetConvar('sv_hostname', 'Los Santos')),
+            serverName = GetConvar('ds:servername', 'Aurelia-Life'),
             characters = characters,
             slots = slots,
             dateBounds = dateBounds,

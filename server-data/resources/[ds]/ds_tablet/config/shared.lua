@@ -3,11 +3,10 @@ Config = {}
 -- Taste zum Öffnen (Spieler können sie in den FiveM-Einstellungen → Tastenbelegung → FiveM ändern)
 Config.Key = 'F6'
 
-Config.ServerName = 'Los Santos RP'
+-- Servername, Website und Discord kommen aus der server.cfg (setr ds:servername / ds:website / ds:discord)
 
 -- Links im Tab "Server" (leer lassen = ausblenden)
-Config.DiscordLink = 'discord.gg/deinserver'
-Config.RulesLink = 'Regelwerk im Discord unter #regelwerk'
+Config.RulesLink = 'aurelia-life.de'
 
 -- Wer zählt als Polizei bzw. Rettungsdienst (Job-Typ aus qbx_core shared/jobs.lua)
 Config.PoliceJobType = 'leo'

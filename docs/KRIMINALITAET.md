@@ -53,3 +53,13 @@ Wird abgebrochen oder entfernt man sich, ist die Beute weg.
 4. Schließfächer mit **Bohrmaschine** aufbohren: 30 s, je **$3.000–6.000** Schwarzgeld. Jedes Fach gibt es einmal.
 
 Den Laptop verkauft der Geldwäscher.
+
+## Juwelierraub (Vangelico)
+
+1. Team: `/krimi` → „Juwelier“ in der Mitte des Ladens setzen (Name, z. B. „Vangelico Rockford Hills“), danach im Unterpunkt **jede Vitrine**: direkt davorstellen, die Vitrine ansehen, „Vitrine hier hinzufügen“. Funktioniert mit jeder Juwelier-Map (auch FM).
+2. Mit **Waffe in der Hand** (Schusswaffe oder Nahkampfwaffe – mit Fäusten geht Panzerglas nicht) per Target-Auge „Vitrine einschlagen“: Glassplitter, Ausräum-Animation, 5,5 s je Vitrine.
+3. **Die erste Vitrine löst den Alarm aus:** Original-Alarmsirene im Laden (3 Min.), Einsatz bei der Polizei nach 4–12 s (Glasbruchmelder). Ab **3 Polizisten** im Dienst (`Config.Polizei.juwelier`). Solange die Sirene läuft, kann die Crew weitere Vitrinen leeren; danach ist der Laden für 2 Std. leer (Vitrinen werden ersetzt).
+4. Beute je Vitrine (Chance): Diamantring 70 % (1–4), Goldkette 60 % (1–3), Luxusuhr 35 %, loser Diamant 12 %. Im Schnitt etwa $1.500 Hehler-Wert je Vitrine.
+5. **Verkauf beim Hehler** (gleicher NPC wie bei den Fahrzeugen): „Schmuck anbieten“ – Diamantring $120–260, Goldkette $250–450, Luxusuhr $900–1.400, Diamant $2.500–4.000 je Stück, in **Schwarzgeld**, höchstens $40.000 pro Tag und Charakter.
+
+Schmuck ist Diebesgut: geht beim Respawn im Krankenhaus verloren und kann von der Polizei beschlagnahmt werden. Bei Original-Vitrinen (GTA-Modelle `des_jewel_cab*`) erscheinen eingeschlagene Vitrinen zerbrochen; eigene Map-Modelle bleiben optisch heil.

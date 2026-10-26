@@ -105,7 +105,7 @@ local function log(category, message, opts)
         color = cat.color,
         fields = fields,
         timestamp = os.date('!%Y-%m-%dT%H:%M:%SZ'),
-        footer = { text = GetConvar('sv_projectName', GetConvar('sv_hostname', 'FiveM')) },
+        footer = { text = GetConvar('ds:servername', GetConvar('sv_projectName', 'FiveM')) },
     }
 
     -- Schutz gegen Speicherüberlauf, falls Discord lange nicht erreichbar ist

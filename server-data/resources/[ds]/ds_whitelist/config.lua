@@ -17,6 +17,6 @@ Config.AdminGroups = { 'group.admin' }
 -- Wird beim Ablehnen angezeigt
 Config.Messages = {
     checking = 'Whitelist wird geprüft …',
-    denied = 'Du bist nicht auf der Whitelist.\n\nBewirb dich auf unserem Discord und gib dabei diese Kennung an:\n%s',
+    denied = 'Du bist nicht auf der Whitelist.\n\nBewirb dich auf aurelia-life.de oder im Discord (dsc.gg/aurelia-life) und gib dabei diese Kennung an:\n%s',
     noIdentifier = 'Bitte starte FiveM mit verknüpftem Discord-Account (Einstellungen → Konten).',
 }

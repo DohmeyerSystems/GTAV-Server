@@ -24,6 +24,17 @@ git diff --no-index recipe/upstream/server.cfg server-data/server.cfg   # neue C
 git add -A && git commit -m "Resources aktualisiert"
 ```
 
+## Einzelne Resource von Hand aktualisieren (z. B. ox_lib, ox_inventory)
+
+Wer eine Resource direkt auf dem Server ersetzt (Release-Zip entpacken), **überschreibt die Overrides**: eigene Items, Shops, Oberflächen (Körper-Panel, Glass-&-Motion-Design), Icons. Danach immer:
+
+1. Prüfen, welche überschriebenen Dateien upstream wirklich geändert wurden (alte und neue Version vergleichen). Geänderte Lua-Dateien mit unserem Override **zusammenführen** (3-Wege-Merge: alte Upstream-Version, neue Upstream-Version, `overrides/…`), nicht blind zurückkopieren.
+2. `overrides/[ox]/<resource>/` wieder über die Resource kopieren; bei `web/build` den ganzen Ordner ersetzen.
+3. Hat sich die Oberflächen-Quelle (`web/src`) upstream geändert: `bash scripts/build_ox_inventory_ui.sh` bzw. `bash scripts/build_ox_lib_ui.sh` neu bauen.
+4. Neue Abhängigkeiten im `fxmanifest.lua` prüfen. Beispiel ox_lib 3.41.0: braucht die Resource `require` (`[ox]/require`, cfxlua-require) – fehlt sie, startet ox_lib und damit fast nichts.
+
+Einfacher: Claude fragen – das Zusammenführen geht dann automatisch.
+
 ## Was das Script tut – und was nicht
 
 - Ersetzt **nur** die Kategorien, die das Recipe liefert: `[cfx-default]`, `[ox]`, `[qbx]`, `[standalone]`, `[voice]`, `[npwd]`, `[npwd-apps]`.
