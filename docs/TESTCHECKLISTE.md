@@ -123,6 +123,22 @@ Vorher: `refresh` und `ensure ds_gangs` (neue Resource), `restart ds_handy`, `re
 
 ---
 
+## I. FM-Maps (`[fmfranco]`, siehe dessen README)
+
+Vorher: Server stoppen, Ordner `server-data/cache` löschen, Server starten.
+
+- [ ] **I1** Server-Konsole: „[FM Maps] All good! …“ (grün). Bei Rot steht dort, was fehlt. Keine „You lack the required entitlement“-Fehler.
+- [ ] **I2** Rathaus Little Seoul ansehen: `/firmenadmin` → „Gewerbeamt hier hinstellen“ und `/arbeitsamtsetzen` an passenden Schaltern im Rathaus.
+- [ ] **I3** MRPD: Revierpunkte mit `/pdpunkt` neu setzen (Umkleide, Waffenkammer, Asservaten, Zellen, Garage), Türen mit `/doorlock` (die alten Türen gehörten zum nteam-MRPD).
+- [ ] **I4** Medical Center: Respawn nach Bewusstlosigkeit, Dienst, Wache-Punkte (`ds_medical`). Liegt ein Punkt in einer Wand, Koordinaten melden. Aufzüge, Röntgen, MRT, OP-Tisch per Target-Auge.
+- [ ] **I5** Fleeca: Bankschalter, Bankraub (`/krimi` Panel und Schließfächer neu setzen). ⚠ Dreht sich die Tresortür? Wenn nicht: Modellname der Tür melden.
+- [ ] **I6** 24/7, LTD, Ammu-Nation: Steht der Verkäufer hinter der Theke (nicht in einem Regal)? Kasse ausrauben erkennt die Kasse?
+- [ ] **I7** Friseur, Binco, Suburban, Ponsonbys: Umkleide/Friseurstuhl öffnet sich im Laden.
+- [ ] **I8** PDM: Verkäufer, Vorschau-Fahrzeug (kollidiert es mit den Ausstellungsautos?), Auslieferung.
+- [ ] **I9** Umgebung jeder Map: keine fehlenden Gebäude, unsichtbaren Wände oder schwebenden Objekte.
+
+---
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

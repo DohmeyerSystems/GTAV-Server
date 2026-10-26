@@ -20,8 +20,8 @@ Config = {
     DrawTextRotation = 90.0, -- Rotation of the drawtext zone
 
     Labels = {
-        ["GoUp"] = "Use the elevator",
-        ["GoDown"] = "Use the elevator",
+        ["GoUp"] = "Aufzug nach oben",
+        ["GoDown"] = "Aufzug nach unten",
     },
 
     Distance = 1.0, -- Distance to interact with the object

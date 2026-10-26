@@ -14,7 +14,7 @@ Config = {
     DisableElevator = false, -- Disable the elevator if you want to use your own script
 
     CancelKey = "x", -- Key to cancel the animation (default: x)
-    CancelCommand = "cancelmre", -- Command to cancel the animation (default: cancelmre)
+    CancelCommand = "geraetabbrechen", -- Command to cancel the animation (default: cancelmre)
 
     -- Drawtext
     Button = "[E] - ", -- For translation only
@@ -25,11 +25,11 @@ Config = {
 
     icon = "fas fa-bed-pulse",
     Labels = {
-        ["GoUp"] = "Use the elevator",
-        ["GoDown"] = "Use the elevator",
-        ["Rad"] = "Use machine",
-        ["MRE"] = "Use machine",
-        ["Surgery"] = "Lay on bed"
+        ["GoUp"] = "Aufzug nach oben",
+        ["GoDown"] = "Aufzug nach unten",
+        ["Rad"] = "Röntgengerät benutzen",
+        ["MRE"] = "MRT benutzen",
+        ["Surgery"] = "Auf den OP-Tisch legen"
     },
 
     Distance = 1.0, -- Distance to interact with the object

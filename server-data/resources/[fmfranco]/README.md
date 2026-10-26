@@ -7,8 +7,28 @@ Gekaufte Resources von **FM Franco** mit gültiger Lizenz im Cfx.re-Keymaster (a
 - **Escrow:** Verschlüsselte Dateien (in `fxmanifest.lua` unter `escrow_ignore` *nicht* aufgeführt) sind nicht lesbar und werden nicht bearbeitet. Anpassungen nur über die offenen Dateien (meist `config.lua`, Bridge-/Framework-Dateien, Sprachdateien).
 - Das Repo darf **nicht öffentlich** werden – die Lizenz erlaubt keine Weitergabe.
 
-## Enthaltene Resources
+## Enthaltene Resources (FM Maps Subscription)
 
-| Resource | Was | Hinweise |
+Gestartet wird **einzeln** nach der Anleitung des Herstellers (`server-data/resources/cfx-fm-map-data-sub/readme.md`), nicht per `ensure [fmfranco]` – siehe Block „FM MAPS“ in `server.cfg`.
+
+- **`cfx-fm-map-data-sub`** liegt absichtlich **direkt in `resources/`** (lädt Dateien über den festen Pfad) und startet zuerst. Nach dem Start meldet die Server-Konsole „[FM Maps] All good!“ – sonst steht dort, was fehlt.
+- **Rathaus:** Version **Little Seoul** (`cfx-fm-city-hall-*-ls-sub`). Gewerbeamt und Arbeitsamt dorthin verlegen: `/firmenadmin` → „Gewerbeamt hier hinstellen“, `/arbeitsamtsetzen`.
+- **PDM:** Version `ph` am Original-Autohaus. Die vier drehenden Ausstellungsfahrzeuge stehen in `cfx-fm-pdm-interior-ph-v1-sub/config.lua` (offen).
+- **24/7:** nur `supermarkets-interior-v2` (v1 liegt bei, wird nicht gestartet).
+- **Skripte (offen nur `config/config.lua`, Rest verschlüsselt):** `cfx-fm-lapuerta-pd-elevators` (Aufzüge La-Puerta-Wache), `cfx-fm-medical-center-machines` (Aufzüge, Röntgen, MRT, OP-Tisch im Medical Center) – beide auf ox_target eingestellt, Texte auf Deutsch.
+
+| Resource | Ort / Inhalt | Betrifft unsere Skripte |
 |---|---|---|
-| | | |
+| `city-hall-exterior/interior-ls` | Rathaus Little Seoul | Gewerbeamt (`ds_firmen`), Arbeitsamt (`ds_arbeitsamt`) – ingame verlegen |
+| `mrpd-interior-v1` | Mission Row PD (Innen) | Revierpunkte `/pdpunkt` (`ds_police`), Türen `/doorlock` neu setzen |
+| `lapuerta-pd-exterior/interior` + `elevators` | Polizeiwache La Puerta (Vespucci) | ggf. als zweites Revier (`/pdpunkt`) |
+| `medical-center-v1` + `machines` | Medical Center (Pillbox) | `ds_medical` Respawn/Dienst (`Config.Hospitals`), Wachen-Punkte prüfen |
+| `fleeca-banks-v2` | alle Fleeca-Filialen | Bankschalter (`ds_interaktion`), Bankraub-Panel/Schließfächer `/krimi`, Tresortür-Modell (`ds_krimi` `Config.Bank.tuerModelle`) |
+| `supermarkets-interior-v2`, `ltd-gasoline-interior` | 24/7, LTD | Shop-Verkäufer (`ox_inventory` shops), Theke (`ds_firmen`), Kassenmodelle Ladenraub (`ds_krimi`) |
+| `ammunation-big/small` | Ammu-Nation | Shop-Verkäufer (`ox_inventory` shops) |
+| `barber-shops`, `binco`, `suburban`, `ponsonbys` | Friseur, Kleidung | Zonen in `illenium-appearance` |
+| `pdm-interior-ph-v1` | Autohaus PDM | `ds_vehicleshop` (Verkäufer, Vorschau-Platz) |
+| `towing-impound-*`, `tuner-shop`, `rusty-garage` | Abschlepphof, Tuner, Werkstatt | ggf. Mechaniker-/Polizei-Punkte |
+| `aldente`, `bean-machine`, `beach-club`, `lucky-plucker`, `taco-farmer`, `malibu-club`, `moore-club`, `larrys`, `south-side-square`, `m-houses-01`, `csi-interior`, `grotti-auto`, `jewelry` | Gastronomie, Clubs, Häuser, Juwelier … | Firmen-Standorte (`/firmenadmin`), Immobilien (Makler) |
+
+**Nicht gleichzeitig starten** (doppelte Maps = unsichtbare Wände, fehlende Gebäude): `[nteam]` (altes MRPD, alte Standalone-Version `cfx-fm-medical-center`), `[maps]`, `[custom]/vwp_247shop` (24/7), sowie Maps aus `[prompt]` für dieselben Orte (MRPD, Pillbox, Friseur …).

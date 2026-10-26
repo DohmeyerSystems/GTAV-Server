@@ -18,6 +18,27 @@ local function getPlayer(src) return exports.qbx_core:GetPlayer(src) end
 local function coordsOf(src) return GetEntityCoords(GetPlayerPed(src)) end
 local function near(src, coords, dist) return #(coordsOf(src) - vec3(coords.x, coords.y, coords.z)) <= dist end
 
+-- Ort des Arbeitsamts: ingame per /arbeitsamtsetzen (KVP), sonst Config.Office.npc.coords
+local function amtOrt()
+    local ok, v = pcall(json.decode, GetResourceKvpString('ort') or '')
+    if ok and type(v) == 'table' and v.x then return vec4(v.x, v.y, v.z, v.w or 0.0) end
+    return Config.Office.npc.coords
+end
+do
+    local o = amtOrt()
+    GlobalState.ds_arbeitsamt_ort = { x = o.x, y = o.y, z = o.z, w = o.w }
+end
+
+lib.addCommand('arbeitsamtsetzen', { help = 'Arbeitsamt (NPC) an deine Position stellen, Blick in deine Richtung', restricted = 'group.admin' }, function(src)
+    local ped = GetPlayerPed(src)
+    local c = GetEntityCoords(ped)
+    local o = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ped) }
+    SetResourceKvp('ort', json.encode(o))
+    GlobalState.ds_arbeitsamt_ort = o
+    notify(src, 'Arbeitsamt hierher verlegt.', 'success')
+    log(('%s verlegt das Arbeitsamt nach %.1f, %.1f, %.1f'):format(GetPlayerName(src), o.x, o.y, o.z), { source = src })
+end)
+
 local function hasLicence(player, klasse)
     if not klasse then return true end
     if GetResourceState('ds_dokumente') == 'started' then
@@ -93,7 +114,7 @@ end)
 lib.callback.register('ds_arbeitsamt:server:take', function(src, name)
     local player = getPlayer(src)
     local job = Config.Jobs[name]
-    if not player or not job or not near(src, Config.Office.npc.coords, 6.0) then return false, 'Ungültige Anfrage.' end
+    if not player or not job or not near(src, amtOrt(), 6.0) then return false, 'Ungültige Anfrage.' end
     if not hasLicence(player, job.klasse) then return false, ('Für diesen Job brauchst du den Führerschein Klasse %s (Fahrschule in Strawberry).'):format(job.klasse) end
     local current = player.PlayerData.job
     if current.name == name then return false, 'Diesen Job hast du bereits.' end

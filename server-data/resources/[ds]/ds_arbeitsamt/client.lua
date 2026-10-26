@@ -349,7 +349,7 @@ end
 
 local function interactionPoint(coords, label, icon, onSelect, marker)
     local shown = false
-    lib.points.new({
+    return lib.points.new({
         coords = coords,
         distance = marker and 20.0 or 3.0,
         nearby = function(self)
@@ -420,30 +420,54 @@ local function openOffice()
     lib.showContext('ds_arbeitsamt')
 end
 
-do
-    local npc = Config.Office.npc
-    local ped
-    lib.points.new({
-        coords = npc.coords.xyz,
+-- Arbeitsamt: Ort aus GlobalState (ingame per /arbeitsamtsetzen), sonst aus der Config
+local amt = { punkte = {}, ped = nil, blip = nil }
+
+local function amtBauen()
+    for _, p in ipairs(amt.punkte) do p:remove() end
+    amt.punkte = {}
+    if amt.ped and DoesEntityExist(amt.ped) then exports.ox_target:removeLocalEntity(amt.ped) DeleteEntity(amt.ped) end
+    amt.ped = nil
+    if amt.blip then RemoveBlip(amt.blip) end
+    lib.hideTextUI()
+    local o = GlobalState.ds_arbeitsamt_ort
+    local c = o and vec4(o.x, o.y, o.z, o.w or 0.0) or Config.Office.npc.coords
+    local model = Config.Office.npc.model
+    amt.punkte[1] = lib.points.new({
+        coords = c.xyz,
         distance = 50.0,
         onEnter = function()
-            local hash = lib.requestModel(npc.model)
-            ped = CreatePed(4, hash, npc.coords.x, npc.coords.y, npc.coords.z - 1.0, npc.coords.w, false, true)
+            local hash = lib.requestModel(model)
+            amt.ped = CreatePed(4, hash, c.x, c.y, c.z - 1.0, c.w, false, true)
             SetModelAsNoLongerNeeded(hash)
-            FreezeEntityPosition(ped, true)
-            SetEntityInvincible(ped, true)
-            SetBlockingOfNonTemporaryEvents(ped, true)
-            exports.ox_target:addLocalEntity(ped, { { name = 'ds_arbeitsamt', icon = 'fa-solid fa-briefcase', label = 'Arbeitsamt', distance = 3.0, onSelect = openOffice } })
+            FreezeEntityPosition(amt.ped, true)
+            SetEntityInvincible(amt.ped, true)
+            SetBlockingOfNonTemporaryEvents(amt.ped, true)
+            exports.ox_target:addLocalEntity(amt.ped, { { name = 'ds_arbeitsamt', icon = 'fa-solid fa-briefcase', label = 'Arbeitsamt', distance = 3.0, onSelect = openOffice } })
         end,
         onExit = function()
-            if ped and DoesEntityExist(ped) then exports.ox_target:removeLocalEntity(ped) DeleteEntity(ped) end
-            ped = nil
+            if amt.ped and DoesEntityExist(amt.ped) then exports.ox_target:removeLocalEntity(amt.ped) DeleteEntity(amt.ped) end
+            amt.ped = nil
         end,
     })
-    interactionPoint(npc.coords.xyz, 'Arbeitsamt', 'briefcase', openOffice, false)
-    addBlip(npc.coords, Config.Office.blip.sprite, Config.Office.blip.color, Config.Office.label)
+    amt.punkte[2] = interactionPoint(c.xyz, 'Arbeitsamt', 'briefcase', openOffice, false)
+    local b = AddBlipForCoord(c.x, c.y, c.z)
+    SetBlipSprite(b, Config.Office.blip.sprite)
+    SetBlipColour(b, Config.Office.blip.color)
+    SetBlipScale(b, 0.75)
+    SetBlipAsShortRange(b, true)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentSubstringPlayerName(Config.Office.label)
+    EndTextCommandSetBlipName(b)
+    amt.blip = b
 end
 
+amtBauen()
+AddStateBagChangeHandler('ds_arbeitsamt_ort', 'global', function() SetTimeout(200, amtBauen) end)
+
 AddEventHandler('onResourceStop', function(resource)
-    if resource == GetCurrentResourceName() then cleanup() end
+    if resource == GetCurrentResourceName() then
+        cleanup()
+        if amt.ped and DoesEntityExist(amt.ped) then DeleteEntity(amt.ped) end
+    end
 end)

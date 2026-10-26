@@ -13,7 +13,11 @@ Hier kommen **eigene / zusätzliche Resources** hin (eigene Scripts, MLOs, Fahrz
 
 | Resource | Was | Hinweise |
 |---|---|---|
-| `cfx-nteam-mrpd` + `cfx-nteam-mapdata` | Mission Row PD (nteam, über Cfx.re) – neues Gebäude mit Helipad und Dachgarten | `cfx-nteam-mapdata` muss mitlaufen (Szenario-Daten). Revier-Punkte im Gebäude setzt das Team mit `/pdpunkt` (`ds_police`), Türen mit `/doorlock` (ox_doorlock). |
+| `K4MB1-StarterShells` | Shells für leere Immobilien (`ds_immobilien`) | |
+| `vwp_247shop` | 24/7-Innenraum | **Kollidiert mit `cfx-fm-supermarkets-interior-v2-sub`** ([fmfranco]) – nur eins von beiden starten |
+| `zero_vinewoodfree` | Map Vinewood | |
+
+Das nteam-MRPD liegt jetzt in `[nteam]` und wird **nicht** gestartet (ersetzt durch FM-MRPD in `[fmfranco]`).
 | `(MLO) Fivem Supply - Astos & Shett 15 Locations` | MLO-Paket (15 Orte) | Braucht `/assetpacks` (verschlüsselt). Ordnername mit Leer- und Sonderzeichen – Lizenz und Startmeldungen in der Server-Konsole prüfen. |
 
 **Nie zwei MLOs für denselben Ort gleichzeitig** (z. B. zwei Mission-Row-Reviere) – das erzeugt unsichtbare Kollisionen und Lücken.
