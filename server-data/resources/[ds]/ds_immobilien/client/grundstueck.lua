@@ -219,6 +219,7 @@ end
 
 local versteckt = {} -- [immoId] = { {model, x, y, z} }
 local tore = {}      -- [immoId] = { { hash, t } }
+local nahe = {}      -- Tore im Umkreis von 60 m (werden jeden Frame durchgesetzt)
 local torZonen = {}  -- [immoId] = { zoneId }
 
 local function torHash(id, i) return joaat(('ds_immo_tor_%d_%d'):format(id, i)) end
@@ -270,11 +271,13 @@ function GrundstueckAktualisieren(o)
     end
     for _, z in ipairs(torZonen[o.id] or {}) do exports.ox_target:removeZone(z) end
     tore[o.id], torZonen[o.id] = {}, {}
+    nahe = {} -- alte Einträge (alter Zustand) nicht weiter durchsetzen; die Schleife baut die Liste neu
     for i, t in ipairs(o.tore or {}) do
         local hash, eigen = torAnmelden(o.id, i, t)
         local e = { hash = hash, t = t, eigen = eigen }
         torAnwenden(e)
         tore[o.id][#tore[o.id] + 1] = e
+        if #(GetEntityCoords(cache.ped) - vec3(t.x, t.y, t.z)) < 60.0 then nahe[#nahe + 1] = e end
         torZonen[o.id][#torZonen[o.id] + 1] = exports.ox_target:addSphereZone({ coords = vec3(t.x, t.y, t.z), radius = 1.6, options = { {
             name = ('ds_immo_tor_%d_%d'):format(o.id, i), icon = t.zu and 'fa-solid fa-lock-open' or 'fa-solid fa-lock', distance = 3.0,
             label = t.zu and 'Tor öffnen (aufschließen)' or 'Tor schließen und abschließen',
@@ -291,12 +294,32 @@ end
 CreateThread(function()
     while true do
         local hier = GetEntityCoords(cache.ped)
+        local l = {}
         for _, liste in pairs(tore) do
             for _, e in ipairs(liste) do
-                if #(hier - vec3(e.t.x, e.t.y, e.t.z)) < 80.0 then torAnwenden(e) end
+                local d = #(hier - vec3(e.t.x, e.t.y, e.t.z))
+                if d < 80.0 then torAnwenden(e) end
+                if d < 60.0 then l[#l + 1] = e end
             end
         end
+        nahe = l
         Wait(2000)
+    end
+end)
+
+-- Nachts verriegelt das Spiel die Einfahrtstore der NPC-Villen fortlaufend selbst – das „gilt nur in diesem Frame“-
+-- Kommando des Türsystems hat Vorrang: 5 = offen halten, 4 = verriegeln (Richtung „umgekehrt“ beachtet)
+CreateThread(function()
+    while true do
+        if #nahe > 0 then
+            for _, e in ipairs(nahe) do
+                local zu = e.t.zu ~= (e.t.umgekehrt == true)
+                if IsDoorRegisteredWithSystem(e.hash) then DoorSystemSetDoorState(e.hash, zu and 4 or 5, false, false) end
+            end
+            Wait(0)
+        else
+            Wait(500)
+        end
     end
 end)
 
