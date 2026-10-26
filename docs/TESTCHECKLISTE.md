@@ -133,11 +133,12 @@ Vorher: Server stoppen, Ordner `server-data/cache` löschen, Server starten.
 - [ ] **I2** Rathaus Little Seoul ansehen: `/firmenadmin` → „Gewerbeamt hier hinstellen“ und `/arbeitsamtsetzen` an passenden Schaltern im Rathaus.
 - [ ] **I3** MRPD: Revierpunkte mit `/pdpunkt` neu setzen (Umkleide, Waffenkammer, Asservaten, Zellen, Garage), Türen mit `/doorlock` (die alten Türen gehörten zum nteam-MRPD).
 - [ ] **I0** **`/orte`**: Gruppe → Punkt → „Hinteleportieren“ zeigt den alten Punkt (blaue Markierung, Linie = Blickrichtung). „Hier setzen“ an der richtigen Stelle, danach oben im Menü „Neu starten: …“. Punkt danach geprüft? Wichtig: `sudo ./scripts/sync.sh "Orte gesetzt"`, damit `ds_orte/data/orte.json` gesichert ist.
-- [ ] **I4** Medical Center: Respawn nach Bewusstlosigkeit, Dienst, Wache-Punkte (`ds_medical`) – alles mit `/orte` → Krankenhaus setzbar. Aufzüge, Röntgen, MRT, OP-Tisch per Target-Auge.
+- [ ] **I4** Medical Center: Respawn nach Bewusstlosigkeit, Dienst, Wache-Punkte (`ds_medical`) – alles mit `/orte` → Krankenhaus setzbar. Aufzüge, Röntgen, MRT, OP-Tisch per **[E]**-Hinweis davor.
 - [ ] **I5** Fleeca: Bankschalter, Bankraub (`/krimi` Panel und Schließfächer neu setzen). ⚠ Dreht sich die Tresortür? Wenn nicht: Modellname der Tür melden.
 - [ ] **I6** 24/7, LTD, Ammu-Nation: Steht der Verkäufer hinter der Theke (nicht in einem Regal)? Sonst `/orte` → Läden (Verkäufer). Kasse ausrauben erkennt die Kasse?
 - [ ] **I7** Friseur, Binco, Suburban, Ponsonbys: Umkleide/Friseurstuhl öffnet sich im Laden.
 - [ ] **I8** PDM: Verkäufer, Vorschau-Fahrzeug (kollidiert es mit den Ausstellungsautos?), Auslieferung – `/orte` → Autohaus (PDM).
+- [ ] **I9** **`/aufzug`** (z. B. MRPD oder Rathaus): „Neuer Aufzug hier“ vor der Aufzugstür im EG, dann in jede weitere Etage gehen (Treppe/Noclip) → Aufzug → „Etage hier hinzufügen“. Danach als Spieler: [E] am Haltepunkt → Etage wählen → Abblenden, Ankunft vor der Tür der Zieletage, Blick vom Aufzug weg. Eine Etage per „Zugang“ auf `police` + „Nur im Dienst“ stellen → außer Dienst ausgegraut. Danach `sudo ./scripts/sync.sh "Aufzüge angelegt"`.
 - [ ] **I9** Umgebung jeder Map: keine fehlenden Gebäude, unsichtbaren Wände oder schwebenden Objekte.
 
 ---
