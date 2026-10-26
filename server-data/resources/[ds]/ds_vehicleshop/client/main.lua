@@ -69,8 +69,18 @@ local function showPreview(model)
     SetVehicleOnGroundProperly(previewVehicle) -- Vorschau-Punkt kann (per /orte) auf Hüfthöhe gesetzt sein
     FreezeEntityPosition(previewVehicle, true)
     SetVehicleDirtLevel(previewVehicle, 0.0)
-    local interior, raum = eigenerRaum()
-    if interior ~= 0 and raum ~= 0 then ForceRoomForEntity(previewVehicle, interior, raum) end
+    -- Raum des Autos bevorzugen (Vorschau-Platz kann in einem anderen Raum als der Verkäufer liegen), sonst der des Spielers
+    local interior, raum = 0, 0
+    local t = GetGameTimer()
+    while GetGameTimer() - t < 500 do
+        interior, raum = GetInteriorFromEntity(previewVehicle), GetRoomKeyFromEntity(previewVehicle)
+        if interior ~= 0 and raum ~= 0 then break end
+        Wait(50)
+    end
+    if interior == 0 or raum == 0 then
+        interior, raum = eigenerRaum()
+        if interior ~= 0 and raum ~= 0 then ForceRoomForEntity(previewVehicle, interior, raum) end
+    end
 
     local c = Config.Shop.previewCam
     previewCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, 0.0, 0.0, 0.0, 50.0, false, 0)
@@ -81,8 +91,18 @@ local function showPreview(model)
 
     CreateThread(function()
         local vehicle = previewVehicle
+        local licht = Config.Shop.previewLicht
         while previewVehicle == vehicle and DoesEntityExist(vehicle) do
             SetEntityHeading(vehicle, (GetEntityHeading(vehicle) + 0.3) % 360)
+            if licht then
+                -- Ausstellungsbeleuchtung: Deckenlicht über dem Auto und Strahler von der Kamera aus
+                DrawLightWithRange(p.x, p.y, p.z + 3.0, 255, 250, 240, licht.reichweite, licht.decke)
+                local dx, dy, dz = p.x - c.x, p.y - c.y, p.z - c.z
+                local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+                if len > 0.1 then
+                    DrawSpotLight(c.x, c.y, c.z, dx / len, dy / len, dz / len, 255, 250, 240, len + 5.0, licht.strahler, 0.0, 35.0, 30.0)
+                end
+            end
             Wait(0)
         end
     end)

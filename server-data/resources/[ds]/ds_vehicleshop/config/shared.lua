@@ -11,6 +11,8 @@ Config.Shop = {
     -- Vorschau im Showroom (lokales Fahrzeug, nur für den Betrachter sichtbar)
     preview = vec4(-45.65, -1093.66, 25.44, 69.5),
     previewCam = vec3(-50.6, -1090.3, 27.2),
+    -- Licht während der Vorschau (dunkle Räume im FM-Autohaus); nil = aus
+    previewLicht = { reichweite = 9.0, decke = 2.0, strahler = 6.0 },
 
     -- Auslieferung gekaufter Fahrzeuge und Start der Probefahrt
     delivery = vec4(-56.79, -1109.85, 26.43, 71.5),
