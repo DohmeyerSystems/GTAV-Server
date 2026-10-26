@@ -8,6 +8,7 @@ version '1.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
+    '@ds_mdt/config/strafkatalog.lua', -- Strafzettel der Polizei = Infractions aus dem Strafkatalog
     'config/shared.lua',
 }
 

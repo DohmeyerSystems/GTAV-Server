@@ -19,7 +19,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Rettungsdienst ausbauen: Behandeln von Verletzungen (`ds_koerper`), Trage/Tragen, Fahrzeuge, Kleiderschrank, Lager (`ds_medical`)
 - [ ] Rettungsdienst: Wachen-Koordinaten und Trage-Offsets ingame prüfen; danach ggf. Krankenhausbetten, Einsatzannahme per Tablet
 - [x] Rechnungen und Bußgelder (`ds_billing`)
-- [ ] Bußgeldkatalog und Rettungsdienst-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`)
+- [ ] Rettungsdienst-/Krankenhaus-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`); Bußgelder kommen jetzt aus dem Strafkatalog
 - [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)
 - [ ] Discord-Webhook in `secrets.cfg` eintragen
 - [x] Admin-Tablet (F10) mit Spieler-/Fahrzeug-/Welt-/Wirtschafts-/Sanktionsverwaltung, Logs und Einstellungen (`ds_admin`)
@@ -35,7 +35,9 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Koordinaten Autohaus/Zulassungsstelle ingame prüfen, Fahrzeugpreise an die Wirtschaft anpassen
 - [x] Polizei: Festnahme, Kontrolle, Haft, Abschleppen, Revier, Fuhrpark, Notruf (`ds_police`)
 - [x] Polizei-Computer: Leitstelle, Akten, Fahndungen, Berichte, Strafkatalog (`ds_mdt`)
-- [ ] Strafkatalog und Rangstruktur an euer Regelwerk anpassen, Revier-Koordinaten ingame prüfen
+- [x] Strafkatalog San Andreas (amerikanisch, 66 Delikte, Infraction/Misdemeanor/Felony), gemeinsam für MDT und Strafzettel (`docs/STRAFKATALOG.md`)
+- [x] Zellen im Revier für Misdemeanors und Gewahrsam (`ds_zellen`), Aufzüge für FM-Gebäude (`ds_aufzug`)
+- [ ] Rangstruktur der Polizei festlegen, Revier-Koordinaten und Zellen ingame setzen und prüfen
 
 ## Stufe 2 – damit eine Stadt entsteht
 - [x] Ausweis zeigen, Führerschein (Fahrschule, Klassen AM/A/B/C/CE/D), Waffenschein (`ds_dokumente`)
@@ -71,7 +73,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Große Testrunde nach `docs/TESTCHECKLISTE.md`
 
 ## Stufe 3 – erst wenn Polizei und Rettungsdienst stehen
-- [x] Kriminalität: Schwarzgeld/Geldwäsche, Drogen, Ladenraub, Fahrzeug-Hehler, Fleeca-Bankraub (mit Mindestanzahl Polizei im Dienst, `ds_krimi`)
+- [x] Kriminalität: Schwarzgeld/Geldwäsche, Drogen, Ladenraub, Fahrzeug-Hehler, Fleeca-Bankraub, Juwelierraub (mit Mindestanzahl Polizei im Dienst, `ds_krimi`)
 - [ ] Kriminalität: Orte mit `/krimi` setzen (Geldwäscher, Hehler, Banken), Preise/Beute nach Tests justieren
 - [x] Gangs und Gebiete: Antrag + Team-Freigabe, Stadtteile mit Einfluss, Graffiti, Versteck mit Lager/Kasse, Crew-App (`ds_gangs`, `docs/GANGS.md`)
 - [ ] Gangs: Graffiti-Darstellung ingame prüfen (`Config.Graffiti.drehung`), Einflusswerte nach den ersten Wochen justieren

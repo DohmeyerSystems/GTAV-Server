@@ -1,6 +1,8 @@
 local penalById = {}
 for _, p in ipairs(Config.PenalCode) do penalById[p.id] = p end
 
+local ZELLE_OFFEN = 'Zelle ausstehend' -- haft_status: Zellenstrafe verhängt, noch nicht eingesperrt
+
 local function log(category, message, opts)
     if GetResourceState('ds_logs') == 'started' then
         exports.ds_logs:Log(category, message, opts)
@@ -162,6 +164,8 @@ copCallback('getDashboard', function(src)
         statuses = GetResourceState('ds_police') == 'started' and (exports.ds_police:GetStatuses() or {}) or {},
         penalCode = Config.PenalCode,
         maxJail = exports.ds_police:GetMaxJail(),
+        zelleMax = Config.ZelleMax,
+        klassen = StrafkatalogKlassen,
     }
 end)
 
@@ -388,17 +392,22 @@ copCallback('applyCharges', function(src, data)
     if not target then return false, 'Person nicht gefunden.' end
 
     -- Beträge NUR aus dem serverseitigen Strafkatalog
-    local charges, fine, jail = {}, 0, 0
+    local charges, fine, jail, felony, fs, ws = {}, 0, 0, false, false, false
     for _, id in ipairs(data.charges) do
         local p = penalById[id]
         if p then
-            charges[#charges + 1] = { id = p.id, label = p.label, fine = p.fine, jail = p.jail }
+            charges[#charges + 1] = { id = p.id, label = p.label, fine = p.fine, jail = p.jail, klasse = p.klasse }
             fine = fine + p.fine
             jail = jail + p.jail
+            if p.klasse == 'F' then felony = true end
+            if p.fs then fs = true end
+            if p.ws then ws = true end
         end
     end
     if #charges == 0 then return false, 'Keine Delikte ausgewählt.' end
-    jail = math.min(jail, exports.ds_police:GetMaxJail())
+    -- Haftort: mit Felony Staatsgefängnis, sonst Zelle im Revier (gedeckelt)
+    local zelle = jail > 0 and not felony
+    jail = math.min(jail, zelle and Config.ZelleMax or exports.ds_police:GetMaxJail())
 
     local note = text(data.note, 1, 1000)
     local reportId = tonumber(data.reportId)
@@ -408,7 +417,10 @@ copCallback('applyCharges', function(src, data)
 
     -- Haft: Person muss online und in der Nähe sein, sonst "ausstehend"
     local jailStatus = 'keine'
-    if jail > 0 then
+    if zelle then
+        -- Zellenstrafe: Beamter sperrt die Person im Revier per Ziel-Auge „In Zelle sperren“ ein (übernimmt diesen Eintrag)
+        jailStatus = ZELLE_OFFEN
+    elseif jail > 0 then
         jailStatus = 'ausstehend'
         local targetPlayer = exports.qbx_core:GetPlayerByCitizenId(data.citizenid)
         if data.jailNow and targetPlayer then
@@ -438,5 +450,20 @@ copCallback('applyCharges', function(src, data)
     log('team', ('Strafe verhängt: %s – $%d, %d Min. Haft (%s)'):format(name, fine, jail, jailStatus), {
         source = src, fields = { { name = 'Delikte', value = table.concat(labels, ', ') } },
     })
-    return true, { fine = fine, jail = jail, jailStatus = jailStatus, recordId = recordId }
+    return true, { fine = fine, jail = jail, jailStatus = jailStatus, recordId = recordId, ort = zelle and 'zelle' or (jail > 0 and 'gefaengnis' or nil), fs = fs, ws = ws }
+end)
+
+---Offene Zellenstrafe einer Person (für ds_zellen: Minuten und Grund vorausfüllen, Eintrag übernehmen)
+---@return { id: integer, haft: integer, grund: string }?
+exports('OffeneZellenstrafe', function(citizenid)
+    local r = MySQL.single.await('SELECT id, haft, delikte FROM ds_mdt_strafregister WHERE citizenid = ? AND haft_status = ? ORDER BY id DESC LIMIT 1', { citizenid, ZELLE_OFFEN })
+    if not r then return nil end
+    local ok, d = pcall(json.decode, r.delikte or '[]')
+    local teile = {}
+    for _, c in ipairs(ok and d or {}) do teile[#teile + 1] = c.id end
+    return { id = r.id, haft = r.haft, grund = ('Strafregister #%d: %s'):format(r.id, table.concat(teile, ', ')):sub(1, 200) }
+end)
+
+exports('ZellenstrafeVerbuesst', function(id, citizenid)
+    return MySQL.update.await('UPDATE ds_mdt_strafregister SET haft_status = ? WHERE id = ? AND citizenid = ? AND haft_status = ?', { 'verbüßt', id, citizenid, ZELLE_OFFEN }) > 0
 end)

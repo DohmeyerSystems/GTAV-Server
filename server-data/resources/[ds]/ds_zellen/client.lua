@@ -47,10 +47,13 @@ local function einsperren(entity)
     if #nah == 0 then return notify('Keine Zelle in der Nähe.', 'error') end
     local opts = {}
     for _, e in ipairs(nah) do opts[#opts + 1] = { value = e.z.id, label = ('%s (%d Platz/Plätze)'):format(e.z.name, e.z.plaetze or 1) } end
-    local r = lib.inputDialog('In Zelle sperren', {
+    -- Im MDT verhängte Zellenstrafe: Minuten und Grund stehen fest
+    local strafe = lib.callback.await('ds_zellen:server:offen', false, serverIdOf(entity))
+    local r = lib.inputDialog(strafe and 'In Zelle sperren (Strafe aus dem MDT)' or 'In Zelle sperren', {
         { type = 'select', label = 'Zelle', options = opts, default = opts[1].value, required = true, icon = 'door-closed' },
-        { type = 'number', label = ('Minuten (max. %d, länger: Inhaftieren)'):format(Config.MaxMinuten), min = 1, max = Config.MaxMinuten, required = true, icon = 'clock' },
-        { type = 'input', label = 'Grund', required = true, min = 3, max = 200, icon = 'gavel' },
+        { type = 'number', label = strafe and 'Minuten (laut Strafregister)' or ('Minuten (max. %d, länger: Inhaftieren)'):format(Config.MaxMinuten),
+          min = 1, max = Config.MaxMinuten, required = true, icon = 'clock', default = strafe and strafe.haft or nil, disabled = strafe ~= nil },
+        { type = 'input', label = 'Grund', required = true, min = 3, max = 200, icon = 'gavel', default = strafe and strafe.grund or nil, disabled = strafe ~= nil },
         { type = 'checkbox', label = 'Gegenstände abnehmen (Illegales → Asservatenkammer)', checked = true },
     })
     if not r then return end

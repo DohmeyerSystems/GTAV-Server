@@ -37,22 +37,7 @@ Config.TargetAccounts = {
 
 -- Vorlagen (Beispiele – an euer Regelwerk / euren Bußgeldkatalog anpassen)
 Config.Kataloge = {
-    bussgeld = {
-        { label = 'Geschwindigkeit bis 20 km/h zu schnell', amount = 250 },
-        { label = 'Geschwindigkeit 21–50 km/h zu schnell', amount = 750 },
-        { label = 'Geschwindigkeit über 50 km/h zu schnell', amount = 2000 },
-        { label = 'Rotlichtverstoß', amount = 500 },
-        { label = 'Falschparken', amount = 150 },
-        { label = 'Fahren ohne Führerschein', amount = 2500 },
-        { label = 'Fahren ohne Führerschein der nötigen Klasse', amount = 1500 },
-        { label = 'Fahren ohne Versicherungsschutz', amount = 3000 },
-        { label = 'Fahrzeug nicht zugelassen', amount = 750 },
-        { label = 'HU überzogen', amount = 150 },
-        { label = 'Unfallflucht', amount = 5000 },
-        { label = 'Beleidigung', amount = 1000 },
-        { label = 'Widerstand gegen Vollstreckungsbeamte', amount = 7500 },
-        { label = 'Mitführen einer illegalen Waffe', amount = 15000 },
-    },
+    bussgeld = {}, -- wird unten aus dem Strafkatalog (ds_mdt/config/strafkatalog.lua) gefüllt
     krankenhaus = {
         { label = 'Ambulante Untersuchung', amount = 150 },
         { label = 'Wundversorgung', amount = 250 },
@@ -69,6 +54,11 @@ Config.Kataloge = {
         { label = 'Krankentransport', amount = 800 },
     },
 }
+
+-- Strafzettel vor Ort: alle Infractions (nur Bußgeld) aus dem gemeinsamen Strafkatalog; Vergehen und Verbrechen laufen über das MDT
+for _, d in ipairs(Strafkatalog or {}) do
+    if d.klasse == 'I' then Config.Kataloge.bussgeld[#Config.Kataloge.bussgeld + 1] = { label = ('%s – %s'):format(d.id, d.label), amount = d.fine } end
+end
 
 Config.Labels = {
     rechnung = 'Rechnung',

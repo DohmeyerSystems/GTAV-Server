@@ -157,11 +157,28 @@ local function reinsetzen(src, h)
     end
 end
 
+---Im MDT verhängte, noch offene Zellenstrafe (Misdemeanor) der Person
+local function offeneStrafe(target)
+    local p = getPlayer(target)
+    if not p or GetResourceState('ds_mdt') ~= 'started' then return nil end
+    local ok, r = pcall(function() return exports.ds_mdt:OffeneZellenstrafe(p.PlayerData.citizenid) end)
+    return ok and r or nil
+end
+
+lib.callback.register('ds_zellen:server:offen', function(src, target)
+    target = tonumber(target)
+    if not istCop(src) or not target or #(pos(src) - pos(target)) > 5.0 then return nil end
+    return offeneStrafe(target)
+end)
+
 lib.callback.register('ds_zellen:server:einsperren', function(src, target, zelleId, minuten, grund, wegnehmen)
     if not istCop(src) then return false, 'Nur Polizei im Dienst.' end
     target, zelleId, minuten = tonumber(target), tonumber(zelleId), math.floor(tonumber(minuten) or 0)
     grund = text(grund, 200)
     if not target or target == src or not getPlayer(target) then return false, 'Person nicht gefunden.' end
+    -- Offene Zellenstrafe aus dem MDT: Minuten und Grund kommen aus dem Strafregister, kein zweiter Eintrag
+    local strafe = offeneStrafe(target)
+    if strafe then minuten, grund = math.min(strafe.haft, Config.MaxMinuten), strafe.grund end
     if #(pos(src) - pos(target)) > 5.0 then return false, 'Die Person ist zu weit weg.' end
     if Player(target).state.ds_cuffed ~= true then return false, 'Die Person muss gefesselt sein.' end
     if GetVehiclePedIsIn(GetPlayerPed(target), false) ~= 0 then return false, 'Erst aus dem Fahrzeug holen.' end
@@ -192,7 +209,9 @@ lib.callback.register('ds_zellen:server:einsperren', function(src, target, zelle
     reinsetzen(target, { id = id, cid = cid, zelle = z.id, ende = os.time() + minuten * 60, gesamt = minuten * 60, grund = grund })
     notify(target, ('%d Minuten in der Zelle. Grund: %s'):format(minuten, grund), 'error')
 
-    if GetResourceState('ds_mdt') == 'started' then
+    if strafe then
+        exports.ds_mdt:ZellenstrafeVerbuesst(strafe.id, cid)
+    elseif GetResourceState('ds_mdt') == 'started' then
         exports.ds_mdt:AddRecord({
             citizenid = cid, charges = { { label = grund, fine = 0, jail = minuten } }, fine = 0, jail = minuten, officerSrc = src,
             note = ('Zelle im Revier (%s)%s'):format(z.name, weg > 0 and (', Beschlagnahmtes in Asservatenfach %d'):format(fach) or ''),
