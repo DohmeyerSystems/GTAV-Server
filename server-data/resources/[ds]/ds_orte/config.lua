@@ -14,6 +14,7 @@ Config.Resources = {
 
 -- Verschiebbare Punkte. key = Resource:Pfad in deren Config, standard = Wert aus der Config (nur zur Anzeige/zum Hingehen).
 -- art: vec3 = Position, vec4 = Position + Blickrichtung, shop = Verkäufer (ox_inventory: Ped + Laden-Punkt).
+-- boden = true: Hier wird eine Figur (Ped) hingestellt → gespeichert wird die Fußhöhe (Spielerposition liegt ~1 m höher, auf Hüfthöhe).
 -- auch = weitere Pfade, die denselben Ort bekommen (z. B. Materialschrank = ox_inventory-Shop „Medicine“).
 Config.Orte = {
     { gruppe = 'Krankenhaus', key = 'ds_medical:Config.Hospitals.1.respawn', label = 'Pillbox Hill: Aufwachen nach Bewusstlosigkeit', art = 'vec4', standard = { 298.6, -584.6, 43.26, 72.0 } },
@@ -40,7 +41,7 @@ Config.Orte = {
     { gruppe = 'Krankenhaus', key = 'ds_medical:Config.Wachen.3.fuhrpark.menu', label = 'Paleto Bay: Fuhrpark (Menü)', art = 'vec3', standard = { -240.9, 6329.3, 32.4 } },
     { gruppe = 'Krankenhaus', key = 'ds_medical:Config.Wachen.3.fuhrpark.spawn', label = 'Paleto Bay: Fuhrpark (Ausparkplatz)', art = 'vec4', standard = { -234.28, 6329.16, 32.15, 222.5 } },
     { gruppe = 'Autohaus (PDM)', key = 'ds_vehicleshop:Config.Shop.blip.coords', label = 'Blip (Karte)', art = 'vec3', standard = { -56.7, -1096.6, 26.4 } },
-    { gruppe = 'Autohaus (PDM)', key = 'ds_vehicleshop:Config.Shop.salesman.coords', label = 'Verkäufer', art = 'vec4', standard = { -56.32, -1098.81, 25.42, 25.0 } },
+    { gruppe = 'Autohaus (PDM)', key = 'ds_vehicleshop:Config.Shop.salesman.coords', label = 'Verkäufer', art = 'vec4', boden = true, standard = { -56.32, -1098.81, 25.42, 25.0 } },
     { gruppe = 'Autohaus (PDM)', key = 'ds_vehicleshop:Config.Shop.preview', label = 'Vorschau-Fahrzeug', art = 'vec4', standard = { -45.65, -1093.66, 25.44, 69.5 } },
     { gruppe = 'Autohaus (PDM)', key = 'ds_vehicleshop:Config.Shop.previewCam', label = 'Vorschau-Kamera', art = 'vec3', standard = { -50.6, -1090.3, 27.2 } },
     { gruppe = 'Autohaus (PDM)', key = 'ds_vehicleshop:Config.Shop.delivery', label = 'Auslieferung', art = 'vec4', standard = { -56.79, -1109.85, 26.43, 71.5 } },

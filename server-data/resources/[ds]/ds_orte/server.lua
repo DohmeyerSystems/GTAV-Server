@@ -9,6 +9,14 @@ local ORTE
 do
     local ok, d = pcall(json.decode, LoadResourceFile(RES, 'data/orte.json') or '')
     ORTE = ok and type(d) == 'table' and d or {}
+    -- Früher gesetzte Figuren-Punkte lagen auf Hüfthöhe (Figur stand ~1 m zu hoch): einmalig auf Fußhöhe korrigieren
+    local korrigiert = false
+    for key, v in pairs(ORTE) do
+        if DEF[key] and DEF[key].boden and type(v) == 'table' and v.z and not v.boden then
+            v.z, v.boden, korrigiert = math.floor((v.z - 1.0) * 100 + 0.5) / 100, true, true
+        end
+    end
+    if korrigiert then SaveResourceFile(RES, 'data/orte.json', json.encode(ORTE, { indent = true, sort_keys = true }), -1) end
     GlobalState.ds_orte = ORTE
 end
 local offen = {} -- [resource] = Anzahl Änderungen seit dem letzten Neustart
@@ -46,6 +54,7 @@ lib.callback.register('ds_orte:server:setzen', function(src, key, c)
     -- nur an der eigenen Position (oder im eigenen Fahrzeug) setzen
     if #(GetEntityCoords(GetPlayerPed(src)) - vec3(x, y, z)) > 8.0 then return false, 'Zu weit von deiner Position entfernt.' end
     local wert = { x = rund(x), y = rund(y), z = rund(z), w = (d.art ~= 'vec3') and rund(w or 0.0) or nil }
+    if d.boden then wert.z, wert.boden = rund(z - 1.0), true end -- Figur: Fußhöhe statt Hüfthöhe
     ORTE[key] = wert
     for _, k in ipairs(d.auch or {}) do ORTE[k] = { x = wert.x, y = wert.y, z = wert.z } end
     speichern()

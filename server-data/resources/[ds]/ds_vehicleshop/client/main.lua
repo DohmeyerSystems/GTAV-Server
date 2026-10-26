@@ -57,6 +57,7 @@ local function showPreview(model)
     SetModelAsNoLongerNeeded(hash)
     SetEntityInvincible(previewVehicle, true)
     SetVehicleDoorsLocked(previewVehicle, 2)
+    SetVehicleOnGroundProperly(previewVehicle) -- Vorschau-Punkt kann (per /orte) auf Hüfthöhe gesetzt sein
     FreezeEntityPosition(previewVehicle, true)
     SetVehicleDirtLevel(previewVehicle, 0.0)
 

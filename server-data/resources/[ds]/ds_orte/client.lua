@@ -53,7 +53,7 @@ punktMenue = function(o, d)
             if ok then menue(o.gruppe) end
         end },
         { title = 'Hinteleportieren', icon = 'person-walking-arrow-right', onSelect = function()
-            SetEntityCoords(cache.ped, pos.x, pos.y, pos.z - 0.9, false, false, false, false)
+            SetEntityCoords(cache.ped, pos.x, pos.y, pos.z - (o.boden and 0.0 or 0.9), false, false, false, false)
             if pos.w then SetEntityHeading(cache.ped, pos.w) end
             punktMenue(o, d)
         end },
