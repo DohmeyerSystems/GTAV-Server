@@ -1,6 +1,6 @@
 """Item-Icons: Ausweise, Fahrzeug & Werkstatt, Erste Hilfe, Alltag (Basis-Set)."""
 import math
-from nightline import M, K, p, r, c, svg, box, card, CARD_EMBLEM
+from nightline import M, K, p, r, c, svg, box, card, gloss, CARD_EMBLEM
 
 pa, b = M['paper'], M['blue']
 mt, dk = M['metal'], M['dark']
@@ -141,3 +141,17 @@ ICONS['rucksack_mittel'] = svg(f'''
 <path d="M90 160 h76" stroke="{t[3]}" stroke-width="4" stroke-linecap="round"/>
 {r(120, 112, 16, 22, 4, M['yellow'][1], M['yellow'][3], 3)}
 <rect x="78" y="78" width="40" height="7" rx="3.5" fill="#fff" opacity=".4"/>''', (128, 230, 80))
+
+# Crew-Tablet (ds_gangs) – Tablet quer, leicht gekippt, dunkler Rahmen, Bildschirm mit Schild und Einfluss-Balken
+ICONS['crew_tablet'] = svg(f'''
+<g transform="rotate(-8 128 128)">
+{r(28, 58, 200, 140, 20, dk[1], dk[3])}
+{r(42, 72, 172, 112, 10, dk[3])}
+{p('M78 92 l22 -8 22 8 v18 c0 14 -10 24 -22 28 c-12 -4 -22 -14 -22 -28z', g[1], g[3], 4)}
+{r(136, 94, 62, 9, 4.5, dk[2])}{r(136, 94, 44, 9, 4.5, g[1])}
+{r(136, 114, 62, 9, 4.5, dk[2])}{r(136, 114, 26, 9, 4.5, M['orange'][1])}
+{r(136, 134, 62, 9, 4.5, dk[2])}{r(136, 134, 52, 9, 4.5, g[0])}
+{r(62, 158, 132, 12, 6, dk[2])}
+{c(221, 128, 4, dk[2])}
+{gloss(48, 64, 70, 6)}
+</g>''', (128, 222, 100))

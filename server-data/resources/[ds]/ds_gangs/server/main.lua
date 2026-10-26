@@ -272,7 +272,7 @@ function Gangs.entscheiden(src, id, annehmen, grund)
     end
     MySQL.update.await("UPDATE ds_gang_antraege SET status = 'angenommen', grund = ?, bearbeiter = ?, bearbeitet = ? WHERE id = ?", { grund ~= '' and grund or nil, bearbeiter, os.time(), a.id })
     Gangs.senden()
-    mail(a.citizenid, ('„%s“'):format(a.label), ('Es ist offiziell. Du führst jetzt „%s“.\n\nIn der Crew-App holst du deine Leute dazu und siehst eure Gebiete. Ein Versteck bekommt ihr, sobald ihr einen Ort habt – sprecht das Team an.%s')
+    mail(a.citizenid, ('„%s“'):format(a.label), ('Es ist offiziell. Du führst jetzt „%s“.\n\nMit einem Tablet (gibt es bei YouTool) holst du deine Leute dazu, vergibst Ränge und siehst eure Gebiete. Ein Versteck bekommt ihr, sobald ihr einen Ort habt – sprecht das Team an.%s')
         :format(a.label, grund ~= '' and ('\n\nHinweis: ' .. grund) or ''))
     Gangs.log(('%s genehmigt die Gang „%s“ [%s] (Boss: %s)'):format(bearbeiter, a.label, a.kuerzel, a.antragsteller), { source = src })
     return true, ok and 'Gang angelegt, Antragsteller ist Boss.' or 'Gang angelegt, aber der Boss konnte nicht gesetzt werden (Server-Konsole).'

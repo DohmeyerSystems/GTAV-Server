@@ -396,7 +396,7 @@ local ERLAUBT = {
     birdy = true, birdyProfil = true, birdyPost = true, birdyLike = true, birdyLoeschen = true,
     news = true, newsSchreiben = true, newsLoeschen = true,
     -- Crew (server/crew.lua → ds_gangs)
-    crew = true, crewAntrag = true, crewEinladen = true, crewAntwort = true, crewRang = true, crewRauswerfen = true, crewAustreten = true,
+    crew = true, crewAntrag = true, crewAntwort = true,
 }
 
 RegisterNUICallback('server', function(d, cb)

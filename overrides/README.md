@@ -84,4 +84,5 @@ Regeln:
 | `[standalone]/illenium-appearance/shared/config.lua` | `Config.ClothingRooms = {}` (Standard-Polizei-Kleiderzimmer am alten Vanilla-MRPD entfernt) | Umkleiden kommen von `ds_police` (`/pdpunkt`) und `ds_medical` (`/orte`); in der FM-MRPD-Map hing sonst ein „[E] Kleiderzimmer“ im Raum |
 | `[qbx]/qbx_garages/config/server.lua` | Job-Garage `police` entfernt | Dienstfahrzeuge über den Fuhrpark von `ds_police` (`/pdpunkt`); die Qbox-Garage lag am alten Vanilla-MRPD und zeigte in der FM-Tiefgarage zwei Kegel |
 | `[ox]/ox_inventory/data/items.lua` | Item `radio`: „Funkgerät“, 350 g, nicht stapelbar, öffnet `ds_funk` (export `ds_funk.benutzen`) | `qbx_radio` entfernt, eigenes Funkgerät `ds_funk` |
-| `[ox]/ox_inventory/data/shops.lua` | YouTool verkauft das Funkgerät (`radio`, 150 $) | Jedermannfunk für Zivilisten (`ds_funk`) |
+| `[ox]/ox_inventory/data/shops.lua` | YouTool verkauft das Funkgerät (`radio`, 150 $) und das Crew-Tablet (`crew_tablet`, 450 $) | Jedermannfunk (`ds_funk`), Gang-Verwaltung (`ds_gangs`) |
+| `[ox]/ox_inventory/data/items.lua` | Item `crew_tablet`: „Tablet“, 600 g, öffnet das Crew-Tablet (export `ds_gangs.tablet`) | `ds_gangs` |

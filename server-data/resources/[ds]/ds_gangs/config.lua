@@ -107,3 +107,15 @@ Config.Versteck = {
     kasseAuszahlen = 2,      -- ab diesem Rang (Rechte Hand)
 }
 Config.Schwarzgeld = 'black_money'
+
+---------------------------------------------------------------------------
+-- Crew-Tablet (Item): Verwaltung für Mitglieder – Übersicht, Mitglieder/Ränge, Gebiete, Kasse, Ansagen.
+-- Das Handy (Crew-App) zeigt nur noch Kurzinfo, Einladungen und den Gründungsantrag.
+---------------------------------------------------------------------------
+Config.Tablet = {
+    item = 'crew_tablet',
+    einladenAbstand = 3.0,   -- „Person neben mir einladen“: höchstens so weit weg (Meter)
+    ansageMax = 300,         -- Zeichen je Ansage
+    ansagenAnzeigen = 15,    -- so viele Ansagen zeigt das Tablet
+    buchungenAnzeigen = 40,
+}

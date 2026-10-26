@@ -112,6 +112,7 @@ local shops = {
 			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
 			{ name = 'rucksack_mittel', price = 95 },
 			{ name = 'rucksack_gross', price = 180 },
+			{ name = 'crew_tablet', price = 450 }, -- [ds_gangs] Crew-Tablet (nur mit Gang nutzbar)
 			{ name = 'radio', price = 150 }, -- [ds_funk] Funkgerät (Jedermannfunk ab Kanal 11; Kanäle 1–10 nur Behörden)
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),

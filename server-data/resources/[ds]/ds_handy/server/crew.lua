@@ -1,4 +1,4 @@
--- Crew-App: Gang-Verwaltung aus ds_gangs (Mitglieder, Gebiete, Kasse) und Gründungsantrag.
+-- Crew-App: Kurzinfo zur eigenen Gang, Einladungen annehmen und Gründungsantrag (Logik in ds_gangs).
 -- Nutzt Handy.* aus server/main.lua; die Logik liegt in ds_gangs.
 
 local APP = 'crew'
@@ -27,26 +27,8 @@ lib.callback.register('ds_handy:server:crewAntrag', function(src, d)
     return weiter(src, function() return exports.ds_gangs:Antrag(src, d) end, 0.05)
 end)
 
-lib.callback.register('ds_handy:server:crewEinladen', function(src, nummer)
-    return weiter(src, function()
-        local ziel = Handy.erreichbar(Handy.nummerFormat(nummer))
-        if not ziel then return false, 'Unter dieser Nummer ist gerade niemand erreichbar.' end
-        return exports.ds_gangs:Einladen(src, ziel)
-    end, 0.02)
-end)
-
 lib.callback.register('ds_handy:server:crewAntwort', function(src, gang, annehmen)
     return weiter(src, function() return exports.ds_gangs:Antworten(src, gang, annehmen == true) end, 0.02)
 end)
 
-lib.callback.register('ds_handy:server:crewRang', function(src, cid, rang)
-    return weiter(src, function() return exports.ds_gangs:Rang(src, cid, rang) end, 0.02)
-end)
-
-lib.callback.register('ds_handy:server:crewRauswerfen', function(src, cid)
-    return weiter(src, function() return exports.ds_gangs:Rauswerfen(src, cid) end, 0.02)
-end)
-
-lib.callback.register('ds_handy:server:crewAustreten', function(src)
-    return weiter(src, function() return exports.ds_gangs:Austreten(src) end, 0.02)
-end)
+-- Ränge, Rauswerfen, Einladen und Austreten: am Crew-Tablet (ds_gangs/server/tablet.lua)

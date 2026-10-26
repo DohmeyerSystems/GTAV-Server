@@ -219,6 +219,17 @@ return {
         }
     },
 
+    ['crew_tablet'] = {
+        label = 'Tablet',
+        weight = 600,
+        stack = false,
+        consume = 0,
+        description = 'Verschlüsseltes Tablet. Für Mitglieder einer Crew: Mitglieder, Ränge, Gebiete, Kasse und Ansagen.',
+        client = {
+            export = 'ds_gangs.tablet' -- [ds_gangs] Crew-Tablet
+        }
+    },
+
     ['jammer'] = {
         label = 'Radio Jammer',
         weight = 10000,

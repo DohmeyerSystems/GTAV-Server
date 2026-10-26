@@ -18,9 +18,23 @@ Gangs entstehen nur mit Zustimmung des Teams. Sie kämpfen um die Stadtteile von
 | 2 | Rechte Hand | einladen, niedrigere Ränge rauswerfen, aus der Kasse auszahlen |
 | 3 | Boss | zusätzlich Ränge vergeben, den Posten übergeben |
 
-- **Einladen:** In der Crew-App über die Handynummer der Person. Sie muss erreichbar sein und antwortet in ihrer Crew-App. Die Einladung gilt 24 Stunden.
+- **Einladen:** Am Crew-Tablet (siehe unten): die Person direkt neben dir (bis 3 m) oder per Handynummer. Sie antwortet in der Crew-App ihres Handys. Die Einladung gilt 24 Stunden und lässt sich am Tablet zurückziehen.
 - Höchstens **20 Mitglieder** pro Gang, jeder Charakter nur in **einer** Gang.
 - Der Boss kann erst austreten, nachdem er den Posten übergeben hat. Eine Gang auflösen kann nur das Team (Admin-Tablet, Stufe Admin).
+
+## Crew-Tablet
+
+Verwaltet wird die Gang am **Tablet** (Item `crew_tablet`, 450 $ bei YouTool, im Inventar benutzen). Es funktioniert nur für Mitglieder einer Gang aus `ds_gangs` – wer das Tablet findet oder abnimmt, sieht nur einen Sperrbildschirm.
+
+| Bereich | Inhalt |
+|---|---|
+| Übersicht | Mitglieder (online), Gebiete, Tags, Bargeld/Schwarzgeld, stärkster Einfluss, letzte Ansage, Navi zum Versteck |
+| Mitglieder | Liste mit Rang und Status; Boss vergibt Ränge (auch Boss übergeben), Rechte Hand/Boss laden ein und werfen raus; offene Einladungen; Gang verlassen |
+| Gebiete | alle Stadtteile mit Kontrolle, eigenem Einfluss (Strich = 40 %-Schwelle) und Navi; Filter „Mit Einfluss / Besetzt / Alle“ |
+| Kasse | Kontostände und die letzten 40 Buchungen (ein- und auszahlen weiter nur im Versteck) |
+| Ansagen | schwarzes Brett: Boss und Rechte Hand schreiben, Online-Mitglieder bekommen eine Mitteilung |
+
+Die **Crew-App im Handy** zeigt nur noch eine Kurzinfo (Rang, Online, Gebiete, Navi zum Versteck), Einladungen zum Annehmen und den Gründungsantrag.
 
 ## Gebiete und Einfluss
 
@@ -57,7 +71,7 @@ Jeder Gewinn verdrängt die anderen Gangs um die Hälfte davon. Wer ein Gebiet n
 
 Am Versteck sehen nur Mitglieder dieser Gang das Target-Auge:
 - **Lager:** gemeinsames Inventar mit 60 Plätzen und 600 kg.
-- **Kasse:** getrennte Konten für Bargeld und Schwarzgeld. Einzahlen darf jedes Mitglied, auszahlen erst ab der „Rechten Hand“. Die letzten Buchungen stehen in der Crew-App.
+- **Kasse:** getrennte Konten für Bargeld und Schwarzgeld. Einzahlen darf jedes Mitglied, auszahlen erst ab der „Rechten Hand“. Die Buchungen stehen am Crew-Tablet.
 
 ## Team-Befehle
 
@@ -70,7 +84,7 @@ Am Versteck sehen nur Mitglieder dieser Gang das Target-Auge:
 ## Technik
 
 - **Gangs:** Qbox-Gangs, zur Laufzeit per `CreateGangs` angelegt (nicht in `shared/gangs.lua`). Mitglieder stehen in der Qbox-Tabelle `player_groups`. **Wichtig:** `set qbx:cleanPlayerGroups "false"` in `server.cfg` muss so bleiben – sonst löscht `qbx_core` beim Start alle Gang-Mitglieder, weil die Gangs zu dem Zeitpunkt noch nicht angelegt sind. Manuell aufräumen (nach dem Start, Konsole): `cleanplayergroups`.
-- **Tabellen** (werden automatisch angelegt): `ds_gangs`, `ds_gang_antraege`, `ds_gang_einladungen`, `ds_gang_kasse`, `ds_gang_einfluss`, `ds_gang_tags`.
+- **Tabellen** (werden automatisch angelegt): `ds_gangs`, `ds_gang_antraege`, `ds_gang_einladungen`, `ds_gang_kasse`, `ds_gang_einfluss`, `ds_gang_tags`, `ds_gang_ansagen`.
 - **Stadtteil-Erkennung auf dem Server:** `exports.ds_karte:Zone(coords)` und `exports.ds_karte:Zonen()`. Beide brauchen einen Kartenscan (`/kartescan`); ohne ihn funktionieren die Gebiete nicht.
 - **Anbindungen:**
   - `ds_krimi` (Straßenverkauf): ruft `exports.ds_gangs:VerkaufBonus(src)` und `exports.ds_gangs:Verkauf(src, menge)` auf.
