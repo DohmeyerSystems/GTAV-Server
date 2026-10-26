@@ -137,6 +137,9 @@ Config.Arbeit = {
     fehlerAbzug = 3,
     maxAbzug = 15,
     abbrechenTaste = 73, -- X
+    -- Ring-Minispiel (Dichtungen setzen, Schrauben anziehen …): Zeiger dreht, bis man drückt.
+    -- Fehler nur bei Druck außerhalb des Bereichs oder nach `ringZeit` Sekunden ohne Eingabe
+    ringZeit = 60,
     -- Props (werden nur benutzt, wenn das Modell existiert)
     props = {
         reifen = 'prop_wheel_tyre',

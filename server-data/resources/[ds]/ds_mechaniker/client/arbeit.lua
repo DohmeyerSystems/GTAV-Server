@@ -193,7 +193,7 @@ local function aufraeumen()
 end
 
 ---------------------------------------------------------------------------
--- Minispiele in der NUI (Muttern über Kreuz, Einfüllen)
+-- Minispiele in der NUI (Muttern über Kreuz, Einfüllen, Ring)
 ---------------------------------------------------------------------------
 
 local miniPromise
@@ -337,10 +337,18 @@ local function schritt(s)
             if done == false then ClearPedTasks(cache.ped) return false end
             if done == nil then ClearPedTasks(cache.ped) return 'nochmal' end
         end
-        if s.check and not lib.skillCheck(s.check) then
-            ClearPedTasks(cache.ped)
-            fehler(s.fehlerText)
-            return 'nochmal'
+        if s.check then
+            local res = minispiel({ typ = 'ring', titel = s.text, runden = s.check, zeit = Config.Arbeit.ringZeit or 60 })
+            if res.abbruch then
+                ClearPedTasks(cache.ped)
+                if abbrechenFragen() then return false end
+                return 'nochmal'
+            end
+            if not res.ok then
+                ClearPedTasks(cache.ped)
+                fehler(res.zeit and 'Zu lange gezögert – das Teil ist verrutscht. Nochmal ansetzen.' or s.fehlerText)
+                return 'nochmal'
+            end
         end
         if s.anim ~= 'heben' then ClearPedTasks(cache.ped) end
     end

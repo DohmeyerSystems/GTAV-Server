@@ -909,12 +909,88 @@ pour.addEventListener('mousedown', () => giessen(true));
 document.addEventListener('mouseup', () => giessen(false));
 $('btn-check').addEventListener('click', messstab);
 
+/* ---------------- Minispiel: Ring (statt Skillcheck) ----------------
+   Der Zeiger dreht, bis man drückt. Treffer im grünen Bereich = nächste Runde,
+   daneben = Fehler, `zeit` Sekunden ohne Eingabe = Fehler. */
+
+const RING = { easy: { breite: 60, tempo: 140 }, medium: { breite: 44, tempo: 190 }, hard: { breite: 30, tempo: 240 } };
+
+function ringBogen(von, breite) {
+    const p = (w) => { const r = (w - 90) * Math.PI / 180; return `${100 + Math.cos(r) * 80} ${100 + Math.sin(r) * 80}`; };
+    return `M ${p(von)} A 80 80 0 ${breite > 180 ? 1 : 0} 1 ${p(von + breite)}`;
+}
+
+function ringRunde() {
+    const r = mini.runden[mini.runde];
+    const art = RING[r] || RING.medium;
+    mini.breite = art.breite;
+    mini.tempo = art.tempo * (mini.runde % 2 ? -1 : 1); // jede zweite Runde andersherum
+    // Ziel nicht direkt vor dem Zeiger
+    mini.ziel = (mini.winkel + 90 + Math.random() * 180) % 360;
+    $('ring-ziel').setAttribute('d', ringBogen(mini.ziel, mini.breite));
+    $('ring-ziel').classList.remove('treffer');
+    mini.seit = performance.now();
+    miniStatus(`${mini.runde} / ${mini.runden.length} gesetzt`);
+}
+
+function startRing(d) {
+    mini = { typ: 'ring', runden: Array.isArray(d.runden) && d.runden.length ? d.runden : ['medium'], runde: 0, winkel: 0, zeit: (d.zeit || 60) * 1000, last: performance.now() };
+    $('mini-hint').textContent = 'Drück [Leertaste] oder [E], wenn der Zeiger im grünen Bereich ist. Keine Eile – der Zeiger dreht weiter. Daneben drücken zählt als Fehler.';
+    ringRunde();
+    mini.raf = requestAnimationFrame(ringLoop);
+}
+
+function ringLoop(t) {
+    if (!mini || mini.typ !== 'ring') return;
+    const dt = Math.min(0.05, (t - mini.last) / 1000);
+    mini.last = t;
+    if (!mini.pause) mini.winkel = (mini.winkel + mini.tempo * dt + 360) % 360;
+    $('ring-zeiger').setAttribute('transform', `rotate(${mini.winkel} 100 100)`);
+    const rest = Math.ceil((mini.zeit - (t - mini.seit)) / 1000);
+    const z = $('ring-zeit');
+    z.textContent = rest <= 15 ? `Noch ${Math.max(0, rest)} s` : '';
+    z.className = 'ring-zeit' + (rest <= 15 ? ' warn' : '');
+    if (rest <= 0 && !mini.fertig) {
+        mini.fertig = true;
+        shake();
+        miniStatus('Zu lange gezögert!', 'bad');
+        setTimeout(() => miniEnde({ ok: false, zeit: true }), 900);
+        return;
+    }
+    mini.raf = requestAnimationFrame(ringLoop);
+}
+
+function ringDruck() {
+    if (!mini || mini.typ !== 'ring' || mini.fertig || mini.pause) return;
+    const im = ((mini.winkel - mini.ziel + 360) % 360) <= mini.breite;
+    if (!im) {
+        mini.fertig = true;
+        shake();
+        miniStatus('Daneben – verkantet!', 'bad');
+        setTimeout(() => miniEnde({ ok: false }), 900);
+        return;
+    }
+    $('ring-ziel').classList.add('treffer');
+    mini.runde += 1;
+    if (mini.runde >= mini.runden.length) {
+        mini.fertig = true;
+        miniStatus(`${mini.runde} / ${mini.runden.length} gesetzt`, 'good');
+        setTimeout(() => miniEnde({ ok: true }), 600);
+        return;
+    }
+    mini.pause = true; // kurz zeigen, dann nächste Runde
+    setTimeout(() => { if (mini && mini.typ === 'ring') { mini.pause = false; ringRunde(); } }, 350);
+}
+$('ring').addEventListener('mousedown', ringDruck);
+
 function startMini(d) {
     $('mini-title').textContent = d.titel || 'Arbeitsschritt';
     $('mini-kreuz').classList.toggle('hidden', d.typ !== 'kreuz');
     $('mini-fuellen').classList.toggle('hidden', d.typ !== 'fuellen');
+    $('mini-ring').classList.toggle('hidden', d.typ !== 'ring');
     $('mini').classList.remove('hidden');
     if (d.typ === 'kreuz') startKreuz(d);
+    else if (d.typ === 'ring') startRing(d);
     else startFuellen(d);
 }
 
@@ -974,6 +1050,7 @@ document.addEventListener('keydown', (e) => {
     if (mini) {
         if (e.key === 'Escape') return mini.fertig || mini.typ === 'ende' ? null : miniEnde({ abbruch: true });
         if (mini.typ === 'kreuz' && /^[1-9]$/.test(e.key)) return kreuzKlick(Number(e.key) - 1);
+        if (mini.typ === 'ring' && (e.code === 'Space' || e.code === 'KeyE') && !e.repeat) { e.preventDefault(); return ringDruck(); }
         if (mini.typ === 'fuellen') {
             if (e.code === 'Space' && !e.repeat) { e.preventDefault(); giessen(true); }
             if (e.key === 'Enter') messstab();
