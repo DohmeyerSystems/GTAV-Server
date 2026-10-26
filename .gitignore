@@ -21,7 +21,7 @@ __pycache__/
 scripts/karte/ausgabe/
 
 # Große Spieldateien (MLOs, Fahrzeuge, Maps, gekaufte Resources) und .fxap bleiben nur auf dem Server –
-# in ALLEN Resource-Ordnern (auch neuen wie [maps], [fmfranco]). GitHub erlaubt max. 100 MB je Datei.
+# in ALLEN Resource-Ordnern (auch neuen wie [fmfranco]). GitHub erlaubt max. 100 MB je Datei.
 # Ins Repo kommen fxmanifest, Lua, Configs, Readmes. Original-Archive separat aufbewahren!
 server-data/resources/**/*.ytd
 server-data/resources/**/*.ydr
