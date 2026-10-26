@@ -208,12 +208,14 @@ return {
     },
 
     ['radio'] = {
-        label = 'Radio',
-        weight = 1000,
+        label = 'Funkgerät',
+        weight = 350,
+        stack = false,
         allowArmed = true,
         consume = 0,
+        description = 'Handfunkgerät. Behördenkanäle 1–10 nur mit Berechtigung, ab Kanal 11 Jedermannfunk. Laden im Fahrzeug.',
         client = {
-            event = 'mm_radio:client:use'
+            export = 'ds_funk.benutzen' -- [ds_funk] statt qbx_radio
         }
     },
 

@@ -29,6 +29,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **I** | HUD-Einstellungen | qbx_hud |
 | **N** (halten) | Sprechen (GTA-Einstellung „Push-to-Talk“) | pma-voice |
 | **Feststelltaste** (halten) | Über Funk sprechen | pma-voice |
+| **Bild↑** / `/funk` | Funkgerät öffnen (Kanal, Dienstkanäle, Lautstärke, Status, Notruftaste) – auch durch Benutzen des Items „Funkgerät“ | ds_funk |
 | **F11** | Sprechlautstärke (Flüstern / Normal / Rufen) | pma-voice |
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |

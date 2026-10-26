@@ -133,12 +133,7 @@ tasks:
     ref: main
     src: https://github.com/AvarianKnight/pma-voice
 
-  - action: download_file
-    path: ./tmp/qbx_radio.zip
-    url: https://github.com/qbox-project/qbx_radio/releases/latest/download/qbx_radio.zip
-  - action: unzip
-    dest: ./resources/[qbx]
-    src: ./tmp/qbx_radio.zip
+  # Funkgerät: eigenes ds_funk in [ds] (qbx_radio wird nicht mehr installiert)
 
   # Downloading Qbox resources
   - action: download_file

@@ -1,0 +1,112 @@
+/* Funkgerät im Design System „GTAV Server UI“: neutrale dunkle Flächen, Akzent Sunset, Outfit + JetBrains Mono */
+:root {
+    --surface-1: #10131a;
+    --surface-2: #171b24;
+    --surface-3: #202533;
+    --surface-4: #2a3040;
+    --line: #272d3b;
+    --line-strong: #6b778f;
+    --ink: #eef1f6;
+    --ink-muted: #a6aebd;
+    --ink-subtle: #8a93a5;
+    --ink-disabled: #545c6d;
+    --accent: #ff7a45;
+    --accent-soft: rgba(255, 122, 69, .16);
+    --on-accent: #1b0d05;
+    --focus: #ffc56b;
+    --success: #3ddc97;
+    --warning: #ffc145;
+    --danger: #ff6b78;
+    --danger-soft: rgba(255, 107, 120, .14);
+    --lcd: #0c1410;
+    --lcd-ink: #b9f5d0;
+    --lcd-dim: #4f7a62;
+    --font: 'Outfit', 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: var(--font); color: var(--ink); user-select: none; }
+.hidden { display: none !important; }
+button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--focus); }
+kbd { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--ink-muted); }
+
+/* Gerät unten rechts, über dem Tacho */
+#geraet { position: fixed; right: 2vw; bottom: 3vh; width: 320px; padding: 16px; border-radius: 22px; background: var(--surface-2);
+    border: 1px solid #30364a; box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+    display: flex; flex-direction: column; gap: 12px; animation: rein .22s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes rein { from { opacity: 0; transform: translateY(14px); } }
+
+.kopf { display: flex; justify-content: space-between; align-items: center; }
+.eyebrow, .label { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
+.label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.label b { font-family: var(--mono); letter-spacing: 0; color: var(--ink-muted); }
+.modell { font-size: 14px; font-weight: 600; }
+.an-aus { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); border: 1px solid var(--line); transition: background .15s, color .15s; color: var(--ink-subtle); }
+.an-aus svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.an-aus[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+/* Display */
+.display { border-radius: 12px; padding: 10px 12px; background: var(--lcd); border: 1px solid #1d2a22; box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6);
+    font-family: var(--mono); color: var(--lcd-ink); display: flex; flex-direction: column; gap: 2px; min-height: 120px; }
+.display.aus { color: var(--lcd-dim); }
+.zeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+.balken { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.balken i { width: 4px; background: var(--lcd-dim); border-radius: 1px; }
+.balken i:nth-child(1) { height: 25%; } .balken i:nth-child(2) { height: 50%; } .balken i:nth-child(3) { height: 75%; } .balken i:nth-child(4) { height: 100%; }
+.balken i.an { background: var(--lcd-ink); }
+.art { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.akku { display: inline-flex; align-items: center; gap: 4px; }
+.akku svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.akku.niedrig { color: #ffb0a0; }
+.kanal { font-size: 34px; font-weight: 700; letter-spacing: .02em; line-height: 1.1; margin-top: 4px; }
+.kanalname { font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--lcd-ink); opacity: .85; min-height: 18px; }
+.rx { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 4px; background: var(--lcd-ink); color: var(--lcd); }
+.display.keinnetz .kanalname::after { content: ' · KEIN NETZ'; color: #ffb0a0; }
+
+/* Kanalwahl */
+.wahl { display: grid; grid-template-columns: 36px 1fr 36px auto; gap: 6px; }
+.rund { height: 36px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--line); font-size: 18px; font-weight: 700; }
+.rund:hover { background: var(--surface-4); }
+#eingabe { height: 36px; min-width: 0; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--line-strong); color: var(--ink);
+    font-family: var(--mono); font-size: 14px; text-align: center; outline: none; }
+#eingabe:focus { border-color: var(--focus); }
+.primary { height: 36px; padding: 0 12px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 13px; }
+.primary:hover { filter: brightness(1.08); }
+.ghost { height: 34px; padding: 0 12px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--line); font-weight: 600; font-size: 13px; color: var(--ink); }
+.ghost:hover { background: var(--surface-4); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { height: 30px; padding: 0 10px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--line); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.chip b { font-family: var(--mono); color: var(--ink-subtle); }
+.chip:hover { border-color: var(--line-strong); }
+.chip.aktiv { border-color: var(--accent); background: var(--accent-soft); }
+.chip.aktiv b { color: var(--accent); }
+
+input[type=range] { width: 100%; accent-color: var(--accent); }
+
+.status { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.status button { height: 34px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--line); font-family: var(--mono); font-weight: 700; font-size: 14px; }
+.status button.aktiv { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+.aktionen { display: flex; gap: 8px; }
+.aktionen > * { flex: 1; }
+.notruf { position: relative; overflow: hidden; height: 34px; border-radius: 10px; background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger);
+    font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.notruf small { font-weight: 500; opacity: .75; }
+.notruf i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--danger); }
+.notruf.gesendet { background: var(--danger); color: var(--on-accent); }
+
+.liste { max-height: 140px; overflow-y: auto; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--line); padding: 6px 10px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.liste .leer { color: var(--ink-subtle); }
+.fuss { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-subtle); padding-top: 8px; border-top: 1px solid var(--line); }
+.meldung { font-size: 12px; color: var(--danger); min-height: 0; }
+
+/* Mini-Anzeige bei geschlossenem Gerät (über dem Tacho) */
+#mini { position: fixed; right: 2vw; bottom: 34vh; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px;
+    background: rgba(23, 27, 36, .94); border: 1px solid #2b3242; box-shadow: 0 10px 26px rgba(0, 0, 0, .45); font-size: 13px; font-weight: 600; max-width: 320px; }
+#mini .k { font-family: var(--mono); color: var(--ink-subtle); font-weight: 600; }
+#mini .tx { background: var(--accent); color: var(--on-accent); }
+#mini.keinnetz { border-color: var(--danger); color: var(--danger); }

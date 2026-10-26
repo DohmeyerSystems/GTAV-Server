@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Funkgerät</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Funkgerät -->
+    <main id="geraet" class="hidden" aria-label="Funkgerät">
+        <header class="kopf">
+            <div>
+                <div class="eyebrow">Funkgerät</div>
+                <div class="modell">Aurelia HT-7 · Handfunkgerät</div>
+            </div>
+            <button id="btn-an" class="an-aus" aria-pressed="false" title="Ein/Aus">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+            </button>
+        </header>
+
+        <section class="display" id="display">
+            <div class="zeile oben">
+                <span class="balken" id="balken" aria-label="Empfang"><i></i><i></i><i></i><i></i></span>
+                <span class="art" id="art">–</span>
+                <span class="akku" id="akku"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/></svg><b id="akku-wert">–</b></span>
+            </div>
+            <div class="kanal" id="kanal-anzeige">AUS</div>
+            <div class="kanalname" id="kanal-name">Gerät ausgeschaltet</div>
+            <div class="zeile unten"><span class="rx" id="rx"></span><span class="tx hidden" id="tx">TX</span></div>
+        </section>
+
+        <section class="wahl">
+            <button class="rund" id="btn-runter" aria-label="Kanal zurück">‹</button>
+            <input id="eingabe" inputmode="decimal" maxlength="6" placeholder="Kanal" aria-label="Kanal eingeben">
+            <button class="rund" id="btn-hoch" aria-label="Kanal vor">›</button>
+            <button class="primary" id="btn-wechseln">Wechseln</button>
+        </section>
+
+        <section class="block" id="schnell-block">
+            <div class="label">Dienstkanäle</div>
+            <div class="chips" id="schnell"></div>
+        </section>
+
+        <section class="block">
+            <div class="label">Lautstärke <b id="laut-wert">60</b></div>
+            <input type="range" id="laut" min="0" max="100" step="5" aria-label="Lautstärke">
+        </section>
+
+        <section class="block hidden" id="status-block">
+            <div class="label">Status</div>
+            <div class="status" id="status"></div>
+        </section>
+
+        <section class="aktionen">
+            <button class="ghost hidden" id="btn-teilnehmer">Teilnehmer</button>
+            <button class="notruf hidden" id="btn-notruf" title="1 Sekunde halten"><span>Notruftaste</span><small>halten</small><i id="notruf-fortschritt"></i></button>
+        </section>
+        <div class="liste hidden" id="teilnehmer"></div>
+
+        <footer class="fuss"><span><kbd>Feststelltaste</kbd> halten = senden</span><span><kbd>ESC</kbd> schließen</span></footer>
+    </main>
+
+    <!-- Kleine Anzeige bei geschlossenem Gerät -->
+    <div id="mini" class="hidden" aria-live="polite"></div>
+
+    <audio id="rauschen" src="sounds/rauschen.wav" loop preload="auto"></audio>
+    <audio id="keinnetz" src="sounds/keinnetz.wav" preload="auto"></audio>
+    <script src="app.js"></script>
+</body>
+</html>

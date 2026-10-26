@@ -8,6 +8,7 @@ version '1.1.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
+    'funkmasten.lua', -- vor config.lua (Config.Funkmasten = Funkmasten)
     'config.lua',
 }
 
