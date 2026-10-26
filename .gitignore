@@ -54,3 +54,20 @@ server-data/resources/\[fmfranco\]/**/*.ypt
 server-data/resources/\[fmfranco\]/**/*.awc
 server-data/resources/\[fmfranco\]/**/*.rpf
 server-data/resources/\[fmfranco\]/**/*.fxap
+
+# Gekaufte Resources in [prompt]: wie [custom] – Spieldateien und .fxap bleiben nur auf dem Server
+server-data/resources/\[prompt\]/**/*.ytd
+server-data/resources/\[prompt\]/**/*.ydr
+server-data/resources/\[prompt\]/**/*.ydd
+server-data/resources/\[prompt\]/**/*.yft
+server-data/resources/\[prompt\]/**/*.ybn
+server-data/resources/\[prompt\]/**/*.ymap
+server-data/resources/\[prompt\]/**/*.ytyp
+server-data/resources/\[prompt\]/**/*.ymf
+server-data/resources/\[prompt\]/**/*.ycd
+server-data/resources/\[prompt\]/**/*.ynv
+server-data/resources/\[prompt\]/**/*.ynd
+server-data/resources/\[prompt\]/**/*.ypt
+server-data/resources/\[prompt\]/**/*.awc
+server-data/resources/\[prompt\]/**/*.rpf
+server-data/resources/\[prompt\]/**/*.fxap
