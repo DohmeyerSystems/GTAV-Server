@@ -1,4 +1,4 @@
-return {
+local shops = {
 	General = {
 		name = 'Shop',
 		blip = {
@@ -269,3 +269,32 @@ return {
 		},
 	},
 }
+
+-- [ds_orte] Verkäufer und Laden-Punkte, die das Team mit /orte verschoben hat (data/orte.json bzw. GlobalState.ds_orte).
+-- Schlüssel: ox_inventory:shops.<Typ>.<Nr> (Verkäufer + Laden-Punkt) oder ox_inventory:shops.<Typ>.locations.<Nr>.
+do
+    local orte = GlobalState.ds_orte
+    if type(orte) ~= 'table' then
+        local ok, d = pcall(json.decode, LoadResourceFile('ds_orte', 'data/orte.json') or '')
+        orte = ok and type(d) == 'table' and d or {}
+    end
+    for key, v in pairs(orte) do
+        local typ, rest = key:match('^ox_inventory:shops%.(%w+)%.(.+)$')
+        local shop = typ and shops[typ]
+        if shop and type(v) == 'table' and v.x then
+            local nr = tonumber(rest)
+            local lnr = tonumber(rest:match('^locations%.(%d+)$') or '')
+            if nr then
+                if shop.targets and shop.targets[nr] then
+                    shop.targets[nr].loc = vec3(v.x, v.y, v.z - 1.0)
+                    shop.targets[nr].heading = v.w or shop.targets[nr].heading
+                end
+                if shop.locations and shop.locations[nr] then shop.locations[nr] = vec3(v.x, v.y, v.z) end
+            elseif lnr and shop.locations and shop.locations[lnr] then
+                shop.locations[lnr] = vec3(v.x, v.y, v.z)
+            end
+        end
+    end
+end
+
+return shops

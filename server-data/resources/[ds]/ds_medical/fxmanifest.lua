@@ -10,6 +10,7 @@ shared_scripts {
     '@ox_lib/init.lua',
     '@qbx_core/modules/lib.lua',
     'config/shared.lua',
+    '@ds_orte/patch.lua', -- verschobene Orte (/orte) auf die Config anwenden
 }
 
 client_scripts {
@@ -24,6 +25,7 @@ server_scripts {
 }
 
 dependencies {
+    'ds_orte',
     'ox_lib',
     'ox_target',
     'ox_inventory',

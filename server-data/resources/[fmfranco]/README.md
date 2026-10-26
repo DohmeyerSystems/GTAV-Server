@@ -22,12 +22,12 @@ Gestartet wird **einzeln** nach der Anleitung des Herstellers (`server-data/reso
 | `city-hall-exterior/interior-ls` | Rathaus Little Seoul | Gewerbeamt (`ds_firmen`), Arbeitsamt (`ds_arbeitsamt`) – ingame verlegen |
 | `mrpd-interior-v1` | Mission Row PD (Innen) | Revierpunkte `/pdpunkt` (`ds_police`), Türen `/doorlock` neu setzen |
 | `lapuerta-pd-exterior/interior` + `elevators` | Polizeiwache La Puerta (Vespucci) | ggf. als zweites Revier (`/pdpunkt`) |
-| `medical-center-v1` + `machines` | Medical Center (Pillbox) | `ds_medical` Respawn/Dienst (`Config.Hospitals`), Wachen-Punkte prüfen |
+| `medical-center-v1` + `machines` | Medical Center (Pillbox) | `ds_medical` Respawn, Dienst, Wache – `/orte` |
 | `fleeca-banks-v2` | alle Fleeca-Filialen | Bankschalter (`ds_interaktion`), Bankraub-Panel/Schließfächer `/krimi`, Tresortür-Modell (`ds_krimi` `Config.Bank.tuerModelle`) |
 | `supermarkets-interior-v2`, `ltd-gasoline-interior` | 24/7, LTD | Shop-Verkäufer (`ox_inventory` shops), Theke (`ds_firmen`), Kassenmodelle Ladenraub (`ds_krimi`) |
 | `ammunation-big/small` | Ammu-Nation | Shop-Verkäufer (`ox_inventory` shops) |
 | `barber-shops`, `binco`, `suburban`, `ponsonbys` | Friseur, Kleidung | Zonen in `illenium-appearance` |
-| `pdm-interior-ph-v1` | Autohaus PDM | `ds_vehicleshop` (Verkäufer, Vorschau-Platz) |
+| `pdm-interior-ph-v1` | Autohaus PDM | `ds_vehicleshop` (Verkäufer, Vorschau-Platz) – `/orte` |
 | `towing-impound-*`, `tuner-shop`, `rusty-garage` | Abschlepphof, Tuner, Werkstatt | ggf. Mechaniker-/Polizei-Punkte |
 | `aldente`, `bean-machine`, `beach-club`, `lucky-plucker`, `taco-farmer`, `malibu-club`, `moore-club`, `larrys`, `south-side-square`, `m-houses-01`, `csi-interior`, `grotti-auto`, `jewelry` | Gastronomie, Clubs, Häuser, Juwelier … | Firmen-Standorte (`/firmenadmin`), Immobilien (Makler) |
 
