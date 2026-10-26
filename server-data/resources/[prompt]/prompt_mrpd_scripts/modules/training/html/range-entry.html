@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Range Entry</title>
+<style>
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('fonts/ibm-plex-mono-v19-latin-regular.woff2') format('woff2');
+    font-weight: 400; font-style: normal;
+}
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('fonts/ibm-plex-mono-v19-latin-600.woff2') format('woff2');
+    font-weight: 600; font-style: normal;
+}
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('fonts/ibm-plex-mono-v19-latin-700.woff2') format('woff2');
+    font-weight: 700; font-style: normal;
+}
+@font-face {
+    font-family: 'Bebas Neue';
+    src: url('fonts/bebas-neue-v16-latin-regular.woff2') format('woff2');
+    font-weight: 400; font-style: normal;
+}
+
+:root {
+    --bg: #050507;
+    --panel: rgba(8, 10, 16, 0.95);
+    --border: rgba(25, 32, 50, 0.6);
+    --accent: #f97316;
+    --green: #22c55e;
+    --text: #d4dae8;
+    --text-dim: #7a8aa6;
+    --text-bright: #f2f5fa;
+    --text-muted: #4a5a72;
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Bebas Neue', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    width: 512px; height: 256px; overflow: hidden;
+    background: var(--bg); font-family: var(--mono); color: var(--text);
+}
+.scanlines {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+}
+.wrap {
+    position: relative; z-index: 1; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; gap: 6px;
+}
+
+/* ── Idle State ── */
+.idle-view { text-align: center; }
+.idle-title {
+    font-family: var(--display); font-size: 32px; color: var(--text-bright);
+    letter-spacing: 6px; line-height: 1;
+}
+.idle-sub {
+    font-size: 8px; font-weight: 600; letter-spacing: 3px; color: var(--text-muted);
+    text-transform: uppercase; margin-top: 6px;
+}
+.idle-line {
+    width: 80px; height: 1px; background: var(--border);
+    margin: 8px auto;
+}
+.idle-dept {
+    font-size: 7px; font-weight: 600; letter-spacing: 2px; color: var(--accent);
+    text-transform: uppercase; opacity: 0.6;
+}
+
+/* ── Officer Scan ── */
+.scan-view { display: none; text-align: center; width: 100%; }
+.scan-view.active { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+.scan-status {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 14px; border-radius: 2px;
+    background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25);
+}
+.scan-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+.scan-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 3px;
+    color: var(--green); text-transform: uppercase;
+}
+
+.scan-name {
+    font-family: var(--display); font-size: 36px; color: var(--text-bright);
+    letter-spacing: 4px; line-height: 1; margin-top: 2px;
+}
+.scan-rank {
+    font-size: 9px; font-weight: 600; letter-spacing: 2px;
+    color: var(--accent); text-transform: uppercase;
+}
+.scan-badge-row {
+    display: flex; align-items: baseline; gap: 6px; margin-top: 2px;
+}
+.scan-badge-lbl {
+    font-size: 6px; font-weight: 600; letter-spacing: 2px;
+    color: var(--text-muted); text-transform: uppercase;
+}
+.scan-badge-val {
+    font-size: 14px; font-weight: 700; color: var(--text-dim);
+    letter-spacing: 1px;
+}
+
+.scan-divider {
+    width: 120px; height: 1px; background: var(--border); margin: 4px 0;
+}
+.scan-footer {
+    font-size: 6px; font-weight: 600; letter-spacing: 2px;
+    color: var(--text-muted); text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="wrap">
+    <!-- Idle -->
+    <div class="idle-view" id="idleView">
+        <div class="idle-title">Shooting Range</div>
+        <div class="idle-sub">Weapons Training Facility</div>
+        <div class="idle-line"></div>
+        <div class="idle-dept">MRPD — Range Control</div>
+    </div>
+
+    <!-- Officer Scan -->
+    <div class="scan-view" id="scanView">
+        <div class="scan-status">
+            <div class="scan-dot"></div>
+            <span class="scan-label">Authorized</span>
+        </div>
+        <div class="scan-name" id="officerName">—</div>
+        <div class="scan-rank" id="officerRank"></div>
+        <div class="scan-badge-row" id="badgeRow" style="display:none;">
+            <span class="scan-badge-lbl">Callsign</span>
+            <span class="scan-badge-val" id="officerBadge"></span>
+        </div>
+        <div class="scan-divider"></div>
+        <div class="scan-footer">MRPD Range Access Control</div>
+    </div>
+</div>
+
+<script>
+const idleView = document.getElementById('idleView');
+const scanView = document.getElementById('scanView');
+const officerName = document.getElementById('officerName');
+const officerRank = document.getElementById('officerRank');
+const officerBadge = document.getElementById('officerBadge');
+const badgeRow = document.getElementById('badgeRow');
+
+function showIdle() {
+    idleView.style.display = '';
+    scanView.classList.remove('active');
+}
+
+function showOfficer(data) {
+    idleView.style.display = 'none';
+    scanView.classList.add('active');
+    officerName.textContent = data.name || '—';
+    officerRank.textContent = data.rank || '';
+    if (data.badge) {
+        officerBadge.textContent = data.badge;
+        badgeRow.style.display = '';
+    } else {
+        badgeRow.style.display = 'none';
+    }
+}
+
+window.addEventListener('message', function(e) {
+    const d = e.data;
+    if (d.type === 'idle') {
+        showIdle();
+    } else if (d.type === 'officer_scan') {
+        showOfficer(d);
+    }
+});
+</script>
+</body>
+</html>

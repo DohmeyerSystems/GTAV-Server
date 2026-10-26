@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Briefing TV</title>
+<style>
+    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; font-family:Arial,sans-serif; color:#fff; }
+    #urlView, #wbView { position:absolute; inset:0; }
+    #urlView { display:flex; align-items:center; justify-content:center; background:#000; }
+    #urlView img, #urlView video { width:100%; height:100%; border:0; object-fit:contain; }
+    #placeholder { font-size:32px; color:#555; text-align:center; }
+    #wbView { display:none; background:#1a1a1a; }
+    #wbCanvas { display:block; width:100%; height:100%; }
+    .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="urlView">
+    <div id="placeholder">// BRIEFING TV //</div>
+</div>
+<div id="wbView">
+    <canvas id="wbCanvas" width="1024" height="576"></canvas>
+</div>
+<script>
+const urlView = document.getElementById('urlView');
+const wbView  = document.getElementById('wbView');
+const placeholder = document.getElementById('placeholder');
+const canvas = document.getElementById('wbCanvas');
+const ctx = canvas.getContext('2d');
+
+let currentMode = 'url';
+let currentUrl  = '';
+let objects = [];
+let imageCache = {};
+let currentBg = 'black';
+let seekOffset = 0;   // seconds to seek a video to on next render (broadcast-join sync)
+
+const BG_DEFS = {
+    black:      { color: '#1a1a1a', pattern: null },
+    white:      { color: '#ffffff', pattern: null },
+    yellow:     { color: '#fff8c4', pattern: null },
+    grid:       { color: '#1a1a1a', pattern: 'grid',  patternColor: 'rgba(255,255,255,0.12)' },
+    lines:      { color: '#1a1a1a', pattern: 'lines', patternColor: 'rgba(255,255,255,0.12)' },
+    dots:       { color: '#1a1a1a', pattern: 'dots',  patternColor: 'rgba(255,255,255,0.18)' },
+    chalkboard: { color: '#0e2218', pattern: null },
+    corkboard:  { color: '#8a5a2a', pattern: 'dots',  patternColor: 'rgba(0,0,0,0.18)' },
+};
+
+function drawBackground() {
+    const def = BG_DEFS[currentBg] || BG_DEFS.black;
+    ctx.fillStyle = def.color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!def.pattern) return;
+    ctx.strokeStyle = def.patternColor || 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    if (def.pattern === 'grid') {
+        const step = 40;
+        ctx.beginPath();
+        for (let x = step; x < canvas.width;  x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+        for (let y = step; y < canvas.height; y += step) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+        ctx.stroke();
+    } else if (def.pattern === 'lines') {
+        const step = 32;
+        ctx.beginPath();
+        for (let y = step; y < canvas.height; y += step) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+        ctx.stroke();
+    } else if (def.pattern === 'dots') {
+        const step = 32;
+        ctx.fillStyle = def.patternColor || 'rgba(255,255,255,0.18)';
+        for (let x = step; x < canvas.width;  x += step) {
+            for (let y = step; y < canvas.height; y += step) {
+                ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI*2); ctx.fill();
+            }
+        }
+    }
+}
+
+function isImageUrl(u) {
+    return /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(u);
+}
+function isVideoUrl(u) {
+    return /\.(mp4|webm|mov|ogv)(\?|$)/i.test(u);
+}
+
+function renderUrl() {
+    const seek = seekOffset; seekOffset = 0;   // consume any pending broadcast-join offset
+    urlView.innerHTML = '';
+    if (!currentUrl || currentUrl === '') {
+        urlView.appendChild(placeholder);
+        return;
+    }
+    if (isImageUrl(currentUrl)) {
+        const img = document.createElement('img');
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.src = currentUrl;
+        img.onerror = () => {
+            urlView.innerHTML = '<div id="placeholder">// IMAGE FAILED TO LOAD //<br/><br/><span style="font-size:14px;color:#888">'+currentUrl+'</span></div>';
+        };
+        urlView.appendChild(img);
+        return;
+    }
+    if (isVideoUrl(currentUrl)) {
+        const video = document.createElement('video');
+        video.setAttribute('referrerpolicy', 'no-referrer');
+        video.src = currentUrl;
+        video.autoplay = true;
+        video.controls = true;
+        video.loop = true;
+        // Broadcast-join sync: seek to where the room is once the video knows its length.
+        // Mod by duration so a loop wraps correctly; skip tiny offsets (a fresh start).
+        if (seek > 0.5) {
+            video.addEventListener('loadedmetadata', () => {
+                try {
+                    const dur = video.duration;
+                    video.currentTime = (dur && isFinite(dur) && dur > 0) ? (seek % dur) : seek;
+                } catch (e) {}
+            }, { once: true });
+        }
+        urlView.appendChild(video);
+        // If the URL is set while the whiteboard is showing, the video would autoplay HIDDEN
+        // and leak audio — pause it until the URL view is actually visible.
+        if (currentMode !== 'url') { try { video.pause(); } catch (e) {} }
+        return;
+    }
+    urlView.innerHTML = '<div id="placeholder">// UNSUPPORTED URL //<br/><br/><span style="font-size:14px;color:#888">Only Discord CDN image/video links are supported</span></div>';
+}
+
+
+function drawObject(obj) {
+    if (obj.type === 'stroke') {
+        if (!obj.points || obj.points.length === 0) return;
+        ctx.strokeStyle = obj.color || '#fff';
+        ctx.lineWidth   = obj.size  || 3;
+        ctx.lineCap     = 'round';
+        ctx.lineJoin    = 'round';
+        ctx.beginPath();
+        ctx.moveTo(obj.points[0].x, obj.points[0].y);
+        for (let i = 1; i < obj.points.length; i++) {
+            ctx.lineTo(obj.points[i].x, obj.points[i].y);
+        }
+        ctx.stroke();
+    } else if (obj.type === 'text') {
+        ctx.fillStyle = obj.color || '#fff';
+        ctx.font = (obj.size || 24) + 'px Arial, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText(obj.text || '', obj.x || 0, obj.y || 0);
+    } else if (obj.type === 'image') {
+        let img = imageCache[obj.url];
+        if (!img) {
+            img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload  = () => renderWhiteboard();
+            img.onerror = () => { /* drop silently */ };
+            img.src = obj.url;
+            imageCache[obj.url] = img;
+        }
+        if (img.complete && img.naturalWidth > 0) {
+            ctx.drawImage(img, obj.x, obj.y, obj.w, obj.h);
+        }
+    }
+}
+
+function renderWhiteboard() {
+    drawBackground();
+    for (const obj of objects) drawObject(obj);
+}
+
+// A hidden <video> keeps playing (and stays audible) — display:none does NOT stop it.
+// Pause it whenever the URL view isn't the visible content, resume when it is.
+function stopUrlMedia() {
+    urlView.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} });
+}
+function resumeUrlMedia() {
+    urlView.querySelectorAll('video').forEach(v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+}
+
+function setMode(mode) {
+    currentMode = mode;
+    if (mode === 'url') {
+        urlView.classList.remove('hidden');
+        wbView.classList.add('hidden');
+        urlView.style.display = 'flex';
+        wbView.style.display = 'none';
+        resumeUrlMedia();
+    } else {
+        stopUrlMedia();
+        urlView.classList.add('hidden');
+        wbView.classList.remove('hidden');
+        urlView.style.display = 'none';
+        wbView.style.display = 'block';
+        renderWhiteboard();
+    }
+}
+
+window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || !d.type) return;
+    if (d.type === 'state') {
+        currentMode = d.mode || 'url';
+        currentUrl  = d.url  || '';
+        objects     = d.objects || [];
+        currentBg   = d.background || 'black';
+        seekOffset  = d.startOffset || 0;   // seek the video to the room's current position
+        renderUrl();
+        setMode(currentMode);
+    } else if (d.type === 'mode') {
+        setMode(d.mode);
+    } else if (d.type === 'url') {
+        currentUrl = d.url || '';
+        renderUrl();
+    } else if (d.type === 'background') {
+        currentBg = d.background || 'black';
+        if (currentMode === 'whiteboard') renderWhiteboard();
+    } else if (d.type === 'addObject') {
+        objects.push(d.object);
+        if (currentMode === 'whiteboard') renderWhiteboard();
+    } else if (d.type === 'updateObject') {
+        if (objects[d.index - 1]) objects[d.index - 1] = d.object;
+        if (currentMode === 'whiteboard') renderWhiteboard();
+    } else if (d.type === 'deleteObject') {
+        objects.splice(d.index - 1, 1);
+        if (currentMode === 'whiteboard') renderWhiteboard();
+    } else if (d.type === 'clear') {
+        objects = [];
+        if (currentMode === 'whiteboard') renderWhiteboard();
+    }
+});
+
+setMode('url');
+</script>
+</body>
+</html>

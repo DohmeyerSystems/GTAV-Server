@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" style="background: transparent !important;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTool Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css?v=20261015h">
+  <link rel="stylesheet" href="manager.css?v=20261015f">
+  <link rel="stylesheet" href="notices.css?v=20261015f">
+  <script src="i18n.js?v=20261015f"></script>
+  <script>
+    // Apply saved manager theme before paint to avoid flash
+    (function () {
+      try {
+        var t = localStorage.getItem('youtool_manager_theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body style="overflow: hidden; background: transparent !important;">
+
+  <!-- "[E] Open Tablet" prompt (Config.Tablet.prompt = 'nui'), shown in a store while the tablet is closed -->
+  <div id="yt-prompt" class="yt-prompt-wrap" aria-hidden="true">
+    <div class="yt-prompt">
+      <span class="yt-prompt-key" id="yt-prompt-key">E</span>
+      <span class="yt-prompt-label" id="yt-prompt-label">Open Tablet</span>
+    </div>
+  </div>
+
+  <!-- Main Container - Tablet Frame -->
+  <div id="app" class="hidden">
+    <div class="tablet-container">
+      <!-- Pure CSS Tablet Frame -->
+      <div class="tablet-frame">
+        <!-- Side button (left) -->
+        <div class="tablet-button"></div>
+        <!-- Speaker slot (top) -->
+        <div class="tablet-speaker"></div>
+        <!-- Bezel layers -->
+        <div class="tablet-bezel tablet-bezel-outer"></div>
+        <div class="tablet-bezel tablet-bezel-inner"></div>
+        
+        <!-- UI Content Area (inside tablet screen) -->
+        <div class="tablet-content" id="tablet-content">
+
+          <!-- ===== LOGIN OVERLAY (manager-mode transition) ===== -->
+          <div class="login-overlay hidden" id="login-overlay">
+            <div class="login-card">
+              <div class="login-logo"><img src="../images/tablet/youtoollogo.webp" alt="YouTool"></div>
+              <div class="login-eyebrow" data-i18n="mgrui_internal_eyebrow">YouTool · Internal</div>
+              <div class="login-title" data-i18n="mgrui_console">Console</div>
+
+              <div class="login-fields">
+                <div class="login-field">
+                  <span class="login-field-label" data-i18n="mgrui_login_user">user</span>
+                  <span class="login-dots" id="login-dots-user" data-dots="9"></span>
+                </div>
+                <div class="login-field">
+                  <span class="login-field-label" data-i18n="mgrui_login_pass">pass</span>
+                  <span class="login-dots" id="login-dots-pass" data-dots="11"></span>
+                </div>
+              </div>
+
+              <div class="login-status" id="login-status">
+                <span class="login-status-dot"></span>
+                <span class="login-status-text" data-i18n="mgrui_login_connecting">connecting...</span>
+              </div>
+
+              <div class="login-progress"><div class="login-progress-bar" id="login-progress-bar"></div></div>
+
+              <!-- Populated from youtool:server:getSelf once access is granted -->
+              <div class="login-ident" id="login-ident">
+                <span class="login-ident-avatar" id="login-ident-avatar"></span>
+                <span class="login-ident-text">
+                  <b id="login-ident-name"></b>
+                  <em id="login-ident-role"></em>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== MANAGER SHELL (port of preview, hidden in customer mode) ===== -->
+          <div id="manager-shell" class="hidden">
+            <header class="hdr">
+              <div class="hdr-left">
+                <div class="hdr-logo-mark"><img src="../images/tablet/youtoollogo.webp" alt="YouTool"></div>
+                <div class="hdr-title-block">
+                  <span class="hdr-eyebrow" data-i18n="mgrui_internal_eyebrow">YouTool · Internal</span>
+                  <span class="hdr-title" data-i18n="mgrui_console">Console</span>
+                </div>
+              </div>
+
+              <div class="hdr-mid">
+                <span class="store-switch">
+                  <i class="fas fa-location-dot"></i>
+                  <span class="store-name" id="mgr-store-name">Sandy Shores</span>
+                </span>
+              </div>
+
+              <div class="hdr-right">
+                <div class="user-chip">
+                  <i class="fas fa-id-card-clip"></i>
+                  <span class="user-name" id="mgr-user-name">—</span>
+                  <span class="user-role" id="mgr-user-role" data-i18n="mgrui_staff">staff</span>
+                </div>
+                <button class="hdr-close" id="mgr-close" type="button" title="Back to store" data-i18n-title="mgrui_back_to_store">
+                  <i class="fas fa-arrow-left"></i>
+                </button>
+              </div>
+            </header>
+
+            <div class="body">
+              <nav class="sidebar">
+                <div class="side-section-label" data-i18n="mgrui_tools">tools</div>
+                <button class="tool active" data-tool="map">
+                  <i class="fas fa-map"></i>
+                  <span class="tool-label" data-i18n="mgrui_tool_map">Map</span>
+                  <span class="tool-meta" id="meta-map-count">—</span>
+                </button>
+                <button class="tool" data-tool="catalog">
+                  <i class="fas fa-list"></i>
+                  <span class="tool-label" data-i18n="mgrui_tool_catalog">Catalog</span>
+                  <span class="tool-meta">—</span>
+                </button>
+                <button class="tool" data-tool="sets" data-perm="sets.view">
+                  <i class="fas fa-layer-group"></i>
+                  <span class="tool-label" data-i18n="mgrui_tool_sets">Sets</span>
+                  <span class="tool-meta" id="meta-sets-count">—</span>
+                </button>
+                <button class="tool" data-tool="stock" data-perm="stock.view">
+                  <i class="fas fa-boxes-stacked"></i>
+                  <span class="tool-label" data-i18n="mgrui_stock">Stock</span>
+                  <span class="tool-meta-pill off" id="stock-mode-pill">off</span>
+                </button>
+                <button class="tool" data-tool="markup" data-perm="markup.view">
+                  <i class="fas fa-percent"></i>
+                  <span class="tool-label" data-i18n="mgrui_markup">Markup</span>
+                </button>
+                <button class="tool" data-tool="sales" data-perm="sales.view">
+                  <i class="fas fa-receipt"></i>
+                  <span class="tool-label" data-i18n="mgrui_tool_sales">Sales</span>
+                  <span class="tool-meta" id="meta-sales-count">—</span>
+                </button>
+                <button class="tool" data-tool="vault" data-perm="vault.view">
+                  <i class="fas fa-vault"></i>
+                  <span class="tool-label" data-i18n="mgrui_tool_vault">Vault</span>
+                  <span class="tool-meta" id="meta-vault-balance">—</span>
+                </button>
+                <button class="tool" data-tool="staff" data-perm="staff.view">
+                  <i class="fas fa-user-shield"></i>
+                  <span class="tool-label" data-i18n="mgrui_staff">Staff</span>
+                </button>
+                <div class="side-divider"></div>
+                <div class="side-section-label" data-i18n="mgrui_info">info</div>
+                <button class="tool" data-tool="about">
+                  <i class="fas fa-circle-info"></i>
+                  <span class="tool-label" data-i18n="mgrui_about">About</span>
+                </button>
+              </nav>
+
+              <main class="content">
+                <!-- MAP -->
+                <section class="panel" data-panel="map">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_floor_map">Floor Map</h2>
+                      <span class="panel-sub" data-i18n="mgrui_map_sub">click a zone to toggle · hover for details</span>
+                      <span class="scope-pill scope-local"><i class="fas fa-location-dot"></i> <span data-i18n="mgrui_scope_this_store">This store only</span></span>
+                    </div>
+                    <div class="panel-bar-right">
+                      <div class="layer-group" id="layer-group">
+                        <label class="layer-toggle on">
+                          <input type="checkbox" data-layer="zones" checked>
+                          <span class="layer-swatch zones"></span>
+                          <span class="layer-label" data-i18n="mgrui_layer_zones">Zones</span>
+                          <span class="layer-meta" id="layer-meta-zones">54</span>
+                        </label>
+                        <label class="layer-toggle disabled">
+                          <input type="checkbox" data-layer="props" disabled>
+                          <span class="layer-swatch props"></span>
+                          <span class="layer-label" data-i18n="mgrui_layer_props">Props</span>
+                          <span class="layer-meta">—</span>
+                        </label>
+                        <label class="layer-toggle disabled">
+                          <input type="checkbox" data-layer="tags" disabled>
+                          <span class="layer-swatch tags"></span>
+                          <span class="layer-label" data-i18n="mgrui_layer_tags">Tags</span>
+                          <span class="layer-meta">—</span>
+                        </label>
+                      </div>
+                      <div class="bulk-actions">
+                        <button class="btn-ghost" id="btn-all-on" type="button"><i class="fas fa-power-off"></i> <span data-i18n="mgrui_all_on">All on</span></button>
+                        <button class="btn-ghost" id="btn-all-off" type="button"><i class="fas fa-power-off"></i> <span data-i18n="mgrui_all_off">All off</span></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="map-frame">
+                    <div class="map-stage" id="map-stage">
+                      <div class="map-transform" id="map-transform">
+                        <img class="map-image" id="map-image" src="manager_assets/map.webp" alt="YouTool floor plan">
+                        <div class="map-overlays" id="map-overlays"></div>
+                      </div>
+                      <div class="map-tooltip" id="map-tooltip"></div>
+                      <div class="map-zoom-controls">
+                        <button class="zc-btn" id="zoom-in" title="Zoom in" data-i18n-title="mgrui_zoom_in"><i class="fas fa-plus"></i></button>
+                        <button class="zc-btn" id="zoom-out" title="Zoom out" data-i18n-title="mgrui_zoom_out"><i class="fas fa-minus"></i></button>
+                        <div class="zc-sep"></div>
+                        <button class="zc-btn" id="zoom-fit" title="Fit map to view" data-i18n-title="mgrui_zoom_fit"><i class="fas fa-expand"></i></button>
+                      </div>
+                      <div class="map-zoom-readout" id="zoom-readout">100%</div>
+                    </div>
+                    <aside class="map-inspector" id="map-inspector">
+                      <div class="insp-empty">
+                        <i class="fas fa-square-dashed"></i>
+                        <span><span data-i18n="mgrui_map_hover_hint">Hover a zone to inspect.</span><br><span data-i18n="mgrui_map_click_hint">Click to toggle.</span></span>
+                      </div>
+                    </aside>
+                  </div>
+                </section>
+
+                <!-- CATALOG -->
+                <section class="panel hidden" data-panel="catalog">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_catalog_title">Product Catalog</h2>
+                      <span class="panel-sub" data-i18n="mgrui_catalog_sub">manage pricing, visibility &amp; in-store display</span>
+                      <span class="scope-pill scope-global"><i class="fas fa-earth-americas"></i> <span data-i18n="mgrui_scope_base_prices">Base prices: all stores</span></span>
+                      <span class="scope-pill scope-local"><i class="fas fa-store"></i> <span data-i18n="mgrui_scope_visibility">Visibility: this store</span></span>
+                    </div>
+                    <div class="panel-bar-right">
+                      <button class="btn-ghost" id="cat-btn-export" type="button"><i class="fas fa-download"></i> <span data-i18n="mgrui_export">Export</span></button>
+                      <button class="btn-ghost" id="cat-btn-reset-all" type="button"><i class="fas fa-arrow-rotate-left"></i> <span data-i18n="mgrui_reset_all">Reset all</span></button>
+                      <button class="btn-primary" id="cat-btn-add" type="button"><i class="fas fa-plus"></i> <span data-i18n="mgrui_add_product">Add Product</span></button>
+                    </div>
+                  </div>
+                  <div class="cat-stats">
+                    <button class="cat-stat active" type="button" data-cat-filter="total">
+                      <div class="cat-stat-icon total"><i class="fas fa-boxes-stacked"></i></div>
+                      <div class="cat-stat-info">
+                        <span class="cat-stat-num" id="cat-count-total">—</span>
+                        <span class="cat-stat-label" data-i18n="mgrui_stat_total">Total Products</span>
+                      </div>
+                    </button>
+                    <button class="cat-stat" type="button" data-cat-filter="modified">
+                      <div class="cat-stat-icon modified"><i class="fas fa-pen"></i></div>
+                      <div class="cat-stat-info">
+                        <span class="cat-stat-num" id="cat-count-mod">0</span>
+                        <span class="cat-stat-label" data-i18n="mgrui_stat_modified">Modified</span>
+                      </div>
+                    </button>
+                    <button class="cat-stat" type="button" data-cat-filter="added">
+                      <div class="cat-stat-icon added"><i class="fas fa-plus-circle"></i></div>
+                      <div class="cat-stat-info">
+                        <span class="cat-stat-num" id="cat-count-add">0</span>
+                        <span class="cat-stat-label" data-i18n="mgrui_stat_added">Custom Added</span>
+                      </div>
+                    </button>
+                    <button class="cat-stat" type="button" data-cat-filter="delisted">
+                      <div class="cat-stat-icon delisted"><i class="fas fa-eye-slash"></i></div>
+                      <div class="cat-stat-info">
+                        <span class="cat-stat-num" id="cat-count-hidden">0</span>
+                        <span class="cat-stat-label" data-i18n="mgrui_stat_delisted">Delisted</span>
+                      </div>
+                    </button>
+                  </div>
+                  <div class="catalog-toolbar">
+                    <div class="cat-search">
+                      <i class="fas fa-search"></i>
+                      <input type="text" id="cat-search" placeholder="Search by name, model, ID, or category…" data-i18n-placeholder="mgrui_cat_search_placeholder">
+                      <button class="cat-search-clear hidden" id="cat-search-clear" type="button" aria-label="Clear">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                    <select id="cat-filter-cat" class="cat-select"><option value="" data-i18n="mgrui_all_categories">All categories</option></select>
+                    <select id="cat-filter-vis" class="cat-select">
+                      <option value="all" data-i18n="mgrui_all_visibility">All visibility</option>
+                      <option value="visible" data-i18n="mgrui_visible_only">Visible only</option>
+                      <option value="hidden" data-i18n="mgrui_delisted_only">Delisted only</option>
+                    </select>
+                    <select id="cat-filter-mod" class="cat-select">
+                      <option value="all" data-i18n="mgrui_filter_all">All</option>
+                      <option value="modified" data-i18n="mgrui_modified_only">Modified only</option>
+                      <option value="added" data-i18n="mgrui_added_only">Added only</option>
+                      <option value="default" data-i18n="mgrui_untouched_only">Untouched only</option>
+                    </select>
+                    <select id="cat-sort" class="cat-select">
+                      <option value="name" data-i18n="mgrui_sort_name">Sort: Name</option>
+                      <option value="price-asc" data-i18n="mgrui_sort_price_asc">Sort: Price ↑</option>
+                      <option value="price-desc" data-i18n="mgrui_sort_price_desc">Sort: Price ↓</option>
+                      <option value="category" data-i18n="mgrui_sort_category">Sort: Category</option>
+                      <option value="recent" data-i18n="mgrui_sort_recent">Sort: Recently edited</option>
+                    </select>
+                  </div>
+                  <div class="catalog-frame">
+                    <div class="catalog-list-wrap">
+                      <div class="catalog-list-header">
+                        <span class="ch-img"></span>
+                        <span class="ch-main" data-i18n="mgrui_col_product">Product</span>
+                        <span class="ch-cat" data-i18n="mgrui_col_category">Category</span>
+                        <span class="ch-price" data-i18n="ui_price">Price</span>
+                        <span class="ch-vis" data-i18n="mgrui_col_visibility">Visibility</span>
+                        <span class="ch-act"></span>
+                      </div>
+                      <div class="catalog-list" id="catalog-list"></div>
+                    </div>
+                    <aside class="catalog-edit" id="catalog-edit">
+                      <div class="cat-edit-empty">
+                        <i class="fas fa-file-pen"></i>
+                        <span><span data-i18n="mgrui_cat_edit_hint">Select a product to edit.</span><br><span data-i18n="mgrui_cat_edit_hint2">Click any row in the list.</span></span>
+                      </div>
+                    </aside>
+                  </div>
+                </section>
+
+                <!-- ADD PRODUCT MODAL (renamed mgr-modal to avoid clash with checkout modal) -->
+                <div class="mgr-modal hidden" id="cat-add-modal">
+                  <div class="mgr-modal-card">
+                    <div class="mgr-modal-header">
+                      <h3 data-i18n="mgrui_add_custom_product">Add custom product</h3>
+                      <button class="mgr-modal-close" id="cat-add-close" type="button"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="mgr-modal-body" id="cat-add-form-body"></div>
+                    <div class="mgr-modal-footer">
+                      <button class="btn-ghost" id="cat-add-cancel" type="button" data-i18n="ui_cancel">Cancel</button>
+                      <button class="btn-primary" id="cat-add-create" type="button" data-i18n="mgrui_create">Create</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SETS -->
+                <section class="panel hidden" data-panel="sets">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="shop_furniture_sets">Furniture Sets</h2>
+                      <span class="panel-sub" id="sets-panel-sub">create bundles with discounts</span>
+                      <span class="scope-pill scope-local"><i class="fas fa-store"></i> <span data-i18n="mgrui_scope_this_store">This store only</span></span>
+                    </div>
+                    <div class="panel-bar-right" id="sets-bar-right">
+                      <button class="sets-create-btn" id="sets-create-btn" data-req="sets.edit">
+                        <i class="fas fa-plus"></i> <span data-i18n="mgrui_new_set">New Set</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sets-body">
+                    <div class="perm-banner hidden" data-show-unless="sets.edit"><i class="fas fa-lock"></i> <span data-i18n="mgrui_sets_readonly">Read-only — you can view sets but not create or edit them.</span></div>
+                    <!-- LIST VIEW -->
+                    <div class="sets-list-view" id="sets-list-view">
+                      <div class="sets-grid" id="sets-grid"></div>
+                    </div>
+                    <!-- EDITOR VIEW -->
+                    <div class="sets-editor hidden" id="sets-editor">
+                      <div class="sets-editor-topbar">
+                        <div class="sets-editor-field sets-editor-field-name">
+                          <span class="sets-editor-label" data-i18n="mgrui_set_name">Set Name</span>
+                          <input type="text" id="sets-name" maxlength="40" placeholder="e.g. Modern Living Room" data-i18n-placeholder="mgrui_set_name_placeholder">
+                        </div>
+                        <div class="sets-editor-field sets-editor-field-discount">
+                          <span class="sets-editor-label" data-i18n="mgrui_discount">Discount</span>
+                          <div class="sets-editor-discount-wrap">
+                            <input type="number" id="sets-discount" min="0" max="100" value="0">
+                            <span class="sets-editor-discount-badge" id="sets-discount-label">-0%</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="sets-error hidden" id="sets-error"></div>
+                      <div class="sets-editor-split">
+                        <div class="sets-editor-left">
+                          <div class="sets-editor-section-bar">
+                            <span class="sets-editor-section-title"><i class="fas fa-layer-group"></i> <span data-i18n="mgrui_items_in_set">Items in Set</span></span>
+                            <span class="sets-editor-section-count" id="sets-item-count"></span>
+                          </div>
+                          <div class="sets-editor-items" id="sets-editor-items"></div>
+                        </div>
+                        <div class="sets-editor-right">
+                          <div class="sets-editor-section-bar">
+                            <span class="sets-editor-section-title"><i class="fas fa-store"></i> <span data-i18n="mgrui_add_from_catalog">Add from Catalog</span> <small style="opacity:0.45;font-size:9px">v3</small></span>
+                            <span class="sets-editor-section-count" id="sets-catalog-count"></span>
+                          </div>
+                          <div class="sets-catalog-search">
+                            <div class="sets-catalog-search-wrap">
+                              <i class="fas fa-search"></i>
+                              <input type="text" id="sets-catalog-input" placeholder="Search furniture..." data-i18n-placeholder="shop_search_placeholder" autocomplete="off">
+                              <button class="sets-catalog-clear hidden" id="sets-catalog-clear" type="button"><i class="fas fa-xmark"></i></button>
+                            </div>
+                          </div>
+                          <div class="sets-catalog-toolbar" id="sets-catalog-toolbar">
+                            <div class="sets-catalog-categories" id="sets-catalog-categories"></div>
+                            <button class="sets-catalog-sort-btn" id="sets-catalog-sort-btn" type="button">
+                              <i class="fas fa-arrow-down-short-wide"></i> <span id="sets-catalog-sort-label">Name A–Z</span>
+                            </button>
+                          </div>
+                          <div class="sets-catalog-grid" id="sets-catalog-grid"></div>
+                        </div>
+                      </div>
+                      <div class="sets-editor-bottom">
+                        <div class="sets-editor-totals">
+                          <span class="sets-editor-total-label" data-i18n="mgrui_set_total">Set Total</span>
+                          <span class="sets-editor-total-was" id="sets-total-was"></span>
+                          <span class="sets-editor-total-now" id="sets-total-now">$0</span>
+                          <span class="sets-editor-total-savings hidden" id="sets-total-savings"></span>
+                        </div>
+                        <div class="sets-editor-actions">
+                          <button class="sets-btn-cancel" id="sets-editor-cancel" type="button" data-i18n="ui_cancel">Cancel</button>
+                          <button class="sets-btn-save" id="sets-editor-save" type="button"><i class="fas fa-check"></i> <span data-i18n="mgrui_save_set">Save Set</span></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- STOCK -->
+                <section class="panel hidden" data-panel="stock">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_stock">Stock</h2>
+                      <span class="panel-sub" data-i18n="mgrui_stock_sub">stock levels per class · freight orders paid from the vault</span>
+                      <span class="scope-pill scope-local"><i class="fas fa-location-dot"></i> <span data-i18n="mgrui_scope_this_store">This store only</span></span>
+                    </div>
+                  </div>
+                  <div class="stock-wrap" id="stock-wrap">
+                    <div class="perm-banner hidden" data-show-unless="stock.order"><i class="fas fa-lock"></i> <span data-i18n="mgrui_stock_readonly">Read-only — you can view stock but not order freight.</span></div>
+                    <div class="shipment-strip hidden" id="freight-shipment-strip"></div>
+                    <div class="stock-note" id="stock-note"></div>
+                    <div class="stock-cols">
+                      <div class="stock-grid" id="stock-grid"></div>
+                      <aside class="freight-cart" id="freight-cart"></aside>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- MARKUP -->
+                <section class="panel hidden" data-panel="markup">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_markup">Markup</h2>
+                      <span class="panel-sub" data-i18n="mgrui_markup_sub">franchise margin added on top of cost · sets your store profit</span>
+                      <span class="scope-pill scope-local"><i class="fas fa-store"></i> <span data-i18n="mgrui_scope_this_store">This store only</span></span>
+                    </div>
+                  </div>
+                  <div class="markup-wrap" id="markup-wrap">
+                    <div class="perm-banner hidden" data-show-unless="markup.edit"><i class="fas fa-lock"></i> <span data-i18n="mgrui_markup_readonly">Read-only — you can view markup but not change it.</span></div>
+                    <div class="markup-note" id="markup-note"></div>
+                    <div class="markup-grid" id="markup-grid"></div>
+                  </div>
+                </section>
+
+                <!-- SALES -->
+                <section class="panel hidden" data-panel="sales">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_sales_title">Sales History</h2>
+                      <span class="panel-sub" data-i18n="mgrui_sales_sub">every completed sale at this store · newest first</span>
+                      <span class="scope-pill scope-local"><i class="fas fa-store"></i> <span data-i18n="mgrui_scope_this_store">This store only</span></span>
+                    </div>
+                    <div class="panel-bar-right">
+                      <button class="btn btn-ghost" id="sales-refresh-btn" title="Reload sales" data-i18n-title="mgrui_reload_sales">
+                        <i class="fas fa-rotate"></i><span data-i18n="mgrui_refresh">Refresh</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sales-wrap" id="sales-wrap">
+                    <div class="sales-summary" id="sales-summary"></div>
+                    <div class="sales-list" id="sales-list"></div>
+                  </div>
+                </section>
+
+                <!-- VAULT -->
+                <section class="panel hidden" data-panel="vault">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_vault_title">Store Vault</h2>
+                      <span class="panel-sub" data-i18n="mgrui_vault_sub">the store's money · sale margins in, freight and below-cost sales out</span>
+                      <span class="scope-pill scope-local"><i class="fas fa-store"></i> <span data-i18n="mgrui_scope_this_store">This store only</span></span>
+                    </div>
+                    <div class="panel-bar-right">
+                      <button class="btn btn-ghost" id="vault-refresh-btn" title="Reload the vault" data-i18n-title="mgrui_reload_vault">
+                        <i class="fas fa-rotate"></i><span data-i18n="mgrui_refresh">Refresh</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="vault-wrap">
+                    <div class="vault-top">
+                      <div class="sales-stat vault-balance">
+                        <span class="sales-stat-label" data-i18n="mgrui_vault_balance">Balance</span>
+                        <span class="sales-stat-value" id="vault-balance">—</span>
+                      </div>
+                      <div class="vault-move hidden" id="vault-withdraw-box">
+                        <span class="sales-stat-label" data-i18n="mgrui_vault_withdraw_label">Withdraw to your bank</span>
+                        <div class="vault-move-row">
+                          <input type="number" min="1" step="1" class="vault-amount" id="vault-withdraw-amount" placeholder="Amount" data-i18n-placeholder="mgrui_vault_amount_ph">
+                          <button class="btn-primary" id="vault-withdraw-btn"><i class="fas fa-arrow-down"></i><span data-i18n="mgrui_vault_withdraw_btn">Withdraw</span></button>
+                        </div>
+                      </div>
+                      <div class="vault-move hidden" id="vault-deposit-box">
+                        <span class="sales-stat-label" data-i18n="mgrui_vault_deposit_label">Deposit from your bank</span>
+                        <div class="vault-move-row">
+                          <input type="number" min="1" step="1" class="vault-amount" id="vault-deposit-amount" placeholder="Amount" data-i18n-placeholder="mgrui_vault_amount_ph">
+                          <button class="btn-primary" id="vault-deposit-btn"><i class="fas fa-arrow-up"></i><span data-i18n="mgrui_vault_deposit_btn">Deposit</span></button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="sales-stat-label" data-i18n="mgrui_vault_history">Recent activity</div>
+                    <div class="vault-list" id="vault-list"></div>
+                  </div>
+                </section>
+
+                <!-- STAFF -->
+                <section class="panel hidden" data-panel="staff">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_staff_title">Staff &amp; Roles</h2>
+                      <span class="panel-sub" data-i18n="mgrui_staff_sub">hire staff, assign positions, and set what each position can do</span>
+                      <span class="scope-pill scope-store"><i class="fas fa-store"></i> <span data-i18n="mgrui_scope_this_store">This store only</span></span>
+                    </div>
+                  </div>
+                  <div class="staff-wrap" id="staff-wrap">
+                    <div class="staff-cols">
+                      <div class="staff-col">
+                        <div class="staff-col-head"><span data-i18n="mgrui_roster">Roster</span><button class="staff-add" id="staff-hire-btn"><i class="fas fa-user-plus"></i> <span data-i18n="mgrui_hire">Hire</span></button></div>
+                        <div id="staff-roster"></div>
+                      </div>
+                      <div class="staff-col">
+                        <div class="staff-col-head"><span data-i18n="mgrui_positions">Positions</span><button class="staff-add" id="role-add-btn"><i class="fas fa-plus"></i> <span data-i18n="mgrui_new_role">New role</span></button></div>
+                        <div id="staff-roles"></div>
+                      </div>
+                    </div>
+                    <div class="staff-note" id="staff-note"></div>
+                  </div>
+                </section>
+
+                <!-- ABOUT -->
+                <section class="panel hidden" data-panel="about">
+                  <div class="panel-bar">
+                    <div class="panel-bar-left">
+                      <h2 class="panel-title" data-i18n="mgrui_about">About</h2>
+                      <span class="panel-sub" data-i18n="mgrui_about_sub">YouTool Manager Console</span>
+                    </div>
+                  </div>
+                  <div class="placeholder">
+                    <i class="fas fa-circle-info placeholder-icon"></i>
+                    <h3>YouTool</h3>
+                    <p data-i18n="mgrui_about_body">The Console runs this store. Changes are saved on the server and apply to this store only, except base prices and product names: those are corporate and apply to every store.</p>
+                  </div>
+                </section>
+              </main>
+            </div>
+
+            <footer class="ftr">
+              <div class="ftr-left">
+                <button class="theme-toggle" id="theme-toggle" title="Toggle theme" data-i18n-title="mgrui_toggle_theme" type="button">
+                  <i class="fas fa-moon ti-moon"></i>
+                  <i class="fas fa-sun ti-sun"></i>
+                </button>
+                <div class="curr-wrap">
+                  <button class="curr-toggle" id="curr-toggle" title="Currency" data-i18n-title="mgrui_currency" type="button">
+                    <i class="fas fa-coins"></i>
+                    <span class="curr-symbol" id="curr-symbol">$</span>
+                  </button>
+                  <div class="curr-menu hidden" id="curr-menu">
+                    <div class="curr-menu-title" data-i18n="mgrui_currency_title">Currency symbol (display only)</div>
+                    <div class="curr-presets" id="curr-presets">
+                      <button class="curr-preset" data-symbol="$"   data-pos="before" title="USD">$</button>
+                      <button class="curr-preset" data-symbol="€"   data-pos="before" title="EUR">€</button>
+                      <button class="curr-preset" data-symbol="£"   data-pos="before" title="GBP">£</button>
+                      <button class="curr-preset" data-symbol="¥"   data-pos="before" title="JPY/CNY">¥</button>
+                      <button class="curr-preset" data-symbol="₽"   data-pos="after"  title="RUB">₽</button>
+                      <button class="curr-preset" data-symbol="₹"   data-pos="before" title="INR">₹</button>
+                      <button class="curr-preset" data-symbol="₩"   data-pos="before" title="KRW">₩</button>
+                      <button class="curr-preset" data-symbol="₺"   data-pos="before" title="TRY">₺</button>
+                      <button class="curr-preset" data-symbol="₴"   data-pos="after"  title="UAH">₴</button>
+                      <button class="curr-preset" data-symbol="kr"  data-pos="after"  title="SEK/NOK/DKK">kr</button>
+                      <button class="curr-preset" data-symbol="CHF" data-pos="after"  title="CHF">CHF</button>
+                      <button class="curr-preset" data-symbol="R$"  data-pos="before" title="BRL">R$</button>
+                    </div>
+                    <div class="curr-divider" data-i18n="mgrui_or_custom">or custom</div>
+                    <div class="curr-custom-row">
+                      <input type="text" id="curr-custom-input" maxlength="6" placeholder="symbol" data-i18n-placeholder="mgrui_symbol_placeholder">
+                      <select id="curr-custom-pos">
+                        <option value="before" data-i18n="mgrui_before">Before</option>
+                        <option value="after" data-i18n="mgrui_after">After</option>
+                      </select>
+                      <button id="curr-custom-apply" type="button" data-i18n="mgrui_set_btn">Set</button>
+                    </div>
+                  </div>
+                </div>
+                <span class="ftr-sep">·</span>
+                <span class="ftr-dot live"></span>
+                <span class="ftr-text" data-i18n="mgrui_live">live</span>
+                <span class="ftr-sep">·</span>
+                <span class="ftr-text"><span id="ftr-zones-on">54</span><span class="ftr-mute">/54 zones on</span></span>
+              </div>
+              <div class="ftr-right">
+                <span class="ftr-mono">prompt_youtool_store_system</span>
+              </div>
+            </footer>
+
+            <!-- Manager modals live INSIDE #manager-shell so the themed --yt-* tokens
+                 (scoped to #manager-shell / [data-theme=dark]) actually resolve. -->
+            <!-- Generic text prompt (replaces window.prompt, which freezes CEF) -->
+            <div class="mgr-modal hidden" id="mgr-prompt-modal">
+              <div class="mgr-modal-card mgr-prompt-card">
+                <div class="mgr-modal-header">
+                  <h3 id="mgr-prompt-title">Enter value</h3>
+                  <button class="mgr-modal-close" id="mgr-prompt-x" type="button" aria-label="Close"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="mgr-modal-body">
+                  <input type="text" id="mgr-prompt-input" class="mgr-prompt-input" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="mgr-modal-footer">
+                  <button class="btn-danger" id="mgr-prompt-cancel" type="button"><i class="fas fa-xmark"></i> <span data-i18n="ui_cancel">Cancel</span></button>
+                  <button class="btn-success" id="mgr-prompt-ok" type="button"><i class="fas fa-check"></i> <span data-i18n="ui_ok">OK</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nearby-hire scanner -->
+            <div class="mgr-modal hidden" id="hire-modal">
+              <div class="mgr-modal-card" style="width:440px">
+                <div class="mgr-modal-header">
+                  <h3><i class="fas fa-street-view" style="margin-right:8px"></i><span data-i18n="mgrui_hire_nearby">Hire nearby</span></h3>
+                  <button class="mgr-modal-close" id="hire-close" type="button" aria-label="Close"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="mgr-modal-body">
+                  <div id="hire-list" class="hire-list"></div>
+                </div>
+                <div class="mgr-modal-footer">
+                  <button class="btn-ghost" id="hire-by-id" type="button"><i class="fas fa-keyboard"></i> <span data-i18n="mgrui_enter_id">Enter ID</span></button>
+                  <button class="btn-ghost" id="hire-rescan" type="button"><i class="fas fa-rotate"></i> <span data-i18n="mgrui_rescan">Rescan</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ui-shell">
+            <!-- Header -->
+            <div class="ui-header">
+              <div class="header-left">
+                <img src="../images/tablet/youtoollogo.webp" alt="YouTool" class="header-logo">
+                <span class="header-title" data-i18n="shop_header_title">Furniture Store</span>
+              </div>
+              <div class="header-right">
+                <button id="theme-toggle-main" class="theme-toggle-main" title="Toggle dark mode" data-i18n-title="shop_toggle_dark">
+                  <i class="fas fa-moon theme-icon-moon"></i>
+                  <i class="fas fa-sun theme-icon-sun"></i>
+                </button>
+                <!-- Staff-only. Stays .hidden unless the server's permission map
+                     grants a console permission, so a customer never sees it. -->
+                <button id="manager-open-btn" class="manager-open-btn hidden" title="Open Console" data-i18n-title="shop_open_console">
+                  <i class="fas fa-id-card-clip"></i>
+                  <span data-i18n="mgrui_console">Console</span>
+                </button>
+                <button id="cart-toggle" class="cart-btn">
+                  <i class="fas fa-shopping-cart"></i>
+                  <span id="cart-count" class="cart-count">0</span>
+                </button>
+                <button id="close-btn" class="close-btn">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Main Content Area -->
+            <div class="ui-body">
+              
+              <!-- Categories Sidebar -->
+              <div class="categories-panel">
+                <div class="categories-header" data-i18n="shop_categories">Categories</div>
+                <div id="categories-list" class="categories-list">
+                  <!-- Categories populated by JS -->
+                </div>
+              </div>
+              
+              <!-- Products Grid -->
+              <div class="products-panel">
+                <div class="search-row">
+                  <!-- Search Bar -->
+                  <div class="search-bar">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search furniture..." data-i18n-placeholder="shop_search_placeholder" class="search-input">
+                    <button id="search-clear" class="search-clear hidden" aria-label="Clear search">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+
+                  <!-- Result count -->
+                  <span id="result-count" class="result-count">0 items</span>
+
+                  <!-- Small Filter Buttons -->
+                  <div class="filter-mini">
+                    <button id="subcategory-filter-btn" class="filter-btn" type="button">
+                      <i class="fas fa-layer-group" style="margin-right:0.5rem"></i>
+                      <span id="subcategory-filter-label">Subcategory</span>
+                    </button>
+                    <button id="price-filter-btn" class="filter-btn" type="button">
+                      <i class="fas fa-tag" style="margin-right:0.5rem"></i>
+                      <span id="price-filter-label">Price</span>
+                    </button>
+                    <button id="sort-btn" class="sort-btn" type="button" title="Change sorting" data-i18n-title="shop_sort_tip">
+                      <i class="fas fa-arrow-down-a-z"></i>
+                      <span id="sort-btn-label" data-i18n="shop_sort_name_az">Name A–Z</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Filter Popovers -->
+                <div class="filter-popovers">
+                  <div id="subcategory-popover" class="filter-popover hidden">
+                    <div class="filter-popover-title" data-i18n="shop_subcategory">Subcategory</div>
+                    <div id="subcategory-list" class="filter-list"></div>
+                  </div>
+                  <div id="price-popover" class="filter-popover hidden">
+                    <div class="filter-popover-title" data-i18n="ui_price">Price</div>
+                    <div class="price-mode">
+                      <button id="price-mode-max" class="price-mode-btn active" type="button" data-i18n="shop_price_less">Less</button>
+                      <button id="price-mode-min" class="price-mode-btn" type="button" data-i18n="shop_price_more">More</button>
+                    </div>
+                    <div class="price-slider">
+                      <span class="filter-currency">$</span>
+                      <input type="range" id="price-range" class="price-range" min="0" max="0" step="1" value="0">
+                      <span id="price-range-value" class="price-range-value">0</span>
+                    </div>
+                    <button id="clear-filters" class="filter-clear" data-i18n="shop_clear_filters">Clear</button>
+                  </div>
+                </div>
+                
+                <!-- Products Grid -->
+                <div id="products-grid" class="products-grid">
+                  <!-- Products populated by JS -->
+                </div>
+              </div>
+              
+              <!-- Item Detail / Cart Panel -->
+              <div id="side-panel" class="side-panel">
+                <!-- Content changes based on mode -->
+                <div id="item-detail" class="panel-content hidden">
+                  <!-- Item detail view -->
+                </div>
+                <div id="cart-panel" class="panel-content">
+                  <div class="panel-header">
+                    <i class="fas fa-shopping-cart" style="margin-right:0.5rem"></i>
+                    <span data-i18n="shop_your_cart">Your Cart</span>
+                    <button id="close-cart-panel" class="panel-close-btn">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                  <div id="cart-items" class="cart-items">
+                    <!-- Cart items populated by JS -->
+                  </div>
+                  <div class="cart-footer">
+                    <div class="cart-total">
+                      <span data-i18n="ui_total">Total</span>
+                      <span id="cart-total-price">$0</span>
+                    </div>
+                    <button id="checkout-btn" class="checkout-btn">
+                      <i class="fas fa-credit-card" style="margin-right:0.5rem"></i>
+                      <span data-i18n="shop_checkout">Checkout</span>
+                    </button>
+                    <button id="clear-cart-btn" class="clear-cart-btn">
+                      <i class="fas fa-trash" style="margin-right:0.5rem"></i>
+                      <span data-i18n="shop_clear_cart">Clear Cart</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <i class="fas fa-cash-register" style="margin-right:0.5rem"></i>
+        <span data-i18n="shop_checkout">Checkout</span>
+        <button id="close-checkout" class="modal-close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="checkout-items" class="checkout-items">
+          <!-- Checkout items listed here -->
+        </div>
+        <div class="checkout-summary">
+          <div class="checkout-total">
+            <span data-i18n="ui_total">Total</span>
+            <span id="checkout-total-price">$0</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="confirm-checkout" class="confirm-btn">
+          <i class="fas fa-check" style="margin-right:0.5rem"></i>
+          <span data-i18n="shop_confirm_purchase">Confirm Purchase</span>
+        </button>
+        <button id="cancel-checkout" class="cancel-btn" data-i18n="ui_cancel">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- House Selection Modal -->
+  <div id="house-select-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <i class="fas fa-truck" style="margin-right:0.5rem"></i>
+        <span data-i18n="shop_deliver_to">Deliver to...</span>
+        <button id="close-house-select" class="modal-close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="house-select-total" class="house-select-total"></div>
+        <div id="house-select-list" class="house-select-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-house-select" class="cancel-btn" style="flex:1" data-i18n="ui_cancel">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Cart Confirmation -->
+  <div id="confirm-clear-modal" class="modal hidden">
+    <div class="modal-content" style="width:380px">
+      <div class="modal-header">
+        <i class="fas fa-trash" style="margin-right:0.5rem"></i>
+        <span data-i18n="shop_clear_cart_q">Clear cart?</span>
+        <button id="close-confirm-clear" class="modal-close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--yt-text-muted);line-height:1.55;padding:4px 2px" data-i18n="shop_clear_cart_body">
+          This removes every item from your cart. This can't be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="confirm-clear-yes" class="confirm-btn">
+          <i class="fas fa-trash" style="margin-right:0.5rem"></i>
+          <span data-i18n="shop_clear_cart">Clear Cart</span>
+        </button>
+        <button id="confirm-clear-no" class="cancel-btn" data-i18n="ui_cancel">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AR Preview Mode HUD (shown while the client drives the 3D prop preview) -->
+  <div id="preview-hud" class="preview-hud hidden">
+    <div class="preview-letterbox preview-letterbox-top"></div>
+    <div class="preview-letterbox preview-letterbox-bottom"></div>
+    <div class="preview-vignette"></div>
+    <div class="preview-topbar">
+      <span class="preview-eyebrow"><i class="fas fa-cube"></i> <span data-i18n="shop_preview_mode">Preview Mode</span></span>
+      <span class="preview-name" id="preview-hud-name"></span>
+    </div>
+    <div class="preview-hints">
+      <span class="preview-hint"><kbd data-i18n="shop_preview_aim">Aim</kbd> <span data-i18n="shop_preview_position">Position</span></span>
+      <span class="preview-hint"><kbd data-i18n="shop_preview_scroll">Scroll</kbd> / <kbd>Q</kbd><kbd>E</kbd> <span data-i18n="shop_preview_rotate">Rotate</span></span>
+      <span class="preview-hint"><kbd data-i18n="shop_preview_click">Click</kbd> <span data-i18n="shop_preview_drop_move">Drop / Move</span></span>
+      <span class="preview-hint preview-hint-exit"><kbd>Backspace</kbd> <span data-i18n="shop_preview_exit">Exit</span></span>
+    </div>
+  </div>
+
+  <!-- Processing overlay (shown while the server places the order — brutal -->
+  <!-- placement is paced ~250ms/item so a multi-item order takes a few seconds) -->
+  <div id="processing-overlay" class="modal hidden">
+    <div class="processing-card">
+      <div class="processing-spinner"></div>
+      <div class="processing-title" data-i18n="shop_processing_title">Processing your order…</div>
+      <div class="processing-sub" data-i18n="shop_processing_sub">Confirming payment &amp; placing furniture</div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden">
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- (manager modals moved inside #manager-shell above so themed tokens resolve) -->
+
+  <script src="app.js?v=20261018b"></script>
+
+  <!-- Manager-mode data + module (loaded for everyone; activates only when manager mode opens) -->
+  <script src="manager_assets/zones_data.js"></script>
+  <script src="manager_assets/zone_catalog_data.js"></script>
+  <script src="manager.js?v=20261017a"></script>
+  <script src="notices.js?v=20261015f"></script>
+</body>
+</html>

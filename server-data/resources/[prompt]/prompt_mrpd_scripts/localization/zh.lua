@@ -1,0 +1,160 @@
+-- Chinese (Simplified) (zh) — prompt_mrpd_scripts
+-- Mirrors en.lua key-for-key. %s/%d/%.2f/%% placeholders MUST match en.lua exactly.
+return {
+    -- ── Shared ──
+    no_access   = "你没有权限访问此项。",
+
+    -- ── Debug / test commands (player-facing bits only) ──
+    test_notify = "测试通知 — 通知桥接正常工作。",
+    test_target = "测试交互 — 交互桥接正常工作。",
+
+    -- ── Elevator ──
+    elevator_moving       = "电梯运行中",
+    elevator_select_floor = "选择楼层",
+    elevator_title        = "电梯控制",
+    elevator_call         = "呼叫电梯",
+    elevator_go_to        = "前往 %s",
+    elevator_floor_1      = "车库",
+    elevator_floor_2      = "大厅",
+    elevator_floor_3      = "办公区",
+    elevator_floor_4      = "楼顶",
+    elevator2_floor_1     = "1楼",
+    elevator2_floor_2     = "2楼",
+    elevator_error        = "故障",   -- screen text while broken down
+    shower_use            = "洗澡",
+    shower_in_use         = "有人正在使用这个淋浴间",
+    shower_stop           = "停止洗澡",
+    elevator_floor_restricted = '%s 的访问受限。',
+
+    -- ── Gym ──
+
+    -- ── Anims (job-gated animated props) ──
+    anims_prop_not_found = "未找到道具",
+    anims_in_use         = "已在使用中",
+    anims_no_access      = "你没有访问权限",
+    anims_failed         = "无法启动动画",
+    anims_cancel_keybind = "取消 MRPD 动画",
+    -- Prop labels (keyed by the English label, resolved via loc(spot.label))
+    ['Gun Locker']          = "枪械柜",
+    ['Change Locker']       = "更衣柜",
+    ['Evidence Locker']     = "证物柜",
+    ['Evidence Plan Table'] = "证物分析台",
+    ['Evidence Shelf']      = "证物架",
+    ['Body Cam Shelf']      = "执法记录仪架",
+    ['Tech Desk']           = "技术台",
+    ['Drone Wall']          = "无人机墙",
+
+    -- ── Anims: coffee carry / duo / convoy / bench ──
+    anims_sip_keybind = '喝一口 (MRPD)',
+    anims_coffee_hint = '手持咖啡 — [G] 喝，[X] 放下',
+    ['Get Coffee'] = '拿咖啡',
+    ['Interrogate'] = '审讯',
+    anims_duo_nobody = '%s 米范围内没有玩家',
+    anims_duo_pick = '选择搭档',
+    anims_duo_busy = '忙碌中 — 请先完成当前互动',
+    anims_duo_started = 'E — 动作，X — 停止',
+    anims_duo_menu = '审讯',
+    anims_duo_stop = '停止场景',
+    anims_duo_beat = '殴打 %s',
+    anims_duo_menu_key = '双人场景：动作菜单',
+    anims_duo_stopped = '场景已停止',
+    anims_duo_no_exit   = '审讯期间你不能离开',
+    anims_duo_locked    = '你正在被审讯',
+    ['Convoy'] = '押送',
+    anims_convoy_started = 'X — 释放',
+    anims_convoy_stopped = '押送结束',
+    anims_convoy_busy = '忙碌中 — 请先完成当前互动',
+    anims_convoy_denied = '你无法押送此人',
+    anims_convoy_no_exit = '你无法自行脱身',
+    anims_convoy_held    = '你正被押送',
+    ['Seat inmate'] = '让犯人坐下',
+    ['Pick up inmate'] = '带走犯人',
+    anims_bench_parked = '犯人已就座 — 任何警官都可带走',
+
+    -- ── Custody (mugshot, briefing room/TV, memorial) ──
+    custody_pay_respect   = "[F] 致敬悼念",
+    custody_toggle_layout = "切换房间布局",
+    custody_brief_tv      = "简报电视",
+    custody_no_access     = "无权限",
+    custody_use_laptop    = "使用笔记本电脑",
+    custody_set_url       = "设置电视 URL",
+    custody_url_hint      = "Discord CDN 图片或视频 URL",
+    custody_add_text      = "添加文字",
+    custody_edit_text     = "编辑文字",
+    custody_add_image     = "添加图片",
+    custody_image_hint    = "Discord CDN — 使用图片原始尺寸",
+    custody_f_url         = "URL",
+    custody_f_text        = "文字",
+    custody_f_size        = "尺寸",
+    custody_f_image_url   = "图片 URL",
+    custody_url_rejected  = "URL 被拒绝 — 必须是 Discord CDN 图片或视频",
+    custody_wb_full       = "白板已满 — 请先清空",
+    custody_img_rejected  = "图片 URL 被拒绝 — 必须在白名单中",
+
+    -- ── Training (range / killhouse) ──
+    -- Notify titles
+    range_title_training       = "训练",
+    range_title_killhouse      = "突入屋",
+    range_title_range          = "靶场",
+    range_title_shooting_range = "射击靶场",
+    -- Team colors
+    range_team_red  = "红队",
+    range_team_blue = "蓝队",
+    -- Server notify keys
+    range_no_instructor        = "无教官权限",
+    range_weapon_inv_full      = "背包已满——无法添加训练武器",
+    range_cannot_join_active   = "游戏进行中无法加入",
+    range_team_full            = "队伍已满",
+    range_joined_team          = "已加入 %s",
+    range_left_team            = "已离开 %s",
+    range_cannot_config_active = "游戏进行中无法更改配置",
+    range_cannot_config_kh     = "无法更改配置 — 有玩家在突入屋内",
+    range_start_team_only      = "仅团队模式可开始",
+    range_cannot_switch_active = "无法切换 — 团队游戏进行中",
+    range_cannot_switch_kh     = "无法切换 — 有玩家在突入屋内",
+    range_switched_kh          = "已切换到突入屋模式",
+    -- Killhouse client notify
+    range_kh_shoot_to_begin    = "射击目标以开始",
+    range_kh_disqualified      = "已取消资格 — 命中 %d/%d 个目标",
+    range_kh_all_hit           = "已命中所有目标 — 离开该区域！",
+    range_kh_lap_ranked        = "#%d — %.2fs",
+    range_kh_lap_unranked      = "%.2fs — 未上榜",
+    -- HUD (combat training)
+    range_hud_round            = "第 %d 回合",
+    range_hud_go               = "开始！",
+    range_hud_round_over       = "回合结束",
+    range_hud_match_over       = "比赛结束",
+    range_hud_draw             = "平局",
+    range_hud_team_wins        = "%s 获胜",
+    range_hud_score            = "红队 %d  —  %d 蓝队",
+    range_hud_exit_now         = "立即离开",
+    range_hud_shoot_to_begin   = "射击目标以开始",
+    -- ox_target labels
+    range_target_instructor_panel = "教官面板",
+    range_target_switch_to        = "切换到 %s",
+    range_target_officer_lookup   = "警员查询",
+    range_target_train_with       = "与 %s 一起训练",
+    -- Shooting range client notify
+    range_lookup_not_ready     = "查询未就绪",
+    range_not_calibrated       = "监视器屏幕未校准",
+    range_selected             = "已选择：%s",
+    range_no_targets           = "没有可用目标",
+    range_shoot_to_start       = "射击目标以启动计时器",
+    range_drill_complete       = "完成 -- %.2fs | 命中率 %d%%",
+    range_drill_time_expired   = "时间已到 -- %d/%d 命中",
+    range_drill_cancelled      = "训练已取消",
+    range_stall_occupied       = "射击位已被占用",
+    range_lap_ranked           = "#%d -- %.2fs (命中率 %d%%)",
+    range_lap_unranked         = "%.2fs (命中率 %d%%)",
+    -- Weapon labels
+    range_weapon_combat_pistol = "战斗手枪",
+    range_weapon_smg           = "冲锋枪",
+    range_weapon_carbine_rifle = "卡宾枪",
+    range_weapon_pump_shotgun  = "泵动霰弹枪",
+    range_weapon_sniper_rifle  = "狙击步枪",
+
+    -- Banners (exterior IPL toggle)
+    banners_target   = "切换横幅",
+    banners_enabled  = "横幅已启用",
+    banners_disabled = "横幅已禁用",
+}

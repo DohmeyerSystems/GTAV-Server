@@ -1,0 +1,121 @@
+/* ============================================================
+   Hole cards — bottom-right, small poker-table cards
+   Default (dealt): shows card-back. Peek: flips to face.
+   ============================================================ */
+.hud-hole-cards.hole-cards {
+    bottom: 28px;
+    right: 28px;
+    display: flex;
+    gap: 10px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.hud-hole-cards.is-filled {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.hud-hole-cards .hole-card {
+    position: relative;
+    width: 66px;
+    height: 92px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.55);
+    box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 220ms ease, transform 220ms ease,
+                background 220ms ease, box-shadow 220ms ease;
+    font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+    overflow: hidden;
+
+    /* Card-back: dark red with woven diamond pattern + gold border */
+    background-color: #7a0d1a;
+    background-image:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%,
+                                 transparent 50%, rgba(255, 255, 255, 0.06) 50%,
+                                 rgba(255, 255, 255, 0.06) 75%, transparent 75%),
+        radial-gradient(circle at center, rgba(212, 175, 55, 0.18) 0%,
+                                          rgba(212, 175, 55, 0) 55%),
+        linear-gradient(160deg, #8a1220 0%, #600912 100%);
+    background-size: 10px 10px, 100% 100%, 100% 100%;
+}
+
+.hud-hole-cards .hole-card.is-filled {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.hud-hole-cards .hole-card.is-filled::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 5px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    pointer-events: none;
+    transition: opacity 160ms ease;
+}
+
+/* Rank/suit content — hidden until peek */
+.hud-hole-cards .hole-card-rank,
+.hud-hole-cards .hole-card-suit {
+    opacity: 0;
+    transition: opacity 160ms ease;
+    position: relative;
+    z-index: 2;
+}
+
+.hud-hole-cards .hole-card-rank {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.5px;
+}
+
+.hud-hole-cards .hole-card-suit {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    font-size: 26px;
+    line-height: 1;
+}
+
+/* ---- Peek: flip to face ---- */
+.hud-hole-cards.is-peek .hole-card.is-filled {
+    background-color: #fafaf6;
+    background-image: none;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.65),
+        0 0 0 2px rgba(212, 175, 55, 0.55),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+.hud-hole-cards.is-peek .hole-card.is-filled::before {
+    opacity: 0;
+}
+
+.hud-hole-cards.is-peek .hole-card.is-filled .hole-card-rank,
+.hud-hole-cards.is-peek .hole-card.is-filled .hole-card-suit {
+    opacity: 1;
+}
+
+/* Red / black suit colors on the face */
+.hud-hole-cards .hole-card.suit-red .hole-card-rank,
+.hud-hole-cards .hole-card.suit-red .hole-card-suit {
+    color: #c8102e;
+}
+
+.hud-hole-cards .hole-card.suit-black .hole-card-rank,
+.hud-hole-cards .hole-card.suit-black .hole-card-suit {
+    color: #111;
+}

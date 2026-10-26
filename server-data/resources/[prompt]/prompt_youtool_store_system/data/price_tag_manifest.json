@@ -1,0 +1,7142 @@
+{
+  "atlas_resolution": [
+    4096,
+    4096
+  ],
+  "cell_size": [
+    256,
+    96
+  ],
+  "cells_per_row": 16,
+  "total_tags": 474,
+  "tags": [
+    {
+      "object": "PriceTable_20.002",
+      "atlas_cell": 0,
+      "pixel_rect": [
+        0,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_ind_cfwrap",
+      "distance_m": 0.168,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_16.002",
+      "atlas_cell": 1,
+      "pixel_rect": [
+        256,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_ind_cfwrap",
+      "distance_m": 0.181,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_74",
+      "atlas_cell": 2,
+      "pixel_rect": [
+        512,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "xs_prop_x18_tool_box_01a",
+      "distance_m": 0.249,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_33.002",
+      "atlas_cell": 3,
+      "pixel_rect": [
+        768,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_car_battery_01",
+      "distance_m": 0.328,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_68.001",
+      "atlas_cell": 4,
+      "pixel_rect": [
+        1024,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_oiltub_04",
+      "distance_m": 0.212,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_69",
+      "atlas_cell": 5,
+      "pixel_rect": [
+        1280,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tool_consaw",
+      "distance_m": 0.299,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_70",
+      "atlas_cell": 6,
+      "pixel_rect": [
+        1536,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tool_consaw",
+      "distance_m": 0.283,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_71",
+      "atlas_cell": 7,
+      "pixel_rect": [
+        1792,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tool_box_02",
+      "distance_m": 0.329,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_72",
+      "atlas_cell": 8,
+      "pixel_rect": [
+        2048,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_tool_box_01a",
+      "distance_m": 0.245,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_73",
+      "atlas_cell": 9,
+      "pixel_rect": [
+        2304,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_tool_box_02a",
+      "distance_m": 0.234,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_75",
+      "atlas_cell": 10,
+      "pixel_rect": [
+        2560,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "xs_prop_x18_tool_box_01b",
+      "distance_m": 0.189,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_89",
+      "atlas_cell": 11,
+      "pixel_rect": [
+        2816,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tv_05",
+      "distance_m": 0.386,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_87",
+      "atlas_cell": 12,
+      "pixel_rect": [
+        3072,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tv_04",
+      "distance_m": 0.443,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_38.002",
+      "atlas_cell": 13,
+      "pixel_rect": [
+        3328,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toolchest_02",
+      "distance_m": 0.468,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_65.001",
+      "atlas_cell": 14,
+      "pixel_rect": [
+        3584,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_tool_chest_01a",
+      "distance_m": 0.487,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_64.001",
+      "atlas_cell": 15,
+      "pixel_rect": [
+        3840,
+        0,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.0,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_tool_chest_01a",
+      "distance_m": 0.475,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_63.001",
+      "atlas_cell": 16,
+      "pixel_rect": [
+        0,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toolchest_02",
+      "distance_m": 0.393,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_25.002",
+      "atlas_cell": 17,
+      "pixel_rect": [
+        256,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_tool_draw_01d",
+      "distance_m": 0.861,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_32.002",
+      "atlas_cell": 18,
+      "pixel_rect": [
+        512,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "imp_prop_socket_set_01a",
+      "distance_m": 0.345,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_29.002",
+      "atlas_cell": 19,
+      "pixel_rect": [
+        768,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_carjack",
+      "distance_m": 0.801,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_24.002",
+      "atlas_cell": 20,
+      "pixel_rect": [
+        1024,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_h4_tool_box_02",
+      "distance_m": 0.287,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_66.001",
+      "atlas_cell": 21,
+      "pixel_rect": [
+        1280,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_ind_cs_toolbox2",
+      "distance_m": 0.263,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_67.001",
+      "atlas_cell": 22,
+      "pixel_rect": [
+        1536,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ba_dlc_ba_int2_car_jack",
+      "distance_m": 0.471,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_19.002",
+      "atlas_cell": 23,
+      "pixel_rect": [
+        1792,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_vice_01a",
+      "distance_m": 0.301,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_18.002",
+      "atlas_cell": 24,
+      "pixel_rect": [
+        2048,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_grinder_01a",
+      "distance_m": 0.311,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_15.002",
+      "atlas_cell": 25,
+      "pixel_rect": [
+        2304,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_voltmeter_01",
+      "distance_m": 0.339,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_9.002",
+      "atlas_cell": 26,
+      "pixel_rect": [
+        2560,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_driver_01a",
+      "distance_m": 0.244,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_11.002",
+      "atlas_cell": 27,
+      "pixel_rect": [
+        2816,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_drill_01a",
+      "distance_m": 0.301,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_13.002",
+      "atlas_cell": 28,
+      "pixel_rect": [
+        3072,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "tr_prop_tr_grinder_01a",
+      "distance_m": 0.257,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_82",
+      "atlas_cell": 29,
+      "pixel_rect": [
+        3328,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_cctv_cont_03",
+      "distance_m": 0.137,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_27.002",
+      "atlas_cell": 30,
+      "pixel_rect": [
+        3584,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toolchest_05",
+      "distance_m": 0.689,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_23.002",
+      "atlas_cell": 31,
+      "pixel_rect": [
+        3840,
+        96,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.0234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_tool_draw_01b",
+      "distance_m": 0.666,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_28.002",
+      "atlas_cell": 32,
+      "pixel_rect": [
+        0,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toolchest_04",
+      "distance_m": 0.791,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_31.002",
+      "atlas_cell": 33,
+      "pixel_rect": [
+        256,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toolchest_03_l2",
+      "distance_m": 0.7,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_30.002",
+      "atlas_cell": 34,
+      "pixel_rect": [
+        512,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toolchest_03",
+      "distance_m": 0.666,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_26.002",
+      "atlas_cell": 35,
+      "pixel_rect": [
+        768,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_tool_draw_01a",
+      "distance_m": 0.668,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_103",
+      "atlas_cell": 36,
+      "pixel_rect": [
+        1024,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_monitor",
+      "distance_m": 0.32,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_102",
+      "atlas_cell": 37,
+      "pixel_rect": [
+        1280,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "m25_1_prop_m51_monitor_w_large",
+      "distance_m": 0.462,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_104",
+      "atlas_cell": 38,
+      "pixel_rect": [
+        1536,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_monitor_01b",
+      "distance_m": 0.337,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_101",
+      "atlas_cell": 39,
+      "pixel_rect": [
+        1792,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_monitor_03b",
+      "distance_m": 0.505,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_105",
+      "atlas_cell": 40,
+      "pixel_rect": [
+        2048,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sm_prop_smug_monitor_01",
+      "distance_m": 0.465,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_2.002",
+      "atlas_cell": 41,
+      "pixel_rect": [
+        2304,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_ret_ta_camera",
+      "distance_m": 0.282,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_4.002",
+      "atlas_cell": 42,
+      "pixel_rect": [
+        2560,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_cctv_cam_07a",
+      "distance_m": 0.346,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_5.002",
+      "atlas_cell": 43,
+      "pixel_rect": [
+        2816,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_cs_cctv",
+      "distance_m": 0.305,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_6.002",
+      "atlas_cell": 44,
+      "pixel_rect": [
+        3072,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_cs_tablet_02",
+      "distance_m": 0.307,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_7.002",
+      "atlas_cell": 45,
+      "pixel_rect": [
+        3328,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_cs_tablet",
+      "distance_m": 0.318,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_88",
+      "atlas_cell": 46,
+      "pixel_rect": [
+        3584,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_mousemat",
+      "distance_m": 0.21,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_86",
+      "atlas_cell": 47,
+      "pixel_rect": [
+        3840,
+        192,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_keyboard_01a",
+      "distance_m": 0.18,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_85",
+      "atlas_cell": 48,
+      "pixel_rect": [
+        0,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_cs_keyboard_01",
+      "distance_m": 0.201,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_91",
+      "atlas_cell": 49,
+      "pixel_rect": [
+        256,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "xm_prop_x17_laptop_lester_01",
+      "distance_m": 0.358,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_92",
+      "atlas_cell": 50,
+      "pixel_rect": [
+        512,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "p_laptop_02_s",
+      "distance_m": 0.344,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_94",
+      "atlas_cell": 51,
+      "pixel_rect": [
+        768,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sf_prop_sf_laptop_01a",
+      "distance_m": 0.313,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_95",
+      "atlas_cell": 52,
+      "pixel_rect": [
+        1024,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_pc_02a",
+      "distance_m": 0.388,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_90",
+      "atlas_cell": 53,
+      "pixel_rect": [
+        1280,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "p_cs_laptop_02",
+      "distance_m": 0.286,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_93",
+      "atlas_cell": 54,
+      "pixel_rect": [
+        1536,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_laptop_01a",
+      "distance_m": 0.346,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_96",
+      "atlas_cell": 55,
+      "pixel_rect": [
+        1792,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_dyn_pc",
+      "distance_m": 0.429,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_97",
+      "atlas_cell": 56,
+      "pixel_rect": [
+        2048,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_pc_01a",
+      "distance_m": 0.439,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_100",
+      "atlas_cell": 57,
+      "pixel_rect": [
+        2304,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_prop_heist_pc_01",
+      "distance_m": 0.412,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_98",
+      "atlas_cell": 58,
+      "pixel_rect": [
+        2560,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_dyn_pc_02",
+      "distance_m": 0.444,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_99",
+      "atlas_cell": 59,
+      "pixel_rect": [
+        2816,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_pctower",
+      "distance_m": 0.424,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_84",
+      "atlas_cell": 60,
+      "pixel_rect": [
+        3072,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tv_flat_02b",
+      "distance_m": 0.453,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_83",
+      "atlas_cell": 61,
+      "pixel_rect": [
+        3328,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sm_prop_smug_tv_flat_01",
+      "distance_m": 0.552,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_76",
+      "atlas_cell": 62,
+      "pixel_rect": [
+        3584,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tv_flat_01",
+      "distance_m": 0.978,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_81",
+      "atlas_cell": 63,
+      "pixel_rect": [
+        3840,
+        288,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.0703125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "des_tvsmash_start",
+      "distance_m": 0.921,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_80",
+      "atlas_cell": 64,
+      "pixel_rect": [
+        0,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_battle_dj_kit_mixer",
+      "distance_m": 0.366,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_77",
+      "atlas_cell": 65,
+      "pixel_rect": [
+        256,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_battle_dj_deck_01b",
+      "distance_m": 0.303,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_78",
+      "atlas_cell": 66,
+      "pixel_rect": [
+        512,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_battle_dj_mixer_01f",
+      "distance_m": 0.345,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_53.001",
+      "atlas_cell": 67,
+      "pixel_rect": [
+        768,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_compressor_02",
+      "distance_m": 0.574,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_128",
+      "atlas_cell": 68,
+      "pixel_rect": [
+        1024,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_acc_bowl_ceramic_01",
+      "distance_m": 0.174,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_129",
+      "atlas_cell": 69,
+      "pixel_rect": [
+        1280,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_tt_platepile",
+      "distance_m": 0.241,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_127",
+      "atlas_cell": 70,
+      "pixel_rect": [
+        1536,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "xs_prop_trinket_mug_01a",
+      "distance_m": 0.227,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_113",
+      "atlas_cell": 71,
+      "pixel_rect": [
+        1792,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_foodprocess_01",
+      "distance_m": 0.347,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_130",
+      "atlas_cell": 72,
+      "pixel_rect": [
+        2048,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_pitcher_02",
+      "distance_m": 0.344,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_131",
+      "atlas_cell": 73,
+      "pixel_rect": [
+        2304,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_pitcher_01_cs",
+      "distance_m": 0.246,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_132",
+      "atlas_cell": 74,
+      "pixel_rect": [
+        2560,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_glass_stack_10",
+      "distance_m": 0.14,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_125",
+      "atlas_cell": 75,
+      "pixel_rect": [
+        2816,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_m_kscales",
+      "distance_m": 0.329,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_118",
+      "atlas_cell": 76,
+      "pixel_rect": [
+        3072,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_micro_02",
+      "distance_m": 0.276,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_116",
+      "atlas_cell": 77,
+      "pixel_rect": [
+        3328,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_tre_mixer",
+      "distance_m": 0.337,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_114",
+      "atlas_cell": 78,
+      "pixel_rect": [
+        3584,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_micro_01",
+      "distance_m": 0.288,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_124",
+      "atlas_cell": 79,
+      "pixel_rect": [
+        3840,
+        384,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.09375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toaster_02",
+      "distance_m": 0.256,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_115",
+      "atlas_cell": 80,
+      "pixel_rect": [
+        0,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_toaster_01",
+      "distance_m": 0.205,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_126",
+      "atlas_cell": 81,
+      "pixel_rect": [
+        256,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_micro_04",
+      "distance_m": 0.335,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_123",
+      "atlas_cell": 82,
+      "pixel_rect": [
+        512,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_kit_coffeemachine_01",
+      "distance_m": 0.294,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_120",
+      "atlas_cell": 83,
+      "pixel_rect": [
+        768,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_tea_urn",
+      "distance_m": 0.484,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_119",
+      "atlas_cell": 84,
+      "pixel_rect": [
+        1024,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_kitch_juicer",
+      "distance_m": 0.228,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_121",
+      "atlas_cell": 85,
+      "pixel_rect": [
+        1280,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_cs_kettle_01",
+      "distance_m": 0.253,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_122",
+      "atlas_cell": 86,
+      "pixel_rect": [
+        1536,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_kettle",
+      "distance_m": 0.243,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_117",
+      "atlas_cell": 87,
+      "pixel_rect": [
+        1792,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_coffee_mac_01",
+      "distance_m": 0.326,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_36.002",
+      "atlas_cell": 88,
+      "pixel_rect": [
+        2048,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_bench_04a",
+      "distance_m": 0.58,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_34.002",
+      "atlas_cell": 89,
+      "pixel_rect": [
+        2304,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_bench_04b",
+      "distance_m": 0.575,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_8.002",
+      "atlas_cell": 90,
+      "pixel_rect": [
+        2560,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_bench_03a",
+      "distance_m": 0.636,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_35.002",
+      "atlas_cell": 91,
+      "pixel_rect": [
+        2816,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_bench_03b",
+      "distance_m": 0.574,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_37.002",
+      "atlas_cell": 92,
+      "pixel_rect": [
+        3072,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ch_chint04_tunnelgenerator",
+      "distance_m": 0.421,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_107",
+      "atlas_cell": 93,
+      "pixel_rect": [
+        3328,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_fridgemodsml",
+      "distance_m": 1.044,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_108",
+      "atlas_cell": 94,
+      "pixel_rect": [
+        3584,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_trailr_fridge",
+      "distance_m": 1.04,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_109",
+      "atlas_cell": 95,
+      "pixel_rect": [
+        3840,
+        480,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.1171875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_tre_fridge",
+      "distance_m": 0.991,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_110",
+      "atlas_cell": 96,
+      "pixel_rect": [
+        0,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_61_ktn_mesh_fridge",
+      "distance_m": 1.065,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_106",
+      "atlas_cell": 97,
+      "pixel_rect": [
+        256,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_fridgemoda",
+      "distance_m": 1.175,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_112",
+      "atlas_cell": 98,
+      "pixel_rect": [
+        512,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sf_prop_sf_amp_02a",
+      "distance_m": 0.371,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_111",
+      "atlas_cell": 99,
+      "pixel_rect": [
+        768,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "ba_prop_battle_dj_stand",
+      "distance_m": 0.515,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_79",
+      "atlas_cell": 100,
+      "pixel_rect": [
+        1024,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "m23_1_prop_m31_crate_jewellery",
+      "distance_m": 0.664,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_17.002",
+      "atlas_cell": 101,
+      "pixel_rect": [
+        1280,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_roadcone02b",
+      "distance_m": 0.506,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_12.002",
+      "atlas_cell": 102,
+      "pixel_rect": [
+        1536,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_fire_exting_1a",
+      "distance_m": 0.48,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_21.002",
+      "atlas_cell": 103,
+      "pixel_rect": [
+        1792,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_roadcone01c",
+      "distance_m": 0.567,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_22.002",
+      "atlas_cell": 104,
+      "pixel_rect": [
+        2048,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_roadcone01a",
+      "distance_m": 0.584,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_14.002",
+      "atlas_cell": 105,
+      "pixel_rect": [
+        2304,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_fire_exting_1b",
+      "distance_m": 0.458,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_62.001",
+      "atlas_cell": 106,
+      "pixel_rect": [
+        2560,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "xm_prop_base_tripod_lampb",
+      "distance_m": 0.763,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_54.001",
+      "atlas_cell": 107,
+      "pixel_rect": [
+        2816,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_gr_prop_welder_01a",
+      "distance_m": 0.567,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_61.001",
+      "atlas_cell": 108,
+      "pixel_rect": [
+        3072,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_compressor_03",
+      "distance_m": 0.633,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_58.001",
+      "atlas_cell": 109,
+      "pixel_rect": [
+        3328,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_sf_int2_wheel_rack_02",
+      "distance_m": 0.945,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_60.001",
+      "atlas_cell": 110,
+      "pixel_rect": [
+        3584,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_gascyl_01a",
+      "distance_m": 0.504,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_59.001",
+      "atlas_cell": 111,
+      "pixel_rect": [
+        3840,
+        576,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.140625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_carcreeper",
+      "distance_m": 1.21,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_55.001",
+      "atlas_cell": 112,
+      "pixel_rect": [
+        0,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_compressor_01",
+      "distance_m": 0.82,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_57.001",
+      "atlas_cell": 113,
+      "pixel_rect": [
+        256,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_sf_int2_wheel_rack_02",
+      "distance_m": 0.93,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_39.002",
+      "atlas_cell": 114,
+      "pixel_rect": [
+        512,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ba_dlc_ba_int2_wheel_bal_01a",
+      "distance_m": 0.707,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_40.002",
+      "atlas_cell": 115,
+      "pixel_rect": [
+        768,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_sacktruck_01",
+      "distance_m": 0.675,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_42.001",
+      "atlas_cell": 116,
+      "pixel_rect": [
+        1024,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_vase_flowers_01",
+      "distance_m": 0.599,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_225",
+      "atlas_cell": 117,
+      "pixel_rect": [
+        1280,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_offshelfdark",
+      "distance_m": 1.42,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_226",
+      "atlas_cell": 118,
+      "pixel_rect": [
+        1536,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_offshelfdark",
+      "distance_m": 1.372,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_224",
+      "atlas_cell": 119,
+      "pixel_rect": [
+        1792,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_tallcabdark01",
+      "distance_m": 1.072,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_36.001",
+      "atlas_cell": 120,
+      "pixel_rect": [
+        2048,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_int_01_orn_plant002",
+      "distance_m": 0.406,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_45",
+      "atlas_cell": 121,
+      "pixel_rect": [
+        2304,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_beachball_01",
+      "distance_m": 0.381,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_215",
+      "atlas_cell": 122,
+      "pixel_rect": [
+        2560,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_04_sideboard",
+      "distance_m": 0.669,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_173",
+      "atlas_cell": 123,
+      "pixel_rect": [
+        2816,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_04",
+      "distance_m": 1.119,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_213",
+      "atlas_cell": 124,
+      "pixel_rect": [
+        3072,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_06",
+      "distance_m": 1.065,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_175",
+      "atlas_cell": 125,
+      "pixel_rect": [
+        3328,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_05_dining_shelf",
+      "distance_m": 1.233,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_177",
+      "atlas_cell": 126,
+      "pixel_rect": [
+        3584,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_01_dining_shelf",
+      "distance_m": 1.062,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_176",
+      "atlas_cell": 127,
+      "pixel_rect": [
+        3840,
+        672,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.1640625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_shelffloorm_02",
+      "distance_m": 0.735,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_178",
+      "atlas_cell": 128,
+      "pixel_rect": [
+        0,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_med_p_sideboard",
+      "distance_m": 1.057,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_185",
+      "atlas_cell": 129,
+      "pixel_rect": [
+        256,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_06",
+      "distance_m": 0.628,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_41",
+      "atlas_cell": 130,
+      "pixel_rect": [
+        512,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_copier_01",
+      "distance_m": 0.715,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_189",
+      "atlas_cell": 131,
+      "pixel_rect": [
+        768,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_str_sideboardl_03",
+      "distance_m": 0.645,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_196",
+      "atlas_cell": 132,
+      "pixel_rect": [
+        1024,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_str_sideboardl_03",
+      "distance_m": 0.644,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_214",
+      "atlas_cell": 133,
+      "pixel_rect": [
+        1280,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_tr_int1_sideboard_style2_02",
+      "distance_m": 0.947,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_180",
+      "atlas_cell": 134,
+      "pixel_rect": [
+        1536,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_tr_int1_sideboard_style2_02",
+      "distance_m": 0.596,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_170",
+      "atlas_cell": 135,
+      "pixel_rect": [
+        1792,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_03",
+      "distance_m": 2.182,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_172",
+      "atlas_cell": 136,
+      "pixel_rect": [
+        2048,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_02",
+      "distance_m": 1.265,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_171",
+      "atlas_cell": 137,
+      "pixel_rect": [
+        2304,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_01",
+      "distance_m": 1.659,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_191",
+      "atlas_cell": 138,
+      "pixel_rect": [
+        2560,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_08_liv_sideboard",
+      "distance_m": 0.625,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_194",
+      "atlas_cell": 139,
+      "pixel_rect": [
+        2816,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_sideboard_01a",
+      "distance_m": 0.812,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_231",
+      "atlas_cell": 140,
+      "pixel_rect": [
+        3072,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "ch_prop_ch_trophy_monkey_01a",
+      "distance_m": 0.547,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_188",
+      "atlas_cell": 141,
+      "pixel_rect": [
+        3328,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_sideboard_01a",
+      "distance_m": 0.596,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_190",
+      "atlas_cell": 142,
+      "pixel_rect": [
+        3584,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_11",
+      "distance_m": 0.566,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_186",
+      "atlas_cell": 143,
+      "pixel_rect": [
+        3840,
+        768,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.1875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_sf_int1_office2a_sideboard2",
+      "distance_m": 0.599,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_35.001",
+      "atlas_cell": 144,
+      "pixel_rect": [
+        0,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_int_plants_01c",
+      "distance_m": 0.405,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_7.001",
+      "atlas_cell": 145,
+      "pixel_rect": [
+        256,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_06",
+      "distance_m": 1.132,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_179",
+      "atlas_cell": 146,
+      "pixel_rect": [
+        512,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_str_sideboardl_05",
+      "distance_m": 0.622,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_195",
+      "atlas_cell": 147,
+      "pixel_rect": [
+        768,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_09",
+      "distance_m": 0.569,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_217",
+      "atlas_cell": 148,
+      "pixel_rect": [
+        1024,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_printer",
+      "distance_m": 0.314,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_219",
+      "atlas_cell": 149,
+      "pixel_rect": [
+        1280,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_printer_01",
+      "distance_m": 0.373,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_220",
+      "atlas_cell": 150,
+      "pixel_rect": [
+        1536,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_ret_gc_phone",
+      "distance_m": 0.259,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_221",
+      "atlas_cell": 151,
+      "pixel_rect": [
+        1792,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_off_phone_01",
+      "distance_m": 0.268,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_232",
+      "atlas_cell": 152,
+      "pixel_rect": [
+        2048,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_desktidy",
+      "distance_m": 0.376,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_218",
+      "atlas_cell": 153,
+      "pixel_rect": [
+        2304,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_printer_02",
+      "distance_m": 0.365,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_184",
+      "atlas_cell": 154,
+      "pixel_rect": [
+        2560,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_shelffreel_01",
+      "distance_m": 0.471,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_41.001",
+      "atlas_cell": 155,
+      "pixel_rect": [
+        2816,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_rubberplant",
+      "distance_m": 0.586,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_40.001",
+      "atlas_cell": 156,
+      "pixel_rect": [
+        3072,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_med_p_planter",
+      "distance_m": 1.056,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_39.001",
+      "atlas_cell": 157,
+      "pixel_rect": [
+        3328,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_plant_int_04b",
+      "distance_m": 0.647,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_32.001",
+      "atlas_cell": 158,
+      "pixel_rect": [
+        3584,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_vase_flowers_02",
+      "distance_m": 0.49,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_33.001",
+      "atlas_cell": 159,
+      "pixel_rect": [
+        3840,
+        864,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.2109375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_vase_flowers_03",
+      "distance_m": 0.625,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_34.001",
+      "atlas_cell": 160,
+      "pixel_rect": [
+        0,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "vw_prop_flowers_vase_03a",
+      "distance_m": 0.523,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_11",
+      "atlas_cell": 161,
+      "pixel_rect": [
+        256,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_h4_int_05_table_lamp_004",
+      "distance_m": 0.46,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_13",
+      "atlas_cell": 162,
+      "pixel_rect": [
+        512,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_j_tablelamp2",
+      "distance_m": 0.384,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_8",
+      "atlas_cell": 163,
+      "pixel_rect": [
+        768,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_lit_lamptable_04",
+      "distance_m": 0.423,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_7",
+      "atlas_cell": 164,
+      "pixel_rect": [
+        1024,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_d_lampa",
+      "distance_m": 0.356,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_3",
+      "atlas_cell": 165,
+      "pixel_rect": [
+        1280,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_61_bed2_mesh_lampshade",
+      "distance_m": 0.274,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_12",
+      "atlas_cell": 166,
+      "pixel_rect": [
+        1536,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_j_tablelamp1",
+      "distance_m": 0.519,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_36",
+      "atlas_cell": 167,
+      "pixel_rect": [
+        1792,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sf_mp_h_yacht_table_lamp_01",
+      "distance_m": 0.658,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_4",
+      "atlas_cell": 168,
+      "pixel_rect": [
+        2048,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_lit_lamptable_03",
+      "distance_m": 0.354,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_6",
+      "atlas_cell": 169,
+      "pixel_rect": [
+        2304,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_res_mdbedlamp_off",
+      "distance_m": 0.44,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_37",
+      "atlas_cell": 170,
+      "pixel_rect": [
+        2560,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_int_01_light_table_02a",
+      "distance_m": 0.395,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_5",
+      "atlas_cell": 171,
+      "pixel_rect": [
+        2816,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_fa_lamp1on",
+      "distance_m": 0.304,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_38",
+      "atlas_cell": 172,
+      "pixel_rect": [
+        3072,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_lit_lamptable_09",
+      "distance_m": 0.394,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_33",
+      "atlas_cell": 173,
+      "pixel_rect": [
+        3328,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_off01a_lamptable_04_bedroom",
+      "distance_m": 0.534,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_34",
+      "atlas_cell": 174,
+      "pixel_rect": [
+        3584,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_mp_h_yacht_table_lamp_03",
+      "distance_m": 0.55,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_14",
+      "atlas_cell": 175,
+      "pixel_rect": [
+        3840,
+        960,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.234375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_lit_lamptable_06",
+      "distance_m": 0.389,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_9",
+      "atlas_cell": 176,
+      "pixel_rect": [
+        0,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_01b_lamptabledesk1",
+      "distance_m": 0.439,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_16",
+      "atlas_cell": 177,
+      "pixel_rect": [
+        256,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "vw_prop_casino_art_lampm_01a",
+      "distance_m": 0.428,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_35",
+      "atlas_cell": 178,
+      "pixel_rect": [
+        512,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_lit_lamptable_04",
+      "distance_m": 0.505,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_17",
+      "atlas_cell": 179,
+      "pixel_rect": [
+        768,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "vw_prop_casino_art_lampf_01a",
+      "distance_m": 0.397,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_18",
+      "atlas_cell": 180,
+      "pixel_rect": [
+        1024,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_03c_tablelamp1",
+      "distance_m": 0.468,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_10",
+      "atlas_cell": 181,
+      "pixel_rect": [
+        1280,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sum_mp_h_yacht_table_lamp_02",
+      "distance_m": 0.473,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_15",
+      "atlas_cell": 182,
+      "pixel_rect": [
+        1536,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_01c_lamptable_recept2",
+      "distance_m": 0.395,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_4.001",
+      "atlas_cell": 183,
+      "pixel_rect": [
+        1792,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_03c_sideboardpower_028",
+      "distance_m": 0.837,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_187",
+      "atlas_cell": 184,
+      "pixel_rect": [
+        2048,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_14",
+      "distance_m": 0.54,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_192",
+      "atlas_cell": 185,
+      "pixel_rect": [
+        2304,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_13",
+      "distance_m": 0.578,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_6.001",
+      "atlas_cell": 186,
+      "pixel_rect": [
+        2560,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_03a_sideboardpower_2",
+      "distance_m": 0.722,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_8.001",
+      "atlas_cell": 187,
+      "pixel_rect": [
+        2816,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_sideboard_02a",
+      "distance_m": 0.772,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_52",
+      "atlas_cell": 188,
+      "pixel_rect": [
+        3072,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_bbq_1",
+      "distance_m": 0.553,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_51",
+      "atlas_cell": 189,
+      "pixel_rect": [
+        3328,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_bbq_5",
+      "distance_m": 0.81,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_67",
+      "atlas_cell": 190,
+      "pixel_rect": [
+        3584,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_h4_pot_01c",
+      "distance_m": 0.372,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_2.001",
+      "atlas_cell": 191,
+      "pixel_rect": [
+        3840,
+        1056,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.2578125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_sideboardl_09",
+      "distance_m": 1.019,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_5.001",
+      "atlas_cell": 192,
+      "pixel_rect": [
+        0,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_tr_int1_sideboard_style2_004",
+      "distance_m": 0.619,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_211",
+      "atlas_cell": 193,
+      "pixel_rect": [
+        256,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sum_mp_h_yacht_bed_02",
+      "distance_m": 0.972,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_229",
+      "atlas_cell": 194,
+      "pixel_rect": [
+        512,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_officedesk",
+      "distance_m": 0.99,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_203",
+      "atlas_cell": 195,
+      "pixel_rect": [
+        768,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_floorlamp_a",
+      "distance_m": 0.387,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_202",
+      "atlas_cell": 196,
+      "pixel_rect": [
+        1024,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_04_dining_shelf",
+      "distance_m": 1.583,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_3.001",
+      "atlas_cell": 197,
+      "pixel_rect": [
+        1280,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_str_sideboardl_05",
+      "distance_m": 1.234,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_199",
+      "atlas_cell": 198,
+      "pixel_rect": [
+        1536,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_hei_v_24_llga_mesh_coffeetable",
+      "distance_m": 1.518,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_198",
+      "atlas_cell": 199,
+      "pixel_rect": [
+        1792,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_stn_chairarm_13",
+      "distance_m": 0.788,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_207",
+      "atlas_cell": 200,
+      "pixel_rect": [
+        2048,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "vw_prop_book_stack_01c",
+      "distance_m": 0.45,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_9.001",
+      "atlas_cell": 201,
+      "pixel_rect": [
+        2304,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_str_sideboardl_04",
+      "distance_m": 1.067,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_40",
+      "atlas_cell": 202,
+      "pixel_rect": [
+        2560,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_filecablow",
+      "distance_m": 0.572,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_227",
+      "atlas_cell": 203,
+      "pixel_rect": [
+        2816,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_filecabdark01",
+      "distance_m": 0.566,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_216",
+      "atlas_cell": 204,
+      "pixel_rect": [
+        3072,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_filecablow",
+      "distance_m": 0.64,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_222",
+      "atlas_cell": 205,
+      "pixel_rect": [
+        3328,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_bk_filedraw",
+      "distance_m": 0.663,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_223",
+      "atlas_cell": 206,
+      "pixel_rect": [
+        3584,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_lowcabdark01",
+      "distance_m": 0.62,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_210",
+      "atlas_cell": 207,
+      "pixel_rect": [
+        3840,
+        1152,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.28125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_bed_double_08",
+      "distance_m": 0.739,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_29.001",
+      "atlas_cell": 208,
+      "pixel_rect": [
+        0,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_conftable3",
+      "distance_m": 0.683,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_30.001",
+      "atlas_cell": 209,
+      "pixel_rect": [
+        256,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_chair_07",
+      "distance_m": 0.57,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_25.001",
+      "atlas_cell": 210,
+      "pixel_rect": [
+        512,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_din_table_05",
+      "distance_m": 1.152,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_26.001",
+      "atlas_cell": 211,
+      "pixel_rect": [
+        768,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_din_table_07",
+      "distance_m": 0.531,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_230",
+      "atlas_cell": 212,
+      "pixel_rect": [
+        1024,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_v_corp_desksetb",
+      "distance_m": 0.995,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_10.001",
+      "atlas_cell": 213,
+      "pixel_rect": [
+        1280,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "bkr_prop_fakeid_table",
+      "distance_m": 0.603,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_228",
+      "atlas_cell": 214,
+      "pixel_rect": [
+        1536,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "reh_prop_reh_desk_comp_01a",
+      "distance_m": 0.897,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_31.001",
+      "atlas_cell": 215,
+      "pixel_rect": [
+        1792,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_din_table_06",
+      "distance_m": 0.508,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_43",
+      "atlas_cell": 216,
+      "pixel_rect": [
+        2048,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_03b_recdesk",
+      "distance_m": 1.194,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_28.001",
+      "atlas_cell": 217,
+      "pixel_rect": [
+        2304,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "ex_mp_h_din_table_06",
+      "distance_m": 0.521,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_44",
+      "atlas_cell": 218,
+      "pixel_rect": [
+        2560,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office2a_desk",
+      "distance_m": 1.312,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_27.001",
+      "atlas_cell": 219,
+      "pixel_rect": [
+        2816,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_table_05",
+      "distance_m": 0.511,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_50",
+      "atlas_cell": 220,
+      "pixel_rect": [
+        3072,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_bbq_3",
+      "distance_m": 0.691,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_53",
+      "atlas_cell": 221,
+      "pixel_rect": [
+        3328,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_table_tennis",
+      "distance_m": 1.202,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_64",
+      "atlas_cell": 222,
+      "pixel_rect": [
+        3584,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_prop_yah_table_03",
+      "distance_m": 0.624,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_37.001",
+      "atlas_cell": 223,
+      "pixel_rect": [
+        3840,
+        1248,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.3046875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_fa_plant01",
+      "distance_m": 0.294,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_38.001",
+      "atlas_cell": 224,
+      "pixel_rect": [
+        0,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "vw_prop_flowers_vase_02a",
+      "distance_m": 0.403,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_183",
+      "atlas_cell": 225,
+      "pixel_rect": [
+        256,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_avunitl_04",
+      "distance_m": 2.336,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_212",
+      "atlas_cell": 226,
+      "pixel_rect": [
+        512,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "vw_prop_book_stack_03b",
+      "distance_m": 0.896,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_66",
+      "atlas_cell": 227,
+      "pixel_rect": [
+        768,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_yacht_seat_01",
+      "distance_m": 0.333,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_43.001",
+      "atlas_cell": 228,
+      "pixel_rect": [
+        1024,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_hose_1",
+      "distance_m": 0.772,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_44.001",
+      "atlas_cell": 229,
+      "pixel_rect": [
+        1280,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_prop_bbq_4_l1",
+      "distance_m": 0.54,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_63",
+      "atlas_cell": 230,
+      "pixel_rect": [
+        1536,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_fountain2",
+      "distance_m": 0.874,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_62",
+      "atlas_cell": 231,
+      "pixel_rect": [
+        1792,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_letterbox_02",
+      "distance_m": 0.399,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_208",
+      "atlas_cell": 232,
+      "pixel_rect": [
+        2048,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_ilev_m_sofa",
+      "distance_m": 1.551,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_205",
+      "atlas_cell": 233,
+      "pixel_rect": [
+        2304,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_vw_vwint01_manager_ctable_01",
+      "distance_m": 0.633,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_209",
+      "atlas_cell": 234,
+      "pixel_rect": [
+        2560,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_06_sofa",
+      "distance_m": 1.723,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_174",
+      "atlas_cell": 235,
+      "pixel_rect": [
+        2816,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_avunitl_01_b",
+      "distance_m": 1.522,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_182",
+      "atlas_cell": 236,
+      "pixel_rect": [
+        3072,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_str_avunitl_01",
+      "distance_m": 1.155,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_193",
+      "atlas_cell": 237,
+      "pixel_rect": [
+        3328,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_fh_coftableb",
+      "distance_m": 0.377,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_12.001",
+      "atlas_cell": 238,
+      "pixel_rect": [
+        3584,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ba_vip_table3",
+      "distance_m": 0.546,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_181",
+      "atlas_cell": 239,
+      "pixel_rect": [
+        3840,
+        1344,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.328125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_str_avunitl_03",
+      "distance_m": 0.793,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_57",
+      "atlas_cell": 240,
+      "pixel_rect": [
+        0,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_h4_couch_01a",
+      "distance_m": 0.258,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_1.001",
+      "atlas_cell": 241,
+      "pixel_rect": [
+        256,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m25_2_int_01_cor_coffee_table",
+      "distance_m": 0.39,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_56",
+      "atlas_cell": 242,
+      "pixel_rect": [
+        512,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_h4_chair_01a",
+      "distance_m": 0.256,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_11.001",
+      "atlas_cell": 243,
+      "pixel_rect": [
+        768,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_02c_coffeetable2",
+      "distance_m": 0.378,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_13.001",
+      "atlas_cell": 244,
+      "pixel_rect": [
+        1024,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_05_coffee_table",
+      "distance_m": 0.359,
+      "needs_review": true,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_42",
+      "atlas_cell": 245,
+      "pixel_rect": [
+        1280,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_tr_int1_mod_sofa_8",
+      "distance_m": 0.618,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_55",
+      "atlas_cell": 246,
+      "pixel_rect": [
+        1536,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_prop_h4_table_01b",
+      "distance_m": 0.31,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_58",
+      "atlas_cell": 247,
+      "pixel_rect": [
+        1792,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_dlc_gr_yacht_props_lounger",
+      "distance_m": 0.974,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_65",
+      "atlas_cell": 248,
+      "pixel_rect": [
+        2048,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_yacht_seat_03",
+      "distance_m": 0.256,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_60",
+      "atlas_cell": 249,
+      "pixel_rect": [
+        2304,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "p_patio_lounger1_s",
+      "distance_m": 0.694,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_68",
+      "atlas_cell": 250,
+      "pixel_rect": [
+        2560,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_patio_lounger1",
+      "distance_m": 0.608,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_61",
+      "atlas_cell": 251,
+      "pixel_rect": [
+        2816,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_patio_lounger_3",
+      "distance_m": 0.18,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_19.001",
+      "atlas_cell": 252,
+      "pixel_rect": [
+        3072,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ba_dlc_ba_int2_table01",
+      "distance_m": 0.601,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_21.001",
+      "atlas_cell": 253,
+      "pixel_rect": [
+        3328,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_03b_tvtable",
+      "distance_m": 0.576,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_20.001",
+      "atlas_cell": 254,
+      "pixel_rect": [
+        3584,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_yacht_coffee_table_01",
+      "distance_m": 0.502,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_15.001",
+      "atlas_cell": 255,
+      "pixel_rect": [
+        3840,
+        1440,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.3515625,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_fh_coftableb",
+      "distance_m": 0.729,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_24.001",
+      "atlas_cell": 256,
+      "pixel_rect": [
+        0,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office2c_sidetable",
+      "distance_m": 0.515,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_16.001",
+      "atlas_cell": 257,
+      "pixel_rect": [
+        256,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_sf_int1_table_player",
+      "distance_m": 0.793,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_14.001",
+      "atlas_cell": 258,
+      "pixel_rect": [
+        512,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_d_coffeetable",
+      "distance_m": 0.539,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_17.001",
+      "atlas_cell": 259,
+      "pixel_rect": [
+        768,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_vw_vwint01_manager_ctable_01",
+      "distance_m": 1.33,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_23.001",
+      "atlas_cell": 260,
+      "pixel_rect": [
+        1024,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sum_mp_h_yacht_side_table_02",
+      "distance_m": 0.489,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_22.001",
+      "atlas_cell": 261,
+      "pixel_rect": [
+        1280,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "bkr_prop_fakeid_table",
+      "distance_m": 0.693,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_18.001",
+      "atlas_cell": 262,
+      "pixel_rect": [
+        1536,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_m24_2_int_01_coffee_table_002",
+      "distance_m": 0.595,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_54",
+      "atlas_cell": 263,
+      "pixel_rect": [
+        1792,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_hottub2",
+      "distance_m": 1.04,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_21",
+      "atlas_cell": 264,
+      "pixel_rect": [
+        2048,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_sm_hanger_office_moden_lamp004",
+      "distance_m": 0.851,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_20",
+      "atlas_cell": 265,
+      "pixel_rect": [
+        2304,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_03b_floorlamp0103",
+      "distance_m": 0.822,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_22",
+      "atlas_cell": 266,
+      "pixel_rect": [
+        2560,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_lit_floorlampnight_07",
+      "distance_m": 0.909,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_1",
+      "atlas_cell": 267,
+      "pixel_rect": [
+        2816,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_off03a_floorlamp_0105",
+      "distance_m": 0.861,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_39",
+      "atlas_cell": 268,
+      "pixel_rect": [
+        3072,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "ex_office_01b_floorlampwait1",
+      "distance_m": 0.869,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_31",
+      "atlas_cell": 269,
+      "pixel_rect": [
+        3328,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_floor_lamp_int_08",
+      "distance_m": 0.864,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_26",
+      "atlas_cell": 270,
+      "pixel_rect": [
+        3584,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_office_03c_floorlamp101",
+      "distance_m": 0.86,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_24",
+      "atlas_cell": 271,
+      "pixel_rect": [
+        3840,
+        1536,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_m_lampstand",
+      "distance_m": 0.809,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_32",
+      "atlas_cell": 272,
+      "pixel_rect": [
+        0,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_sm_hanger_office_tradlamp2",
+      "distance_m": 1.002,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_28",
+      "atlas_cell": 273,
+      "pixel_rect": [
+        256,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mpa3_floorlamp004",
+      "distance_m": 0.974,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_27",
+      "atlas_cell": 274,
+      "pixel_rect": [
+        512,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mpa7__floorlamp",
+      "distance_m": 0.978,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_25",
+      "atlas_cell": 275,
+      "pixel_rect": [
+        768,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_lit_floorlampnight_14",
+      "distance_m": 0.874,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_29",
+      "atlas_cell": 276,
+      "pixel_rect": [
+        1024,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_ex_off01a_floorlamp_tv01",
+      "distance_m": 0.986,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_23",
+      "atlas_cell": 277,
+      "pixel_rect": [
+        1280,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_vw_vwint02_pent_lv_lamp",
+      "distance_m": 0.981,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_30",
+      "atlas_cell": 278,
+      "pixel_rect": [
+        1536,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_lit_floorlamp_04",
+      "distance_m": 0.928,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_59",
+      "atlas_cell": 279,
+      "pixel_rect": [
+        1792,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_parasol_05",
+      "distance_m": 2.14,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_49",
+      "atlas_cell": 280,
+      "pixel_rect": [
+        2048,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_lawnmower_01",
+      "distance_m": 0.938,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_48",
+      "atlas_cell": 281,
+      "pixel_rect": [
+        2304,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_prop_hei_skid_chair",
+      "distance_m": 0.605,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_46",
+      "atlas_cell": 282,
+      "pixel_rect": [
+        2560,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_gnome2",
+      "distance_m": 0.4,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_47",
+      "atlas_cell": 283,
+      "pixel_rect": [
+        2816,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "prop_stickhbird",
+      "distance_m": 0.453,
+      "needs_review": false,
+      "locked": false
+    },
+    {
+      "object": "PriceTable_13.003",
+      "atlas_cell": 284,
+      "pixel_rect": [
+        3072,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_stn_sofacorn_08",
+      "distance_m": 5.433,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_14.003",
+      "atlas_cell": 285,
+      "pixel_rect": [
+        3328,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_stn_sofa2seat_02",
+      "distance_m": 3.864,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_12.003",
+      "atlas_cell": 286,
+      "pixel_rect": [
+        3584,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_tr_int1_mod_sofa_011",
+      "distance_m": 3.952,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_23.003",
+      "atlas_cell": 287,
+      "pixel_rect": [
+        3840,
+        1632,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.3984375,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_str_avunitl_01",
+      "distance_m": 1.596,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_3.003",
+      "atlas_cell": 288,
+      "pixel_rect": [
+        0,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_bed_double_08",
+      "distance_m": 3.365,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_19.003",
+      "atlas_cell": 289,
+      "pixel_rect": [
+        256,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0625,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_shelffreel_01",
+      "distance_m": 2.703,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_18.003",
+      "atlas_cell": 290,
+      "pixel_rect": [
+        512,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_05_dining_shelf",
+      "distance_m": 2.514,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_22.003",
+      "atlas_cell": 291,
+      "pixel_rect": [
+        768,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.1875,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_avunitl_01_b",
+      "distance_m": 3.53,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_20.003",
+      "atlas_cell": 292,
+      "pixel_rect": [
+        1024,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.25,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_str_avunitl_04",
+      "distance_m": 3.359,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_6.003",
+      "atlas_cell": 293,
+      "pixel_rect": [
+        1280,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.3125,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "sum_mp_h_yacht_bed_02",
+      "distance_m": 5.096,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_21.003",
+      "atlas_cell": 294,
+      "pixel_rect": [
+        1536,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.375,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "hei_heist_str_avunitl_03",
+      "distance_m": 3.509,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_17.003",
+      "atlas_cell": 295,
+      "pixel_rect": [
+        1792,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.4375,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_01_dining_shelf",
+      "distance_m": 2.353,
+      "needs_review": true,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_4.003",
+      "atlas_cell": 296,
+      "pixel_rect": [
+        2048,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "gr_prop_bunker_bed_01",
+      "distance_m": 2.846,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_7.003",
+      "atlas_cell": 297,
+      "pixel_rect": [
+        2304,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.5625,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "apa_mp_h_yacht_bed_02",
+      "distance_m": 2.626,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_11.003",
+      "atlas_cell": 298,
+      "pixel_rect": [
+        2560,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.625,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_msonbed",
+      "distance_m": 2.015,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_10.003",
+      "atlas_cell": 299,
+      "pixel_rect": [
+        2816,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.6875,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_mdbed",
+      "distance_m": 1.854,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_8.003",
+      "atlas_cell": 300,
+      "pixel_rect": [
+        3072,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.75,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "h4_mp_h_yacht_bed_01",
+      "distance_m": 2.104,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_5.003",
+      "atlas_cell": 301,
+      "pixel_rect": [
+        3328,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.8125,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_tre_bed1",
+      "distance_m": 2.326,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_9.003",
+      "atlas_cell": 302,
+      "pixel_rect": [
+        3584,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.875,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_mbbed_mess",
+      "distance_m": 1.847,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_25.003",
+      "atlas_cell": 303,
+      "pixel_rect": [
+        3840,
+        1728,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.9375,
+        0.421875,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "v_res_fh_coftablea",
+      "distance_m": 2.166,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_24.003",
+      "atlas_cell": 304,
+      "pixel_rect": [
+        0,
+        1824,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.0,
+        0.4453125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_apa_mp_h_05_coffee_table",
+      "distance_m": 2.406,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "object": "PriceTable_16.005",
+      "atlas_cell": 306,
+      "pixel_rect": [
+        512,
+        1824,
+        256,
+        96
+      ],
+      "uv_rect": [
+        0.125,
+        0.4453125,
+        0.0625,
+        0.0234375
+      ],
+      "catalog_id": "i45pt_youtool_mp_b_stn_sofacorn_06",
+      "distance_m": 2.113,
+      "needs_review": false,
+      "locked": true
+    },
+    {
+      "atlas_cell": 308,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_06",
+      "source_price_cell": 124
+    },
+    {
+      "atlas_cell": 309,
+      "type": "label",
+      "catalog_id": "v_ilev_m_sofa",
+      "source_price_cell": 232
+    },
+    {
+      "atlas_cell": 310,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_09",
+      "source_price_cell": 147
+    },
+    {
+      "atlas_cell": 311,
+      "type": "label",
+      "catalog_id": "v_res_fh_coftableb",
+      "source_price_cell": 237
+    },
+    {
+      "atlas_cell": 312,
+      "type": "label",
+      "catalog_id": "vw_prop_book_stack_01c",
+      "source_price_cell": 200
+    },
+    {
+      "atlas_cell": 313,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_sideboard_01a",
+      "source_price_cell": 139
+    },
+    {
+      "atlas_cell": 314,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_tr_int1_sideboard_style2_02",
+      "source_price_cell": 133
+    },
+    {
+      "atlas_cell": 315,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_hei_v_24_llga_mesh_coffeetable",
+      "source_price_cell": 198
+    },
+    {
+      "atlas_cell": 316,
+      "type": "label",
+      "catalog_id": "apa_mp_h_stn_chairarm_13",
+      "source_price_cell": 199
+    },
+    {
+      "atlas_cell": 317,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mp_h_06_sofa",
+      "source_price_cell": 234
+    },
+    {
+      "atlas_cell": 318,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_vw_vwint01_manager_ctable_01",
+      "source_price_cell": 233
+    },
+    {
+      "atlas_cell": 319,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_mp_b_str_sideboardl_03",
+      "source_price_cell": 132
+    },
+    {
+      "atlas_cell": 320,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mp_h_04_sideboard",
+      "source_price_cell": 122
+    },
+    {
+      "atlas_cell": 321,
+      "type": "label",
+      "catalog_id": "sum_mp_h_yacht_bed_02",
+      "source_price_cell": 193
+    },
+    {
+      "atlas_cell": 322,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_mp_b_bed_double_08",
+      "source_price_cell": 207
+    },
+    {
+      "atlas_cell": 323,
+      "type": "label",
+      "catalog_id": "apa_mp_h_floorlamp_a",
+      "source_price_cell": 195
+    },
+    {
+      "atlas_cell": 324,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mp_h_04_dining_shelf",
+      "source_price_cell": 196
+    },
+    {
+      "atlas_cell": 325,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_06",
+      "source_price_cell": 129
+    },
+    {
+      "atlas_cell": 326,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_shelffloorm_02",
+      "source_price_cell": 127
+    },
+    {
+      "atlas_cell": 327,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mp_h_05_dining_shelf",
+      "source_price_cell": 125
+    },
+    {
+      "atlas_cell": 328,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_14",
+      "source_price_cell": 184
+    },
+    {
+      "atlas_cell": 329,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_sf_int1_office2a_sideboard2",
+      "source_price_cell": 143
+    },
+    {
+      "atlas_cell": 330,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_shelffreel_01",
+      "source_price_cell": 154
+    },
+    {
+      "atlas_cell": 331,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_sideboard_01a",
+      "source_price_cell": 141
+    },
+    {
+      "atlas_cell": 332,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_avunitl_04",
+      "source_price_cell": 225
+    },
+    {
+      "atlas_cell": 333,
+      "type": "label",
+      "catalog_id": "hei_heist_str_sideboardl_03",
+      "source_price_cell": 131
+    },
+    {
+      "atlas_cell": 334,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_13",
+      "source_price_cell": 185
+    },
+    {
+      "atlas_cell": 335,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mp_h_08_liv_sideboard",
+      "source_price_cell": 138
+    },
+    {
+      "atlas_cell": 336,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_11",
+      "source_price_cell": 142
+    },
+    {
+      "atlas_cell": 337,
+      "type": "label",
+      "catalog_id": "hei_heist_str_avunitl_03",
+      "source_price_cell": 239
+    },
+    {
+      "atlas_cell": 338,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_tr_int1_sideboard_style2_02",
+      "source_price_cell": 134
+    },
+    {
+      "atlas_cell": 339,
+      "type": "label",
+      "catalog_id": "hei_heist_str_sideboardl_05",
+      "source_price_cell": 146
+    },
+    {
+      "atlas_cell": 340,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_med_p_sideboard",
+      "source_price_cell": 128
+    },
+    {
+      "atlas_cell": 341,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mp_h_01_dining_shelf",
+      "source_price_cell": 126
+    },
+    {
+      "atlas_cell": 342,
+      "type": "label",
+      "catalog_id": "prop_hose_1",
+      "source_price_cell": 228
+    },
+    {
+      "atlas_cell": 343,
+      "type": "label",
+      "catalog_id": "prop_hottub2",
+      "source_price_cell": 263
+    },
+    {
+      "atlas_cell": 344,
+      "type": "label",
+      "catalog_id": "prop_table_tennis",
+      "source_price_cell": 221
+    },
+    {
+      "atlas_cell": 345,
+      "type": "label",
+      "catalog_id": "h4_prop_h4_table_01b",
+      "source_price_cell": 246
+    },
+    {
+      "atlas_cell": 346,
+      "type": "label",
+      "catalog_id": "h4_prop_h4_chair_01a",
+      "source_price_cell": 242
+    },
+    {
+      "atlas_cell": 347,
+      "type": "label",
+      "catalog_id": "h4_prop_h4_couch_01a",
+      "source_price_cell": 240
+    },
+    {
+      "atlas_cell": 348,
+      "type": "label",
+      "catalog_id": "prop_parasol_05",
+      "source_price_cell": 279
+    },
+    {
+      "atlas_cell": 349,
+      "type": "label",
+      "catalog_id": "gr_dlc_gr_yacht_props_lounger",
+      "source_price_cell": 247
+    },
+    {
+      "atlas_cell": 350,
+      "type": "label",
+      "catalog_id": "p_patio_lounger1_s",
+      "source_price_cell": 249
+    },
+    {
+      "atlas_cell": 351,
+      "type": "label",
+      "catalog_id": "prop_patio_lounger_3",
+      "source_price_cell": 251
+    },
+    {
+      "atlas_cell": 352,
+      "type": "label",
+      "catalog_id": "prop_patio_lounger1",
+      "source_price_cell": 250
+    },
+    {
+      "atlas_cell": 353,
+      "type": "label",
+      "catalog_id": "hei_prop_yah_table_03",
+      "source_price_cell": 222
+    },
+    {
+      "atlas_cell": 354,
+      "type": "label",
+      "catalog_id": "prop_yacht_seat_03",
+      "source_price_cell": 248
+    },
+    {
+      "atlas_cell": 355,
+      "type": "label",
+      "catalog_id": "prop_yacht_seat_01",
+      "source_price_cell": 227
+    },
+    {
+      "atlas_cell": 356,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_prop_bbq_4_l1",
+      "source_price_cell": 229
+    },
+    {
+      "atlas_cell": 357,
+      "type": "label",
+      "catalog_id": "prop_bbq_3",
+      "source_price_cell": 220
+    },
+    {
+      "atlas_cell": 358,
+      "type": "label",
+      "catalog_id": "prop_bbq_5",
+      "source_price_cell": 189
+    },
+    {
+      "atlas_cell": 359,
+      "type": "label",
+      "catalog_id": "prop_bbq_1",
+      "source_price_cell": 188
+    },
+    {
+      "atlas_cell": 360,
+      "type": "label",
+      "catalog_id": "prop_beachball_01",
+      "source_price_cell": 121
+    },
+    {
+      "atlas_cell": 361,
+      "type": "label",
+      "catalog_id": "prop_gnome2",
+      "source_price_cell": 282
+    },
+    {
+      "atlas_cell": 362,
+      "type": "label",
+      "catalog_id": "prop_stickhbird",
+      "source_price_cell": 283
+    },
+    {
+      "atlas_cell": 363,
+      "type": "label",
+      "catalog_id": "hei_prop_hei_skid_chair",
+      "source_price_cell": 281
+    },
+    {
+      "atlas_cell": 364,
+      "type": "label",
+      "catalog_id": "prop_lawnmower_01",
+      "source_price_cell": 280
+    },
+    {
+      "atlas_cell": 365,
+      "type": "label",
+      "catalog_id": "prop_letterbox_02",
+      "source_price_cell": 231
+    },
+    {
+      "atlas_cell": 366,
+      "type": "label",
+      "catalog_id": "prop_fountain2",
+      "source_price_cell": 230
+    },
+    {
+      "atlas_cell": 367,
+      "type": "label",
+      "catalog_id": "h4_prop_h4_pot_01c",
+      "source_price_cell": 190
+    },
+    {
+      "atlas_cell": 368,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_02",
+      "source_price_cell": 136
+    },
+    {
+      "atlas_cell": 369,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_03",
+      "source_price_cell": 135
+    },
+    {
+      "atlas_cell": 370,
+      "type": "label",
+      "catalog_id": "vw_prop_book_stack_03b",
+      "source_price_cell": 226
+    },
+    {
+      "atlas_cell": 371,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_01",
+      "source_price_cell": 137
+    },
+    {
+      "atlas_cell": 372,
+      "type": "label",
+      "catalog_id": "v_res_desktidy",
+      "source_price_cell": 152
+    },
+    {
+      "atlas_cell": 373,
+      "type": "label",
+      "catalog_id": "ch_prop_ch_trophy_monkey_01a",
+      "source_price_cell": 140
+    },
+    {
+      "atlas_cell": 374,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_desksetb",
+      "source_price_cell": 212
+    },
+    {
+      "atlas_cell": 375,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_officedesk",
+      "source_price_cell": 194
+    },
+    {
+      "atlas_cell": 376,
+      "type": "label",
+      "catalog_id": "reh_prop_reh_desk_comp_01a",
+      "source_price_cell": 214
+    },
+    {
+      "atlas_cell": 377,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_filecabdark01",
+      "source_price_cell": 203
+    },
+    {
+      "atlas_cell": 378,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_offshelfdark",
+      "source_price_cell": 118
+    },
+    {
+      "atlas_cell": 379,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_offshelfdark",
+      "source_price_cell": 117
+    },
+    {
+      "atlas_cell": 380,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_tallcabdark01",
+      "source_price_cell": 119
+    },
+    {
+      "atlas_cell": 381,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_lowcabdark01",
+      "source_price_cell": 206
+    },
+    {
+      "atlas_cell": 382,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_bk_filedraw",
+      "source_price_cell": 205
+    },
+    {
+      "atlas_cell": 383,
+      "type": "label",
+      "catalog_id": "prop_off_phone_01",
+      "source_price_cell": 151
+    },
+    {
+      "atlas_cell": 384,
+      "type": "label",
+      "catalog_id": "v_ret_gc_phone",
+      "source_price_cell": 150
+    },
+    {
+      "atlas_cell": 385,
+      "type": "label",
+      "catalog_id": "prop_printer_01",
+      "source_price_cell": 149
+    },
+    {
+      "atlas_cell": 386,
+      "type": "label",
+      "catalog_id": "prop_printer_02",
+      "source_price_cell": 153
+    },
+    {
+      "atlas_cell": 387,
+      "type": "label",
+      "catalog_id": "v_res_printer",
+      "source_price_cell": 148
+    },
+    {
+      "atlas_cell": 388,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_filecablow",
+      "source_price_cell": 204
+    },
+    {
+      "atlas_cell": 389,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office2a_desk",
+      "source_price_cell": 218
+    },
+    {
+      "atlas_cell": 390,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_03b_recdesk",
+      "source_price_cell": 216
+    },
+    {
+      "atlas_cell": 391,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_tr_int1_mod_sofa_8",
+      "source_price_cell": 245
+    },
+    {
+      "atlas_cell": 392,
+      "type": "label",
+      "catalog_id": "prop_copier_01",
+      "source_price_cell": 130
+    },
+    {
+      "atlas_cell": 393,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_filecablow",
+      "source_price_cell": 202
+    },
+    {
+      "atlas_cell": 394,
+      "type": "label",
+      "catalog_id": "bkr_prop_fakeid_table",
+      "source_price_cell": 213
+    },
+    {
+      "atlas_cell": 395,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_03c_sideboardpower_028",
+      "source_price_cell": 183
+    },
+    {
+      "atlas_cell": 396,
+      "type": "label",
+      "catalog_id": "hei_heist_str_sideboardl_05",
+      "source_price_cell": 197
+    },
+    {
+      "atlas_cell": 397,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_02c_coffeetable2",
+      "source_price_cell": 243
+    },
+    {
+      "atlas_cell": 398,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_sideboard_02a",
+      "source_price_cell": 187
+    },
+    {
+      "atlas_cell": 399,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_03a_sideboardpower_2",
+      "source_price_cell": 186
+    },
+    {
+      "atlas_cell": 400,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ba_vip_table3",
+      "source_price_cell": 238
+    },
+    {
+      "atlas_cell": 401,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_mp_b_str_sideboardl_04",
+      "source_price_cell": 201
+    },
+    {
+      "atlas_cell": 402,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_tr_int1_sideboard_style2_004",
+      "source_price_cell": 192
+    },
+    {
+      "atlas_cell": 403,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_dinning_kitchen_set_04",
+      "source_price_cell": 123
+    },
+    {
+      "atlas_cell": 404,
+      "type": "label",
+      "catalog_id": "hei_heist_lit_lamptable_06",
+      "source_price_cell": 175
+    },
+    {
+      "atlas_cell": 405,
+      "type": "label",
+      "catalog_id": "sum_mp_h_yacht_table_lamp_02",
+      "source_price_cell": 181
+    },
+    {
+      "atlas_cell": 406,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_01b_lamptabledesk1",
+      "source_price_cell": 176
+    },
+    {
+      "atlas_cell": 407,
+      "type": "label",
+      "catalog_id": "hei_heist_din_table_06",
+      "source_price_cell": 215
+    },
+    {
+      "atlas_cell": 408,
+      "type": "label",
+      "catalog_id": "prop_chair_07",
+      "source_price_cell": 209
+    },
+    {
+      "atlas_cell": 409,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_corp_conftable3",
+      "source_price_cell": 208
+    },
+    {
+      "atlas_cell": 410,
+      "type": "label",
+      "catalog_id": "ex_mp_h_din_table_06",
+      "source_price_cell": 217
+    },
+    {
+      "atlas_cell": 411,
+      "type": "label",
+      "catalog_id": "prop_table_05",
+      "source_price_cell": 219
+    },
+    {
+      "atlas_cell": 412,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_mp_b_din_table_07",
+      "source_price_cell": 211
+    },
+    {
+      "atlas_cell": 413,
+      "type": "label",
+      "catalog_id": "apa_mp_h_din_table_05",
+      "source_price_cell": 210
+    },
+    {
+      "atlas_cell": 414,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office2c_sidetable",
+      "source_price_cell": 256
+    },
+    {
+      "atlas_cell": 415,
+      "type": "label",
+      "catalog_id": "sum_mp_h_yacht_side_table_02",
+      "source_price_cell": 260
+    },
+    {
+      "atlas_cell": 416,
+      "type": "label",
+      "catalog_id": "bkr_prop_fakeid_table",
+      "source_price_cell": 261
+    },
+    {
+      "atlas_cell": 417,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_03b_tvtable",
+      "source_price_cell": 253
+    },
+    {
+      "atlas_cell": 418,
+      "type": "label",
+      "catalog_id": "apa_mp_h_yacht_coffee_table_01",
+      "source_price_cell": 254
+    },
+    {
+      "atlas_cell": 419,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ba_dlc_ba_int2_table01",
+      "source_price_cell": 252
+    },
+    {
+      "atlas_cell": 420,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m24_2_int_01_coffee_table_002",
+      "source_price_cell": 262
+    },
+    {
+      "atlas_cell": 421,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_vw_vwint01_manager_ctable_01",
+      "source_price_cell": 259
+    },
+    {
+      "atlas_cell": 422,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_sf_int1_table_player",
+      "source_price_cell": 257
+    },
+    {
+      "atlas_cell": 423,
+      "type": "label",
+      "catalog_id": "v_res_fh_coftableb",
+      "source_price_cell": 255
+    },
+    {
+      "atlas_cell": 424,
+      "type": "label",
+      "catalog_id": "v_res_d_coffeetable",
+      "source_price_cell": 258
+    },
+    {
+      "atlas_cell": 425,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mp_h_05_coffee_table",
+      "source_price_cell": 244
+    },
+    {
+      "atlas_cell": 426,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_vase_flowers_01",
+      "source_price_cell": 116
+    },
+    {
+      "atlas_cell": 427,
+      "type": "label",
+      "catalog_id": "v_res_rubberplant",
+      "source_price_cell": 155
+    },
+    {
+      "atlas_cell": 428,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_med_p_planter",
+      "source_price_cell": 156
+    },
+    {
+      "atlas_cell": 429,
+      "type": "label",
+      "catalog_id": "prop_plant_int_04b",
+      "source_price_cell": 157
+    },
+    {
+      "atlas_cell": 430,
+      "type": "label",
+      "catalog_id": "vw_prop_flowers_vase_02a",
+      "source_price_cell": 224
+    },
+    {
+      "atlas_cell": 431,
+      "type": "label",
+      "catalog_id": "v_res_fa_plant01",
+      "source_price_cell": 223
+    },
+    {
+      "atlas_cell": 432,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_int_01_orn_plant002",
+      "source_price_cell": 120
+    },
+    {
+      "atlas_cell": 433,
+      "type": "label",
+      "catalog_id": "h4_prop_int_plants_01c",
+      "source_price_cell": 144
+    },
+    {
+      "atlas_cell": 434,
+      "type": "label",
+      "catalog_id": "vw_prop_flowers_vase_03a",
+      "source_price_cell": 160
+    },
+    {
+      "atlas_cell": 435,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_vase_flowers_03",
+      "source_price_cell": 159
+    },
+    {
+      "atlas_cell": 436,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_prop_m52_vase_flowers_02",
+      "source_price_cell": 158
+    },
+    {
+      "atlas_cell": 437,
+      "type": "label",
+      "catalog_id": "sf_mp_h_yacht_table_lamp_01",
+      "source_price_cell": 167
+    },
+    {
+      "atlas_cell": 438,
+      "type": "label",
+      "catalog_id": "apa_mp_h_lit_lamptable_04",
+      "source_price_cell": 178
+    },
+    {
+      "atlas_cell": 439,
+      "type": "label",
+      "catalog_id": "h4_mp_h_yacht_table_lamp_03",
+      "source_price_cell": 174
+    },
+    {
+      "atlas_cell": 440,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_off01a_lamptable_04_bedroom",
+      "source_price_cell": 173
+    },
+    {
+      "atlas_cell": 441,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_01c_lamptable_recept2",
+      "source_price_cell": 182
+    },
+    {
+      "atlas_cell": 442,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_h4_int_05_table_lamp_004",
+      "source_price_cell": 161
+    },
+    {
+      "atlas_cell": 443,
+      "type": "label",
+      "catalog_id": "apa_mp_h_lit_floorlampnight_07",
+      "source_price_cell": 266
+    },
+    {
+      "atlas_cell": 444,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_sm_hanger_office_tradlamp2",
+      "source_price_cell": 272
+    },
+    {
+      "atlas_cell": 445,
+      "type": "label",
+      "catalog_id": "apa_mp_h_floor_lamp_int_08",
+      "source_price_cell": 269
+    },
+    {
+      "atlas_cell": 446,
+      "type": "label",
+      "catalog_id": "hei_heist_lit_floorlamp_04",
+      "source_price_cell": 278
+    },
+    {
+      "atlas_cell": 447,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_off01a_floorlamp_tv01",
+      "source_price_cell": 276
+    },
+    {
+      "atlas_cell": 448,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mpa3_floorlamp004",
+      "source_price_cell": 273
+    },
+    {
+      "atlas_cell": 449,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_apa_mpa7__floorlamp",
+      "source_price_cell": 274
+    },
+    {
+      "atlas_cell": 450,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_03c_floorlamp101",
+      "source_price_cell": 270
+    },
+    {
+      "atlas_cell": 451,
+      "type": "label",
+      "catalog_id": "apa_mp_h_lit_floorlampnight_14",
+      "source_price_cell": 275
+    },
+    {
+      "atlas_cell": 452,
+      "type": "label",
+      "catalog_id": "v_res_m_lampstand",
+      "source_price_cell": 271
+    },
+    {
+      "atlas_cell": 453,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_vw_vwint02_pent_lv_lamp",
+      "source_price_cell": 277
+    },
+    {
+      "atlas_cell": 454,
+      "type": "label",
+      "catalog_id": "ex_office_01b_floorlampwait1",
+      "source_price_cell": 268
+    },
+    {
+      "atlas_cell": 455,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_sm_hanger_office_moden_lamp004",
+      "source_price_cell": 264
+    },
+    {
+      "atlas_cell": 456,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_03b_floorlamp0103",
+      "source_price_cell": 265
+    },
+    {
+      "atlas_cell": 457,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_off03a_floorlamp_0105",
+      "source_price_cell": 267
+    },
+    {
+      "atlas_cell": 458,
+      "type": "label",
+      "catalog_id": "v_res_fa_lamp1on",
+      "source_price_cell": 171
+    },
+    {
+      "atlas_cell": 459,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_mp_b_lit_lamptable_03",
+      "source_price_cell": 168
+    },
+    {
+      "atlas_cell": 460,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_61_bed2_mesh_lampshade",
+      "source_price_cell": 165
+    },
+    {
+      "atlas_cell": 461,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_ex_office_03c_tablelamp1",
+      "source_price_cell": 180
+    },
+    {
+      "atlas_cell": 462,
+      "type": "label",
+      "catalog_id": "vw_prop_casino_art_lampf_01a",
+      "source_price_cell": 179
+    },
+    {
+      "atlas_cell": 463,
+      "type": "label",
+      "catalog_id": "vw_prop_casino_art_lampm_01a",
+      "source_price_cell": 177
+    },
+    {
+      "atlas_cell": 464,
+      "type": "label",
+      "catalog_id": "v_res_j_tablelamp2",
+      "source_price_cell": 162
+    },
+    {
+      "atlas_cell": 465,
+      "type": "label",
+      "catalog_id": "v_res_j_tablelamp1",
+      "source_price_cell": 166
+    },
+    {
+      "atlas_cell": 466,
+      "type": "label",
+      "catalog_id": "v_res_d_lampa",
+      "source_price_cell": 164
+    },
+    {
+      "atlas_cell": 467,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_v_res_mdbedlamp_off",
+      "source_price_cell": 169
+    },
+    {
+      "atlas_cell": 468,
+      "type": "label",
+      "catalog_id": "apa_mp_h_lit_lamptable_09",
+      "source_price_cell": 172
+    },
+    {
+      "atlas_cell": 469,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_int_01_light_table_02a",
+      "source_price_cell": 170
+    },
+    {
+      "atlas_cell": 470,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_mp_b_lit_lamptable_04",
+      "source_price_cell": 163
+    },
+    {
+      "atlas_cell": 471,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_06",
+      "source_price_cell": 145
+    },
+    {
+      "atlas_cell": 472,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_sideboardl_09",
+      "source_price_cell": 191
+    },
+    {
+      "atlas_cell": 473,
+      "type": "label",
+      "catalog_id": "i45pt_youtool_m25_2_int_01_cor_coffee_table",
+      "source_price_cell": 241
+    },
+    {
+      "atlas_cell": 474,
+      "type": "label",
+      "catalog_id": "hei_heist_str_avunitl_01",
+      "source_price_cell": 236
+    },
+    {
+      "atlas_cell": 475,
+      "type": "label",
+      "catalog_id": "apa_mp_h_str_avunitl_01_b",
+      "source_price_cell": 235
+    }
+  ]
+}

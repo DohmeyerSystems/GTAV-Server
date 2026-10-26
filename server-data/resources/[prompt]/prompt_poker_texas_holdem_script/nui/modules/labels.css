@@ -1,0 +1,117 @@
+/* ============================================================
+   Player labels — floating tags above each chair
+   ============================================================ */
+.hud-labels.labels-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.hud-labels .label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 100px;
+    padding: 6px 10px 7px 10px;
+    margin: -32px 0 0 -60px;   /* center horizontally, sit above anchor */
+
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    border-radius: var(--hud-radius);
+
+    color: var(--hud-text);
+    font-weight: 400;
+    font-size: 11.5px;
+    letter-spacing: 0.2px;
+    line-height: 1.25;
+    text-align: left;
+
+    opacity: 0;
+    transition: opacity 180ms ease-out, box-shadow 220ms ease-out,
+                transform 60ms linear, filter 220ms ease-out;
+    will-change: transform, opacity;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.hud-labels .label-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hud-labels .label-row-top { justify-content: flex-start; }
+.hud-labels .label-row-bot {
+    justify-content: space-between;
+    margin-top: 2px;
+    color: var(--hud-text-dim);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.hud-labels .label-pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    color: #111;
+    background: var(--hud-gold);
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.hud-labels .label-name {
+    color: var(--hud-text);
+    font-weight: 500;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hud-labels .label-stack { color: var(--hud-text); }
+.hud-labels .label-bet {
+    color: var(--hud-gold);
+    font-weight: 500;
+}
+
+.hud-labels .label-state {
+    margin-top: 3px;
+    font-size: 9.5px;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--hud-text-dim);
+}
+
+/* ── State variants ─────────────────────────────────────── */
+.hud-labels .label.is-seated { /* default: normal white */ }
+
+.hud-labels .label.is-active {
+    /* full opacity fine-gold accent already via name/bet */
+}
+
+.hud-labels .label.is-folded {
+    opacity: 0.3;
+    filter: grayscale(1);
+}
+
+.hud-labels .label.is-allin {
+    border-color: var(--hud-accent-bad);
+    box-shadow: 0 0 0 1px rgba(255, 64, 64, 0.18), 0 6px 20px rgba(255, 64, 64, 0.15);
+}
+.hud-labels .label.is-allin .label-state { color: var(--hud-accent-bad); }
+
+.hud-labels .label.is-empty { opacity: 0; }
+
+/* Active-turn seat gets a soft gold ring + glow */
+.hud-labels .label.is-turn {
+    border-color: var(--hud-gold-soft);
+    box-shadow:
+        0 0 0 1px var(--hud-gold-soft),
+        0 0 24px rgba(212, 175, 55, 0.25),
+        0 6px 22px rgba(0, 0, 0, 0.35);
+}

@@ -1,0 +1,1 @@
+Delete bh1_20_ground from the rockford_police_department(fd compatible) stream folder

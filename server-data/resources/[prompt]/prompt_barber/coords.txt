@@ -1,0 +1,5 @@
+If you need to remove the location simply delete the folder with the corresponding name of the location in "stream" folder
+
+If you need to add the default location back as well - go to config.lua and set location enabled to "true"
+
+Locations coordinates, props and etc information can be found on gitbook: https://prompt-studio.gitbook.io/prompt-studio/civilian-maps/barber-shop-rework-6-locations

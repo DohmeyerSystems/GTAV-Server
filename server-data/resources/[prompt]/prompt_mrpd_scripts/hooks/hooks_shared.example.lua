@@ -1,0 +1,72 @@
+-- ════════════════════════════════════════════════════════════════════════════
+--  SHARED HOOKS  (open file — safe to edit)
+--  Auto-created from this template on first start as hooks/hooks_shared.lua.
+--  UPDATES NEVER OVERWRITE your hooks/hooks_shared.lua — edit it freely.
+--
+--  Loaded by BOTH sides: the CLIENT evaluates these gates for VISIBILITY (e.g.
+--  hiding target options / panels before you ever click) and the SERVER re-runs
+--  them as AUTHORITY. Write a check ONCE here instead of duplicating it in
+--  hooks_client.lua + hooks_server.lua — the side-specific files are AND-ed with
+--  this one, so you can still add server-only logic there.
+--
+--  Every gate returns false ONLY to BLOCK; nil/true allows. Handlers run in
+--  pcall and FAIL OPEN — a broken or missing hook never blocks and never crashes.
+--
+--  RULES for shared checks:
+--    * only use data visible on BOTH sides: player statebags, ped anim probes,
+--      the ctx fields. NOT server exports / DB / inventory — those belong in
+--      hooks_server.lua.
+--    * if one side needs a different data source, branch on IsDuplicityVersion()
+--      (true = server) — still one file, one function.
+--
+--  ── GATES BY FEATURE ────────────────────────────────────────────────────────
+--  Every feature already enforces a BUILT-IN access check (below); your hook is
+--  AND-ed on top, so it can only tighten. To LOOSEN, edit Config.access / the
+--  feature's config instead.
+--
+--  anims  (id = spotId e.g. 'prison_bench_1', or 'convoy'):
+--      canUse     { spotId, spot, ped, coords }    client;  { source, spotId, spot, coords } server
+--                 convoy adds { target } (client, the aimed ped); spotId = 'convoy' for convoy
+--      canPartner { lead, partner }          server only (2-player scenes / convoy)
+--      built-in: convoy cop-job + target-cuffed via Config.Anims.Convoy.jobs/.requireCuffed
+--  training:
+--      ['instructor'] canUse { source }      the instructor PANEL (visibility) AND every
+--                                            instructor command (config / mode / instructorCommand)
+--      ['team']       canUse { source, team }        join the red/blue team match
+--      ['stall']      canUse { source, stallIdx }    claim a shooting-range stall
+--      ['preset']     canUse { source, preset }      switch the solo weapon preset
+--      built-in: police access (Config.access); instructor tier for the 'instructor' id
+--  custody:
+--      ['briefing']   canToggle { source }           flip the briefing/classroom room layout
+--      built-in: instructor access (Config.Custody.InstructorAccess)
+--  banners:
+--      ['toggle']     canToggle { source }           raise / lower the exterior banners
+--      built-in: police access OR admin/instructor ACE (Config.Banners)
+-- ════════════════════════════════════════════════════════════════════════════
+return {
+    -- Example — training: only players whose ON-DUTY statebag is set may use the
+    -- instructor panel (hides it client-side AND blocks the commands server-side):
+    -- training = {
+    --     entries = {
+    --         ['instructor'] = {
+    --             canUse = function(ctx)
+    --                 local st = IsDuplicityVersion() and Player(ctx.source).state or LocalPlayer.state
+    --                 return st.onDuty == true
+    --             end,
+    --         },
+    --     },
+    -- },
+
+    -- Example — anims/convoy: require the cop's ON-DUTY statebag. Written ONCE;
+    -- hides the option client-side AND blocks the pairing server-side:
+    -- anims = {
+    --     entries = {
+    --         ['convoy'] = {
+    --             canUse = function(ctx)
+    --                 local st = IsDuplicityVersion() and Player(ctx.source).state or LocalPlayer.state
+    --                 return st.onDuty == true
+    --             end,
+    --         },
+    --     },
+    -- },
+}

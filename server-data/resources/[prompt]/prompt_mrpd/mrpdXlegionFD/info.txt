@@ -1,0 +1,1 @@
+To make Legion FIRE Station and MRPD compatible - replace following files in both FD and MRPD where they occur

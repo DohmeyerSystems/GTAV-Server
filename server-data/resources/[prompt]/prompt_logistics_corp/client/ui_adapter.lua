@@ -1,0 +1,23 @@
+-- ┌─────────────────────────────────────────────────────────────────┐
+-- │  TEXT UI ADAPTER                                                │
+-- │  All text rendering is now handled by client_uitext.lua.        │
+-- │  This file only exists for the 'custom' mode hooks below.       │
+-- │  Set Config.textUI in config.lua:                               │
+-- │    'default'      — built-in GTA text (no dependencies)         │
+-- │    'ox_lib'       — ox_lib textUI  (requires ox_lib)            │
+-- │    'qb-drawtext'  — qb-core DrawText (requires qb-core)        │
+-- │    'custom'       — your own functions (see below)              │
+-- └─────────────────────────────────────────────────────────────────┘
+
+-- ── Custom mode hooks ───────────────────────────────────────────
+-- Uncomment and fill in if you set Config.textUI = 'custom':
+--
+-- function CustomShowUI(text)
+--     -- your show logic here, e.g.:
+--     -- exports['my_ui']:ShowText(text)
+-- end
+--
+-- function CustomHideUI()
+--     -- your hide logic here, e.g.:
+--     -- exports['my_ui']:HideText()
+-- end

@@ -1,0 +1,160 @@
+-- German (de) — prompt_mrpd_scripts
+-- Mirrors en.lua key-for-key. %s/%d/%.2f/%% placeholders MUST match en.lua exactly.
+return {
+    -- ── Shared ──
+    no_access   = "Du hast hierauf keinen Zugriff.",
+
+    -- ── Debug / test commands (player-facing bits only) ──
+    test_notify = "Testbenachrichtigung — die Benachrichtigungsbrücke funktioniert.",
+    test_target = "Testziel — die Interaktionsbrücke funktioniert.",
+
+    -- ── Elevator ──
+    elevator_moving       = "Der Aufzug fährt",
+    elevator_select_floor = "Etage wählen",
+    elevator_title        = "Aufzugssteuerung",
+    elevator_call         = "Aufzug rufen",
+    elevator_go_to        = "Zu %s fahren",
+    elevator_floor_1      = "Garage",
+    elevator_floor_2      = "Lobby",
+    elevator_floor_3      = "Büro",
+    elevator_floor_4      = "Dach",
+    elevator2_floor_1     = "Etage 1",
+    elevator2_floor_2     = "Etage 2",
+    elevator_error        = "FEHLER",   -- screen text while broken down
+    shower_use            = "Duschen",
+    shower_in_use         = "Diese Dusche wird bereits benutzt",
+    shower_stop           = "Duschen beenden",
+    elevator_floor_restricted = 'Der Zugang zu %s ist beschränkt.',
+
+    -- ── Gym ──
+
+    -- ── Anims (job-gated animated props) ──
+    anims_prop_not_found = "Objekt nicht gefunden",
+    anims_in_use         = "Bereits in Benutzung",
+    anims_no_access      = "Du hast keinen Zugriff",
+    anims_failed         = "Animation konnte nicht gestartet werden",
+    anims_cancel_keybind = "MRPD-Animation abbrechen",
+    -- Prop labels (keyed by the English label, resolved via loc(spot.label))
+    ['Gun Locker']          = "Waffenschrank",
+    ['Change Locker']       = "Umkleideschrank",
+    ['Evidence Locker']     = "Asservatenschrank",
+    ['Evidence Plan Table'] = "Asservaten-Planungstisch",
+    ['Evidence Shelf']      = "Asservatenregal",
+    ['Body Cam Shelf']      = "Bodycam-Regal",
+    ['Tech Desk']           = "Technik-Tisch",
+    ['Drone Wall']          = "Drohnenwand",
+
+    -- ── Anims: coffee carry / duo / convoy / bench ──
+    anims_sip_keybind = 'Getränk trinken (MRPD)',
+    anims_coffee_hint = 'Kaffee in der Hand — [G] trinken, [X] ablegen',
+    ['Get Coffee'] = 'Kaffee holen',
+    ['Interrogate'] = 'Verhören',
+    anims_duo_nobody = 'Kein Spieler innerhalb von %s Metern',
+    anims_duo_pick = 'Partner auswählen',
+    anims_duo_busy = 'Beschäftigt — beende zuerst die aktuelle Interaktion',
+    anims_duo_started = 'E — Aktionen, X — Stopp',
+    anims_duo_menu = 'Verhör',
+    anims_duo_stop = 'Szene beenden',
+    anims_duo_beat = '%s schlagen',
+    anims_duo_menu_key = 'Duo-Szene: Aktionsmenü',
+    anims_duo_stopped = 'Szene beendet',
+    anims_duo_no_exit   = 'Du kannst während des Verhörs nicht gehen',
+    anims_duo_locked    = 'Du wirst verhört',
+    ['Convoy'] = 'Eskorte',
+    anims_convoy_started = 'X — loslassen',
+    anims_convoy_stopped = 'Eskorte beendet',
+    anims_convoy_busy = 'Beschäftigt — beende zuerst die aktuelle Interaktion',
+    anims_convoy_denied = 'Du kannst diese Person nicht eskortieren',
+    anims_convoy_no_exit = 'Du kannst dich nicht selbst befreien',
+    anims_convoy_held    = 'Du wirst eskortiert',
+    ['Seat inmate'] = 'Häftling hinsetzen',
+    ['Pick up inmate'] = 'Häftling aufnehmen',
+    anims_bench_parked = 'Häftling sitzt — jeder Beamte kann ihn abholen',
+
+    -- ── Custody (mugshot, briefing room/TV, memorial) ──
+    custody_pay_respect   = "[F] Die letzte Ehre erweisen",
+    custody_toggle_layout = "Raumaufteilung umschalten",
+    custody_brief_tv      = "Briefing-TV",
+    custody_no_access     = "Kein Zugriff",
+    custody_use_laptop    = "Laptop benutzen",
+    custody_set_url       = "TV-URL festlegen",
+    custody_url_hint      = "Bild- oder Video-URL vom Discord CDN",
+    custody_add_text      = "Text hinzufügen",
+    custody_edit_text     = "Text bearbeiten",
+    custody_add_image     = "Bild hinzufügen",
+    custody_image_hint    = "Discord CDN — verwendet die Originalgröße des Bildes",
+    custody_f_url         = "URL",
+    custody_f_text        = "Text",
+    custody_f_size        = "Größe",
+    custody_f_image_url   = "Bild-URL",
+    custody_url_rejected  = "URL abgelehnt — muss ein Discord-CDN-Bild oder -Video sein",
+    custody_wb_full       = "Whiteboard voll — leere es zuerst",
+    custody_img_rejected  = "Bild-URL abgelehnt — muss auf der Whitelist stehen",
+
+    -- ── Training (range / killhouse) ──
+    -- Notify titles
+    range_title_training       = "Training",
+    range_title_killhouse      = "Killhouse",
+    range_title_range          = "Schießstand",
+    range_title_shooting_range = "Schießstand",
+    -- Team colors
+    range_team_red  = "Rot",
+    range_team_blue = "Blau",
+    -- Server notify keys
+    range_no_instructor        = "Kein Ausbilder-Zugriff",
+    range_weapon_inv_full      = "Inventar voll — die Trainingswaffe konnte nicht hinzugefügt werden",
+    range_cannot_join_active   = "Beitritt während eines laufenden Spiels nicht möglich",
+    range_team_full            = "Team ist voll",
+    range_joined_team          = "Team %s beigetreten",
+    range_left_team            = "Team %s verlassen",
+    range_cannot_config_active = "Konfiguration während eines laufenden Spiels nicht möglich",
+    range_cannot_config_kh     = "Konfiguration nicht möglich — Spieler im Killhouse",
+    range_start_team_only      = "Start ist nur im Team-Modus verfügbar",
+    range_cannot_switch_active = "Wechsel nicht möglich — Team-Spiel läuft",
+    range_cannot_switch_kh     = "Wechsel nicht möglich — Spieler im Killhouse",
+    range_switched_kh          = "In den Killhouse-Modus gewechselt",
+    -- Killhouse client notify
+    range_kh_shoot_to_begin    = "Schieße auf ein Ziel, um zu beginnen",
+    range_kh_disqualified      = "Disqualifiziert — %d/%d Ziele getroffen",
+    range_kh_all_hit           = "Alle Ziele getroffen — verlasse den Bereich!",
+    range_kh_lap_ranked        = "#%d — %.2fs",
+    range_kh_lap_unranked      = "%.2fs — nicht in der Wertung",
+    -- HUD (combat training)
+    range_hud_round            = "RUNDE %d",
+    range_hud_go               = "LOS!",
+    range_hud_round_over       = "RUNDE VORBEI",
+    range_hud_match_over       = "MATCH VORBEI",
+    range_hud_draw             = "UNENTSCHIEDEN",
+    range_hud_team_wins        = "%s GEWINNT",
+    range_hud_score            = "Rot %d  —  %d Blau",
+    range_hud_exit_now         = "JETZT RAUS",
+    range_hud_shoot_to_begin   = "AUF ZIEL SCHIESSEN ZUM STARTEN",
+    -- ox_target labels
+    range_target_instructor_panel = "Ausbilder-Panel",
+    range_target_switch_to        = "Wechseln zu %s",
+    range_target_officer_lookup   = "Beamten-Suche",
+    range_target_train_with       = "Trainieren mit %s",
+    -- Shooting range client notify
+    range_lookup_not_ready     = "Suche nicht bereit",
+    range_not_calibrated       = "Monitorbildschirm nicht kalibriert",
+    range_selected             = "Ausgewählt: %s",
+    range_no_targets           = "Keine Ziele verfügbar",
+    range_shoot_to_start       = "Schieße auf ein Ziel, um den Timer zu starten",
+    range_drill_complete       = "Abgeschlossen -- %.2fs | %d%% Genauigkeit",
+    range_drill_time_expired   = "Zeit abgelaufen -- %d/%d Treffer",
+    range_drill_cancelled      = "Übung abgebrochen",
+    range_stall_occupied       = "Stand besetzt",
+    range_lap_ranked           = "#%d -- %.2fs (%d%% Genauigkeit)",
+    range_lap_unranked         = "%.2fs (%d%% Genauigkeit)",
+    -- Weapon labels
+    range_weapon_combat_pistol = "Kampfpistole",
+    range_weapon_smg           = "MP",
+    range_weapon_carbine_rifle = "Karabiner",
+    range_weapon_pump_shotgun  = "Pump-Schrotflinte",
+    range_weapon_sniper_rifle  = "Scharfschützengewehr",
+
+    -- Banners (exterior IPL toggle)
+    banners_target   = "Banner umschalten",
+    banners_enabled  = "Banner aktiviert",
+    banners_disabled = "Banner deaktiviert",
+}

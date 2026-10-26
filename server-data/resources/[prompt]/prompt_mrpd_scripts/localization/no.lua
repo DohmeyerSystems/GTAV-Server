@@ -1,0 +1,160 @@
+-- Norwegian (no) — prompt_mrpd_scripts
+-- Mirrors en.lua key-for-key. %s/%d/%.2f/%% placeholders MUST match en.lua exactly.
+return {
+    -- ── Shared ──
+    no_access   = "Du har ikke tilgang til dette.",
+
+    -- ── Debug / test commands (player-facing bits only) ──
+    test_notify = "Testvarsel — varselbroen fungerer.",
+    test_target = "Testmål — interaksjonsbroen fungerer.",
+
+    -- ── Elevator ──
+    elevator_moving       = "Heisen er i bevegelse",
+    elevator_select_floor = "Velg etasje",
+    elevator_title        = "Heiskontroll",
+    elevator_call         = "Tilkall heis",
+    elevator_go_to        = "Gå til %s",
+    elevator_floor_1      = "Garasje",
+    elevator_floor_2      = "Lobby",
+    elevator_floor_3      = "Avdeling",
+    elevator_floor_4      = "Tak",
+    elevator2_floor_1     = "Etasje 1",
+    elevator2_floor_2     = "Etasje 2",
+    elevator_error        = "FEIL",   -- screen text while broken down
+    shower_use            = "Ta en dusj",
+    shower_in_use         = "Noen bruker allerede denne dusjen",
+    shower_stop           = "Slutt å dusje",
+    elevator_floor_restricted = 'Tilgang til %s er begrenset.',
+
+    -- ── Gym ──
+
+    -- ── Anims (job-gated animated props) ──
+    anims_prop_not_found = "Objektet ble ikke funnet",
+    anims_in_use         = "Allerede i bruk",
+    anims_no_access      = "Du har ikke tilgang",
+    anims_failed         = "Kunne ikke starte animasjonen",
+    anims_cancel_keybind = "Avbryt MRPD-animasjon",
+    -- Prop labels (keyed by the English label, resolved via loc(spot.label))
+    ['Gun Locker']          = "Våpenskap",
+    ['Change Locker']       = "Garderobeskap",
+    ['Evidence Locker']     = "Bevisskap",
+    ['Evidence Plan Table'] = "Bevisplanleggingsbord",
+    ['Evidence Shelf']      = "Bevishylle",
+    ['Body Cam Shelf']      = "Kroppskamerahylle",
+    ['Tech Desk']           = "Teknisk bord",
+    ['Drone Wall']          = "Dronevegg",
+
+    -- ── Anims: coffee carry / duo / convoy / bench ──
+    anims_sip_keybind = 'Ta en slurk (MRPD)',
+    anims_coffee_hint = 'Kaffe i hånden — [G] drikk, [X] slipp',
+    ['Get Coffee'] = 'Hent kaffe',
+    ['Interrogate'] = 'Avhør',
+    anims_duo_nobody = 'Ingen spiller innen %s meter',
+    anims_duo_pick = 'Velg partner',
+    anims_duo_busy = 'Opptatt — fullfør den pågående handlingen først',
+    anims_duo_started = 'E — handlinger, X — stopp',
+    anims_duo_menu = 'Avhør',
+    anims_duo_stop = 'Stopp scene',
+    anims_duo_beat = 'Slå %s',
+    anims_duo_menu_key = 'Duoscene: handlingsmeny',
+    anims_duo_stopped = 'Scene stoppet',
+    anims_duo_no_exit   = 'Du kan ikke gå under avhøret',
+    anims_duo_locked    = 'Du blir avhørt',
+    ['Convoy'] = 'Eskorte',
+    anims_convoy_started = 'X — slipp',
+    anims_convoy_stopped = 'Eskorte avsluttet',
+    anims_convoy_busy = 'Opptatt — fullfør den pågående handlingen først',
+    anims_convoy_denied = 'Du kan ikke eskortere denne personen',
+    anims_convoy_no_exit = 'Du kan ikke frigjøre deg selv',
+    anims_convoy_held    = 'Du blir eskortert',
+    ['Seat inmate'] = 'Sett innsatt',
+    ['Pick up inmate'] = 'Hent innsatt',
+    anims_bench_parked = 'Innsatt sitter — hvilken som helst betjent kan hente ham',
+
+    -- ── Custody (mugshot, briefing room/TV, memorial) ──
+    custody_pay_respect   = "[F] Vis respekt",
+    custody_toggle_layout = "Veksle romoppsett",
+    custody_brief_tv      = "Orienterings-TV",
+    custody_no_access     = "Ingen tilgang",
+    custody_use_laptop    = "Bruk bærbar PC",
+    custody_set_url       = "Angi TV-URL",
+    custody_url_hint      = "URL til Discord CDN-bilde eller -video",
+    custody_add_text      = "Legg til tekst",
+    custody_edit_text     = "Rediger tekst",
+    custody_add_image     = "Legg til bilde",
+    custody_image_hint    = "Discord CDN — bruker bildets naturlige størrelse",
+    custody_f_url         = "URL",
+    custody_f_text        = "Tekst",
+    custody_f_size        = "Størrelse",
+    custody_f_image_url   = "Bilde-URL",
+    custody_url_rejected  = "URL avvist — må være et Discord CDN-bilde eller -video",
+    custody_wb_full       = "Tavlen er full — tøm den først",
+    custody_img_rejected  = "Bilde-URL avvist — må stå på hvitelisten",
+
+    -- ── Training (range / killhouse) ──
+    -- Notify titles
+    range_title_training       = "Trening",
+    range_title_killhouse      = "Stridshus",
+    range_title_range          = "Bane",
+    range_title_shooting_range = "Skytebane",
+    -- Team colors
+    range_team_red  = "Rød",
+    range_team_blue = "Blå",
+    -- Server notify keys
+    range_no_instructor        = "Ingen instruktørtilgang",
+    range_weapon_inv_full      = "Inventaret er fullt — treningsvåpenet kunne ikke legges til",
+    range_cannot_join_active   = "Kan ikke bli med under et aktivt spill",
+    range_team_full            = "Laget er fullt",
+    range_joined_team          = "Ble med på lag %s",
+    range_left_team            = "Forlot lag %s",
+    range_cannot_config_active = "Kan ikke endre innstillinger under et aktivt spill",
+    range_cannot_config_kh     = "Kan ikke endre innstillinger — spillere i stridshuset",
+    range_start_team_only      = "Start er kun tilgjengelig i lagmodus",
+    range_cannot_switch_active = "Kan ikke bytte — et lagspill pågår",
+    range_cannot_switch_kh     = "Kan ikke bytte — spillere i stridshuset",
+    range_switched_kh          = "Byttet til stridshusmodus",
+    -- Killhouse client notify
+    range_kh_shoot_to_begin    = "Skyt et mål for å starte",
+    range_kh_disqualified      = "Diskvalifisert — %d/%d mål truffet",
+    range_kh_all_hit           = "Alle mål truffet — forlat området!",
+    range_kh_lap_ranked        = "#%d — %.2fs",
+    range_kh_lap_unranked      = "%.2fs — ikke på listen",
+    -- HUD (combat training)
+    range_hud_round            = "RUNDE %d",
+    range_hud_go               = "KJØR!",
+    range_hud_round_over       = "RUNDEN OVER",
+    range_hud_match_over       = "KAMPEN OVER",
+    range_hud_draw             = "UAVGJORT",
+    range_hud_team_wins        = "%s VINNER",
+    range_hud_score            = "Rød %d  —  %d Blå",
+    range_hud_exit_now         = "GÅ UT NÅ",
+    range_hud_shoot_to_begin   = "SKYT MÅLET FOR Å STARTE",
+    -- ox_target labels
+    range_target_instructor_panel = "Instruktørpanel",
+    range_target_switch_to        = "Bytt til %s",
+    range_target_officer_lookup   = "Søk betjent",
+    range_target_train_with       = "Tren med %s",
+    -- Shooting range client notify
+    range_lookup_not_ready     = "Søk ikke klart",
+    range_not_calibrated       = "Skjermen er ikke kalibrert",
+    range_selected             = "Valgt: %s",
+    range_no_targets           = "Ingen mål tilgjengelig",
+    range_shoot_to_start       = "Skyt et mål for å starte tidtakeren",
+    range_drill_complete       = "Fullført -- %.2fs | %d%% treffsikkerhet",
+    range_drill_time_expired   = "Tiden er ute -- %d/%d treff",
+    range_drill_cancelled      = "Øvelse avbrutt",
+    range_stall_occupied       = "Plassen er opptatt",
+    range_lap_ranked           = "#%d -- %.2fs (%d%% treffsikkerhet)",
+    range_lap_unranked         = "%.2fs (%d%% treffsikkerhet)",
+    -- Weapon labels
+    range_weapon_combat_pistol = "Kamppistol",
+    range_weapon_smg           = "Maskinpistol",
+    range_weapon_carbine_rifle = "Karabingevær",
+    range_weapon_pump_shotgun  = "Pumpehagle",
+    range_weapon_sniper_rifle  = "Skarpskyttergevær",
+
+    -- Banners (exterior IPL toggle)
+    banners_target   = "Veksle bannere",
+    banners_enabled  = "Bannere aktivert",
+    banners_disabled = "Bannere deaktivert",
+}

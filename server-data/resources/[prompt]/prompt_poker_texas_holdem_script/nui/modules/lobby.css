@@ -1,0 +1,124 @@
+/* ============================================================
+   Lobby HUD — bottom-right glass card
+   Driven by poker:hudLobby messages (see client/hud.lua)
+   ============================================================ */
+
+.hud-lobby {
+    bottom: 28px;
+    right: 28px;
+    width: 260px;
+    display: none;                 /* shown by module.show() */
+}
+
+.hud-lobby.is-visible {
+    display: block;
+    animation: hud-lobby-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hud-lobby-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+.hud-lobby-card {
+    position: relative;
+    padding: 14px 16px 13px;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    border-radius: var(--hud-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    /* Clickable when cursor mode is on. SetNuiFocus(false,false) stops
+       events anyway when cursor is off, so always-on is safe. */
+    pointer-events: auto;
+    cursor: pointer;
+    transition: border-color 140ms ease, transform 120ms ease;
+}
+.hud-lobby-card:hover  { border-color: var(--hud-gold-soft); }
+.hud-lobby-card:active { transform: scale(0.985); }
+
+.hud-lobby-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--hud-text-dim);
+    margin-bottom: 6px;
+}
+
+.hud-lobby-count {
+    font-size: 22px;
+    font-weight: 200;
+    letter-spacing: 0.3px;
+    color: var(--hud-text);
+    line-height: 1.1;
+}
+
+.hud-lobby-count .sep {
+    margin: 0 6px;
+    color: var(--hud-text-disabled);
+    font-weight: 200;
+}
+
+.hud-lobby-status {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--hud-text-dim);
+}
+
+.hud-lobby-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hud-text-disabled);
+    transition: background 160ms ease, box-shadow 160ms ease;
+}
+
+.hud-lobby.is-ready .hud-lobby-dot {
+    background: var(--hud-accent-good);
+    box-shadow: 0 0 0 0 var(--hud-accent-good);
+    animation: hud-lobby-pulse 1.9s ease-in-out infinite;
+}
+
+.hud-lobby.is-ready .hud-lobby-status-text {
+    color: var(--hud-accent-good);
+}
+
+@keyframes hud-lobby-pulse {
+    0%   { box-shadow: 0 0 0 0   rgba(120, 220, 140, 0.45); }
+    70%  { box-shadow: 0 0 0 8px rgba(120, 220, 140, 0.00); }
+    100% { box-shadow: 0 0 0 0   rgba(120, 220, 140, 0.00); }
+}
+
+.hud-lobby-hint {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hud-border);
+    font-size: 10.5px;
+    color: var(--hud-text-dim);
+    letter-spacing: 0.2px;
+}
+
+.hud-lobby-hint .hud-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 18px;
+    padding: 0 5px;
+    margin: 0 3px;
+    border-radius: 4px;
+    border: 1px solid var(--hud-border);
+    background: rgba(255, 255, 255, 0.04);
+    font: var(--hud-font-mono);
+    color: var(--hud-text);
+}
+
+.hud-lobby-countdown {
+    margin-top: 8px;
+    font-size: 10.5px;
+    color: var(--hud-gold);
+    letter-spacing: 0.4px;
+}

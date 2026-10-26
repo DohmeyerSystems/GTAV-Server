@@ -1,0 +1,5 @@
+If you want to replace 3d logos with plane texture in order to use custom names or logos:
+
+1. Copy everything from prompt_sahp\replacethese folder into prompt_sahp\stream\3d_logos_replace WITH REPLACE
+2. Change textures (customtexture1 & customtexture2) inside chuz_is_exterior_props.YTD (use openiv to edit .ytd files)
+3. Enjoy!

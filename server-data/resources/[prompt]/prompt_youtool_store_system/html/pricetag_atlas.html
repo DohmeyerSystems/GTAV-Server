@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin:0; padding:0; overflow:hidden; background:transparent; }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<canvas id="atlas"></canvas>
+<script>
+const SIZE = 4096;
+const canvas = document.getElementById('atlas');
+canvas.width = SIZE;
+canvas.height = SIZE;
+const ctx = canvas.getContext('2d');
+
+const LARGE = { cellW: 256, cellH: 128, nameH: 64, priceH: 64, cols: 16, fromBottom: true };
+const SMALL = { cellW: 128, cellH: 48, cols: 32, fromBottom: false };
+
+let currency = { symbol: '$', position: 'before' };
+
+function formatPrice(price) {
+  const num = Number(price);
+  if (isNaN(num)) return '???';
+  const formatted = num.toLocaleString('en-US');
+  return currency.position === 'after'
+    ? formatted + currency.symbol
+    : currency.symbol + formatted;
+}
+
+function cellRect(key) {
+  const m = key.match(/^(large|small)_(\d+)$/);
+  if (!m) return null;
+  const type = m[1];
+  const idx = parseInt(m[2], 10) - 1;
+  if (type === 'large') {
+    const col = idx % LARGE.cols;
+    const row = Math.floor(idx / LARGE.cols);
+    return {
+      type: 'large',
+      x: col * LARGE.cellW,
+      y: SIZE - (row + 1) * LARGE.cellH,
+      w: LARGE.cellW,
+      h: LARGE.cellH,
+    };
+  }
+  const col = idx % SMALL.cols;
+  const row = Math.floor(idx / SMALL.cols);
+  return {
+    type: 'small',
+    x: col * SMALL.cellW,
+    y: row * SMALL.cellH,
+    w: SMALL.cellW,
+    h: SMALL.cellH,
+  };
+}
+
+function clearCell(rect) {
+  ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
+}
+
+function drawLargeCell(rect, name, price) {
+  clearCell(rect);
+
+  // Name — top half
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, LARGE.nameH);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 255, 255, 1.0)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const nameSize = fitText(ctx, name || '', rect.w - 16, 56, 12);
+  ctx.font = 'bold ' + nameSize + 'px "Arial Black", Arial, sans-serif';
+  ctx.fillText(name || '', rect.x + rect.w / 2, rect.y + LARGE.nameH / 2);
+  ctx.restore();
+
+  // Price — bottom half
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y + LARGE.nameH, rect.w, LARGE.priceH);
+  ctx.clip();
+  const priceStr = formatPrice(price);
+  ctx.fillStyle = 'rgba(255, 255, 255, 1.0)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const priceSize = fitText(ctx, priceStr, rect.w - 16, 56, 16);
+  ctx.font = 'bold ' + priceSize + 'px "Arial Black", Arial, sans-serif';
+  ctx.fillText(priceStr, rect.x + rect.w / 2, rect.y + LARGE.nameH + LARGE.priceH / 2);
+  ctx.restore();
+}
+
+function drawSmallCell(rect, price) {
+  clearCell(rect);
+  const priceStr = formatPrice(price);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 255, 255, 1.0)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const sz = fitText(ctx, priceStr, rect.w - 10, 30, 12);
+  ctx.font = 'bold ' + sz + 'px "Arial Black", Arial, sans-serif';
+  ctx.fillText(priceStr, rect.x + rect.w / 2, rect.y + rect.h / 2);
+  ctx.restore();
+}
+
+function fitText(c, text, maxW, maxSize, minSize) {
+  for (let s = maxSize; s >= minSize; s--) {
+    c.font = 'bold ' + s + 'px "Arial Black", Arial, sans-serif';
+    if (c.measureText(text).width <= maxW) return s;
+  }
+  return minSize;
+}
+
+function drawDiscountBadge(rect, discount, size) {
+  if (!discount || discount <= 0) return;
+  const text = '-' + discount + '%';
+  const padding = size === 'large' ? 8 : 4;
+  const fontSize = size === 'large' ? 16 : 10;
+  const badgeH = size === 'large' ? 24 : 14;
+  const radius = badgeH / 2;
+
+  ctx.save();
+  ctx.font = 'bold ' + fontSize + 'px Arial, sans-serif';
+  const tw = ctx.measureText(text).width;
+  const badgeW = tw + padding * 2;
+  const bx = rect.x + rect.w - badgeW - 6;
+  const by = rect.y + 6;
+
+  ctx.beginPath();
+  ctx.roundRect(bx, by, badgeW, badgeH, radius);
+  ctx.fillStyle = '#22c55e';
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, bx + badgeW / 2, by + badgeH / 2);
+  ctx.restore();
+}
+
+function drawLargeCellSet(rect, name, price, discount) {
+  clearCell(rect);
+
+  // Name — top half
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, LARGE.nameH);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 255, 255, 1.0)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const maxNameW = discount > 0 ? rect.w - 60 : rect.w - 16;
+  const nameSize = fitText(ctx, name || '', maxNameW, 44, 11);
+  ctx.font = 'bold ' + nameSize + 'px "Arial Black", Arial, sans-serif';
+  ctx.fillText(name || '', rect.x + rect.w / 2 - (discount > 0 ? 16 : 0), rect.y + LARGE.nameH / 2);
+  ctx.restore();
+
+  // Discount badge
+  drawDiscountBadge(rect, discount, 'large');
+
+  // Price — bottom half
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y + LARGE.nameH, rect.w, LARGE.priceH);
+  ctx.clip();
+  const priceStr = formatPrice(price);
+  ctx.fillStyle = '#22c55e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const priceSize = fitText(ctx, priceStr, rect.w - 16, 56, 16);
+  ctx.font = 'bold ' + priceSize + 'px "Arial Black", Arial, sans-serif';
+  ctx.fillText(priceStr, rect.x + rect.w / 2, rect.y + LARGE.nameH + LARGE.priceH / 2);
+  ctx.restore();
+}
+
+function drawSmallCellSet(rect, price, discount) {
+  clearCell(rect);
+  const priceStr = formatPrice(price);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.clip();
+  ctx.fillStyle = '#22c55e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const sz = fitText(ctx, priceStr, rect.w - 10, 28, 11);
+  ctx.font = 'bold ' + sz + 'px "Arial Black", Arial, sans-serif';
+  ctx.fillText(priceStr, rect.x + rect.w / 2, rect.y + rect.h / 2 + (discount > 0 ? 3 : 0));
+  ctx.restore();
+
+  if (discount > 0) {
+    drawDiscountBadge(rect, discount, 'small');
+  }
+}
+
+function renderCell(key, binding) {
+  const rect = cellRect(key);
+  if (!rect) return;
+  if (!binding) { clearCell(rect); return; }
+  if (binding.isSet) {
+    if (rect.type === 'large') {
+      drawLargeCellSet(rect, binding.name, binding.price, binding.discount || 0);
+    } else {
+      drawSmallCellSet(rect, binding.price, binding.discount || 0);
+    }
+  } else if (rect.type === 'large') {
+    drawLargeCell(rect, binding.name, binding.price);
+  } else {
+    drawSmallCell(rect, binding.price);
+  }
+}
+
+function fullSync(bindings) {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  if (!bindings) return;
+  for (const [key, b] of Object.entries(bindings)) {
+    renderCell(key, b);
+  }
+}
+
+window.addEventListener('message', function(e) {
+  const d = e.data;
+  if (!d || !d.type) return;
+
+  if (d.currency) currency = d.currency;
+
+  switch (d.type) {
+    case 'fullSync':
+      fullSync(d.bindings);
+      break;
+    case 'cellUpdate':
+      renderCell(d.key, { name: d.name, price: d.price, isSet: d.isSet, discount: d.discount });
+      break;
+    case 'cellClear': {
+      const rect = cellRect(d.key);
+      if (rect) clearCell(rect);
+      break;
+    }
+  }
+});
+</script>
+</body>
+</html>

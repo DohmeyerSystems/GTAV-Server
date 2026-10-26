@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LSPD Tactical — Instructor Panel v4</title>
+<style>
+  @font-face {
+      font-family: 'IBM Plex Mono';
+      src: url('fonts/ibm-plex-mono-v19-latin-regular.woff2') format('woff2');
+      font-weight: 400; font-style: normal;
+  }
+  @font-face {
+      font-family: 'IBM Plex Mono';
+      src: url('fonts/ibm-plex-mono-v19-latin-500.woff2') format('woff2');
+      font-weight: 500; font-style: normal;
+  }
+  @font-face {
+      font-family: 'IBM Plex Mono';
+      src: url('fonts/ibm-plex-mono-v19-latin-600.woff2') format('woff2');
+      font-weight: 600; font-style: normal;
+  }
+  @font-face {
+      font-family: 'IBM Plex Mono';
+      src: url('fonts/ibm-plex-mono-v19-latin-700.woff2') format('woff2');
+      font-weight: 700; font-style: normal;
+  }
+  @font-face {
+      font-family: 'IBM Plex Sans';
+      src: url('fonts/ibm-plex-sans-v19-latin-regular.woff2') format('woff2');
+      font-weight: 400; font-style: normal;
+  }
+  @font-face {
+      font-family: 'IBM Plex Sans';
+      src: url('fonts/ibm-plex-sans-v19-latin-500.woff2') format('woff2');
+      font-weight: 500; font-style: normal;
+  }
+  @font-face {
+      font-family: 'IBM Plex Sans';
+      src: url('fonts/ibm-plex-sans-v19-latin-600.woff2') format('woff2');
+      font-weight: 600; font-style: normal;
+  }
+  @font-face {
+      font-family: 'IBM Plex Sans';
+      src: url('fonts/ibm-plex-sans-v19-latin-700.woff2') format('woff2');
+      font-weight: 700; font-style: normal;
+  }
+  @font-face {
+      font-family: 'Bebas Neue';
+      src: url('fonts/bebas-neue-v16-latin-regular.woff2') format('woff2');
+      font-weight: 400; font-style: normal;
+  }
+
+  :root {
+    --bg: #050507;
+    --panel-bg: rgba(8, 10, 16, 0.9);
+    --panel-header: rgba(12, 15, 24, 0.95);
+    --border: rgba(25, 32, 50, 0.7);
+    --border-panel: rgba(35, 45, 70, 0.5);
+    --accent: #f97316;
+    --accent-dim: rgba(249, 115, 22, 0.12);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59, 130, 246, 0.10);
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.10);
+    --green: #22c55e;
+    --green-dim: rgba(34, 197, 94, 0.10);
+    --text: #d4dae8;
+    --text-dim: #7a8aa6;
+    --text-bright: #f2f5fa;
+    --text-muted: #4a5a72;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --display: 'Bebas Neue', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+  body {
+    width:1920px; height:1080px; overflow:hidden;
+    background:var(--bg); font-family:var(--sans); color:var(--text); position:relative;
+  }
+
+  .grid-bg {
+    position:absolute; inset:0;
+    background: linear-gradient(rgba(12,18,32,0.35) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(12,18,32,0.35) 1px, transparent 1px);
+    background-size:40px 40px; pointer-events:none;
+  }
+  .vignette { position:absolute; inset:0; background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%); pointer-events:none; }
+  .scanlines { position:absolute; inset:0; background:repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px); pointer-events:none; }
+  .noise { position:absolute; inset:0; pointer-events:none; opacity:0.025; mix-blend-mode:overlay; }
+  .glow-top { position:absolute; top:0;left:0;right:0; height:1px; background:linear-gradient(90deg, transparent 10%, var(--accent), transparent 90%); opacity:0.25; z-index:3; }
+  .corner { position:absolute; width:16px;height:16px; z-index:4; }
+  .corner-tl { top:0;left:0; border-top:2px solid var(--accent); border-left:2px solid var(--accent); opacity:0.25; }
+  .corner-tr { top:0;right:0; border-top:2px solid var(--accent); border-right:2px solid var(--accent); opacity:0.25; }
+  .corner-bl { bottom:0;left:0; border-bottom:2px solid var(--accent); border-left:2px solid var(--accent); opacity:0.25; }
+  .corner-br { bottom:0;right:0; border-bottom:2px solid var(--accent); border-right:2px solid var(--accent); opacity:0.25; }
+
+  .main {
+    position:relative; z-index:1; width:100%; height:100%;
+    display:grid; grid-template-rows:64px 1fr 32px;
+    padding:8px; gap:8px;
+  }
+
+  /* Header */
+  .header {
+    display:flex; align-items:center; padding:0 28px;
+    background:var(--panel-bg); border:1px solid var(--border-panel); border-radius:3px; gap:24px;
+  }
+  .logo-area { display:flex; align-items:center; gap:14px; }
+  .logo-img { width:40px; height:40px; opacity:0.6; filter:sepia(1) hue-rotate(340deg) brightness(0.7); }
+  .logo-title { font-family:var(--display); font-size:28px; letter-spacing:4px; color:var(--text-bright); line-height:1; }
+  .logo-sub { font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:3px; text-transform:uppercase; color:var(--text-dim); margin-top:2px; }
+  .header-stats { display:flex; align-items:center; gap:24px; }
+  .h-stat { display:flex; align-items:center; gap:8px; }
+  .h-stat-dot { width:6px; height:6px; border-radius:50%; }
+  .h-stat-dot.red { background:var(--red); opacity:0.7; }
+  .h-stat-dot.blue { background:var(--blue); opacity:0.7; }
+  .h-stat-dot.green { background:var(--green); opacity:0.7; }
+  .h-stat-label { font-family:var(--mono); font-size:11px; letter-spacing:1.5px; color:var(--text-dim); text-transform:uppercase; }
+  .h-stat-val { font-family:var(--mono); font-size:17px; font-weight:700; }
+  .h-sep { width:1px; height:24px; background:var(--border); }
+  .header-spacer { flex:1; }
+
+  .header-cmds { display:flex; gap:6px; align-items:center; }
+  .hdr-cmd {
+    padding:8px 20px; font-family:var(--mono); font-size:10px; font-weight:700;
+    letter-spacing:2.5px; text-transform:uppercase; text-align:center;
+    border-radius:2px; cursor:pointer; transition:all 0.15s; position:relative;
+  }
+  .hdr-cmd::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; border-radius:2px 2px 0 0; }
+  .hdr-cmd-start { background:linear-gradient(180deg, rgba(34,197,94,0.15), rgba(34,197,94,0.05)); color:var(--green); border:1px solid rgba(34,197,94,0.25); }
+  .hdr-cmd-start::before { background:var(--green); }
+  .hdr-cmd-start:active { background:rgba(34,197,94,0.3); }
+  .hdr-cmd-stop { background:linear-gradient(180deg, rgba(239,68,68,0.12), rgba(239,68,68,0.04)); color:var(--red); border:1px solid rgba(239,68,68,0.2); }
+  .hdr-cmd-stop::before { background:var(--red); }
+  .hdr-cmd-stop:active { background:rgba(239,68,68,0.3); }
+  .hdr-cmd-reset { background:rgba(10,12,18,0.6); color:var(--text-dim); border:1px solid var(--border); }
+  .hdr-cmd-reset:active { background:rgba(249,115,22,0.1); color:var(--accent); }
+
+  .status-pill {
+    font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:2px;
+    text-transform:uppercase; padding:6px 18px; border-radius:2px; margin-left:12px;
+    transition:all 0.3s;
+  }
+  .pill-standby { background:rgba(14,18,28,0.8); color:var(--text-dim); border:1px solid var(--border); }
+  .pill-active { background:var(--green-dim); color:var(--green); border:1px solid rgba(34,197,94,0.25); }
+
+  /* Content */
+  .content { display:grid; grid-template-columns:1fr 380px; gap:8px; }
+  .left { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+
+  /* Panel */
+  .panel {
+    background:var(--panel-bg); border:1px solid var(--border-panel);
+    border-radius:3px; display:flex; flex-direction:column; overflow:hidden;
+  }
+  .panel-hdr {
+    display:flex; align-items:center; gap:8px; padding:10px 18px;
+    background:var(--panel-header); border-bottom:1px solid var(--border); flex-shrink:0;
+  }
+  .panel-hdr-dot { width:5px; height:5px; background:var(--accent); opacity:0.5; }
+  .panel-hdr-title { font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:2.5px; text-transform:uppercase; color:var(--text-dim); }
+  .panel-hdr-tag { margin-left:auto; font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--text-muted); text-transform:uppercase; }
+  .panel-body { padding:20px 18px; flex:1; display:flex; flex-direction:column; gap:18px; overflow-y:auto; }
+
+  /* Setting */
+  .setting { display:flex; flex-direction:column; gap:7px; }
+  .s-label { font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); }
+  .s-hint { font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-top:2px; letter-spacing:0.5px; }
+  .panel-divider { height:1px; background:var(--border); margin:4px 0; }
+
+  /* Toggle */
+  .toggle { display:flex; gap:2px; }
+  .t-btn {
+    flex:1; padding:10px 4px; font-family:var(--mono); font-size:13px; font-weight:600;
+    text-align:center; border-radius:2px; letter-spacing:0.5px;
+    border:1px solid var(--border); cursor:pointer;
+    transition:all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background:rgba(6,8,12,0.5); color:var(--text-dim);
+    position:relative; overflow:hidden;
+  }
+  .t-btn::after {
+    content:''; position:absolute; inset:0; opacity:0;
+    background:radial-gradient(circle at center, rgba(255,255,255,0.15), transparent 70%);
+    transition:opacity 0.4s;
+  }
+  .t-btn.flash::after { opacity:1; }
+  .t-btn:hover { border-color:rgba(249,115,22,0.15); color:var(--text); }
+  .t-btn.active-accent { background:var(--accent-dim); color:var(--accent); border-color:rgba(249,115,22,0.25); }
+  .t-btn.active-green { background:var(--green-dim); color:var(--green); border-color:rgba(34,197,94,0.2); }
+  .t-btn.active-red { background:var(--red-dim); color:var(--red); border-color:rgba(239,68,68,0.2); }
+
+  /* Stepper */
+  .stepper { display:flex; align-items:center; background:rgba(6,8,12,0.5); border:1px solid var(--border); border-radius:2px; overflow:hidden; }
+  .stepper-btn {
+    width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:18px; font-weight:700; color:var(--text-dim);
+    cursor:pointer; transition:all 0.2s cubic-bezier(0.4,0,0.2,1); border:none; background:none;
+  }
+  .stepper-btn:hover { color:var(--accent); background:var(--accent-dim); }
+  .stepper-btn:active { background:rgba(249,115,22,0.35); transform:scale(0.9); }
+  .stepper-val {
+    flex:1; text-align:center; font-family:var(--mono); font-size:18px;
+    font-weight:700; color:var(--text-bright); letter-spacing:1px; padding:0 4px;
+    transition:all 0.2s;
+  }
+  .stepper-val.val-bump { animation:valBump 0.3s ease-out; }
+  @keyframes valBump {
+    0% { transform:scale(1); color:var(--text-bright); }
+    30% { transform:scale(1.2); color:var(--accent); }
+    100% { transform:scale(1); color:var(--text-bright); }
+  }
+
+  /* Weapon */
+  .weapon-card {
+    display:flex; align-items:center; gap:14px; padding:10px 14px;
+    background:rgba(10,12,18,0.5); border:1px solid var(--border); border-radius:2px;
+    transition:all 0.2s;
+  }
+  .weapon-icon-box {
+    width:44px; height:44px; background:var(--accent-dim);
+    border:1px solid rgba(249,115,22,0.15); border-radius:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:11px; font-weight:700; color:var(--accent); letter-spacing:1px;
+  }
+  .weapon-meta { display:flex; flex-direction:column; gap:3px; }
+  .weapon-name { font-family:var(--mono); font-size:15px; font-weight:600; color:var(--text-bright); letter-spacing:0.5px; }
+  .weapon-detail { font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:1px; }
+
+  .weapon-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .weapon-opt {
+    padding:9px 6px; font-family:var(--mono); font-size:12px; font-weight:600;
+    text-align:center; letter-spacing:0.5px; border-radius:2px; cursor:pointer;
+    transition:all 0.15s; border:1px solid var(--border);
+    background:rgba(6,8,12,0.5); color:var(--text-dim);
+  }
+  .weapon-opt:hover { border-color:rgba(249,115,22,0.15); color:var(--text); }
+  .weapon-opt.active { background:var(--accent-dim); color:var(--accent); border-color:rgba(249,115,22,0.25); }
+
+  /* Roster */
+  .roster-panel { display:flex; flex-direction:column; }
+  .roster-body { flex:1; display:flex; flex-direction:column; padding:0; }
+  .team-section { flex:1; display:flex; flex-direction:column; padding:14px 16px; }
+  .team-section + .team-section { border-top:1px solid var(--border); }
+  .team-hdr { display:grid; grid-template-columns:1fr 36px 36px; gap:4px; align-items:center; margin-bottom:10px; padding:0 10px; }
+  .team-name { font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+  .team-name.red { color:var(--red); }
+  .team-name.blue { color:var(--blue); }
+  .team-col-hdr { font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--text-muted); text-transform:uppercase; text-align:center; }
+  .player-list { display:flex; flex-direction:column; gap:3px; flex:1; }
+  .player-row {
+    display:grid; grid-template-columns:1fr 36px 36px; align-items:center;
+    padding:8px 10px; background:rgba(8,10,16,0.5); border:1px solid transparent;
+    border-radius:2px; transition:border-color 0.15s; gap:4px;
+  }
+  .player-row:hover { border-color:var(--border); }
+  .player-info { display:flex; align-items:center; gap:8px; }
+  .player-status-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+  .dot-alive { background:var(--green); }
+  .dot-ready { background:var(--green); opacity:0.6; }
+  .dot-wait { background:var(--text-muted); }
+  .dot-down { background:var(--red); }
+  .player-name { font-family:var(--mono); font-size:13px; font-weight:500; color:var(--text); letter-spacing:0.5px; }
+  .player-stat { font-family:var(--mono); font-size:13px; font-weight:600; text-align:center; }
+  .stat-k { color:var(--green); }
+  .stat-d { color:var(--red); opacity:0.7; }
+  .slot-empty {
+    padding:7px 10px; font-family:var(--mono); font-size:11px; color:var(--text-muted);
+    letter-spacing:1px; text-align:center; border:1px dashed rgba(25,32,50,0.4); border-radius:2px;
+  }
+
+  /* Roster rounds header (elimination) */
+  .team-rounds { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+  .round-dot {
+    width:10px; height:10px; border-radius:2px; border:1px solid var(--border);
+    background:rgba(6,8,12,0.5); transition:all 0.2s;
+  }
+  .round-dot.won { border-color:rgba(34,197,94,0.4); }
+  .round-dot.won.red { background:var(--red); border-color:var(--red); }
+  .round-dot.won.blue { background:var(--blue); border-color:var(--blue); }
+  .round-label { font-family:var(--mono); font-size:10px; color:var(--text-muted); letter-spacing:1px; margin-left:4px; }
+
+  /* Mode hint */
+  .mode-hint {
+    padding:10px 14px; background:rgba(10,12,18,0.5); border:1px solid var(--border);
+    border-radius:2px; font-family:var(--mono); font-size:11px; color:var(--text-dim);
+    letter-spacing:0.5px; line-height:1.6; transition:all 0.2s;
+  }
+  .mode-hint strong { color:var(--accent); font-weight:600; }
+
+  /* Hidden */
+  .hidden { display:none !important; }
+
+  /* Fade transitions */
+  .fade-in { animation:fadeIn 0.3s ease-out forwards; }
+  .fade-out { animation:fadeOut 0.2s ease-in forwards; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeOut { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-6px); } }
+
+  /* Setting row stagger */
+  .setting { transition:opacity 0.25s, transform 0.25s; }
+
+  /* Weapon card swap */
+  .weapon-card.swap { animation:weaponSwap 0.35s ease-out; }
+  @keyframes weaponSwap {
+    0% { opacity:0.3; transform:translateX(-8px); }
+    100% { opacity:1; transform:translateX(0); }
+  }
+
+  /* Command button press */
+  .hdr-cmd { transition:all 0.2s cubic-bezier(0.4,0,0.2,1); }
+  .hdr-cmd:active { transform:scale(0.93); }
+  .hdr-cmd.cmd-flash { animation:cmdFlash 0.5s ease-out; }
+  @keyframes cmdFlash {
+    0% { filter:brightness(1); }
+    20% { filter:brightness(1.8); }
+    100% { filter:brightness(1); }
+  }
+
+  /* Status pill transition */
+  .status-pill { transition:all 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .status-pill.pill-pop { animation:pillPop 0.4s ease-out; }
+  @keyframes pillPop {
+    0% { transform:scale(1); }
+    40% { transform:scale(1.12); }
+    100% { transform:scale(1); }
+  }
+
+  /* Weapon opt click */
+  .weapon-opt { transition:all 0.2s cubic-bezier(0.4,0,0.2,1); }
+  .weapon-opt:active { transform:scale(0.94); }
+
+  /* Confirm modal */
+  .modal-overlay {
+    position:absolute; inset:0; z-index:100;
+    background:rgba(0,0,0,0); display:flex; align-items:center; justify-content:center;
+    transition:background 0.3s;
+    pointer-events:none;
+  }
+  .modal-overlay.visible {
+    background:rgba(0,0,0,0.75);
+    pointer-events:all;
+  }
+  .modal-box {
+    background:var(--panel-bg); border:1px solid var(--accent); border-radius:3px;
+    padding:32px 40px; max-width:480px; text-align:center;
+    position:relative;
+    transform:scale(0.9) translateY(20px); opacity:0;
+    transition:all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-overlay.visible .modal-box {
+    transform:scale(1) translateY(0); opacity:1;
+  }
+  .modal-box::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:var(--accent); border-radius:3px 3px 0 0;
+  }
+  .modal-icon {
+    font-size:28px; margin-bottom:16px; display:block;
+    color:var(--accent); font-family:var(--mono); font-weight:700;
+  }
+  .modal-title {
+    font-family:var(--mono); font-size:14px; font-weight:700; letter-spacing:2px;
+    text-transform:uppercase; color:var(--text-bright); margin-bottom:12px;
+  }
+  .modal-desc {
+    font-family:var(--mono); font-size:12px; color:var(--text-dim);
+    line-height:1.7; margin-bottom:24px;
+  }
+  .modal-desc strong { color:var(--accent); font-weight:600; }
+  .modal-btns { display:flex; gap:8px; justify-content:center; }
+  .modal-btn {
+    padding:10px 28px; font-family:var(--mono); font-size:11px; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase; border-radius:2px; cursor:pointer;
+    transition:all 0.15s; border:none;
+  }
+  .modal-btn:active { transform:scale(0.97); }
+  .modal-confirm {
+    background:linear-gradient(180deg, rgba(249,115,22,0.2), rgba(249,115,22,0.08));
+    color:var(--accent); border:1px solid rgba(249,115,22,0.3);
+  }
+  .modal-confirm:hover { background:rgba(249,115,22,0.25); }
+  .modal-cancel {
+    background:rgba(10,12,18,0.6); color:var(--text-dim); border:1px solid var(--border);
+  }
+  .modal-cancel:hover { color:var(--text); }
+
+  /* Footer */
+  .footer {
+    display:flex; align-items:center; justify-content:space-between; padding:0 20px;
+    background:var(--panel-bg); border:1px solid var(--border-panel); border-radius:3px;
+    font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--text-muted); text-transform:uppercase;
+  }
+  .footer-group { display:flex; align-items:center; gap:16px; }
+  .footer-dot { width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:0.4; }
+</style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <canvas class="noise" id="noise"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+  <div class="glow-top"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="main">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="logo-area">
+        <img class="logo-img" src="swat.webp" alt="">
+        <div>
+          <div class="logo-title">TRAINING COMMAND</div>
+          <div class="logo-sub">LSPD // Range Control System v4.0</div>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="h-stat"><div class="h-stat-dot red"></div><span class="h-stat-label">Red</span><span class="h-stat-val" id="hdr-red" style="color:var(--red)">3</span></div>
+        <div class="h-sep"></div>
+        <div class="h-stat"><div class="h-stat-dot blue"></div><span class="h-stat-label">Blue</span><span class="h-stat-val" id="hdr-blue" style="color:var(--blue)">3</span></div>
+        <div class="h-sep"></div>
+        <div class="h-stat"><div class="h-stat-dot green"></div><span class="h-stat-label">Ready</span><span class="h-stat-val" id="hdr-ready" style="color:var(--green)">5/6</span></div>
+      </div>
+      <div class="header-spacer"></div>
+      <div class="header-cmds">
+        <div class="hdr-cmd hdr-cmd-start" id="btn-start">Force Start</div>
+        <div class="hdr-cmd hdr-cmd-stop" id="btn-stop">Stop</div>
+        <div class="hdr-cmd hdr-cmd-reset" id="btn-reset">Reset</div>
+      </div>
+      <div class="status-pill pill-standby" id="status-pill">Standby</div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div class="left">
+
+        <!-- MODE PANEL -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-hdr-dot"></div>
+            <span class="panel-hdr-title">Mode</span>
+            <span class="panel-hdr-tag">Config</span>
+          </div>
+          <div class="panel-body">
+            <div class="setting">
+              <span class="s-label">Training</span>
+              <div class="toggle" id="tog-training">
+                <div class="t-btn active-accent" data-val="team">Team CQB</div>
+                <div class="t-btn" data-val="solo">Killhouse</div>
+              </div>
+            </div>
+            <div class="setting" id="setting-gametype">
+              <span class="s-label">Game Type</span>
+              <div class="toggle" id="tog-gametype">
+                <div class="t-btn" data-val="tdm">Deathmatch</div>
+                <div class="t-btn active-accent" data-val="elim">Elimination</div>
+              </div>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="setting">
+              <span class="s-label">Auto Start</span>
+              <div class="toggle" id="tog-autostart">
+                <div class="t-btn active-green" data-val="on">On</div>
+                <div class="t-btn" data-val="off">Off</div>
+              </div>
+            </div>
+            <div class="setting" id="setting-midgame">
+              <span class="s-label">Mid-Game Join</span>
+              <div class="toggle" id="tog-midgame">
+                <div class="t-btn active-green" data-val="on">On</div>
+                <div class="t-btn" data-val="off">Off</div>
+              </div>
+            </div>
+            <div class="setting" id="setting-minplayers">
+              <span class="s-label">Min Players / Team</span>
+              <div class="stepper">
+                <div class="stepper-btn" data-action="dec" data-target="minPlayers">&#8722;</div>
+                <div class="stepper-val" id="val-minPlayers">2</div>
+                <div class="stepper-btn" data-action="inc" data-target="minPlayers">+</div>
+              </div>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="mode-hint" id="mode-hint">
+              <strong>Deathmatch:</strong> Both teams respawn. First to score limit or highest kills when time runs out wins.
+            </div>
+          </div>
+        </div>
+
+        <!-- PARAMETERS PANEL -->
+        <div class="panel" id="panel-params">
+          <div class="panel-hdr">
+            <div class="panel-hdr-dot"></div>
+            <span class="panel-hdr-title">Parameters</span>
+            <span class="panel-hdr-tag" id="params-tag">ELIM</span>
+          </div>
+
+          <!-- TDM params -->
+          <div class="panel-body" id="params-tdm">
+            <div class="setting">
+              <span class="s-label">Score Limit</span>
+              <div class="stepper">
+                <div class="stepper-btn" data-action="dec" data-target="scoreLimit">&#8722;</div>
+                <div class="stepper-val" id="val-scoreLimit">25</div>
+                <div class="stepper-btn" data-action="inc" data-target="scoreLimit">+</div>
+              </div>
+              <span class="s-hint" id="hint-score">First team to 25 kills wins</span>
+            </div>
+            <div class="setting">
+              <span class="s-label">Time Limit</span>
+              <div class="stepper">
+                <div class="stepper-btn" data-action="dec" data-target="timeLimit">&#8722;</div>
+                <div class="stepper-val" id="val-timeLimit">10:00</div>
+                <div class="stepper-btn" data-action="inc" data-target="timeLimit">+</div>
+              </div>
+              <span class="s-hint">Highest score wins if time expires</span>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="setting">
+              <span class="s-label">Respawn Delay</span>
+              <div class="stepper">
+                <div class="stepper-btn" data-action="dec" data-target="respawnDelay">&#8722;</div>
+                <div class="stepper-val" id="val-respawnDelay">3s</div>
+                <div class="stepper-btn" data-action="inc" data-target="respawnDelay">+</div>
+              </div>
+            </div>
+            <div class="setting">
+              <span class="s-label">Friendly Fire</span>
+              <div class="toggle" id="tog-ff-tdm">
+                <div class="t-btn" data-val="on">On</div>
+                <div class="t-btn active-red" data-val="off">Off</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ELIM params -->
+          <div class="panel-body hidden" id="params-elim">
+            <div class="setting">
+              <span class="s-label">Rounds to Win</span>
+              <div class="stepper">
+                <div class="stepper-btn" data-action="dec" data-target="roundsToWin">&#8722;</div>
+                <div class="stepper-val" id="val-roundsToWin">6</div>
+                <div class="stepper-btn" data-action="inc" data-target="roundsToWin">+</div>
+              </div>
+              <span class="s-hint" id="hint-rounds">Best of 11</span>
+            </div>
+            <div class="setting">
+              <span class="s-label">Round Timer</span>
+              <div class="stepper">
+                <div class="stepper-btn" data-action="dec" data-target="roundTimer">&#8722;</div>
+                <div class="stepper-val" id="val-roundTimer">2:00</div>
+                <div class="stepper-btn" data-action="inc" data-target="roundTimer">+</div>
+              </div>
+              <span class="s-hint">Most players alive wins if time expires</span>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="setting">
+              <span class="s-label">Freeze Time</span>
+              <div class="stepper">
+                <div class="stepper-btn" data-action="dec" data-target="freezeTime">&#8722;</div>
+                <div class="stepper-val" id="val-freezeTime">5s</div>
+                <div class="stepper-btn" data-action="inc" data-target="freezeTime">+</div>
+              </div>
+            </div>
+            <div class="setting">
+              <span class="s-label">Friendly Fire</span>
+              <div class="toggle" id="tog-ff-elim">
+                <div class="t-btn" data-val="on">On</div>
+                <div class="t-btn active-red" data-val="off">Off</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOADOUT PANEL -->
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-hdr-dot"></div>
+            <span class="panel-hdr-title">Loadout</span>
+            <span class="panel-hdr-tag">Weapons</span>
+          </div>
+          <div class="panel-body">
+            <div class="setting">
+              <span class="s-label">Weapon Mode</span>
+              <div class="toggle" id="tog-weaponmode">
+                <div class="t-btn active-accent" data-val="standard">Standard</div>
+                <div class="t-btn" data-val="own">Own Guns</div>
+              </div>
+            </div>
+            <div class="panel-divider" id="loadout-div1"></div>
+            <div class="setting" id="setting-preset">
+              <span class="s-label">Preset</span>
+              <div class="weapon-grid" id="weapon-grid">
+                <div class="weapon-opt" data-val="pistols">Pistols</div>
+                <div class="weapon-opt" data-val="smgs">SMGs</div>
+                <div class="weapon-opt active" data-val="rifles">Rifles</div>
+                <div class="weapon-opt" data-val="shotguns">Shotguns</div>
+              </div>
+            </div>
+            <div class="setting" id="setting-weapon-card">
+              <span class="s-label">Active Weapon</span>
+              <div class="weapon-card">
+                <div class="weapon-icon-box" id="weapon-icon">M4</div>
+                <div class="weapon-meta">
+                  <span class="weapon-name" id="weapon-name">M4 Carbine</span>
+                  <span class="weapon-detail" id="weapon-detail">120 Rounds &bull; Standard Issue</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel-divider"></div>
+            <div class="setting">
+              <span class="s-label">Armor</span>
+              <div class="toggle" id="tog-armor">
+                <div class="t-btn active-accent" data-val="vest">Vest</div>
+                <div class="t-btn" data-val="none">None</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ROSTER -->
+      <div class="panel roster-panel">
+        <div class="panel-hdr">
+          <div class="panel-hdr-dot"></div>
+          <span class="panel-hdr-title" id="roster-title">Roster</span>
+          <span class="panel-hdr-tag" id="roster-tag">Live</span>
+        </div>
+        <!-- Team roster -->
+        <div class="roster-body" id="roster-teams">
+          <div class="team-section">
+            <div class="team-hdr">
+              <span class="team-name red">Red Team</span>
+              <span class="team-col-hdr" id="red-col-k">K</span>
+              <span class="team-col-hdr" id="red-col-d">D</span>
+            </div>
+            <div class="team-rounds hidden" id="red-rounds"></div>
+            <div class="player-list" id="red-players"></div>
+          </div>
+          <div class="team-section">
+            <div class="team-hdr">
+              <span class="team-name blue">Blue Team</span>
+              <span class="team-col-hdr" id="blue-col-k">K</span>
+              <span class="team-col-hdr" id="blue-col-d">D</span>
+            </div>
+            <div class="team-rounds hidden" id="blue-rounds"></div>
+            <div class="player-list" id="blue-players"></div>
+          </div>
+        </div>
+        <!-- Solo roster -->
+        <div class="roster-body hidden" id="roster-solo">
+          <div class="team-section" style="flex:1;align-items:center;justify-content:center;">
+            <div class="mode-hint" style="text-align:center;max-width:260px;">
+              <strong>Killhouse</strong><br>
+              Individual timed challenge. No teams — participants listed on entry.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CONFIRM MODAL -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal-box">
+        <span class="modal-icon">&#9888;</span>
+        <div class="modal-title" id="modal-title">Switch Environment</div>
+        <div class="modal-desc" id="modal-desc"></div>
+        <div class="modal-btns">
+          <div class="modal-btn modal-cancel" id="modal-cancel">Cancel</div>
+          <div class="modal-btn modal-confirm" id="modal-confirm">Confirm</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="footer-group">
+        <div class="footer-dot"></div>
+        <span>MRPD // Range Control</span>
+        <span id="footer-entity">Entity: team_train</span>
+        <span id="footer-mode">Mode: TDM</span>
+      </div>
+      <div class="footer-group">
+        <span id="footer-apply" style="color:var(--text-muted);">ESC — Apply &amp; Close</span>
+        <div class="footer-dot"></div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+(function(){
+
+  // -- Noise --
+  var nc = document.getElementById('noise'), nx = nc.getContext('2d');
+  nc.width = 960; nc.height = 540;
+  (function drawNoise(){
+    var img = nx.createImageData(nc.width, nc.height), p = img.data;
+    for(var i = 0; i < p.length; i += 4){ var v = Math.random()*255; p[i]=v; p[i+1]=v; p[i+2]=v; p[i+3]=255; }
+    nx.putImageData(img, 0, 0); requestAnimationFrame(drawNoise);
+  })();
+
+  // -- State --
+  var S = {
+    training: 'team',
+    gameType: 'elim',
+    autoStart: false,
+    minPlayers: 2,
+    scoreLimit: 25,
+    timeLimit: 600,
+    respawnDelay: 3,
+    roundsToWin: 6,
+    roundTimer: 120,
+    freezeTime: 5,
+    friendlyFire: false,
+    weaponMode: 'standard',
+    preset: 'rifles',
+    armor: true,
+    allowMidGameJoin: true
+  };
+
+  var PLAYERS = { red: [], blue: [] };
+  var gamePhase = 'idle';
+
+  var WEAPONS = {
+    pistols:  { icon:'P320', name:'Combat Pistol',  detail:'36 Rounds • Sidearm' },
+    smgs:     { icon:'MP5',  name:'MP5 Submachine', detail:'60 Rounds • Close Range' },
+    rifles:   { icon:'M4',   name:'M4 Carbine',     detail:'120 Rounds • Standard Issue' },
+    shotguns: { icon:'M870', name:'Pump Shotgun',    detail:'16 Rounds • Breaching' }
+  };
+
+  var STEPPER_CFG = {
+    minPlayers:   { min:1,  max:10, step:1 },
+    scoreLimit:   { min:5,  max:100, step:5 },
+    timeLimit:    { min:60, max:1800, step:60 },
+    respawnDelay: { min:0,  max:15, step:1 },
+    roundsToWin:  { min:1,  max:13, step:1 },
+    roundTimer:   { min:30, max:300, step:15 },
+    freezeTime:   { min:0,  max:15, step:1 }
+  };
+
+  // -- NUI communication --
+  var configDirty = false;
+  function markDirty(){
+    if(configDirty) return;
+    configDirty = true;
+    var el = document.getElementById('footer-apply');
+    if(el){ el.style.color = 'var(--accent)'; el.textContent = 'ESC — Apply Changes & Close'; }
+  }
+
+  function pushConfig(){
+    markDirty();
+    fetch('https://prompt_mrpd_scripts/updateConfig', {
+      method: 'POST',
+      body: JSON.stringify({ config: S })
+    });
+  }
+
+  function sendCommand(action){
+    fetch('https://prompt_mrpd_scripts/command', {
+      method: 'POST',
+      body: JSON.stringify({ action: action })
+    });
+  }
+
+  function closeNUI(){
+    fetch('https://prompt_mrpd_scripts/close', { method: 'POST', body: '{}' });
+  }
+
+  // -- Helpers --
+  function $(id){ return document.getElementById(id); }
+  function fmtTime(sec){ var m = Math.floor(sec/60), s = sec%60; return m+':'+(s<10?'0':'')+s; }
+
+  function flash(el){
+    el.classList.add('flash');
+    setTimeout(function(){ el.classList.remove('flash'); }, 400);
+  }
+
+  function animateSwap(hideEl, showEl){
+    if(hideEl && !hideEl.classList.contains('hidden')){
+      hideEl.classList.add('fade-out');
+      setTimeout(function(){
+        hideEl.classList.add('hidden');
+        hideEl.classList.remove('fade-out');
+        if(showEl){
+          showEl.classList.remove('hidden');
+          showEl.classList.add('fade-in');
+          setTimeout(function(){ showEl.classList.remove('fade-in'); }, 300);
+        }
+      }, 200);
+    } else if(showEl){
+      showEl.classList.remove('hidden');
+      showEl.classList.add('fade-in');
+      setTimeout(function(){ showEl.classList.remove('fade-in'); }, 300);
+    }
+  }
+
+  // -- Toggle handler --
+  function initToggle(id, activeClass, onChange){
+    var el = $(id);
+    if(!el) return;
+    el.addEventListener('click', function(e){
+      var btn = e.target.closest('.t-btn');
+      if(!btn) return;
+      var val = btn.dataset.val;
+      el.querySelectorAll('.t-btn').forEach(function(b){
+        b.className = 't-btn';
+      });
+      btn.classList.add(activeClass);
+      flash(btn);
+      if(onChange) onChange(val);
+      pushConfig();
+    });
+  }
+
+  // -- Stepper handler --
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.stepper-btn');
+    if(!btn) return;
+    var key = btn.dataset.target;
+    var cfg = STEPPER_CFG[key];
+    if(!cfg) return;
+    var oldVal = S[key];
+    var dir = btn.dataset.action === 'inc' ? 1 : -1;
+    S[key] = Math.min(cfg.max, Math.max(cfg.min, S[key] + dir * cfg.step));
+    if(S[key] !== oldVal){
+      renderSteppers();
+      var valEl = $('val-' + key);
+      if(valEl){
+        valEl.classList.remove('val-bump');
+        void valEl.offsetWidth;
+        valEl.classList.add('val-bump');
+        setTimeout(function(){ valEl.classList.remove('val-bump'); }, 300);
+      }
+      pushConfig();
+    }
+  });
+
+  // -- Weapon grid --
+  $('weapon-grid').addEventListener('click', function(e){
+    var opt = e.target.closest('.weapon-opt');
+    if(!opt) return;
+    if(opt.dataset.val === S.preset) return;
+    S.preset = opt.dataset.val;
+    flash(opt);
+    renderWeapon();
+    var card = document.querySelector('.weapon-card');
+    if(card){
+      card.classList.remove('swap');
+      void card.offsetWidth;
+      card.classList.add('swap');
+      setTimeout(function(){ card.classList.remove('swap'); }, 350);
+    }
+    pushConfig();
+  });
+
+  // -- Confirm modal --
+  var pendingConfirm = null;
+
+  function showConfirm(title, desc, onConfirm){
+    $('modal-title').textContent = title;
+    $('modal-desc').innerHTML = desc;
+    var overlay = $('modal-overlay');
+    requestAnimationFrame(function(){ overlay.classList.add('visible'); });
+    pendingConfirm = onConfirm;
+  }
+
+  function hideModal(){
+    $('modal-overlay').classList.remove('visible');
+  }
+
+  $('modal-confirm').addEventListener('click', function(){
+    hideModal();
+    if(pendingConfirm) setTimeout(pendingConfirm, 200);
+    pendingConfirm = null;
+  });
+
+  $('modal-cancel').addEventListener('click', function(){
+    hideModal();
+    pendingConfirm = null;
+    // Reset toggle visual back to current state
+    var tog = $('tog-training');
+    tog.querySelectorAll('.t-btn').forEach(function(b){
+      b.className = 't-btn' + (b.dataset.val === S.training ? ' active-accent' : '');
+    });
+  });
+
+  // -- Init toggles --
+  // Training toggle with confirmation
+  $('tog-training').addEventListener('click', function(e){
+    var btn = e.target.closest('.t-btn');
+    if(!btn) return;
+    var val = btn.dataset.val;
+    if(val === S.training) return;
+
+    var toSolo = val === 'solo';
+    var title = toSolo ? 'Switch to Killhouse' : 'Switch to Team CQB';
+    var desc = toSolo
+      ? 'This will <strong>disable the team arena</strong> and <strong>enable the killhouse</strong> environment.<br><br>Entity set <strong>team_train</strong> will be replaced with <strong>solo_train</strong>.'
+      : 'This will <strong>disable the killhouse</strong> and <strong>enable the team arena</strong> environment.<br><br>Entity set <strong>solo_train</strong> will be replaced with <strong>team_train</strong>.';
+
+    // Authoritative UI: don't touch state here. The server validates, then broadcasts
+    // state_update -> sets S.training and re-renders. On denial it sends a notify and
+    // nothing changes, so the panel can never show a switch that didn't happen.
+    showConfirm(title, desc, function(){
+      fetch('https://prompt_mrpd_scripts/setTrainingMode', {
+        method: 'POST',
+        body: JSON.stringify({ mode: val })
+      });
+    });
+  });
+  initToggle('tog-gametype', 'active-accent', function(v){
+    S.gameType = v;
+    renderMode();
+    renderParams();
+    renderRoster();
+  });
+  initToggle('tog-autostart', 'active-green', function(v){
+    S.autoStart = v === 'on';
+  });
+  initToggle('tog-midgame', 'active-green', function(v){
+    S.allowMidGameJoin = v === 'on';
+  });
+  initToggle('tog-weaponmode', 'active-accent', function(v){
+    S.weaponMode = v;
+    renderWeapon();
+  });
+  initToggle('tog-armor', 'active-accent', function(v){
+    S.armor = v === 'vest';
+  });
+  initToggle('tog-ff-tdm', 'active-red', function(v){
+    S.friendlyFire = v === 'on';
+  });
+  initToggle('tog-ff-elim', 'active-red', function(v){
+    S.friendlyFire = v === 'on';
+  });
+
+  // -- Command buttons --
+  function cmdFlash(btnId){
+    var el = $(btnId);
+    el.classList.remove('cmd-flash');
+    void el.offsetWidth;
+    el.classList.add('cmd-flash');
+    setTimeout(function(){ el.classList.remove('cmd-flash'); }, 500);
+  }
+
+  $('btn-start').addEventListener('click', function(){
+    showConfirm('Force Start Match',
+      'This will <strong>immediately start</strong> the match with all currently assigned players.<br><br>Both teams must have at least <strong>1 player</strong>.',
+      function(){
+        sendCommand('start');
+        cmdFlash('btn-start');
+      });
+  });
+  $('btn-stop').addEventListener('click', function(){
+    showConfirm('Stop Match',
+      'This will <strong>immediately end</strong> the current match.<br><br>All progress and scores will be lost.',
+      function(){
+        sendCommand('stop');
+        cmdFlash('btn-stop');
+      });
+  });
+  $('btn-reset').addEventListener('click', function(){
+    sendCommand('reset');
+    cmdFlash('btn-reset');
+  });
+
+  // -- Render functions --
+  function renderMode(){
+    var isTeam = S.training === 'team';
+
+    // Mode panel: hide team-only settings
+    $('setting-gametype').classList.toggle('hidden', !isTeam);
+    $('setting-minplayers').classList.toggle('hidden', !isTeam);
+    $('setting-midgame').classList.toggle('hidden', !isTeam);
+
+    // Parameters panel: hide entirely in solo
+    $('panel-params').classList.toggle('hidden', !isTeam);
+
+    // Roster: animated swap between team and solo views
+    if(isTeam){
+      animateSwap($('roster-solo'), $('roster-teams'));
+    } else {
+      animateSwap($('roster-teams'), $('roster-solo'));
+    }
+    $('roster-title').textContent = isTeam ? 'Roster' : 'Participants';
+
+    // Header stats: hide team counts in solo
+    var stats = document.querySelectorAll('.header-stats .h-stat, .header-stats .h-sep');
+    stats.forEach(function(el){ el.classList.toggle('hidden', !isTeam); });
+
+    // Mode hint
+    if(isTeam){
+      if(S.gameType === 'tdm'){
+        $('mode-hint').innerHTML = '<strong>Deathmatch:</strong> Both teams respawn. First to score limit or highest kills when time runs out wins.';
+      } else {
+        $('mode-hint').innerHTML = '<strong>Elimination:</strong> No respawn. Last team standing wins the round. First to ' + S.roundsToWin + ' round wins takes the match.';
+      }
+    } else {
+      $('mode-hint').innerHTML = '<strong>Killhouse:</strong> Timed target challenge. Individual scoring against the clock.';
+    }
+
+    // Footer
+    $('footer-entity').textContent = 'Entity: ' + (isTeam ? 'team_train' : 'solo_train');
+    $('footer-mode').textContent = 'Mode: ' + (isTeam ? (S.gameType === 'tdm' ? 'TDM' : 'ELIM') : 'SOLO');
+  }
+
+  function renderParams(){
+    var isTdm = S.gameType === 'tdm';
+    var showing = isTdm ? 'params-tdm' : 'params-elim';
+    var hiding = isTdm ? 'params-elim' : 'params-tdm';
+    animateSwap($(hiding), $(showing));
+    $('params-tag').textContent = isTdm ? 'TDM' : 'ELIM';
+    renderSteppers();
+  }
+
+  function renderSteppers(){
+    $('val-minPlayers').textContent = S.minPlayers;
+    $('val-scoreLimit').textContent = S.scoreLimit;
+    $('val-timeLimit').textContent = fmtTime(S.timeLimit);
+    $('val-respawnDelay').textContent = S.respawnDelay + 's';
+    $('val-roundsToWin').textContent = S.roundsToWin;
+    $('val-roundTimer').textContent = fmtTime(S.roundTimer);
+    $('val-freezeTime').textContent = S.freezeTime + 's';
+    $('hint-score').textContent = 'First team to ' + S.scoreLimit + ' kills wins';
+    $('hint-rounds').textContent = 'Best of ' + (S.roundsToWin * 2 - 1);
+  }
+
+  function renderWeapon(){
+    var isStd = S.weaponMode === 'standard';
+    $('setting-preset').classList.toggle('hidden', !isStd);
+    $('setting-weapon-card').classList.toggle('hidden', !isStd);
+    $('loadout-div1').classList.toggle('hidden', !isStd);
+
+    $('weapon-grid').querySelectorAll('.weapon-opt').forEach(function(o){
+      o.classList.toggle('active', o.dataset.val === S.preset);
+    });
+
+    var w = WEAPONS[S.preset];
+    $('weapon-icon').textContent = w.icon;
+    $('weapon-name').textContent = w.name;
+    $('weapon-detail').textContent = w.detail;
+  }
+
+  function renderStatus(){
+    var pill = $('status-pill');
+    var isActive = (gamePhase === 'active' || gamePhase === 'countdown');
+    if(isActive){
+      pill.className = 'status-pill pill-active pill-pop';
+      pill.textContent = gamePhase === 'countdown' ? 'Countdown' : 'Active';
+    } else {
+      pill.className = 'status-pill pill-standby pill-pop';
+      pill.textContent = 'Standby';
+    }
+    setTimeout(function(){ pill.classList.remove('pill-pop'); }, 400);
+  }
+
+  function renderRoster(){
+    var isElim = S.gameType === 'elim';
+
+    // Round dots for elimination
+    var redRounds = $('red-rounds');
+    var blueRounds = $('blue-rounds');
+    if(isElim){
+      redRounds.classList.remove('hidden');
+      blueRounds.classList.remove('hidden');
+      var dotsHtml = '';
+      for(var i = 0; i < S.roundsToWin; i++){
+        dotsHtml += '<div class="round-dot"></div>';
+      }
+      dotsHtml += '<span class="round-label">0 / ' + S.roundsToWin + '</span>';
+      redRounds.innerHTML = dotsHtml;
+      blueRounds.innerHTML = dotsHtml;
+    } else {
+      redRounds.classList.add('hidden');
+      blueRounds.classList.add('hidden');
+    }
+
+    // Player rows
+    renderTeam('red-players', PLAYERS.red);
+    renderTeam('blue-players', PLAYERS.blue);
+
+    // Header stats
+    $('hdr-red').textContent = PLAYERS.red.length;
+    $('hdr-blue').textContent = PLAYERS.blue.length;
+    var readyCount = 0;
+    var total = PLAYERS.red.length + PLAYERS.blue.length;
+    PLAYERS.red.concat(PLAYERS.blue).forEach(function(p){ if(p.ready) readyCount++; });
+    $('hdr-ready').textContent = readyCount + '/' + total;
+  }
+
+  function renderTeam(containerId, players){
+    var html = '';
+    players.forEach(function(p){
+      var dotClass = gamePhase === 'active' ? 'dot-alive' : (p.ready ? 'dot-ready' : 'dot-wait');
+      var kText = (gamePhase === 'active' || p.k > 0 || p.d > 0) ? p.k : '—';
+      var dText = (gamePhase === 'active' || p.k > 0 || p.d > 0) ? p.d : '—';
+      html += '<div class="player-row">'
+        + '<div class="player-info"><div class="player-status-dot ' + dotClass + '"></div>'
+        + '<span class="player-name">' + p.name + '</span></div>'
+        + '<span class="player-stat stat-k">' + kText + '</span>'
+        + '<span class="player-stat stat-d">' + dText + '</span>'
+        + '</div>';
+    });
+    if(players.length < 10){
+      html += '<div class="slot-empty">Awaiting personnel</div>';
+    }
+    $(containerId).innerHTML = html;
+  }
+
+  // -- Toggle visual sync --
+  function updateToggleVisuals(){
+    setToggleActive('tog-training', S.training, 'active-accent');
+    setToggleActive('tog-gametype', S.gameType, 'active-accent');
+    setToggleActive('tog-autostart', S.autoStart ? 'on' : 'off', 'active-green');
+    setToggleActive('tog-midgame', S.allowMidGameJoin ? 'on' : 'off', 'active-green');
+    setToggleActive('tog-weaponmode', S.weaponMode, 'active-accent');
+    setToggleActive('tog-armor', S.armor ? 'vest' : 'none', 'active-accent');
+    setToggleActive('tog-ff-tdm', S.friendlyFire ? 'on' : 'off', 'active-red');
+    setToggleActive('tog-ff-elim', S.friendlyFire ? 'on' : 'off', 'active-red');
+  }
+
+  function setToggleActive(toggleId, activeVal, activeClass){
+    var tog = $(toggleId);
+    if(!tog) return;
+    tog.querySelectorAll('.t-btn').forEach(function(b){
+      b.className = 't-btn' + (b.dataset.val === activeVal ? ' ' + activeClass : '');
+    });
+  }
+
+  // -- Render all --
+  function renderAll(){
+    renderMode();
+    renderParams();
+    renderWeapon();
+    renderStatus();
+    renderRoster();
+    updateToggleVisuals();
+  }
+
+  // -- NUI message handler --
+  window.addEventListener('message', function(e){
+    var msg;
+    try { msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; }
+    catch(err){ return; }
+    if(msg.type === 'open'){
+      if(msg.config){
+        for(var k in msg.config){ if(S.hasOwnProperty(k)) S[k] = msg.config[k]; }
+      }
+      PLAYERS = msg.teams || { red:[], blue:[] };
+      gamePhase = msg.phase || 'idle';
+      renderAll();
+    } else if(msg.type === 'state_update'){
+      if(msg.config){
+        for(var k in msg.config){ if(S.hasOwnProperty(k)) S[k] = msg.config[k]; }
+      }
+      PLAYERS = msg.teams || PLAYERS;
+      gamePhase = msg.phase || gamePhase;
+      renderAll();
+    } else if(msg.type === 'mode_changed'){
+      // Server-confirmed authoritative mode switch; update the layout only, leaving any
+      // other in-progress edits in S untouched.
+      S.training = msg.training;
+      renderAll();
+    }
+  });
+
+  // -- Keyboard handler --
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeNUI();
+  });
+
+  // -- Initial render --
+  renderAll();
+
+})();
+</script>
+</body>
+</html>

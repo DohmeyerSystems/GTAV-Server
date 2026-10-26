@@ -1,0 +1,4 @@
+Hey! If you want to replace the 3d signs with 2d signs that already use our textures from the "prompt_mrpd_changeables.ytd" follow those steps:
+1. Delete "3d_signs" folder from the "prompt_mrpd\stream"
+2. Move "2d_signs" folder into the "prompt_mrpd\stream"
+3. Done

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Texas Hold'em</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="hud.css">
+    <link rel="stylesheet" href="modules/lobby.css">
+    <link rel="stylesheet" href="modules/legend.css">
+    <link rel="stylesheet" href="modules/pot.css">
+    <link rel="stylesheet" href="modules/labels.css">
+    <link rel="stylesheet" href="modules/action.css">
+    <link rel="stylesheet" href="modules/hole.css">
+    <link rel="stylesheet" href="modules/raise.css">
+    <link rel="stylesheet" href="modules/progress.css">
+    <link rel="stylesheet" href="modules/floats.css">
+    <link rel="stylesheet" href="creator.css">
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Immersive HUD Root (new)                   -->
+    <!-- Empty layers populated by hud.js.          -->
+    <!-- Lua drives state via `poker:hudState` etc. -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="hud-root" class="hud-root" style="display:none">
+        <!-- 2D overlay for world-tracked tags above each chair -->
+        <div id="hud-player-labels" class="hud-layer hud-labels"></div>
+
+        <!-- Pot + round indicator, top-center -->
+        <div id="hud-pot-strip" class="hud-layer hud-pot-strip"></div>
+
+        <!-- Lobby card — shows when seated & waiting -->
+        <div id="hud-lobby" class="hud-layer hud-lobby"></div>
+
+        <!-- Legend / keybind hints, bottom-right -->
+        <div id="hud-legend" class="hud-layer hud-legend"></div>
+
+        <!-- Hole cards + peek panel, bottom-right -->
+        <div id="hud-hole-cards" class="hud-layer hud-hole-cards"></div>
+
+        <!-- Action strip (your turn only), bottom-center -->
+        <div id="hud-action-strip" class="hud-layer hud-action-strip"></div>
+
+        <!-- Raise scroll bar, bottom-center above action strip -->
+        <div id="hud-raise-bar" class="hud-layer hud-raise-bar"></div>
+
+        <!-- Your-turn timer progress line, under hole cards -->
+        <div id="hud-progress-line" class="hud-layer hud-progress-line"></div>
+
+        <!-- Float labels anchored per-seat (last-raise amount etc.) -->
+        <div id="hud-floats" class="hud-layer hud-floats"></div>
+
+        <!-- Always-visible help pill, bottom-left. Toggles the legend. -->
+        <button id="hud-help-pill" class="hud-layer hud-help-pill" type="button"></button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Profile Card Overlay                       -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="profile-overlay" style="display:none"></div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Creator Panel (admin only, left side)      -->
+    <!-- Gamified Poker Room Design                 -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="creator-app" style="display:none">
+        <!-- Header -->
+        <div class="creator-header">
+            <div class="creator-header-left">
+                <div class="creator-logo">
+                    <span class="logo-suit">&#9824;</span>
+                    <span class="logo-suit">&#9829;</span>
+                    <span class="logo-suit">&#9830;</span>
+                    <span class="logo-suit">&#9827;</span>
+                </div>
+                <div class="creator-header-text">
+                    <h2>Table Manager</h2>
+                    <span class="creator-subtitle">Poker Room Setup</span>
+                </div>
+            </div>
+            <button class="creator-close" onclick="window._creatorClose()">&times;</button>
+        </div>
+
+        <!-- Nav Bar -->
+        <div class="creator-nav">
+            <button class="creator-nav-btn active" data-tab="list" onclick="window._creatorSwitchTab('list')">
+                <span class="nav-icon">&#9776;</span> Tables
+            </button>
+            <button class="creator-nav-btn" data-tab="create" onclick="window._creatorSwitchTab('create')">
+                <span class="nav-icon">&#10010;</span> Create
+            </button>
+        </div>
+
+        <!-- ── List View ─────────────────────── -->
+        <div class="creator-panel" id="creator-list">
+            <div id="creator-table-list"></div>
+            <div class="creator-empty" id="creator-empty">
+                <div class="empty-icon">&#9830;</div>
+                <div class="empty-text">No tables configured</div>
+                <div class="empty-hint">Create your first poker table to get started</div>
+            </div>
+            <button class="creator-new-btn" onclick="window._creatorSwitchTab('create')">
+                <span class="new-btn-icon">&#10010;</span> New Table
+            </button>
+        </div>
+
+        <!-- ── Mode Selection View ───────────── -->
+        <div class="creator-panel" id="creator-mode-select" style="display:none">
+            <div class="step-indicator">
+                <div class="step active">1</div>
+                <div class="step-line"></div>
+                <div class="step">2</div>
+                <div class="step-line"></div>
+                <div class="step">3</div>
+            </div>
+            <div class="step-title">Choose Setup Method</div>
+            <div class="mode-card-container">
+                <div class="mode-card" onclick="window._creatorSelectMode('existing')">
+                    <div class="mode-card-icon">&#9678;</div>
+                    <div class="mode-card-name">Use Existing Props</div>
+                    <div class="mode-card-desc">Mark table &amp; chairs already placed in the world</div>
+                    <div class="mode-card-arrow">&#8250;</div>
+                </div>
+                <div class="mode-card" onclick="window._creatorSelectMode('spawn')">
+                    <div class="mode-card-icon">&#10010;</div>
+                    <div class="mode-card-name">Spawn New Table</div>
+                    <div class="mode-card-desc">Place new table &amp; chair props from scratch</div>
+                    <div class="mode-card-arrow">&#8250;</div>
+                </div>
+            </div>
+            <button class="btn btn-back" onclick="window._creatorSwitchTab('list')">&#8249; Back to Tables</button>
+        </div>
+
+        <!-- ── Table Style Selector (carousel) ── -->
+        <div class="creator-panel" id="creator-style-select" style="display:none">
+            <div class="step-indicator">
+                <div class="step done">&#10003;</div>
+                <div class="step-line active"></div>
+                <div class="step active">2</div>
+                <div class="step-line"></div>
+                <div class="step">3</div>
+            </div>
+            <div class="step-title">Choose Table Style</div>
+            <div class="style-carousel" id="style-carousel">
+                <!-- Populated by JS from Config.TableStyles -->
+            </div>
+            <div class="carousel-dots" id="carousel-dots"></div>
+            <button class="btn btn-back" onclick="window._creatorBackToMode()">&#8249; Back</button>
+        </div>
+
+        <!-- ── Create / Edit View ────────────── -->
+        <div class="creator-panel" id="creator-create" style="display:none">
+            <div class="creator-form-scroll">
+            <div class="step-indicator" id="creator-step-indicator">
+                <div class="step done">&#10003;</div>
+                <div class="step-line active"></div>
+                <div class="step done">&#10003;</div>
+                <div class="step-line active"></div>
+                <div class="step active">3</div>
+            </div>
+            <div class="creator-form-title" id="creator-form-title">Configure Table</div>
+            <div class="creator-mode-badge" id="creator-mode-badge" style="display:none"></div>
+            <div class="creator-style-badge" id="creator-style-badge" style="display:none"></div>
+
+            <!-- Name -->
+            <div class="form-group">
+                <label>Table Name</label>
+                <input type="text" id="creator-name" placeholder="e.g. VIP Table" maxlength="32">
+            </div>
+
+            <div class="form-divider"></div>
+            <div class="form-section-label">
+                <span class="section-icon">&#9873;</span> Setup
+            </div>
+
+            <!-- Table + Chair visual cards -->
+            <div class="setup-cards">
+                <!-- Table Card -->
+                <div class="setup-card" id="setup-card-table" onclick="window._creatorStartMarkTable()">
+                    <div class="setup-card-state" id="setup-card-table-state">
+                        <div class="setup-card-icon">&#9678;</div>
+                    </div>
+                    <div class="setup-card-body">
+                        <div class="setup-card-title">Table</div>
+                        <div class="setup-card-status" id="setup-card-table-status">Not set</div>
+                    </div>
+                    <div class="setup-card-action" id="setup-card-table-action">
+                        <span class="setup-arrow">&#8250;</span>
+                    </div>
+                </div>
+
+                <!-- Chairs Card -->
+                <div class="setup-card" id="setup-card-chairs" onclick="window._creatorStartMarkChairs()">
+                    <div class="setup-card-state" id="setup-card-chairs-state">
+                        <div class="setup-card-icon">&#9906;</div>
+                    </div>
+                    <div class="setup-card-body">
+                        <div class="setup-card-title">Chairs</div>
+                        <div class="setup-card-status" id="setup-card-chairs-status">2&ndash;8 required</div>
+                        <div class="chair-dots" id="chair-dots"></div>
+                    </div>
+                    <div class="setup-card-action" id="setup-card-chairs-action">
+                        <span class="setup-arrow">&#8250;</span>
+                    </div>
+                </div>
+
+                <!-- Expandable chair details (hidden by default) -->
+                <div class="chair-details" id="chair-details" style="display:none">
+                    <div id="creator-chair-list"></div>
+                </div>
+            </div>
+
+            <div class="form-divider"></div>
+            <div class="form-section-label">
+                <span class="section-icon">&#9881;</span> Game Rules
+            </div>
+
+            <!-- Blinds -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Small Blind</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="creator-sb" value="25" min="1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Big Blind</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="creator-bb" value="50" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buy-in -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Min Buy-in</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="creator-buyin-min-input" value="500" min="1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Max Buy-in</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="creator-buyin-max-input" value="5000" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rebuy -->
+            <div class="form-group">
+                <label class="toggle-label">
+                    <span class="toggle-text">Allow Rebuy</span>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="creator-rebuy" checked>
+                        <span class="toggle-slider"></span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-divider"></div>
+            <div class="form-section-label">
+                <span class="section-icon">&#36;</span> Economy
+            </div>
+
+            <!-- Currency Mode -->
+            <div class="form-group">
+                <label>Currency Mode</label>
+                <select id="creator-currency-mode" class="creator-select">
+                    <option value="auto">Auto (server default)</option>
+                    <option value="free">Free Play</option>
+                    <option value="money">Money</option>
+                    <option value="casino_chips">Casino Chips</option>
+                </select>
+            </div>
+
+            <!-- Steps -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Buy-in Step</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="creator-buyin-step" value="500" min="0" step="50">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Bet Step</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="creator-bet-step" value="50" min="0" step="10">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation hint -->
+            <p class="form-hint form-error" id="creator-save-hint" style="display:none;"></p>
+            </div><!-- /creator-form-scroll -->
+
+            <!-- Actions (pinned at bottom) -->
+            <div class="creator-form-actions">
+                <button class="btn btn-save-gold" id="btn-creator-save" onclick="window._creatorSave()" disabled>
+                    <span class="save-icon">&#9830;</span> Save Table
+                </button>
+                <button class="btn btn-back" onclick="window._creatorCancelCreate()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Confirm Dialog -->
+        <div class="creator-confirm-overlay" id="creator-confirm" style="display:none">
+            <div class="creator-confirm-box">
+                <div class="confirm-icon">&#9888;</div>
+                <h3 id="creator-confirm-title">Confirm</h3>
+                <p id="creator-confirm-msg">Are you sure?</p>
+                <div class="creator-confirm-actions">
+                    <button class="btn-confirm-yes" onclick="window._creatorConfirmYes()">Delete</button>
+                    <button class="btn-confirm-no" onclick="window._creatorConfirmNo()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="poker-app" style="display:none">
+
+        <!-- Table Info / Lobby View -->
+        <div id="table-info" class="table-info" style="display:none">
+            <div class="table-info-header">
+                <span class="table-info-icon">&#9830;</span>
+                <h2>Texas Hold'em</h2>
+            </div>
+            <div class="table-info-details">
+                <div class="info-row"><span class="info-label">Table</span><span id="info-table-name" class="info-value">--</span></div>
+                <div class="info-row"><span class="info-label">Blinds</span><span id="info-blinds" class="info-value">--</span></div>
+                <div class="info-row"><span class="info-label">Buy-in</span><span id="info-buyin" class="info-value">--</span></div>
+                <div class="info-row"><span class="info-label">Players</span><span id="info-players" class="info-value">--</span></div>
+            </div>
+            <div class="table-info-actions">
+                <button class="btn btn-gold" onclick="onJoinTable()">Sit Down</button>
+                <button class="btn btn-secondary" onclick="sendToGame('leaveTable', {})">Leave</button>
+            </div>
+        </div>
+
+        <!-- Buy-in Dialog -->
+        <div id="buyin-dialog" class="buyin-dialog" style="display:none">
+            <div class="buyin-content">
+                <h3>Buy In</h3>
+                <p class="buyin-range">Range: $<span id="buyin-min">0</span> - $<span id="buyin-max">0</span></p>
+                <div class="buyin-input-group">
+                    <button class="btn btn-small btn-secondary" onclick="setBuyinMin()">Min</button>
+                    <input type="range" id="buyin-slider" class="buyin-slider" oninput="onBuyinSlider(this.value)">
+                    <input type="number" id="buyin-amount" class="buyin-amount-input" oninput="onBuyinInput(this.value)">
+                    <button class="btn btn-small btn-secondary" onclick="setBuyinMax()">Max</button>
+                </div>
+                <div class="buyin-actions">
+                    <button class="btn btn-gold" onclick="confirmBuyin()">Confirm</button>
+                    <button class="btn btn-secondary" onclick="closeBuyin()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Game View -->
+        <div id="game-view" class="game-view">
+            <!-- Header -->
+            <div class="game-header">
+                <div class="game-title">
+                    <span class="title-diamond">&#9830;</span>
+                    Texas Hold'em
+                </div>
+                <div class="game-phase" id="game-phase"></div>
+                <button class="btn-leave" onclick="sendToGame('leaveTable', {})" title="Leave Table">&times;</button>
+            </div>
+
+            <!-- Poker Table -->
+            <div class="poker-table-container">
+                <div class="poker-table">
+                    <!-- Player Seats: 8 seats around the table -->
+                    <div class="player-seat seat-0" id="seat-0"></div>
+                    <div class="player-seat seat-1" id="seat-1"></div>
+                    <div class="player-seat seat-2" id="seat-2"></div>
+                    <div class="player-seat seat-3" id="seat-3"></div>
+                    <div class="player-seat seat-4" id="seat-4"></div>
+                    <div class="player-seat seat-5" id="seat-5"></div>
+                    <div class="player-seat seat-6" id="seat-6"></div>
+                    <div class="player-seat seat-7" id="seat-7"></div>
+
+                    <!-- Pot Display -->
+                    <div class="pot-display" id="pot-display">
+                        <span class="pot-label">POT</span>
+                        <span class="pot-amount" id="pot-amount">$0</span>
+                    </div>
+
+                    <!-- Community Cards -->
+                    <div class="community-cards" id="community-cards">
+                        <div class="card-slot" id="cc-0"></div>
+                        <div class="card-slot" id="cc-1"></div>
+                        <div class="card-slot" id="cc-2"></div>
+                        <div class="card-slot" id="cc-3"></div>
+                        <div class="card-slot" id="cc-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player's Hand -->
+            <div class="player-hand" id="player-hand">
+                <div class="hand-card" id="hand-0"></div>
+                <div class="hand-card" id="hand-1"></div>
+            </div>
+
+            <!-- Ready Button (IDLE phase) -->
+            <div style="text-align:center; padding: 6px 0;">
+                <button class="btn btn-gold" id="btn-ready" onclick="toggleReady()" style="display:none; padding: 8px 24px; font-size: 12px;">
+                    Ready
+                </button>
+            </div>
+
+            <!-- Action Panel -->
+            <div class="action-panel" id="action-panel" style="display:none">
+                <div class="action-buttons">
+                    <button class="btn btn-fold" id="btn-fold" onclick="doAction('fold')">Fold</button>
+                    <button class="btn btn-check" id="btn-check" onclick="doAction('check')" style="display:none">Check</button>
+                    <button class="btn btn-call" id="btn-call" onclick="doAction('call')" style="display:none">
+                        Call <span id="call-amount"></span>
+                    </button>
+                    <button class="btn btn-raise" id="btn-raise" onclick="doAction('raise')" style="display:none">
+                        Raise <span id="raise-display-amount"></span>
+                    </button>
+                </div>
+                <div class="raise-controls" id="raise-controls" style="display:none">
+                    <button class="btn btn-small btn-secondary" onclick="setRaiseMin()">Min</button>
+                    <input type="range" id="raise-slider" class="raise-slider" oninput="onRaiseSlider(this.value)">
+                    <input type="number" id="raise-input" class="raise-input" oninput="onRaiseInput(this.value)">
+                    <button class="btn btn-small btn-secondary" onclick="setRaiseMax()">Max</button>
+                </div>
+                <!-- Timer Bar -->
+                <div class="timer-bar-container">
+                    <div class="timer-bar" id="timer-bar"></div>
+                </div>
+            </div>
+
+            <!-- Result Overlay -->
+            <div class="result-overlay" id="result-overlay" style="display:none">
+                <div class="result-content">
+                    <h3 class="result-title">Winner!</h3>
+                    <div class="result-winners" id="result-winners"></div>
+                    <button class="btn btn-gold result-dismiss" onclick="dismissResults()">Continue</button>
+                </div>
+            </div>
+
+            <!-- Notification -->
+            <div class="notification" id="notification" style="display:none"></div>
+        </div>
+    </div>
+
+    <!-- Mock Test Panel (browser only) -->
+    <div id="mock-panel" style="display:none">
+        <div class="mock-toggle" onclick="toggleMockPanel()">&#9881; Test</div>
+        <div class="mock-body" id="mock-body">
+            <h3>Mock Controls</h3>
+
+            <div class="mock-section">
+                <h4>Visibility</h4>
+                <button onclick="mockShow()">Show UI</button>
+                <button onclick="mockHide()">Hide UI</button>
+            </div>
+
+            <div class="mock-section">
+                <h4>Table Info</h4>
+                <button onclick="mockTableInfo()">Show Lobby</button>
+                <button onclick="mockBuyin()">Buy-in Dialog</button>
+            </div>
+
+            <div class="mock-section">
+                <h4>Game Phase</h4>
+                <button onclick="mockPhase('STARTING')">Starting</button>
+                <button onclick="mockPhase('DEALING')">Dealing</button>
+                <button onclick="mockPhase('PREFLOP')">Preflop</button>
+                <button onclick="mockPhase('FLOP')">Flop</button>
+                <button onclick="mockPhase('TURN')">Turn</button>
+                <button onclick="mockPhase('RIVER')">River</button>
+                <button onclick="mockPhase('SHOWDOWN')">Showdown</button>
+                <button onclick="mockPhase('ROUND_END')">Round End</button>
+            </div>
+
+            <div class="mock-section">
+                <h4>Cards</h4>
+                <button onclick="mockDealHand()">Deal Hand</button>
+                <button onclick="mockClearHand()">Clear Hand</button>
+                <button onclick="mockDealFlop()">Deal Flop</button>
+                <button onclick="mockDealTurn()">Deal Turn</button>
+                <button onclick="mockDealRiver()">Deal River</button>
+            </div>
+
+            <div class="mock-section">
+                <h4>Players</h4>
+                <button onclick="mockAddPlayers(3)">3 Players</button>
+                <button onclick="mockAddPlayers(5)">5 Players</button>
+                <button onclick="mockAddPlayers(8)">8 Players</button>
+                <button onclick="mockClearPlayers()">Clear Players</button>
+            </div>
+
+            <div class="mock-section">
+                <h4>Actions</h4>
+                <button onclick="mockYourTurn('all')">Your Turn (All)</button>
+                <button onclick="mockYourTurn('fold-call')">Turn (Fold/Call)</button>
+                <button onclick="mockYourTurn('check')">Turn (Check)</button>
+                <button onclick="mockPlayerActed()">Player Acted</button>
+            </div>
+
+            <div class="mock-section">
+                <h4>Results</h4>
+                <button onclick="mockRoundEnd()">Show Winner</button>
+                <button onclick="mockRoundEndMulti()">Multi Winner</button>
+            </div>
+
+            <div class="mock-section">
+                <h4>Auto Play</h4>
+                <button onclick="mockAutoPlay()">Run Full Hand</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="creator.js"></script>
+    <script src="script.js"></script>
+    <script src="hud.js"></script>
+    <script src="modules/lobby.js"></script>
+    <script src="modules/legend.js"></script>
+    <script src="modules/pot.js"></script>
+    <script src="modules/labels.js"></script>
+    <script src="modules/action.js"></script>
+    <script src="modules/hole.js"></script>
+    <script src="modules/raise.js"></script>
+    <script src="modules/progress.js"></script>
+    <script src="modules/floats.js"></script>
+    <script src="profile.js"></script>
+</body>
+</html>

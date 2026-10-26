@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>anim_core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap" rel="stylesheet" />
+<!-- React training/ring HUD assets (this page is the single ui_page) -->
+<link rel="stylesheet" crossorigin href="../web/assets/index-DRRrrK7X.css">
+<!-- Builder assets last so the transparent body wins over any HUD reset -->
+<link rel="stylesheet" href="fa/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- React training/ring HUD mounts here (always present, its own overlay) -->
+<div id="root"></div>
+
+<!-- Gym Builder panel — hidden until /gymcreator sends {action:'open'} -->
+<div id="gbApp" class="gb-app hidden">
+  <div class="window">
+    <div class="titlebar">
+      <div class="logo"><i class="fa-solid fa-dumbbell"></i></div>
+      <div class="title-txt"><b>GYM BUILDER</b><span>anim_core</span></div>
+      <div class="spacer"></div>
+      <button class="x-btn" onclick="post('gb:close')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <div class="body">
+      <div class="rail">
+        <div class="rail-top">
+          <div class="search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+            <input id="searchInput" placeholder="Search locations…" oninput="onSearch(this.value)"/>
+          </div>
+          <button class="new-btn" onclick="openCreate()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            New Group
+          </button>
+        </div>
+        <div class="rail-list" id="rail"></div>
+      </div>
+      <div class="detail"><div class="detail-inner" id="detail"></div></div>
+    </div>
+
+    <!-- machine picker -->
+    <div class="overlay" id="pickerOverlay">
+      <div class="modal">
+        <div class="modal-h"><b>Add equipment</b>
+          <button class="x-btn" onclick="closeOverlay('pickerOverlay')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div class="modal-b"><div class="grid" id="pickerGrid"></div></div>
+      </div>
+    </div>
+
+    <!-- create -->
+    <div class="overlay" id="createOverlay">
+      <div class="modal">
+        <div class="modal-h"><b>New group</b>
+          <button class="x-btn" onclick="closeOverlay('createOverlay')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div class="modal-b">
+          <div class="field"><label>Group name</label><input id="createName" placeholder="Vespucci Beach Gym"/></div>
+          <div class="form-toggle"><div class="toggle-txt"><b>Members only</b><span>Only gym members can use it</span></div><div class="switch" id="createMembers" onclick="this.classList.toggle('on')"></div></div>
+          <div class="form-toggle"><div class="toggle-txt"><b>Map blip</b><span>Show a blip on the map</span></div><div class="switch on" id="createBlip" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="modal-f">
+          <button class="btn" onclick="closeOverlay('createOverlay')">Cancel</button>
+          <button class="btn primary" onclick="submitCreate()">Create &amp; place</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Buff HUD: always mounted, empty until the client sends buffs -->
+<div id="buffHud" class="buff-hud top-right"></div>
+
+<!-- Supplement shop overlay (2D fallback for the hologram; same page as the DUI) -->
+<iframe id="shopFrame" class="shop-frame hidden" src="../web_shop/index.html" title="shop"></iframe>
+
+<!-- React HUD bundle -->
+<script type="module" crossorigin src="../web/assets/index-Di9hXlpL.js"></script>
+<!-- Builder logic -->
+<script src="app.js"></script>
+</body>
+</html>

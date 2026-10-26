@@ -1,0 +1,82 @@
+<!-- Stat row -->
+<div class="grid grid-cols-4 gap-4 reveal" style="animation-delay:.05s;">
+  <div class="stat-card">
+    <div class="lbl"><i data-lucide="users-round" class="w-3.5 h-3.5"></i> Total roster</div>
+    <div class="val tnum" data-bind="total">—</div>
+    <div class="sub">QBCore.Players · job.type=='leo'</div>
+  </div>
+  <div class="stat-card">
+    <div class="lbl"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[color:var(--green)]"></i> On duty now</div>
+    <div class="val tnum text-[color:var(--green)]" data-bind="onDuty">—</div>
+    <div class="sub">police:GetDutyPlayers</div>
+  </div>
+  <div class="stat-card">
+    <div class="lbl"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[color:var(--blue)]"></i> Patrolling</div>
+    <div class="val tnum" data-bind="patrolling">—</div>
+    <div class="sub">on-duty · away from station</div>
+  </div>
+  <div class="stat-card">
+    <div class="lbl"><i data-lucide="moon" class="w-3.5 h-3.5"></i> Off duty</div>
+    <div class="val tnum text-[color:var(--text-2)]" data-bind="offDuty">—</div>
+    <div class="sub">roster − on-duty count</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="reveal flex items-center gap-2" style="animation-delay:.08s;">
+  <span class="text-[11px] uppercase tracking-[.08em] text-[color:var(--text-3)] mr-1">Filter</span>
+  <div class="chip active" data-filter="all"><i data-lucide="list"></i> All grades</div>
+  <div class="chip" data-filter="onduty"><i data-lucide="circle"></i> On duty only</div>
+  <div class="chip" data-filter="patrol"><i data-lucide="circle-dot"></i> Patrolling</div>
+  <div class="ml-auto flex items-center gap-2">
+    <span class="text-[11px] text-[color:var(--text-3)]">Sort:</span>
+    <div class="chip"><i data-lucide="arrow-down-narrow-wide"></i> Grade desc</div>
+  </div>
+</div>
+
+<!-- Roster (grouped by grade) -->
+<div class="card reveal" style="animation-delay:.12s;" data-bind="roster">
+  <div class="px-4 py-12 text-center text-[12px] text-[color:var(--text-3)]">Loading roster...</div>
+</div>
+
+<!-- Footer info strip -->
+<div class="card">
+  <div class="px-4 py-3 flex items-center justify-between text-[11px] text-[color:var(--text-3)]">
+    <div class="flex items-center gap-4">
+      <span><i data-lucide="info" class="w-3 h-3 inline mr-1"></i>Click any row → officer profile (callsign · grade change · fire)</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span>Live · push from QBCore:Client:OnPlayerUpdated</span>
+    </div>
+  </div>
+</div>
+
+<!-- Rank-group template (cloned per grade tier) -->
+<template id="tpl-rank-group">
+  <div class="rank-head" style="margin-top:8px;">
+    <i data-lucide="" data-bind="rank-icon"></i>
+    <span class="name" data-bind="rank-name">—</span>
+    <span class="gradenum" data-bind="rank-grade">—</span>
+    <span class="count" data-bind="rank-count">—</span>
+  </div>
+  <div class="col-head">
+    <div></div><div>Officer</div><div>Citizen ID</div><div>Callsign</div><div>Duty</div><div>Last seen</div><div></div>
+  </div>
+  <div data-bind="rank-rows"></div>
+</template>
+
+<!-- Officer-row template -->
+<template id="tpl-off-row">
+  <div class="off-row">
+    <div class="avatar" data-bind="avatar">—<span class="dot" data-bind="dot"></span></div>
+    <div>
+      <div class="name" data-bind="name">—</div>
+      <div class="sub" data-bind="sub">—</div>
+    </div>
+    <div class="field mono" data-bind="cid">—</div>
+    <div class="field mono" data-bind="callsign">—</div>
+    <div data-bind="duty-pill"><span class="pill pill-ghost text-[10px]">—</span></div>
+    <div class="field" data-bind="lastseen">—</div>
+    <i data-lucide="chevron-right" class="w-4 h-4 text-[color:var(--text-3)]"></i>
+  </div>
+</template>

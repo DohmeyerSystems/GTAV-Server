@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Logistics Corp</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sw: 250px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+  --bg: #141414;
+  --sb: #0a0a0a;
+  --accent: #d97706;
+  --text: #c4c4c4;
+  --muted: #777;
+  --heading: #e5e5e5;
+  --border: #2a2a2a;
+  --cfg-bg: #1a1a1a;
+}
+body { font-family: var(--font); font-size: 14px; line-height: 1.6; color: var(--text); background: var(--bg); }
+
+/* Sidebar */
+.sidebar {
+  position: fixed; top: 0; left: 0; width: var(--sw); height: 100vh;
+  background: var(--sb); display: flex; flex-direction: column; z-index: 100;
+}
+.sb-brand { padding: 18px 18px 14px; font-size: 14px; font-weight: 600; color: #fff; letter-spacing: -0.2px; border-bottom: 1px solid #1a1a1a; }
+.sb-nav { flex: 1; overflow-y: auto; padding: 10px 0; }
+.sb-nav::-webkit-scrollbar { width: 3px; }
+.sb-nav::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+.nav-grp { margin-bottom: 6px; }
+.nav-lbl { padding: 8px 18px 3px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #555; }
+.nav-a { display: block; padding: 5px 18px; color: #777; text-decoration: none; font-size: 13px; border-left: 2px solid transparent; transition: all .12s; }
+.nav-a:hover { color: #bbb; background: rgba(255,255,255,.03); }
+.nav-a.active { color: #fff; border-left-color: var(--accent); }
+.sb-actions { padding: 14px; border-top: 1px solid #1a1a1a; display: flex; flex-direction: column; gap: 6px; }
+.sb-actions .row { display: flex; gap: 6px; }
+
+/* Main */
+main { margin-left: var(--sw); padding: 36px 50px; max-width: calc(var(--sw) + 860px); }
+/* Doc sections */
+.section { margin-bottom: 36px; }
+.section h2 { font-size: 18px; font-weight: 600; color: var(--heading); margin-bottom: 14px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+.section h3 { font-size: 15px; font-weight: 600; color: var(--heading); margin: 20px 0 6px; }
+.section p { margin-bottom: 10px; line-height: 1.7; }
+.section ul, .section ol { margin: 0 0 10px 22px; }
+.section li { margin-bottom: 3px; }
+
+/* Config module sections */
+.section.has-fields { border: 1px solid var(--border); border-radius: 4px; background: var(--cfg-bg); padding: 0; overflow: hidden; }
+.section.has-fields h2 { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; display: flex; align-items: center; background: #1a1a1a; font-size: 14px; }
+.section.has-fields h2 .chevron { margin-right: 10px; font-size: 9px; color: var(--muted); transition: transform .2s; flex-shrink: 0; display: inline-block; }
+.section.has-fields h2:hover { background: #1e1e1e; }
+.h2-badge { font-size: 10px; font-weight: 600; letter-spacing: .5px; padding: 2px 8px; border-radius: 2px; margin-left: 10px; flex-shrink: 0; }
+.h2-badge.on { background: rgba(34,197,94,.15); color: #22c55e; }
+.h2-badge.off { background: rgba(255,255,255,.06); color: #555; }
+.section.has-fields.collapsed h2 { border-bottom-color: transparent; }
+.section.has-fields.collapsed h2 .chevron { transform: rotate(-90deg); }
+.section.has-fields .sec-desc { padding: 12px 18px 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.section.has-fields .sec-body { padding: 0 18px 18px; }
+
+/* Config group inside module */
+.cfg { background: transparent; border: none; border-radius: 0; padding: 14px 0 0; margin: 0; }
+.fld { margin-bottom: 18px; }
+.fld:last-child { margin-bottom: 0; }
+.fld-l { display: block; font-size: 13px; font-weight: 500; color: var(--heading); margin-bottom: 1px; }
+.fld-d { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.fld-h3 { font-size: 14px; font-weight: 600; color: var(--heading); margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.fld-h3:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
+/* Inputs */
+input[type="text"], input[type="number"], select, textarea {
+  font-family: var(--font); font-size: 13px; padding: 6px 9px;
+  border: 1px solid #333; border-radius: 2px; background: #1e1e1e; color: var(--text); transition: border-color .12s;
+}
+input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+input[type="number"] { width: 90px; }
+input[type="text"] { width: 240px; }
+input[type="text"].wide { width: 100%; }
+select { width: 180px; }
+textarea { width: 100%; min-height: 100px; font-family: var(--mono); font-size: 12px; resize: vertical; }
+
+/* Toggle */
+.tog-wrap { display: flex; align-items: center; gap: 8px; }
+.tog {
+  appearance: none; -webkit-appearance: none; width: 34px; height: 18px;
+  border-radius: 9px; background: #444; position: relative; cursor: pointer;
+  transition: background .15s; border: none; flex-shrink: 0;
+}
+.tog:checked { background: var(--accent); }
+.tog::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: #fff; transition: transform .15s;
+}
+.tog:checked::after { transform: translateX(16px); }
+
+/* Tables */
+.dtbl { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12px; }
+.dtbl th { text-align: left; padding: 5px 6px; font-weight: 500; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .3px; }
+.dtbl td { padding: 3px 4px; border-bottom: 1px solid #222; }
+.dtbl td input { width: 100%; padding: 3px 5px; font-size: 12px; font-family: var(--mono); border: 1px solid transparent; background: transparent; color: var(--text); }
+.dtbl td input:focus { border-color: #444; background: #1e1e1e; }
+.dtbl td input.lbl-input { font-family: var(--font); }
+.dtbl tr:hover td { background: rgba(255,255,255,.02); }
+
+/* Buttons */
+.btn { font-family: var(--font); font-size: 12px; padding: 7px 14px; border: none; border-radius: 2px; cursor: pointer; transition: all .12s; font-weight: 500; }
+.btn-p { background: #e5e5e5; color: #111; }
+.btn-p:hover { background: #ccc; }
+.btn-s { background: transparent; color: #aaa; border: 1px solid #333; }
+.btn-s:hover { border-color: #666; color: #ccc; }
+.btn-add { font-size: 11px; padding: 3px 10px; background: transparent; border: 1px dashed var(--border); color: var(--muted); cursor: pointer; margin-top: 6px; font-family: var(--font); border-radius: 2px; }
+.btn-add:hover { border-color: var(--accent); color: var(--accent); }
+.btn-rm { font-size: 10px; padding: 1px 6px; background: transparent; border: none; color: #c00; cursor: pointer; opacity: .4; font-family: var(--font); }
+.btn-rm:hover { opacity: 1; }
+
+/* Code */
+code { font-family: var(--mono); font-size: 12px; background: #1e1e1e; padding: 1px 4px; border-radius: 2px; color: #ccc; }
+pre { background: #1e1e1e; border: 1px solid var(--border); border-radius: 2px; padding: 10px 14px; overflow-x: auto; margin: 10px 0; color: #ccc; }
+pre code { background: none; padding: 0; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+.tab { padding: 6px 14px; font-size: 12px; cursor: pointer; border: none; background: none; color: var(--muted); border-bottom: 2px solid transparent; font-family: var(--font); transition: all .12s; }
+.tab.active { color: var(--heading); border-bottom-color: var(--accent); }
+.tab:hover:not(.active) { color: var(--text); }
+.tab-c { display: none; }
+.tab-c.active { display: block; }
+
+/* Toast */
+.toast { position: fixed; bottom: 18px; right: 18px; background: #e5e5e5; color: #111; padding: 8px 18px; border-radius: 2px; font-size: 12px; opacity: 0; transform: translateY(8px); transition: all .25s; z-index: 1000; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Load banner */
+.load-banner { text-align: center; padding: 60px 40px; margin: 40px 0; border: 1px solid var(--border); border-radius: 3px; background: var(--cfg-bg); }
+.load-banner h3 { font-size: 16px; font-weight: 600; color: var(--heading); margin-bottom: 8px; }
+.load-banner p { font-size: 13px; color: var(--muted); margin-bottom: 16px; max-width: 420px; margin-left: auto; margin-right: auto; }
+.load-banner .btn-load { font-family: var(--font); font-size: 13px; padding: 10px 24px; background: var(--accent); color: #fff; border: none; border-radius: 2px; cursor: pointer; font-weight: 500; }
+.load-banner .btn-load:hover { background: #b45309; }
+.load-banner .btn-skip { font-family: var(--font); font-size: 12px; padding: 6px 16px; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 2px; cursor: pointer; margin-left: 8px; }
+.load-banner .btn-skip:hover { border-color: #555; color: var(--text); }
+
+/* Accordion */
+details { margin-bottom: 8px; }
+details summary { cursor: pointer; font-weight: 500; font-size: 13px; color: var(--heading); padding: 4px 0; }
+details summary:hover { color: var(--accent); }
+details[open] summary { margin-bottom: 6px; }
+
+/* Sidebar toggle indicators */
+.nav-a { display: flex; align-items: center; justify-content: space-between; }
+.nav-a span { flex: 1; }
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-left: 6px; cursor: pointer; transition: background .15s; }
+.nav-dot.on { background: #22c55e; }
+.nav-dot.off { background: #555; }
+.nav-dot:hover { opacity: .7; }
+
+/* Collapsible body */
+.section.has-fields .sec-body { transition: max-height .3s ease, opacity .2s ease; }
+.section.collapsed .sec-body { max-height: 0; opacity: 0; overflow: hidden; padding: 0 18px; }
+.section.collapsed .sec-desc { display: none; }
+
+/* Misc */
+.inline { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.inline .fld { flex: 0 0 auto; }
+table.info { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+table.info th { text-align: left; padding: 6px 8px; background: #1e1e1e; border: 1px solid var(--border); font-weight: 500; font-size: 12px; color: var(--heading); }
+table.info td { padding: 6px 8px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sb-brand">Prompt Logistics Corp</div>
+  <nav class="sb-nav" id="sbnav">
+    <div class="nav-grp">
+      <div class="nav-lbl">Documentation</div>
+      <a href="#overview" class="nav-a">Overview</a>
+      <a href="#installation" class="nav-a">Installation</a>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-lbl">Configuration</div>
+      <a href="#language" class="nav-a"><span>Language</span></a>
+      <a href="#core" class="nav-a"><span>Core</span></a>
+      <a href="#framework" class="nav-a"><span>Framework & Payment</span></a>
+      <a href="#jobs" class="nav-a"><span>Job Features</span></a>
+      <a href="#interaction" class="nav-a"><span>Interaction & UI</span></a>
+      <a href="#blip" class="nav-a"><span>Map Blip</span></a>
+      <a href="#leaderboard" class="nav-a" data-section="leaderboard"><span>Leaderboard</span></a>
+      <a href="#vehiclekeys" class="nav-a" data-section="vehiclekeys"><span>Vehicle Keys</span></a>
+      <a href="#forklift" class="nav-a" data-section="forklift"><span>Forklift Shift</span></a>
+      <a href="#delivery" class="nav-a" data-section="delivery"><span>Truck Delivery</span></a>
+      <a href="#elevator" class="nav-a" data-section="elevator"><span>Elevator</span></a>
+      <a href="#locale" class="nav-a"><span>Locale (Custom)</span></a>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-lbl">Reference</div>
+      <a href="#api" class="nav-a">API Reference</a>
+      <a href="#commands" class="nav-a">Commands</a>
+      <a href="#troubleshooting" class="nav-a">Troubleshooting</a>
+    </div>
+  </nav>
+  <div class="sb-actions">
+    <button class="btn btn-p" id="loadBtn" style="width:100%">Load config.lua</button>
+    <div class="row">
+      <button class="btn btn-s" id="dlBtn" style="flex:1">Download</button>
+      <button class="btn btn-s" id="cpBtn" style="flex:1">Copy</button>
+    </div>
+  </div>
+</aside>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".lua" style="display:none">
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// DEFAULT CONFIG STATE
+// ═══════════════════════════════════════════════════════════════════════
+function v3(x,y,z){return{__t:'vector3',v:[x,y,z]}}
+function v4(x,y,z,w){return{__t:'vector4',v:[x,y,z,w]}}
+function vc3(x,y,z){return{__t:'vec3',v:[x,y,z]}}
+
+var S = {}; // config state — populated by defaults or loaded file
+
+function defaults(){return{
+  language:'en',
+  debug:true, serverEvents:true, requireAcePerms:true,
+  framework:'auto', moneyType:'bank', currencySymbol:'$', moneySystem:'auto', okokBankingLogs:'auto',
+  money:{enabled:true, payPerBoxPackaged:10, payPerPalletMoved:75},
+  jobRestriction:{enabled:false, jobName:'logistics', requireOnDuty:false},
+  enableLogisticsJob:true, allowPalletBoxPickup:false,
+  economy:{mode:'infinite', maxStockPerType:20},
+  jobTimeoutMinutes:15,
+  interactionMode:'auto', textUI:'ox_lib',
+  blip:true, blipSprite:473, blipTitle:'Logistics Warehouse',
+  leaderboard:{enabled:true,topCount:20,oxLib:true,dui:true,resetDays:false,
+    board:{coords:v4(-1092.431,-2103.217,15.192,-135.0),radius:1.5}},
+  vehicleKeys:{enabled:true,system:'auto'},
+  customForklifts:[],
+  forkliftShift:{
+    enabled:true, npcModel:'s_m_m_warehouse_01',
+    npcCoords:v4(-1096.149,-2104.999,14.672,1.816), maxDistance:300.0,
+    parkingSpots:[
+      v4(-1097.963,-2106.530,14.125,82.0),v4(-1099.393,-2107.972,14.126,82.0),
+      v4(-1100.692,-2109.244,14.126,82.0),v4(-1101.923,-2110.674,14.123,82.0),
+      v4(-1104.114,-2112.853,14.127,82.0),v4(-1104.114,-2112.853,14.127,82.0),
+      v4(-1106.869,-2115.701,14.124,82.0),v4(-1108.239,-2117.022,14.125,82.0),
+    ],
+    workOutfit:{'8':{d:182,t:0}}, workOutfitFemale:{'8':{d:220,t:0}}, workProps:{'0':{d:145,t:0}},
+  },
+  truckDelivery:{
+    enabled:true, boxesPerPallet:20, maxPalletsPerType:6, palletsPerTruck:3,
+    palletLabelMode:'floating', restoreStockOnFail:true, stockLossOnDestroyed:true, truckModel:'pounder2',
+    dropOffset:v3(0.0,-9.37,1.28),
+    truckPalletSlots:[v3(0.0,-2.35,0.35),v3(0.1,-4.46,0.35),v3(0.1,-7.00,0.35)],
+    truckSpawnSpots:[
+      v4(-1077.584,-2068.596,13.397,315.0),v4(-1072.049,-2074.147,13.397,315.0),
+      v4(-1082.856,-2063.333,13.392,315.0),v4(-1088.106,-2058.069,13.390,315.0),
+      v4(-1093.355,-2052.805,13.389,315.0),v4(-1098.716,-2046.979,13.389,315.064),
+      v4(-1104.086,-2042.077,13.393,315.0),
+    ],
+    trailerSpawnSpots:[
+      v4(-1071.306,-2073.296,15.54,315.0),v4(-1076.6612,-2067.9412,15.54,315.0),
+      v4(-1082.0212,-2062.5812,15.54,315.0),v4(-1087.3712,-2057.2312,15.54,315.0),
+      v4(-1092.7312,-2051.8712,15.54,315.0),v4(-1098.0812,-2046.5112,15.54,315.0),
+      v4(-1103.4412,-2041.1612,15.54,315.0),
+    ],
+    truckParkSpots:[
+      v4(-1132.134,-2226.988,13.301,150.487),v4(-1142.795,-2221.683,13.302,149.473),
+      v4(-1188.958,-2193.782,13.299,150.227),
+    ],
+    loadingForkliftSpots:[
+      v4(-1130.544,-2139.062,12.714,45.0),v4(-1131.644,-2140.284,12.714,45.0),
+      v4(-1132.542,-2141.418,12.714,45.0),v4(-1133.470,-2142.463,12.717,45.0),
+    ],
+    npcModel:'s_m_m_warehouse_01', npcCoords:v4(-1155.800,-2117.558,13.262,169.65),
+    requireLicense:false, licenseType:'drive', maxLoadingDistance:300.0,
+    palletColumns:{
+      impotent_rage_package:[v4(-1142.538,-2112.963,12.302,45.0),v4(-1143.884,-2114.301,12.302,45.0),v4(-1145.230,-2115.639,12.302,45.0),v4(-1146.576,-2116.977,12.302,45.0),v4(-1147.922,-2118.315,12.302,45.0),v4(-1149.268,-2119.653,12.302,45.0),v4(-1150.614,-2120.991,12.302,45.0)],
+      phone_package:[v4(-1143.798,-2111.650,12.302,45.0),v4(-1145.144,-2112.988,12.302,45.0),v4(-1146.490,-2114.326,12.302,45.0),v4(-1147.836,-2115.664,12.302,45.0),v4(-1149.182,-2117.002,12.302,45.0),v4(-1150.528,-2118.340,12.302,45.0),v4(-1151.874,-2119.678,12.302,45.0)],
+      beer_package:[v4(-1145.058,-2110.337,12.302,45.0),v4(-1146.404,-2111.675,12.302,45.0),v4(-1147.750,-2113.013,12.302,45.0),v4(-1149.096,-2114.351,12.302,45.0),v4(-1150.442,-2115.689,12.302,45.0),v4(-1151.788,-2117.027,12.302,45.0),v4(-1153.134,-2118.365,12.302,45.0)],
+    },
+    destinations:{
+      impotent_rage_package:[
+        {coords:v3(289.669,-998.869,29.281),label:'Dark Alley Drop',payment:1700},
+        {coords:v3(-1273.053,-1363.684,4.358),label:'Warehouse',payment:1400},
+        {coords:v3(845.682,-1154.832,25.310),label:'Warehouse',payment:1400},
+        {coords:v3(1978.426,3037.496,47.124),label:'Yellow Jack Bar',payment:3500},
+        {coords:v3(41.259,6450.312,31.484),label:'Paleto Bay',payment:4500},
+        {coords:v3(64.126,121.173,79.200),label:'GoPostal',payment:900},
+      ],
+      beer_package:[
+        {coords:v3(1137.423,-973.995,46.674),label:'Liquor Store',payment:1000},
+        {coords:v3(-1227.055,-893.168,12.401),label:'Liquor Shop',payment:800},
+        {coords:v3(-559.989,301.941,83.238),label:'Tequi-La-La',payment:1200},
+        {coords:v3(-39.078,-1744.907,29.260),label:'24/7 Store',payment:650},
+        {coords:v3(31.907,-1306.355,29.420),label:'24/7 Store',payment:750},
+        {coords:v3(1967.182,3735.623,32.331),label:'Sandy Shores 24/7',payment:2400},
+        {coords:v3(1978.426,3037.496,47.124),label:'Yellow Jack Bar',payment:2200},
+        {coords:v3(2656.528,3274.650,55.309),label:'Gas Station',payment:2400},
+        {coords:v3(1712.505,4940.687,42.183),label:'Grapeseed Gas Station',payment:3000},
+        {coords:v3(-393.020,6059.559,31.567),label:'Paleto Bay Liquor',payment:3800},
+        {coords:v3(64.126,121.173,79.200),label:'GoPostal',payment:900},
+      ],
+      phone_package:[
+        {coords:v3(1124.529,-463.306,66.557),label:'Electronics Store',payment:1000},
+        {coords:v3(-679.222,-891.770,24.566),label:'Digital Den',payment:700},
+        {coords:v3(-1099.506,-261.843,37.726),label:'LifeInvader',payment:800},
+        {coords:v3(339.955,-1084.817,29.499),label:'Electronic Supply',payment:700},
+        {coords:v3(2.232,6501.374,31.523),label:'Bay Hardware Store',payment:3500},
+        {coords:v3(64.126,121.173,79.200),label:'GoPostal',payment:900},
+      ],
+    },
+    trailerGarageDoors:[
+      null,
+      {coords:v3(-1078.049,-2080.030,13.750),model:'prompt_dlclogistic_int2_prop_gdoor1'},
+      {coords:v3(-1083.405,-2074.674,13.740),model:'prompt_dlclogistic_int2_prop_gdoor1'},
+      {coords:v3(-1088.761,-2069.318,13.760),model:'prompt_dlclogistic_int2_prop_gdoor1'},
+      {coords:v3(-1094.117,-2063.961,13.760),model:'prompt_dlclogistic_int2_prop_gdoor1'},
+      {coords:v3(-1099.473,-2058.605,13.786),model:'prompt_dlclogistic_int2_prop_gdoor1'},
+      {coords:v3(-1104.829,-2053.249,13.774),model:'prompt_dlclogistic_int2_prop_gdoor1'},
+      {coords:v3(-1110.185,-2047.893,13.762),model:'prompt_dlclogistic_int2_prop_gdoor1'},
+    ],
+    garageDoorButtons:[
+      null,
+      v3(-1076.652,-2081.703,15.778),v3(-1082.035,-2076.320,15.778),
+      v3(-1087.330,-2071.025,15.778),v3(-1092.761,-2065.593,15.778),
+      v3(-1098.090,-2060.264,15.778),v3(-1103.442,-2054.912,15.778),
+      v3(-1108.794,-2049.559,15.778),
+    ],
+    useTrailer:false,
+    ownCabOnly:false,
+    flatbedModel:['trailers3'],
+    cabModel:'hauler',
+    cabSpawnSpots:[
+      v4(-1188.264,-2192.116,13.279,329.513),v4(-1194.092,-2190.568,13.284,329.759),
+      v4(-1198.524,-2186.177,13.282,330.242),v4(-1203.282,-2182.354,13.284,329.939),
+    ],
+    trailerDoors:true,
+    trailerDoorIndices:[4,5],
+    trailerPalletSlots:[v3(-0.007,3.586,-1.617),v3(-0.096,0.109,-1.582),v3(0.122,-3.531,-1.541)],
+    workOutfit:{'8':{d:182,t:0}}, workOutfitFemale:{'8':{d:220,t:0}}, workProps:{'0':{d:145,t:0}},
+  },
+  api:{
+    enableAll:true,
+    exports:{isPlayerWorking:true,getActiveDeliveries:true,getDoorStates:true,getStationStates:true,setDoorState:true,cancelPlayerJob:true,setStockCount:true},
+    events:{paymentProcessed:true,doorStateChanged:true,palletStockFull:true,playerStartedPacking:true,playerStoppedPacking:true},
+    clientExports:{isWorking:true,getDeliveryPhase:true},
+  },
+  elevator:{
+    enabled:false,interaction:'auto',platformInteraction:'ox_lib',
+    interiorCoords:v3(-1052.77063,-2148.76245,19.8103352),
+    model:'prompt_corp_elevator',doorModel:'v_ilev_fib_doore_r',
+    entitySet:'elev',moveSpeed:0.1,floorWaitTime:3000,timePerFloor:8000,bezierCurve:'easeInOut',
+    floorHeights:{'1':13.002,'2':18.982,'3':25.248},
+    messages:{elevatorMoving:'Elevator is moving',selectFloor:'Select Floor',elevatorTitle:'Elevator Control',callElevator:'Call Elevator',
+      floors:{firstFloor:'Floor',secondFloor:'Floor',thirdFloor:'Floor'}},
+  },
+  Locale:{
+    paymentReceived:'Payment Received',boxPackaged:'Box packaged',palletDelivered:'Pallet delivered',
+    stationQueueFull:'Station queue full.',warehouseStockFull:'Warehouse stock is full.',
+    boxPacked:'Box packed!',noForklifts:'No available forklifts right now.',
+    shiftStarted:'Shift started. Get in your forklift!',shiftEnded:'Shift ended.',
+    palletPickedUp:'Pallet picked up.',palletDeliveredNotify:'Pallet delivered!',
+    forkliftParkingSpots:'Forklift parking: %d / %d spots free',
+    logistics:'Logistics',startPackingAt:'Press [%s] to start packing at %s.',
+    movePlatformDown:'Press [%s] to move platform down.',movePlatformUp:'Press [%s] to move platform up.',
+    getInForklift:'Get into the forklift to begin the job.',
+    pickupLocationAisle:'Proceed to the highlighted pickup location in Aisle %s.',
+    pickupLocation:'Proceed to the highlighted pickup location.',
+    dropLocationAisle:'Proceed to the highlighted drop location in Aisle %s.',
+    dropLocation:'Proceed to the highlighted drop location.',
+    endForkliftJob:'Press [%s] to end forklift job.',
+    startJobLoadDeliveries:'Press [%s] to start forklift job: Load deliveries.',
+    startJobStockStorage:'Press [%s] to start forklift job: Stock storage.',
+    startShiftPrompt:'Press [%s] to start shift.',endShiftPrompt:'Press [%s] to end shift.',
+    impotentRageBoxCount:'Impotent Rage Box Count: %d',
+    pickupImpotentRage:'Press [~g~%s~w~] to pickup Impotent Rage box.',
+    beerBoxCount:'Beer Box Count: %d',pickupBeer:'Press [~g~%s~w~] to pickup Pisswasser box.',
+    phoneBoxCount:'Phone Box Count: %d',pickupPhone:'Press [~g~%s~w~] to pickup Phone box.',
+    dropBox:'Press [~r~%s~w~] to drop box.',startPacking:'Start Packing',
+    movePlatform:'Move Platform',startShift:'Start Shift',endShift:'End Shift',
+    forkliftJob:'Forklift Job',loadDeliveries:'Load Deliveries',
+    loadDeliveriesDesc:'Move pallets from storage to delivery area',
+    stockStorage:'Stock Storage',stockStorageDesc:'Move pallets to storage aisles',
+    pickupBlip:'Pickup Location',deliveryBlip:'Delivery Location',goToFloor:'Go to floor %d',
+    truckDeliveryNoLicense:'You need a truck license to make deliveries.',
+    truckDeliveryAlreadyActive:'Finish your current delivery first.',
+    truckDeliveryNotEnough:'Not enough pallets. Need %d full pallets.',
+    truckDeliveryNoPallets:'No pallets available. Pack boxes at the packing station first.',
+    truckDeliveryNeedMore:'Not enough pallets: %d/%d. Pack more boxes.',
+    truckDeliveryReady:'%d pallets ready (need %d)',
+    truckDeliveryWaitingPallets:'Waiting for pallets — use the packing station to fill pallets.',
+    truckDeliverySelectProduct:'Select Delivery',truckDeliveryStart:'Start Delivery',
+    truckDeliveryLoading:'Load pallets into the truck using the forklift.',
+    truckDeliveryFull:'Truck loaded! Get in to deliver.',
+    truckDeliveryDriving:'Deliver to %s.',truckDeliveryReturn:'Return the truck to the warehouse.',
+    truckDeliveryComplete:'Delivery complete! Payment: %s%d',truckDeliveryFailed:'Delivery failed.',
+    truckDeliveryJobStarted:'Delivery job started — head to the loading area.',
+    truckDeliveryNoSpots:'All truck spots are in use. Try again later.',
+    truckDeliveryParking:'Parking...',truckDeliveryParkingCab:'Parking cab...',
+    truckDeliveryUnloading:'Unloading...',
+    truckDeliveryCompletePayment:'Delivery complete! Payment incoming.',
+    truckDeliveryDetaching:'Stay in the zone — trailer detaching in 10 seconds.',
+    truckDeliveryDetachingCountdown:'Detaching trailer... %ds',
+    truckDeliveryDropOff:'Drop-off in progress',
+    truckDeliveryTrailerDetached:'Trailer detached',
+    truckDeliveryTrailerReattached:'Trailer re-attached automatically.',
+    truckDeliveryOwnVehicle:'Using your own vehicle — job cab removed.',
+    truckDeliveryTimedOut:'Delivery timed out — job cancelled.',
+    truckDeliveryCannotCloseDoor:'Cannot close — delivery in progress at this bay.',
+    truckDeliveryCancelTitle:'Active Delivery',
+    truckDeliveryCancelOption:'Cancel Delivery',
+    truckDeliveryCancelDesc:'Abandon the current delivery. Stock will be restored.',
+    openGarageDoor:'Open garage door',closeGarageDoor:'Close garage door',
+    packingSessionTimedOut:'Packing session timed out.',
+    forkliftShiftTimedOut:'Forklift shift timed out — ending shift.',
+    leaderboardBoxesPacked:'Boxes Packed',leaderboardPalletsMoved:'Pallets Moved',
+    leaderboardTrucksDelivered:'Trucks Delivered',viewLeaderboard:'View Leaderboard',
+    stopPackingPrompt:'Press X to stop packing.',
+    palletsFull:'All pallets full. Deliver or store upstairs.',
+    packSelectProduct:'Select Product to Pack',palletLabel:'%s %d/%d',palletLabelFull:'%s %d/%d [FULL]',
+  },
+}}
+
+// ═══════════════════════════════════════════════════════════════════════
+// LUA PARSER
+// ═══════════════════════════════════════════════════════════════════════
+function parseLua(text){
+  // strip comments
+  text = text.replace(/--\[\[[\s\S]*?\]\]/g,'');
+  text = text.replace(/--[^\n]*/g,'');
+  var p = new LuaParser(text);
+  return p.parseConfig();
+}
+
+function LuaParser(text){this.t=text;this.i=0;}
+LuaParser.prototype={
+  ws:function(){while(this.i<this.t.length&&/[\s,;]/.test(this.t[this.i]))this.i++;},
+  pk:function(){return this.t[this.i];},
+  rest:function(){return this.t.substring(this.i);},
+
+  parseConfig:function(){
+    var c={};
+    var re=/Config\.(\w+)\s*=\s*/g;
+    var m;
+    while((m=re.exec(this.t))!==null){
+      this.i=m.index+m[0].length;
+      try{c[m[1]]=this.val();}catch(e){/* skip unparseable */}
+    }
+    return c;
+  },
+
+  val:function(){
+    this.ws();
+    var ch=this.pk(),r=this.rest();
+    if(ch==='{')return this.tbl();
+    if(ch==="'"||ch==='"')return this.str();
+    if(r.substr(0,4)==='true'){this.i+=4;return true;}
+    if(r.substr(0,5)==='false'){this.i+=5;return false;}
+    if(r.substr(0,3)==='nil'){this.i+=3;return null;}
+    var vm=r.match(/^(vec(?:tor)?([34]))\s*\(/);
+    if(vm)return this.vec(vm);
+    if(/^[-\d.]/.test(ch))return this.num();
+    // identifier
+    var im=r.match(/^(\w+)/);
+    if(im){this.i+=im[1].length;return im[1];}
+    return null;
+  },
+
+  str:function(){
+    var q=this.t[this.i++],s='';
+    while(this.i<this.t.length&&this.t[this.i]!==q){
+      if(this.t[this.i]==='\\'){this.i++;s+=this.t[this.i++];}
+      else s+=this.t[this.i++];
+    }
+    this.i++;return s;
+  },
+
+  num:function(){
+    var s=this.i;
+    if(this.t[this.i]==='-')this.i++;
+    while(this.i<this.t.length&&/[\d.eE+\-]/.test(this.t[this.i]))this.i++;
+    return parseFloat(this.t.substring(s,this.i));
+  },
+
+  vec:function(m){
+    var type=m[1].replace('tor','');// vector3->vec3 storage? no, keep original
+    var origType=m[1];if(origType==='vector3')origType='vector3';
+    var dim=parseInt(m[2]);
+    this.i+=m[0].length;
+    var vs=[];
+    for(var j=0;j<dim;j++){this.ws();vs.push(this.num());this.ws();}
+    if(this.pk()===')') this.i++;
+    return{__t:m[1].indexOf('vector')===0?'vector'+dim:'vec'+dim, v:vs};
+  },
+
+  tbl:function(){
+    this.i++; // skip {
+    this.ws();
+    var obj={},ai=1,hasStrKey=false;
+    while(this.i<this.t.length&&this.pk()!=='}'){
+      this.ws();
+      if(this.pk()==='}')break;
+      var saved=this.i, key=null, r=this.rest();
+      // [n] = val
+      var bm=r.match(/^\[(\d+)\]\s*=/);
+      if(bm){key=parseInt(bm[1]);this.i+=bm[0].length;}
+      else{
+        // key = val
+        var km=r.match(/^(\w+)\s*=/);
+        if(km&&!['true','false','nil'].includes(km[1])&&!/^\d/.test(km[1])&&!/^vec(tor)?[34]\(/.test(r)){
+          key=km[1];this.i+=km[0].length;hasStrKey=true;
+        }
+      }
+      if(key===null){key=ai++;}
+      var val=this.val();
+      obj[key]=val;
+      this.ws();
+    }
+    if(this.pk()==='}')this.i++;
+    // convert sequential numeric keys to array
+    if(!hasStrKey){
+      var ks=Object.keys(obj),nums=ks.map(Number).filter(function(n){return!isNaN(n)&&n>0;});
+      if(nums.length===ks.length){
+        nums.sort(function(a,b){return a-b;});
+        var isSeq=true;
+        for(var j=0;j<nums.length;j++){if(nums[j]!==j+1){isSeq=false;break;}}
+        if(isSeq){return nums.map(function(n){return obj[n];});}
+      }
+    }
+    return obj;
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// LUA GENERATOR
+// ═══════════════════════════════════════════════════════════════════════
+function fmtNum(n){
+  if(n===null||n===undefined)return'0';
+  var s=String(n);
+  if(s.length>15)return n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'.0');
+  return s;
+}
+function toLua(v,ind){
+  ind=ind||0;
+  if(v===null||v===undefined)return'nil';
+  if(typeof v==='boolean')return v?'true':'false';
+  if(typeof v==='number')return fmtNum(v);
+  if(typeof v==='string')return"'"+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+  if(v&&v.__t){return v.__t+'('+v.v.map(fmtNum).join(', ')+')';}
+  if(Array.isArray(v)){
+    if(v.length===0)return'{}';
+    var p='    '.repeat(ind),ip='    '.repeat(ind+1);
+    var items=v.map(function(x){return ip+toLua(x,ind+1)+',';}); return'{\n'+items.join('\n')+'\n'+p+'}';
+  }
+  if(typeof v==='object'){
+    var ks=Object.keys(v);if(ks.length===0)return'{}';
+    var p='    '.repeat(ind),ip='    '.repeat(ind+1);
+    var items=ks.map(function(k){
+      var lk=/^\d+$/.test(k)?'['+k+']':k;
+      return ip+lk+' = '+toLua(v[k],ind+1)+',';
+    });
+    return'{\n'+items.join('\n')+'\n'+p+'}';
+  }
+  return String(v);
+}
+function toLuaSpecial(v){
+  if(v==='true'||v===true)return'true';
+  if(v==='false'||v===false)return'false';
+  return toLua(v);
+}
+function destLua(arr,ind){
+  if(!arr||arr.length===0)return'{}';
+  var p='    '.repeat(ind),ip='    '.repeat(ind+1);
+  var rows=arr.map(function(d){
+    return ip+"{ coords = "+toLua(d.coords)+", label = "+toLua(d.label)+", payment = "+toLua(d.payment)+" },";
+  });
+  return'{\n'+rows.join('\n')+'\n'+p+'}';
+}
+
+function generateLua(c){
+  var L='';
+  L+='Config = {}\n\n';
+  L+='Config.language = '+toLua(c.language||'en')+'   -- language preset code, or "custom" to use Config.Locale below\n\n';
+  L+='-- ── Core ──────────────────────────────────────────────────────────────\n';
+  L+='Config.debug        = '+toLua(c.debug)+'\n';
+  L+='Config.serverEvents = '+toLua(c.serverEvents)+'  -- fires events other resources can listen to (see server_events.lua)\n\n';
+  L+='-- ── ACE permissions ─────────────────────────────────────────────────\n';
+  L+='Config.requireAcePerms = '+toLua(c.requireAcePerms)+'\n\n';
+  L+='-- ── Framework & payment ──────────────────────────────────────────────\n';
+  L+='Config.framework       = '+toLua(c.framework)+"   -- 'auto' | 'qbcore' | 'qbox' | 'esx' | 'standalone'\n";
+  L+='Config.moneyType       = '+toLua(c.moneyType)+"   -- 'bank' | 'cash'\n";
+  L+='Config.currencySymbol  = '+toLua(c.currencySymbol)+'\n';
+  L+='Config.moneySystem     = '+toLua(c.moneySystem)+"   -- 'auto' | 'bigdaddy' | 'custom'\n";
+  L+='Config.okokBankingLogs = '+toLuaSpecial(c.okokBankingLogs)+"   -- 'auto' | true | false\n\n";
+  L+='Config.money = '+toLua(c.money,0)+'\n\n';
+  L+='Config.jobRestriction = '+toLua(c.jobRestriction,0)+'\n\n';
+  L+='-- ── Job features ─────────────────────────────────────────────────────\n';
+  L+='Config.enableLogisticsJob   = '+toLua(c.enableLogisticsJob)+'\n';
+  L+='Config.allowPalletBoxPickup = '+toLua(c.allowPalletBoxPickup)+'\n\n';
+  L+='Config.economy = '+toLua(c.economy,0)+'\n\n';
+  L+='Config.jobTimeoutMinutes = '+toLua(c.jobTimeoutMinutes)+'       -- auto-cancel any job after this many minutes of inactivity (0 = disabled)\n\n';
+  L+='-- ── API ────────────────────────────────────────────────────────────\n';
+  L+='Config.api = '+toLua(c.api,0)+'\n\n';
+  L+="Config.interactionMode = "+toLua(c.interactionMode)+"    -- 'auto' | 'ox_lib' | 'ox_target' | 'qb-target'\n";
+  L+="Config.textUI          = "+toLua(c.textUI)+" -- 'default' | 'ox_lib' | 'qb-drawtext' | 'custom'\n\n";
+  L+='-- ── Map blip ─────────────────────────────────────────────────────────\n';
+  L+='Config.blip       = '+toLua(c.blip)+'\n';
+  L+='Config.blipSprite = '+toLua(c.blipSprite)+'\n';
+  L+='Config.blipTitle  = '+toLua(c.blipTitle)+'\n\n';
+  L+='-- ── Leaderboard ──────────────────────────────────────────────────────\n';
+  L+='Config.leaderboard = '+toLua(c.leaderboard,0)+'\n\n';
+  L+='-- ── Vehicle keys ─────────────────────────────────────────────────────\n';
+  L+='Config.vehicleKeys = '+toLua(c.vehicleKeys,0)+'\n';
+  L+='Config.customForklifts = '+toLua(c.customForklifts,0)+'\n\n';
+  L+='-- ── Forklift shift ───────────────────────────────────────────────────\n';
+  L+='Config.forkliftShift = '+toLua(c.forkliftShift,0)+'\n\n';
+  L+='-- ── Truck delivery ───────────────────────────────────────────────────\n';
+  // truck delivery is complex, build manually for readability
+  var td=c.truckDelivery;
+  L+='Config.truckDelivery = {\n';
+  L+='    enabled = '+toLua(td.enabled)+',\n\n';
+  L+='    boxesPerPallet     = '+toLua(td.boxesPerPallet)+',\n';
+  L+='    maxPalletsPerType  = '+toLua(td.maxPalletsPerType)+',\n';
+  L+='    palletsPerTruck    = '+toLua(td.palletsPerTruck)+',\n';
+  L+="    palletLabelMode    = "+toLua(td.palletLabelMode)+", -- 'floating' | 'proximity'\n";
+  L+='    restoreStockOnFail = '+toLua(td.restoreStockOnFail)+',\n';
+  L+='    stockLossOnDestroyed = '+toLua(td.stockLossOnDestroyed)+',\n\n';
+  L+='    truckModel = '+toLua(td.truckModel)+',\n\n';
+  L+='    dropOffset = '+toLua(td.dropOffset)+',\n\n';
+  L+='    truckPalletSlots = '+toLua(td.truckPalletSlots,1)+',\n\n';
+  L+='    truckSpawnSpots = '+toLua(td.truckSpawnSpots,1)+',\n\n';
+  L+='    trailerSpawnSpots = '+toLua(td.trailerSpawnSpots,1)+',\n\n';
+  L+='    truckParkSpots = '+toLua(td.truckParkSpots,1)+',\n\n';
+  L+='    loadingForkliftSpots = '+toLua(td.loadingForkliftSpots,1)+',\n\n';
+  L+='    npcModel  = '+toLua(td.npcModel)+',\n';
+  L+='    npcCoords = '+toLua(td.npcCoords)+',\n\n';
+  L+='    requireLicense      = '+toLua(td.requireLicense)+',\n';
+  L+='    licenseType         = '+toLua(td.licenseType)+',\n';
+  L+='    maxLoadingDistance  = '+toLua(td.maxLoadingDistance)+',\n\n';
+  L+='    palletColumns = {\n';
+  ['impotent_rage_package','phone_package','beer_package'].forEach(function(pk){
+    L+='        '+pk+' = '+toLua(td.palletColumns[pk],2)+',\n';
+  });
+  L+='    },\n\n';
+  L+='    destinations = {\n';
+  ['impotent_rage_package','beer_package','phone_package'].forEach(function(pk){
+    L+='        '+pk+' = '+destLua(td.destinations[pk],2)+',\n';
+  });
+  L+='    },\n\n';
+  L+='    -- ── Trailer mode ────────────────────────────────────────────────\n';
+  L+='    trailerGarageDoors = '+toLua(td.trailerGarageDoors,1)+',\n\n';
+  L+='    garageDoorButtons = '+toLua(td.garageDoorButtons,1)+',\n\n';
+  L+='    useTrailer         = '+toLua(td.useTrailer)+',\n';
+  L+='    ownCabOnly         = '+toLua(td.ownCabOnly)+',\n';
+  L+='    flatbedModel       = '+toLua(td.flatbedModel,1)+',\n';
+  L+='    cabModel      = '+toLua(td.cabModel)+',\n';
+  L+='    cabSpawnSpots = '+toLua(td.cabSpawnSpots,1)+',\n';
+  L+='    trailerDoors       = '+toLua(td.trailerDoors)+',\n';
+  L+='    trailerDoorIndices = '+toLua(td.trailerDoorIndices,1)+',\n';
+  L+='    trailerPalletSlots = '+toLua(td.trailerPalletSlots,1)+',\n\n';
+  L+='    workOutfit = '+toLua(td.workOutfit,1)+',\n';
+  L+='    workOutfitFemale = '+toLua(td.workOutfitFemale,1)+',\n';
+  L+='    workProps = '+toLua(td.workProps,1)+',\n';
+  L+='}\n\n';
+  L+='-- ── Elevator ─────────────────────────────────────────────────────────\n';
+  L+='Config.elevator = '+toLua(c.elevator,0)+'\n\n';
+  L+='-- ── Locale ───────────────────────────────────────────────────────────\n';
+  L+='Config.Locale = '+toLua(c.Locale,0)+'\n';
+  return L;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SECTION DEFINITIONS
+// ═══════════════════════════════════════════════════════════════════════
+var SECTIONS=[
+// ─── DOCUMENTATION ───
+{id:'overview',title:'Overview',html:'\
+<p>Prompt Logistics Corp is a comprehensive warehouse logistics system for FiveM. Players work through a full pipeline: packing boxes at stations, moving pallets with forklifts, loading trucks, and delivering goods across the map.</p>\
+<h3>Features</h3>\
+<ul>\
+<li><strong>Box Packing</strong> &mdash; multiple product lines with configurable stations and conveyor animations</li>\
+<li><strong>Forklift Operations</strong> &mdash; two job types (Load Deliveries, Stock Storage) with shift system and parking management</li>\
+<li><strong>Truck Delivery</strong> &mdash; full delivery cycle with forklift loading, multiple destinations, payment tiers, optional trailer mode</li>\
+<li><strong>Leaderboard</strong> &mdash; DUI whiteboard display in the warehouse and ox_lib menu command</li>\
+<li><strong>Elevator System</strong> &mdash; configurable multi-floor platform movement with door management</li>\
+<li><strong>Full API</strong> &mdash; server/client exports and events for integration with other resources</li>\
+<li><strong>Multi-Framework</strong> &mdash; QBCore, QBox, ESX, and standalone support with auto-detection</li>\
+<li><strong>Target System</strong> &mdash; supports ox_target, qb-target, or falls back to ox_lib zones</li>\
+</ul>\
+<h3>Locations</h3>\
+<table class="info"><tr><th>Location</th><th>Coordinates</th></tr>\
+<tr><td>Main Building (HQ)</td><td><code>-1015.06, -2145.97, 13.42</code></td></tr>\
+<tr><td>Warehouse</td><td><code>-1098.4, -2068.99, 15.59</code></td></tr></table>\
+'},
+
+{id:'installation',title:'Installation',html:'\
+<h3>Requirements</h3>\
+<table class="info"><tr><th>Dependency</th><th>Required</th><th>Notes</th></tr>\
+<tr><td><code>ox_lib</code></td><td>Recommended</td><td>Required for elevator system. Packing, forklift, and delivery work without it.</td></tr>\
+<tr><td><code>ox_target</code> or <code>qb-target</code></td><td>No</td><td>Recommended. Falls back to ox_lib zones + E-key prompts if neither is installed.</td></tr>\
+<tr><td>QBCore / QBox / ESX</td><td>No</td><td>For payment and job restriction. Auto-detected. Standalone also supported.</td></tr></table>\
+<h3>Setup</h3>\
+<ol>\
+<li>Place <code>prompt_logistics_corp</code> in your resources folder</li>\
+<li>Add <code>ensure prompt_logistics_corp</code> to your <code>server.cfg</code></li>\
+<li>Configure <code>config.lua</code> using this editor or by editing the file directly</li>\
+<li>Restart the server and verify both locations spawn correctly</li>\
+</ol>\
+<h3>ACE Permissions</h3>\
+<p>When <code>requireAcePerms</code> is enabled, debug commands require ACE permissions. Add to your <code>server.cfg</code>:</p>\
+<pre><code>add_ace group.admin command.logistics allow</code></pre>\
+<h3>Standalone Payment</h3>\
+<p>If no framework is detected, open <code>prompt_logistics_corp_script/dist/server/money.lua</code> and fill in the standalone block inside <code>AddMoney()</code>.</p>\
+'},
+
+// ─── CONFIG SECTIONS ───
+{id:'language',title:'Language',
+html:'<p>Select a preset language or use <code>custom</code> to manually edit all strings in the Locale section below. Preset languages are loaded from the <code>localization/</code> folder.</p>',
+fields:[
+  {p:'language',type:'lang',label:'Language',desc:'Select a language preset. Set to "custom" to use the Locale section below.'},
+]},
+
+{id:'core',title:'Core',
+html:'<p>Basic settings that control debug output, server events, and access permissions.</p>',
+fields:[
+  {p:'debug',type:'tog',label:'Debug Mode',desc:'Enable debug logging and in-game debug commands'},
+  {p:'serverEvents',type:'tog',label:'Server Events',desc:'Fire events other resources can listen to (see API Reference)'},
+  {p:'requireAcePerms',type:'tog',label:'Require ACE Permissions',desc:'Require ACE perms for debug commands. When false, all debug commands are accessible to everyone.'},
+]},
+
+{id:'framework',title:'Framework & Payment',
+html:'<p>Framework detection, payment method, and money settings. Framework is auto-detected on startup.</p>',
+fields:[
+  {p:'framework',type:'sel',label:'Framework',desc:'Server framework to use',opts:[['auto','Auto-detect'],['qbcore','QBCore'],['qbox','QBox'],['esx','ESX'],['standalone','Standalone']]},
+  {p:'moneyType',type:'sel',label:'Money Type',desc:'Payment account type',opts:[['bank','Bank'],['cash','Cash']]},
+  {p:'currencySymbol',type:'txt',label:'Currency Symbol',desc:'Shown in payment notifications'},
+  {p:'moneySystem',type:'sel',label:'Money System',desc:'Payment processing system',opts:[['auto','Auto-detect'],['bigdaddy','BigDaddy'],['custom','Custom']]},
+  {p:'okokBankingLogs',type:'sel',label:'okokBanking Logs',desc:'Send transaction logs to okokBanking',opts:[['auto','Auto-detect'],['true','Enabled'],['false','Disabled']]},
+  {type:'h3',label:'Payment Amounts'},
+  {p:'money.enabled',type:'tog',label:'Payments Enabled',desc:'Master switch for all payment processing'},
+  {p:'money.payPerBoxPackaged',type:'num',label:'Pay Per Box Packaged',desc:'Amount paid for each box packed at a station'},
+  {p:'money.payPerPalletMoved',type:'num',label:'Pay Per Pallet Moved',desc:'Amount paid for each pallet moved by forklift'},
+  {type:'h3',label:'Job Restriction'},
+  {p:'jobRestriction.enabled',type:'tog',label:'Require Job',desc:'Gate logistics features behind a framework job check'},
+  {p:'jobRestriction.jobName',type:'txt',label:'Job Name',desc:'Required job name when restriction is enabled'},
+  {p:'jobRestriction.requireOnDuty',type:'tog',label:'Require On Duty',desc:'QBCore/QBox only: player must be clocked in'},
+]},
+
+{id:'jobs',title:'Job Features',
+html:'<p>Toggle job features and configure the box economy system.</p>',
+fields:[
+  {p:'enableLogisticsJob',type:'tog',label:'Enable Logistics Jobs',desc:'Master toggle for all logistics jobs'},
+  {p:'allowPalletBoxPickup',type:'tog',label:'Allow Pallet Box Pickup',desc:'Let players pick up boxes from pallets by hand'},
+  {p:'economy.mode',type:'sel',label:'Economy Mode',desc:'Controls box stock behavior',opts:[['infinite','Infinite'],['limited','Limited']]},
+  {p:'economy.maxStockPerType',type:'num',label:'Max Stock Per Type',desc:'Box cap per product type (limited mode only)'},
+  {p:'jobTimeoutMinutes',type:'num',label:'Job Timeout (minutes)',desc:'Auto-cancel any job after this many minutes of inactivity. 0 = disabled.'},
+]},
+
+{id:'interaction',title:'Interaction & UI',
+html:'<p>Configure how players interact with objects in the warehouse.</p>',
+fields:[
+  {p:'interactionMode',type:'sel',label:'Interaction Mode',desc:'How players interact with warehouse objects',opts:[['auto','Auto-detect'],['ox_target','ox_target'],['qb-target','qb-target'],['ox_lib','ox_lib (zones + E-key)']]},
+  {p:'textUI',type:'sel',label:'Text UI',desc:'UI system for on-screen prompts',opts:[['ox_lib','ox_lib'],['default','Default'],['qb-drawtext','qb-drawtext'],['custom','Custom']]},
+  {p:'elevator.platformInteraction',type:'sel',label:'Freight Platform Interaction',desc:'Interaction system for the warehouse freight platform',opts:[['auto','Auto-detect'],['ox_lib','ox_lib'],['ox_target','ox_target'],['qb-target','qb-target']]},
+]},
+
+{id:'blip',title:'Map Blip',
+html:'<p>Map blip shown at the warehouse location.</p>',
+fields:[
+  {p:'blip',type:'tog',label:'Show Blip',desc:'Display map blip at warehouse'},
+  {p:'blipSprite',type:'num',label:'Blip Sprite',desc:'GTA blip sprite ID (473 = warehouse icon)'},
+  {p:'blipTitle',type:'str',label:'Blip Title',desc:'Name shown on the map blip'},
+]},
+
+{id:'leaderboard',title:'Leaderboard',enablePath:'leaderboard.enabled',
+html:'\
+<p>Tracks player performance across three categories: boxes packed, pallets moved, and truck deliveries completed.</p>\
+<p>Two display modes: an ox_lib menu accessible via command, and a physical DUI whiteboard prop inside the warehouse.</p>',
+fields:[
+  {p:'leaderboard.enabled',type:'tog',label:'Enabled',desc:'Master toggle for the leaderboard system'},
+  {p:'leaderboard.topCount',type:'num',label:'Top Count',desc:'Number of top players shown'},
+  {p:'leaderboard.oxLib',type:'tog',label:'ox_lib Menu',desc:'Enable /logistics_leaderboard command with ox_lib menu'},
+  {p:'leaderboard.dui',type:'tog',label:'DUI Whiteboard',desc:'Physical whiteboard prop display in the warehouse'},
+  {p:'leaderboard.resetDays',type:'txt',label:'Reset Days',desc:'Auto-reset every N days. Set to false to never reset.'},
+  {type:'h3',label:'Board Position'},
+  {p:'leaderboard.board.coords',type:'vec4',label:'Board Coords',desc:'Position and heading of the whiteboard prop'},
+  {p:'leaderboard.board.radius',type:'num',label:'Interaction Radius',desc:'Distance to trigger DUI update'},
+]},
+
+{id:'vehiclekeys',title:'Vehicle Keys',enablePath:'vehicleKeys.enabled',
+html:'\
+<p>Automatically gives forklift/truck keys when a job starts and removes them when it ends.</p>\
+<table class="info"><tr><th>System</th><th>Notes</th></tr>\
+<tr><td><code>auto</code></td><td>Detects installed key script automatically</td></tr>\
+<tr><td><code>qbx_vehiclekeys</code></td><td>Force QBox vehicle keys</td></tr>\
+<tr><td><code>wasabi_carlock</code></td><td>Force Wasabi Car Lock</td></tr>\
+<tr><td><code>custom</code></td><td>Define your own logic in <code>dist/server/keys.lua</code></td></tr>\
+<tr><td><code>none</code></td><td>Disable key management</td></tr></table>',
+fields:[
+  {p:'vehicleKeys.enabled',type:'tog',label:'Enabled',desc:'Enable automatic vehicle key management'},
+  {p:'vehicleKeys.system',type:'sel',label:'Key System',desc:'Which vehicle key system to use',opts:[['auto','Auto-detect'],['qbx_vehiclekeys','qbx_vehiclekeys'],['wasabi_carlock','wasabi_carlock'],['custom','Custom'],['none','None']]},
+]},
+
+{id:'forklift',title:'Forklift Shift',enablePath:'forkliftShift.enabled',
+html:'\
+<p>Players start a shift from the warehouse NPC, get assigned a forklift from available parking spots, and choose between two job types: <strong>Load Deliveries</strong> (shelves to trucks) or <strong>Stock Storage</strong> (ground to shelves). Payment fires on each successful pallet delivery.</p>',
+fields:[
+  {p:'forkliftShift.enabled',type:'tog',label:'Enabled',desc:'Enable the forklift shift system'},
+  {p:'forkliftShift.npcModel',type:'txt',label:'NPC Model',desc:'Ped model for the shift manager NPC'},
+  {p:'forkliftShift.npcCoords',type:'vec4',label:'NPC Position',desc:'Position and heading of the shift manager NPC'},
+  {p:'forkliftShift.maxDistance',type:'num',label:'Max Distance',desc:'Maximum distance from warehouse before job is cancelled'},
+  {type:'h3',label:'Parking Spots'},
+  {p:'forkliftShift.parkingSpots',type:'vecArr',label:'Forklift Parking Spots',desc:'Spawn positions for forklifts (vector4: X, Y, Z, Heading)',dim:4},
+  {type:'h3',label:'Work Outfit'},
+  {p:'forkliftShift.workOutfit',type:'outfit',label:'Work Outfit (Male)',desc:'Component ID -> Drawable + Texture. IDs: 3=torso, 4=legs, 6=shoes, 8=undershirt, 11=jacket'},
+  {p:'forkliftShift.workOutfitFemale',type:'outfit',label:'Work Outfit (Female)',desc:'Female variant of work outfit'},
+  {p:'forkliftShift.workProps',type:'outfit',label:'Work Props',desc:'Prop ID -> Drawable + Texture. IDs: 0=hats, 1=glasses, 2=ears, 6=watches, 7=bracelets'},
+]},
+
+{id:'delivery',title:'Truck Delivery',enablePath:'truckDelivery.enabled',
+html:'\
+<p>Full delivery cycle: select a product, load pallets with the forklift, drive the truck to the destination, unload, and return. Payment varies by destination distance.</p>\
+<p>Two modes: <strong>standard</strong> (pounder2 truck, pallets in back) and <strong>trailer mode</strong> (cab + flatbed trailer with garage doors).</p>',
+fields:[
+  {p:'truckDelivery.enabled',type:'tog',label:'Enabled',desc:'Enable truck delivery system'},
+  {p:'truckDelivery.boxesPerPallet',type:'num',label:'Boxes Per Pallet',desc:'Number of boxes consumed to build one pallet'},
+  {p:'truckDelivery.maxPalletsPerType',type:'num',label:'Max Pallets Per Type',desc:'Maximum pallet slots per product type'},
+  {p:'truckDelivery.palletsPerTruck',type:'num',label:'Pallets Per Truck',desc:'Number of pallets that fit in one truck load'},
+  {p:'truckDelivery.palletLabelMode',type:'sel',label:'Pallet Label Mode',desc:'How pallet count labels are displayed',opts:[['floating','Floating'],['proximity','Proximity']]},
+  {p:'truckDelivery.restoreStockOnFail',type:'tog',label:'Restore Stock On Fail',desc:'Return consumed boxes to stock when a delivery fails'},
+  {p:'truckDelivery.stockLossOnDestroyed',type:'tog',label:'Stock Loss On Destroyed',desc:'Destroyed or timed-out deliveries forfeit the load (prevents crash-to-refund); cancel/disconnect still follow Restore Stock On Fail'},
+  {p:'truckDelivery.truckModel',type:'txt',label:'Truck Model',desc:'Vehicle model used for standard (non-trailer) deliveries'},
+  {p:'truckDelivery.npcModel',type:'txt',label:'NPC Model',desc:'Ped model for the delivery NPC'},
+  {p:'truckDelivery.npcCoords',type:'vec4',label:'NPC Position',desc:'Position and heading of the delivery NPC'},
+  {p:'truckDelivery.requireLicense',type:'tog',label:'Require License',desc:'Require a driver license to start deliveries'},
+  {p:'truckDelivery.licenseType',type:'txt',label:'License Type',desc:'License type name when requireLicense is enabled'},
+  {p:'truckDelivery.maxLoadingDistance',type:'num',label:'Max Loading Distance',desc:'Max meters from truck during loading before job cancels'},
+  {type:'h3',label:'Drop Zone & Pallet Positions'},
+  {p:'truckDelivery.dropOffset',type:'vec3',label:'Drop Offset',desc:'Drop zone offset from truck entity (calibrated for pounder2)'},
+  {p:'truckDelivery.truckPalletSlots',type:'vecArr',label:'Truck Pallet Slots',desc:'Visual pallet positions behind truck (offsets from truck entity)',dim:3},
+  {type:'h3',label:'Spawn Spots'},
+  {p:'truckDelivery.truckSpawnSpots',type:'vecArr',label:'Truck Spawn Spots',desc:'Where trucks spawn (used when useTrailer = false)',dim:4},
+  {p:'truckDelivery.truckParkSpots',type:'vecArr',label:'Truck Park Spots',desc:'Where players park trucks to complete delivery',dim:4},
+  {p:'truckDelivery.loadingForkliftSpots',type:'vecArr',label:'Loading Forklift Spots',desc:'Forklift spawn positions for loading phase',dim:4},
+  {type:'h3',label:'Destinations'},
+  {p:'truckDelivery.destinations',type:'dests',label:'Delivery Destinations',desc:'Destinations per product type with coordinates, label, and payment'},
+  {type:'h3',label:'Pallet Columns'},
+  {p:'truckDelivery.palletColumns',type:'palCols',label:'Pallet Staging Columns',desc:'Pallet staging positions per product type. Index 1 = back/buffer, last = front/first pickup.'},
+  {type:'h3',label:'Trailer Mode'},
+  {p:'truckDelivery.useTrailer',type:'tog',label:'Use Trailer',desc:'Enable trailer mode (cab + flatbed instead of single truck)'},
+  {p:'truckDelivery.ownCabOnly',type:'tog',label:'Own Cab Only',desc:'Trailer mode only: do not spawn a job cab — players must bring their own truck to hitch the trailer'},
+  {p:'truckDelivery.flatbedModel',type:'txt',label:'Flatbed Model(s)',desc:'Trailer model name(s), comma-separated for random selection'},
+  {p:'truckDelivery.cabModel',type:'txt',label:'Cab Model',desc:'Truck cab model for trailer mode'},
+  {p:'truckDelivery.trailerDoors',type:'tog',label:'Trailer Doors',desc:'Open trailer doors on load/unload'},
+  {p:'truckDelivery.trailerDoorIndices',type:'txt',label:'Trailer Door Indices',desc:'Door indices to open, comma-separated (e.g. 4,5)'},
+  {p:'truckDelivery.trailerSpawnSpots',type:'vecArr',label:'Trailer Spawn Spots',desc:'Where trailers spawn (used when useTrailer = true)',dim:4},
+  {p:'truckDelivery.cabSpawnSpots',type:'vecArr',label:'Cab Spawn Spots',desc:'Where cabs spawn for trailer mode',dim:4},
+  {p:'truckDelivery.trailerPalletSlots',type:'vecArr',label:'Trailer Pallet Slots',desc:'Pallet positions relative to trailer entity',dim:3},
+  {type:'h3',label:'Work Outfit (Delivery)'},
+  {p:'truckDelivery.workOutfit',type:'outfit',label:'Work Outfit (Male)',desc:'Component ID -> Drawable + Texture'},
+  {p:'truckDelivery.workOutfitFemale',type:'outfit',label:'Work Outfit (Female)',desc:'Female variant'},
+  {p:'truckDelivery.workProps',type:'outfit',label:'Work Props',desc:'Prop ID -> Drawable + Texture'},
+]},
+
+{id:'elevator',title:'Elevator',enablePath:'elevator.enabled',
+html:'\
+<p>Elevator and freight platform settings. Advanced definitions (positions, zones, floor doors) can be edited directly in <code>config.lua</code>.</p>',
+fields:[
+  {p:'elevator.enabled',type:'tog',label:'Enabled',desc:'Enable elevator movement. When false, floor doors still spawn to block the shaft.'},
+  {p:'elevator.interaction',type:'sel',label:'Interaction Mode',desc:'How players call/use elevators',opts:[['auto','Auto-detect'],['ox_lib','ox_lib'],['ox_target','ox_target'],['qb-target','qb-target']]},
+  {p:'elevator.model',type:'txt',label:'Elevator Model',desc:'Prop model for the elevator platform'},
+  {p:'elevator.doorModel',type:'txt',label:'Door Model',desc:'Prop model for floor doors'},
+  {p:'elevator.moveSpeed',type:'num',label:'Move Speed',desc:'Movement speed multiplier'},
+  {p:'elevator.floorWaitTime',type:'num',label:'Floor Wait Time (ms)',desc:'Time the elevator waits at each floor'},
+  {p:'elevator.timePerFloor',type:'num',label:'Time Per Floor (ms)',desc:'Travel time between floors'},
+  {p:'elevator.bezierCurve',type:'sel',label:'Movement Curve',desc:'Easing function for elevator movement',opts:[['easeInOut','Ease In Out'],['linear','Linear'],['easeIn','Ease In'],['easeOut','Ease Out']]},
+]},
+
+{id:'locale',title:'Locale (Custom Strings)',
+html:'<p>These strings are only used when <strong>Language</strong> is set to <code>custom</code>. When using a preset language (en, es, fr, etc.), these values are ignored &mdash; the preset file is loaded instead.</p><p>Use <code>%s</code> for string placeholders and <code>%d</code> for number placeholders.</p>',
+fields:[{type:'locale'}]},
+
+// ─── REFERENCE SECTIONS ───
+{id:'api',title:'API Reference',html:'\
+<p>Other resources can integrate with the logistics system using exports and events. All features below respect the <code>Config.api</code> toggles.</p>\
+<h3>Server Exports</h3>\
+<p>Called from other server scripts via <code>exports.prompt_logistics_corp:exportName(args)</code></p>\
+<details><summary>isPlayerWorking(serverId)</summary>\
+<p>Returns <code>false</code> if idle, or a table with job info: <code>{ job = "delivery"|"forklift"|"packing", startedAt = timestamp }</code></p>\
+<pre><code>local info = exports.prompt_logistics_corp:isPlayerWorking(source)\nif info then print(info.job) end</code></pre></details>\
+<details><summary>getActiveDeliveries()</summary>\
+<p>Returns all in-progress deliveries: <code>{ [serverId] = { product, destination, phase, spotIndex, startedAt } }</code></p></details>\
+<details><summary>getDoorStates()</summary>\
+<p>Returns open/closed state of all garage doors: <code>{ [spotIndex] = true/false }</code></p></details>\
+<details><summary>getStationStates()</summary>\
+<p>Returns packing station status: <code>{ [stationName] = { inUse = true, owner = serverId } }</code></p></details>\
+<details><summary>setDoorState(spotIndex, open)</summary>\
+<p>Open or close a specific garage door. Returns <code>true</code> on success.</p></details>\
+<details><summary>cancelPlayerJob(serverId, reason)</summary>\
+<p>Force-cancel any active logistics job for a player. Returns <code>true</code> if a job was cancelled.</p></details>\
+<details><summary>setStockCount(packageName, count)</summary>\
+<p>Set stock count directly for a product type. Returns <code>true</code> on success.</p>\
+<p>Valid package names: <code>beer_package</code>, <code>impotent_rage_package</code>, <code>phone_package</code></p></details>\
+<details><summary>getBoxCount(packageName) / getAvailableStock()</summary>\
+<p>Get current box counts. <code>getAvailableStock()</code> returns all types.</p></details>\
+<details><summary>takeBoxes(packageName, amount) / addBoxes(packageName, amount)</summary>\
+<p>Atomically remove or add boxes. <code>takeBoxes</code> returns <code>false</code> if not enough stock.</p></details>\
+<h3>Client Exports</h3>\
+<p>Called from other client scripts via <code>exports.prompt_logistics_corp:exportName()</code></p>\
+<details><summary>isWorking()</summary>\
+<p>Returns <code>false</code> if idle, or <code>"packing"</code> | <code>"forklift"</code> | <code>"delivery"</code></p></details>\
+<details><summary>getDeliveryPhase()</summary>\
+<p>Returns <code>nil</code> or one of: <code>"loading"</code> | <code>"hitching"</code> | <code>"driving"</code> | <code>"dropping"</code> | <code>"returning"</code></p></details>\
+<h3>Server Events</h3>\
+<p>Listen from any server resource: <code>AddEventHandler("prompt_logistics:eventName", function(...) end)</code></p>\
+<details><summary>paymentProcessed</summary>\
+<p>Args: <code>(src, amount, reason, method)</code> &mdash; fired every time a player receives payment.</p></details>\
+<details><summary>doorStateChanged</summary>\
+<p>Args: <code>(spotIdx, isOpen, triggeredBy)</code> &mdash; fired when any garage door opens or closes.</p></details>\
+<details><summary>palletStockFull</summary>\
+<p>Args: <code>(packageName)</code> &mdash; fired when a product type reaches max capacity.</p></details>\
+<details><summary>playerStartedPacking / playerStoppedPacking</summary>\
+<p>Args: <code>(src, stationName[, reason])</code> &mdash; fired when a player starts or stops using a packing station.</p></details>\
+<h3>GlobalState Keys</h3>\
+<p>Readable from any resource, client or server side:</p>\
+<pre><code>GlobalState.impotentBoxCount  -- number\nGlobalState.beerBoxCount      -- number\nGlobalState.phoneBoxCount     -- number</code></pre>\
+'},
+
+{id:'commands',title:'Commands',html:'\
+<table class="info"><tr><th>Command</th><th>Description</th><th>ACE Required</th></tr>\
+<tr><td><code>/logistics_leaderboard</code></td><td>Open leaderboard menu (requires ox_lib)</td><td>No</td></tr>\
+<tr><td><code>/logisticsdebugdoor</code></td><td>Show nearest door info and test open/close</td><td>Yes (when enabled)</td></tr>\
+<tr><td><code>/logisticsdebug</code></td><td>Toggle debug visualizations</td><td>Yes (when enabled)</td></tr>\
+</table>\
+<p>ACE permissions are controlled by <code>Config.requireAcePerms</code>. When enabled, add to server.cfg:</p>\
+<pre><code>add_ace group.admin command.logistics allow</code></pre>\
+'},
+
+{id:'troubleshooting',title:'Troubleshooting',html:'\
+<details><summary>Interior not spawning</summary>\
+<p>Ensure <code>prompt_logistics_corp</code> is started in <code>server.cfg</code>. Verify <code>stream</code> folders are intact. Check the server console for errors on startup.</p></details>\
+<details><summary>Elevator not working</summary>\
+<p>Confirm <code>ox_lib</code> is installed and started <strong>before</strong> this resource in your <code>server.cfg</code>.</p></details>\
+<details><summary>Payment not working</summary>\
+<p>Check <code>Config.money.enabled</code> is <code>true</code>. If using standalone, fill in the standalone block in <code>money.lua</code>. Enable <code>Config.debug = true</code> and check server console for <code>[Logistics Money]</code> messages.</p></details>\
+<details><summary>Target system not working</summary>\
+<p>Verify <code>ox_target</code> or <code>qb-target</code> is installed and started. Set <code>Config.interactionMode</code> to force a specific system, or use <code>auto</code> for detection.</p></details>\
+<details><summary>Forklift won\'t spawn</summary>\
+<p>All parking spots may be occupied. Check <code>Config.forkliftShift.parkingSpots</code> for enough entries. Ensure the forklift model is valid.</p></details>\
+<details><summary>Delivery truck despawns unexpectedly</summary>\
+<p>The server watchdog cancels jobs after <code>Config.jobTimeoutMinutes</code> minutes of inactivity. Increase the timeout or set to <code>0</code> to disable.</p></details>\
+'},
+];
+
+// ═══════════════════════════════════════════════════════════════════════
+// FORM BUILDER
+// ═══════════════════════════════════════════════════════════════════════
+function getVal(path){
+  var ps=path.split('.'),o=S;
+  for(var i=0;i<ps.length;i++){if(o==null||!(ps[i] in o))return undefined;o=o[ps[i]];}
+  return o;
+}
+function setVal(path,val){
+  var ps=path.split('.'),o=S;
+  for(var i=0;i<ps.length-1;i++){if(!(ps[i] in o))o[ps[i]]={};o=o[ps[i]];}
+  o[ps[ps.length-1]]=val;
+}
+
+var vecTables={};
+var destTables={};
+var palColTables={};
+var outfitTables={};
+
+var configLoaded=false;
+
+function buildSections(showBanner){
+  var main=document.getElementById('main');
+  main.innerHTML='';
+  SECTIONS.forEach(function(sec){
+    var div=document.createElement('div');
+    div.className='section';div.id=sec.id;
+
+    var hasFields=!!sec.fields;
+    if(hasFields) div.classList.add('has-fields');
+    if(hasFields && configLoaded) div.classList.add('collapsed');
+
+    var h2=document.createElement('h2');
+    if(hasFields){
+      var chevron=document.createElement('span');chevron.className='chevron';chevron.textContent='\u25BC';
+      h2.appendChild(chevron);
+      h2.onclick=function(){div.classList.toggle('collapsed');};
+    }
+    var h2text=document.createElement('span');h2text.textContent=sec.title;h2text.style.flex='1';
+    h2.appendChild(h2text);
+    if(sec.enablePath){
+      var badge=document.createElement('span');
+      badge.className='h2-badge';
+      badge.dataset.enablePath=sec.enablePath;
+      var enabled=getVal(sec.enablePath);
+      badge.textContent=enabled?'ON':'OFF';
+      badge.classList.add(enabled?'on':'off');
+      h2.appendChild(badge);
+    }
+    div.appendChild(h2);
+
+    if(hasFields){
+      // Module body wrapper
+      if(sec.html){var desc=document.createElement('div');desc.className='sec-desc';desc.innerHTML=sec.html;div.appendChild(desc);}
+      var body=document.createElement('div');body.className='sec-body';
+
+      if(showBanner && !configLoaded && sec===SECTIONS.find(function(s){return s.fields;})){
+        div.classList.remove('collapsed');
+        var banner=document.createElement('div');banner.className='load-banner';
+        banner.innerHTML='<h3>Load your config.lua to get started</h3>'
+          +'<p>Click the button below to load your existing config.lua file. All fields will be pre-filled with your current values.</p>'
+          +'<div><button class="btn-load" id="bannerLoad">Load config.lua</button>'
+          +'<button class="btn-skip" id="bannerSkip">Start with defaults</button></div>';
+        body.appendChild(banner);
+      } else if(configLoaded || !showBanner){
+        var cfg=document.createElement('div');cfg.className='cfg';
+        sec.fields.forEach(function(f){renderField(cfg,f);});
+        body.appendChild(cfg);
+      }
+      div.appendChild(body);
+    } else {
+      // Doc-only section
+      if(sec.html){var d=document.createElement('div');d.innerHTML=sec.html;div.appendChild(d);}
+    }
+
+    main.appendChild(div);
+  });
+
+  // Sidebar enable/disable dots
+  updateSidebarDots();
+
+  // Bind banner buttons
+  var bannerLoad=document.getElementById('bannerLoad');
+  if(bannerLoad){
+    bannerLoad.onclick=function(){document.getElementById('fileIn').click();};
+  }
+  var bannerSkip=document.getElementById('bannerSkip');
+  if(bannerSkip){
+    bannerSkip.onclick=function(){configLoaded=true;buildSections(false);setupScrollspy();toast('Using default values');};
+  }
+}
+
+function updateSidebarDots(){
+  var dotMap={
+    leaderboard:'leaderboard.enabled',
+    vehiclekeys:'vehicleKeys.enabled',
+    forklift:'forkliftShift.enabled',
+    delivery:'truckDelivery.enabled',
+    elevator:'elevator.enabled',
+  };
+  document.querySelectorAll('.nav-a[data-section]').forEach(function(link){
+    var secId=link.dataset.section;
+    var path=dotMap[secId];
+    if(!path)return;
+    // Remove existing dot
+    var old=link.querySelector('.nav-dot');
+    if(old)old.remove();
+    var enabled=getVal(path);
+    var dot=document.createElement('span');
+    dot.className='nav-dot '+(enabled?'on':'off');
+    dot.title=(enabled?'Enabled':'Disabled')+' — click to toggle';
+    dot.onclick=function(e){
+      e.preventDefault();e.stopPropagation();
+      var cur=getVal(path);
+      setVal(path,!cur);
+      dot.className='nav-dot '+(!cur?'on':'off');
+      dot.title=(!cur?'Enabled':'Disabled')+' — click to toggle';
+      // Also update the toggle in the form if it exists
+      var tog=document.querySelector('[data-path="'+path+'"]');
+      if(tog){tog.checked=!cur;var sp=tog.nextElementSibling;if(sp)sp.textContent=!cur?'Enabled':'Disabled';}
+      updateBadges();
+    };
+    link.appendChild(dot);
+  });
+}
+
+function updateBadges(){
+  document.querySelectorAll('.h2-badge[data-enable-path]').forEach(function(badge){
+    var enabled=getVal(badge.dataset.enablePath);
+    badge.textContent=enabled?'ON':'OFF';
+    badge.className='h2-badge '+(enabled?'on':'off');
+  });
+}
+
+function renderField(container,f){
+  if(f.type==='h3'){
+    var h=document.createElement('div');h.className='fld-h3';h.textContent=f.label;
+    container.appendChild(h);return;
+  }
+  if(f.type==='lang'){renderLanguageSelector(container,f);return;}
+  if(f.type==='locale'){renderLocale(container);return;}
+
+  var wrap=document.createElement('div');wrap.className='fld';
+  if(f.label){var l=document.createElement('label');l.className='fld-l';l.textContent=f.label;wrap.appendChild(l);}
+  if(f.desc){var d=document.createElement('div');d.className='fld-d';d.textContent=f.desc;wrap.appendChild(d);}
+
+  var val=getVal(f.p);
+
+  switch(f.type){
+    case 'tog':
+      var tw=document.createElement('div');tw.className='tog-wrap';
+      var cb=document.createElement('input');cb.type='checkbox';cb.className='tog';cb.checked=!!val;
+      cb.setAttribute('data-path',f.p);
+      var span=document.createElement('span');span.textContent=cb.checked?'Enabled':'Disabled';span.style.fontSize='12px';span.style.color='var(--muted)';
+      cb.onchange=function(){setVal(f.p,cb.checked);span.textContent=cb.checked?'Enabled':'Disabled';updateSidebarDots();updateBadges();};
+      tw.appendChild(cb);tw.appendChild(span);wrap.appendChild(tw);break;
+
+    case 'txt':
+      var inp=document.createElement('input');inp.type='text';
+      if(f.p==='truckDelivery.flatbedModel'){
+        inp.value=Array.isArray(val)?val.join(', '):String(val||'');
+        inp.oninput=function(){setVal(f.p,inp.value.split(',').map(function(s){return s.trim();}).filter(Boolean));};
+      } else if(f.p==='truckDelivery.trailerDoorIndices'){
+        inp.value=Array.isArray(val)?val.join(', '):String(val||'');
+        inp.oninput=function(){setVal(f.p,inp.value.split(',').map(function(s){return parseInt(s.trim());}).filter(function(n){return!isNaN(n);}));};
+      } else {
+        inp.value=val!=null?String(val):'';
+        inp.oninput=function(){setVal(f.p,inp.value);};
+      }
+      wrap.appendChild(inp);break;
+
+    case 'num':
+      var inp=document.createElement('input');inp.type='number';inp.step='any';
+      inp.value=val!=null?val:'';
+      inp.oninput=function(){setVal(f.p,inp.value===''?0:parseFloat(inp.value));};
+      wrap.appendChild(inp);break;
+
+    case 'sel':
+      var sel=document.createElement('select');
+      f.opts.forEach(function(o){
+        var opt=document.createElement('option');opt.value=o[0];opt.textContent=o[1];
+        if(String(val)===o[0])opt.selected=true;
+        sel.appendChild(opt);
+      });
+      sel.onchange=function(){setVal(f.p,sel.value);};
+      wrap.appendChild(sel);break;
+
+    case 'vec3': case 'vec4':
+      renderVecSingle(wrap,f);break;
+
+    case 'vecArr':
+      renderVecArray(wrap,f);break;
+
+    case 'dests':
+      renderDests(wrap,f);break;
+
+    case 'palCols':
+      renderPalCols(wrap,f);break;
+
+    case 'outfit':
+      renderOutfit(wrap,f);break;
+  }
+  container.appendChild(wrap);
+}
+
+// Single vector field
+function renderVecSingle(wrap,f){
+  var val=getVal(f.p);
+  var dim=(f.type==='vec4'||val&&val.v&&val.v.length===4)?4:3;
+  var labels=dim===4?['X','Y','Z','W']:['X','Y','Z'];
+  var row=document.createElement('div');row.style.display='flex';row.style.gap='8px';row.style.alignItems='center';
+  var inputs=[];
+  labels.forEach(function(lbl,idx){
+    var sp=document.createElement('span');sp.style.fontSize='11px';sp.style.color='var(--muted)';sp.textContent=lbl;
+    var inp=document.createElement('input');inp.type='number';inp.step='any';inp.style.width='100px';
+    inp.value=val&&val.v?fmtNum(val.v[idx]):'0';
+    inp.oninput=function(){
+      var cur=getVal(f.p)||{__t:dim===4?'vector4':'vector3',v:dim===4?[0,0,0,0]:[0,0,0]};
+      cur.v[idx]=parseFloat(inp.value)||0;
+      setVal(f.p,cur);
+    };
+    inputs.push(inp);
+    row.appendChild(sp);row.appendChild(inp);
+  });
+  wrap.appendChild(row);
+}
+
+// Vector array table
+function renderVecArray(wrap,f){
+  var arr=getVal(f.p)||[];
+  var dim=f.dim||4;
+  var headers=dim===4?['X','Y','Z','Heading','']:['X','Y','Z',''];
+
+  var tbl=document.createElement('table');tbl.className='dtbl';
+  var thead=document.createElement('thead');
+  var hrow=document.createElement('tr');
+  headers.forEach(function(h){var th=document.createElement('th');th.textContent=h;hrow.appendChild(th);});
+  thead.appendChild(hrow);tbl.appendChild(thead);
+
+  var tbody=document.createElement('tbody');tbl.appendChild(tbody);
+
+  function addRow(vec){
+    var tr=document.createElement('tr');
+    var vals=vec&&vec.v?vec.v:(dim===4?[0,0,0,0]:[0,0,0]);
+    for(var i=0;i<dim;i++){
+      (function(idx){
+        var td=document.createElement('td');
+        var inp=document.createElement('input');inp.type='number';inp.step='any';inp.value=fmtNum(vals[idx]);
+        inp.oninput=function(){syncVecArr(f.p,tbody,dim);};
+        td.appendChild(inp);tr.appendChild(td);
+      })(i);
+    }
+    var td=document.createElement('td');
+    var rm=document.createElement('button');rm.className='btn-rm';rm.textContent='Remove';
+    rm.onclick=function(){tr.remove();syncVecArr(f.p,tbody,dim);};
+    td.appendChild(rm);tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  arr.forEach(function(v){if(v)addRow(v);});
+
+  var addBtn=document.createElement('button');addBtn.className='btn-add';addBtn.textContent='+ Add row';
+  addBtn.onclick=function(){addRow(null);syncVecArr(f.p,tbody,dim);};
+
+  wrap.appendChild(tbl);wrap.appendChild(addBtn);
+}
+
+function syncVecArr(path,tbody,dim){
+  var arr=[];
+  var rows=tbody.querySelectorAll('tr');
+  rows.forEach(function(tr){
+    var inputs=tr.querySelectorAll('input');
+    var vs=[];
+    for(var i=0;i<dim;i++)vs.push(parseFloat(inputs[i].value)||0);
+    arr.push({__t:dim===4?'vector4':'vector3',v:vs});
+  });
+  setVal(path,arr);
+}
+
+// Destinations (tabbed by product type)
+function renderDests(wrap,f){
+  var val=getVal(f.p)||{};
+  var types=['impotent_rage_package','beer_package','phone_package'];
+  var labels={'impotent_rage_package':'Impotent Rage','beer_package':'Beer (Pisswasser)','phone_package':'Phones'};
+
+  var tabBar=document.createElement('div');tabBar.className='tabs';
+  var contents=document.createElement('div');
+  types.forEach(function(type,idx){
+    var tab=document.createElement('button');tab.className='tab'+(idx===0?' active':'');tab.textContent=labels[type];
+    var content=document.createElement('div');content.className='tab-c'+(idx===0?' active':'');
+
+    tab.onclick=function(){
+      tabBar.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+      contents.querySelectorAll('.tab-c').forEach(function(c){c.classList.remove('active');});
+      tab.classList.add('active');content.classList.add('active');
+    };
+
+    renderDestTable(content,f.p+'.'+type,val[type]||[]);
+    tabBar.appendChild(tab);contents.appendChild(content);
+  });
+  wrap.appendChild(tabBar);wrap.appendChild(contents);
+}
+
+function renderDestTable(container,path,arr){
+  var tbl=document.createElement('table');tbl.className='dtbl';
+  var thead=document.createElement('thead');
+  var hrow=document.createElement('tr');
+  ['Label','X','Y','Z','Payment',''].forEach(function(h){var th=document.createElement('th');th.textContent=h;hrow.appendChild(th);});
+  thead.appendChild(hrow);tbl.appendChild(thead);
+  var tbody=document.createElement('tbody');tbl.appendChild(tbody);
+
+  function addRow(d){
+    var tr=document.createElement('tr');
+    var coords=d&&d.coords?d.coords.v:[0,0,0];
+    // Label
+    var td1=document.createElement('td');
+    var inp1=document.createElement('input');inp1.type='text';inp1.className='lbl-input';inp1.value=d?d.label:'';
+    inp1.oninput=function(){syncDests(path,tbody);};
+    td1.appendChild(inp1);tr.appendChild(td1);
+    // X Y Z
+    for(var i=0;i<3;i++){
+      (function(idx){
+        var td=document.createElement('td');
+        var inp=document.createElement('input');inp.type='number';inp.step='any';inp.value=fmtNum(coords[idx]);
+        inp.oninput=function(){syncDests(path,tbody);};
+        td.appendChild(inp);tr.appendChild(td);
+      })(i);
+    }
+    // Payment
+    var td5=document.createElement('td');
+    var inp5=document.createElement('input');inp5.type='number';inp5.value=d?d.payment:0;
+    inp5.oninput=function(){syncDests(path,tbody);};
+    td5.appendChild(inp5);tr.appendChild(td5);
+    // Remove
+    var td6=document.createElement('td');
+    var rm=document.createElement('button');rm.className='btn-rm';rm.textContent='Remove';
+    rm.onclick=function(){tr.remove();syncDests(path,tbody);};
+    td6.appendChild(rm);tr.appendChild(td6);
+    tbody.appendChild(tr);
+  }
+
+  arr.forEach(function(d){addRow(d);});
+  var addBtn=document.createElement('button');addBtn.className='btn-add';addBtn.textContent='+ Add destination';
+  addBtn.onclick=function(){addRow(null);syncDests(path,tbody);};
+  container.appendChild(tbl);container.appendChild(addBtn);
+}
+
+function syncDests(path,tbody){
+  var arr=[];
+  tbody.querySelectorAll('tr').forEach(function(tr){
+    var inputs=tr.querySelectorAll('input');
+    arr.push({
+      coords:{__t:'vector3',v:[parseFloat(inputs[1].value)||0,parseFloat(inputs[2].value)||0,parseFloat(inputs[3].value)||0]},
+      label:inputs[0].value,
+      payment:parseInt(inputs[4].value)||0,
+    });
+  });
+  setVal(path,arr);
+}
+
+// Pallet columns (tabbed by product type)
+function renderPalCols(wrap,f){
+  var val=getVal(f.p)||{};
+  var types=['impotent_rage_package','phone_package','beer_package'];
+  var labels={'impotent_rage_package':'Impotent Rage','phone_package':'Phones','beer_package':'Beer'};
+
+  var tabBar=document.createElement('div');tabBar.className='tabs';
+  var contents=document.createElement('div');
+  types.forEach(function(type,idx){
+    var tab=document.createElement('button');tab.className='tab'+(idx===0?' active':'');tab.textContent=labels[type];
+    var content=document.createElement('div');content.className='tab-c'+(idx===0?' active':'');
+    tab.onclick=function(){
+      tabBar.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+      contents.querySelectorAll('.tab-c').forEach(function(c){c.classList.remove('active');});
+      tab.classList.add('active');content.classList.add('active');
+    };
+    // Reuse vecArr rendering
+    var subF={p:f.p+'.'+type,dim:4,label:null,desc:null,type:'vecArr'};
+    renderVecArray(content,subF);
+    tabBar.appendChild(tab);contents.appendChild(content);
+  });
+  wrap.appendChild(tabBar);wrap.appendChild(contents);
+}
+
+// Outfit table (component ID -> drawable + texture)
+function renderOutfit(wrap,f){
+  var val=getVal(f.p)||{};
+  var tbl=document.createElement('table');tbl.className='dtbl';
+  var thead=document.createElement('thead');
+  var hrow=document.createElement('tr');
+  ['Component ID','Drawable','Texture',''].forEach(function(h){var th=document.createElement('th');th.textContent=h;hrow.appendChild(th);});
+  thead.appendChild(hrow);tbl.appendChild(thead);
+  var tbody=document.createElement('tbody');tbl.appendChild(tbody);
+
+  function addRow(compId,data){
+    var tr=document.createElement('tr');
+    var td1=document.createElement('td');
+    var inp1=document.createElement('input');inp1.type='number';inp1.value=compId||0;
+    inp1.oninput=function(){syncOutfit(f.p,tbody);};
+    td1.appendChild(inp1);tr.appendChild(td1);
+    var td2=document.createElement('td');
+    var inp2=document.createElement('input');inp2.type='number';inp2.value=data?data.d:0;
+    inp2.oninput=function(){syncOutfit(f.p,tbody);};
+    td2.appendChild(inp2);tr.appendChild(td2);
+    var td3=document.createElement('td');
+    var inp3=document.createElement('input');inp3.type='number';inp3.value=data?data.t:0;
+    inp3.oninput=function(){syncOutfit(f.p,tbody);};
+    td3.appendChild(inp3);tr.appendChild(td3);
+    var td4=document.createElement('td');
+    var rm=document.createElement('button');rm.className='btn-rm';rm.textContent='Remove';
+    rm.onclick=function(){tr.remove();syncOutfit(f.p,tbody);};
+    td4.appendChild(rm);tr.appendChild(td4);
+    tbody.appendChild(tr);
+  }
+
+  Object.keys(val).forEach(function(k){addRow(k,val[k]);});
+  var addBtn=document.createElement('button');addBtn.className='btn-add';addBtn.textContent='+ Add component';
+  addBtn.onclick=function(){addRow(0,{d:0,t:0});syncOutfit(f.p,tbody);};
+  wrap.appendChild(tbl);wrap.appendChild(addBtn);
+}
+
+function syncOutfit(path,tbody){
+  var obj={};
+  tbody.querySelectorAll('tr').forEach(function(tr){
+    var inputs=tr.querySelectorAll('input');
+    var id=String(parseInt(inputs[0].value)||0);
+    obj[id]={d:parseInt(inputs[1].value)||0,t:parseInt(inputs[2].value)||0};
+  });
+  setVal(path,obj);
+}
+
+function renderLanguageSelector(container,f){
+  var LANGS=[
+    {code:'en',flag:'\u{1F1EC}\u{1F1E7}',name:'English'},
+    {code:'es',flag:'\u{1F1EA}\u{1F1F8}',name:'Espa\u00f1ol'},
+    {code:'fr',flag:'\u{1F1EB}\u{1F1F7}',name:'Fran\u00e7ais'},
+    {code:'de',flag:'\u{1F1E9}\u{1F1EA}',name:'Deutsch'},
+    {code:'pt',flag:'\u{1F1E7}\u{1F1F7}',name:'Portugu\u00eas'},
+    {code:'ru',flag:'\u{1F1F7}\u{1F1FA}',name:'\u0420\u0443\u0441\u0441\u043a\u0438\u0439'},
+    {code:'zh',flag:'\u{1F1E8}\u{1F1F3}',name:'\u4e2d\u6587'},
+    {code:'ko',flag:'\u{1F1F0}\u{1F1F7}',name:'\ud55c\uad6d\uc5b4'},
+    {code:'sv',flag:'\u{1F1F8}\u{1F1EA}',name:'Svenska'},
+    {code:'no',flag:'\u{1F1F3}\u{1F1F4}',name:'Norsk'},
+    {code:'fi',flag:'\u{1F1EB}\u{1F1EE}',name:'Suomi'},
+    {code:'ar',flag:'\u{1F1F8}\u{1F1E6}',name:'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'},
+    {code:'custom',flag:'\u270F\uFE0F',name:'Custom (use Locale section)'},
+  ];
+  var wrap=document.createElement('div');wrap.className='fld';
+  if(f.label){var l=document.createElement('label');l.className='fld-l';l.textContent=f.label;wrap.appendChild(l);}
+  if(f.desc){var d=document.createElement('div');d.className='fld-d';d.textContent=f.desc;wrap.appendChild(d);}
+
+  var sel=document.createElement('select');sel.style.width='280px';sel.style.fontSize='14px';sel.style.padding='8px 10px';
+  var cur=S.language||'en';
+  LANGS.forEach(function(lang){
+    var opt=document.createElement('option');
+    opt.value=lang.code;
+    opt.textContent=lang.flag+' '+lang.name+' ('+lang.code+')';
+    if(lang.code===cur)opt.selected=true;
+    sel.appendChild(opt);
+  });
+  sel.onchange=function(){S.language=sel.value;};
+  wrap.appendChild(sel);
+
+  var hint=document.createElement('div');
+  hint.style.cssText='margin-top:8px;font-size:12px;color:var(--muted);';
+  hint.innerHTML='When set to a preset language, the <code>Config.Locale</code> section in config.lua is ignored &mdash; strings are loaded from <code>localization/&lt;code&gt;.lua</code> instead.';
+  wrap.appendChild(hint);
+
+  container.appendChild(wrap);
+}
+
+// Locale strings
+function renderLocale(container){
+  var loc=S.Locale||{};
+  var keys=Object.keys(loc).sort();
+  keys.forEach(function(key){
+    var wrap=document.createElement('div');wrap.className='fld';
+    var l=document.createElement('label');l.className='fld-l';l.textContent=key;
+    l.style.fontFamily='var(--mono)';l.style.fontSize='12px';
+    var inp=document.createElement('input');inp.type='text';inp.className='wide';
+    inp.value=loc[key]||'';
+    inp.oninput=function(){S.Locale[key]=inp.value;};
+    wrap.appendChild(l);wrap.appendChild(inp);
+    container.appendChild(wrap);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// FILE I/O
+// ═══════════════════════════════════════════════════════════════════════
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2000);
+}
+
+document.getElementById('loadBtn').onclick=function(){document.getElementById('fileIn').click();};
+document.getElementById('fileIn').onchange=function(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var parsed=parseLua(ev.target.result);
+      // Deep merge parsed into state
+      S=mergeDeep(defaults(),parsed);
+      configLoaded=true;
+      buildSections(false);
+      setupScrollspy();
+      toast('Config loaded successfully');
+    }catch(err){
+      toast('Error parsing config: '+err.message);
+      console.error(err);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+};
+
+document.getElementById('dlBtn').onclick=function(){
+  var lua=generateLua(S);
+  var blob=new Blob([lua],{type:'text/plain'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='config.lua';a.click();
+  URL.revokeObjectURL(url);
+  toast('Downloaded config.lua');
+};
+
+document.getElementById('cpBtn').onclick=function(){
+  var lua=generateLua(S);
+  navigator.clipboard.writeText(lua).then(function(){toast('Copied to clipboard');});
+};
+
+function mergeDeep(target,source){
+  if(!source)return target;
+  var result=JSON.parse(JSON.stringify(target));
+  Object.keys(source).forEach(function(key){
+    if(source[key]&&typeof source[key]==='object'&&!Array.isArray(source[key])&&!source[key].__t&&target[key]&&typeof target[key]==='object'&&!Array.isArray(target[key])&&!target[key].__t){
+      result[key]=mergeDeep(target[key],source[key]);
+    } else {
+      result[key]=source[key];
+    }
+  });
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════
+document.querySelectorAll('.nav-a').forEach(function(link){
+  link.addEventListener('click',function(e){
+    e.preventDefault();
+    var target=document.querySelector(link.getAttribute('href'));
+    if(target)target.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+// Scrollspy
+var observer=new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    if(entry.isIntersecting){
+      var id=entry.target.id;
+      document.querySelectorAll('.nav-a').forEach(function(link){
+        link.classList.toggle('active',link.getAttribute('href')==='#'+id);
+      });
+    }
+  });
+},{rootMargin:'-15% 0px -80% 0px'});
+
+function setupScrollspy(){
+  document.querySelectorAll('.section').forEach(function(s){observer.observe(s);});
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════
+S=defaults();
+buildSections(true);
+setupScrollspy();
+</script>
+</body>
+</html>

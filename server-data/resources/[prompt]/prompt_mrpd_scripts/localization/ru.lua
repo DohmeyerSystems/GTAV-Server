@@ -1,0 +1,160 @@
+-- Russian (ru) — prompt_mrpd_scripts
+-- Mirrors en.lua key-for-key. %s/%d/%.2f/%% placeholders MUST match en.lua exactly.
+return {
+    -- ── Shared ──
+    no_access   = 'У вас нет доступа к этому.',
+
+    -- ── Debug / test commands (player-facing bits only) ──
+    test_notify = 'Тестовое уведомление — мост уведомлений работает.',
+    test_target = 'Тестовая цель — мост взаимодействия работает.',
+
+    -- ── Elevator ──
+    elevator_moving       = 'Лифт движется',
+    elevator_select_floor = 'Выберите этаж',
+    elevator_title        = 'Управление лифтом',
+    elevator_call         = 'Вызвать лифт',
+    elevator_go_to        = 'Перейти: %s',
+    elevator_floor_1      = 'Гараж',
+    elevator_floor_2      = 'Холл',
+    elevator_floor_3      = 'Бюро',
+    elevator_floor_4      = 'Крыша',
+    elevator2_floor_1     = 'Этаж 1',
+    elevator2_floor_2     = 'Этаж 2',
+    elevator_error        = 'ОШИБКА',   -- screen text while broken down
+    shower_use            = 'Принять душ',
+    shower_in_use         = 'Этот душ уже занят',
+    shower_stop           = 'Закончить душ',
+    elevator_floor_restricted = 'Доступ к %s ограничен.',
+
+    -- ── Gym ──
+
+    -- ── Anims (job-gated animated props) ──
+    anims_prop_not_found = 'Объект не найден',
+    anims_in_use         = 'Уже используется',
+    anims_no_access      = 'У вас нет доступа',
+    anims_failed         = 'Не удалось запустить анимацию',
+    anims_cancel_keybind = 'Отменить анимацию MRPD',
+    -- Prop labels (keyed by the English label, resolved via loc(spot.label))
+    ['Gun Locker']          = 'Оружейный шкаф',
+    ['Change Locker']       = 'Шкаф раздевалки',
+    ['Evidence Locker']     = 'Шкаф улик',
+    ['Evidence Plan Table'] = 'Стол планирования улик',
+    ['Evidence Shelf']      = 'Полка улик',
+    ['Body Cam Shelf']      = 'Полка нагрудных камер',
+    ['Tech Desk']           = 'Технический стол',
+    ['Drone Wall']          = 'Стена дронов',
+
+    -- ── Anims: coffee carry / duo / convoy / bench ──
+    anims_sip_keybind = 'Сделать глоток (MRPD)',
+    anims_coffee_hint = 'Кофе в руке — [G] пить, [X] бросить',
+    ['Get Coffee'] = 'Взять кофе',
+    ['Interrogate'] = 'Допросить',
+    anims_duo_nobody = 'Рядом нет игроков в радиусе %s метров',
+    anims_duo_pick = 'Выберите напарника',
+    anims_duo_busy = 'Занято — сначала завершите текущее действие',
+    anims_duo_started = 'E — действия, X — стоп',
+    anims_duo_menu = 'Допрос',
+    anims_duo_stop = 'Остановить сцену',
+    anims_duo_beat = 'Ударить %s',
+    anims_duo_menu_key = 'Парная сцена: меню действий',
+    anims_duo_stopped = 'Сцена остановлена',
+    anims_duo_no_exit   = 'Вы не можете уйти во время допроса',
+    anims_duo_locked    = 'Вас допрашивают',
+    ['Convoy'] = 'Конвой',
+    anims_convoy_started = 'X — отпустить',
+    anims_convoy_stopped = 'Конвой завершён',
+    anims_convoy_busy = 'Занято — сначала завершите текущее действие',
+    anims_convoy_denied = 'Вы не можете конвоировать этого человека',
+    anims_convoy_no_exit = 'Вы не можете освободиться сами',
+    anims_convoy_held    = 'Вас конвоируют',
+    ['Seat inmate'] = 'Посадить задержанного',
+    ['Pick up inmate'] = 'Забрать задержанного',
+    anims_bench_parked = 'Задержанный сидит — любой офицер может его забрать',
+
+    -- ── Custody (mugshot, briefing room/TV, memorial) ──
+    custody_pay_respect   = '[F] Почтить память',
+    custody_toggle_layout = 'Переключить планировку',
+    custody_brief_tv      = 'ТВ брифинга',
+    custody_no_access     = 'Нет доступа',
+    custody_use_laptop    = 'Использовать ноутбук',
+    custody_set_url       = 'Задать URL для ТВ',
+    custody_url_hint      = 'URL изображения или видео с Discord CDN',
+    custody_add_text      = 'Добавить текст',
+    custody_edit_text     = 'Редактировать текст',
+    custody_add_image     = 'Добавить изображение',
+    custody_image_hint    = 'Discord CDN — используется исходный размер изображения',
+    custody_f_url         = 'URL',
+    custody_f_text        = 'Текст',
+    custody_f_size        = 'Размер',
+    custody_f_image_url   = 'URL изображения',
+    custody_url_rejected  = 'URL отклонён — допускается только изображение или видео с Discord CDN',
+    custody_wb_full       = 'Доска заполнена — сначала очистите её',
+    custody_img_rejected  = 'URL изображения отклонён — должен быть в белом списке',
+
+    -- ── Training (range / killhouse) ──
+    -- Notify titles
+    range_title_training       = 'Тренировка',
+    range_title_killhouse      = 'Штурмовой дом',
+    range_title_range          = 'Тир',
+    range_title_shooting_range = 'Стрельбище',
+    -- Team colors
+    range_team_red  = 'Красные',
+    range_team_blue = 'Синие',
+    -- Server notify keys
+    range_no_instructor        = 'Нет доступа инструктора',
+    range_weapon_inv_full      = 'Инвентарь полон — не удалось выдать тренировочное оружие',
+    range_cannot_join_active   = 'Нельзя присоединиться во время активной игры',
+    range_team_full            = 'Команда заполнена',
+    range_joined_team          = 'Вы вступили в команду %s',
+    range_left_team            = 'Вы покинули команду %s',
+    range_cannot_config_active = 'Нельзя менять настройки во время активной игры',
+    range_cannot_config_kh     = 'Нельзя менять настройки — игроки в штурмовом доме',
+    range_start_team_only      = 'Старт доступен только в командном режиме',
+    range_cannot_switch_active = 'Нельзя переключить — идёт командная игра',
+    range_cannot_switch_kh     = 'Нельзя переключить — игроки в штурмовом доме',
+    range_switched_kh          = 'Переключено на режим штурмового дома',
+    -- Killhouse client notify
+    range_kh_shoot_to_begin    = 'Выстрелите в мишень, чтобы начать',
+    range_kh_disqualified      = 'Дисквалификация — поражено %d/%d мишеней',
+    range_kh_all_hit           = 'Все мишени поражены — покиньте зону!',
+    range_kh_lap_ranked        = '#%d — %.2fс',
+    range_kh_lap_unranked      = '%.2fс — не в таблице',
+    -- HUD (combat training)
+    range_hud_round            = 'РАУНД %d',
+    range_hud_go               = 'СТАРТ!',
+    range_hud_round_over       = 'РАУНД ОКОНЧЕН',
+    range_hud_match_over       = 'МАТЧ ОКОНЧЕН',
+    range_hud_draw             = 'НИЧЬЯ',
+    range_hud_team_wins        = 'ПОБЕДА: %s',
+    range_hud_score            = 'Красные %d  —  %d Синие',
+    range_hud_exit_now         = 'ВЫХОДИТЕ',
+    range_hud_shoot_to_begin   = 'СТРЕЛЯЙТЕ В МИШЕНЬ ДЛЯ СТАРТА',
+    -- ox_target labels
+    range_target_instructor_panel = 'Панель инструктора',
+    range_target_switch_to        = 'Сменить на %s',
+    range_target_officer_lookup   = 'Поиск офицера',
+    range_target_train_with       = 'Тренироваться с %s',
+    -- Shooting range client notify
+    range_lookup_not_ready     = 'Поиск не готов',
+    range_not_calibrated       = 'Экран монитора не откалиброван',
+    range_selected             = 'Выбрано: %s',
+    range_no_targets           = 'Нет доступных мишеней',
+    range_shoot_to_start       = 'Выстрелите в мишень, чтобы запустить таймер',
+    range_drill_complete       = 'Завершено -- %.2fс | точность %d%%',
+    range_drill_time_expired   = 'Время вышло -- попаданий %d/%d',
+    range_drill_cancelled      = 'Упражнение отменено',
+    range_stall_occupied       = 'Место занято',
+    range_lap_ranked           = '#%d -- %.2fс (точность %d%%)',
+    range_lap_unranked         = '%.2fс (точность %d%%)',
+    -- Weapon labels
+    range_weapon_combat_pistol = 'Боевой пистолет',
+    range_weapon_smg           = 'Пистолет-пулемёт',
+    range_weapon_carbine_rifle = 'Карабин',
+    range_weapon_pump_shotgun  = 'Помповый дробовик',
+    range_weapon_sniper_rifle  = 'Снайперская винтовка',
+
+    -- ── Banners (exterior IPL toggle) ──
+    banners_target   = 'Переключить баннеры',
+    banners_enabled  = 'Баннеры включены',
+    banners_disabled = 'Баннеры выключены',
+}

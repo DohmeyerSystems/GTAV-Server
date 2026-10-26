@@ -1,0 +1,85 @@
+{
+    "interact": "Interactuar",
+    "table_games": {
+        "no_space": "¡No hay sitio en esta mesa!",
+        "not_found": "¡No se encontró información de esta mesa!",
+        "your_chips": "Tus fichas",
+        "bet_value": "Valor de apuesta",
+        "placed_bet": "Apuesta realizada",
+        "time_left": "Tiempo restante",
+        "exit": "Salir",
+        "change_bet": "Cambiar apuesta",
+        "place_bet": "Realizar apuesta",
+        "bet_time_left": "Tiempo para decidir",
+        "cannot_make_decision": "¡No puedes tomar una decisión en este momento!"
+    },
+    "teleport": {
+        "enter": "Entrar al casino",
+        "exit": "Salir del casino",
+        "to_far": "¡Estás demasiado lejos!",
+        "denied": "¡No puedes entrar al casino!"
+    },
+    "cashier": {
+        "buy": "Comprar fichas",
+        "sell": "Vender fichas",
+        "amount": "Cantidad",
+        "current_money": "Efectivo en el bolsillo",
+        "current_chips": "Fichas en el bolsillo",
+        "chips_value": "Valor de las fichas"
+    },
+    "blackjack": {
+        "start": "Iniciar blackjack",
+        "dealer_cards": "Cartas del crupier",
+        "player_cards": "Tus cartas",
+        "hit": "Pedir",
+        "stand": "Plantarse"
+    },
+    "luckywheel": {
+        "start": "Girar la ruleta de la fortuna",
+        "busy": "¡La ruleta de la fortuna está en uso!",
+        "cancel": "Cancelar",
+        "free_spin_available": "Disponibilidad de giro gratis",
+        "free_spin_available_yes": "Disponible",
+        "free_spin_available_no": "No disponible (%s)",
+        "cost": "Costo del giro"
+    },
+    "poker": {
+        "start": "Jugar póker",
+        "bet_ante": "Apuesta Ante",
+        "bet_pair_plus": "Apuesta Pair Plus",
+        "no_pair_plus_bet": "No apostar Pair Plus",
+        "fold": "Retirarse"
+    },
+    "roulette": {
+        "start": "Jugar ruleta",
+        "bet_mode": "Modo de apuesta",
+        "total_bet": "Apuesta total",
+        "leave_bet_mode": "Salir del modo de apuesta",
+        "history": "Historial"
+    },
+    "slots": {
+        "start": "Jugar en la tragamonedas",
+        "busy": "¡Esta tragamonedas está en uso!",
+        "bet_one": "Cambiar apuesta",
+        "bet_max": "Apuesta máxima",
+        "no_slot": "No estás en ninguna tragamonedas."
+    },
+    "errors": {
+        "invalid_bet_amount": "Cantidad de apuesta inválida.",
+        "not_enough_chips": "¡No tienes suficientes fichas!",
+        "unknown_error": "Error desconocido. Inténtalo de nuevo.",
+        "not_enough_money": "¡No tienes suficiente dinero!",
+        "not_enough_chips_sell": "¡No tienes suficientes fichas para vender!",
+        "bet_already_placed": "¡Ya has realizado una apuesta!",
+        "game_in_progress": "¡La partida ya está en curso!",
+        "max_bets_reached": "¡Se alcanzó el número máximo de apuestas!",
+        "bar_busy": "¡Este bar está actualmente ocupado! Espera un momento e inténtalo de nuevo.",
+        "invalid_drink": "¡Bebida inválida!",
+        "cant_use": "¡No puedes usar el casino!",
+        "max_bet_exceeded": "¡Tu apuesta supera el límite máximo permitido!"
+    },
+    "unstuck": {
+        "hold_x": "Mantén pulsada X para abandonar la mesa",
+        "left": "Has abandonado la mesa"
+    }
+}

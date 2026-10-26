@@ -1,0 +1,3 @@
+MAP COORDS - [-938.6572, 917.1952, 155.3226, 1.3539]
+
+PODIUM PROP - [fm_csi_podium] [0x873BB8A9] 

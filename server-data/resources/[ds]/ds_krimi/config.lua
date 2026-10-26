@@ -5,11 +5,11 @@ Config.Schwarzgeld = 'black_money'
 
 -- Mindestanzahl Polizei im Dienst (ds_police), sonst ist die Straftat nicht möglich
 Config.Polizei = {
-    verkauf = 1,     -- Straßenverkauf von Drogen
-    laden = 2,       -- Kasse im Laden
-    tresor = 3,      -- Tresor im Laden
-    hehler = 1,      -- Fahrzeug-Auftrag
-    bank = 4,        -- Fleeca-Bank
+    verkauf = 0,     -- Straßenverkauf von Drogen
+    laden = 0,       -- Kasse im Laden
+    tresor = 0,      -- Tresor im Laden
+    hehler = 0,      -- Fahrzeug-Auftrag
+    bank = 0,        -- Fleeca-Bank
 }
 
 -- Geldwäsche beim Wäscher (NPC, Ort mit /krimi): Gebühr, Tageslimit je Charakter, Dauer
@@ -32,7 +32,7 @@ Config.Waesche = {
 ---------------------------------------------------------------------------
 
 Config.Pflanzen = {
-    wachstumMin = 60,        -- Minuten bis zur Ernte (mit Wasser)
+    wachstumMin = 3,        -- Minuten bis zur Ernte (mit Wasser)
     wasserMin = 25,          -- so lange reicht eine Wassergabe (dann wächst sie nicht weiter)
     vertrocknetMin = 45,     -- so lange ohne Wasser → Pflanze stirbt
     duengerFaktor = 1.25,    -- schneller wachsen

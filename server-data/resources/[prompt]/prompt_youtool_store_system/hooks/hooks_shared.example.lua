@@ -1,0 +1,31 @@
+-- ════════════════════════════════════════════════════════════════════════════
+--  SHARED HOOKS  (open file — safe to edit)
+--  Auto-created from this template on first start as hooks/hooks_shared.lua.
+--  UPDATES NEVER OVERWRITE your hooks/hooks_shared.lua — edit it freely.
+--
+--  Loaded by BOTH sides and AND-ed with the side-specific file. Every player's
+--  game receives this file's text, so never put webhooks, keys or other secrets here.
+--  Any feature from hooks_server.lua or hooks_client.lua can go here; the client
+--  side only ever evaluates `tablet`, the server side evaluates everything else.
+--
+--  Every gate returns false ONLY to BLOCK; nil/true allows. Handlers run in
+--  pcall and FAIL OPEN — a broken or missing hook never blocks and never crashes.
+--
+--  RULES for shared checks:
+--    * only use data visible on BOTH sides: player statebags, the ctx fields.
+--      NOT server exports / DB / inventory — those belong in hooks_server.lua.
+--    * if one side needs a different data source, branch on IsDuplicityVersion().
+-- ════════════════════════════════════════════════════════════════════════════
+return {
+    -- Example — only players with the `youtoolBanned` statebag unset may shop:
+    -- tablet = {
+    --     global = {
+    --         canOpen = function(ctx) return LocalPlayer.state.youtoolBanned ~= true end,
+    --     },
+    -- },
+    -- purchase = {
+    --     global = {
+    --         canPurchase = function(ctx) return Player(ctx.source).state.youtoolBanned ~= true end,
+    --     },
+    -- },
+}

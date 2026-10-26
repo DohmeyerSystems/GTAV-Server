@@ -1,0 +1,85 @@
+{
+    "interact": "Interagir",
+    "table_games": {
+        "no_space": "Il n'y a pas de place à cette table !",
+        "not_found": "Aucune information trouvée pour cette table !",
+        "your_chips": "Vos jetons",
+        "bet_value": "Valeur de la mise",
+        "placed_bet": "Mise placée",
+        "time_left": "Temps restant",
+        "exit": "Quitter",
+        "change_bet": "Modifier la mise",
+        "place_bet": "Placer la mise",
+        "bet_time_left": "Temps pour décider",
+        "cannot_make_decision": "Vous ne pouvez pas prendre de décision en ce moment !"
+    },
+    "teleport": {
+        "enter": "Entrer dans le casino",
+        "exit": "Quitter le casino",
+        "to_far": "Vous êtes trop loin !",
+        "denied": "Vous ne pouvez pas entrer dans le casino !"
+    },
+    "cashier": {
+        "buy": "Acheter des jetons",
+        "sell": "Vendre des jetons",
+        "amount": "Quantité",
+        "current_money": "Argent liquide en poche",
+        "current_chips": "Jetons en poche",
+        "chips_value": "Valeur des jetons"
+    },
+    "blackjack": {
+        "start": "Démarrer le blackjack",
+        "dealer_cards": "Cartes du croupier",
+        "player_cards": "Vos cartes",
+        "hit": "Tirer",
+        "stand": "Rester"
+    },
+    "luckywheel": {
+        "start": "Tourner la roue de la fortune",
+        "busy": "La roue de la fortune est actuellement utilisée !",
+        "cancel": "Annuler",
+        "free_spin_available": "Disponibilité du tour gratuit",
+        "free_spin_available_yes": "Disponible",
+        "free_spin_available_no": "Indisponible (%s)",
+        "cost": "Coût du tour"
+    },
+    "poker": {
+        "start": "Jouer au poker",
+        "bet_ante": "Mise Ante",
+        "bet_pair_plus": "Mise Pair Plus",
+        "no_pair_plus_bet": "Ne pas miser Pair Plus",
+        "fold": "Se coucher"
+    },
+    "roulette": {
+        "start": "Jouer à la roulette",
+        "bet_mode": "Mode de mise",
+        "total_bet": "Mise totale",
+        "leave_bet_mode": "Quitter le mode de mise",
+        "history": "Historique"
+    },
+    "slots": {
+        "start": "Jouer à la machine à sous",
+        "busy": "Cette machine à sous est actuellement utilisée !",
+        "bet_one": "Modifier la mise",
+        "bet_max": "Mise max",
+        "no_slot": "Vous n'êtes à aucune machine à sous."
+    },
+    "errors": {
+        "invalid_bet_amount": "Montant de mise invalide.",
+        "not_enough_chips": "Vous n'avez pas assez de jetons !",
+        "unknown_error": "Erreur inconnue. Veuillez réessayer.",
+        "not_enough_money": "Vous n'avez pas assez d'argent !",
+        "not_enough_chips_sell": "Vous n'avez pas assez de jetons à vendre !",
+        "bet_already_placed": "Vous avez déjà placé une mise !",
+        "game_in_progress": "La partie est déjà en cours !",
+        "max_bets_reached": "Nombre maximal de mises atteint !",
+        "bar_busy": "Ce bar est actuellement occupé ! Attendez un moment et réessayez.",
+        "invalid_drink": "Boisson invalide !",
+        "cant_use": "Vous ne pouvez pas utiliser le casino !",
+        "max_bet_exceeded": "Votre mise dépasse la limite maximale autorisée !"
+    },
+    "unstuck": {
+        "hold_x": "Maintenez X pour quitter la table",
+        "left": "Vous avez quitté la table"
+    }
+}

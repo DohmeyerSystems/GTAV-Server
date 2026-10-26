@@ -1,0 +1,13 @@
+4 Dragons Casino & Triad HQ — Documentation
+
+Full documentation:
+https://prompt-studio.gitbook.io/prompt-studio/civilian-maps/4-dragons-casino-and-triad-hq
+
+Support Discord:
+https://discord.gg/rKbHHdfZFU
+
+AI-Assisted Setup (MCP for Claude / Cursor / AI IDEs):
+https://prompt-studio.gitbook.io/prompt-studio/~gitbook/mcp
+
+Use the MCP link above to give your AI assistant full access to our documentation.
+It can answer setup questions, explain config options, and help troubleshoot issues.

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scoreboard Preview — Dual Mode</title>
+<style>
+  body { background:#222; display:flex; flex-direction:column; align-items:center; gap:20px; padding:40px; font-family:sans-serif; color:#ccc; }
+  .preview-frame { border:2px solid #444; }
+  .controls { display:flex; gap:10px; margin-bottom:10px; }
+  .controls button { padding:8px 20px; cursor:pointer; font-size:14px; border:none; border-radius:4px; }
+  .btn-team { background:#3b82f6; color:#fff; }
+  .btn-kh { background:#f97316; color:#fff; }
+  .label { font-size:12px; color:#888; margin-top:4px; }
+</style>
+</head>
+<body>
+  <h2>Scoreboard DUI Preview (512x256)</h2>
+  <div class="controls">
+    <button class="btn-team" onclick="sendTeamData()">Team Mode (Sample Data)</button>
+    <button class="btn-kh" onclick="sendKhData()">Killhouse Mode (Sample Data)</button>
+  </div>
+  <iframe class="preview-frame" src="scoreboard-dual.html" width="512" height="256" frameborder="0" id="sb"></iframe>
+  <div class="label">Actual DUI size — 512 x 256</div>
+
+<script>
+function sendTeamData(){
+  document.getElementById('sb').contentWindow.postMessage(JSON.stringify({
+    type: 'state_update',
+    phase: 'active',
+    config: { training: 'team', gameType: 'elim', roundsToWin: 6 },
+    teams: {
+      red: [
+        {name:'Rodriguez', k:5, d:1, alive:true},
+        {name:'Chen', k:3, d:2, alive:true},
+        {name:'Martinez', k:2, d:3, alive:false},
+        {name:'Williams', k:1, d:2, alive:true},
+        {name:'O\'Brien', k:0, d:1, alive:false},
+      ],
+      blue: [
+        {name:'Petrov', k:4, d:1, alive:true},
+        {name:'Nakamura', k:3, d:3, alive:true},
+        {name:'Schmidt', k:2, d:2, alive:false},
+        {name:'Jackson', k:1, d:1, alive:true},
+      ]
+    },
+    scores: { red: { kills:11, roundsWon:3 }, blue: { kills:10, roundsWon:2 } },
+    round: 6,
+    redAlive: 3,
+    blueAlive: 3,
+    timerRemaining: 47,
+  }), '*');
+}
+
+function sendKhData(){
+  document.getElementById('sb').contentWindow.postMessage(JSON.stringify({
+    type: 'state_update',
+    phase: 'idle',
+    config: { training: 'solo' },
+    leaderboard: [
+      {name:'Rodriguez', time:28.45},
+      {name:'Chen', time:31.12},
+      {name:'Petrov', time:33.80},
+      {name:'Martinez', time:35.67},
+      {name:'Nakamura', time:38.22},
+      {name:'Williams', time:41.05},
+      {name:'Schmidt', time:44.91},
+      {name:'Jackson', time:47.33},
+      {name:'O\'Brien', time:52.18},
+      {name:'Davis', time:58.70},
+    ],
+  }), '*');
+}
+</script>
+</body>
+</html>

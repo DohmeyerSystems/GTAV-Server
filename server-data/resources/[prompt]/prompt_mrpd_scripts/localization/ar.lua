@@ -1,0 +1,160 @@
+-- Arabic (ar) — prompt_mrpd_scripts
+-- Mirrors en.lua key-for-key. %s/%d/%.2f/%% placeholders MUST match en.lua exactly.
+return {
+    -- ── Shared ──
+    no_access   = "ليس لديك صلاحية الوصول إلى هذا.",
+
+    -- ── Debug / test commands (player-facing bits only) ──
+    test_notify = "إشعار تجريبي — جسر الإشعارات يعمل.",
+    test_target = "هدف تجريبي — جسر التفاعل يعمل.",
+
+    -- ── Elevator ──
+    elevator_moving       = "المصعد يتحرك",
+    elevator_select_floor = "اختر الطابق",
+    elevator_title        = "التحكم بالمصعد",
+    elevator_call         = "استدعاء المصعد",
+    elevator_go_to        = "الذهاب إلى %s",
+    elevator_floor_1      = "المرآب",
+    elevator_floor_2      = "البهو",
+    elevator_floor_3      = "المكتب",
+    elevator_floor_4      = "السطح",
+    elevator2_floor_1     = "الطابق 1",
+    elevator2_floor_2     = "الطابق 2",
+    elevator_error        = "خطأ",   -- screen text while broken down
+    shower_use            = "الاستحمام",
+    shower_in_use         = "هذا الدش مستخدم بالفعل",
+    shower_stop           = "إيقاف الاستحمام",
+    elevator_floor_restricted = 'الوصول إلى %s مقيَّد.',
+
+    -- ── Gym ──
+
+    -- ── Anims (job-gated animated props) ──
+    anims_prop_not_found = "لم يُعثر على المجسم",
+    anims_in_use         = "قيد الاستخدام بالفعل",
+    anims_no_access      = "ليس لديك صلاحية الوصول",
+    anims_failed         = "فشل بدء الحركة",
+    anims_cancel_keybind = "إلغاء حركة MRPD",
+    -- Prop labels (keyed by the English label, resolved via loc(spot.label))
+    ['Gun Locker']          = "خزانة الأسلحة",
+    ['Change Locker']       = "خزانة الملابس",
+    ['Evidence Locker']     = "خزانة الأدلة",
+    ['Evidence Plan Table'] = "طاولة تخطيط الأدلة",
+    ['Evidence Shelf']      = "رف الأدلة",
+    ['Body Cam Shelf']      = "رف كاميرات الجسم",
+    ['Tech Desk']           = "مكتب التقنية",
+    ['Drone Wall']          = "جدار الطائرات المسيّرة",
+
+    -- ── Anims: coffee carry / duo / convoy / bench ──
+    anims_sip_keybind = 'ارتشف مشروبًا (MRPD)',
+    anims_coffee_hint = 'قهوة في اليد — [G] ارتشف، [X] أفلت',
+    ['Get Coffee'] = 'أحضر قهوة',
+    ['Interrogate'] = 'استجواب',
+    anims_duo_nobody = 'لا يوجد لاعب ضمن %s متر',
+    anims_duo_pick = 'اختر شريكًا',
+    anims_duo_busy = 'مشغول — أنهِ التفاعل الحالي أولًا',
+    anims_duo_started = 'E — إجراءات، X — إيقاف',
+    anims_duo_menu = 'استجواب',
+    anims_duo_stop = 'إيقاف المشهد',
+    anims_duo_beat = 'الاعتداء على %s',
+    anims_duo_menu_key = 'مشهد ثنائي: قائمة الإجراءات',
+    anims_duo_stopped = 'تم إيقاف المشهد',
+    anims_duo_no_exit   = 'لا يمكنك المغادرة أثناء الاستجواب',
+    anims_duo_locked    = 'يتم استجوابك',
+    ['Convoy'] = 'مرافقة',
+    anims_convoy_started = 'X — إطلاق',
+    anims_convoy_stopped = 'انتهت المرافقة',
+    anims_convoy_busy = 'مشغول — أنهِ التفاعل الحالي أولًا',
+    anims_convoy_denied = 'لا يمكنك مرافقة هذا الشخص',
+    anims_convoy_no_exit = 'لا يمكنك تحرير نفسك',
+    anims_convoy_held    = 'يتم اقتيادك',
+    ['Seat inmate'] = 'إجلاس النزيل',
+    ['Pick up inmate'] = 'اصطحاب النزيل',
+    anims_bench_parked = 'النزيل جالس — يمكن لأي ضابط اصطحابه',
+
+    -- ── Custody (mugshot, briefing room/TV, memorial) ──
+    custody_pay_respect   = "[F] تقديم الاحترام",
+    custody_toggle_layout = "تبديل تخطيط الغرفة",
+    custody_brief_tv      = "تلفاز الإحاطة",
+    custody_no_access     = "لا يوجد وصول",
+    custody_use_laptop    = "استخدام الحاسوب المحمول",
+    custody_set_url       = "تعيين رابط التلفاز",
+    custody_url_hint      = "رابط صورة أو فيديو من Discord CDN",
+    custody_add_text      = "إضافة نص",
+    custody_edit_text     = "تعديل النص",
+    custody_add_image     = "إضافة صورة",
+    custody_image_hint    = "Discord CDN — يستخدم الحجم الأصلي للصورة",
+    custody_f_url         = "URL",
+    custody_f_text        = "النص",
+    custody_f_size        = "الحجم",
+    custody_f_image_url   = "رابط الصورة",
+    custody_url_rejected  = "تم رفض الرابط — يجب أن يكون صورة أو فيديو من Discord CDN",
+    custody_wb_full       = "اللوحة ممتلئة — امسحها أولاً",
+    custody_img_rejected  = "تم رفض رابط الصورة — يجب أن يكون ضمن القائمة البيضاء",
+
+    -- ── Training (range / killhouse) ──
+    -- Notify titles
+    range_title_training       = "تدريب",
+    range_title_killhouse      = "بيت الاقتحام",
+    range_title_range          = "ميدان الرماية",
+    range_title_shooting_range = "ميدان الرماية",
+    -- Team colors
+    range_team_red  = "الأحمر",
+    range_team_blue = "الأزرق",
+    -- Server notify keys
+    range_no_instructor        = "لا توجد صلاحية مدرب",
+    range_weapon_inv_full      = "المخزون ممتلئ — تعذّرت إضافة سلاح التدريب",
+    range_cannot_join_active   = "لا يمكن الانضمام أثناء لعبة نشطة",
+    range_team_full            = "الفريق ممتلئ",
+    range_joined_team          = "انضممت إلى فريق %s",
+    range_left_team            = "غادرت فريق %s",
+    range_cannot_config_active = "لا يمكن تغيير الإعدادات أثناء لعبة نشطة",
+    range_cannot_config_kh     = "لا يمكن تغيير الإعدادات — لاعبون في بيت الاقتحام",
+    range_start_team_only      = "البدء متاح فقط في وضع الفرق",
+    range_cannot_switch_active = "لا يمكن التبديل — لعبة الفرق نشطة",
+    range_cannot_switch_kh     = "لا يمكن التبديل — لاعبون في بيت الاقتحام",
+    range_switched_kh          = "تم التبديل إلى وضع بيت الاقتحام",
+    -- Killhouse client notify
+    range_kh_shoot_to_begin    = "أطلق النار على هدف للبدء",
+    range_kh_disqualified      = "استُبعدت — %d/%d أهداف مصابة",
+    range_kh_all_hit           = "تم إصابة جميع الأهداف — غادر المنطقة!",
+    range_kh_lap_ranked        = "#%d — %.2fs",
+    range_kh_lap_unranked      = "%.2fs — ليس على اللوحة",
+    -- HUD (combat training)
+    range_hud_round            = "الجولة %d",
+    range_hud_go               = "انطلق!",
+    range_hud_round_over       = "انتهت الجولة",
+    range_hud_match_over       = "انتهت المباراة",
+    range_hud_draw             = "تعادل",
+    range_hud_team_wins        = "%s يفوز",
+    range_hud_score            = "الأحمر %d  —  %d الأزرق",
+    range_hud_exit_now         = "اخرج الآن",
+    range_hud_shoot_to_begin   = "أطلق النار على الهدف للبدء",
+    -- ox_target labels
+    range_target_instructor_panel = "لوحة المدرب",
+    range_target_switch_to        = "التبديل إلى %s",
+    range_target_officer_lookup   = "البحث عن ضابط",
+    range_target_train_with       = "التدرب مع %s",
+    -- Shooting range client notify
+    range_lookup_not_ready     = "البحث غير جاهز",
+    range_not_calibrated       = "شاشة المراقبة غير معايرة",
+    range_selected             = "تم الاختيار: %s",
+    range_no_targets           = "لا توجد أهداف متاحة",
+    range_shoot_to_start       = "أطلق النار على هدف لبدء المؤقت",
+    range_drill_complete       = "اكتمل -- %.2fs | دقة %d%%",
+    range_drill_time_expired   = "انتهى الوقت -- %d/%d إصابات",
+    range_drill_cancelled      = "تم إلغاء التمرين",
+    range_stall_occupied       = "المنصة مشغولة",
+    range_lap_ranked           = "#%d -- %.2fs (دقة %d%%)",
+    range_lap_unranked         = "%.2fs (دقة %d%%)",
+    -- Weapon labels
+    range_weapon_combat_pistol = "مسدس قتالي",
+    range_weapon_smg           = "رشاش خفيف",
+    range_weapon_carbine_rifle = "بندقية كاربين",
+    range_weapon_pump_shotgun  = "بندقية ضخ",
+    range_weapon_sniper_rifle  = "بندقية قنص",
+
+    -- Banners (exterior IPL toggle)
+    banners_target   = "تبديل اللافتات",
+    banners_enabled  = "تم تفعيل اللافتات",
+    banners_disabled = "تم تعطيل اللافتات",
+}

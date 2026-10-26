@@ -1,0 +1,8 @@
+Coords: 
+	Loc1: 1125.79, -767.62, 63.12
+	Loc2: 533.58, -190.03, 59.94
+
+
+Prompt's Mods reworked interior to meet quality standarts of our subscription clients. You can buy standalone version in the discord.
+
+This interior was provided by fluorine4305: https://discord.gg/BbFQ788exB 

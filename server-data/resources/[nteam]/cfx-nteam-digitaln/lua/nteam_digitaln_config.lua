@@ -1,0 +1,3 @@
+Config = {
+    ShopRadio = true,
+}

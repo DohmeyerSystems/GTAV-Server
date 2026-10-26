@@ -1,0 +1,57 @@
+/* ============================================================
+   Pot strip — Apple-weather style top-center readout
+   ============================================================ */
+.hud-pot-strip.pot-strip {
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 12px 26px;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    color: var(--hud-text);
+    white-space: nowrap;
+
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    will-change: transform, opacity;
+}
+
+.hud-pot-strip .pot-seg { display: inline-block; }
+
+.hud-pot-strip .pot-label {
+    color: var(--hud-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    font-size: 14px;
+}
+
+.hud-pot-strip .pot-amount {
+    color: var(--hud-gold);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+}
+
+.hud-pot-strip .pot-round {
+    color: var(--hud-text);
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    font-size: 14px;
+}
+
+.hud-pot-strip .pot-sep {
+    color: var(--hud-text-disabled);
+    font-size: 16px;
+    margin: 0 -4px;
+    user-select: none;
+}

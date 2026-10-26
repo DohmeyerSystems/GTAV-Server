@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Parents every MRPD area TXD to the shared prompt_mrpd_changeables.ytd, so a texture
+     placed in changeables is inherited by all of them (child overrides parent if present). -->
+<CMapParentTxds>
+  <txdRelationships>
+    <!-- hallway -->
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>prompt_mrpd_hallway_sharedtxd</child>
+    </Item>
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>prompt_mrpd_hallway_txd</child>
+    </Item>
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>prompt_mrpd_hallway_txd_02</child>
+    </Item>
+    <!-- hallway_ba (station body) -->
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>prompt_mrpd_txd</child>
+    </Item>
+    <!-- bureau (tuco) -->
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>tuco_mrpd_int_shell_txd</child>
+    </Item>
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>tuco_mrpd_int_txd</child>
+    </Item>
+    <!-- garage -->
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>d1n_mrpd_garage_txd_01</child>
+    </Item>
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>d1n_mrpd_garage_txd_02</child>
+    </Item>
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>d1n_mrpd_garage_txd_03</child>
+    </Item>
+    <Item>
+      <parent>prompt_mrpd_changeables</parent>
+      <child>d1n_mrpd_ext_ground_02</child>
+    </Item>
+  </txdRelationships>
+</CMapParentTxds>

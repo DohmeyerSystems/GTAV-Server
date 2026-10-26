@@ -1,0 +1,160 @@
+-- Swedish (sv) — prompt_mrpd_scripts
+-- Mirrors en.lua key-for-key. %s/%d/%.2f/%% placeholders MUST match en.lua exactly.
+return {
+    -- ── Shared ──
+    no_access   = "Du har inte åtkomst till detta.",
+
+    -- ── Debug / test commands (player-facing bits only) ──
+    test_notify = "Testavisering — aviseringsbryggan fungerar.",
+    test_target = "Testmål — interaktionsbryggan fungerar.",
+
+    -- ── Elevator ──
+    elevator_moving       = "Hissen är i rörelse",
+    elevator_select_floor = "Välj våning",
+    elevator_title        = "Hisskontroll",
+    elevator_call         = "Kalla på hissen",
+    elevator_go_to        = "Gå till %s",
+    elevator_floor_1      = "Garage",
+    elevator_floor_2      = "Lobby",
+    elevator_floor_3      = "Avdelning",
+    elevator_floor_4      = "Tak",
+    elevator2_floor_1     = "Våning 1",
+    elevator2_floor_2     = "Våning 2",
+    elevator_error        = "FEL",   -- screen text while broken down
+    shower_use            = "Ta en dusch",
+    shower_in_use         = "Någon använder redan den här duschen",
+    shower_stop           = "Sluta duscha",
+    elevator_floor_restricted = 'Åtkomst till %s är begränsad.',
+
+    -- ── Gym ──
+
+    -- ── Anims (job-gated animated props) ──
+    anims_prop_not_found = "Objektet hittades inte",
+    anims_in_use         = "Används redan",
+    anims_no_access      = "Du har inte åtkomst",
+    anims_failed         = "Det gick inte att starta animationen",
+    anims_cancel_keybind = "Avbryt MRPD-animation",
+    -- Prop labels (keyed by the English label, resolved via loc(spot.label))
+    ['Gun Locker']          = "Vapenskåp",
+    ['Change Locker']       = "Omklädningsskåp",
+    ['Evidence Locker']     = "Bevisskåp",
+    ['Evidence Plan Table'] = "Bevisplaneringsbord",
+    ['Evidence Shelf']      = "Bevishylla",
+    ['Body Cam Shelf']      = "Kroppskamerahylla",
+    ['Tech Desk']           = "Teknikbord",
+    ['Drone Wall']          = "Drönarvägg",
+
+    -- ── Anims: coffee carry / duo / convoy / bench ──
+    anims_sip_keybind = 'Ta en klunk (MRPD)',
+    anims_coffee_hint = 'Kaffe i handen — [G] drick, [X] släpp',
+    ['Get Coffee'] = 'Hämta kaffe',
+    ['Interrogate'] = 'Förhör',
+    anims_duo_nobody = 'Ingen spelare inom %s meter',
+    anims_duo_pick = 'Välj partner',
+    anims_duo_busy = 'Upptagen — avsluta den pågående interaktionen först',
+    anims_duo_started = 'E — åtgärder, X — stopp',
+    anims_duo_menu = 'Förhör',
+    anims_duo_stop = 'Stoppa scen',
+    anims_duo_beat = 'Slå %s',
+    anims_duo_menu_key = 'Duoscen: åtgärdsmeny',
+    anims_duo_stopped = 'Scenen stoppad',
+    anims_duo_no_exit   = 'Du kan inte lämna under förhöret',
+    anims_duo_locked    = 'Du förhörs',
+    ['Convoy'] = 'Eskort',
+    anims_convoy_started = 'X — släpp',
+    anims_convoy_stopped = 'Eskort avslutad',
+    anims_convoy_busy = 'Upptagen — avsluta den pågående interaktionen först',
+    anims_convoy_denied = 'Du kan inte eskortera den här personen',
+    anims_convoy_no_exit = 'Du kan inte frigöra dig själv',
+    anims_convoy_held    = 'Du eskorteras',
+    ['Seat inmate'] = 'Sätt intern',
+    ['Pick up inmate'] = 'Hämta intern',
+    anims_bench_parked = 'Intern sitter — vilken polis som helst kan hämta honom',
+
+    -- ── Custody (mugshot, briefing room/TV, memorial) ──
+    custody_pay_respect   = "[F] Visa respekt",
+    custody_toggle_layout = "Växla rumslayout",
+    custody_brief_tv      = "Genomgångs-TV",
+    custody_no_access     = "Ingen åtkomst",
+    custody_use_laptop    = "Använd laptop",
+    custody_set_url       = "Ange TV-URL",
+    custody_url_hint      = "URL till Discord CDN-bild eller -video",
+    custody_add_text      = "Lägg till text",
+    custody_edit_text     = "Redigera text",
+    custody_add_image     = "Lägg till bild",
+    custody_image_hint    = "Discord CDN — använder bildens naturliga storlek",
+    custody_f_url         = "URL",
+    custody_f_text        = "Text",
+    custody_f_size        = "Storlek",
+    custody_f_image_url   = "Bild-URL",
+    custody_url_rejected  = "URL avvisad — måste vara en Discord CDN-bild eller -video",
+    custody_wb_full       = "Whiteboarden är full — rensa den först",
+    custody_img_rejected  = "Bild-URL avvisad — måste finnas på vitlistan",
+
+    -- ── Training (range / killhouse) ──
+    -- Notify titles
+    range_title_training       = "Träning",
+    range_title_killhouse      = "Stridshus",
+    range_title_range          = "Bana",
+    range_title_shooting_range = "Skjutbana",
+    -- Team colors
+    range_team_red  = "Röd",
+    range_team_blue = "Blå",
+    -- Server notify keys
+    range_no_instructor        = "Ingen instruktörsåtkomst",
+    range_weapon_inv_full      = "Inventariet är fullt — träningsvapnet kunde inte läggas till",
+    range_cannot_join_active   = "Kan inte gå med under ett pågående spel",
+    range_team_full            = "Laget är fullt",
+    range_joined_team          = "Gick med i lag %s",
+    range_left_team            = "Lämnade lag %s",
+    range_cannot_config_active = "Kan inte ändra inställningar under ett pågående spel",
+    range_cannot_config_kh     = "Kan inte ändra inställningar — spelare i stridshuset",
+    range_start_team_only      = "Start är endast tillgängligt i lagläge",
+    range_cannot_switch_active = "Kan inte växla — ett lagspel pågår",
+    range_cannot_switch_kh     = "Kan inte växla — spelare i stridshuset",
+    range_switched_kh          = "Växlade till stridshusläge",
+    -- Killhouse client notify
+    range_kh_shoot_to_begin    = "Skjut ett mål för att börja",
+    range_kh_disqualified      = "Diskvalificerad — %d/%d mål träffade",
+    range_kh_all_hit           = "Alla mål träffade — lämna området!",
+    range_kh_lap_ranked        = "#%d — %.2fs",
+    range_kh_lap_unranked      = "%.2fs — inte på tavlan",
+    -- HUD (combat training)
+    range_hud_round            = "RUNDA %d",
+    range_hud_go               = "KÖR!",
+    range_hud_round_over       = "RUNDAN ÖVER",
+    range_hud_match_over       = "MATCHEN ÖVER",
+    range_hud_draw             = "OAVGJORT",
+    range_hud_team_wins        = "%s VINNER",
+    range_hud_score            = "Röd %d  —  %d Blå",
+    range_hud_exit_now         = "GÅ UT NU",
+    range_hud_shoot_to_begin   = "SKJUT MÅLET FÖR ATT BÖRJA",
+    -- ox_target labels
+    range_target_instructor_panel = "Instruktörspanel",
+    range_target_switch_to        = "Växla till %s",
+    range_target_officer_lookup   = "Sök polis",
+    range_target_train_with       = "Träna med %s",
+    -- Shooting range client notify
+    range_lookup_not_ready     = "Sökning ej redo",
+    range_not_calibrated       = "Skärmen är inte kalibrerad",
+    range_selected             = "Vald: %s",
+    range_no_targets           = "Inga mål tillgängliga",
+    range_shoot_to_start       = "Skjut ett mål för att starta timern",
+    range_drill_complete       = "Klart -- %.2fs | %d%% träffsäkerhet",
+    range_drill_time_expired   = "Tiden ute -- %d/%d träffar",
+    range_drill_cancelled      = "Övning avbruten",
+    range_stall_occupied       = "Platsen upptagen",
+    range_lap_ranked           = "#%d -- %.2fs (%d%% träffsäkerhet)",
+    range_lap_unranked         = "%.2fs (%d%% träffsäkerhet)",
+    -- Weapon labels
+    range_weapon_combat_pistol = "Stridspistol",
+    range_weapon_smg           = "Kpist",
+    range_weapon_carbine_rifle = "Karbingevär",
+    range_weapon_pump_shotgun  = "Pumphagelgevär",
+    range_weapon_sniper_rifle  = "Prickskyttegevär",
+
+    -- Banners (exterior IPL toggle)
+    banners_target   = "Växla banderoller",
+    banners_enabled  = "Banderoller aktiverade",
+    banners_disabled = "Banderoller inaktiverade",
+}

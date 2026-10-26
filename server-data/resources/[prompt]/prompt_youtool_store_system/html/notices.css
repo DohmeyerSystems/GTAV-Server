@@ -1,0 +1,43 @@
+/* On-screen notices (html/notices.js). Same plate as the "[E] Open Tablet" prompt;
+   sizes in em off a clamped root so they read the same from 1080p to 4K. */
+:root {
+  --yt-plate: rgba(17, 19, 24, 0.94);
+  --yt-plate-line: rgba(255, 255, 255, 0.08);
+  --yt-plate-text: #f4f4f2;
+  --yt-ok: #4caf50;
+  --yt-warn: #e6a23c;
+  --yt-fail: #e06b5d;
+  --yt-info: #6aa7e8;
+}
+
+/* ── notices (top right, no focus) ───────────────────────────────────────── */
+.yt-notices {
+  position: fixed;
+  top: 2.2vh;
+  right: 1.6vw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5em;
+  pointer-events: none;
+  font-size: clamp(12px, 0.8vw, 17px);
+  font-family: 'IBM Plex Sans', sans-serif;
+  z-index: 60;
+}
+.yt-notice {
+  max-width: 26em;
+  padding: 0.7em 1em;
+  border-radius: 0.55em;
+  background: var(--yt-plate);
+  border: 1px solid var(--yt-plate-line);
+  border-left: 0.25em solid var(--yt-info);
+  box-shadow: 0 0.4em 1.4em rgba(0, 0, 0, 0.35);
+  color: var(--yt-plate-text);
+  line-height: 1.35;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+.yt-notice.is-visible { opacity: 1; }
+.yt-notice--success { border-left-color: var(--yt-ok); }
+.yt-notice--warn    { border-left-color: var(--yt-warn); }
+.yt-notice--error   { border-left-color: var(--yt-fail); }

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 512px; height: 512px;
+    background: #f0ede6;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      transparent 0px, transparent 38px,
+      rgba(180,170,150,0.35) 38px, rgba(180,170,150,0.35) 39px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+  #wrap { position: relative; z-index: 1; padding: 14px 12px 10px 12px; }
+  h1 {
+    text-align: center;
+    font-size: 19px;
+    font-weight: 900;
+    color: #1a2e7a;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-bottom: 3px solid #1a2e7a;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .cols { display: flex; gap: 5px; }
+  .col { flex: 1; min-width: 0; }
+  .col-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #b02020;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid #b02020;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    font-size: 11px;
+    color: #111;
+    line-height: 1.65;
+    overflow: hidden;
+  }
+  .row.me { background: rgba(26,46,122,0.08); border-radius: 2px; }
+  .row .rk { width: 22px; font-weight: 700; color: #555; flex-shrink: 0; font-size: 10px; }
+  .row .nm { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .row .ct { font-weight: 700; color: #1a2e7a; flex-shrink: 0; margin-left: 2px; font-size: 10px; }
+  .row .you { font-size: 8px; font-weight: 900; color: #b02020; flex-shrink: 0; margin-left: 2px; }
+  .sep { border-top: 1px dashed #ccc; margin: 2px 0; }
+  .empty { font-size: 10px; color: #bbb; text-align: center; margin-top: 6px; }
+  #loading { text-align: center; padding-top: 90px; color: #aaa; font-size: 13px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1 id="board-title">Warehouse BEST Workers</h1>
+  <div id="content"><div id="loading">Loading data...</div></div>
+</div>
+<script>
+  function shorten(s, max) {
+    return s.length > max ? s.substring(0, max - 1) + '\u2026' : s;
+  }
+
+  function renderEntry(e, pid, youLabel) {
+    var isMe = pid && e.identifier === pid;
+    return '<div class="row' + (isMe ? ' me' : '') + '">'
+      + '<span class="rk">#' + e.rank + '</span>'
+      + '<span class="nm">' + shorten(e.name, 11) + '</span>'
+      + '<span class="ct">' + e.count + '</span>'
+      + (isMe ? '<span class="you">' + youLabel + '</span>' : '')
+      + '</div>';
+  }
+
+  function update(data) {
+    var locale   = data.locale || {};
+    var youLabel = locale.you      || 'YOU';
+    var noEntry  = locale.noEntries || 'No entries yet';
+
+    // Update board title
+    document.getElementById('board-title').textContent = locale.title || 'Warehouse BEST Workers';
+
+    var pid  = data.playerIdentifier || null;
+    var cats = [
+      { key: 'boxesPacked',     label: locale.boxesPacked  || 'Boxes Packed'  },
+      { key: 'palletsMoved',    label: locale.palletsMoved || 'Pallets Moved' },
+      { key: 'trucksDelivered', label: locale.deliveries   || 'Deliveries'    }
+    ];
+    var html = '<div class="cols">';
+    cats.forEach(function(cat) {
+      var entries = data[cat.key] || [];
+      var top     = entries.slice(0, 10);
+      html += '<div class="col">';
+      html += '<div class="col-title">' + cat.label + '</div>';
+      if (entries.length === 0) {
+        html += '<div class="empty">' + noEntry + '</div>';
+      } else {
+        var meInTop = false;
+        top.forEach(function(e) {
+          html += renderEntry(e, pid, youLabel);
+          if (pid && e.identifier === pid) meInTop = true;
+        });
+        // If current player is not in top 10, find and show them below a separator
+        if (pid && !meInTop) {
+          var myEntry = null;
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].identifier === pid) { myEntry = entries[i]; break; }
+          }
+          html += '<div class="sep"></div>';
+          if (myEntry) {
+            html += renderEntry(myEntry, pid, youLabel);
+          } else {
+            html += '<div class="row me">'
+              + '<span class="rk">-</span>'
+              + '<span class="nm">You</span>'
+              + '<span class="ct">0</span>'
+              + '<span class="you">' + youLabel + '</span>'
+              + '</div>';
+          }
+        }
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+    document.getElementById('content').innerHTML = html;
+  }
+
+  window.addEventListener('message', function(e) {
+    var msg = e.data;
+    if (typeof msg === 'string') { try { msg = JSON.parse(msg); } catch(x) { return; } }
+    if (msg && msg.type === 'lb_update') update(msg.data);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Texas Hold'em — Multi-Player Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; }
+        body {
+            background: #111;
+            color: #eee;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+        .toolbar {
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .toolbar h1 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #d4af37;
+            margin-right: auto;
+        }
+        .toolbar .status {
+            font-size: 12px;
+            color: #888;
+            margin-right: 8px;
+        }
+        .toolbar button {
+            background: #2a2a2a;
+            color: #eee;
+            border: 1px solid #444;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .toolbar button:hover { background: #3a3a3a; }
+        .toolbar .btn-gold {
+            background: linear-gradient(135deg, #d4af37, #b8960f);
+            color: #000;
+            border-color: #d4af37;
+            font-weight: 600;
+        }
+        .toolbar .btn-gold:hover { background: linear-gradient(135deg, #e0c050, #d4af37); }
+        .toolbar .btn-danger { border-color: #e74c3c; color: #e74c3c; }
+        .toolbar .btn-danger:hover { background: #e74c3c; color: #fff; }
+        .panels {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #333;
+            min-width: 0;
+        }
+        .panel:last-child { border-right: none; }
+        .panel-header {
+            background: #1e1e1e;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+        }
+        .panel-header .name { color: var(--panel-color, #4fc3f7); }
+        .panel-header .remove {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        .panel-header .remove:hover { color: #e74c3c; }
+        .panel iframe {
+            flex: 1;
+            border: none;
+            width: 100%;
+            background: #000;
+        }
+        .empty-state {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 14px;
+        }
+        .log-bar {
+            background: #0d0d0d;
+            border-top: 1px solid #333;
+            padding: 4px 12px;
+            font-size: 11px;
+            color: #666;
+            flex-shrink: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            max-height: 22px;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <h1>&#9830; Texas Hold'em &mdash; Multi-Player Test</h1>
+        <span class="status" id="status">No players</span>
+        <button onclick="addPlayer()">+ Add Player</button>
+        <button class="btn-gold" onclick="hostStartGame()">Start Game</button>
+        <button class="btn-danger" onclick="resetAll()">Reset</button>
+    </div>
+    <div class="panels" id="panels">
+        <div class="empty-state" id="empty-state">Click "+ Add Player" to add player panels</div>
+    </div>
+    <div class="log-bar" id="log-bar">Ready</div>
+
+    <script>
+    // ============================================================
+    //  POKER ENGINE (self-contained)
+    // ============================================================
+    function createEngine(config) {
+        var deck = [];
+        var communityCards = [];
+        var seats = [];
+        var pot = 0;
+        var phase = 'IDLE';
+        var dealerSeat = -1;
+        var activeSeat = -1;
+        var currentBet = 0;
+        var minRaise = 0;
+        var lastRaiser = -1;
+
+        for (var s = 0; s < 8; s++) {
+            seats.push({ state: 'EMPTY', playerId: null, name: '', chips: 0, bet: 0, totalBet: 0, cards: [] });
+        }
+
+        var SUITS = ['S', 'H', 'D', 'C'];
+        var VALUES = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        var VALUE_RANK = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+
+        function createDeck() {
+            var d = [];
+            for (var si = 0; si < SUITS.length; si++) {
+                for (var vi = 0; vi < VALUES.length; vi++) {
+                    d.push({ suit: SUITS[si], value: VALUES[vi] });
+                }
+            }
+            return d;
+        }
+
+        function shuffleDeck(d) {
+            for (var i = d.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = d[i]; d[i] = d[j]; d[j] = tmp;
+            }
+            return d;
+        }
+
+        function getCombinations(arr, k) {
+            var results = [];
+            function combine(start, combo) {
+                if (combo.length === k) { results.push(combo.slice()); return; }
+                for (var i = start; i < arr.length; i++) {
+                    combo.push(arr[i]);
+                    combine(i + 1, combo);
+                    combo.pop();
+                }
+            }
+            combine(0, []);
+            return results;
+        }
+
+        function evaluateHand(cards7) {
+            var combos = getCombinations(cards7, 5);
+            var best = null;
+            for (var i = 0; i < combos.length; i++) {
+                var result = scoreHand(combos[i]);
+                if (!best || result.score > best.score) {
+                    best = result;
+                    best.cards = combos[i].slice();
+                }
+            }
+            return best;
+        }
+
+        function scoreHand(cards) {
+            var ranks = cards.map(function (c) { return VALUE_RANK[c.value]; }).sort(function (a, b) { return b - a; });
+            var suits = cards.map(function (c) { return c.suit; });
+
+            var isFlush = suits.every(function (s) { return s === suits[0]; });
+            var isStraight = false;
+            var straightHigh = 0;
+
+            if (ranks[0] - ranks[4] === 4 && new Set(ranks).size === 5) {
+                isStraight = true;
+                straightHigh = ranks[0];
+            }
+            if (!isStraight && ranks[0] === 14 && ranks[1] === 5 && ranks[2] === 4 && ranks[3] === 3 && ranks[4] === 2) {
+                isStraight = true;
+                straightHigh = 5;
+            }
+
+            var counts = {};
+            for (var i = 0; i < ranks.length; i++) {
+                counts[ranks[i]] = (counts[ranks[i]] || 0) + 1;
+            }
+            var groups = [];
+            for (var r in counts) {
+                groups.push({ rank: parseInt(r), count: counts[r] });
+            }
+            groups.sort(function (a, b) {
+                if (b.count !== a.count) return b.count - a.count;
+                return b.rank - a.rank;
+            });
+
+            var handRank, name, primary = 0, secondary = 0, kickers = [];
+
+            if (isFlush && isStraight && straightHigh === 14) {
+                handRank = 10; name = 'Royal Flush';
+            } else if (isFlush && isStraight) {
+                handRank = 9; name = 'Straight Flush'; primary = straightHigh;
+            } else if (groups[0].count === 4) {
+                handRank = 8; name = 'Four of a Kind'; primary = groups[0].rank; kickers = [groups[1].rank];
+            } else if (groups[0].count === 3 && groups[1].count === 2) {
+                handRank = 7; name = 'Full House'; primary = groups[0].rank; secondary = groups[1].rank;
+            } else if (isFlush) {
+                handRank = 6; name = 'Flush'; kickers = ranks.slice();
+            } else if (isStraight) {
+                handRank = 5; name = 'Straight'; primary = straightHigh;
+            } else if (groups[0].count === 3) {
+                handRank = 4; name = 'Three of a Kind'; primary = groups[0].rank;
+                kickers = groups.slice(1).map(function (g) { return g.rank; });
+            } else if (groups[0].count === 2 && groups[1].count === 2) {
+                handRank = 3; name = 'Two Pair';
+                primary = Math.max(groups[0].rank, groups[1].rank);
+                secondary = Math.min(groups[0].rank, groups[1].rank);
+                kickers = [groups[2].rank];
+            } else if (groups[0].count === 2) {
+                handRank = 2; name = 'One Pair'; primary = groups[0].rank;
+                kickers = groups.slice(1).map(function (g) { return g.rank; });
+            } else {
+                handRank = 1; name = 'High Card'; kickers = ranks.slice();
+            }
+
+            var score = handRank * 1e10 + primary * 1e8 + secondary * 1e6;
+            for (var ki = 0; ki < Math.min(kickers.length, 3); ki++) {
+                score += kickers[ki] * Math.pow(100, 2 - ki);
+            }
+
+            return { score: score, name: name, handRank: handRank };
+        }
+
+        function nextOccupied(from, activeOnly) {
+            for (var n = 1; n <= 8; n++) {
+                var idx = (from + n) % 8;
+                if (activeOnly) {
+                    if (seats[idx].state === 'ACTIVE') return idx;
+                } else {
+                    if (seats[idx].state !== 'EMPTY' && seats[idx].state !== 'SITTING_OUT') return idx;
+                }
+            }
+            return -1;
+        }
+
+        function addPlayer(pid, name) {
+            for (var i = 0; i < 8; i++) {
+                if (seats[i].state === 'EMPTY') {
+                    seats[i].state = 'WAITING';
+                    seats[i].playerId = pid;
+                    seats[i].name = name;
+                    seats[i].chips = 0;
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        function removePlayer(pid) {
+            for (var i = 0; i < 8; i++) {
+                if (seats[i].playerId === pid) {
+                    if (phase !== 'IDLE' && phase !== 'ROUND_END' && seats[i].state === 'ACTIVE') {
+                        seats[i].state = 'FOLDED';
+                    }
+                    var idx = i;
+                    seats[i] = { state: 'EMPTY', playerId: null, name: '', chips: 0, bet: 0, totalBet: 0, cards: [] };
+                    return idx;
+                }
+            }
+            return -1;
+        }
+
+        function buyIn(pid, amount) {
+            for (var i = 0; i < 8; i++) {
+                if (seats[i].playerId === pid) {
+                    seats[i].chips += amount;
+                    if (seats[i].state === 'WAITING' || seats[i].state === 'SITTING_OUT') {
+                        seats[i].state = 'WAITING';
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function getOccupiedSeats() {
+            var r = [];
+            for (var i = 0; i < 8; i++) { if (seats[i].state !== 'EMPTY') r.push(i); }
+            return r;
+        }
+
+        function getActiveSeats() {
+            var r = [];
+            for (var i = 0; i < 8; i++) { if (seats[i].state === 'ACTIVE') r.push(i); }
+            return r;
+        }
+
+        function startHand() {
+            var playing = [];
+            for (var i = 0; i < 8; i++) {
+                if (seats[i].state !== 'EMPTY' && seats[i].chips > 0) {
+                    seats[i].state = 'ACTIVE';
+                    seats[i].bet = 0;
+                    seats[i].totalBet = 0;
+                    seats[i].cards = [];
+                    playing.push(i);
+                } else if (seats[i].state !== 'EMPTY') {
+                    seats[i].state = 'SITTING_OUT';
+                    seats[i].bet = 0;
+                    seats[i].totalBet = 0;
+                    seats[i].cards = [];
+                }
+            }
+            if (playing.length < config.minPlayers) return false;
+
+            if (dealerSeat < 0) {
+                dealerSeat = playing[0];
+            } else {
+                dealerSeat = nextOccupied(dealerSeat, false);
+                while (dealerSeat >= 0 && seats[dealerSeat].state !== 'ACTIVE') {
+                    dealerSeat = nextOccupied(dealerSeat, false);
+                }
+            }
+            if (dealerSeat < 0) return false;
+
+            deck = shuffleDeck(createDeck());
+            communityCards = [];
+            pot = 0;
+            currentBet = 0;
+            minRaise = config.bigBlind;
+            lastRaiser = -1;
+
+            var sbSeat = nextOccupied(dealerSeat, true);
+            var bbSeat = nextOccupied(sbSeat, true);
+
+            // Heads-up special: dealer is SB
+            if (playing.length === 2) {
+                sbSeat = dealerSeat;
+                bbSeat = nextOccupied(dealerSeat, true);
+            }
+
+            postBlind(sbSeat, config.smallBlind);
+            postBlind(bbSeat, config.bigBlind);
+            currentBet = config.bigBlind;
+
+            for (var round = 0; round < 2; round++) {
+                for (var p = 0; p < playing.length; p++) {
+                    seats[playing[p]].cards.push(deck.pop());
+                }
+            }
+
+            phase = 'PREFLOP';
+            activeSeat = nextOccupied(bbSeat, true);
+            // BB gets option: lastRaiser = UTG so round completes full orbit
+            lastRaiser = activeSeat;
+
+            return true;
+        }
+
+        function postBlind(seatIdx, amount) {
+            var seat = seats[seatIdx];
+            var actual = Math.min(amount, seat.chips);
+            seat.chips -= actual;
+            seat.bet += actual;
+            seat.totalBet += actual;
+            pot += actual;
+            if (seat.chips <= 0) seat.state = 'ALL_IN';
+        }
+
+        function processAction(seatIdx, action, amount) {
+            if (seatIdx !== activeSeat) return { valid: false, reason: 'Not your turn' };
+            if (phase === 'IDLE' || phase === 'ROUND_END' || phase === 'SHOWDOWN') {
+                return { valid: false, reason: 'No active hand' };
+            }
+
+            var seat = seats[seatIdx];
+            if (seat.state !== 'ACTIVE') return { valid: false, reason: 'Not active' };
+
+            var toCall = currentBet - seat.bet;
+
+            switch (action) {
+                case 'fold':
+                    seat.state = 'FOLDED';
+                    break;
+                case 'check':
+                    if (toCall > 0) return { valid: false, reason: 'Cannot check' };
+                    break;
+                case 'call':
+                    if (toCall <= 0) return { valid: false, reason: 'Nothing to call' };
+                    var callAmt = Math.min(toCall, seat.chips);
+                    seat.chips -= callAmt;
+                    seat.bet += callAmt;
+                    seat.totalBet += callAmt;
+                    pot += callAmt;
+                    if (seat.chips <= 0) seat.state = 'ALL_IN';
+                    break;
+                case 'raise':
+                    var raiseTotal = amount || (currentBet + minRaise);
+                    if (raiseTotal < currentBet + minRaise && raiseTotal < seat.chips + seat.bet) {
+                        return { valid: false, reason: 'Raise too small' };
+                    }
+                    var raiseCost = raiseTotal - seat.bet;
+                    if (raiseCost > seat.chips) raiseCost = seat.chips;
+                    seat.chips -= raiseCost;
+                    seat.bet += raiseCost;
+                    seat.totalBet += raiseCost;
+                    pot += raiseCost;
+                    if (seat.bet > currentBet) {
+                        minRaise = seat.bet - currentBet;
+                        currentBet = seat.bet;
+                        lastRaiser = seatIdx;
+                    }
+                    if (seat.chips <= 0) seat.state = 'ALL_IN';
+                    action = seat.chips <= 0 ? 'allin' : 'raise';
+                    break;
+                case 'allin':
+                    var allAmt = seat.chips;
+                    seat.chips = 0;
+                    seat.bet += allAmt;
+                    seat.totalBet += allAmt;
+                    pot += allAmt;
+                    if (seat.bet > currentBet) {
+                        minRaise = Math.max(minRaise, seat.bet - currentBet);
+                        currentBet = seat.bet;
+                        lastRaiser = seatIdx;
+                    }
+                    seat.state = 'ALL_IN';
+                    break;
+                default:
+                    return { valid: false, reason: 'Unknown action' };
+            }
+
+            return { valid: true, action: action, amount: amount || 0 };
+        }
+
+        function advanceAction() {
+            var activeList = getActiveSeats();
+            if (activeList.length <= 1) {
+                var totalRemaining = 0;
+                for (var i = 0; i < 8; i++) {
+                    if (seats[i].state === 'ACTIVE' || seats[i].state === 'ALL_IN') totalRemaining++;
+                }
+                if (totalRemaining <= 1) {
+                    endHandEarly();
+                    return 'ROUND_END';
+                }
+                if (activeList.length <= 1) {
+                    runOutBoard();
+                    return phase;
+                }
+            }
+
+            var next = nextOccupied(activeSeat, true);
+            if (next === -1 || next === lastRaiser) {
+                return advancePhase();
+            }
+
+            activeSeat = next;
+            return phase;
+        }
+
+        function advancePhase() {
+            for (var i = 0; i < 8; i++) { seats[i].bet = 0; }
+            currentBet = 0;
+            lastRaiser = -1;
+
+            switch (phase) {
+                case 'PREFLOP':
+                    phase = 'FLOP';
+                    communityCards.push(deck.pop(), deck.pop(), deck.pop());
+                    break;
+                case 'FLOP':
+                    phase = 'TURN';
+                    communityCards.push(deck.pop());
+                    break;
+                case 'TURN':
+                    phase = 'RIVER';
+                    communityCards.push(deck.pop());
+                    break;
+                case 'RIVER':
+                    phase = 'SHOWDOWN';
+                    resolveShowdown();
+                    return phase;
+            }
+
+            var firstActor = nextOccupied(dealerSeat, true);
+            if (firstActor >= 0) {
+                activeSeat = firstActor;
+                lastRaiser = firstActor;
+            } else {
+                runOutBoard();
+            }
+            return phase;
+        }
+
+        function runOutBoard() {
+            while (communityCards.length < 5) communityCards.push(deck.pop());
+            phase = 'SHOWDOWN';
+            resolveShowdown();
+        }
+
+        function endHandEarly() {
+            var winnerId = -1;
+            for (var i = 0; i < 8; i++) {
+                if (seats[i].state === 'ACTIVE' || seats[i].state === 'ALL_IN') { winnerId = i; break; }
+            }
+            if (winnerId >= 0) {
+                seats[winnerId].chips += pot;
+                phase = 'ROUND_END';
+                engine._lastWinners = [{
+                    seatIndex: winnerId,
+                    name: seats[winnerId].name,
+                    amount: pot,
+                    hand: 'Last Standing',
+                    cards: []
+                }];
+            }
+            pot = 0;
+        }
+
+        function resolveShowdown() {
+            var contenders = [];
+            for (var i = 0; i < 8; i++) {
+                if (seats[i].state === 'ACTIVE' || seats[i].state === 'ALL_IN') {
+                    var allCards = seats[i].cards.concat(communityCards);
+                    var handResult = evaluateHand(allCards);
+                    contenders.push({ seatIndex: i, handResult: handResult, totalBet: seats[i].totalBet });
+                }
+            }
+
+            contenders.sort(function (a, b) { return b.handResult.score - a.handResult.score; });
+
+            var winners = [];
+            var bestScore = contenders[0].handResult.score;
+            var winnerList = contenders.filter(function (c) { return c.handResult.score === bestScore; });
+            var winAmount = Math.floor(pot / winnerList.length);
+
+            for (var wi = 0; wi < winnerList.length; wi++) {
+                seats[winnerList[wi].seatIndex].chips += winAmount;
+                winners.push({
+                    seatIndex: winnerList[wi].seatIndex,
+                    name: seats[winnerList[wi].seatIndex].name,
+                    amount: winAmount,
+                    hand: winnerList[wi].handResult.name,
+                    cards: seats[winnerList[wi].seatIndex].cards.slice()
+                });
+            }
+
+            engine._lastWinners = winners;
+            pot = 0;
+            phase = 'ROUND_END';
+        }
+
+        function getPublicState(forPlayerId) {
+            var players = [];
+            var mySeatIdx = -1;
+            for (var i = 0; i < 8; i++) {
+                var s = seats[i];
+                if (s.state === 'EMPTY') continue;
+                players.push({
+                    seatIndex: i, name: s.name, chips: s.chips,
+                    bet: s.bet, state: s.state, playerId: s.playerId
+                });
+                if (s.playerId === forPlayerId) mySeatIdx = i;
+            }
+            return {
+                phase: phase, pot: pot, communityCards: communityCards.slice(),
+                players: players, dealerSeat: dealerSeat, activeSeat: activeSeat,
+                mySeatIndex: mySeatIdx
+            };
+        }
+
+        function getValidActions(seatIdx) {
+            var seat = seats[seatIdx];
+            if (!seat || seat.state !== 'ACTIVE') return { validActions: [] };
+
+            var toCall = currentBet - seat.bet;
+            var actions = ['fold'];
+
+            if (toCall <= 0) { actions.push('check'); }
+            else { actions.push('call'); }
+
+            var raiseMin = currentBet + minRaise;
+            if (seat.chips + seat.bet > currentBet) { actions.push('raise'); }
+
+            return {
+                validActions: actions,
+                callAmount: Math.min(toCall, seat.chips),
+                minRaise: Math.min(raiseMin, seat.chips + seat.bet),
+                maxRaise: seat.chips + seat.bet
+            };
+        }
+
+        function getSeatByPlayerId(pid) {
+            for (var i = 0; i < 8; i++) {
+                if (seats[i].playerId === pid) return i;
+            }
+            return -1;
+        }
+
+        var engine = {
+            addPlayer: addPlayer, removePlayer: removePlayer, buyIn: buyIn,
+            startHand: startHand, processAction: processAction, advanceAction: advanceAction,
+            getPublicState: getPublicState, getValidActions: getValidActions,
+            getSeatByPlayerId: getSeatByPlayerId, getOccupiedSeats: getOccupiedSeats,
+            getActiveSeats: getActiveSeats, seats: seats, config: config,
+            _lastWinners: [],
+            getPhase: function () { return phase; }
+        };
+
+        return engine;
+    }
+
+    // ============================================================
+    //  HOST LOGIC
+    // ============================================================
+    var CONFIG = {
+        minPlayers: 2, smallBlind: 25, bigBlind: 50,
+        buyInMin: 500, buyInMax: 5000, actionTimer: 30
+    };
+
+    var engine = createEngine(CONFIG);
+    var players = {};       // pid -> { iframe, panel, name, seatIdx }
+    var nextNum = 1;
+    var turnTimers = {};
+    var roundEndTimer = null;
+    var PANEL_COLORS = ['#4fc3f7', '#81c784', '#ffb74d', '#e57373', '#ba68c8', '#4dd0e1', '#fff176', '#f48fb1'];
+
+    function log(msg) {
+        document.getElementById('log-bar').textContent = msg;
+        console.log('[Host]', msg);
+    }
+
+    function updateStatus() {
+        var count = Object.keys(players).length;
+        var phase = engine.getPhase();
+        document.getElementById('status').textContent = count + ' player' + (count !== 1 ? 's' : '') + ' | ' + phase;
+    }
+
+    // ── Add / Remove Players ────────────────────
+    function addPlayer() {
+        var pid = 'player_' + nextNum;
+        var name = 'Player ' + nextNum;
+        var colorIdx = (nextNum - 1) % PANEL_COLORS.length;
+        nextNum++;
+
+        var seatIdx = engine.addPlayer(pid, name);
+        if (seatIdx < 0) {
+            log('Table full — max 8 players');
+            return;
+        }
+
+        document.getElementById('empty-state').style.display = 'none';
+
+        var panel = document.createElement('div');
+        panel.className = 'panel';
+        panel.id = 'panel-' + pid;
+        panel.style.setProperty('--panel-color', PANEL_COLORS[colorIdx]);
+
+        var header = document.createElement('div');
+        header.className = 'panel-header';
+        header.innerHTML = '<span class="name">' + name + ' (Seat ' + seatIdx + ')</span>';
+        var removeBtn = document.createElement('button');
+        removeBtn.className = 'remove';
+        removeBtn.textContent = '\u00d7';
+        removeBtn.onclick = function () { removePlayer(pid); };
+        header.appendChild(removeBtn);
+
+        var iframe = document.createElement('iframe');
+        iframe.src = 'index.html?pid=' + pid + '&name=' + encodeURIComponent(name);
+        iframe.id = 'iframe-' + pid;
+
+        panel.appendChild(header);
+        panel.appendChild(iframe);
+        document.getElementById('panels').appendChild(panel);
+
+        players[pid] = { iframe: iframe, panel: panel, name: name, seatIdx: seatIdx };
+        updateStatus();
+        log(name + ' added at seat ' + seatIdx);
+
+        iframe.onload = function () {
+            setTimeout(function () {
+                sendToIframe(pid, { action: 'poker:show' });
+                sendToIframe(pid, {
+                    action: 'poker:tableInfo',
+                    tableName: 'Test Table',
+                    smallBlind: CONFIG.smallBlind,
+                    bigBlind: CONFIG.bigBlind,
+                    minBuyin: CONFIG.buyInMin,
+                    maxBuyin: CONFIG.buyInMax,
+                    playerCount: Object.keys(players).length,
+                    maxPlayers: 8
+                });
+            }, 200);
+        };
+    }
+
+    function removePlayer(pid) {
+        if (!players[pid]) return;
+        var name = players[pid].name;
+        var seatIdx = engine.getSeatByPlayerId(pid);
+        clearTurnTimer(seatIdx);
+        engine.removePlayer(pid);
+        players[pid].panel.remove();
+        delete players[pid];
+        updateStatus();
+        log(name + ' removed');
+
+        if (Object.keys(players).length === 0) {
+            document.getElementById('empty-state').style.display = 'flex';
+        }
+
+        broadcastState();
+
+        // If it was this player's turn, advance
+        if (engine.getPhase() !== 'IDLE' && engine.getPhase() !== 'ROUND_END') {
+            var newPhase = engine.advanceAction();
+            broadcastState();
+            if (newPhase === 'SHOWDOWN' || newPhase === 'ROUND_END') {
+                handleRoundEnd();
+            } else {
+                notifyTurn();
+            }
+        }
+    }
+
+    function resetAll() {
+        for (var pid in players) {
+            clearTurnTimer(engine.getSeatByPlayerId(pid));
+            players[pid].panel.remove();
+        }
+        if (roundEndTimer) clearTimeout(roundEndTimer);
+        players = {};
+        nextNum = 1;
+        turnTimers = {};
+        engine = createEngine(CONFIG);
+        document.getElementById('empty-state').style.display = 'flex';
+        updateStatus();
+        log('Reset complete');
+    }
+
+    // ── Messaging ───────────────────────────────
+    function sendToIframe(pid, msg) {
+        if (players[pid] && players[pid].iframe.contentWindow) {
+            players[pid].iframe.contentWindow.postMessage(msg, '*');
+        }
+    }
+
+    function sendToAllIframes(msg) {
+        for (var pid in players) { sendToIframe(pid, msg); }
+    }
+
+    window.addEventListener('message', function (e) {
+        var msg = e.data;
+        if (!msg || !msg._fromPlayer) return;
+        handlePlayerMessage(msg.pid, msg.endpoint, msg.data);
+    });
+
+    function handlePlayerMessage(pid, endpoint, data) {
+        if (!players[pid] && endpoint !== '_ready') return;
+
+        switch (endpoint) {
+            case '_ready':
+                // iframe loaded — already handled by onload
+                break;
+
+            case 'buyIn':
+                var amount = Math.max(CONFIG.buyInMin, Math.min(CONFIG.buyInMax, data.amount || CONFIG.buyInMin));
+                engine.buyIn(pid, amount);
+                sendToIframe(pid, { action: 'poker:notification', text: 'Bought in for $' + amount });
+                broadcastState();
+                log(players[pid].name + ' bought in for $' + amount);
+                break;
+
+            case 'playerAction':
+                handleAction(pid, data);
+                break;
+
+            case 'hudAction':
+                // Immersive HUD fold/call/raise click (no amount; server
+                // uses min raise by default).
+                handleAction(pid, { action: data.action, amount: data.amount || 0 });
+                break;
+
+            case 'setKeyboardFocus':
+            case 'toggleCamFocus':
+            case 'profile:viewPlayer':
+                // Browser-mode no-ops — these are FiveM-only.
+                break;
+
+            case 'startGame':
+                hostStartGame();
+                break;
+
+            case 'leaveTable':
+                removePlayer(pid);
+                break;
+
+            case 'closeUI':
+                // Re-show the UI (don't let ESC kill the panel in test mode)
+                setTimeout(function () {
+                    sendToIframe(pid, { action: 'poker:show' });
+                }, 100);
+                break;
+
+            case 'readyUp':
+            case 'unready':
+                // Legacy ready button — test harness auto-starts, no-op.
+                break;
+        }
+    }
+
+    function handleAction(pid, data) {
+        var seatIdx = engine.getSeatByPlayerId(pid);
+        if (seatIdx < 0) return;
+        clearTurnTimer(seatIdx);
+
+        var result = engine.processAction(seatIdx, data.action, data.amount);
+        if (!result.valid) {
+            sendToIframe(pid, { action: 'poker:notification', text: 'Invalid: ' + result.reason });
+            return;
+        }
+
+        sendToAllIframes({
+            action: 'poker:playerActed',
+            seatIndex: seatIdx,
+            playerAction: result.action,
+            amount: result.amount,
+            playerName: players[pid].name
+        });
+
+        log(players[pid].name + ' ' + result.action + (result.amount ? ' $' + result.amount : ''));
+
+        var newPhase = engine.advanceAction();
+        broadcastState();
+
+        if (newPhase === 'SHOWDOWN' || newPhase === 'ROUND_END') {
+            handleRoundEnd();
+        } else {
+            notifyTurn();
+        }
+    }
+
+    // ── State Broadcasting ──────────────────────
+    function broadcastState() {
+        var firstPid = Object.keys(players)[0];
+        for (var pid in players) {
+            var state = engine.getPublicState(pid);
+            state.hostSrc = (pid === firstPid);
+            sendToIframe(pid, { action: 'poker:stateUpdate', state: state });
+        }
+        updateStatus();
+    }
+
+    // ── Game Flow ───────────────────────────────
+    function hostStartGame() {
+        var phase = engine.getPhase();
+        if (phase !== 'IDLE' && phase !== 'ROUND_END') {
+            log('Cannot start — game in progress (' + phase + ')');
+            return;
+        }
+
+        var occupied = engine.getOccupiedSeats();
+        var ready = 0;
+        for (var i = 0; i < occupied.length; i++) {
+            if (engine.seats[occupied[i]].chips > 0) ready++;
+        }
+        if (ready < CONFIG.minPlayers) {
+            sendToAllIframes({ action: 'poker:notification', text: 'Need ' + CONFIG.minPlayers + '+ players with chips' });
+            log('Not enough players with chips (' + ready + '/' + CONFIG.minPlayers + ')');
+            return;
+        }
+
+        doStartHand();
+    }
+
+    function doStartHand() {
+        var success = engine.startHand();
+        if (!success) {
+            log('Failed to start hand');
+            return;
+        }
+
+        log('Hand started — dealing cards');
+
+        sendToAllIframes({ action: 'poker:gameStart', state: engine.getPublicState(null) });
+
+        // Send private hole cards
+        for (var pid in players) {
+            var seatIdx = engine.getSeatByPlayerId(pid);
+            if (seatIdx >= 0 && engine.seats[seatIdx].cards.length > 0) {
+                sendToIframe(pid, { action: 'poker:setHand', cards: engine.seats[seatIdx].cards.slice() });
+            }
+        }
+
+        broadcastState();
+        notifyTurn();
+    }
+
+    function notifyTurn() {
+        var phase = engine.getPhase();
+        if (phase === 'IDLE' || phase === 'ROUND_END' || phase === 'SHOWDOWN') return;
+
+        var state = engine.getPublicState(null);
+        var seatIdx = state.activeSeat;
+        if (seatIdx < 0) return;
+
+        var seat = engine.seats[seatIdx];
+        if (!seat || seat.state !== 'ACTIVE') return;
+
+        var actions = engine.getValidActions(seatIdx);
+        var pid = seat.playerId;
+
+        sendToIframe(pid, {
+            action: 'poker:yourTurn',
+            validActions: actions.validActions,
+            callAmount: actions.callAmount,
+            minRaise: actions.minRaise,
+            maxRaise: actions.maxRaise,
+            timer: CONFIG.actionTimer
+        });
+
+        log('Waiting for ' + (players[pid] ? players[pid].name : 'unknown') + '...');
+        startTurnTimer(seatIdx, pid);
+    }
+
+    function handleRoundEnd() {
+        var winners = engine._lastWinners || [];
+        sendToAllIframes({ action: 'poker:roundEnd', winners: winners });
+
+        if (winners.length > 0) {
+            var names = winners.map(function (w) { return w.name + ' (+$' + w.amount + ' — ' + w.hand + ')'; });
+            log('Winner: ' + names.join(', '));
+        }
+
+        if (roundEndTimer) clearTimeout(roundEndTimer);
+        roundEndTimer = setTimeout(function () {
+            var ready = 0;
+            var occupied = engine.getOccupiedSeats();
+            for (var i = 0; i < occupied.length; i++) {
+                if (engine.seats[occupied[i]].chips > 0) ready++;
+            }
+            if (ready >= CONFIG.minPlayers) {
+                doStartHand();
+            } else {
+                broadcastState();
+                log('Waiting for more players with chips...');
+            }
+        }, 4000);
+    }
+
+    // ── Turn Timer ──────────────────────────────
+    function startTurnTimer(seatIdx, pid) {
+        clearTurnTimer(seatIdx);
+        turnTimers[seatIdx] = setTimeout(function () {
+            log((players[pid] ? players[pid].name : 'Player') + ' timed out — auto-fold');
+            handleAction(pid, { action: 'fold', amount: 0 });
+        }, CONFIG.actionTimer * 1000);
+    }
+
+    function clearTurnTimer(seatIdx) {
+        if (turnTimers[seatIdx]) {
+            clearTimeout(turnTimers[seatIdx]);
+            delete turnTimers[seatIdx];
+        }
+    }
+    </script>
+</body>
+</html>

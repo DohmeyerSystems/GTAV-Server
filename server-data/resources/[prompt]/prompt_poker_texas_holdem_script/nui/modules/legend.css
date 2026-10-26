@@ -1,0 +1,170 @@
+/* ============================================================
+   Legend HUD — bottom-right, below lobby
+   Keybind hints, context-aware rows per phase.
+   ============================================================ */
+
+.hud-legend {
+    /* Popup that expands when the help pill is clicked. Positioned top-right
+       under the pill (which is at top: 28px, height ~28px, gap 8px → top 64px). */
+    top: 64px;
+    right: 28px;
+    width: 260px;
+    z-index: 100001;                     /* above legacy #poker-app and the pill */
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 240ms ease, transform 240ms ease;
+    display: none;
+}
+
+.hud-legend.is-visible {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.hud-legend-card {
+    padding: 12px 14px 10px;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    border-radius: var(--hud-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.hud-legend-title {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 1.0px;
+    text-transform: uppercase;
+    color: var(--hud-text-dim);
+    margin-bottom: 8px;
+}
+
+.hud-legend-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hud-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 11.5px;
+    color: var(--hud-text);
+    transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.hud-legend-row.is-dim {
+    color: var(--hud-text-disabled);
+}
+
+.hud-legend-row.is-active {
+    border-color: var(--hud-gold-soft);
+    background: rgba(212, 175, 55, 0.06);
+    color: var(--hud-text);
+    animation: hud-legend-pulse 2.0s ease-in-out infinite;
+}
+
+@keyframes hud-legend-pulse {
+    0%, 100% { box-shadow: 0 0 0 0   rgba(212, 175, 55, 0.00); }
+    50%      { box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
+}
+
+/* Key caps — 22px square, monospace */
+.hud-legend-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 5px;
+    border: 1px solid var(--hud-border);
+    background: rgba(255, 255, 255, 0.04);
+    font: var(--hud-font-mono);
+    color: var(--hud-text-dim);
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+    transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.hud-legend-row.is-active .hud-legend-key {
+    color: var(--hud-gold);
+    border-color: var(--hud-gold-soft);
+    background: rgba(212, 175, 55, 0.10);
+}
+
+.hud-legend-row.is-dim .hud-legend-key {
+    color: var(--hud-text-disabled);
+    opacity: 0.6;
+}
+
+.hud-legend-label {
+    flex: 1;
+    letter-spacing: 0.15px;
+}
+
+/* Chord — HOLD prefix for focus-cam row */
+.hud-legend-chord {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hud-legend-chord-prefix {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    color: var(--hud-text-disabled);
+    text-transform: uppercase;
+}
+
+/* ────────────────────────────────────────────────────────
+   Always-visible help pill — top-right, above the poker HUD stack.
+   Kept AWAY from the bottom-left minimap zone and the bottom-right
+   lobby/legend stack. Sibling of .hud-legend, positioned independently.
+   ──────────────────────────────────────────────────────── */
+.hud-help-pill {
+    top: 28px;
+    right: 28px;
+    z-index: 100000;                     /* above legacy #poker-app (9999) */
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: rgba(18, 18, 22, 0.92);
+    color: rgba(255, 255, 255, 0.82);    /* brighter than --hud-text-dim so it reads */
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 999px;
+    font: var(--hud-font);
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+    outline: none;
+}
+.hud-help-pill:hover {
+    color: var(--hud-gold);
+    border-color: var(--hud-gold-soft);
+}
+.hud-help-pill.is-open {
+    color: var(--hud-gold);
+    border-color: var(--hud-gold-soft);
+    background: rgba(212, 175, 55, 0.06);
+}
+.hud-help-pill .hud-help-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 4px;
+    border: 1px solid var(--hud-border);
+    background: rgba(255, 255, 255, 0.04);
+    font: var(--hud-font-mono);
+    color: inherit;
+}

@@ -1,0 +1,76 @@
+<Dat54>
+  <Version value="7314721" />
+  <ContainerPaths>
+    <Item>audiodirectory\prompt_poker</Item>
+  </ContainerPaths>
+  <Items>
+    <Item type="SimpleSound">
+      <Name>card_dealing_sp</Name>
+      <Header>
+        <Flags value="0x00008004" />
+        <Volume value="200" />
+        <Category>scripted</Category>
+      </Header>
+      <ContainerName>audiodirectory/prompt_poker</ContainerName>
+      <FileName>card_dealing</FileName>
+      <WaveSlotNum value="0" />
+    </Item>
+    <Item type="SimpleSound">
+      <Name>card_dealing_lighter_sp</Name>
+      <Header>
+        <Flags value="0x00008004" />
+        <Volume value="200" />
+        <Category>scripted</Category>
+      </Header>
+      <ContainerName>audiodirectory/prompt_poker</ContainerName>
+      <FileName>card_dealing_lighter</FileName>
+      <WaveSlotNum value="0" />
+    </Item>
+    <Item type="SimpleSound">
+      <Name>chips_drop_sp</Name>
+      <Header>
+        <Flags value="0x00008004" />
+        <Volume value="200" />
+        <Category>scripted</Category>
+      </Header>
+      <ContainerName>audiodirectory/prompt_poker</ContainerName>
+      <FileName>chips_drop</FileName>
+      <WaveSlotNum value="0" />
+    </Item>
+    <Item type="SimpleSound">
+      <Name>lotofcardsstock_sp</Name>
+      <Header>
+        <Flags value="0x00008004" />
+        <Volume value="200" />
+        <Category>scripted</Category>
+      </Header>
+      <ContainerName>audiodirectory/prompt_poker</ContainerName>
+      <FileName>lotofcardsstock</FileName>
+      <WaveSlotNum value="0" />
+    </Item>
+    <Item type="SoundSet">
+      <Name>prompt_poker_soundset</Name>
+      <Header>
+        <Flags value="0xAAAAAAAA" />
+      </Header>
+      <SoundSets>
+        <Item>
+          <ScriptName>card_dealing</ScriptName>
+          <ChildSound>card_dealing_sp</ChildSound>
+        </Item>
+        <Item>
+          <ScriptName>card_dealing_lighter</ScriptName>
+          <ChildSound>card_dealing_lighter_sp</ChildSound>
+        </Item>
+        <Item>
+          <ScriptName>chips_drop</ScriptName>
+          <ChildSound>chips_drop_sp</ChildSound>
+        </Item>
+        <Item>
+          <ScriptName>lotofcardsstock</ScriptName>
+          <ChildSound>lotofcardsstock_sp</ChildSound>
+        </Item>
+      </SoundSets>
+    </Item>
+  </Items>
+</Dat54>
