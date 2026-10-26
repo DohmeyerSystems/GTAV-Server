@@ -37,3 +37,20 @@ server-data/resources/\[custom\]/**/*.ypt
 server-data/resources/\[custom\]/**/*.awc
 server-data/resources/\[custom\]/**/*.rpf
 server-data/resources/\[custom\]/**/*.fxap
+
+# Gekaufte Resources von FM Franco (Keymaster): wie [custom] – Spieldateien und .fxap bleiben nur auf dem Server
+server-data/resources/\[fmfranco\]/**/*.ytd
+server-data/resources/\[fmfranco\]/**/*.ydr
+server-data/resources/\[fmfranco\]/**/*.ydd
+server-data/resources/\[fmfranco\]/**/*.yft
+server-data/resources/\[fmfranco\]/**/*.ybn
+server-data/resources/\[fmfranco\]/**/*.ymap
+server-data/resources/\[fmfranco\]/**/*.ytyp
+server-data/resources/\[fmfranco\]/**/*.ymf
+server-data/resources/\[fmfranco\]/**/*.ycd
+server-data/resources/\[fmfranco\]/**/*.ynv
+server-data/resources/\[fmfranco\]/**/*.ynd
+server-data/resources/\[fmfranco\]/**/*.ypt
+server-data/resources/\[fmfranco\]/**/*.awc
+server-data/resources/\[fmfranco\]/**/*.rpf
+server-data/resources/\[fmfranco\]/**/*.fxap
