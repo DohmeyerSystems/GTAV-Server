@@ -1,4 +1,0 @@
-If you do not want to use/load the main HQ interior follow next steps:
-1. Delete "interior" folder from the "stream" folder (will remove the interior)
-2. Drop the "nointerior" folder from the root into the "stream" folder (will add blocking collision so users cannot fall through the wall)
-3. Replace "prompt_dlclogistic_int3_int.ytyp" from nointeriors folder into the "stream\interior_03" (will block the doors at the end of the hallway)

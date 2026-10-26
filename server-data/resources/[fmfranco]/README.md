@@ -31,4 +31,4 @@ Gestartet wird **einzeln** nach der Anleitung des Herstellers (`server-data/reso
 | `towing-impound-*`, `tuner-shop`, `rusty-garage` | Abschlepphof, Tuner, Werkstatt | ggf. Mechaniker-/Polizei-Punkte |
 | `aldente`, `bean-machine`, `beach-club`, `lucky-plucker`, `taco-farmer`, `malibu-club`, `moore-club`, `larrys`, `south-side-square`, `m-houses-01`, `csi-interior`, `grotti-auto`, `jewelry` | Gastronomie, Clubs, Häuser, Juwelier … | Firmen-Standorte (`/firmenadmin`), Immobilien (Makler) |
 
-**Nicht gleichzeitig starten** (doppelte Maps = unsichtbare Wände, fehlende Gebäude): `[nteam]` (altes MRPD, alte Standalone-Version `cfx-fm-medical-center`), `[maps]`, `[custom]/vwp_247shop` (24/7), sowie Maps aus `[prompt]` für dieselben Orte (MRPD, Pillbox, Friseur …).
+**Nicht gleichzeitig starten** (doppelte Maps = unsichtbare Wände, fehlende Gebäude): `[nteam]` (altes MRPD, alte Standalone-Version `cfx-fm-medical-center`), `[maps]`, `[custom]/vwp_247shop` (24/7).

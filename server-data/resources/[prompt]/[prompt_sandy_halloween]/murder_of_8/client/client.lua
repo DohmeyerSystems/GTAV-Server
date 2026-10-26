@@ -1,1 +1,0 @@
--- Legacy development file intentionally left empty in the production build.

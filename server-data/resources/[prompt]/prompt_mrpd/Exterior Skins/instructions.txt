@@ -1,6 +1,0 @@
-If you here - it means you want to use that "modern exterior style" or a lighter texture version of the original design
-
----> Drag & Drop "exterior" and "3d_signs" folders into the "stream" folder with replace. <---
-
-
-note: do not replace "3d_signs" folder if you use 2d signs instead
