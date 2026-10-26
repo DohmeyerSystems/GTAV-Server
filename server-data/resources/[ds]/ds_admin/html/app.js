@@ -4,11 +4,11 @@
 // einsetzen – niemals innerHTML. Der Server prüft jede Aktion erneut gegen die Rangstufe.
 
 const RESOURCE = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_admin';
-const ACCENTS = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#14b8a6'];
+const FEHLER = 'Das hat nicht geklappt. Versuch es gleich noch einmal.';
 const TABS = [
-    ['dashboard', 'Übersicht'], ['spieler', 'Spieler'], ['charaktere', 'Charaktersuche'], ['reports', 'Reports'],
+    ['dashboard', 'Übersicht'], ['spieler', 'Spieler'], ['charaktere', 'Charaktersuche'], ['reports', 'Tickets'],
     ['fahrzeuge', 'Fahrzeuge'], ['welt', 'Welt & Server'], ['wirtschaft', 'Wirtschaft'], ['sanktionen', 'Sanktionen'],
-    ['logs', 'Logs'], ['werkzeuge', 'Werkzeuge'], ['einstellungen', 'Einstellungen'],
+    ['gangs', 'Gangs'], ['logs', 'Logs'], ['werkzeuge', 'Werkzeuge'], ['einstellungen', 'Einstellungen'],
 ];
 const LICENCES = [['id', 'Personalausweis'], ['driver', 'Führerschein'], ['weapon', 'Waffenschein']];
 const LEVEL_NAMES = { 1: 'Support', 2: 'Moderator', 3: 'Admin' };
@@ -59,16 +59,11 @@ async function post(name, data = {}) {
 const fetchData = (name, arg) => post('fetch', { name, arg });
 const can = (action) => !!(state && state.permissions && state.permissions[action]);
 
-function money(value) { return '$' + Math.round(Number(value || 0)).toLocaleString('de-DE'); }
+function money(value) { return '$ ' + Math.round(Number(value || 0)).toLocaleString('de-DE'); }
 
 function duration(seconds) {
     const d = Math.floor(seconds / 86400), h = Math.floor((seconds % 86400) / 3600), m = Math.floor((seconds % 3600) / 60);
     return (d ? d + ' T ' : '') + h + ' Std ' + m + ' Min';
-}
-
-function hexToRgba(hex, alpha) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
 function fillDetails(target, rows) {
@@ -81,15 +76,25 @@ function fillDetails(target, rows) {
 
 function emptyInfo(target, text) { target.replaceChildren(el('div', 'empty', text)); }
 
-let toastTimer = null;
 function toast(message, kind) {
     if (!message) return;
-    const t = $('toast');
-    t.textContent = message;
-    t.className = 'toast ' + (kind || '');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
+    const bad = kind === 'error';
+    const t = el('div', 'toast ' + (bad ? 'bad' : kind === 'success' ? 'good' : ''), message);
+    t.setAttribute('role', bad ? 'alert' : 'status');
+    // Fehler bleiben länger stehen und lassen sich wegklicken
+    if (bad) t.addEventListener('click', () => t.remove());
+    $('toasts').appendChild(t);
+    setTimeout(() => t.remove(), bad ? 12000 : 3500);
 }
+
+// Gezeichnete Symbole für Icon-Knöpfe (statisch, keine Spielerdaten)
+const ICONS = {
+    hin: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    holen: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    revive: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+    heal: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    message: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+};
 
 // ---------------------------------------------------------------------------
 // Dialog: prompt({ title, text, fields, ok, danger }) -> Werte oder null
@@ -109,7 +114,7 @@ function prompt(opts) {
     $('modal-text').textContent = opts.text || '';
     $('modal-text').classList.toggle('hidden', !opts.text);
     $('modal-ok').textContent = opts.ok || 'OK';
-    $('modal-ok').className = 'btn ' + (opts.danger ? 'danger' : 'primary');
+    $('modal-ok').className = 'btn ' + (opts.danger ? 'danger solid' : 'primary');
     $('modal-form').classList.toggle('danger', !!opts.danger);
 
     const box = $('modal-fields');
@@ -184,9 +189,10 @@ function prompt(opts) {
     });
 }
 
+// Der Bestätigungsknopf wiederholt die Frage ohne Fragezeichen („Inventar leeren?“ -> „Inventar leeren“)
 async function confirmAction(title, text) {
     if (!state.settings.confirmDanger) return true;
-    return (await prompt({ title, text, ok: 'Bestätigen', danger: true })) !== null;
+    return (await prompt({ title, text, ok: title.replace(/\?$/, ''), danger: true })) !== null;
 }
 
 // Aktion ausführen, Rückmeldung zeigen, danach optional neu laden
@@ -194,7 +200,7 @@ async function act(name, args, after) {
     const res = await post('action', { name, args: args || {} });
     if (!res) return false;
     if (res.message) toast(res.message, res.ok ? 'success' : 'error');
-    else if (!res.ok) toast('Aktion fehlgeschlagen.', 'error');
+    else if (!res.ok) toast(FEHLER, 'error');
     if (res.ok && after) after();
     return res.ok;
 }
@@ -232,11 +238,11 @@ async function loadDashboard() {
     cards.replaceChildren(
         statCard('Spieler online', `${d.online} / ${d.maxPlayers}`),
         statCard('Polizei / Rettung im Dienst', `${d.police} / ${d.ems}`),
-        statCard('Offene Reports', d.reports),
+        statCard('Offene Tickets', d.reports),
         statCard('Staatskasse', d.state === null || d.state === undefined ? '–' : money(d.state)),
     );
     fillDetails($('dash-status'), [
-        ['Wartungsmodus', d.maintenance ? 'AKTIV' : 'aus', d.maintenance ? 'status-bad' : null],
+        ['Wartungsmodus', d.maintenance ? 'aktiv – nur Team kann verbinden' : 'aus', d.maintenance ? 'status-bad' : null],
         ['Whitelist', d.whitelist ? 'aktiv' : 'aus'],
         ['Charaktere gesamt', Number(d.chars || 0).toLocaleString('de-DE')],
         ['Bargeld im Umlauf', money(d.cash)],
@@ -276,9 +282,11 @@ async function loadPlayers() {
 }
 
 function iconButton(icon, title, onClick, perm) {
-    const b = el('button', 'icon-btn small', icon);
+    const b = el('button', 'icon-btn small');
     b.type = 'button';
     b.title = title;
+    b.setAttribute('aria-label', title);
+    b.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[icon]}</svg>`;
     if (perm && !can(perm)) b.classList.add('hidden');
     b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
     return b;
@@ -303,11 +311,11 @@ function renderPlayerList() {
         const quick = el('div', 'row-actions');
         const target = { target: Number(p.id) };
         quick.append(
-            iconButton('➜', 'Zum Spieler', () => act('teleportTo', target), 'teleportTo'),
-            iconButton('⤶', 'Holen', () => act('bring', target, loadPlayers), 'bring'),
-            p.dead ? iconButton('✚', 'Wiederbeleben', () => act('revive', target, loadPlayers), 'revive')
-                : iconButton('❤', 'Heilen', () => act('heal', target), 'heal'),
-            iconButton('✉', 'Nachricht', () => promptMessage(p.id), 'message'),
+            iconButton('hin', 'Zum Spieler', () => act('teleportTo', target), 'teleportTo'),
+            iconButton('holen', 'Holen', () => act('bring', target, loadPlayers), 'bring'),
+            p.dead ? iconButton('revive', 'Wiederbeleben', () => act('revive', target, loadPlayers), 'revive')
+                : iconButton('heal', 'Heilen', () => act('heal', target), 'heal'),
+            iconButton('message', 'Nachricht', () => promptMessage(p.id), 'message'),
         );
         item.appendChild(quick);
         item.addEventListener('click', () => { selectedPlayer = p.id; renderPlayerList(); loadPlayerDetail(p.id); });
@@ -350,13 +358,20 @@ async function promptMessage(id) {
     if (v) act('message', { target: id, text: v.text });
 }
 
-async function promptMoney(args, after, offline) {
+async function promptMoney(args, after, offline, name) {
     const v = await prompt({ title: offline ? 'Geld buchen (offline)' : 'Geld buchen', text: 'Positiver Betrag = gutschreiben, negativer = abziehen.', fields: [
         { name: 'kind', label: 'Konto', type: 'select', options: [['bank', 'Bank'], ['cash', 'Bargeld']] },
         { name: 'amount', label: 'Betrag', type: 'number', placeholder: 'z. B. 5000 oder -5000' },
         { name: 'reason', label: 'Grund (für die Kontoauszüge)', value: 'Team-Korrektur' },
     ], ok: 'Buchen' });
-    if (v) act(offline ? 'offlineMoney' : 'money', { ...args, kind: v.kind, amount: Number(v.amount), reason: v.reason }, after);
+    if (!v) return;
+    const amount = Number(v.amount);
+    if (!amount) return toast('Gib einen Betrag ungleich 0 ein.', 'error');
+    const konto = v.kind === 'bank' ? 'Bank' : 'Bargeld';
+    const ok = await prompt({ title: amount > 0 ? 'Gutschrift bestätigen' : 'Abbuchung bestätigen',
+        text: `${money(Math.abs(amount))} ${amount > 0 ? 'an' : 'von'} ${name || 'diesen Charakter'} (${konto}) ${amount > 0 ? 'gutschreiben' : 'abziehen'}.\nGrund: ${v.reason || '–'}`,
+        ok: amount > 0 ? `${money(amount)} gutschreiben` : `${money(-amount)} abziehen`, danger: amount < 0 });
+    if (ok) act(offline ? 'offlineMoney' : 'money', { ...args, kind: v.kind, amount, reason: v.reason }, after);
 }
 
 async function promptJob(id, current, after) {
@@ -456,20 +471,20 @@ function renderProfile(box, d, mode, reload) {
     const quick = el('div', 'quick-bar');
     if (online) {
         quick.append(
-            button('➜ Hin', '', () => act('teleportTo', target), 'teleportTo'),
-            button('⤶ Holen', '', () => act('bring', target, reload), 'bring'),
-            d.dead ? button('✚ Wiederbeleben', '', () => act('revive', target, reload), 'revive') : button('❤ Heilen', '', () => act('heal', target, reload), 'heal'),
-            button('✉ Nachricht', '', () => promptMessage(d.id), 'message'),
+            button('Zum Spieler', '', () => act('teleportTo', target), 'teleportTo'),
+            button('Holen', '', () => act('bring', target, reload), 'bring'),
+            d.dead ? button('Wiederbeleben', '', () => act('revive', target, reload), 'revive') : button('Heilen', '', () => act('heal', target, reload), 'heal'),
+            button('Nachricht', '', () => promptMessage(d.id), 'message'),
         );
         if (c) quick.append(
-            button('💵 Geld', '', () => promptMoney(target, reload), 'money'),
-            button('💼 Job', '', () => promptJob(d.id, c.job.name, reload), 'setJob'),
+            button('Geld buchen', '', () => promptMoney(target, reload, false, name), 'money'),
+            button('Job setzen', '', () => promptJob(d.id, c.job.name, reload), 'setJob'),
         );
     } else {
-        quick.append(button('💵 Geld', '', () => promptMoney({ citizenid }, reload, true), 'offlineMoney'));
+        quick.append(button('Geld buchen', '', () => promptMoney({ citizenid }, reload, true, name), 'offlineMoney'));
     }
-    quick.append(button('📝 Notiz', '', () => promptNote(online ? target : { license: d.license }, reload), 'noteAdd'));
-    if (citizenid) quick.append(button('☠ Endgültiger Tod', 'danger', () => characterKill(citizenid, name, online ? loadPlayers : () => { selectedChar = null; emptyInfo(box, 'Charakter gelöscht.'); searchCharacters(); }), 'characterKill'));
+    quick.append(button('Notiz schreiben', '', () => promptNote(online ? target : { license: d.license }, reload), 'noteAdd'));
+    if (citizenid) quick.append(button('Endgültiger Tod', 'danger', () => characterKill(citizenid, name, online ? loadPlayers : () => { selectedChar = null; emptyInfo(box, 'Charakter gelöscht.'); searchCharacters(); }), 'characterKill'));
 
     quick.querySelectorAll('button:disabled').forEach((b) => b.remove()); // Schnellleiste: nur, was man darf
 
@@ -507,7 +522,7 @@ function renderProfile(box, d, mode, reload) {
             const chips = el('div', 'chips');
             for (const [key, labelText] of LICENCES) {
                 const has = !!(c.licences && c.licences[key]);
-                const chip = el('button', 'chip ' + (has ? 'yes' : 'no'), (has ? '✓ ' : '✗ ') + labelText);
+                const chip = el('button', 'chip ' + (has ? 'yes' : 'no'), labelText);
                 chip.type = 'button';
                 chip.disabled = !online || !can('licence');
                 chip.addEventListener('click', () => act('licence', { ...target, licence: key }, reload));
@@ -540,66 +555,66 @@ function renderProfile(box, d, mode, reload) {
     if (profileTab === 'aktionen') {
         if (online) {
             body.appendChild(actionGroup('Bewegung', [
-                button('➜ Zum Spieler', '', () => act('teleportTo', target), 'teleportTo'),
-                button('⤶ Holen', '', () => act('bring', target, reload), 'bring'),
-                button('↩ Zurückschicken', '', () => act('sendback', target, reload), d.backPositions > 0 ? 'sendback' : '__none'),
-                button('👁 Beobachten', '', () => act('spectate', target), 'spectate'),
-                button(d.frozen ? '❄ Auftauen' : '❄ Einfrieren', '', () => act('freeze', target, reload), 'freeze'),
+                button('Zum Spieler', '', () => act('teleportTo', target), 'teleportTo'),
+                button('Holen', '', () => act('bring', target, reload), 'bring'),
+                button('Zurückschicken', '', () => act('sendback', target, reload), d.backPositions > 0 ? 'sendback' : '__none'),
+                button('Beobachten', '', () => act('spectate', target), 'spectate'),
+                button(d.frozen ? 'Auftauen' : 'Einfrieren', '', () => act('freeze', target, reload), 'freeze'),
             ]));
             body.appendChild(actionGroup('Hilfe', [
-                button('✚ Wiederbeleben', '', () => act('revive', target, reload), 'revive'),
-                button('❤ Heilen', '', () => act('heal', target, reload), 'heal'),
-                button('⛓ Entfesseln', '', () => act('uncuff', target, reload), d.cuffed ? 'uncuff' : '__none'),
-                button('✉ Nachricht', '', () => promptMessage(d.id), 'message'),
-                c && c.einreise ? button('🛂 Einreise freigeben', '', () => act('approveEntry', target, reload), 'approveEntry') : null,
+                button('Wiederbeleben', '', () => act('revive', target, reload), 'revive'),
+                button('Heilen', '', () => act('heal', target, reload), 'heal'),
+                button('Entfesseln', '', () => act('uncuff', target, reload), d.cuffed ? 'uncuff' : '__none'),
+                button('Nachricht', '', () => promptMessage(d.id), 'message'),
+                c && c.einreise ? button('Einreise freigeben', '', () => act('approveEntry', target, reload), 'approveEntry') : null,
             ]));
             if (c) {
                 body.appendChild(actionGroup('Verwaltung', [
-                    button('💵 Geld', '', () => promptMoney(target, reload), 'money'),
-                    button('💼 Job setzen', '', () => promptJob(d.id, c.job.name, reload), 'setJob'),
-                    button('🏴 Gang setzen', '', async () => {
+                    button('Geld buchen', '', () => promptMoney(target, reload, false, name), 'money'),
+                    button('Job setzen', '', () => promptJob(d.id, c.job.name, reload), 'setJob'),
+                    button('Gang setzen', '', async () => {
                         const v = await prompt({ title: 'Gang setzen', fields: [
                             { name: 'gang', label: 'Gang', type: 'select', options: jobOptions(state.gangs), value: c.gang.name },
                             { name: 'grade', label: 'Rang', type: 'select', options: (vals) => gradeOptions(state.gangs, vals.gang) },
                         ], ok: 'Setzen' });
                         if (v) act('setGang', { ...target, gang: v.gang, grade: Number(v.grade) }, reload);
                     }, 'setGang'),
-                    button(c.job.onduty ? '⏸ Aus dem Dienst' : '▶ In den Dienst', '', () => act('setDuty', target, reload), 'setDuty'),
-                    button('🎒 Inventar öffnen', '', () => act('openInventory', target), 'openInventory'),
-                    button('🎁 Item geben', '', async () => {
+                    button(c.job.onduty ? 'Aus dem Dienst nehmen' : 'In den Dienst setzen', '', () => act('setDuty', target, reload), 'setDuty'),
+                    button('Inventar öffnen', '', () => act('openInventory', target), 'openInventory'),
+                    button('Item geben', '', async () => {
                         const v = await prompt({ title: 'Item geben', fields: [
                             { name: 'item', label: 'Item (Name)', list: 'item-list', placeholder: 'z. B. water' },
                             { name: 'count', label: 'Anzahl', type: 'number', value: '1' },
                         ], ok: 'Geben' });
                         if (v) act('giveItem', { ...target, item: v.item.trim(), count: Number(v.count) });
                     }, 'giveItem'),
-                    button('🚗 Fahrzeug schenken', '', async () => {
+                    button('Fahrzeug schenken', '', async () => {
                         const v = await prompt({ title: 'Fahrzeug schenken', text: 'Wird dauerhaft auf den Charakter zugelassen und in die Garage gestellt. Schlüssel kommt ins Inventar.', fields: [
                             { name: 'model', label: 'Modell', list: 'vehicle-list', placeholder: 'z. B. sultan' },
                         ], ok: 'Anlegen' });
                         if (v) act('giveVehicle', { ...target, model: v.model.trim() }, reload);
                     }, 'giveVehicle'),
-                    button('🧹 Inventar leeren', 'danger', async () => {
+                    button('Inventar leeren', 'danger', async () => {
                         if (await confirmAction('Inventar leeren?', 'Alle Items des Spielers werden gelöscht. Das kann nicht rückgängig gemacht werden.')) act('clearInventory', target);
                     }, 'clearInventory'),
                 ]));
             }
         }
         body.appendChild(actionGroup('Sanktionen', [
-            online ? button('⚠ Verwarnen', '', async () => {
+            online ? button('Verwarnen', '', async () => {
                 const v = await prompt({ title: 'Verwarnung', text: 'Der Spieler sieht die Verwarnung sofort. Sie wird gespeichert.', fields: [{ name: 'reason', label: 'Grund', type: 'textarea' }], ok: 'Verwarnen' });
                 if (v) act('warn', { ...target, reason: v.reason }, reload);
             }, 'warn') : null,
-            online ? button('👢 Kicken', 'danger', async () => {
+            online ? button('Kicken', 'danger', async () => {
                 const v = await prompt({ title: 'Spieler kicken', fields: [{ name: 'reason', label: 'Grund', type: 'textarea' }], ok: 'Kicken', danger: true });
                 if (v) act('kick', { ...target, reason: v.reason }, loadPlayers);
             }, 'kick') : null,
-            button('⛔ Bannen', 'danger', async () => {
+            button('Bannen', 'danger', async () => {
                 const v = await prompt({ title: online ? 'Spieler bannen' : 'Account bannen', text: online ? 'Gebannt werden License, Discord und IP des Accounts.' : 'Bannt die License dieses Accounts (alle Charaktere).', fields: banFields(), ok: 'Bannen', danger: true });
                 if (v) act(online ? 'ban' : 'offlineBan', { ...(online ? target : { citizenid }), reason: v.reason, hours: Number(v.hours) }, online ? loadPlayers : reload);
             }, online ? 'ban' : 'offlineBan'),
-            button('✅ Whitelist', '', () => act('whitelistAdd', online ? target : { identifier: d.license, note: d.account }), 'whitelistAdd'),
-            citizenid ? button('☠ Endgültiger Tod', 'danger', () => characterKill(citizenid, name, online ? loadPlayers : reload), 'characterKill') : null,
+            button('Auf die Whitelist', '', () => act('whitelistAdd', online ? target : { identifier: d.license, note: d.account }), 'whitelistAdd'),
+            citizenid ? button('Endgültiger Tod', 'danger', () => characterKill(citizenid, name, online ? loadPlayers : reload), 'characterKill') : null,
         ]));
     }
 
@@ -628,13 +643,13 @@ function renderProfile(box, d, mode, reload) {
     if (profileTab === 'notizen') {
         const grid = el('div', 'grid-2');
         const notes = simpleList('Team-Notizen', asArray(d.notes).map((n) => {
-            const del = button('✕', 'small', async () => {
+            const del = button('Löschen', 'small danger', async () => {
                 if (await confirmAction('Notiz löschen?', n.text)) act('noteDelete', { id: n.id }, reload);
             }, 'noteDelete');
             return row(n.text, `${n.datum} · ${n.von}`, del);
         }), 'Noch keine Notizen.');
         const add = el('div', 'row top-gap');
-        add.appendChild(button('📝 Notiz hinzufügen', 'primary', () => promptNote(online ? target : { license: d.license }, reload), 'noteAdd'));
+        add.appendChild(button('Notiz hinzufügen', 'primary', () => promptNote(online ? target : { license: d.license }, reload), 'noteAdd'));
         notes.appendChild(add);
         const tickets = simpleList('Tickets dieses Charakters', asArray(d.tickets).map((t) => {
             const r = row(`#${t.id} · ${t.kategorie}`, `${t.datum} · ${t.status}${t.bearbeiter ? ' · ' + t.bearbeiter : ''}`, tag(t.status, t.status === 'erledigt' ? 'good' : 'warn'), t.text);
@@ -726,7 +741,7 @@ async function loadReports() {
     }
 
     const box = $('ticket-list');
-    if (!list.length) emptyInfo(box, 'Keine Tickets. 🎉');
+    if (!list.length) emptyInfo(box, 'Keine Tickets in dieser Ansicht.');
     else box.replaceChildren(...list.map((t) => {
         const item = el('div', 'list-item clickable' + (t.id === selectedTicket ? ' selected' : ''));
         const main = el('div', 'main');
@@ -767,12 +782,12 @@ async function loadTicket(id) {
 
     const actions = el('div', 'quick-bar');
     actions.append(...[
-        done ? null : button('✋ Übernehmen', '', () => op('uebernehmen')),
-        t.source ? button('➜ Zum Spieler', '', () => op('teleport')) : null,
-        t.source ? button('⤶ Holen', '', () => op('holen')) : null,
-        t.source ? button('👤 Spieler öffnen', '', () => { selectedPlayer = t.source; profileTab = 'uebersicht'; switchTab('spieler'); loadPlayerDetail(t.source); }) : null,
-        can('offlineSearch') ? button('🗂 Charakter', '', () => openCharacter(t.citizenid)) : null,
-        done ? null : button('✔ Schließen', 'primary', async () => {
+        done ? null : button('Übernehmen', '', () => op('uebernehmen')),
+        t.source ? button('Zum Spieler', '', () => op('teleport')) : null,
+        t.source ? button('Holen', '', () => op('holen')) : null,
+        t.source ? button('Spieler öffnen', '', () => { selectedPlayer = t.source; profileTab = 'uebersicht'; switchTab('spieler'); loadPlayerDetail(t.source); }) : null,
+        can('offlineSearch') ? button('Charakter öffnen', '', () => openCharacter(t.citizenid)) : null,
+        done ? null : button('Ticket schließen', 'primary', async () => {
             if (await confirmAction('Ticket schließen?', 'Der Spieler wird benachrichtigt.')) op('erledigt');
         }),
     ].filter(Boolean));
@@ -784,7 +799,7 @@ async function loadTicket(id) {
     for (const m of asArray(t.messages)) {
         const kind = Number(m.intern) === 1 ? 'intern' : m.autor_typ === 'team' ? 'team' : 'spieler';
         const bubble = el('div', 'bubble ' + kind);
-        bubble.append(el('span', 'who', `${kind === 'intern' ? '🔒 Intern · ' : ''}${m.autor} · ${m.datum}`), document.createTextNode(m.text));
+        bubble.append(el('span', 'who', `${kind === 'intern' ? 'Intern · ' : ''}${m.autor} · ${m.datum}`), document.createTextNode(m.text));
         thread.appendChild(bubble);
     }
 
@@ -795,7 +810,7 @@ async function loadTicket(id) {
     input.placeholder = done ? 'Ticket ist erledigt – nur interne Notizen möglich.' : 'Antwort an den Spieler oder interne Notiz …';
     const buttons = el('div', 'reply-buttons');
     if (!done) buttons.appendChild(button('Antworten', 'primary', () => { if (input.value.trim()) op('antworten', { text: input.value.trim() }); }));
-    buttons.appendChild(button('🔒 Intern', '', () => { if (input.value.trim()) op('notiz', { text: input.value.trim() }); }));
+    buttons.appendChild(button('Intern notieren', '', () => { if (input.value.trim()) op('notiz', { text: input.value.trim() }); }));
     reply.append(input, buttons);
 
     box.replaceChildren(head, actions, thread, reply);
@@ -985,7 +1000,7 @@ async function loadGangs() {
         if (a.status === 'offen') {
             const actions = el('div', 'actions');
             actions.append(
-                button('Genehmigen', 'small primary', async () => {
+                button('Genehmigen', 'small', async () => {
                     const v = await prompt({ title: `„${a.label}“ genehmigen?`, text: 'Die Gang wird angelegt, der Antragsteller wird Boss und bekommt eine Mail.', fields: [
                         { name: 'grund', label: 'Hinweis an den Boss (optional)', type: 'textarea', max: 500 },
                     ], ok: 'Genehmigen' });
@@ -1131,8 +1146,6 @@ function renderTools() {
 
 function applySettings() {
     const s = state.settings;
-    document.documentElement.style.setProperty('--accent', s.accent);
-    document.documentElement.style.setProperty('--accent-soft', hexToRgba(s.accent, 0.18));
     document.documentElement.style.setProperty('--scale', s.scale / 100);
 }
 
@@ -1145,12 +1158,6 @@ async function saveSettings(patch) {
 
 function renderSettings() {
     const s = state.settings;
-    $('set-accents').replaceChildren(...ACCENTS.map((color) => {
-        const sw = el('div', 'swatch' + (color === s.accent ? ' active' : ''));
-        sw.style.background = color;
-        sw.addEventListener('click', () => saveSettings({ accent: color }));
-        return sw;
-    }));
     $('set-scale').value = s.scale;
     $('set-scale-val').textContent = s.scale;
     $('set-noclip').value = s.noclipSpeed;
@@ -1189,6 +1196,7 @@ function switchTab(tab) {
     currentTab = tab;
     document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + tab));
+    $('title').textContent = (TABS.find(([k]) => k === tab) || [, 'Admin-Tablet'])[1];
     clearInterval(playerTimer);
     if (tab === 'spieler') playerTimer = setInterval(loadPlayers, 10000);
     loaders[tab]();
@@ -1211,7 +1219,7 @@ function applyPermissions() {
 function open(data) {
     data.permissions = data.permissions || {};
     state = data;
-    $('me-name').textContent = `${data.me.name} [${data.me.id}]`;
+    $('me-name').textContent = `${data.me.name} · ID ${data.me.id}`;
     $('me-rank').textContent = data.me.levelLabel;
     $('btn-spectate-stop').classList.toggle('hidden', !data.spectating);
     applySettings();
@@ -1300,7 +1308,12 @@ $('eco-state').addEventListener('click', async () => {
         { name: 'amount', label: 'Betrag', type: 'number' },
         { name: 'reason', label: 'Grund', placeholder: 'z. B. Event-Preisgeld' },
     ], ok: 'Buchen' });
-    if (v) act('stateAccount', { amount: Number(v.amount), reason: v.reason }, loadEconomy);
+    if (!v) return;
+    const amount = Number(v.amount);
+    if (!amount) return toast('Gib einen Betrag ungleich 0 ein.', 'error');
+    const ok = await prompt({ title: 'Staatskasse anpassen?', text: `${money(Math.abs(amount))} ${amount > 0 ? 'in die Staatskasse buchen' : 'aus der Staatskasse abziehen'}.\nGrund: ${v.reason || '–'}`,
+        ok: amount > 0 ? `${money(amount)} buchen` : `${money(-amount)} abziehen`, danger: amount < 0 });
+    if (ok) act('stateAccount', { amount, reason: v.reason }, loadEconomy);
 });
 $('eco-tax-collect').addEventListener('click', async () => {
     if (await confirmAction('Steuern einziehen?', 'Zieht alle fälligen Kfz-Steuern sofort ein (nicht fällige bleiben unberührt).')) act('taxCollect', {}, loadEconomy);

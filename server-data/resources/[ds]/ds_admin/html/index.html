@@ -3,53 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <title>Admin-Tablet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-dept="admin">
     <div id="announce" class="announce hidden">
-        <div class="announce-title">📢 Ankündigung</div>
-        <div class="announce-text" id="announce-text"></div>
+        <div class="announce-icon"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></div>
+        <div><div class="announce-title">Ankündigung</div>
+        <div class="announce-text" id="announce-text"></div></div>
     </div>
 
     <div id="tablet" class="hidden">
-        <div class="bezel">
+        <div class="backdrop"></div>
+        <div class="device">
             <div class="screen">
-                <header class="topbar">
+                <nav class="side" id="nav">
                     <div class="brand">
-                        <span class="dot"></span>
-                        <span>Admin-Tablet</span>
-                        <span class="rank" id="me-rank">–</span>
+                        <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+                        <div class="brand-text">
+                            <div class="firm">Admin-Tablet</div>
+                            <div class="device-name" id="me-rank">–</div>
+                        </div>
                     </div>
-                    <div class="topbar-right">
-                        <span id="me-name">–</span>
-                        <span id="clock">--:--</span>
-                        <button class="icon-btn hidden" id="btn-spectate-stop" title="Beobachten beenden">👁</button>
-                        <button class="icon-btn" id="btn-refresh" title="Aktualisieren">⟳</button>
-                        <button class="icon-btn" id="btn-close" title="Schließen (ESC)">✕</button>
+                    <div class="nav-scroll">
+                    <button class="nav-item" data-tab="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Übersicht</span></button>
+                    <button class="nav-item" data-tab="spieler"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3.1-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c2.6-.4 4.8 1.4 5.5 4.4"/></svg><span>Spieler</span><span class="count" id="nav-online"></span></button>
+                    <button class="nav-item" data-tab="charaktere" data-perm="offlineSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Charaktersuche</span></button>
+                    <button class="nav-item" data-tab="reports" data-perm="ticket"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 5v12"/></svg><span>Tickets</span><span class="badge hidden" id="nav-reports">0</span></button>
+                    <button class="nav-item" data-tab="fahrzeuge"><svg viewBox="0 0 24 24"><path d="M3 13l2.2-6h13.6L21 13v5H3z"/><path d="M3 13h18M6 18v2M18 18v2"/></svg><span>Fahrzeuge</span></button>
+                    <button class="nav-item" data-tab="welt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>Welt &amp; Server</span></button>
+                    <button class="nav-item" data-tab="wirtschaft" data-perm="economyView"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Wirtschaft</span></button>
+                    <button class="nav-item" data-tab="sanktionen" data-perm="bansView"><svg viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg><span>Sanktionen</span></button>
+                    <button class="nav-item" data-tab="gangs" data-perm="gangsView"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Gangs</span><span class="badge hidden" id="nav-gangs">0</span></button>
+                    <button class="nav-item" data-tab="logs" data-perm="logsView"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Logs</span></button>
+                    <button class="nav-item" data-tab="werkzeuge"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Werkzeuge</span></button>
+                    <button class="nav-item" data-tab="einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Einstellungen</span></button>
                     </div>
-                </header>
+                    <div class="me">
+                        <div class="me-name" id="me-name">–</div>
+                        <div class="me-rang">Alle Aktionen werden protokolliert.</div>
+                    </div>
+                </nav>
 
-                <div class="layout">
-                    <nav class="sidebar" id="nav">
-                        <button class="nav-item" data-tab="dashboard"><span class="nav-icon">📊</span>Übersicht</button>
-                        <button class="nav-item" data-tab="spieler"><span class="nav-icon">👥</span>Spieler<span class="count" id="nav-online"></span></button>
-                        <button class="nav-item" data-tab="charaktere" data-perm="offlineSearch"><span class="nav-icon">🔎</span>Charaktersuche</button>
-                        <button class="nav-item" data-tab="reports" data-perm="ticket"><span class="nav-icon">🎫</span>Tickets<span class="badge hidden" id="nav-reports">0</span></button>
-                        <button class="nav-item" data-tab="fahrzeuge"><span class="nav-icon">🚗</span>Fahrzeuge</button>
-                        <button class="nav-item" data-tab="welt"><span class="nav-icon">🌦</span>Welt &amp; Server</button>
-                        <button class="nav-item" data-tab="wirtschaft" data-perm="economyView"><span class="nav-icon">💰</span>Wirtschaft</button>
-                        <button class="nav-item" data-tab="sanktionen" data-perm="bansView"><span class="nav-icon">⚖️</span>Sanktionen</button>
-                        <button class="nav-item" data-tab="gangs" data-perm="gangsView"><span class="nav-icon">🏴</span>Gangs<span class="badge hidden" id="nav-gangs">0</span></button>
-                        <button class="nav-item" data-tab="logs" data-perm="logsView"><span class="nav-icon">📜</span>Logs</button>
-                        <button class="nav-item" data-tab="werkzeuge"><span class="nav-icon">🛠</span>Werkzeuge</button>
-                        <button class="nav-item" data-tab="einstellungen"><span class="nav-icon">⚙️</span>Einstellungen</button>
-                        <div class="sidebar-footer">Alle Aktionen werden protokolliert.</div>
-                    </nav>
-
+                <div class="main">
+                    <header class="topbar">
+                        <h1 id="title">Übersicht</h1>
+                        <div class="top-right">
+                            <button class="ghost danger hidden" id="btn-spectate-stop">Beobachten beenden</button>
+                            <button class="icon-btn" id="btn-refresh" title="Aktualisieren" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+                            <span class="clock" id="clock">--:--</span>
+                            <button class="ghost" id="btn-close">Schließen <kbd>ESC</kbd></button>
+                        </div>
+                    </header>
                     <main class="content">
                         <!-- Übersicht -->
                         <section class="tab" id="tab-dashboard">
-                            <h1>Übersicht</h1>
                             <p class="subtitle" id="dash-sub">–</p>
                             <div class="cards four" id="dash-cards"></div>
                             <div class="grid-2">
@@ -79,7 +88,6 @@
 
                         <!-- Charaktersuche -->
                         <section class="tab" id="tab-charaktere">
-                            <h1>Charaktersuche</h1>
                             <p class="subtitle">Auch Offline-Charaktere: Name, Account-Name oder Bürger-ID.</p>
                             <div class="row">
                                 <input type="text" id="char-query" class="input" placeholder="z. B. Max Muster oder ABC12345">
@@ -112,14 +120,13 @@
 
                         <!-- Fahrzeuge -->
                         <section class="tab" id="tab-fahrzeuge">
-                            <h1>Fahrzeuge</h1>
                             <p class="subtitle">Aktionen wirken auf dein aktuelles oder das nächste Fahrzeug (8 m).</p>
                             <div class="grid-2">
                                 <div class="card" data-perm="vehicleSpawn">
                                     <h2>Fahrzeug spawnen</h2>
                                     <div class="row">
                                         <input type="text" id="veh-model" class="input" placeholder="Modellname, z. B. sultan" list="veh-models">
-                                        <button class="btn primary" id="veh-spawn">Spawnen</button>
+                                        <button class="btn primary" id="veh-spawn">Fahrzeug spawnen</button>
                                     </div>
                                     <datalist id="veh-models"></datalist>
                                     <div class="chips top-gap" id="veh-quick"></div>
@@ -128,10 +135,10 @@
                                 <div class="card">
                                     <h2>Aktuelles Fahrzeug</h2>
                                     <div class="btn-grid">
-                                        <button class="btn" data-action="vehicleFix" data-perm="vehicleFix">🔧 Reparieren</button>
-                                        <button class="btn" data-action="vehicleFlip" data-perm="vehicleFlip">↻ Aufstellen</button>
-                                        <button class="btn" data-action="vehicleFuel" data-perm="vehicleFuel">⛽ Volltanken</button>
-                                        <button class="btn danger" data-action="vehicleDelete" data-perm="vehicleDelete">🗑 Löschen</button>
+                                        <button class="btn" data-action="vehicleFix" data-perm="vehicleFix">Reparieren</button>
+                                        <button class="btn" data-action="vehicleFlip" data-perm="vehicleFlip">Aufstellen</button>
+                                        <button class="btn" data-action="vehicleFuel" data-perm="vehicleFuel">Volltanken</button>
+                                        <button class="btn danger" data-action="vehicleDelete" data-perm="vehicleDelete">Löschen</button>
                                     </div>
                                 </div>
                                 <div class="card" data-perm="vehicleCleanup">
@@ -144,13 +151,12 @@
 
                         <!-- Welt -->
                         <section class="tab" id="tab-welt">
-                            <h1>Welt &amp; Server</h1>
                             <p class="subtitle" id="world-sub">–</p>
                             <div class="grid-2">
                                 <div class="card" data-perm="announce">
                                     <h2>Ankündigung an alle</h2>
                                     <textarea id="announce-input" rows="3" maxlength="400" placeholder="z. B. Serverneustart in 10 Minuten."></textarea>
-                                    <div class="row end top-gap"><button class="btn primary" id="announce-send">Senden</button></div>
+                                    <div class="row end top-gap"><button class="btn primary" id="announce-send">Ankündigung senden</button></div>
                                 </div>
                                 <div class="card" data-perm="maintenance">
                                     <h2>Server-Schalter</h2>
@@ -168,7 +174,7 @@
                                     <div class="row">
                                         <input type="number" id="time-hour" class="input small" min="0" max="23" placeholder="Std">
                                         <input type="number" id="time-minute" class="input small" min="0" max="59" placeholder="Min">
-                                        <button class="btn primary" id="time-set">Setzen</button>
+                                        <button class="btn" id="time-set">Uhrzeit setzen</button>
                                     </div>
                                     <div class="chips top-gap" id="time-quick"></div>
                                 </div>
@@ -177,7 +183,6 @@
 
                         <!-- Wirtschaft -->
                         <section class="tab" id="tab-wirtschaft">
-                            <h1>Wirtschaft</h1>
                             <p class="subtitle">Werte aus der Datenbank (Online-Spieler werden regelmäßig gespeichert).</p>
                             <div class="cards four" id="eco-cards"></div>
                             <div class="grid-2">
@@ -213,14 +218,13 @@
                             <div class="row top-gap hidden" id="whitelist-add">
                                 <input type="text" id="whitelist-id" class="input" placeholder="discord:123… oder license:abc…">
                                 <input type="text" id="whitelist-note" class="input" placeholder="Notiz (optional)">
-                                <button class="btn primary" id="whitelist-add-btn">Hinzufügen</button>
+                                <button class="btn primary" id="whitelist-add-btn">Zur Whitelist hinzufügen</button>
                             </div>
                             <div class="list compact top-gap" id="sanction-list"></div>
                         </section>
 
                         <!-- Gangs -->
                         <section class="tab" id="tab-gangs">
-                            <h1>Gangs</h1>
                             <p class="subtitle">Gründungsanträge aus der Crew-App prüfen. Verstecke setzt du ingame mit <b>/gangs</b>.</p>
                             <div class="grid-2">
                                 <div class="card">
@@ -236,20 +240,16 @@
 
                         <!-- Logs -->
                         <section class="tab" id="tab-logs">
-                            <div class="head-row">
-                                <div>
-                                    <h1>Logs</h1>
-                                    <p class="subtitle">Die letzten 150 Ereignisse seit dem Serverstart (vollständig im Discord-Kanal).</p>
-                                </div>
+                            <p class="subtitle">Die letzten 150 Ereignisse seit dem Serverstart (vollständig im Discord-Kanal).</p>
+                            <div class="row">
+                                <input type="text" id="log-filter" class="input" placeholder="Text filtern …">
                                 <select id="log-category" class="select-inline"></select>
                             </div>
-                            <input type="text" id="log-filter" class="input" placeholder="Text filtern …">
-                            <div class="list compact top-gap" id="log-list"></div>
+                            <div class="list compact" id="log-list"></div>
                         </section>
 
                         <!-- Werkzeuge -->
                         <section class="tab" id="tab-werkzeuge">
-                            <h1>Werkzeuge</h1>
                             <p class="subtitle">Nur für dich. Schalter bleiben aktiv, bis du sie ausschaltest oder reconnectest.</p>
                             <div class="grid-2">
                                 <div class="card">
@@ -259,10 +259,10 @@
                                 <div class="card">
                                     <h2>Schnellaktionen</h2>
                                     <div class="btn-grid">
-                                        <button class="btn" id="tool-waypoint" data-perm="tpWaypoint">📍 Zum Wegpunkt</button>
-                                        <button class="btn" id="tool-coords" data-perm="coords">📋 Koordinaten kopieren</button>
-                                        <button class="btn" id="tool-heal" data-perm="heal">❤️ Mich heilen</button>
-                                        <button class="btn" id="tool-revive" data-perm="revive">✚ Mich wiederbeleben</button>
+                                        <button class="btn" id="tool-waypoint" data-perm="tpWaypoint">Zum Wegpunkt</button>
+                                        <button class="btn" id="tool-coords" data-perm="coords">Koordinaten kopieren</button>
+                                        <button class="btn" id="tool-heal" data-perm="heal">Mich heilen</button>
+                                        <button class="btn" id="tool-revive" data-perm="revive">Mich wiederbeleben</button>
                                     </div>
                                     <p class="hint" id="tool-hint"></p>
                                 </div>
@@ -271,12 +271,10 @@
 
                         <!-- Einstellungen -->
                         <section class="tab" id="tab-einstellungen">
-                            <h1>Einstellungen</h1>
                             <p class="subtitle">Persönlich, nur auf deinem PC gespeichert.</p>
                             <div class="grid-2">
                                 <div class="card">
                                     <h2>Darstellung</h2>
-                                    <div class="field">Akzentfarbe<div class="swatches" id="set-accents"></div></div>
                                     <label class="field"><span>Größe: <span id="set-scale-val">100</span> %</span>
                                         <input type="range" id="set-scale" min="70" max="120" step="5">
                                     </label>
@@ -296,11 +294,9 @@
                             </div>
                         </section>
                     </main>
-                </div>
-            </div>
 
             <!-- Eingabe-/Bestätigungsdialog -->
-            <div class="modal hidden" id="modal">
+            <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
                 <form class="modal-box" id="modal-form">
                     <h2 id="modal-title"></h2>
                     <p id="modal-text"></p>
@@ -312,8 +308,10 @@
                 </form>
             </div>
 
-            <div class="toast hidden" id="toast"></div>
+                </div>
+            </div>
         </div>
+        <div id="toasts" aria-live="polite"></div>
     </div>
 
     <script src="app.js"></script>
