@@ -452,7 +452,7 @@ index 6bf937c..ce36e1f 100644
        params.position === 'right-center' ? 'flex-end' :
        params.position === 'left-center' ? 'flex-start' : 'center',
    },
-+  // [ds] Gerätefläche; Taste als Farbblock an der linken Kante (volle Höhe)
++  // [ds] Gerätefläche; Taste als kleine Tastenkappe vor dem Text
    container: {
 -    fontSize: 16,
 -    padding: 12,
@@ -474,15 +474,15 @@ index 6bf937c..ce36e1f 100644
 +    '& p': { margin: 0, lineHeight: 1.45 },
 +  },
 +  key: {
-+    minWidth: 46,
-+    alignSelf: 'stretch',
-+    margin: '-11px 0 -11px -16px',
-+    padding: '0 10px',
++    minWidth: 24,
++    height: 24,
++    borderRadius: 6,
++    padding: '0 7px',
 +    display: 'inline-flex',
 +    alignItems: 'center',
 +    justifyContent: 'center',
 +    fontWeight: 700,
-+    fontSize: 17,
++    fontSize: 13,
 +    fontFamily: "'JetBrains Mono', Consolas, monospace",
 +    color: '#1b0d05',
 +    background: '#ff7a45',
