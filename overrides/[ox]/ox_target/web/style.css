@@ -1,11 +1,16 @@
-/* [ds] ox_target im Glass-&-Motion-Design (passend zu ox_lib, HUD, Inventar). Kein backdrop-filter. */
+/* [ds] ox_target im Design System „GTAV Server UI“ (wie ox_lib-Hinweise und Inventar):
+   neutrale dunkle Flächen, Akzent Sunset (#ff7a45), Schrift Outfit, keine Verläufe/Glas. */
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
 
 :root {
-  --a1: #7c5cff;
-  --a2: #22d3ee;
-  --text: #e9ebf5;
-  --muted: rgba(233, 235, 245, 0.7);
+  --surface: #171b24;
+  --surface-3: #202533;
+  --line: #2b3242;
+  --ink: #eef1f6;
+  --ink-muted: #a6aebd;
+  --accent: #ff7a45;
+  --accent-soft: rgba(255, 122, 69, 0.16);
+  --on-accent: #1b0d05;
 }
 
 body {
@@ -27,16 +32,15 @@ p { margin: 0; }
   font-size: 22pt;
 }
 #eyeSvg {
-  width: 30px;
-  height: 30px;
-  fill: rgba(255, 255, 255, 0.55);
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
-  transition: fill 200ms, filter 200ms, transform 200ms;
+  width: 28px;
+  height: 28px;
+  fill: rgba(238, 241, 246, 0.6);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+  transition: fill 140ms, transform 140ms;
 }
 .eye-hover {
-  fill: #fff !important;
-  filter: drop-shadow(0 0 6px rgba(124, 92, 255, 0.95)) drop-shadow(0 0 14px rgba(34, 211, 238, 0.6)) !important;
-  transform: scale(1.12);
+  fill: var(--accent) !important;
+  transform: scale(1.1);
 }
 
 /* Optionen rechts neben dem Auge */
@@ -46,63 +50,63 @@ p { margin: 0; }
   left: calc(50% + 24pt);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .option-container {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 190px;
   max-width: 340px;
-  height: 36px;
-  padding: 0 14px 0 5px;
-  border-radius: 13px;
-  color: var(--text);
+  height: 38px;
+  padding: 0 14px 0 6px;
+  border-radius: 12px;
+  color: var(--ink);
   font-family: "Outfit", "Segoe UI", sans-serif;
   font-size: 14px;
-  background: linear-gradient(120deg, rgba(30, 24, 66, 0.92), rgba(12, 14, 34, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-  transition: transform 160ms ease, border-color 160ms, box-shadow 160ms, background 160ms;
-  animation: einblenden 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: border-color 120ms, background 120ms, transform 120ms;
+  animation: einblenden 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   cursor: pointer;
 }
-.option-container:nth-child(2) { animation-delay: 30ms; }
-.option-container:nth-child(3) { animation-delay: 60ms; }
-.option-container:nth-child(4) { animation-delay: 90ms; }
-.option-container:nth-child(5) { animation-delay: 120ms; }
-.option-container:nth-child(n + 6) { animation-delay: 150ms; }
+.option-container:nth-child(2) { animation-delay: 25ms; }
+.option-container:nth-child(3) { animation-delay: 50ms; }
+.option-container:nth-child(4) { animation-delay: 75ms; }
+.option-container:nth-child(5) { animation-delay: 100ms; }
+.option-container:nth-child(n + 6) { animation-delay: 125ms; }
 
 .option-container:hover {
-  transform: translateX(4px);
-  border-color: rgba(124, 92, 255, 0.7);
-  background: linear-gradient(120deg, rgba(124, 92, 255, 0.45), rgba(34, 211, 238, 0.18)), rgba(20, 18, 50, 0.95);
-  box-shadow: 0 10px 26px rgba(124, 92, 255, 0.3);
+  transform: translateX(3px);
+  border-color: var(--accent);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
 }
 
 .option-icon {
   flex: none;
   width: 26px !important;
   height: 26px;
-  border-radius: 9px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   font-size: 12px;
   line-height: 26px;
   text-align: center;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
-  transition: background 160ms;
+  color: var(--ink);
+  background: var(--surface-3);
+  transition: background 120ms, color 120ms;
 }
-.option-container:hover .option-icon { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+.option-container:hover .option-icon { background: var(--accent); color: var(--on-accent); }
 
 .option-label {
-  font-weight: 600;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.option-container:hover .option-label { font-weight: 600; }
 
 @keyframes einblenden {
-  from { opacity: 0; transform: translateX(-8px); }
+  from { opacity: 0; transform: translateX(-6px); }
 }
