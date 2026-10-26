@@ -1028,14 +1028,25 @@ lib.callback.register('ds_firmen:server:adminListe', function(src)
     return { standorte = list, typen = typen }
 end)
 
-lib.callback.register('ds_firmen:server:adminGewerbeamt', function(src)
-    if not istAdmin(src) then return false, 'Nicht erlaubt.' end
+local function gewerbeamtSetzen(src)
     local ped = GetPlayerPed(src)
     local c = GetEntityCoords(ped)
     local o = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ped) }
     SetResourceKvp('gewerbeamt', json.encode(o))
     GlobalState.ds_firmen_gewerbeamt = o
+    log(('%s verlegt das Gewerbeamt nach %.1f, %.1f, %.1f'):format(GetPlayerName(src), o.x, o.y, o.z), { source = src })
     return true, 'Gewerbeamt hierher verlegt (Mitarbeiter schaut in deine Blickrichtung).'
+end
+
+lib.callback.register('ds_firmen:server:adminGewerbeamt', function(src)
+    if not istAdmin(src) then return false, 'Nicht erlaubt.' end
+    return gewerbeamtSetzen(src)
+end)
+
+lib.addCommand('gewerbeamtsetzen', { help = 'Gewerbeamt (NPC) an deine Position stellen, Blick in deine Richtung (Team)' }, function(src)
+    if not istAdmin(src) then return notify(src, 'Nicht erlaubt.', 'error') end
+    local ok, msg = gewerbeamtSetzen(src)
+    notify(src, msg, ok and 'success' or 'error')
 end)
 
 lib.callback.register('ds_firmen:server:adminAnlegen', function(src, d)
