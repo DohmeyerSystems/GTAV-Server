@@ -10,7 +10,7 @@ Loc = {}
 Config = {
     debug = false,
 
-    Interaction = "ox_target", -- ox_target, qb-target, drawtext
+    Interaction = "drawtext", -- [ds] [E]-Hinweis statt Target-Auge (Target hatte nur 1 m Reichweite). Optionen: ox_target, qb-target, drawtext
     DisableElevator = false, -- Disable the elevator if you want to use your own script
 
     CancelKey = "x", -- Key to cancel the animation (default: x)
