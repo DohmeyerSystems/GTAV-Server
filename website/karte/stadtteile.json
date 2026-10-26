@@ -1,0 +1,1390 @@
+{
+ "quelle": "Aurelia-Life Kartenscan (ds_karte), Raster 50 m",
+ "bild": "karte.png",
+ "breite": 1432,
+ "hoehe": 2024,
+ "welt": {
+  "x0": -4225.0,
+  "y1": 8325.0,
+  "meterJePixel": 6.25
+ },
+ "stadtteile": [
+  {
+   "zone": "ALAMO",
+   "stadtteil": "Alamo Sea",
+   "ort": "Blaine County",
+   "plz": "60313",
+   "gangGebiet": false,
+   "flaecheKm2": 1.66,
+   "mitte": [
+    836.3,
+    683.7
+   ],
+   "mitteWelt": [
+    1002.0,
+    4051.6
+   ],
+   "pfad": "M712,760 L880,760 L880,688 L1016,688 L1016,720 L1064,720 L1064,608 L936,608 L936,640 L904,640 L904,648 L880,648 L880,640 L648,640 L648,648 L656,648 L656,664 L640,664 L640,648 L624,640 L624,752 L664,752 L664,720 L712,720 Z"
+  },
+  {
+   "zone": "ALTA",
+   "stadtteil": "Alta",
+   "ort": "Los Santos",
+   "plz": "10245",
+   "gangGebiet": false,
+   "flaecheKm2": 0.14,
+   "mitte": [
+    716.1,
+    1386.5
+   ],
+   "mitteWelt": [
+    250.9,
+    -340.7
+   ],
+   "pfad": "M672,1408 L736,1408 L736,1400 L752,1400 L752,1392 L768,1392 L768,1368 L672,1368 Z"
+  },
+  {
+   "zone": "BHAMCA",
+   "stadtteil": "Banham Canyon",
+   "ort": "Los Santos County",
+   "plz": "40235",
+   "gangGebiet": false,
+   "flaecheKm2": 1.2,
+   "mitte": [
+    267.9,
+    1182.4
+   ],
+   "mitteWelt": [
+    -2550.7,
+    934.7
+   ],
+   "pfad": "M168,1296 L216,1296 L216,1264 L352,1264 L352,1080 L208,1080 L208,1200 L168,1200 Z"
+  },
+  {
+   "zone": "BANHAMC",
+   "stadtteil": "Banham Canyon Drive",
+   "ort": "Los Santos County",
+   "plz": "40233",
+   "gangGebiet": false,
+   "flaecheKm2": 0.07,
+   "mitte": [
+    196.0,
+    1164.0
+   ],
+   "mitteWelt": [
+    -3000.0,
+    1050.0
+   ],
+   "pfad": "M184,1200 L208,1200 L208,1128 L184,1128 Z"
+  },
+  {
+   "zone": "BANNING",
+   "stadtteil": "Banning",
+   "ort": "Los Santos",
+   "plz": "20146",
+   "gangGebiet": true,
+   "flaecheKm2": 0.2,
+   "mitte": [
+    692.2,
+    1690.7
+   ],
+   "mitteWelt": [
+    101.3,
+    -2241.8
+   ],
+   "pfad": "M632,1712 L760,1712 L760,1680 L696,1680 L696,1656 L656,1656 L656,1680 L632,1680 Z"
+  },
+  {
+   "zone": "JAIL",
+   "stadtteil": "Bolingbroke Penitentiary",
+   "ort": "Blaine County",
+   "plz": "50684",
+   "gangGebiet": false,
+   "flaecheKm2": 0.14,
+   "mitte": [
+    952.1,
+    915.7
+   ],
+   "mitteWelt": [
+    1725.9,
+    2601.9
+   ],
+   "pfad": "M928,952 L968,952 L968,944 L984,936 L984,928 L976,928 L976,880 L928,880 Z"
+  },
+  {
+   "zone": "BRADP",
+   "stadtteil": "Braddock Pass",
+   "ort": "Blaine County",
+   "plz": "60325",
+   "gangGebiet": false,
+   "flaecheKm2": 0.13,
+   "mitte": [
+    1044.5,
+    399.3
+   ],
+   "mitteWelt": [
+    2302.9,
+    5829.4
+   ],
+   "pfad": "M1048,456 L1072,456 L1072,400 L1064,400 L1064,376 L1040,376 L1040,352 L1008,352 L1008,368 L1016,368 L1016,392 L1008,392 L1008,400 L1048,400 Z"
+  },
+  {
+   "zone": "BURTON",
+   "stadtteil": "Burton",
+   "ort": "Los Santos",
+   "plz": "30181",
+   "gangGebiet": false,
+   "flaecheKm2": 0.21,
+   "mitte": [
+    630.6,
+    1362.8
+   ],
+   "mitteWelt": [
+    -283.5,
+    -192.4
+   ],
+   "pfad": "M640,1408 L672,1408 L672,1336 L640,1336 L640,1328 L584,1328 L584,1384 L640,1384 Z"
+  },
+  {
+   "zone": "CCREAK",
+   "stadtteil": "Cassidy Creek",
+   "ort": "Blaine County",
+   "plz": "50698",
+   "gangGebiet": false,
+   "flaecheKm2": 0.18,
+   "mitte": [
+    526.0,
+    630.6
+   ],
+   "mitteWelt": [
+    -937.7,
+    4383.6
+   ],
+   "pfad": "M416,648 L480,648 L480,640 L544,640 L544,632 L624,632 L632,648 L648,648 L648,624 L632,624 L632,616 L528,616 L528,624 L496,624 L496,616 L480,616 L480,624 L416,624 Z"
+  },
+  {
+   "zone": "CHAMH",
+   "stadtteil": "Chamberlain Hills",
+   "ort": "Los Santos",
+   "plz": "20099",
+   "gangGebiet": true,
+   "flaecheKm2": 0.07,
+   "mitte": [
+    648.0,
+    1588.0
+   ],
+   "mitteWelt": [
+    -175.0,
+    -1600.0
+   ],
+   "pfad": "M632,1616 L664,1616 L664,1560 L632,1560 Z"
+  },
+  {
+   "zone": "CMSW",
+   "stadtteil": "Chiliad Wilderness",
+   "ort": "Blaine County",
+   "plz": "60331",
+   "gangGebiet": false,
+   "flaecheKm2": 1.07,
+   "mitte": [
+    504.3,
+    544.9
+   ],
+   "mitteWelt": [
+    -1072.9,
+    4919.2
+   ],
+   "pfad": "M384,600 L624,600 L624,544 L632,544 L632,512 L624,512 L624,488 L520,488 L520,472 L496,472 L496,480 L448,480 L448,512 L376,512 L376,520 L368,520 L368,576 L376,576 L368,592 L384,592 Z"
+  },
+  {
+   "zone": "CHU",
+   "stadtteil": "Chumash",
+   "ort": "Chumash",
+   "plz": "50667",
+   "gangGebiet": false,
+   "flaecheKm2": 0.15,
+   "mitte": [
+    177.6,
+    1140.0
+   ],
+   "mitteWelt": [
+    -3115.0,
+    1200.0
+   ],
+   "pfad": "M152,1200 L184,1200 L184,1128 L208,1128 L208,1080 L176,1080 L176,1128 L152,1128 Z"
+  },
+  {
+   "zone": "CYPRE",
+   "stadtteil": "Cypress Flats",
+   "ort": "Los Santos",
+   "plz": "20251",
+   "gangGebiet": true,
+   "flaecheKm2": 0.45,
+   "mitte": [
+    800.7,
+    1694.6
+   ],
+   "mitteWelt": [
+    779.4,
+    -2266.1
+   ],
+   "pfad": "M760,1768 L840,1768 L840,1640 L824,1640 L824,1608 L776,1608 L776,1656 L760,1656 Z"
+  },
+  {
+   "zone": "DAVIS",
+   "stadtteil": "Davis",
+   "ort": "Los Santos",
+   "plz": "20097",
+   "gangGebiet": true,
+   "flaecheKm2": 0.19,
+   "mitte": [
+    695.2,
+    1610.1
+   ],
+   "mitteWelt": [
+    120.1,
+    -1738.3
+   ],
+   "pfad": "M656,1656 L712,1656 L712,1616 L720,1616 L720,1592 L736,1592 L736,1560 L688,1560 L688,1600 L664,1600 L664,1616 L656,1616 Z"
+  },
+  {
+   "zone": "ZQ_UAR",
+   "stadtteil": "Davis Quartz",
+   "ort": "Blaine County",
+   "plz": "50690",
+   "gangGebiet": false,
+   "flaecheKm2": 0.35,
+   "mitte": [
+    1137.7,
+    895.4
+   ],
+   "mitteWelt": [
+    2885.7,
+    2728.6
+   ],
+   "pfad": "M1088,936 L1208,936 L1208,904 L1176,904 L1176,848 L1096,848 L1096,864 L1080,864 L1080,904 L1088,904 Z"
+  },
+  {
+   "zone": "DELPE",
+   "stadtteil": "Del Perro",
+   "ort": "Los Santos",
+   "plz": "30165",
+   "gangGebiet": true,
+   "flaecheKm2": 0.26,
+   "mitte": [
+    435.3,
+    1434.7
+   ],
+   "mitteWelt": [
+    -1504.3,
+    -641.9
+   ],
+   "pfad": "M456,1488 L472,1488 L472,1464 L488,1464 L488,1448 L496,1448 L496,1432 L472,1432 L472,1400 L376,1400 L376,1440 L392,1440 L392,1448 L400,1448 L408,1464 L440,1464 L440,1472 L456,1472 Z"
+  },
+  {
+   "zone": "DELBE",
+   "stadtteil": "Del Perro Beach",
+   "ort": "Los Santos",
+   "plz": "30167",
+   "gangGebiet": false,
+   "flaecheKm2": 0.17,
+   "mitte": [
+    405.1,
+    1484.0
+   ],
+   "mitteWelt": [
+    -1693.4,
+    -950.0
+   ],
+   "pfad": "M376,1536 L392,1536 L392,1520 L448,1520 L448,1512 L440,1512 L440,1504 L448,1504 L448,1488 L440,1488 L440,1464 L408,1464 L408,1456 L400,1456 L392,1440 L368,1440 L368,1432 L352,1432 L352,1448 L368,1448 L368,1464 L376,1464 L376,1472 L392,1480 L392,1496 L400,1496 L400,1504 L392,1504 L392,1512 L376,1520 Z"
+  },
+  {
+   "zone": "DOWNT",
+   "stadtteil": "Downtown",
+   "ort": "Los Santos",
+   "plz": "10119",
+   "gangGebiet": false,
+   "flaecheKm2": 0.07,
+   "mitte": [
+    660.0,
+    1420.0
+   ],
+   "mitteWelt": [
+    -100.0,
+    -550.0
+   ],
+   "pfad": "M608,1448 L632,1448 L632,1424 L760,1424 L760,1416 L608,1416 Z"
+  },
+  {
+   "zone": "DTVINE",
+   "stadtteil": "Downtown Vinewood",
+   "ort": "Los Santos",
+   "plz": "40212",
+   "gangGebiet": false,
+   "flaecheKm2": 0.29,
+   "mitte": [
+    732.0,
+    1300.0
+   ],
+   "mitteWelt": [
+    350.0,
+    200.0
+   ],
+   "pfad": "M680,1336 L784,1336 L784,1264 L680,1264 Z"
+  },
+  {
+   "zone": "EAST_V",
+   "stadtteil": "East Vinewood",
+   "ort": "Los Santos",
+   "plz": "40215",
+   "gangGebiet": true,
+   "flaecheKm2": 0.23,
+   "mitte": [
+    818.9,
+    1371.1
+   ],
+   "mitteWelt": [
+    893.0,
+    -244.1
+   ],
+   "pfad": "M776,1416 L816,1416 L816,1376 L896,1376 L896,1360 L888,1360 L888,1344 L832,1344 L832,1336 L784,1336 L784,1368 L768,1368 L768,1392 L776,1392 L776,1400 L768,1400 L768,1392 L752,1392 L752,1400 L760,1400 L760,1408 L776,1408 Z"
+  },
+  {
+   "zone": "EBURO",
+   "stadtteil": "El Burro Heights",
+   "ort": "Los Santos",
+   "plz": "20253",
+   "gangGebiet": true,
+   "flaecheKm2": 1.14,
+   "mitte": [
+    913.9,
+    1641.0
+   ],
+   "mitteWelt": [
+    1486.6,
+    -1931.3
+   ],
+   "pfad": "M840,1768 L960,1768 L960,1584 L992,1584 L992,1488 L944,1488 L944,1520 L912,1520 L912,1552 L856,1552 L856,1640 L912,1640 L912,1648 L840,1648 Z"
+  },
+  {
+   "zone": "ELYSIAN",
+   "stadtteil": "Elysian Island",
+   "ort": "Los Santos",
+   "plz": "20459",
+   "gangGebiet": true,
+   "flaecheKm2": 0.85,
+   "mitte": [
+    696.5,
+    1776.4
+   ],
+   "mitteWelt": [
+    128.2,
+    -2777.8
+   ],
+   "pfad": "M744,1880 L760,1880 L768,1864 L784,1864 L784,1768 L760,1768 L760,1712 L632,1712 L632,1672 L600,1672 L600,1776 L584,1776 L584,1808 L600,1808 L600,1800 L616,1800 L616,1792 L624,1792 L632,1776 L688,1776 L688,1864 L696,1864 L696,1872 L720,1872 L720,1864 L728,1864 L728,1872 L744,1872 Z"
+  },
+  {
+   "zone": "AIRP",
+   "stadtteil": "Flughafen LSIA",
+   "ort": "Los Santos",
+   "plz": "22335",
+   "gangGebiet": false,
+   "flaecheKm2": 1.61,
+   "mitte": [
+    480.9,
+    1775.2
+   ],
+   "mitteWelt": [
+    -1219.3,
+    -2770.1
+   ],
+   "pfad": "M472,1904 L536,1904 L536,1896 L552,1888 L552,1840 L544,1840 L544,1808 L552,1808 L552,1776 L560,1776 L560,1752 L568,1752 L568,1736 L576,1736 L576,1728 L592,1728 L592,1736 L600,1736 L600,1672 L552,1672 L552,1648 L480,1648 L480,1664 L472,1664 L472,1672 L440,1672 L440,1688 L416,1688 L416,1720 L400,1720 L400,1744 L384,1744 L384,1752 L376,1752 L376,1776 L368,1776 L368,1792 L360,1792 L360,1848 L376,1848 L376,1864 L408,1864 L408,1872 L424,1872 L424,1880 L456,1880 L456,1888 L464,1888 Z"
+  },
+  {
+   "zone": "ARMYB",
+   "stadtteil": "Fort Zancudo",
+   "ort": "Blaine County",
+   "plz": "50674",
+   "gangGebiet": false,
+   "flaecheKm2": 1.09,
+   "mitte": [
+    351.3,
+    830.5
+   ],
+   "mitteWelt": [
+    -2029.2,
+    3134.3
+   ],
+   "pfad": "M320,904 L392,904 L392,896 L408,896 L408,904 L416,904 L416,896 L432,896 L432,904 L464,904 L464,768 L312,768 L312,808 L256,808 L256,768 L192,768 L192,816 L208,816 L208,840 L272,840 L272,856 L264,856 L264,864 L272,864 L272,880 L320,880 Z"
+  },
+  {
+   "zone": "GALFISH",
+   "stadtteil": "Galilee",
+   "ort": "Galilee",
+   "plz": "60319",
+   "gangGebiet": false,
+   "flaecheKm2": 0.02,
+   "mitte": [
+    892.0,
+    636.0
+   ],
+   "mitteWelt": [
+    1350.0,
+    4350.0
+   ],
+   "pfad": "M880,648 L904,648 L904,624 L880,624 Z"
+  },
+  {
+   "zone": "DESRT",
+   "stadtteil": "Grand Senora Desert",
+   "ort": "Blaine County",
+   "plz": "50678",
+   "gangGebiet": false,
+   "flaecheKm2": 3.77,
+   "mitte": [
+    862.8,
+    918.3
+   ],
+   "mitteWelt": [
+    1167.4,
+    2585.7
+   ],
+   "pfad": "M896,1120 L992,1120 L992,1008 L984,1008 L984,944 L992,944 L992,928 L1024,928 L1024,904 L1080,904 L1080,864 L1096,864 L1096,848 L1128,848 L1128,808 L1016,808 L1016,776 L880,776 L880,760 L744,760 L744,776 L712,776 L712,832 L696,832 L696,840 L688,840 L688,856 L664,856 L664,1064 L896,1064 Z M800,1008 L800,920 L880,920 L880,1008 Z M928,952 L928,880 L976,880 L976,928 L984,928 L984,936 L976,936 L968,952 Z M704,928 L704,888 L784,888 L784,928 Z"
+  },
+  {
+   "zone": "GRAPES",
+   "stadtteil": "Grapeseed",
+   "ort": "Grapeseed",
+   "plz": "60317",
+   "gangGebiet": true,
+   "flaecheKm2": 0.85,
+   "mitte": [
+    1024.3,
+    566.3
+   ],
+   "mitteWelt": [
+    2176.9,
+    4785.7
+   ],
+   "pfad": "M1064,688 L1112,688 L1112,624 L1096,624 L1096,568 L1088,568 L1088,512 L1072,512 L1072,488 L936,488 L936,608 L1064,608 Z"
+  },
+  {
+   "zone": "GREATC",
+   "stadtteil": "Great Chaparral",
+   "ort": "Blaine County",
+   "plz": "50676",
+   "gangGebiet": false,
+   "flaecheKm2": 1.28,
+   "mitte": [
+    572.0,
+    974.0
+   ],
+   "mitteWelt": [
+    -650.3,
+    2237.5
+   ],
+   "pfad": "M528,1064 L664,1064 L664,872 L616,872 L616,888 L576,888 L576,896 L504,896 L504,904 L496,904 L496,912 L480,912 L480,920 L464,920 L464,1040 L528,1040 Z"
+  },
+  {
+   "zone": "HARMO",
+   "stadtteil": "Harmony",
+   "ort": "Harmony",
+   "plz": "50680",
+   "gangGebiet": true,
+   "flaecheKm2": 0.12,
+   "mitte": [
+    744.0,
+    908.0
+   ],
+   "mitteWelt": [
+    425.0,
+    2650.0
+   ],
+   "pfad": "M704,928 L784,928 L784,888 L704,888 Z"
+  },
+  {
+   "zone": "HAWICK",
+   "stadtteil": "Hawick",
+   "ort": "Los Santos",
+   "plz": "40217",
+   "gangGebiet": false,
+   "flaecheKm2": 0.14,
+   "mitte": [
+    728.0,
+    1352.0
+   ],
+   "mitteWelt": [
+    325.0,
+    -125.0
+   ],
+   "pfad": "M672,1368 L784,1368 L784,1336 L672,1336 Z"
+  },
+  {
+   "zone": "HUMLAB",
+   "stadtteil": "Humane Labs",
+   "ort": "Blaine County",
+   "plz": "50694",
+   "gangGebiet": false,
+   "flaecheKm2": 0.07,
+   "mitte": [
+    1240.0,
+    740.0
+   ],
+   "mitteWelt": [
+    3525.0,
+    3700.0
+   ],
+   "pfad": "M1216,760 L1264,760 L1264,720 L1216,720 Z"
+  },
+  {
+   "zone": "LMESA",
+   "stadtteil": "La Mesa",
+   "ort": "Los Santos",
+   "plz": "20249",
+   "gangGebiet": true,
+   "flaecheKm2": 0.55,
+   "mitte": [
+    801.3,
+    1528.6
+   ],
+   "mitteWelt": [
+    783.0,
+    -1228.7
+   ],
+   "pfad": "M824,1640 L856,1640 L856,1552 L824,1552 L824,1496 L816,1496 L816,1416 L760,1416 L760,1576 L776,1576 L776,1608 L824,1608 Z"
+  },
+  {
+   "zone": "LOSPUER",
+   "stadtteil": "La Puerta",
+   "ort": "Los Santos",
+   "plz": "30169",
+   "gangGebiet": false,
+   "flaecheKm2": 0.34,
+   "mitte": [
+    579.1,
+    1613.0
+   ],
+   "mitteWelt": [
+    -605.6,
+    -1756.0
+   ],
+   "pfad": "M552,1672 L600,1672 L600,1624 L632,1624 L632,1560 L552,1560 L552,1624 L504,1624 L504,1648 L552,1648 Z"
+  },
+  {
+   "zone": "LAGO",
+   "stadtteil": "Lago Zancudo",
+   "ort": "Blaine County",
+   "plz": "50672",
+   "gangGebiet": false,
+   "flaecheKm2": 0.87,
+   "mitte": [
+    307.0,
+    922.5
+   ],
+   "mitteWelt": [
+    -2306.0,
+    2559.2
+   ],
+   "pfad": "M192,1008 L248,1008 L248,976 L304,976 L312,960 L464,960 L464,920 L480,920 L480,912 L464,912 L464,904 L432,904 L432,896 L416,896 L416,904 L408,904 L408,896 L392,896 L392,904 L320,904 L320,880 L272,880 L272,864 L264,864 L264,856 L272,856 L272,840 L208,840 L208,816 L192,816 L192,768 L184,768 L184,832 L192,832 L192,840 L200,840 L200,856 L208,856 L208,864 L216,864 L216,872 L232,880 L232,960 L208,960 L208,968 L192,968 Z"
+  },
+  {
+   "zone": "LACT",
+   "stadtteil": "Land Act Reservoir",
+   "ort": "Los Santos County",
+   "plz": "40225",
+   "gangGebiet": false,
+   "flaecheKm2": 0.18,
+   "mitte": [
+    976.0,
+    1300.0
+   ],
+   "mitteWelt": [
+    1875.0,
+    200.0
+   ],
+   "pfad": "M944,1336 L1008,1336 L1008,1264 L944,1264 Z"
+  },
+  {
+   "zone": "LEGSQU",
+   "stadtteil": "Legion Square",
+   "ort": "Los Santos",
+   "plz": "10117",
+   "gangGebiet": false,
+   "flaecheKm2": 0.03,
+   "mitte": [
+    708.0,
+    1480.0
+   ],
+   "mitteWelt": [
+    200.0,
+    -925.0
+   ],
+   "pfad": "M696,1496 L720,1496 L720,1464 L696,1464 Z"
+  },
+  {
+   "zone": "KOREAT",
+   "stadtteil": "Little Seoul",
+   "ort": "Los Santos",
+   "plz": "10243",
+   "gangGebiet": true,
+   "flaecheKm2": 0.41,
+   "mitte": [
+    570.3,
+    1466.8
+   ],
+   "mitteWelt": [
+    -660.5,
+    -842.3
+   ],
+   "pfad": "M584,1560 L608,1560 L608,1520 L616,1520 L616,1448 L608,1448 L608,1416 L592,1416 L592,1408 L528,1408 L528,1416 L504,1416 L504,1424 L496,1424 L496,1448 L528,1448 L528,1464 L536,1464 L536,1480 L544,1480 L544,1496 L552,1496 L552,1520 L584,1520 Z"
+  },
+  {
+   "zone": "STAD",
+   "stadtteil": "Maze Bank Arena",
+   "ort": "Los Santos",
+   "plz": "20148",
+   "gangGebiet": false,
+   "flaecheKm2": 0.12,
+   "mitte": [
+    629.5,
+    1647.4
+   ],
+   "mitteWelt": [
+    -290.4,
+    -1971.3
+   ],
+   "pfad": "M632,1680 L648,1680 L648,1672 L656,1672 L656,1616 L632,1616 L632,1624 L600,1624 L600,1672 L632,1672 Z"
+  },
+  {
+   "zone": "MIRR",
+   "stadtteil": "Mirror Park",
+   "ort": "Los Santos",
+   "plz": "40219",
+   "gangGebiet": true,
+   "flaecheKm2": 0.29,
+   "mitte": [
+    852.0,
+    1419.4
+   ],
+   "mitteWelt": [
+    1100.0,
+    -546.5
+   ],
+   "pfad": "M816,1464 L896,1464 L896,1376 L816,1376 Z"
+  },
+  {
+   "zone": "SKID",
+   "stadtteil": "Mission Row",
+   "ort": "Los Santos",
+   "plz": "10178",
+   "gangGebiet": false,
+   "flaecheKm2": 0.09,
+   "mitte": [
+    735.3,
+    1498.0
+   ],
+   "mitteWelt": [
+    370.8,
+    -1037.5
+   ],
+   "pfad": "M704,1520 L760,1520 L760,1472 L720,1472 L720,1496 L704,1496 Z"
+  },
+  {
+   "zone": "MORN",
+   "stadtteil": "Morningwood",
+   "ort": "Los Santos",
+   "plz": "30173",
+   "gangGebiet": false,
+   "flaecheKm2": 0.08,
+   "mitte": [
+    442.5,
+    1377.1
+   ],
+   "mitteWelt": [
+    -1459.1,
+    -281.8
+   ],
+   "pfad": "M424,1400 L472,1400 L472,1376 L456,1376 L456,1352 L416,1352 L416,1376 L424,1376 Z"
+  },
+  {
+   "zone": "MTCHIL",
+   "stadtteil": "Mount Chiliad",
+   "ort": "Blaine County",
+   "plz": "60329",
+   "gangGebiet": false,
+   "flaecheKm2": 4.67,
+   "mitte": [
+    820.0,
+    460.4
+   ],
+   "mitteWelt": [
+    900.1,
+    5447.8
+   ],
+   "pfad": "M648,640 L880,640 L880,624 L904,624 L904,640 L936,640 L936,488 L1072,488 L1072,456 L1048,456 L1048,400 L1008,400 L1008,392 L1016,392 L1016,368 L1008,368 L1008,312 L984,312 L984,296 L928,296 L928,280 L760,280 L760,288 L712,288 L712,304 L688,304 L688,344 L672,344 L672,472 L520,472 L520,488 L624,488 L624,512 L632,512 L632,544 L624,544 L624,616 L632,616 L632,624 L648,624 Z"
+  },
+  {
+   "zone": "MTGORDO",
+   "stadtteil": "Mount Gordo",
+   "ort": "Blaine County",
+   "plz": "60321",
+   "gangGebiet": false,
+   "flaecheKm2": 1.47,
+   "mitte": [
+    1110.1,
+    387.5
+   ],
+   "mitteWelt": [
+    2713.0,
+    5903.2
+   ],
+   "pfad": "M1120,520 L1216,520 L1216,496 L1192,496 L1192,488 L1184,488 L1184,472 L1200,472 L1200,464 L1216,464 L1216,456 L1224,456 L1224,440 L1216,440 L1216,352 L1192,352 L1192,320 L1160,320 L1160,312 L1136,312 L1136,304 L1120,304 L1120,288 L1096,288 L1096,304 L1048,304 L1048,264 L1040,264 L1040,256 L984,256 L984,264 L928,264 L928,296 L984,296 L984,312 L1008,312 L1008,352 L1040,352 L1040,376 L1064,376 L1064,400 L1072,400 L1072,512 L1120,512 Z"
+  },
+  {
+   "zone": "MTJOSE",
+   "stadtteil": "Mount Josiah",
+   "ort": "Blaine County",
+   "plz": "50699",
+   "gangGebiet": false,
+   "flaecheKm2": 1.65,
+   "mitte": [
+    503.7,
+    761.3
+   ],
+   "mitteWelt": [
+    -1076.7,
+    3567.2
+   ],
+   "pfad": "M464,888 L480,888 L480,872 L504,872 L504,864 L552,864 L552,848 L600,848 L600,824 L664,824 L664,768 L680,768 L680,752 L624,752 L624,688 L312,688 L312,768 L464,768 Z"
+  },
+  {
+   "zone": "MURRI",
+   "stadtteil": "Murrieta Heights",
+   "ort": "Los Santos",
+   "plz": "20255",
+   "gangGebiet": true,
+   "flaecheKm2": 0.32,
+   "mitte": [
+    864.8,
+    1518.6
+   ],
+   "mitteWelt": [
+    1179.8,
+    -1166.3
+   ],
+   "pfad": "M840,1648 L912,1648 L912,1640 L840,1640 Z M824,1552 L912,1552 L912,1496 L896,1496 L896,1464 L816,1464 L816,1496 L824,1496 Z"
+  },
+  {
+   "zone": "NOOSE",
+   "stadtteil": "N.O.O.S.E.",
+   "ort": "Los Santos County",
+   "plz": "40237",
+   "gangGebiet": false,
+   "flaecheKm2": 0.04,
+   "mitte": [
+    1080.8,
+    1391.2
+   ],
+   "mitteWelt": [
+    2530.0,
+    -370.0
+   ],
+   "pfad": "M1072,1408 L1096,1408 L1096,1376 L1064,1376 L1064,1400 L1072,1400 Z"
+  },
+  {
+   "zone": "NCHU",
+   "stadtteil": "North Chumash",
+   "ort": "Chumash",
+   "plz": "50668",
+   "gangGebiet": false,
+   "flaecheKm2": 0.47,
+   "mitte": [
+    300.4,
+    692.9
+   ],
+   "mitteWelt": [
+    -2347.3,
+    3994.6
+   ],
+   "pfad": "M256,808 L312,808 L312,688 L336,688 L336,608 L352,608 L352,592 L336,592 L336,584 L328,584 L320,600 L312,600 L312,608 L304,608 L304,616 L288,624 L288,688 L264,688 L264,704 L256,704 Z M336,576 L352,576 L352,544 L344,544 L344,552 L336,552 Z M312,528 L336,528 L336,520 L352,520 L352,512 L312,512 Z"
+  },
+  {
+   "zone": "PBLUFF",
+   "stadtteil": "Pacific Bluffs",
+   "ort": "Los Santos",
+   "plz": "30185",
+   "gangGebiet": false,
+   "flaecheKm2": 0.94,
+   "mitte": [
+    307.1,
+    1336.1
+   ],
+   "mitteWelt": [
+    -2305.6,
+    -25.9
+   ],
+   "pfad": "M368,1440 L376,1440 L376,1400 L424,1400 L424,1376 L416,1376 L416,1352 L400,1352 L400,1328 L376,1328 L376,1312 L360,1312 L360,1264 L216,1264 L216,1296 L184,1296 L184,1344 L200,1344 L200,1352 L248,1352 L248,1368 L272,1368 L272,1384 L304,1384 L304,1408 L336,1408 L336,1424 L352,1424 L352,1432 L368,1432 Z"
+  },
+  {
+   "zone": "PALETO",
+   "stadtteil": "Paleto Bay",
+   "ort": "Paleto Bay",
+   "plz": "60333",
+   "gangGebiet": true,
+   "flaecheKm2": 0.67,
+   "mitte": [
+    670.1,
+    285.9
+   ],
+   "mitteWelt": [
+    -36.6,
+    6538.2
+   ],
+   "pfad": "M600,368 L672,368 L672,344 L688,344 L688,304 L712,304 L712,288 L760,288 L760,272 L776,272 L776,256 L760,256 L760,248 L744,240 L744,224 L728,224 L728,216 L720,216 L720,200 L704,200 L704,184 L672,184 L672,232 L656,232 L656,256 L640,256 L640,272 L624,272 L624,280 L616,280 L616,296 L592,296 L592,304 L584,304 L584,328 L568,328 L568,352 L600,352 Z"
+  },
+  {
+   "zone": "PALCOV",
+   "stadtteil": "Paleto Cove",
+   "ort": "Paleto Bay",
+   "plz": "60337",
+   "gangGebiet": false,
+   "flaecheKm2": 0.25,
+   "mitte": [
+    436.0,
+    476.0
+   ],
+   "mitteWelt": [
+    -1500.0,
+    5350.0
+   ],
+   "pfad": "M312,512 L360,512 L360,480 L344,472 L344,480 L320,480 L320,488 L312,488 Z M384,512 L448,512 L448,480 L496,480 L496,456 L488,456 L488,464 L440,464 L440,472 L432,472 L432,488 L400,488 L400,496 L392,496 Z M400,472 L408,472 L416,456 L408,456 L408,448 L384,448 L384,440 L376,440 L376,448 L368,448 L368,464 L400,464 Z M496,456 L528,456 L528,432 L536,432 L536,376 L520,376 L520,384 L528,384 L528,400 L520,400 L520,432 L512,432 L512,440 L504,440 Z"
+  },
+  {
+   "zone": "PALFOR",
+   "stadtteil": "Paleto Forest",
+   "ort": "Paleto Bay",
+   "plz": "60335",
+   "gangGebiet": false,
+   "flaecheKm2": 0.65,
+   "mitte": [
+    594.3,
+    415.6
+   ],
+   "mitteWelt": [
+    -510.7,
+    5727.8
+   ],
+   "pfad": "M496,472 L672,472 L672,368 L600,368 L600,352 L536,352 L528,336 L512,336 L512,352 L520,352 L520,376 L536,376 L536,432 L528,432 L528,456 L496,456 Z"
+  },
+  {
+   "zone": "PALMPOW",
+   "stadtteil": "Palmer-Taylor Kraftwerk",
+   "ort": "Blaine County",
+   "plz": "50686",
+   "gangGebiet": false,
+   "flaecheKm2": 0.17,
+   "mitte": [
+    1114.8,
+    1086.1
+   ],
+   "mitteWelt": [
+    2742.4,
+    1537.1
+   ],
+   "pfad": "M1088,1128 L1128,1128 L1128,1112 L1144,1112 L1144,1048 L1088,1048 Z"
+  },
+  {
+   "zone": "PALHIGH",
+   "stadtteil": "Palomino Highlands",
+   "ort": "Los Santos County",
+   "plz": "40239",
+   "gangGebiet": false,
+   "flaecheKm2": 1.75,
+   "mitte": [
+    1031.5,
+    1542.5
+   ],
+   "mitteWelt": [
+    2221.7,
+    -1315.4
+   ],
+   "pfad": "M960,1768 L984,1768 L984,1752 L1000,1752 L1000,1736 L1016,1736 L1016,1720 L1032,1712 L1032,1696 L1024,1696 L1024,1688 L1032,1688 L1040,1672 L1064,1672 L1064,1680 L1080,1680 L1080,1672 L1096,1672 L1096,1608 L1104,1608 L1104,1592 L1088,1592 L1088,1584 L1080,1584 L1080,1520 L1096,1520 L1096,1504 L1104,1504 L1104,1480 L1112,1480 L1112,1472 L1128,1464 L1128,1416 L1136,1416 L1136,1400 L1144,1400 L1144,1360 L1136,1360 L1136,1344 L1128,1344 L1128,1328 L1104,1328 L1104,1400 L1096,1400 L1096,1408 L1072,1408 L1072,1400 L1016,1400 L1016,1424 L944,1424 L944,1464 L912,1464 L912,1520 L944,1520 L944,1488 L992,1488 L992,1584 L960,1584 Z"
+  },
+  {
+   "zone": "PBOX",
+   "stadtteil": "Pillbox Hill",
+   "ort": "Los Santos",
+   "plz": "10115",
+   "gangGebiet": false,
+   "flaecheKm2": 0.33,
+   "mitte": [
+    664.4,
+    1471.3
+   ],
+   "mitteWelt": [
+    -72.7,
+    -870.5
+   ],
+   "pfad": "M616,1520 L704,1520 L704,1496 L696,1496 L696,1464 L720,1464 L720,1424 L632,1424 L632,1448 L616,1448 Z"
+  },
+  {
+   "zone": "PROCOB",
+   "stadtteil": "Procopio Beach",
+   "ort": "Paleto Bay",
+   "plz": "60339",
+   "gangGebiet": false,
+   "flaecheKm2": 0.07,
+   "mitte": [
+    840.1,
+    273.8
+   ],
+   "mitteWelt": [
+    1025.9,
+    6613.8
+   ],
+   "pfad": "M760,280 L928,280 L928,264 L912,264 L912,272 L824,272 L824,264 L776,264 L776,272 L760,272 Z"
+  },
+  {
+   "zone": "DELSOL",
+   "stadtteil": "Puerto Del Sol",
+   "ort": "Los Santos",
+   "plz": "30171",
+   "gangGebiet": false,
+   "flaecheKm2": 0.25,
+   "mitte": [
+    533.4,
+    1569.4
+   ],
+   "mitteWelt": [
+    -891.0,
+    -1484.0
+   ],
+   "pfad": "M488,1624 L552,1624 L552,1560 L584,1560 L584,1520 L552,1520 L552,1528 L504,1528 L504,1560 L488,1560 L488,1584 L504,1584 L504,1616 L488,1616 Z"
+  },
+  {
+   "zone": "RANCHO",
+   "stadtteil": "Rancho",
+   "ort": "Los Santos",
+   "plz": "20144",
+   "gangGebiet": true,
+   "flaecheKm2": 0.25,
+   "mitte": [
+    742.5,
+    1627.8
+   ],
+   "mitteWelt": [
+    415.3,
+    -1848.5
+   ],
+   "pfad": "M696,1680 L760,1680 L760,1656 L776,1656 L776,1576 L760,1576 L760,1560 L736,1560 L736,1592 L720,1592 L720,1616 L712,1616 L712,1656 L696,1656 Z"
+  },
+  {
+   "zone": "CANNY",
+   "stadtteil": "Raton Canyon",
+   "ort": "Blaine County",
+   "plz": "50696",
+   "gangGebiet": false,
+   "flaecheKm2": 0.83,
+   "mitte": [
+    476.0,
+    652.0
+   ],
+   "mitteWelt": [
+    -1250.0,
+    4250.0
+   ],
+   "pfad": "M336,688 L624,688 L624,632 L544,632 L544,640 L480,640 L480,648 L416,648 L416,624 L480,624 L480,616 L496,616 L496,624 L528,624 L528,616 L624,616 L624,600 L384,600 L384,592 L352,592 L352,608 L336,608 Z M368,616 L360,616 L360,608 L368,608 Z"
+  },
+  {
+   "zone": "RTRAK",
+   "stadtteil": "Redwood Lights Track",
+   "ort": "Blaine County",
+   "plz": "50682",
+   "gangGebiet": false,
+   "flaecheKm2": 0.28,
+   "mitte": [
+    840.0,
+    964.0
+   ],
+   "mitteWelt": [
+    1025.0,
+    2300.0
+   ],
+   "pfad": "M800,1008 L880,1008 L880,920 L800,920 Z"
+  },
+  {
+   "zone": "MOVIE",
+   "stadtteil": "Richards Majestic",
+   "ort": "Los Santos",
+   "plz": "30183",
+   "gangGebiet": false,
+   "flaecheKm2": 0.04,
+   "mitte": [
+    489.6,
+    1414.4
+   ],
+   "mitteWelt": [
+    -1164.7,
+    -514.7
+   ],
+   "pfad": "M472,1432 L496,1432 L504,1416 L512,1416 L512,1400 L472,1400 Z"
+  },
+  {
+   "zone": "RICHM",
+   "stadtteil": "Richman",
+   "ort": "Los Santos",
+   "plz": "30175",
+   "gangGebiet": false,
+   "flaecheKm2": 0.26,
+   "mitte": [
+    408.9,
+    1302.8
+   ],
+   "mitteWelt": [
+    -1669.1,
+    182.4
+   ],
+   "pfad": "M400,1352 L448,1352 L448,1264 L360,1264 L360,1312 L376,1312 L376,1328 L400,1328 Z"
+  },
+  {
+   "zone": "RGLEN",
+   "stadtteil": "Richman Glen",
+   "ort": "Los Santos",
+   "plz": "30177",
+   "gangGebiet": false,
+   "flaecheKm2": 0.36,
+   "mitte": [
+    396.0,
+    1180.0
+   ],
+   "mitteWelt": [
+    -1750.0,
+    950.0
+   ],
+   "pfad": "M352,1232 L440,1232 L440,1128 L352,1128 Z"
+  },
+  {
+   "zone": "ROCKF",
+   "stadtteil": "Rockford Hills",
+   "ort": "Los Santos",
+   "plz": "30179",
+   "gangGebiet": false,
+   "flaecheKm2": 0.56,
+   "mitte": [
+    537.2,
+    1353.4
+   ],
+   "mitteWelt": [
+    -867.6,
+    -133.8
+   ],
+   "pfad": "M512,1416 L528,1416 L528,1408 L592,1408 L592,1416 L640,1416 L640,1384 L584,1384 L584,1328 L560,1328 L560,1264 L504,1264 L504,1296 L496,1296 L496,1320 L512,1320 L512,1336 L528,1336 L528,1344 L496,1344 L496,1336 L448,1336 L448,1352 L456,1352 L456,1376 L472,1376 L472,1400 L512,1400 Z"
+  },
+  {
+   "zone": "SANCHIA",
+   "stadtteil": "San Chianski",
+   "ort": "Blaine County",
+   "plz": "50692",
+   "gangGebiet": false,
+   "flaecheKm2": 2.3,
+   "mitte": [
+    1197.3,
+    694.0
+   ],
+   "mitteWelt": [
+    3258.1,
+    3987.6
+   ],
+   "pfad": "M1176,904 L1208,904 L1216,888 L1232,888 L1232,880 L1248,880 L1248,848 L1280,848 L1280,824 L1288,824 L1288,808 L1296,808 L1296,784 L1312,776 L1312,744 L1280,744 L1280,720 L1288,720 L1288,712 L1296,712 L1296,696 L1312,688 L1312,664 L1296,664 L1296,632 L1312,632 L1312,624 L1296,624 L1296,616 L1288,616 L1288,592 L1280,592 L1280,584 L1264,584 L1264,568 L1232,568 L1232,520 L1120,520 L1120,512 L1088,512 L1088,568 L1096,568 L1096,624 L1112,624 L1112,688 L1128,688 L1128,760 L1104,760 L1104,808 L1128,808 L1128,848 L1176,848 Z M1216,760 L1216,720 L1264,720 L1264,760 Z"
+  },
+  {
+   "zone": "SANDY",
+   "stadtteil": "Sandy Shores",
+   "ort": "Sandy Shores",
+   "plz": "60311",
+   "gangGebiet": true,
+   "flaecheKm2": 0.89,
+   "mitte": [
+    1006.6,
+    740.7
+   ],
+   "mitteWelt": [
+    2066.3,
+    3695.5
+   ],
+   "pfad": "M1016,808 L1104,808 L1104,760 L1128,760 L1128,688 L1064,688 L1064,720 L1016,720 L1016,688 L880,688 L880,776 L1016,776 Z"
+  },
+  {
+   "zone": "SLAB",
+   "stadtteil": "Stab City",
+   "ort": "Sandy Shores",
+   "plz": "60315",
+   "gangGebiet": true,
+   "flaecheKm2": 0.07,
+   "mitte": [
+    688.8,
+    740.8
+   ],
+   "mitteWelt": [
+    80.0,
+    3695.0
+   ],
+   "pfad": "M680,768 L704,768 L704,752 L712,752 L712,720 L664,720 L664,752 L680,752 Z"
+  },
+  {
+   "zone": "STRAW",
+   "stadtteil": "Strawberry",
+   "ort": "Los Santos",
+   "plz": "20095",
+   "gangGebiet": true,
+   "flaecheKm2": 0.28,
+   "mitte": [
+    682.9,
+    1545.5
+   ],
+   "mitteWelt": [
+    43.2,
+    -1334.1
+   ],
+   "pfad": "M664,1600 L688,1600 L688,1560 L760,1560 L760,1520 L608,1520 L608,1560 L664,1560 Z"
+  },
+  {
+   "zone": "TATAMO",
+   "stadtteil": "Tataviam Mountains",
+   "ort": "Los Santos County",
+   "plz": "40241",
+   "gangGebiet": false,
+   "flaecheKm2": 2.24,
+   "mitte": [
+    1012.2,
+    1280.1
+   ],
+   "mitteWelt": [
+    2101.6,
+    324.6
+   ],
+   "pfad": "M896,1496 L912,1496 L912,1464 L944,1464 L944,1424 L1016,1424 L1016,1400 L1064,1400 L1064,1376 L1096,1376 L1096,1400 L1104,1400 L1104,1328 L1112,1328 L1112,1312 L1128,1312 L1128,1264 L1144,1264 L1144,1256 L1152,1256 L1152,1200 L1120,1200 L1120,1136 L1128,1136 L1128,1128 L1072,1128 L1072,1144 L1016,1144 L1016,1128 L1000,1128 L1000,1112 L992,1112 L992,1120 L952,1120 L952,1200 L920,1200 L920,1240 L896,1240 L896,1264 L888,1264 L888,1360 L896,1360 Z M944,1344 L936,1344 L936,1320 L944,1320 L944,1264 L1008,1264 L1008,1336 L944,1336 Z"
+  },
+  {
+   "zone": "TERMINA",
+   "stadtteil": "Terminal",
+   "ort": "Los Santos",
+   "plz": "20537",
+   "gangGebiet": false,
+   "flaecheKm2": 0.37,
+   "mitte": [
+    835.4,
+    1830.1
+   ],
+   "mitteWelt": [
+    996.0,
+    -3113.4
+   ],
+   "pfad": "M800,1880 L880,1880 L880,1872 L888,1872 L888,1824 L880,1824 L880,1800 L872,1800 L872,1792 L808,1792 L808,1784 L800,1784 L800,1768 L784,1768 L784,1864 L792,1864 Z M872,1784 L896,1784 L896,1768 L856,1768 L856,1776 L872,1776 Z"
+  },
+  {
+   "zone": "TEXTI",
+   "stadtteil": "Textile City",
+   "ort": "Los Santos",
+   "plz": "10179",
+   "gangGebiet": true,
+   "flaecheKm2": 0.07,
+   "mitte": [
+    740.0,
+    1448.0
+   ],
+   "mitteWelt": [
+    400.0,
+    -725.0
+   ],
+   "pfad": "M720,1472 L760,1472 L760,1424 L720,1424 Z"
+  },
+  {
+   "zone": "TONGVAH",
+   "stadtteil": "Tongva Hills",
+   "ort": "Los Santos County",
+   "plz": "40229",
+   "gangGebiet": false,
+   "flaecheKm2": 1.12,
+   "mitte": [
+    321.8,
+    1036.1
+   ],
+   "mitteWelt": [
+    -2213.4,
+    1849.1
+   ],
+   "pfad": "M352,1128 L424,1128 L424,960 L312,960 L304,976 L248,976 L248,1008 L176,1008 L176,1080 L352,1080 Z"
+  },
+  {
+   "zone": "TONGVAV",
+   "stadtteil": "Tongva Valley",
+   "ort": "Los Santos County",
+   "plz": "40231",
+   "gangGebiet": false,
+   "flaecheKm2": 0.26,
+   "mitte": [
+    444.0,
+    1044.0
+   ],
+   "mitteWelt": [
+    -1450.0,
+    1800.0
+   ],
+   "pfad": "M424,1128 L464,1128 L464,960 L424,960 Z"
+  },
+  {
+   "zone": "VESP",
+   "stadtteil": "Vespucci",
+   "ort": "Los Santos",
+   "plz": "30159",
+   "gangGebiet": true,
+   "flaecheKm2": 0.02,
+   "mitte": [
+    473.3,
+    1531.1
+   ],
+   "mitteWelt": [
+    -1266.7,
+    -1244.4
+   ],
+   "pfad": "M480,1552 L480,1520 L472,1520 L472,1504 L464,1504 L464,1536 L472,1536 L472,1552 Z"
+  },
+  {
+   "zone": "BEACH",
+   "stadtteil": "Vespucci Beach",
+   "ort": "Los Santos",
+   "plz": "30163",
+   "gangGebiet": true,
+   "flaecheKm2": 0.19,
+   "mitte": [
+    467.7,
+    1567.3
+   ],
+   "mitteWelt": [
+    -1302.0,
+    -1470.4
+   ],
+   "pfad": "M488,1648 L504,1648 L504,1624 L488,1624 Z M488,1624 L488,1616 L504,1616 L504,1584 L488,1584 L488,1560 L480,1560 L480,1552 L472,1552 L472,1536 L464,1536 L464,1488 L448,1488 L448,1504 L440,1504 L448,1520 L424,1520 L424,1528 L432,1528 L432,1544 L440,1544 L440,1568 L448,1568 L448,1584 L456,1584 L456,1600 L464,1600 L464,1608 L472,1608 L472,1616 Z"
+  },
+  {
+   "zone": "VCANA",
+   "stadtteil": "Vespucci Canals",
+   "ort": "Los Santos",
+   "plz": "30161",
+   "gangGebiet": true,
+   "flaecheKm2": 0.24,
+   "mitte": [
+    506.8,
+    1498.1
+   ],
+   "mitteWelt": [
+    -1057.8,
+    -1038.0
+   ],
+   "pfad": "M488,1560 L504,1560 L504,1528 L552,1528 L552,1496 L544,1496 L544,1480 L536,1480 L536,1464 L528,1464 L528,1448 L488,1448 L488,1464 L472,1464 L472,1488 L464,1488 L464,1504 L472,1504 L472,1520 L480,1520 L480,1552 L488,1552 Z"
+  },
+  {
+   "zone": "VINE",
+   "stadtteil": "Vinewood",
+   "ort": "Los Santos",
+   "plz": "40210",
+   "gangGebiet": false,
+   "flaecheKm2": 0.04,
+   "mitte": [
+    702.0,
+    1411.0
+   ],
+   "mitteWelt": [
+    162.5,
+    -493.8
+   ],
+   "pfad": "M640,1416 L752,1416 L752,1400 L736,1400 L736,1408 L640,1408 Z"
+  },
+  {
+   "zone": "CHIL",
+   "stadtteil": "Vinewood Hills",
+   "ort": "Los Santos",
+   "plz": "40221",
+   "gangGebiet": false,
+   "flaecheKm2": 3.74,
+   "mitte": [
+    674.7,
+    1174.0
+   ],
+   "mitteWelt": [
+    -8.3,
+    987.4
+   ],
+   "pfad": "M784,1336 L832,1336 L832,1304 L840,1304 L840,1288 L856,1288 L856,1280 L864,1280 L864,1264 L896,1264 L896,1240 L920,1240 L920,1200 L952,1200 L952,1120 L896,1120 L896,1064 L528,1064 L528,1040 L464,1040 L464,1128 L440,1128 L440,1232 L352,1232 L352,1264 L784,1264 Z M704,1200 L704,1152 L728,1152 L728,1168 L744,1168 L744,1200 Z M592,1168 L592,1136 L616,1136 L616,1168 Z M736,1160 L736,1096 L824,1096 L824,1160 Z"
+  },
+  {
+   "zone": "HORS",
+   "stadtteil": "Vinewood Racetrack",
+   "ort": "Los Santos",
+   "plz": "40223",
+   "gangGebiet": false,
+   "flaecheKm2": 0.14,
+   "mitte": [
+    863.4,
+    1309.8
+   ],
+   "mitteWelt": [
+    1171.1,
+    138.6
+   ],
+   "pfad": "M832,1344 L888,1344 L888,1264 L864,1264 L864,1280 L856,1280 L856,1288 L840,1288 L840,1304 L832,1304 Z"
+  },
+  {
+   "zone": "WVINE",
+   "stadtteil": "West Vinewood",
+   "ort": "Los Santos",
+   "plz": "40213",
+   "gangGebiet": false,
+   "flaecheKm2": 0.31,
+   "mitte": [
+    621.6,
+    1297.4
+   ],
+   "mitteWelt": [
+    -340.0,
+    216.0
+   ],
+   "pfad": "M640,1336 L680,1336 L680,1264 L560,1264 L560,1328 L640,1328 Z"
+  },
+  {
+   "zone": "WINDF",
+   "stadtteil": "Windpark",
+   "ort": "Blaine County",
+   "plz": "50688",
+   "gangGebiet": false,
+   "flaecheKm2": 1.22,
+   "mitte": [
+    1067.0,
+    1011.5
+   ],
+   "mitteWelt": [
+    2443.9,
+    2002.9
+   ],
+   "pfad": "M1016,1144 L1072,1144 L1072,1128 L1088,1128 L1088,1048 L1136,1048 L1136,1024 L1160,1024 L1160,1016 L1176,1016 L1168,1000 L1152,1000 L1152,984 L1192,984 L1192,936 L1088,936 L1088,904 L1024,904 L1024,928 L992,928 L992,944 L984,944 L984,1008 L992,1008 L992,1112 L1000,1112 L1000,1128 L1016,1128 Z"
+  },
+  {
+   "zone": "ZANCUDO",
+   "stadtteil": "Zancudo River",
+   "ort": "Blaine County",
+   "plz": "50670",
+   "gangGebiet": false,
+   "flaecheKm2": 0.49,
+   "mitte": [
+    615.0,
+    844.8
+   ],
+   "mitteWelt": [
+    -381.0,
+    3044.9
+   ],
+   "pfad": "M464,912 L496,912 L504,896 L576,896 L576,888 L616,888 L616,872 L664,872 L664,856 L688,856 L688,840 L696,840 L696,832 L712,832 L712,776 L744,776 L744,760 L712,760 L712,752 L704,752 L704,768 L664,768 L664,824 L600,824 L600,848 L552,848 L552,864 L504,864 L504,872 L480,872 L480,888 L464,888 Z"
+  }
+ ]
+}
