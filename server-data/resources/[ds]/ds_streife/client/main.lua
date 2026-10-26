@@ -230,6 +230,7 @@ lib.registerRadial({ id = 'ds_streife_menu', items = {
     { label = 'Scanner an/aus', icon = 'camera', onSelect = scannerUmschalten },
     { label = 'Kennzeichen abfragen', icon = 'magnifying-glass', onSelect = function() abfragen() end },
     { label = 'Verkehrskontrolle', icon = 'car-on', onSelect = function() CreateThread(kontrolleTaste) end },
+    { label = 'Waffenhalterung', icon = 'gun', onSelect = function() CreateThread(StreifeHalterung) end },
 } })
 CreateThread(function()
     while true do radial() Wait(1000) end

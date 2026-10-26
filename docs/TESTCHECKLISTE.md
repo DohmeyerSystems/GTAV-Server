@@ -187,6 +187,11 @@ Vorher: `refresh`, `ensure ds_streife`, `restart ds_mdt`, `restart ds_police`, `
 - [ ] **M4** Privatauto ohne Versicherung bzw. mit abgelaufener HU → oranger/gelber Treffer.
 - [ ] **M5** NPC-Auto kurzschließen, 10 Min. warten (Carjacking: 1 Min.), mit dem Streifenwagen dahinter → „Als gestohlen gemeldet“.
 - [ ] **M6** Num 9 hinter einem Auto → Meldung „an die Leitstelle gemeldet, Status 4“ mit Abfrageergebnis, Kontrolle-Leiste mit Zeit. MDT → Leitstelle zeigt „Verkehrskontrolle“, Kollegen sehen Kartensymbol (Streifenwagen, blau). Num 9 erneut (auch zu Fuß) → Ergebnis + Notiz → Status 1. MDT → Fahrzeugabfrage des Kennzeichens → „Verkehrskontrollen“ mit dem Eintrag.
+- [ ] **M7** Am Heck des Dienstfahrzeugs Target „Einsatzausrüstung“ → Leitkegel nehmen: Kegel in der Hand, halbtransparente Vorschau am Boden. Mausrad dreht, [E] stellt ab. 3 Kegel aufstellen, einen mit dem Auto umfahren (Kegel kippen). Target „Einsammeln“ → wieder in der Hand → am Heck „Zurücklegen“ → Vorrat wieder voll.
+- [ ] **M8** Fackel aufstellen → Flamme und rotes Flackerlicht (nachts testen). Einsammeln = löschen (kommt nicht zurück). Nach 15 Min. verschwindet sie von selbst.
+- [ ] **M9** Nagelband auslegen (quer zur Straße drehen) und mit einem Auto drüberfahren → Reifen platt (Reifen prüfen über ds_mechaniker zeigt „platt“).
+- [ ] **M10** Verband / Munition aus dem Kofferraum nehmen → Items im Inventar, Vorrat sinkt. „Auffüllen“ weg von der Wache → Fehlermeldung, am Fuhrpark → alles voll.
+- [ ] **M11** Im Streifenwagen Z → Streife → Waffenhalterung → Schrotflinte entnehmen (geladen, Seriennummer POL-Kennzeichen). Karabiner mit Rang 0 gesperrt. Fahrzeug im Fuhrpark zurückgeben → abgelehnt („fehlt noch in der Halterung“). Zurücklegen → Rückgabe klappt.
 
 ## Bekannte offene Punkte aus früheren Runden
 

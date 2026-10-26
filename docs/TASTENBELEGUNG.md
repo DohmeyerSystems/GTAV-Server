@@ -86,7 +86,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Num 5** | Streife: Kennzeichen-Scanner an/aus (Streifenwagen, Fahrer/Beifahrer, im Dienst) | ds_streife |
 | **Num 8** | Streife: Kennzeichen im MDT abfragen (letzter Treffer, sonst Fahrzeug vorn) | ds_streife |
 | **Num 9** | Streife: Verkehrskontrolle starten (Fahrzeug vor dir) / beenden (Ergebnis + Notiz) | ds_streife |
-| **Z** im Streifenwagen | Radialmenü → „Streife“: Scanner, Kennzeichen abfragen, Verkehrskontrolle (für Laptops ohne Nummernblock) | ds_streife |
+| **Z** im Streifenwagen | Radialmenü → „Streife“: Scanner, Kennzeichen abfragen, Verkehrskontrolle (für Laptops ohne Nummernblock), Waffenhalterung | ds_streife |
+| **E** / **Mausrad** (Ausrüstung in der Hand) | Kegel, Absperrung, Fackel oder Nagelband abstellen / drehen; zurück am Heck per Target „Zurücklegen“ | ds_streife |
 | **F9** | Notfallknopf | ds_police |
 | **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Tragen (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
 | **G** | Beim Tragen: absetzen · getragen/auf der Trage (wach): losreißen/aufstehen · Trage schieben: abstellen | ds_medical |

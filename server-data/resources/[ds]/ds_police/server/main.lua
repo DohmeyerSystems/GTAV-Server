@@ -378,6 +378,9 @@ lib.callback.register('ds_police:server:returnVehicle', function(src, stationInd
     local vehicle = dutyVehicles[src]
     if not station or not vehicle or not DoesEntityExist(vehicle) then return false end
     if #(GetEntityCoords(vehicle) - station.garage.menu.xyz) > 30.0 then return false end
+    -- ds_streife: Waffen aus der Halterung müssen zurück ins Fahrzeug
+    local fehlt = GetResourceState('ds_streife') == 'started' and exports.ds_streife:HalterungFehlt(vehicle) or nil
+    if fehlt then return false, ('Die %s fehlt noch in der Halterung – erst zurücklegen (im Fahrzeug: Z → Streife → Waffenhalterung).'):format(fehlt) end
     DeleteEntity(vehicle)
     dutyVehicles[src] = nil
     return true
@@ -391,6 +394,13 @@ local function setStatus(src, status)
 end
 
 exports('SetStatus', setStatus)
+
+---Liegt die Position an einer Wache (Fuhrpark)? Für ds_streife (Ausrüstung auffüllen)
+exports('NaheWache', function(coords, radius)
+    for _, st in ipairs(Config.Stations) do
+        if st.garage and #(coords - st.garage.menu.xyz) <= (radius or 40.0) then return st.label end
+    end
+end)
 exports('GetStatuses', function() return Config.Statuses end)
 exports('GetMaxJail', function() return Config.MaxJailMinutes end)
 

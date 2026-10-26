@@ -270,8 +270,8 @@ local function openGarage(index)
     options[#options + 1] = {
         title = 'Dienstfahrzeug zurückgeben', icon = 'rotate-left',
         onSelect = function()
-            local ok = lib.callback.await('ds_police:server:returnVehicle', false, index)
-            notify(ok and 'Fahrzeug zurückgegeben.' or 'Kein Dienstfahrzeug in der Nähe.', ok and 'success' or 'error')
+            local ok, msg = lib.callback.await('ds_police:server:returnVehicle', false, index)
+            notify(ok and 'Fahrzeug zurückgegeben.' or msg or 'Kein Dienstfahrzeug in der Nähe.', ok and 'success' or 'error')
         end,
     }
     lib.registerContext({ id = 'ds_police_garage', title = 'Fuhrpark', options = options })
