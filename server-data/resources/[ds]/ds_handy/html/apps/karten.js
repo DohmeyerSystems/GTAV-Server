@@ -68,16 +68,16 @@ handler.schliessen = (d) => { schliessenOhneNavi(d); if (S.navi && letzterHinwei
 const oeffnenOhneNavi = handler.oeffnen;
 handler.oeffnen = (d) => { naviAussen(null); oeffnenOhneNavi(d); };
 
-// Standort-Nachrichten: Karte im Chat, „📍 Standort“ in Listen und Mitteilungen
+// Standort-Nachrichten: Karte im Chat, „Standort“ in Listen und Mitteilungen
 aktionen.ortOeffnen = (arg) => { const [xy, text] = String(arg).split('|'); const [x, y] = xy.split(',').map(Number); karteMitZiel(x, y, text); };
 const chatOhneOrt = ANSICHTEN.chat;
 ANSICHTEN.chat = (p) => {
     const res = chatOhneOrt(p);
     res.html = res.html.replace(/<div class="blase (ich|du)[^"]*">\[ort:(-?[\d.]+),(-?[\d.]+)\|([^\]<]*)\]<\/div>/g, (_, wer, x, y, text) =>
-        `<div class="blase ${wer} ort" data-act="ortOeffnen" data-arg="${x},${y}|${text}"><div class="ort-karte"><span>📍</span></div><b>Standort</b><small>${text}</small></div>`);
+        `<div class="blase ${wer} ort" data-act="ortOeffnen" data-arg="${x},${y}|${text}"><div class="ort-karte"><span class="ico-inline">${I.pin}</span></div><b>Standort</b><small>${text}</small></div>`);
     return res;
 };
-const kurzOrt = (t) => (ORT_RE.test(String(t || '')) ? '📍 Standort' : t);
+const kurzOrt = (t) => (ORT_RE.test(String(t || '')) ? 'Standort' : t);
 const nachrichtenOhneOrt = ANSICHTEN.nachrichten;
 ANSICHTEN.nachrichten = (p) => {
     const alt = S.inhalte.chats.map((c) => c.letzte);
@@ -90,10 +90,10 @@ const nachrichtOhneOrt = handler.nachricht;
 handler.nachricht = (d) => {
     if (d.nachricht && ORT_RE.test(d.nachricht.text)) {
         const orig = mitteilung;
-        mitteilung = (m) => orig({ ...m, text: m.text === esc(d.nachricht.text) ? '📍 Standort' : m.text }); // eslint-disable-line no-func-assign
+        mitteilung = (m) => orig({ ...m, text: m.text === esc(d.nachricht.text) ? 'Standort' : m.text }); // eslint-disable-line no-func-assign
         nachrichtOhneOrt(d);
         mitteilung = orig; // eslint-disable-line no-func-assign
-        const m = S.mitteilungen[S.mitteilungen.length - 1]; if (m && m.text === d.nachricht.text) m.text = '📍 Standort';
+        const m = S.mitteilungen[S.mitteilungen.length - 1]; if (m && m.text === d.nachricht.text) m.text = 'Standort';
         return;
     }
     nachrichtOhneOrt(d);

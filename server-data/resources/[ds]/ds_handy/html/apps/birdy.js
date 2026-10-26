@@ -16,8 +16,8 @@ function postHtml(p, gross) {
             <div class="b-text">${birdyText(p.text)}</div>
             ${medienHtml(p.medium, 'birdy')}
             <div class="b-aktionen">
-                <span data-act="birdyThread" data-arg="${p.antwort || p.id}">💬 ${Number(p.antworten) || ''}</span>
-                <span class="${p.geliked ? 'geliked' : ''}" data-act="birdyLike" data-arg="${p.id}">${p.geliked ? '♥' : '♡'} ${Number(p.likes) || ''}</span>
+                <span data-act="birdyThread" data-arg="${p.antwort || p.id}"><span class="ico-inline">${I.nachricht}</span> ${Number(p.antworten) || ''}</span>
+                <span class="${p.geliked ? 'geliked' : ''}" data-act="birdyLike" data-arg="${p.id}"><span class="ico-inline">${p.geliked ? I.herz : I.herzLeer}</span> ${Number(p.likes) || ''}</span>
                 ${p.eigen ? `<span data-act="birdyLoeschen" data-arg="${p.id}">Löschen</span>` : ''}
             </div>
         </div></div>`;
@@ -80,7 +80,7 @@ ANSICHTEN.birdySchreiben = () => ({
         <div class="inhalt" style="padding-top:0.6em">
             <textarea id="b-text" class="notiz-text" maxlength="280" placeholder="Was ist los in Los Santos?" style="min-height:8em"></textarea>
             <div class="b-zaehler"><span id="b-rest">280</span></div>
-            <div class="gruppe" style="margin-top:0.6em"><div class="reihe blau" data-act="birdyFoto">${BIRDY.foto ? 'Foto angehängt ✓ (ändern)' : 'Foto anhängen'}</div></div>
+            <div class="gruppe" style="margin-top:0.6em"><div class="reihe blau" data-act="birdyFoto">${BIRDY.foto ? 'Foto angehängt (ändern)' : 'Foto anhängen'}</div></div>
         </div>`,
     nachher(el) {
         const t = el.querySelector('#b-text');

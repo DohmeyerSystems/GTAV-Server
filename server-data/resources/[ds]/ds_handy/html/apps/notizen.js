@@ -16,7 +16,7 @@ ANSICHTEN.notizen = (p) => {
     const l = NOTIZEN.liste.filter((n) => !q || n.text.toLowerCase().includes(q));
     return {
         klasse: 'notizen-app',
-        html: `<div class="kopf"><h1>Notizen</h1><div class="suche">⌕<input id="suche" placeholder="Suchen" value="${esc(p.suche || '')}"></div></div>
+        html: `<div class="kopf"><h1>Notizen</h1><div class="suche"><span class="ico-inline">${I.lupe}</span><input id="suche" placeholder="Suchen" value="${esc(p.suche || '')}"></div></div>
             <div class="inhalt">${l.length ? `<div class="gruppe">${l.map((n) => `<div class="reihe" data-act="notizOeffnen" data-arg="${n.id}"><div class="label"><b>${esc(notizTitel(n.text))}</b>
                 <small>${esc(datumKurz(n.geaendert))}&nbsp;&nbsp;${esc(notizRest(n.text) || 'Kein weiterer Text')}</small></div></div>`).join('')}</div>`
             : `<div class="leer"><b>${q ? 'Keine Treffer' : 'Keine Notizen'}</b>${q ? '' : 'Tippe unten rechts, um eine Notiz zu schreiben.'}</div>`}</div>

@@ -15,7 +15,7 @@ ANSICHTEN.markt = (p) => {
             <div class="inhalt">
                 <div class="chips"><button class="${MARKT.kategorie ? '' : 'an'}" data-act="marktKategorie" data-arg="">Alle</button>${marktKat().map((k) => `<button class="${MARKT.kategorie === k.key ? 'an' : ''}" data-act="marktKategorie" data-arg="${k.key}">${esc(k.label)}</button>`).join('')}</div>
                 ${l.length ? `<div class="gruppe">${l.map((a) => `<div class="reihe anzeige" data-act="marktZeigen" data-arg="${a.id}">
-                    <div class="label"><b>${esc(a.titel)}</b><small>${esc(katLabel(a.kategorie))} · ${esc(zeitRelativ(a.zeit))}${a.medium ? ' · 📷' : ''}${a.eigen ? ' · deine Anzeige' : ''}</small></div>
+                    <div class="label"><b>${esc(a.titel)}</b><small>${esc(katLabel(a.kategorie))} · ${esc(zeitRelativ(a.zeit))}${a.medium ? ' · mit Foto' : ''}${a.eigen ? ' · deine Anzeige' : ''}</small></div>
                     <span class="betrag">${a.preis > 0 ? geld(a.preis) : 'VB'}</span></div>`).join('')}</div>`
                 : '<div class="leer"><b>Keine Anzeigen</b>Gib die erste Anzeige auf – über das Plus oben rechts.</div>'}
             </div>`,
@@ -49,7 +49,7 @@ ANSICHTEN.marktNeu = () => ({
                 <div class="reihe"><div class="label">Preis ($)</div><input id="mk-preis" type="number" min="0" step="1" class="feld-rechts" placeholder="0 = VB"></div>
             </div>
             <textarea id="mk-text" class="notiz-text" maxlength="1000" placeholder="Beschreibung: Zustand, Ausstattung, Treffpunkt …" style="min-height:8em"></textarea>
-            <div class="gruppe" style="margin-top:0.8em"><div class="reihe blau" data-act="marktFoto">${MARKT.foto ? 'Foto angehängt ✓ (ändern)' : 'Foto anhängen'}</div></div>
+            <div class="gruppe" style="margin-top:0.8em"><div class="reihe blau" data-act="marktFoto">${MARKT.foto ? 'Foto angehängt (ändern)' : 'Foto anhängen'}</div></div>
             <div class="gruppe-fuss">Deine Handynummer und dein Name stehen in der Anzeige. Laufzeit 7 Tage.</div>
         </div>`,
 });

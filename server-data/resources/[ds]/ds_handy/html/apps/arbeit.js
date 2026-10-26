@@ -5,7 +5,7 @@ APPS.arbeit = { name: 'Arbeit', klasse: 'g-arbeit', icon: '<svg viewBox="0 0 24 
 
 const ARBEIT = { d: null, k: null };
 const BSTATUS = { offen: 'Eingegangen', gespraech: 'Einladung zum Gespräch', angenommen: 'Zusage', abgelehnt: 'Absage', zurueckgezogen: 'Zurückgezogen' };
-const okIcon = (ok) => `<span style="color:${ok ? 'var(--gruen)' : 'var(--text3)'};font-weight:700">${ok ? '✓' : '○'}</span>`;
+const okIcon = (ok) => `<span class="ico-inline" style="color:${ok ? 'var(--gruen)' : 'var(--text3)'}">${ok ? I.haken : I.kreis}</span>`;
 
 ANSICHTEN.arbeit = (p) => {
     if (p.fehler) return { html: `<div class="kopf"><h1>Arbeit</h1></div><div class="leer"><b>Keine Verbindung</b>${esc(p.fehler)}</div>` };

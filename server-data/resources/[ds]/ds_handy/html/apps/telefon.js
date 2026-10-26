@@ -65,7 +65,7 @@ ANSICHTEN.gruppeInfo = (p) => {
     const g = gruppeVon(p.id) || { gruppe: 'Gruppe', mitglieder: [] };
     return {
         html: `<div class="kopf"><div class="zeile"><button class="link" data-act="zurueck"><span class="chev"></span>Zurück</button><span></span></div></div>
-            <div class="inhalt"><div class="kontaktkarte"><div class="avatar gross gruppe">👥</div><h2>${esc(g.gruppe)}</h2></div>
+            <div class="inhalt"><div class="kontaktkarte"><div class="avatar gross gruppe">${I.gruppe}</div><h2>${esc(g.gruppe)}</h2></div>
                 <div class="gruppe"><div class="reihe blau" data-act="gruppeUmbenennen" data-arg="${esc(p.id)}">Gruppe umbenennen</div></div>
                 <div class="gruppe-titel">${liste(g.mitglieder).length} Mitglieder</div>
                 <div class="gruppe">${liste(g.mitglieder).map((m) => `<div class="reihe"><div class="avatar" style="width:2em;height:2em;font-size:0.8em">${initialen(kontaktVon(m) ? nameVon(m) : '')}</div><div class="label">${m === meineNummer() ? 'Ich' : esc(nameVon(m))}<small>${esc(nummerHuebsch(m))}</small></div></div>`).join('')}
@@ -80,10 +80,10 @@ Object.assign(aktionen, {
         const r = await alertBox({ titel: 'Neu', knoepfe: [{ label: 'Abbrechen' }, { label: 'Gruppe' }, { label: 'Nachricht' }] });
         if (r.i === 2) chatNeuOhneGruppe(); else if (r.i === 1) oeffne('gruppeNeu', {});
     },
-    gruppeWahl(nr) { const h = document.querySelector(`.gr-haken[data-nr="${CSS.escape(nr)}"]`); if (h) h.textContent = h.textContent ? '' : '✓'; },
+    gruppeWahl(nr) { const h = document.querySelector(`.gr-haken[data-nr="${CSS.escape(nr)}"]`); if (h) h.innerHTML = h.innerHTML ? '' : I.haken; },
     async gruppeAnlegen() {
         const name = $('#gr-name').value.trim();
-        const nummern = [...document.querySelectorAll('.gr-haken')].filter((h) => h.textContent).map((h) => h.dataset.nr);
+        const nummern = [...document.querySelectorAll('.gr-haken')].filter((h) => h.innerHTML).map((h) => h.dataset.nr);
         const extra = $('#gr-nummer').value.replace(/[^\d+]/g, ''); if (extra) nummern.push(extra);
         const [ok, id] = await server('gruppeErstellen', name, nummern);
         if (!ok) return hinweis('Gruppe', id || 'Nicht möglich.');

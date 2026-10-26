@@ -12,7 +12,7 @@ const zeitRelativ = (sek) => {
     if (d < 86400) return `${Math.floor(d / 3600)} Std.`;
     return zeitKurz(Number(sek));
 };
-const geld = (v) => `$${Math.floor(Number(v) || 0).toLocaleString('de-DE')}`;
+const geld = (v) => `$ ${Math.floor(Number(v) || 0).toLocaleString('de-DE')}`;
 
 // Bild eines Beitrags (Platzhalter, lädt beim Antippen bzw. über WLAN sofort)
 function medienHtml(id, app) {

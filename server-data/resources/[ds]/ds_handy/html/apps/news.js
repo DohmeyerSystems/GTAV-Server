@@ -13,7 +13,7 @@ ANSICHTEN.news = (p) => {
             <div class="inhalt">${l.length ? l.map((a) => `<div class="artikel" data-act="newsLesen" data-arg="${a.id}">
                     ${a.eil ? '<span class="eil">EILMELDUNG</span>' : ''}<b>${esc(a.titel)}</b>
                     <p>${esc(String(a.text).slice(0, 140))}${String(a.text).length > 140 ? ' …' : ''}</p>
-                    <small>${esc(a.autor_name)} · ${esc(zeitRelativ(a.zeit))}${a.medium ? ' · 📷' : ''}</small></div>`).join('')
+                    <small>${esc(a.autor_name)} · ${esc(zeitRelativ(a.zeit))}${a.medium ? ' · mit Foto' : ''}</small></div>`).join('')
                 : '<div class="leer"><b>Keine Nachrichten</b>Hier erscheinen die Artikel von Weazel News.</div>'}</div>`,
     };
 };
@@ -40,7 +40,7 @@ ANSICHTEN.newsSchreiben = () => ({
             <div class="gruppe"><div class="reihe"><input id="nw-titel" class="feld-voll" maxlength="100" placeholder="Schlagzeile"></div>
                 <div class="reihe"><div class="label">Eilmeldung (Mitteilung an alle)</div><input id="nw-eil" type="checkbox"></div></div>
             <textarea id="nw-text" class="notiz-text" maxlength="6000" placeholder="Text des Artikels" style="min-height:12em"></textarea>
-            <div class="gruppe" style="margin-top:0.8em"><div class="reihe blau" data-act="newsFoto">${NEWS.foto ? 'Foto angehängt ✓ (ändern)' : 'Foto anhängen'}</div></div>
+            <div class="gruppe" style="margin-top:0.8em"><div class="reihe blau" data-act="newsFoto">${NEWS.foto ? 'Foto angehängt (ändern)' : 'Foto anhängen'}</div></div>
             <div class="gruppe-fuss">Veröffentlicht unter deinem Namen. Bitte bei den Fakten bleiben – Weazel News haftet.</div>
         </div>`,
 });
