@@ -43,7 +43,16 @@ local function clearPreview()
         RenderScriptCams(false, true, 500, true, true)
         DestroyCam(previewCam, true)
         previewCam = nil
+        ClearRoomForGameViewport()
     end
+end
+
+---Raum des Innenraums (MLO), in dem der Spieler steht: Skript-Kameras kennen ihren Raum nicht,
+---dann bleibt der Innenraum schwarz bzw. ohne Raumlicht (FM-PDM). 0, 0 = draußen.
+local function eigenerRaum()
+    local interior = GetInteriorFromEntity(cache.ped)
+    if interior == 0 then return 0, 0 end
+    return interior, GetRoomKeyFromEntity(cache.ped)
 end
 
 local function showPreview(model)
@@ -60,11 +69,14 @@ local function showPreview(model)
     SetVehicleOnGroundProperly(previewVehicle) -- Vorschau-Punkt kann (per /orte) auf Hüfthöhe gesetzt sein
     FreezeEntityPosition(previewVehicle, true)
     SetVehicleDirtLevel(previewVehicle, 0.0)
+    local interior, raum = eigenerRaum()
+    if interior ~= 0 and raum ~= 0 then ForceRoomForEntity(previewVehicle, interior, raum) end
 
     local c = Config.Shop.previewCam
     previewCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, 0.0, 0.0, 0.0, 50.0, false, 0)
     PointCamAtCoord(previewCam, p.x, p.y, p.z + 0.5)
     SetCamActive(previewCam, true)
+    if interior ~= 0 and raum ~= 0 then ForceRoomForGameViewport(interior, raum) end
     RenderScriptCams(true, true, 500, true, true)
 
     CreateThread(function()
