@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt die Item-Icons (SVG) für eigene Items im einheitlichen Glass-&-Motion-Stil.
-Danach: node scripts/item_icons/render.js  (rendert PNGs nach ox_inventory/web/images)."""
+Danach: node scripts/item_icons/render.js  (rendert nur FEHLENDE PNGs nach ox_inventory/web/images;
+vorhandene, z. B. neu gestaltete Icons, werden nicht überschrieben – erzwingen mit --alle)."""
 import os
 
 OUT = os.path.join(os.path.dirname(__file__), 'svg')
