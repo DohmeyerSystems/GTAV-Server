@@ -82,15 +82,15 @@ function GrenzeZiehen(id)
             end
             -- gesetzte Ecken + Vorschau zur aktuellen Position
             for i, p in ipairs(punkte) do
-                pfosten(p, p.z, 124, 92, 255)
-                if punkte[i + 1] then linie(p, punkte[i + 1], p.z + 0.05, punkte[i + 1].z + 0.05, 124, 92, 255, 230) end
+                pfosten(p, p.z, 255, 122, 69)
+                if punkte[i + 1] then linie(p, punkte[i + 1], p.z + 0.05, punkte[i + 1].z + 0.05, 255, 122, 69, 230) end
             end
             if #punkte > 0 then
                 local last = punkte[#punkte]
-                linie(last, c, last.z + 0.05, fuss + 0.05, 34, 211, 238, 200)
-                if #punkte >= 2 then linie(c, punkte[1], fuss + 0.05, punkte[1].z + 0.05, 34, 211, 238, 90) end
+                linie(last, c, last.z + 0.05, fuss + 0.05, 238, 241, 246, 200)
+                if #punkte >= 2 then linie(c, punkte[1], fuss + 0.05, punkte[1].z + 0.05, 238, 241, 246, 90) end
             end
-            DrawMarker(1, c.x, c.y, fuss, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.25, 34, 211, 238, 150, false, false, 2, false, nil, nil, false)
+            DrawMarker(1, c.x, c.y, fuss, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.25, 238, 241, 246, 150, false, false, 2, false, nil, nil, false)
 
             if IsControlJustPressed(0, 38) then
                 if #punkte >= G.maxPunkte then notify(('Höchstens %d Ecken.'):format(G.maxPunkte), 'error')
@@ -190,7 +190,7 @@ local function zielen(text, mehrfach, onWahl)
             if zuletzt and zuletzt ~= ent and DoesEntityExist(zuletzt) then SetEntityDrawOutline(zuletzt, false) end
             if ent then
                 SetEntityDrawOutline(ent, true)
-                SetEntityDrawOutlineColor(34, 211, 238, 255)
+                SetEntityDrawOutlineColor(255, 122, 69, 255)
                 zuletzt = ent
                 hilfe((' · %.1f m · Modell %d'):format(#(GetEntityCoords(ent) - GetEntityCoords(cache.ped)), GetEntityModel(ent)))
                 if IsControlJustPressed(0, 38) then

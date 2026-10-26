@@ -427,7 +427,7 @@ function suchen(q) {
     treffer.innerHTML = out.slice(0, 8).map((t, i) => t.typ === 'adresse'
         ? `<div class="treffer" data-i="${i}"><span class="t-icon" style="background:#ff375f">Nr</span><div>${esc(t.s.name)} ${t.nr}<small>${esc(ortText(zoneAn(t.ort.x, t.ort.y)))}</small></div></div>`
         : t.typ === 'plz'
-        ? `<div class="treffer" data-i="${i}"><span class="t-icon" style="background:#7c5cff">PLZ</span><div>${esc(t.p.plz)} ${esc(t.p.teil)}<small>${esc(t.p.ort)}</small></div></div>`
+        ? `<div class="treffer" data-i="${i}"><span class="t-icon" style="background:#ff7a45;color:#1b0d05">PLZ</span><div>${esc(t.p.plz)} ${esc(t.p.teil)}<small>${esc(t.p.ort)}</small></div></div>`
         : `<div class="treffer" data-i="${i}"><span class="t-icon" style="background:#8e8e93">⟶</span><div>${esc(t.s.name)}<small>${esc(ortText(zoneAn((t.s.minX + t.s.maxX) / 2, (t.s.minY + t.s.maxY) / 2)))}</small></div></div>`).join('')
         || '<div class="treffer"><div>Keine Treffer</div></div>';
     treffer.classList.remove('weg');

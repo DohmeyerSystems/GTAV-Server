@@ -1,13 +1,14 @@
 :root {
-    --a1: #7c5cff;
-    --a2: #22d3ee;
-    --a3: #ff5c8a;
-    --glass: rgba(255, 255, 255, .06);
-    --glass-2: rgba(255, 255, 255, .11);
-    --stroke: rgba(255, 255, 255, .14);
-    --text: #f4f6fb;
-    --muted: rgba(244, 246, 251, .6);
-    --good: #3ee08f;
+    /* [ds] Design System „GTAV Server UI“: alte Akzentvariablen zeigen auf Sunset */
+    --a1: #ff7a45;
+    --a2: #ff7a45;
+    --a3: #ff6b78;
+    --glass: #202533;
+    --glass-2: #2a3040;
+    --stroke: #272d3b;
+    --text: #eef1f6;
+    --muted: #a6aebd;
+    --good: #3ddc97;
     --s1: #ffd166;
     --s2: #ff9f43;
     --s3: #ff4d5e;
@@ -21,10 +22,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
 button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 
 #app { position: fixed; inset: 0; display: grid; place-items: center; transition: opacity .2s; }
-.backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10, 8, 30, .55), rgba(4, 3, 14, .85)); animation: fade .4s both; }
-.blob { position: absolute; width: 38vw; height: 38vw; border-radius: 50%; filter: blur(90px); opacity: .28; pointer-events: none; mix-blend-mode: screen; }
-.b1 { background: #7c5cff; left: 8vw; top: -12vw; animation: float 18s ease-in-out infinite; }
-.b2 { background: #22d3ee; right: 6vw; bottom: -16vw; animation: float 22s ease-in-out infinite reverse; }
+.backdrop { position: absolute; inset: 0; background: rgba(9, 11, 16, .72); animation: fade .4s both; }
+.blob { display: none; }
+.b1 { background: #ff7a45; left: 8vw; top: -12vw; animation: float 18s ease-in-out infinite; }
+.b2 { background: #ff7a45; right: 6vw; bottom: -16vw; animation: float 22s ease-in-out infinite reverse; }
 @keyframes float { 50% { transform: translate(4vw, 3vw); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.97); } }
@@ -33,7 +34,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .panel {
     position: relative; width: min(1220px, 95vw); height: min(720px, 90vh);
     display: grid; grid-template-columns: 300px 1fr 360px;
-    background: linear-gradient(145deg, rgba(30, 24, 66, .93), rgba(10, 14, 32, .96));
+    background: #171b24;
     border: 1px solid var(--stroke); border-radius: 28px; overflow: hidden;
     box-shadow: 0 40px 120px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
     animation: rise .5s cubic-bezier(.2, .8, .2, 1) both;
@@ -43,8 +44,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .right { border-left: 1px solid var(--stroke); background: rgba(255, 255, 255, .025); }
 
 .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.logo { width: 42px; height: 42px; border-radius: 50%; padding: 3px; background: conic-gradient(from 0deg, var(--a1), var(--a2), var(--a3), var(--a1)); animation: spin 8s linear infinite; flex: none; }
-.logo span { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .5), rgba(20, 12, 50, .9) 60%); }
+.logo { width: 42px; height: 42px; border-radius: 50%; padding: 3px; background: var(--a1);  flex: none; }
+.logo span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #171b24; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .eyebrow, .label { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
 .label { margin-top: 10px; }
@@ -69,7 +70,7 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
 .vital .row { font-size: 13px; }
 .vital .row b { font-variant-numeric: tabular-nums; }
 .bar { height: 7px; border-radius: 7px; background: rgba(255, 255, 255, .08); overflow: hidden; }
-.bar span { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.bar span { display: block; height: 100%; border-radius: 7px; background: var(--a1); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
 
 /* Körper */
 .body-col { align-items: center; justify-content: center; gap: 14px; }
@@ -99,7 +100,7 @@ kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6p
 .acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .act { font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 10px; background: var(--glass-2); border: 1px solid var(--stroke); text-align: left; }
 .act:hover { border-color: var(--a2); }
-.act.fach { border-color: rgba(124, 92, 255, .6); }
+.act.fach { border-color: rgba(255, 122, 69, .6); }
 .act:disabled { opacity: .4; cursor: default; }
 .act small { display: block; font-weight: 400; color: var(--muted); font-size: 10px; }
 .empty { color: var(--muted); font-size: 13px; padding: 6px 2px; }

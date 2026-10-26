@@ -81,7 +81,7 @@ local function punktSetzen(o)
                 if id < o.id and #(vec3(t.x, t.y, t.z) - vec3(o.tuer.x, o.tuer.y, o.tuer.z)) < 1.0 then fuehrend = false break end
             end
             if not fuehrend then return end
-            DrawMarker(20, o.tuer.x, o.tuer.y, o.tuer.z + 0.1, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 124, 92, 255, 160, true, true, 2, false, nil, nil, false)
+            DrawMarker(20, o.tuer.x, o.tuer.y, o.tuer.z + 0.1, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 255, 122, 69, 170, true, true, 2, false, nil, nil, false)
             local show = #hier > 0
             if show and not shown then
                 local text = #hier > 1 and ('[E] Klingelschild (%d)'):format(#hier) or (o.typ == 'garage' and ('Garage: ' .. o.name) or o.name)
@@ -162,7 +162,7 @@ local function innenSchleife()
             local a = Drin.eingang
             local dist = #(GetEntityCoords(cache.ped) - vec3(a.x, a.y, a.z))
             if dist < 8.0 then
-                DrawMarker(20, a.x, a.y, a.z + 0.1, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 34, 211, 238, 160, true, true, 2, false, nil, nil, false)
+                DrawMarker(20, a.x, a.y, a.z + 0.1, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.25, 238, 241, 246, 150, true, true, 2, false, nil, nil, false)
             end
             local show = dist < 1.4
             if show and not shown then lib.showTextUI('[E] Tür', { icon = 'door-open' }) shown = true

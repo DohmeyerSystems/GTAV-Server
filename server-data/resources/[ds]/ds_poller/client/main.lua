@@ -288,7 +288,7 @@ RegisterCommand('pollerinfo', function()
         while GetGameTimer() < bis do
             for _, w in pairs(welt) do
                 for k, b in pairs(w.basis) do
-                    DrawMarker(0, b.x, b.y, b.z + 1.2, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.3, 124, 92, 255, 200, true, false, 2, false, nil, nil, false)
+                    DrawMarker(0, b.x, b.y, b.z + 1.2, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.3, 255, 122, 69, 200, true, false, 2, false, nil, nil, false)
                 end
             end
             Wait(0)

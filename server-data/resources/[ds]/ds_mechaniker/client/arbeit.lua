@@ -240,8 +240,8 @@ local function hingehen(ziel, text)
         end
         local stand, blick = punkt(veh, ziel)
         local z = bodenZ(stand)
-        DrawMarker(2, stand.x, stand.y, z + 0.9, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0, 0.25, 0.25, 0.2, 34, 211, 238, 200, true, true, 2, false, nil, nil, false)
-        DrawMarker(25, stand.x, stand.y, z + 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.8, 0.8, 124, 92, 255, 140, false, false, 2, false, nil, nil, false)
+        DrawMarker(2, stand.x, stand.y, z + 0.9, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0, 0.25, 0.25, 0.2, 255, 122, 69, 210, true, true, 2, false, nil, nil, false)
+        DrawMarker(25, stand.x, stand.y, z + 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.8, 0.8, 255, 122, 69, 110, false, false, 2, false, nil, nil, false)
         local nah = #(GetEntityCoords(cache.ped).xy - stand.xy) < 1.1
         local label = nah and ('[E] %s'):format(text) or nil
         if label ~= shown then
