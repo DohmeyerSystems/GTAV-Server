@@ -1,6 +1,6 @@
 # Aurelia-Life – FiveM Qbox Roleplay-Server
 
-Website: [aurelia-life.de](https://aurelia-life.de) · Servername und Website stehen zentral in `server-data/server.cfg` (`setr ds:servername`, `setr ds:website`).
+Website: [aurelia-life.de](https://aurelia-life.de) · Discord: [dsc.gg/aurelia-life](https://dsc.gg/aurelia-life) · Servername, Website und Discord stehen zentral in `server-data/server.cfg` (`setr ds:servername`, `ds:website`, `ds:discord`).
 
 Komplettes, versioniertes Setup eines FiveM-Servers auf Basis von **[Qbox](https://docs.qbox.re)** (Nachfolger/Fork von QBCore, mit ox_lib / ox_inventory / ox_target).
 

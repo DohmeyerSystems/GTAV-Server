@@ -51,7 +51,7 @@ Config.MaxBackPositions = 5
 -- Wartungsmodus: Text für abgewiesene Spieler. Team mit dieser ACE kommt trotzdem rein.
 Config.Maintenance = {
     bypassAce = 'ds.admin.support',
-    message = 'Der Server ist gerade im Wartungsmodus. Bitte versuche es später erneut – Infos auf aurelia-life.de.',
+    message = 'Der Server ist gerade im Wartungsmodus. Bitte versuche es später erneut – Infos auf aurelia-life.de und im Discord: dsc.gg/aurelia-life',
 }
 
 -- Ban-Dauern im Auswahlfeld (Stunden, 0 = permanent)

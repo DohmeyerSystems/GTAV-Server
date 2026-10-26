@@ -3,10 +3,9 @@ Config = {}
 -- Taste zum Öffnen (Spieler können sie in den FiveM-Einstellungen → Tastenbelegung → FiveM ändern)
 Config.Key = 'F6'
 
--- Servername und Website kommen aus der server.cfg (setr ds:servername / ds:website)
+-- Servername, Website und Discord kommen aus der server.cfg (setr ds:servername / ds:website / ds:discord)
 
 -- Links im Tab "Server" (leer lassen = ausblenden)
-Config.DiscordLink = '' -- z. B. 'discord.gg/aurelialife', sobald es eine Einladung gibt
 Config.RulesLink = 'aurelia-life.de'
 
 -- Wer zählt als Polizei bzw. Rettungsdienst (Job-Typ aus qbx_core shared/jobs.lua)
