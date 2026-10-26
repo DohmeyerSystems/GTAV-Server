@@ -28,7 +28,7 @@ const STAGES = [
 // ---------------------------------------------------------------------------
 
 const handover = window.nuiHandoverData || {};
-if (handover.name) $('hello').textContent = `Hey ${handover.name}, willkommen in`;
+if (handover.name) $('hello').textContent = `Hey ${handover.name}, willkommen bei`;
 if (handover.server) $('server').textContent = handover.server;
 
 // ---------------------------------------------------------------------------

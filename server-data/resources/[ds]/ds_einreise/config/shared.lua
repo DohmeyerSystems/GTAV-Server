@@ -24,7 +24,7 @@ Config.Text = {
         .. '1. **Aussehen** deines Charakters festlegen\n'
         .. '2. **Befragung** zu unserem Regelwerk\n'
         .. '3. **Freigabe** und Ausgabe deiner Papiere\n\n'
-        .. 'Das Regelwerk findest du auf unserem Discord.',
+        .. 'Das Regelwerk findest du auf aurelia-life.de.',
     counter = '[E] Einreisebefragung starten',
     waitingForStaff = 'Warte auf einen Einreisebeamten …',
     outOfArea = 'Du kannst den Einreisebereich erst nach Abschluss der Einreise verlassen.',

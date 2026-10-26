@@ -305,7 +305,7 @@ function open(data) {
     state = data;
     state.characters = asArray(data.characters);
     busy = false;
-    $('server-name').textContent = data.serverName || 'Los Santos';
+    $('server-name').textContent = data.serverName || 'Aurelia-Life';
     $('fade').classList.remove('on');
     $('btn-play').classList.remove('loading');
     $('btn-create').classList.remove('loading');

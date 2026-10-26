@@ -1,4 +1,6 @@
-# GTAV-Server – FiveM Qbox Roleplay-Server
+# Aurelia-Life – FiveM Qbox Roleplay-Server
+
+Website: [aurelia-life.de](https://aurelia-life.de) · Servername und Website stehen zentral in `server-data/server.cfg` (`setr ds:servername`, `setr ds:website`).
 
 Komplettes, versioniertes Setup eines FiveM-Servers auf Basis von **[Qbox](https://docs.qbox.re)** (Nachfolger/Fork von QBCore, mit ox_lib / ox_inventory / ox_target).
 

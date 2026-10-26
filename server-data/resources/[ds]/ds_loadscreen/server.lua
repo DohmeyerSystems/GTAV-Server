@@ -2,6 +2,6 @@
 AddEventHandler('playerConnecting', function(name, _, deferrals)
     deferrals.handover({
         name = name,
-        server = GetConvar('sv_projectName', GetConvar('sv_hostname', 'Los Santos')),
+        server = GetConvar('ds:servername', 'Aurelia-Life'),
     })
 end)

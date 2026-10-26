@@ -164,6 +164,7 @@ function renderServer() {
     $('srv-ems').textContent = s.ems;
 
     const infos = [['Deine Server-ID', s.serverId]];
+    if (s.website) infos.push(['Website', s.website]);
     if (s.discord) infos.push(['Discord', s.discord]);
     if (s.rules) infos.push(['Regelwerk', s.rules]);
     fillDetails($('srv-info'), infos);
