@@ -9,7 +9,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Charakterauswahl und -erstellung (`ds_multichar`), neues Design, Löschen mit Archiv/Wiederherstellung
 - [x] Eigener Ladebildschirm mit Mini-Spiel (`ds_loadscreen`)
 - [x] Einreise mit Regelwerk-Befragung (`ds_einreise`)
-- [ ] Quizfragen an das eigene Regelwerk anpassen (`ds_einreise/config/server.lua`)
+- [x] Regelwerk (`docs/REGELWERK.md`, für aurelia-life.de und Discord) und Einreise-Fragen dazu (20 Fragen, 6 je Versuch)
 - [ ] Spawn-/Krankenhaus-Koordinaten ingame geprüft
 
 ## Stufe 1 – ohne das läuft kein RP
