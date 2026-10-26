@@ -82,6 +82,11 @@ RegisterNetEvent('ds_mechaniker:client:anwenden', function(netId, art, wert)
         local engine, fuel, dirt = GetVehicleEngineHealth(veh), GetVehicleFuelLevel(veh), GetVehicleDirtLevel(veh)
         local burst = {}
         for i = 0, 7 do burst[i] = IsVehicleTyreBurst(veh, i, false) end
+        -- SetVehicleFixed macht auch die Scheiben heil – die sind ein eigener Auftrag (Scheiben erneuern)
+        local scheiben, offen = {}, Entity(veh).state.ds_fenster or {}
+        for i, bone in pairs(SCHEIBEN) do
+            if GetEntityBoneIndexByName(veh, bone) ~= -1 and not IsVehicleWindowIntact(veh, i) and not offen[tostring(i)] then scheiben[#scheiben + 1] = i end
+        end
         SetVehicleFixed(veh)
         SetVehicleDeformationFixed(veh)
         SetVehicleEngineHealth(veh, engine)
@@ -90,6 +95,8 @@ RegisterNetEvent('ds_mechaniker:client:anwenden', function(netId, art, wert)
         for i, b in pairs(burst) do
             if b then SetVehicleTyreBurst(veh, i, true, 1000.0) end
         end
+        for _, i in ipairs(scheiben) do SmashVehicleWindow(veh, i) end
+        for i = 0, 3 do if offen[tostring(i)] then RollDownWindow(veh, i) end end
         if wert < 1000 then SetVehicleBodyHealth(veh, wert + 0.0) end
     elseif art == 'motorAus' then
         SetVehicleEngineOn(veh, false, true, true)
