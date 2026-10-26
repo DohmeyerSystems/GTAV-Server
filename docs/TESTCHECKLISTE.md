@@ -143,6 +143,17 @@ Vorher: Server stoppen, Ordner `server-data/cache` löschen, Server starten.
 
 ---
 
+## J. Zellen im Revier (`ds_zellen`)
+
+Einrichten geht allein, Einsperren braucht eine zweite Person (gefesselt).
+
+- [ ] **J1** **`/zellen`** im MRPD: „Neue Zelle hier“ mitten in der Zelle (roter Kreis = Bewegungsraum). „Ausgang hier setzen“ vor der Zellentür (grün). Optional Zellentür vorher mit `/doorlock` anlegen, davor stellen → „Tür verknüpfen“.
+- [ ] **J2** Zweite Person fesseln, zur Zelle führen → Target **„In Zelle sperren“** (Zelle, Minuten, Grund, „Gegenstände abnehmen“). Person steht in der Zelle, Handschellen ab, oben „Zelle · mm:ss“.
+- [ ] **J3** Inventar der Person ist leer; Waffen/Drogen/Schwarzgeld liegen im angezeigten Asservatenfach (Asservatenkammer → Fachnummer). MDT: neuer Eintrag im Strafregister.
+- [ ] **J4** Person versucht rauszulaufen/noclip → wird zurückgesetzt. Ausloggen, warten, einloggen → sitzt wieder in der Zelle mit derselben Restzeit.
+- [ ] **J5** Zeit abgelaufen oder Target „Aus der Zelle entlassen“ → Person steht am Ausgang, Sachen (ohne Beschlagnahmtes) sind zurück. `/zellen` → Belegung zeigt alles.
+- [ ] **J6** Danach `sudo ./scripts/sync.sh "Zellen angelegt"` (sichert `ds_zellen/data/zellen.json`).
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären
