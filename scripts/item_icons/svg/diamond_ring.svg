@@ -1,12 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#b45309"/></linearGradient><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<ellipse cx="128" cy="150" rx="62" ry="54" fill="none" stroke="url(#rg1)" stroke-width="16"/>
-<ellipse cx="128" cy="150" rx="62" ry="54" fill="none" stroke="#fff7d6" stroke-opacity=".5" stroke-width="3" transform="translate(-3 -4)"/>
-<path d="M104 96 L114 80 H142 L152 96 L128 120 Z" fill="url(#rg2)" stroke="#e0f2fe" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M104 96 H152 M114 80 L122 96 L128 80 L134 96 L142 80" fill="none" stroke="#e0f2fe" stroke-width="1.8"/>
+<ellipse cx="128" cy="228" rx="84" ry="10" fill="#000" opacity=".28"/>
+
+<ellipse cx="128" cy="160" rx="62" ry="54" fill="none" stroke="#5a410a" stroke-width="26" paint-order="stroke"/><ellipse cx="128" cy="160" rx="62" ry="54" fill="none" stroke="#f2c94c" stroke-width="16" paint-order="stroke"/>
+<path d="M80 136 A62 54 0 0 1 128 106" fill="none" stroke="#fff0b0" stroke-width="5" stroke-linecap="round"/>
+<rect x="110" y="96" width="36" height="16" rx="5" fill="#b8891e" stroke="#5a410a" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M98 74 L112 54 H144 L158 74 L128 104Z" fill="#a9d8ef" stroke="#2a5a73" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<path d="M98 74 H158 M112 54 L120 74 L128 54 L136 74 L144 54" fill="none" stroke="#6aa9c8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M112 54 L120 74 H98Z" fill="#e6f6ff"/>
 </svg>

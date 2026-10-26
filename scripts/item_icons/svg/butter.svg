@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="bu1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="bu2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#d97706"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<path d="M48 150 l80 -40 l80 40 l-80 40z" fill="#fef3c7"/><path d="M48 150 v28 l80 40 v-28z" fill="url(#bu1)"/><path d="M208 150 v28 l-80 40 v-28z" fill="url(#bu2)"/><text x="128" y="158" text-anchor="middle" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="20" font-weight="800" fill="#b45309">BUTTER</text>
+<ellipse cx="122" cy="230" rx="106" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M22 138 L63.4 87.4 L227.4 87.4 L227.4 171.4 L186 222 L22 222Z" fill="#5e4405" stroke="#5e4405" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M22 138 L63.4 87.4 L227.4 87.4 L186 138Z" fill="#ffe680"/><path d="M186 138 L227.4 87.4 L227.4 171.4 L186 222Z" fill="#c08d0c"/><rect x="22" y="138" width="164" height="84" fill="#f6c431"/>
+<path d="M96 138 L137.4 87.4 L227.4 87.4 L186 138Z" fill="#ffffff"/>
+<path d="M186 138 L227.4 87.4 V171.4 L186 222Z" fill="#c4cddc"/>
+<rect x="96" y="138" width="90" height="84" fill="#e9eef6"/>
+<path d="M96 138 L137.4 87.4 M96 138 V222" stroke="#5d6677" stroke-width="5" stroke-linecap="round"/>
+<path d="M126 138 L167.4 87.4" stroke="#c4cddc" stroke-width="4"/>
+<path d="M186 138 L227.4 87.4 V171.4 L186 222 H22 V138 L63.4 87.4 H227.4" fill="none" stroke="#5e4405" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<rect x="30" y="148" width="8" height="40" rx="4.0" fill="#fff" opacity=".4"/>
 </svg>

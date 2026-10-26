@@ -50,6 +50,13 @@ const I = {
     gesicht: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 14V8a4 4 0 0 1 4-4h6M34 4h6a4 4 0 0 1 4 4v6M44 34v6a4 4 0 0 1-4 4h-6M14 44H8a4 4 0 0 1-4-4v-6M16 17v4M32 17v4M24 17v10h-2M17 33c4 3.5 10 3.5 14 0"/></svg>',
     sim: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h7l5 5v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm2 10v6h6v-6z"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>',
+    lupe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>',
+    haken: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    kreis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/></svg>',
+    gruppe: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 19.5c.6-3.6 3.3-5.8 6.5-5.8s5.9 2.2 6.5 5.8z"/><circle cx="16.8" cy="9" r="2.6"/><path d="M16.2 13.7c3 .1 4.9 2 5.3 5.1h-4.6c-.2-1.9-.4-3.4-.7-5.1z"/></svg>',
+    herz: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.7c0 5.8-7.5 10.4-7.5 10.4z"/></svg>',
+    herzLeer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 6.9a4.1 4.1 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
     reinPfeil: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M17 5.4 15.6 4 7 12.6V8H5v8h8v-2H8.4z"/></svg>',
 };
 
@@ -113,7 +120,7 @@ function zeitKurz(sek) {
     return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${String(d.getFullYear()).slice(2)}`;
 }
 function dauerText(s) { return `${Math.floor(s / 60)}:${zwei(s % 60)}`; }
-function cent(c) { return `$${(c / 100).toFixed(2).replace('.', ',')}`; }
+function cent(c) { return `$ ${(c / 100).toFixed(2).replace('.', ',')}`; }
 function mb(v) { return v >= 1024 ? `${(v / 1024).toFixed(1).replace('.', ',')} GB` : `${Math.round(v * 10) / 10} MB`.replace('.', ','); }
 
 // ------------------------------------------------------------------ Töne (WebAudio, ohne Dateien)
@@ -425,7 +432,7 @@ function kontaktListe(suche, act) {
     l.forEach((k) => { const b = (k.name[0] || '#').toUpperCase(); (gruppen[b] = gruppen[b] || []).push(k); });
     const mein = meineNummer();
     return `<div class="kopf"><div class="zeile"><span></span><button class="link" data-act="kontaktNeu" style="font-size:1.6em">+</button></div><h1>Kontakte</h1>
-        <div class="suche">⌕<input id="suche" placeholder="Suchen" value="${esc(suche)}" data-suche="${act}"></div></div>
+        <div class="suche"><span class="ico-inline">${I.lupe}</span><input id="suche" placeholder="Suchen" value="${esc(suche)}" data-suche="${act}"></div></div>
         <div class="inhalt">${mein ? `<div class="gruppe"><div class="reihe mit-icon"><div class="avatar" style="width:3.2em;height:3.2em">${initialen(S.geraet.name)}</div><div class="label"><b style="font-weight:600">${esc(S.geraet.name)}</b><small>Meine Karte · ${esc(nummerHuebsch(mein))}</small></div></div></div>` : ''}
         ${Object.keys(gruppen).sort().map((b) => `<div class="buchstabe">${esc(b)}</div><div class="gruppe" style="margin-bottom:0.4em">${gruppen[b].map((k) => `<div class="reihe" data-act="kontaktZeigen" data-arg="${k.id}"><div class="label">${esc(k.name)}</div></div>`).join('')}</div>`).join('')}
         ${l.length ? `<div class="leer" style="padding:1.2em">${l.length} Kontakt${l.length === 1 ? '' : 'e'}</div>` : '<div class="leer"><b>Keine Kontakte</b>Tippe auf +, um einen Kontakt hinzuzufügen.</div>'}</div>`;
@@ -526,7 +533,7 @@ ANSICHTEN.nachrichten = () => {
     return {
         html: `<div class="kopf"><div class="zeile"><span></span><button class="link" data-act="chatNeu" style="width:1.5em">${I.stift}</button></div><h1>Nachrichten</h1></div>
             <div class="inhalt">${!meineNummer() ? '<div class="leer"><b>Keine SIM-Karte</b>Lege eine SIM-Karte ein, um Nachrichten zu senden.</div>' : l.length ? `<div class="gruppe" style="background:transparent">${l.map((c) => `<div class="reihe chatzeile" data-act="chat" data-arg="${esc(c.partner)}">
-                ${Number(c.ungelesen) > 0 ? '<span class="punkt-blau"></span>' : '<span class="punkt-leer"></span>'}<div class="avatar ${c.gruppe ? 'gruppe' : ''}">${c.gruppe ? '👥' : initialen(kontaktVon(c.partner) ? nameVon(c.partner) : '')}</div>
+                ${Number(c.ungelesen) > 0 ? '<span class="punkt-blau"></span>' : '<span class="punkt-leer"></span>'}<div class="avatar ${c.gruppe ? 'gruppe' : ''}">${c.gruppe ? I.gruppe : initialen(kontaktVon(c.partner) ? nameVon(c.partner) : '')}</div>
                 <div class="label"><div style="display:flex;justify-content:space-between"><b>${esc(nameVon(c.partner))}</b><span class="zeit">${esc(zeitKurz(c.zeit))} ›</span></div><small>${esc(c.letzte)}</small></div></div>`).join('')}</div>`
                 : '<div class="leer"><b>Keine Nachrichten</b></div>'}</div>`,
     };
@@ -555,7 +562,7 @@ ANSICHTEN.chat = (p) => {
     }
     return {
         html: `<div class="chat-kopf"><button class="link" data-act="zurueck"><span class="chev"></span></button>
-                <div class="mitte" ${!neu && istGruppe(p.partner) ? `data-act="gruppeInfo" data-arg="${esc(p.partner)}"` : ''}>${neu ? '<b style="font-size:1.3em;font-weight:600">Neue Nachricht</b>' : `<div class="avatar ${istGruppe(p.partner) ? 'gruppe' : ''}">${istGruppe(p.partner) ? '👥' : initialen(kontaktVon(p.partner) ? nameVon(p.partner) : '')}</div><span>${esc(nameVon(p.partner))} ›</span>`}</div>
+                <div class="mitte" ${!neu && istGruppe(p.partner) ? `data-act="gruppeInfo" data-arg="${esc(p.partner)}"` : ''}>${neu ? '<b style="font-size:1.3em;font-weight:600">Neue Nachricht</b>' : `<div class="avatar ${istGruppe(p.partner) ? 'gruppe' : ''}">${istGruppe(p.partner) ? I.gruppe : initialen(kontaktVon(p.partner) ? nameVon(p.partner) : '')}</div><span>${esc(nameVon(p.partner))} ›</span>`}</div>
                 ${neu ? '<button class="link" data-act="zurueck">Abbrechen</button>' : istGruppe(p.partner) ? '<span></span>' : `<button class="link" data-act="anrufen" data-arg="${esc(p.partner)}" style="justify-content:flex-end"><span style="width:1.3em;display:inline-flex">${I.telefon}</span></button>`}</div>
             ${neu ? `<div class="an-feld">An: <input id="an" placeholder="Nummer" value="${esc(p.an || '')}" list="kontaktliste"><button class="link" data-act="kontaktWaehlen" style="width:1.4em">${I.plus}</button></div>
                 <datalist id="kontaktliste">${S.inhalte.kontakte.map((k) => `<option value="${esc(k.nummer)}">${esc(k.name)}</option>`).join('')}</datalist>` : ''}
@@ -651,8 +658,8 @@ const SEITEN = {
             <div class="gruppe"><div class="reihe" style="display:block;padding:0.8em 1em">
                 <div style="display:flex;justify-content:space-between"><span>${s.unbegrenzt ? 'Unbegrenzt' : `${esc(mb(s.datenMb))} übrig`}</span><span class="wert">${s.datenBis && !s.unbegrenzt ? `bis ${esc(s.datenBis)}` : ''}</span></div>
                 ${s.unbegrenzt ? '' : `<div class="balken-gross"><i style="width:${Math.min(100, (s.datenMb / 8192) * 100)}%"></i></div>`}</div></div>
-            ${s.art === 'prepaid' ? `<div class="gruppe-titel">Datenpaket buchen (vom Guthaben)</div><div class="gruppe">${S.cfg.datenpakete.map((d, i) => `<div class="reihe blau" data-act="datenpaket" data-arg="${i + 1}"><div class="label">${esc(d.label)}</div><span class="wert">$${d.preis}</span></div>`).join('')}</div>
-                <div class="gruppe-titel">Guthaben aufladen (vom Bankkonto)</div><div class="gruppe">${[5, 10, 25, 50].map((b) => `<div class="reihe blau" data-act="aufladen" data-arg="${b}"><div class="label">$${b} aufladen</div></div>`).join('')}</div>` : ''}
+            ${s.art === 'prepaid' ? `<div class="gruppe-titel">Datenpaket buchen (vom Guthaben)</div><div class="gruppe">${S.cfg.datenpakete.map((d, i) => `<div class="reihe blau" data-act="datenpaket" data-arg="${i + 1}"><div class="label">${esc(d.label)}</div><span class="wert">$ ${d.preis}</span></div>`).join('')}</div>
+                <div class="gruppe-titel">Guthaben aufladen (vom Bankkonto)</div><div class="gruppe">${[5, 10, 25, 50].map((b) => `<div class="reihe blau" data-act="aufladen" data-arg="${b}"><div class="label">$ ${b} aufladen</div></div>`).join('')}</div>` : ''}
             <div class="gruppe-titel">Mobile Daten nach App</div>
             <div class="gruppe">${v.length ? v.map(([app, m]) => `<div class="reihe"><div class="label">${esc(app)}</div><span class="wert">${esc(mb(m))}</span></div>`).join('') : '<div class="reihe"><div class="label" style="color:var(--text2)">Noch keine Nutzung</div></div>'}</div>
             <div class="gruppe-fuss" style="margin-top:-1em">Gesamt: ${esc(mb(gesamt))}. Über WLAN (zu Hause) wird kein Datenvolumen verbraucht. Ohne Datenvolumen werden Nachrichten als SMS gesendet.</div>`);
@@ -662,7 +669,7 @@ const SEITEN = {
         return unterseite('Töne', `<div class="gruppe"><div class="reihe" data-act="schalter" data-arg="lautlos"><div class="label">Lautlos</div>${schalter('lautlos', e.lautlos)}</div></div>
             <div class="gruppe-fuss">Lautlos: Das Handy vibriert nur – Umstehende hören keinen Klingelton.</div>
             <div class="gruppe-titel">Klingelton</div>
-            <div class="gruppe">${KLINGELTOENE.map((n, i) => `<div class="reihe" data-act="klingelton" data-arg="${i + 1}"><div class="label">${esc(n)}</div>${(e.klingelton || 1) === i + 1 ? '<span class="haken">✓</span>' : ''}</div>`).join('')}</div>`);
+            <div class="gruppe">${KLINGELTOENE.map((n, i) => `<div class="reihe" data-act="klingelton" data-arg="${i + 1}"><div class="label">${esc(n)}</div>${(e.klingelton || 1) === i + 1 ? `<span class="haken">${I.haken}</span>` : ''}</div>`).join('')}</div>`);
     },
     allgemein() {
         const g = S.geraet; const s = g.sim;
@@ -678,8 +685,8 @@ const SEITEN = {
     anzeige() {
         const e = E();
         return unterseite('Anzeige & Helligkeit', `<div class="gruppe-titel">Erscheinungsbild</div><div class="gruppe">
-                <div class="reihe" data-act="dunkel" data-arg="0"><div class="label">Hell</div>${e.dunkel === false ? '<span class="haken">✓</span>' : ''}</div>
-                <div class="reihe" data-act="dunkel" data-arg="1"><div class="label">Dunkel</div>${e.dunkel !== false ? '<span class="haken">✓</span>' : ''}</div></div>
+                <div class="reihe" data-act="dunkel" data-arg="0"><div class="label">Hell</div>${e.dunkel === false ? `<span class="haken">${I.haken}</span>` : ''}</div>
+                <div class="reihe" data-act="dunkel" data-arg="1"><div class="label">Dunkel</div>${e.dunkel !== false ? `<span class="haken">${I.haken}</span>` : ''}</div></div>
             <div class="gruppe-titel">Helligkeit</div><div class="gruppe"><div class="reihe" style="gap:0.8em"><span style="width:1em;opacity:0.5">${I.sonne}</span><input class="regler" type="range" min="20" max="100" value="${e.helligkeit || 100}" id="helligkeit"><span style="width:1.4em">${I.sonne}</span></div></div>`);
     },
     hintergrund() {
@@ -929,13 +936,13 @@ const aktionen = {
     },
     async datenpaket(i) {
         const d = S.cfg.datenpakete[Number(i) - 1];
-        const r = await alertBox({ titel: d.label, text: `$${d.preis} werden vom Guthaben abgebucht.`, knoepfe: [{ label: 'Abbrechen' }, { label: 'Buchen' }] }); if (r.i !== 1) return;
+        const r = await alertBox({ titel: d.label, text: `$ ${d.preis} werden vom Guthaben abgebucht.`, knoepfe: [{ label: 'Abbrechen' }, { label: 'Buchen' }] }); if (r.i !== 1) return;
         const [ok, msg, sim] = await server('datenpaket', Number(i));
         if (ok && sim) S.geraet.sim = sim;
         hinweis(ok ? 'Gebucht' : 'Nicht möglich', msg || ''); if (ok) neuZeichnen();
     },
     async aufladen(b) {
-        const r = await alertBox({ titel: `$${b} aufladen`, text: 'Der Betrag wird von deinem Bankkonto abgebucht.', knoepfe: [{ label: 'Abbrechen' }, { label: 'Aufladen' }] }); if (r.i !== 1) return;
+        const r = await alertBox({ titel: `$ ${b} aufladen`, text: 'Der Betrag wird von deinem Bankkonto abgebucht.', knoepfe: [{ label: 'Abbrechen' }, { label: 'Aufladen' }] }); if (r.i !== 1) return;
         const [ok, msg, sim] = await server('aufladen', Number(b));
         if (ok && sim) S.geraet.sim = sim;
         hinweis(ok ? 'Aufgeladen' : 'Nicht möglich', msg || ''); if (ok) neuZeichnen();

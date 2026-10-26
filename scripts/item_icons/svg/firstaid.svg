@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<rect x="96" y="56" width="64" height="26" rx="10" fill="none" stroke="#14532d" stroke-width="9"/><rect x="36" y="76" width="184" height="132" rx="20" fill="url(#b)"/><rect x="117.33333333333333" y="110.0" width="21.333333333333332" height="64" rx="3" fill="#fff"/><rect x="96.0" y="131.33333333333334" width="64" height="21.333333333333332" rx="3" fill="#fff"/><rect x="36" y="76" width="184" height="48" rx="20" fill="url(#gloss)" opacity=".3"/>
+<ellipse cx="128" cy="228" rx="84" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M100 86 v-18 a10 10 0 0 1 10 -10 h36 a10 10 0 0 1 10 10 v18" fill="none" stroke="#0f4220" stroke-width="16" stroke-linecap="round"/>
+<path d="M100 86 v-18 a10 10 0 0 1 10 -10 h36 a10 10 0 0 1 10 10 v18" fill="none" stroke="#23853e" stroke-width="8" stroke-linecap="round"/>
+<path d="M36 104 L54.0 82.0 L222.0 82.0 L222.0 186.0 L204 208 L36 208Z" fill="#0f4220" stroke="#0f4220" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M36 104 L54.0 82.0 L222.0 82.0 L204 104Z" fill="#8fe39a"/><path d="M204 104 L222.0 82.0 L222.0 186.0 L204 208Z" fill="#23853e"/><rect x="36" y="104" width="168" height="104" fill="#3fbf62"/>
+<path d="M106 126 h28 v20 h20 v28 h-20 v20 h-28 v-20 h-20 v-28 h20z" fill="#fff" stroke="#0f4220" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="44" y="112" width="60" height="7" rx="3.5" fill="#fff" opacity=".35"/>
 </svg>

@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#166534"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<rect x="104" y="30" width="48" height="22" rx="6" fill="#166534"/>
-<path d="M96 52 h64 v20 q24 12 24 40 v92 q0 14 -14 14 h-84 q-14 0 -14 -14 v-92 q0 -28 24 -40z" fill="url(#fl)"/>
-<rect x="80" y="120" width="96" height="56" rx="8" fill="#fff" opacity=".85"/>
-<text x="128" y="156" text-anchor="middle" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#166534">DÜNGER</text>
-<rect x="90" y="70" width="18" height="120" rx="9" fill="#fff" opacity=".25"/>
+<ellipse cx="128" cy="224" rx="66" ry="10" fill="#000" opacity=".28"/>
+
+<rect x="102" y="26" width="52" height="28" rx="7" fill="#e9eef6" stroke="#5d6677" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M102 46 h52" stroke="#c4cddc" stroke-width="4"/>
+<path d="M96 54 h64 v18 q28 12 28 42 v94 a14 14 0 0 1 -14 14 h-92 a14 14 0 0 1 -14 -14 v-94 q0 -30 28 -42z" fill="#3fbf62" stroke="#0f4220" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M164 76 q24 14 24 38 v94 a14 14 0 0 1 -14 14 h-12z" fill="#23853e"/>
+<rect x="88" y="120" width="84" height="80" rx="10" fill="#ffffff" stroke="#5d6677" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M130 188 v-30" stroke="#23853e" stroke-width="5" stroke-linecap="round"/>
+<path d="M130 164 q-30 0 -30 -26 q28 0 30 26z" fill="#3fbf62" stroke="#0f4220" stroke-width="3" stroke-linejoin="round"/>
+<path d="M130 154 q2 -28 30 -28 q0 26 -30 28z" fill="#3fbf62" stroke="#0f4220" stroke-width="3" stroke-linejoin="round"/>
+<path d="M108 190 h44" stroke="#b77a45" stroke-width="6" stroke-linecap="round"/>
+<rect x="76" y="96" width="9" height="104" rx="4.5" fill="#fff" opacity=".4"/>
 </svg>

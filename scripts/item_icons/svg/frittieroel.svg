@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#a16207"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<rect x="104" y="30" width="48" height="22" rx="6" fill="#a16207"/>
-<path d="M96 52 h64 v20 q24 12 24 40 v92 q0 14 -14 14 h-84 q-14 0 -14 -14 v-92 q0 -28 24 -40z" fill="url(#fl)"/>
-<rect x="80" y="120" width="96" height="56" rx="8" fill="#fff" opacity=".85"/>
-<text x="128" y="156" text-anchor="middle" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#a16207">ÖL</text>
-<rect x="90" y="70" width="18" height="120" rx="9" fill="#fff" opacity=".25"/>
+<ellipse cx="128" cy="228" rx="62" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M107.0 44 V66 C107.0 87.0 76.0 87.0 76.0 108 V208 a18 18 0 0 0 18 18 H162.0 a18 18 0 0 0 18 -18 V108 C180.0 87.0 149.0 87.0 149.0 66 V44Z" fill="#f2c94c" stroke="#5a410a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M135.56 44 H149.0 V66 C149.0 87.0 180.0 87.0 180.0 108 V208 a18 18 0 0 1 -18 18 H148.8 V108 L135.56 66Z" fill="#b8891e"/>
+<rect x="102" y="22" width="52" height="28" rx="6" fill="#3fbf62" stroke="#0f4220" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><rect x="140" y="22" width="14" height="28" rx="4" fill="#23853e"/>
+<path d="M76 136 h104 v58 h-104z" fill="#e9eef6"/><rect x="152" y="136" width="28" height="58" fill="#c4cddc"/>
+<path d="M76 136 h104 M76 194 h104" stroke="#5a410a" stroke-width="4"/>
+<path d="M120 142 q-15 21.0 -15 30 a15 15 0 0 0 30 0 q0 -9.0 -15 -30z" fill="#f2c94c" stroke="#5a410a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<rect x="86" y="116" width="9" height="80" rx="4.5" fill="#fff" opacity=".4"/>
 </svg>

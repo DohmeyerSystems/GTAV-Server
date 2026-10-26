@@ -4,22 +4,20 @@
     <meta charset="UTF-8">
     <title>Werkstatt-Tablet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app" class="hidden">
         <div class="backdrop"></div>
-        <div class="blob b1"></div>
-        <div class="blob b2"></div>
         <div class="device">
             <div class="screen">
                 <nav class="side">
                     <div class="brand">
-                        <div class="logo"><span></span></div>
+                        <div class="logo"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
                         <div>
-                            <div class="eyebrow">Werkstatt-Tablet</div>
                             <div class="firm" id="firm">Los Santos Customs</div>
+                            <div class="device-name">Werkstatt-Tablet</div>
                         </div>
                     </div>
                     <button class="nav" data-tab="uebersicht">
@@ -55,11 +53,9 @@
 
                 <main class="main">
                     <header class="topbar">
-                        <div>
-                            <div class="eyebrow" id="tab-eyebrow">Werkstatt</div>
-                            <h1 id="tab-title">Übersicht</h1>
-                        </div>
+                        <h1 id="tab-title">Übersicht</h1>
                         <div class="top-right">
+                            <button class="primary small" id="btn-neu" data-for="auftraege">Auftrag anlegen</button>
                             <span class="clock" id="clock">00:00</span>
                             <button class="ghost" id="btn-close">Schließen <kbd>ESC</kbd></button>
                         </div>
@@ -68,14 +64,16 @@
                     <!-- Übersicht -->
                     <section class="view" data-view="uebersicht">
                         <div class="stats">
-                            <div class="stat"><span>Firmenkonto</span><b id="ov-konto">$0</b></div>
-                            <div class="stat"><span>Offene Aufträge</span><b id="ov-auftraege">0</b></div>
-                            <div class="stat"><span>Bestellungen offen</span><b id="ov-bestellungen">0</b></div>
-                            <div class="stat"><span>Kollegen im Dienst</span><b id="ov-kollegen-anzahl">0</b></div>
+                            <div class="stat"><span>Firmenkonto</span><b id="ov-konto">$ 0</b></div>
+                            <button class="stat" data-goto="auftraege"><span>Offene Aufträge</span><b id="ov-auftraege">0</b></button>
+                            <button class="stat" data-goto="teile"><span>Bestellungen offen</span><b id="ov-bestellungen">0</b></button>
                         </div>
                         <div class="two">
                             <div class="card">
-                                <div class="label">So läuft eine Reparatur</div>
+                                <h2 class="label">Jetzt zu tun</h2>
+                                <div class="list" id="ov-todo"></div>
+                                <details class="howto-box">
+                                    <summary>So läuft eine Reparatur</summary>
                                 <ol class="howto">
                                     <li><b>Stempeln</b> an der Stempeluhr, am Spind <b>Werkzeugkasten</b> und <b>Diagnosegerät</b> holen.</li>
                                     <li><b>Fahrzeug anschließen</b>: Alt-Taste am Fahrzeug → „Diagnosegerät anschließen“ oder hier unter Diagnose.</li>
@@ -83,9 +81,10 @@
                                     <li><b>Arbeit beginnen</b> startet die Arbeitsschritte: zu den Markierungen am Auto gehen, Teile holen und tragen, Muttern über Kreuz anziehen, Öl bis zur Markierung einfüllen.</li>
                                     <li>Danach <b>Rechnung</b> an den Kunden stellen – die erledigten Arbeiten sind schon eingetragen.</li>
                                 </ol>
+                                </details>
                             </div>
                             <div class="card">
-                                <div class="label">Im Dienst</div>
+                                <h2 class="label">Im Dienst <span class="count" id="ov-kollegen-anzahl">0</span></h2>
                                 <div class="list" id="ov-kollegen"></div>
                             </div>
                         </div>
@@ -105,16 +104,19 @@
                                 <div>
                                     <div class="veh" id="veh-name">–</div>
                                     <div class="meta"><span id="veh-plate" class="plate">–</span><span id="veh-km">0 km</span></div>
+                                    <div class="chips">
+                                        <span class="chip" id="chip-ort">Unterwegs</span>
+                                        <span class="chip" id="chip-tools">Werkzeugkasten</span>
+                                        <span class="chip fuel hidden" id="chip-fuel"></span>
+                                    </div>
                                 </div>
-                                <div class="chips">
-                                    <span class="chip fuel hidden" id="chip-fuel"></span>
-                                    <span class="chip" id="chip-ort">Unterwegs</span>
-                                    <span class="chip" id="chip-tools">Werkzeugkasten</span>
-                                    <button class="ghost accent" id="btn-probefahrt">Probefahrt</button>
-                                    <button class="ghost accent" id="btn-hu">HU durchführen</button>
+                                <div class="veh-acts">
+                                    <button class="ghost" id="btn-probefahrt">Probefahrt</button>
+                                    <button class="ghost" id="btn-hu">HU durchführen</button>
                                     <button class="ghost" id="btn-trennen">Trennen</button>
                                 </div>
                             </div>
+                            <p class="hint" id="dg-hu-hint"></p>
                             <section class="parts" id="parts"></section>
                             <section class="protokoll hidden" id="protokoll"></section>
                         </div>
@@ -122,12 +124,9 @@
 
                     <!-- Aufträge -->
                     <section class="view" data-view="auftraege">
-                        <div class="sec-head">
-                            <div class="label">Werkstatt-Aufträge</div>
-                            <button class="primary small" id="btn-neu">+ Auftrag anlegen</button>
-                        </div>
+                        <h2 class="label">Werkstatt-Aufträge</h2>
                         <div class="list big" id="wa-list"></div>
-                        <div class="label">Pannenhilfe &amp; Abschleppen (Rufe per /pannenhilfe)</div>
+                        <h2 class="label">Pannenhilfe &amp; Abschleppen</h2>
                         <div class="list big" id="au-list"></div>
                     </section>
 
@@ -135,13 +134,13 @@
                     <section class="view" data-view="teile">
                         <div class="shop">
                             <div class="shop-main">
-                                <div class="label">Katalog Autoteile-Großhandel</div>
+                                <h2 class="label">Katalog</h2>
                                 <div class="catalog" id="kat"></div>
-                                <div class="label">Letzte Bestellungen</div>
+                                <h2 class="label">Letzte Bestellungen</h2>
                                 <div class="list" id="best-list"></div>
                             </div>
                             <aside class="cart">
-                                <div class="label">Warenkorb</div>
+                                <h2 class="label">Warenkorb</h2>
                                 <div class="cart-lines" id="cart"></div>
                                 <div class="art" id="art">
                                     <button class="art-opt" data-art="lieferung">
@@ -158,7 +157,7 @@
                                 <div class="sumline"><span>Liefergebühr</span><b id="sum-gebuehr">$0</b></div>
                                 <div class="sum"><span>Gesamt</span><b id="sum-total">$0</b></div>
                                 <div class="sumline muted"><span>Firmenkonto</span><b id="sum-konto">$0</b></div>
-                                <button class="primary" id="btn-bestellen">Bestellen (Firmenkonto)</button>
+                                <button class="primary" id="btn-bestellen">Teile bestellen</button>
                                 <p class="hint" id="cart-hint"></p>
                             </aside>
                         </div>
@@ -173,7 +172,7 @@
                     <!-- Rechnung -->
                     <section class="view" data-view="rechnung">
                         <div class="invoice">
-                            <div class="label">Erledigte Arbeiten</div>
+                            <h2 class="label">Erledigte Arbeiten</h2>
                             <div class="lines" id="lines"></div>
                             <div class="sum"><span>Vorschlag</span><b id="sum">$0</b></div>
                             <label class="field"><span>Kunde</span><select id="in-target"></select></label>
@@ -185,11 +184,21 @@
                             <p class="hint">Der Kunde bezahlt mit /rechnungen oder im Tablet. 10 % Provision gehen an dich (nicht bei Rechnungen an dich selbst).</p>
                         </div>
                     </section>
+                    <!-- Bestätigung (Rechnung, Bestellung) -->
+                    <div class="sheet hidden" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cf-title">
+                        <div class="sheet-card confirm-card">
+                            <h2 id="cf-title">–</h2>
+                            <p class="confirm-text" id="cf-text"></p>
+                            <div class="sheet-actions">
+                                <button class="ghost" id="cf-abbrechen">Abbrechen</button>
+                                <button class="primary" id="cf-ok">Bestätigen</button>
+                            </div>
+                        </div>
+                    </div>
                     <!-- Auftrag anlegen -->
                     <div class="sheet hidden" id="form">
                         <div class="sheet-card">
-                            <div class="eyebrow">Neuer Werkstatt-Auftrag</div>
-                            <h2>Auftrag anlegen</h2>
+                            <h2>Neuer Werkstatt-Auftrag</h2>
                             <div class="form-grid">
                                 <label class="field"><span>Kunde</span><select id="f-spieler"></select></label>
                                 <label class="field" id="f-name-wrap"><span>Name des Kunden</span><input id="f-name" maxlength="100" placeholder="Vor- und Nachname"></label>
@@ -248,7 +257,7 @@
         <div class="st-foot"><span id="st-fehler">Fehler: 0</span><span><kbd>X</kbd> Abbrechen</span></div>
     </div>
 
-    <div id="toasts"></div>
+    <div id="toasts" aria-live="polite"></div>
     <script src="app.js"></script>
 </body>
 </html>

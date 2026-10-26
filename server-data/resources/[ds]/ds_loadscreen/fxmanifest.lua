@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_loadscreen'
-description 'Ladebildschirm im Glass & Motion-Stil (Fortschritt, Tipps, Mini-Spiel)'
+description 'Ladebildschirm im Design System „GTAV Server UI“ (Fortschritt, Tipps, Mini-Spiel)'
 version '1.0.0'
 
 loadscreen 'html/index.html'

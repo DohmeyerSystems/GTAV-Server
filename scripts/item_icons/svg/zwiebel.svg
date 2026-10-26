@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<radialGradient id="zw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fcd9a8"/><stop offset="1" stop-color="#b45309"/></radialGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<path d="M128 46 q-10 20 -6 34 q-62 18 -62 72 q0 56 68 58 q68 -2 68 -58 q0 -54 -62 -72 q4 -14 -6 -34z" fill="url(#zw)"/><path d="M128 84 q-36 40 0 124 M128 84 q36 40 0 124" stroke="#92400e" stroke-opacity=".45" stroke-width="3" fill="none"/>
+<ellipse cx="128" cy="226" rx="88" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M112 214 l-8 14 M128 216 v14 M144 214 l8 14" fill="none" stroke="#5d6677" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<clipPath id="zt_zw"><path d="M128 40 C134 70 150 82 178 96 C214 116 222 170 192 200 C170 222 86 222 64 200 C34 170 42 116 78 96 C106 82 122 70 128 40Z"/></clipPath><path d="M128 40 C134 70 150 82 178 96 C214 116 222 170 192 200 C170 222 86 222 64 200 C34 170 42 116 78 96 C106 82 122 70 128 40Z" fill="#f2c94c" stroke="#5a410a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><g clip-path="url(#zt_zw)"><ellipse cx="214" cy="160" rx="56" ry="90" fill="#b8891e"/></g>
+<path d="M128 48 C96 90 88 160 112 214" fill="none" stroke="#b8891e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 48 C160 90 168 160 146 214" fill="none" stroke="#b8891e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M120 60 C70 104 62 170 84 206" fill="none" stroke="#b8891e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M128 44 Q126 30 136 20" fill="none" stroke="#3d230f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 44 Q126 30 136 20" fill="none" stroke="#b77a45" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="64" y="124" width="9" height="44" rx="4.5" fill="#fff" opacity=".4"/>
 </svg>

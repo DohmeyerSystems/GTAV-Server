@@ -142,8 +142,8 @@ hintergrund = function () { // eslint-disable-line no-func-assign
     fotoBildHolen(id).then((b) => { if (b && Number(E().hintergrundFoto) === id) wp.style.backgroundImage = `url("${b.bild}")`; });
 };
 
-// Fotos in Nachrichten: Vorschau im Chat, „📷 Foto“ in Listen und Mitteilungen
-const kurztext = (t) => (istFotoNachricht(t) ? '📷 Foto' : t);
+// Fotos in Nachrichten: Vorschau im Chat, „Foto“ in Listen und Mitteilungen
+const kurztext = (t) => (istFotoNachricht(t) ? 'Foto' : t);
 const chatOhneFoto = ANSICHTEN.chat;
 ANSICHTEN.chat = (p) => {
     const res = chatOhneFoto(p);
@@ -167,12 +167,12 @@ const nachrichtOhneFoto = handler.nachricht;
 handler.nachricht = (d) => {
     if (d.nachricht && istFotoNachricht(d.nachricht.text)) {
         const kopie = { ...d, nachricht: { ...d.nachricht } };
-        // Banner/Sperrbildschirm zeigen „📷 Foto“, der Chat-Verlauf bekommt den Originaltext
+        // Banner/Sperrbildschirm zeigen „Foto“, der Chat-Verlauf bekommt den Originaltext
         const orig = mitteilung;
-        mitteilung = (m) => orig({ ...m, text: m.text === esc(d.nachricht.text) ? '📷 Foto' : m.text }); // eslint-disable-line no-func-assign
+        mitteilung = (m) => orig({ ...m, text: m.text === esc(d.nachricht.text) ? 'Foto' : m.text }); // eslint-disable-line no-func-assign
         nachrichtOhneFoto(kopie);
         mitteilung = orig; // eslint-disable-line no-func-assign
-        const m = S.mitteilungen[S.mitteilungen.length - 1]; if (m && m.text === d.nachricht.text) m.text = '📷 Foto';
+        const m = S.mitteilungen[S.mitteilungen.length - 1]; if (m && m.text === d.nachricht.text) m.text = 'Foto';
         return;
     }
     nachrichtOhneFoto(d);

@@ -4,7 +4,9 @@
 // niemals über innerHTML – sonst könnte jemand über einen Rechnungsgrund HTML/JS einschleusen.
 
 const RESOURCE = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_tablet';
-const ACCENTS = ['#7c5cff', '#22d3ee', '#ff5c8a', '#3ee08f', '#ffb547', '#3b82f6'];
+// Akzentfarben aus dem Design System (alle mit dunkler Schrift lesbar); erste = Standard „Sunset“
+const ACCENTS = ['#ff7a45', '#ffd84d', '#4fd68c', '#3fd0e6', '#5b9bff', '#c08bff', '#ff6b8a'];
+const akzent = (s) => (ACCENTS.includes(s.accent) ? s.accent : ACCENTS[0]);
 
 let state = null;
 
@@ -44,7 +46,7 @@ function normalize(data) {
 
 function money(value) {
     if (state && state.settings.streamerMode) return '$ •••••';
-    return '$' + Number(value || 0).toLocaleString('de-DE');
+    return '$ ' + Number(value || 0).toLocaleString('de-DE');
 }
 
 function secret(value) {
@@ -102,7 +104,7 @@ function renderCharacter() {
     for (const key of Object.keys(names)) {
         if (!(key in c.licences)) continue;
         const has = c.licences[key] === true;
-        chips.appendChild(el('span', 'chip' + (has ? ' yes' : ''), `${has ? '✓' : '✕'} ${names[key]}`));
+        chips.appendChild(el('span', 'chip ' + (has ? 'yes' : 'nein'), names[key]));
     }
     if (!chips.children.length) chips.appendChild(el('span', 'chip', 'Keine Lizenzen'));
 }
@@ -121,7 +123,7 @@ function renderBills() {
     badge.classList.toggle('hidden', state.bills.length === 0);
 
     if (!state.bills.length) {
-        list.appendChild(el('div', 'empty', '✓ Alles bezahlt'));
+        list.appendChild(el('div', 'empty', 'Alles bezahlt – keine offenen Posten.'));
         return;
     }
 
@@ -136,19 +138,20 @@ function renderBills() {
         item.appendChild(main);
         item.appendChild(el('div', 'amount', money(bill.betrag)));
 
-        const pay = el('button', 'btn primary', 'Bezahlen');
+        const pay = el('button', 'btn', 'Bezahlen');
         pay.addEventListener('click', () => {
             confirmDialog(
                 `${bill.typ === 'bussgeld' ? 'Bußgeld' : 'Rechnung'} #${bill.id} bezahlen?`,
-                `${money(bill.betrag)} an ${bill.job}\n${bill.grund}`,
+                `${money(bill.betrag)} an ${bill.job} – wird vom Bankkonto abgebucht.\n${bill.grund}`,
                 async () => {
                     pay.disabled = true;
                     const res = await post('payBill', { id: bill.id });
                     if (!res || !res.ok) {
                         pay.disabled = false;
-                        infoDialog('Zahlung fehlgeschlagen', (res && res.error) || 'Unbekannter Fehler');
+                        infoDialog('Zahlung fehlgeschlagen', (res && res.error) || 'Die Zahlung ging nicht durch. Prüfe dein Bankkonto und versuche es erneut.');
                     }
                 },
+                `${money(bill.betrag)} bezahlen`,
             );
         });
         item.appendChild(pay);
@@ -248,7 +251,7 @@ $('thread-send').addEventListener('click', async () => {
         post('refresh');
     } else {
         feedback.className = 'hint error';
-        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen.';
+        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen. Bitte gleich noch einmal versuchen.';
     }
 });
 
@@ -261,7 +264,8 @@ function renderSettings() {
     const swatches = $('set-accent');
     swatches.replaceChildren();
     for (const color of ACCENTS) {
-        const sw = el('div', 'swatch' + (color === s.accent ? ' active' : ''));
+        const sw = el('button', 'swatch' + (color === akzent(s) ? ' active' : ''));
+        sw.setAttribute('aria-label', `Akzentfarbe ${color}`);
         sw.style.background = color;
         sw.addEventListener('click', () => saveSettings({ accent: color }));
         swatches.appendChild(sw);
@@ -281,8 +285,8 @@ function renderSettings() {
 
 function applySettings() {
     const s = state.settings;
-    document.documentElement.style.setProperty('--accent', s.accent);
-    document.documentElement.style.setProperty('--accent-soft', hexToRgba(s.accent, 0.18));
+    document.documentElement.style.setProperty('--accent', akzent(s));
+    document.documentElement.style.setProperty('--accent-soft', hexToRgba(akzent(s), 0.16));
     // Bei kleinen Auflösungen zusätzlich verkleinern, damit das Tablet immer ganz sichtbar ist
     const fit = Math.min(1, window.innerWidth / 1220, window.innerHeight / 780);
     document.documentElement.style.setProperty('--scale', (s.scale / 100) * fit);
@@ -309,11 +313,11 @@ async function saveSettings(changes) {
 
 let modalConfirm = null;
 
-function confirmDialog(title, text, onConfirm) {
+function confirmDialog(title, text, onConfirm, label) {
     $('modal-title').textContent = title;
     $('modal-text').textContent = text;
     $('modal-cancel').classList.remove('hidden');
-    $('modal-confirm').textContent = 'Bestätigen';
+    $('modal-confirm').textContent = label || 'Bestätigen';
     modalConfirm = onConfirm;
     $('modal').classList.remove('hidden');
 }
@@ -322,7 +326,7 @@ function infoDialog(title, text) {
     $('modal-title').textContent = title;
     $('modal-text').textContent = text;
     $('modal-cancel').classList.add('hidden');
-    $('modal-confirm').textContent = 'OK';
+    $('modal-confirm').textContent = 'Verstanden';
     modalConfirm = null;
     $('modal').classList.remove('hidden');
 }
@@ -344,6 +348,8 @@ $('modal-confirm').addEventListener('click', () => {
 // ---------------------------------------------------------------------------
 
 function switchTab(name) {
+    const knopf = document.querySelector(`.nav-item[data-tab="${name}"]`);
+    if (knopf) $('tab-title').textContent = name === 'rechnungen' ? 'Rechnungen & Bußgelder' : knopf.childNodes[1].textContent.trim();
     document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
     karteAktiv(name === 'karte');
@@ -397,7 +403,7 @@ $('report-send').addEventListener('click', async () => {
             : 'Gesendet. Gerade ist niemand vom Team online – wir melden uns.';
     } else {
         feedback.className = 'hint error';
-        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen.';
+        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen. Bitte gleich noch einmal versuchen.';
     }
 });
 

@@ -1,7 +1,8 @@
 // Karriere-Tablet: nur textContent, keine HTML-Strings aus Spieldaten.
 const resource = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_karriere';
 const $ = (id) => document.getElementById(id);
-let state = { data: null, tab: 'stellen', open: false };
+let state = { data: null, tab: 'stellen', open: false, titel: { stellen: 'Stellenmarkt', laufbahn: 'Meine Laufbahn', personal: 'Team & Personal' } };
+const FEHLER = 'Das hat nicht geklappt. Versuch es gleich noch einmal.';
 
 async function call(name, data) {
     try {
@@ -29,20 +30,48 @@ function btn(text, cls, fn) {
 function toast(text, kind) {
     if (!text) return;
     const t = el('div', 'toast ' + (kind || ''), text);
+    t.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+    // Fehler bleiben länger stehen und lassen sich wegklicken
+    if (kind === 'bad') t.addEventListener('click', () => t.remove());
     $('toasts').appendChild(t);
-    setTimeout(() => t.remove(), 4000);
+    setTimeout(() => t.remove(), kind === 'bad' ? 12000 : 4000);
 }
 
 function result([ok, msg]) {
-    toast(msg || (ok ? 'Erledigt.' : 'Nicht möglich.'), ok ? 'good' : 'bad');
+    toast(msg || (ok ? 'Erledigt.' : FEHLER), ok ? 'good' : 'bad');
     return ok;
+}
+
+// Unumkehrbares braucht einen zweiten Klick innerhalb von 3 s
+let scharf = null;
+function zweiterKlick(b, frage) {
+    if (scharf && scharf.b === b) { clearTimeout(scharf.t); scharf = null; return true; }
+    if (scharf) { scharf.b.textContent = scharf.text; scharf.b.classList.remove('armed'); clearTimeout(scharf.t); }
+    const text = b.textContent;
+    b.textContent = frage;
+    b.classList.add('armed');
+    scharf = { b, text, t: setTimeout(() => { b.textContent = text; b.classList.remove('armed'); scharf = null; }, 3000) };
+    return false;
+}
+
+const ICON = {
+    theorie: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 8h8M8 12h5"/>',
+    praxis: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+};
+function pruef(art, text) {
+    const d = el('div', 'pruef');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.innerHTML = ICON[art];
+    d.append(svg, el('span', '', text));
+    return d;
 }
 
 // ---------------------------------------------------------------- Dialog
 function modal(title, body, actions) {
     $('modal-title').textContent = title;
     $('modal-body').replaceChildren(...(Array.isArray(body) ? body : [body]));
-    $('modal-actions').replaceChildren(...actions, btn('Abbrechen', 'btn', closeModal));
+    $('modal-actions').replaceChildren(btn('Abbrechen', 'btn', closeModal), ...actions);
     $('modal').classList.remove('hidden');
 }
 function closeModal() { $('modal').classList.add('hidden'); }
@@ -65,14 +94,13 @@ function renderStellen(preselect) {
     const d = state.data;
     const grid = $('stellen');
     grid.replaceChildren();
-    d.stellen.forEach((s, i) => {
+    d.stellen.forEach((s) => {
         const card = el('div', 'job');
-        card.style.animationDelay = i * 0.04 + 's';
         card.append(el('div', 't', s.label), el('div', 'b', s.beruf), el('div', 'd', s.text));
         const row = el('div', 'row');
         row.append(el('span', 'tag ' + (s.offen ? 'good' : 'bad'), s.offen ? 'Bewerbungen offen' : 'Keine Stellen frei'));
         if (s.meinJob) row.append(el('span', 'tag', 'Dein Arbeitgeber'));
-        else row.append(btn('Bewerben', 'primary small', () => bewerben(s)));
+        else row.append(btn('Bewerben', 'btn', () => bewerben(s)));
         row.lastChild.disabled = !s.offen;
         card.append(row);
         grid.append(card);
@@ -90,7 +118,12 @@ function renderStellen(preselect) {
         const st = STATUS[b.status] || [b.status, ''];
         acts.append(el('span', 'tag ' + st[1], st[0]));
         if (b.status === 'offen' || b.status === 'gespraech') {
-            acts.append(btn('Zurückziehen', 'btn bad', async () => { await call('zurueckziehen', { id: b.id }); refresh(); }));
+            const z = btn('Zurückziehen', 'btn bad', async () => {
+                if (!zweiterKlick(z, 'Wirklich zurückziehen?')) return;
+                result(await call('zurueckziehen', { id: b.id }));
+                refresh();
+            });
+            acts.append(z);
         }
         it.append(left, acts);
         list.append(it);
@@ -121,19 +154,24 @@ function renderLaufbahn() {
     const lb = state.data.laufbahn;
     $('nav-laufbahn').classList.toggle('hidden', !lb);
     if (!lb) return;
-    $('lb-title').textContent = lb.label;
+    state.titel.laufbahn = lb.label;
+    if (state.tab === 'laufbahn') $('tab-title').textContent = lb.label;
     $('lb-sub').textContent = `Aktuell: ${lb.rangName} · ${lb.stunden} Dienststunden${lb.dienstImTablet ? (lb.imDienst ? ' · im Dienst' : ' · nicht im Dienst') : ''}`;
+    $('lb-dienst').replaceChildren();
     if (lb.dienstImTablet) {
-        const d = btn(lb.imDienst ? 'Dienst beenden' : 'Dienst beginnen', 'primary small', async () => { result(await call('dienst')); refresh(); });
-        d.style.marginTop = '12px';
-        $('lb-sub').append(document.createElement('br'), d);
+        const d = btn(lb.imDienst ? 'Dienst beenden' : 'Dienst beginnen', 'btn', async () => {
+            if (lb.imDienst && !zweiterKlick(d, 'Dienst wirklich beenden?')) return;
+            result(await call('dienst'));
+            refresh();
+        });
+        $('lb-dienst').append(d);
     }
 
     const ladder = $('lb-ladder');
     ladder.replaceChildren();
     (lb.leiter || []).forEach((name, i) => {
         const s = el('div', 'step' + (i < lb.rang ? ' done' : i === lb.rang ? ' now' : ''));
-        s.append(el('small', '', i < lb.rang ? '✓ geschafft' : i === lb.rang ? 'aktuell' : `Stufe ${i}`), document.createTextNode(name));
+        s.append(el('small', '', i < lb.rang ? 'geschafft' : i === lb.rang ? 'aktuell' : `Stufe ${i}`), document.createTextNode(name));
         ladder.append(s);
     });
 
@@ -148,7 +186,7 @@ function renderLaufbahn() {
         lb.anforderungen.forEach((r) => next.append(reqRow(r)));
         if (lb.theorie) {
             const row = el('div', 'row');
-            row.append(el('div', '', `📘 ${lb.theorie.label}`));
+            row.append(pruef('theorie', lb.theorie.label));
             if (lb.theorie.bestanden) row.append(el('span', 'tag good', `bestanden am ${lb.theorie.bestanden}`));
             else {
                 const b = btn(lb.cooldown > 0 ? `Neuer Versuch in ${Math.ceil(lb.cooldown / 60)} Min.` : 'Prüfung ablegen', 'primary small', startTheorie);
@@ -159,7 +197,7 @@ function renderLaufbahn() {
         }
         if (lb.praxis) {
             const row = el('div', 'row');
-            row.append(el('div', '', '🛠️ Praktische Prüfung'));
+            row.append(pruef('praxis', 'Praktische Prüfung'));
             row.append(lb.praxis.bestanden ? el('span', 'tag good', `bestanden am ${lb.praxis.bestanden} (${lb.praxis.pruefer})`)
                 : el('span', 'tag warn', `abgenommen von ${lb.praxis.prueferRang} oder höher`));
             next.append(row);
@@ -176,35 +214,37 @@ function renderLaufbahn() {
         const it = el('div', 'item');
         const left = el('div');
         left.append(el('div', 'n', x.rang), el('div', 'm', [x.theorie && `Theorie: ${x.theorie}`, x.praxis && `Praxis: ${x.praxis} (${x.pruefer})`].filter(Boolean).join(' · ')));
-        it.append(left, el('span', 'tag good', '✓'));
+        it.append(left, el('span', 'tag good', 'bestanden'));
         z.append(it);
     });
 }
 
 async function startTheorie() {
     const [ok, exam] = await call('theorieStart');
-    if (!ok) return toast(exam || 'Nicht möglich.', 'bad');
+    if (!ok) return toast(exam || 'Die Prüfung konnte nicht gestartet werden. Versuch es gleich noch einmal.', 'bad');
     const answers = {};
     const body = [el('p', 'hint', `${exam.fragen.length} Fragen, mindestens ${exam.required} richtig.`)];
     exam.fragen.forEach((q, i) => {
         const box = el('div', 'q');
         box.append(el('div', 'f', `${i + 1}. ${q.frage}`));
         q.optionen.forEach((o) => {
-            const opt = el('div', 'opt', o.text);
+            const opt = el('button', 'opt', o.text);
+            opt.setAttribute('aria-pressed', 'false');
             opt.addEventListener('click', () => {
                 answers[q.id] = o.wert;
-                box.querySelectorAll('.opt').forEach((x) => x.classList.remove('sel'));
+                box.querySelectorAll('.opt').forEach((x) => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
                 opt.classList.add('sel');
+                opt.setAttribute('aria-pressed', 'true');
             });
             box.append(opt);
         });
         body.push(box);
     });
-    modal(exam.label, body, [btn('Abgeben', 'primary small', async () => {
+    modal(exam.label, body, [btn('Prüfung abgeben', 'primary small', async () => {
         if (Object.keys(answers).length < exam.fragen.length) return toast('Bitte alle Fragen beantworten.', 'bad');
         const [done, res] = await call('theorieAbgeben', { antworten: answers });
         closeModal();
-        if (!done) return toast('Prüfung abgebrochen.', 'bad');
+        if (!done) return toast('Die Antworten kamen nicht an – die Prüfung wurde abgebrochen. Starte sie neu.', 'bad');
         toast(res.bestanden ? `Bestanden! ${res.richtig}/${res.gesamt} richtig.` : `Nicht bestanden: ${res.richtig}/${res.gesamt} (nötig ${res.required}).`, res.bestanden ? 'good' : 'bad');
         refresh();
     })]);
@@ -215,7 +255,8 @@ async function renderPersonal() {
     const [p] = await call('personal');
     $('nav-personal').classList.toggle('hidden', !p);
     if (!p || state.tab !== 'personal') return;
-    $('ps-title').textContent = `${p.label} – Team`;
+    state.titel.personal = `${p.label} – Team`;
+    $('tab-title').textContent = state.titel.personal;
     $('ps-bewerbungen-wrap').classList.toggle('hidden', !p.personal);
     $('ps-stelle-wrap').classList.toggle('hidden', !p.personal);
 
@@ -251,10 +292,10 @@ async function renderPersonal() {
         const it = el('div', 'item');
         const left = el('div');
         const f = m.fortschritt;
-        let info = `${m.rangName}${m.online ? ' · 🟢 online' : ''}`;
+        let info = `${m.rangName}${m.online ? ' · online' : ''}`;
         if (f && !f.max && !f.nurChef) {
             const req = f.anforderungen.map((r) => `${r.label} ${r.ist}/${r.soll}`).join(' · ');
-            const exams = [f.theorie && `Theorie ${f.theorie.bestanden ? '✓' : '✗'}`, f.praxis && `Praxis ${f.praxis.bestanden ? '✓' : '✗'}`].filter(Boolean).join(' · ');
+            const exams = [f.theorie && `Theorie ${f.theorie.bestanden ? 'bestanden' : 'offen'}`, f.praxis && `Praxis ${f.praxis.bestanden ? 'bestanden' : 'offen'}`].filter(Boolean).join(' · ');
             info += `\nNächster Rang ${f.zielName}: ${req}${exams ? ' · ' + exams : ''}`;
         }
         left.append(el('div', 'n', m.name + (m.ich ? ' (du)' : '')), el('div', 'm', info));
@@ -273,7 +314,11 @@ async function renderPersonal() {
             }));
         }
         if (m.befoerdern) {
-            acts.append(btn(`Befördern zu ${f.zielName}`, 'btn good', async () => { if (result(await call('befoerdern', { citizenid: m.citizenid }))) renderPersonal(); }));
+            const b = btn(`Befördern zu ${f.zielName}`, 'btn good', async () => {
+                if (!zweiterKlick(b, `${m.name} wirklich befördern?`)) return;
+                if (result(await call('befoerdern', { citizenid: m.citizenid }))) renderPersonal();
+            });
+            acts.append(b);
         }
         it.append(left, acts);
         ma.append(it);
@@ -289,12 +334,13 @@ function setTab(tab) {
     state.tab = tab;
     document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     ['stellen', 'laufbahn', 'personal'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== tab));
+    $('tab-title').textContent = state.titel[tab];
     if (tab === 'personal') renderPersonal();
 }
 
 function render(preselect) {
     const d = state.data;
-    $('me').replaceChildren(el('b', '', d.name), document.createElement('br'),
+    $('me').replaceChildren(el('b', '', d.name),
         document.createTextNode(d.laufbahn ? `${d.laufbahn.rangName} · ${d.laufbahn.label}` : 'Ohne Ausbildungsberuf'));
     renderStellen(preselect);
     renderLaufbahn();

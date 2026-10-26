@@ -4,17 +4,15 @@
     <meta charset="UTF-8">
     <title>Bank</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app" class="hidden">
         <div class="backdrop"></div>
-        <div class="blob b1"></div>
-        <div class="blob b2"></div>
 
         <!-- Geldautomat: Karte wird gelesen -->
-        <div id="card-reader" class="hidden">
+        <div id="card-reader" class="hidden" role="status">
             <div class="reader-slot"><div class="reader-card"><span class="chip"></span></div></div>
             <div class="reader-text">Karte wird gelesen …</div>
         </div>
@@ -22,14 +20,14 @@
         <main id="panel" class="panel">
             <aside class="side">
                 <div class="brand">
-                    <div class="logo"><span></span></div>
-                    <div>
-                        <div class="eyebrow" id="brand-eyebrow">Fleeca Bank</div>
-                        <div class="brand-title" id="brand-title">Bankschalter</div>
+                    <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
+                    <div class="brand-text">
+                        <div class="firm" id="brand-title">Bankschalter</div>
+                        <div class="device-name" id="brand-eyebrow">Fleeca Bank</div>
                     </div>
                 </div>
 
-                <div class="side-label">Konten</div>
+                <h2 class="side-title">Konten</h2>
                 <div id="accounts" class="accounts"></div>
 
                 <div class="wallet">
@@ -38,25 +36,25 @@
                     </div>
                     <div>
                         <div class="wallet-label">Bargeld dabei</div>
-                        <div class="wallet-amount" id="cash">$0</div>
+                        <div class="wallet-amount" id="cash">$ 0</div>
                     </div>
                 </div>
 
                 <button id="btn-manage" class="ghost">Konten verwalten</button>
-                <button id="btn-close" class="ghost close">Schließen <kbd>ESC</kbd></button>
             </aside>
 
             <section class="main">
-                <header class="hero">
-                    <div>
-                        <div class="eyebrow" id="acc-type">Privatkonto</div>
-                        <div class="acc-name" id="acc-name">–</div>
-                        <div class="acc-id" id="acc-id"></div>
+                <header class="topbar">
+                    <div class="acc-head">
+                        <h1 id="acc-name">–</h1>
+                        <div class="acc-line"><span class="tag" id="acc-type">Privatkonto</span><span class="mono" id="acc-id"></span><span class="tag bad hidden" id="frozen">Konto gesperrt</span></div>
                     </div>
-                    <div class="balance-box">
-                        <div class="eyebrow">Kontostand</div>
-                        <div class="balance" id="balance">$0</div>
-                        <div class="frozen hidden" id="frozen">Konto gesperrt</div>
+                    <div class="top-right">
+                        <div class="balance-box">
+                            <div class="kpi-label">Kontostand</div>
+                            <div class="balance" id="balance">$ 0</div>
+                        </div>
+                        <button id="btn-close" class="ghost">Schließen <kbd>ESC</kbd></button>
                     </div>
                 </header>
 
@@ -72,32 +70,31 @@
                     <form id="form" class="form" autocomplete="off">
                         <p class="hint" id="form-hint"></p>
 
-                        <label class="field recipient" id="field-recipient">
-                            <span>Empfänger</span>
+                        <div class="field recipient" id="field-recipient">
+                            <label for="in-recipient">Empfänger</label>
                             <div class="chips own" id="own-accounts"></div>
-                            <input id="in-recipient" maxlength="40" placeholder="Bürger-ID (z. B. ABC12345) oder Kontonummer">
-                        </label>
-
-                        <label class="field">
-                            <span>Betrag</span>
-                            <div class="amount-wrap">
-                                <b>$</b>
-                                <input id="in-amount" inputmode="numeric" maxlength="10" placeholder="0">
-                            </div>
-                        </label>
-
-                        <div class="chips" id="chips">
-                            <button type="button" data-v="100">100</button>
-                            <button type="button" data-v="500">500</button>
-                            <button type="button" data-v="1000">1.000</button>
-                            <button type="button" data-v="5000">5.000</button>
-                            <button type="button" data-v="all">Alles</button>
+                            <input id="in-recipient" class="mono-in" maxlength="40" placeholder="Bürger-ID (z. B. ABC12345) oder Kontonummer">
                         </div>
 
-                        <label class="field" id="field-comment">
-                            <span>Verwendungszweck <i>(optional)</i></span>
+                        <div class="field">
+                            <label for="in-amount">Betrag</label>
+                            <div class="amount-wrap">
+                                <b>$</b>
+                                <input id="in-amount" inputmode="numeric" maxlength="11" placeholder="0">
+                            </div>
+                            <div class="chips" id="chips">
+                                <button type="button" data-v="100">100</button>
+                                <button type="button" data-v="500">500</button>
+                                <button type="button" data-v="1000">1.000</button>
+                                <button type="button" data-v="5000">5.000</button>
+                                <button type="button" data-v="all">Alles</button>
+                            </div>
+                        </div>
+
+                        <div class="field" id="field-comment">
+                            <label for="in-comment">Verwendungszweck <i>(optional)</i></label>
                             <input id="in-comment" maxlength="120" placeholder="z. B. Miete März">
-                        </label>
+                        </div>
 
                         <button type="submit" class="primary" id="btn-submit">Einzahlen</button>
                     </form>
@@ -108,14 +105,24 @@
                     </div>
 
                     <div class="recent" id="recent">
-                        <div class="side-label">Letzte Buchungen</div>
+                        <h2 class="side-title">Letzte Buchungen</h2>
                         <div class="tx-list" id="tx-recent"></div>
+                    </div>
+                </div>
+
+                <!-- Bestätigung vor Überweisungen: nennt Betrag und Empfänger -->
+                <div class="sheet hidden" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+                    <div class="sheet-card">
+                        <h2 id="confirm-title">Überweisung prüfen</h2>
+                        <div class="confirm-sum" id="confirm-sum"></div>
+                        <dl class="confirm-rows" id="confirm-rows"></dl>
+                        <div class="actions"><button class="ghost" id="confirm-no">Zurück</button><button class="primary" id="confirm-yes">Jetzt überweisen</button></div>
                     </div>
                 </div>
             </section>
         </main>
 
-        <div id="toasts"></div>
+        <div id="toasts" aria-live="polite"></div>
     </div>
     <script src="app.js"></script>
 </body>

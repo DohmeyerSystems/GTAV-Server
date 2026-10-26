@@ -4,50 +4,45 @@
     <meta charset="UTF-8">
     <title>Dienst-Tablet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app" class="hidden">
         <div class="backdrop"></div>
-        <div class="blob b1"></div>
-        <div class="blob b2"></div>
         <div class="device">
             <div class="screen">
                 <nav class="side">
                     <div class="brand">
-                        <div class="logo"><span></span></div>
+                        <div class="logo"><svg viewBox="0 0 24 24" id="logo-icon"></svg></div>
                         <div>
-                            <div class="eyebrow" id="modul">Dienst-Tablet</div>
                             <div class="firm" id="firm">–</div>
+                            <div class="device-name" id="modul">Dienst-Tablet</div>
                         </div>
                     </div>
                     <div id="nav"></div>
                     <div class="me">
                         <div class="me-name" id="me-name">–</div>
                         <div class="me-rang" id="me-rang">–</div>
-                        <span class="chip" id="me-dienst">–</span>
+                        <button class="chip" id="me-dienst">–</button>
                     </div>
                 </nav>
                 <main class="main">
                     <header class="topbar">
-                        <div>
-                            <div class="eyebrow" id="tab-eyebrow">Dienst</div>
-                            <h1 id="tab-title">Übersicht</h1>
-                        </div>
+                        <h1 id="tab-title">Übersicht</h1>
                         <div class="top-right">
                             <span class="clock" id="clock">--:--</span>
-                            <button class="ghost" id="close"><kbd>Esc</kbd> Schließen</button>
+                            <button class="ghost" id="close">Schließen <kbd>ESC</kbd></button>
                         </div>
                     </header>
                     <section class="view active" id="view"></section>
-                    <div class="sheet hidden" id="sheet"><div class="sheet-card" id="sheet-card"></div></div>
+                    <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"><div class="sheet-card" id="sheet-card"></div></div>
                 </main>
             </div>
         </div>
     </div>
-    <div id="taxameter" class="hidden"><span>TAXAMETER</span><b id="tx-betrag">$0</b><small id="tx-info">0,0 km</small></div>
-    <div id="toasts"></div>
+    <div id="taxameter" class="hidden"><span>Taxameter</span><b id="tx-betrag">$0</b><small id="tx-info">0,0 km</small></div>
+    <div id="toasts" aria-live="polite"></div>
     <script src="app.js"></script>
 </body>
 </html>

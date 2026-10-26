@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "server-data/resources/[ds]/ds_bank/html/index.html"
+        ],
+        "createdAt": "2026-10-26T15:27:31.437Z",
+        "reason": "Claude: per test isolated to #card-reader > .reader-card, a drawn bank-card illustration in the ATM card reader, not a nested content card"
+      }
+    ]
+  }
+}

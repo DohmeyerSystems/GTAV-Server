@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fafaf9"/><stop offset="1" stop-color="#d6d3d1"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<ellipse cx="128" cy="180" rx="70" ry="26" fill="#d6d3d1"/><rect x="58" y="80" width="140" height="100" fill="url(#g)"/><ellipse cx="128" cy="80" rx="70" ry="26" fill="#fafaf9"/><ellipse cx="128" cy="80" rx="20" ry="8" fill="#a8a29e"/><path d="M58 96 q70 26 140 0" stroke="#d6d3d1" stroke-width="2" fill="none"/><path d="M58 114 q70 26 140 0" stroke="#d6d3d1" stroke-width="2" fill="none"/><path d="M58 132 q70 26 140 0" stroke="#d6d3d1" stroke-width="2" fill="none"/><path d="M58 150 q70 26 140 0" stroke="#d6d3d1" stroke-width="2" fill="none"/><path d="M58 168 q70 26 140 0" stroke="#d6d3d1" stroke-width="2" fill="none"/>
+<ellipse cx="128" cy="222" rx="82" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M54 56 v140 a74 26 0 0 0 148 0 v-140z" fill="#e9eef6" stroke="#5d6677" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M161.3 80.7 L161.3 220.7 a74 26 0 0 0 40.7 -24.7 V56z" fill="#c4cddc"/><ellipse cx="128" cy="56" rx="74" ry="26" fill="#ffffff" stroke="#5d6677" stroke-width="4" paint-order="stroke"/>
+<ellipse cx="128" cy="56" rx="26" ry="9" fill="#c4cddc" stroke="#5d6677" stroke-width="4" paint-order="stroke"/><ellipse cx="128" cy="56" rx="12" ry="4" fill="#7a8496"/>
+<path d="M56 108 q72 30 144 0 M56 146 q72 30 144 0" stroke="#c4cddc" stroke-width="4" fill="none"/>
+<path d="M150 176 q30 -6 50 -18 v34 q-16 16 -42 22z" fill="#ffffff" stroke="#5d6677" stroke-width="4" stroke-linejoin="round"/>
+<rect x="66" y="72" width="10" height="100" rx="5.0" fill="#fff" opacity=".4"/>
 </svg>

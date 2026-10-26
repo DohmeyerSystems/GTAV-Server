@@ -4,30 +4,22 @@
     <meta charset="UTF-8">
     <title>Spieler-Tablet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="tablet" class="hidden">
         <div class="backdrop"></div>
-        <div class="blob b1"></div>
-        <div class="blob b2"></div>
-        <div class="bezel">
+        <div class="device">
             <div class="screen">
-                <header class="topbar">
-                    <div class="brand">
-                        <span class="dot"></span>
-                        <span id="server-name">Server</span>
-                    </div>
-                    <div class="topbar-right">
-                        <span id="clock">--:--</span>
-                        <button class="icon-btn" id="btn-refresh" title="Aktualisieren">⟳</button>
-                        <button class="icon-btn" id="btn-close" title="Schließen (ESC)">✕</button>
-                    </div>
-                </header>
-
-                <div class="layout">
-                    <nav class="sidebar">
+                    <nav class="side">
+                        <div class="brand">
+                            <div class="logo"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></div>
+                            <div>
+                                <div class="firm" id="server-name">Server</div>
+                                <div class="device-name">Spieler-Tablet</div>
+                            </div>
+                        </div>
                         <button class="nav-item active" data-tab="charakter"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Charakter</button>
                         <button class="nav-item" data-tab="rechnungen"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>Rechnungen<span class="badge hidden" id="bill-badge">0</span></button>
                         <button class="nav-item" data-tab="karte"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Karte</button>
@@ -37,11 +29,22 @@
                         <div class="sidebar-footer">Spieler-Menü · OOC</div>
                     </nav>
 
-                    <main class="content">
+                    <main class="main">
+                    <header class="topbar">
+                        <h1 id="tab-title">Charakter</h1>
+                        <div class="top-right">
+                            <span class="clock" id="clock">--:--</span>
+                            <button class="icon-btn" id="btn-refresh" title="Aktualisieren" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+                            <button class="ghost" id="btn-close">Schließen <kbd>ESC</kbd></button>
+                        </div>
+                    </header>
+                    <div class="content">
                         <!-- Charakter -->
                         <section class="tab active" id="tab-charakter">
-                            <h1 id="char-name">–</h1>
-                            <p class="subtitle" id="char-sub">–</p>
+                            <div class="ident">
+                                <div class="ident-name" id="char-name">–</div>
+                                <p class="subtitle mono" id="char-sub">–</p>
+                            </div>
 
                             <div class="cards">
                                 <div class="card stat">
@@ -79,14 +82,12 @@
 
                         <!-- Rechnungen -->
                         <section class="tab" id="tab-rechnungen">
-                            <h1>Rechnungen &amp; Bußgelder</h1>
                             <p class="subtitle" id="bill-summary">–</p>
                             <div class="list" id="bill-list"></div>
                         </section>
 
                         <!-- Server & Support -->
                         <section class="tab" id="tab-server">
-                            <h1>Server &amp; Support</h1>
                             <p class="subtitle">Status der Stadt und direkter Draht zum Team</p>
                             <div class="cards">
                                 <div class="card stat">
@@ -128,7 +129,6 @@
 
                         <!-- Einstellungen -->
                         <section class="tab" id="tab-einstellungen">
-                            <h1>Einstellungen</h1>
                             <p class="subtitle">Werden nur auf deinem PC gespeichert</p>
                             <div class="grid-2">
                                 <div class="card">
@@ -154,20 +154,20 @@
                                 </div>
                             </div>
                         </section>
+                    </div>
                     </main>
-                </div>
             </div>
         </div>
     </div>
 
-    <div id="thread" class="modal hidden">
+    <div id="thread" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="thread-title">
         <div class="thread-box">
             <div class="thread-head">
                 <div>
                     <h2 id="thread-title"></h2>
                     <p class="meta" id="thread-meta"></p>
                 </div>
-                <button class="icon-btn" id="thread-close" title="Schließen">✕</button>
+                <button class="icon-btn" id="thread-close" title="Schließen" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="thread-messages" id="thread-messages"></div>
             <div class="thread-reply" id="thread-reply">
@@ -178,12 +178,12 @@
         </div>
     </div>
 
-    <div id="modal" class="modal hidden">
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-box">
             <h2 id="modal-title"></h2>
             <p id="modal-text"></p>
             <div class="modal-actions">
-                <button class="btn" id="modal-cancel">Abbrechen</button>
+                <button class="btn ghost" id="modal-cancel">Abbrechen</button>
                 <button class="btn primary" id="modal-confirm">Bestätigen</button>
             </div>
         </div>

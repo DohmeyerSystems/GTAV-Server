@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<rect x="70" y="60" width="116" height="150" rx="8" fill="#e0f2fe" opacity=".7" stroke="#93c5fd" stroke-width="3"/><rect x="70" y="60" width="116" height="16" fill="#3b82f6" opacity=".85"/><path d="M80 200 q48 -70 96 0z" fill="#f8fafc"/><path d="M96 196 q32 -40 64 0" fill="#e2e8f0"/>
+<ellipse cx="128" cy="226" rx="80" ry="10" fill="#000" opacity=".28"/>
+<g transform="rotate(-10 128 128)">
+<rect x="58" y="40" width="140" height="180" rx="12" fill="#a9d8ef" stroke="#2a5a73" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M178 40 h8 a12 12 0 0 1 12 12 v156 a12 12 0 0 1 -12 12 h-8z" fill="#6aa9c8"/>
+<path d="M58 66 v-14 a12 12 0 0 1 12 -12 h116 a12 12 0 0 1 12 12 v14z" fill="#3d7fe0" stroke="#10295a" stroke-width="4" stroke-linejoin="round"/>
+<path d="M64 78 h128" stroke="#6aa9c8" stroke-width="4" stroke-linecap="round"/>
+<path d="M64 208 q20 -54 66 -58 q42 4 62 58 a10 10 0 0 1 -10 8 h-108 a10 10 0 0 1 -10 -8z" fill="#ffffff" stroke="#5d6677" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M150 158 q28 14 42 50 a10 10 0 0 1 -10 8 h-20 q8 -30 -12 -58z" fill="#c4cddc"/>
+<rect x="70" y="88" width="10" height="70" rx="5.0" fill="#fff" opacity=".4"/>
+</g>
 </svg>

@@ -1,5 +1,5 @@
 diff --git a/web/index.html b/web/index.html
-index 3b2eaef..575fa8f 100644
+index 3b2eaef..3cd5d8e 100644
 --- a/web/index.html
 +++ b/web/index.html
 @@ -5,7 +5,7 @@
@@ -7,7 +7,7 @@ index 3b2eaef..575fa8f 100644
      <link rel="preconnect" href="https://fonts.googleapis.com" />
      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 -    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
-+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
++    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
      <title>Ox Inventory</title>
    </head>
    <body>
@@ -169,10 +169,72 @@ index 0000000..5fdcc98
 +};
 +
 +export default BodyPanel;
+diff --git a/web/src/components/inventory/InventoryGrid.tsx b/web/src/components/inventory/InventoryGrid.tsx
+index 76d976b..8d0e1a9 100644
+--- a/web/src/components/inventory/InventoryGrid.tsx
++++ b/web/src/components/inventory/InventoryGrid.tsx
+@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import { Inventory } from '../../typings';
+ import WeightBar from '../utils/WeightBar';
+ import InventorySlot from './InventorySlot';
+-import { getTotalWeight } from '../../helpers';
++import { formatWeight, getTotalWeight } from '../../helpers';
+ import { useAppSelector } from '../../store';
+ import { useIntersection } from '../../hooks/useIntersection';
+ 
+@@ -31,7 +31,7 @@ const InventoryGrid: React.FC<{ inventory: Inventory }> = ({ inventory }) => {
+             <p>{inventory.label}</p>
+             {inventory.maxWeight && (
+               <p>
+-                {weight / 1000}/{inventory.maxWeight / 1000}kg
++                {(weight / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} / {formatWeight(inventory.maxWeight)}
+               </p>
+             )}
+           </div>
+diff --git a/web/src/components/inventory/InventoryHotbar.tsx b/web/src/components/inventory/InventoryHotbar.tsx
+index 21ea9b5..bab635d 100644
+--- a/web/src/components/inventory/InventoryHotbar.tsx
++++ b/web/src/components/inventory/InventoryHotbar.tsx
+@@ -1,5 +1,5 @@
+ import React, { useState } from 'react';
+-import { getItemUrl, isSlotWithItem } from '../../helpers';
++import { formatCount, formatWeight, getItemUrl, isSlotWithItem } from '../../helpers';
+ import useNuiEvent from '../../hooks/useNuiEvent';
+ import { Items } from '../../store/items';
+ import WeightBar from '../utils/WeightBar';
+@@ -41,17 +41,9 @@ const InventoryHotbar: React.FC = () => {
+                   <div className="inventory-slot-number">{item.slot}</div>
+                   <div className="item-slot-info-wrapper">
+                     <p>
+-                      {item.weight > 0
+-                        ? item.weight >= 1000
+-                          ? `${(item.weight / 1000).toLocaleString('en-us', {
+-                              minimumFractionDigits: 2,
+-                            })}kg `
+-                          : `${item.weight.toLocaleString('en-us', {
+-                              minimumFractionDigits: 0,
+-                            })}g `
+-                        : ''}
++                      {item.weight > 0 ? formatWeight(item.weight) : ''}
+                     </p>
+-                    <p>{item.count ? item.count.toLocaleString('en-us') + `x` : ''}</p>
++                    <p>{item.count ? formatCount(item.count) : ''}</p>
+                   </div>
+                 </div>
+                 <div>
 diff --git a/web/src/components/inventory/InventorySlot.tsx b/web/src/components/inventory/InventorySlot.tsx
-index c548c20..bbaa623 100644
+index c548c20..8065807 100644
 --- a/web/src/components/inventory/InventorySlot.tsx
 +++ b/web/src/components/inventory/InventorySlot.tsx
+@@ -6,7 +6,7 @@ import WeightBar from '../utils/WeightBar';
+ import { onDrop } from '../../dnd/onDrop';
+ import { onBuy } from '../../dnd/onBuy';
+ import { Items } from '../../store/items';
+-import { canCraftItem, canPurchaseItem, getItemUrl, isSlotWithItem } from '../../helpers';
++import { canCraftItem, canPurchaseItem, formatCount, formatWeight, getItemUrl, isSlotWithItem } from '../../helpers';
+ import { onUse } from '../../dnd/onUse';
+ import { Locale } from '../../store/locale';
+ import { onCraft } from '../../dnd/onCraft';
 @@ -15,6 +15,7 @@ import { ItemsPayload } from '../../reducers/refreshSlots';
  import { closeTooltip, openTooltip } from '../../store/tooltip';
  import { openContextMenu } from '../../store/contextMenu';
@@ -199,6 +261,57 @@ index c548c20..bbaa623 100644
      if (inventoryType !== 'player' || !isSlotWithItem(item)) return;
  
      dispatch(openContextMenu({ item, coords: { x: event.clientX, y: event.clientY } }));
+@@ -162,17 +174,9 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
+             {inventoryType === 'player' && item.slot <= 5 && <div className="inventory-slot-number">{item.slot}</div>}
+             <div className="item-slot-info-wrapper">
+               <p>
+-                {item.weight > 0
+-                  ? item.weight >= 1000
+-                    ? `${(item.weight / 1000).toLocaleString('en-us', {
+-                        minimumFractionDigits: 2,
+-                      })}kg `
+-                    : `${item.weight.toLocaleString('en-us', {
+-                        minimumFractionDigits: 0,
+-                      })}g `
+-                  : ''}
++                {item.weight > 0 ? formatWeight(item.weight) : ''}
+               </p>
+-              <p>{item.count ? item.count.toLocaleString('en-us') + `x` : ''}</p>
++              <p>{item.count ? formatCount(item.count) : ''}</p>
+             </div>
+           </div>
+           <div>
+@@ -194,7 +198,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
+                         transform: 'translateZ(0)',
+                       }}
+                     />
+-                    <p>{item.price.toLocaleString('en-us')}</p>
++                    <p>{item.price.toLocaleString('de-DE')}</p>
+                   </div>
+                 ) : (
+                   <>
+@@ -205,7 +209,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
+                       >
+                         <p>
+                           {Locale.$ || '$'}
+-                          {item.price.toLocaleString('en-us')}
++                          {item.price.toLocaleString('de-DE')}
+                         </p>
+                       </div>
+                     )}
+diff --git a/web/src/components/inventory/SlotTooltip.tsx b/web/src/components/inventory/SlotTooltip.tsx
+index d933d2b..cf5a214 100644
+--- a/web/src/components/inventory/SlotTooltip.tsx
++++ b/web/src/components/inventory/SlotTooltip.tsx
+@@ -104,7 +104,7 @@ const SlotTooltip: React.ForwardRefRenderFunction<
+                       <img src={item ? getItemUrl(item) : 'none'} alt="item-image" />
+                       <p>
+                         {count >= 1
+-                          ? `${count}x ${Items[item]?.label || item}`
++                          ? `${count}× ${Items[item]?.label || item}`
+                           : count === 0
+                             ? `${Items[item]?.label || item}`
+                             : count < 1 && `${count * 100}% ${Items[item]?.label || item}`}
 diff --git a/web/src/components/inventory/index.tsx b/web/src/components/inventory/index.tsx
 index b2226b1..fe050e6 100644
 --- a/web/src/components/inventory/index.tsx
@@ -265,8 +378,21 @@ index b2226b1..fe050e6 100644
            <Tooltip />
            <InventoryContext />
          </div>
+diff --git a/web/src/components/utils/ItemNotifications.tsx b/web/src/components/utils/ItemNotifications.tsx
+index b25318b..5fe1c75 100644
+--- a/web/src/components/utils/ItemNotifications.tsx
++++ b/web/src/components/utils/ItemNotifications.tsx
+@@ -70,7 +70,7 @@ export const ItemNotificationsProvider = ({ children }: { children: React.ReactN
+   };
+ 
+   useNuiEvent<[item: SlotWithItem, text: string, count?: number]>('itemNotify', ([item, text, count]) => {
+-    add({ item: item, text: count ? `${Locale[text]} ${count}x` : `${Locale[text]}` });
++    add({ item: item, text: count ? `${Locale[text]} ${count}×` : `${Locale[text]}` });
+   });
+ 
+   return (
 diff --git a/web/src/helpers/index.ts b/web/src/helpers/index.ts
-index ebea7f6..3029055 100644
+index ebea7f6..fe22931 100644
 --- a/web/src/helpers/index.ts
 +++ b/web/src/helpers/index.ts
 @@ -97,16 +97,24 @@ export const getTargetInventory = (
@@ -303,8 +429,19 @@ index ebea7f6..3029055 100644
  
  export const itemDurability = (metadata: any, curTime: number) => {
    // sorry dunak
+@@ -160,3 +168,10 @@ export const getItemUrl = (item: string | SlotWithItem) => {
+ 
+   return itemData.image;
+ };
++
++// [ds] Zahlen im deutschen Format des Design Systems: „1,2 kg“, „190 g“, „4×“, „8.400“
++export const formatWeight = (grams: number) =>
++  grams >= 1000
++    ? `${(grams / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} kg`
++    : `${grams.toLocaleString('de-DE')} g`;
++export const formatCount = (n: number) => `${n.toLocaleString('de-DE')}×`;
 diff --git a/web/src/index.scss b/web/src/index.scss
-index c19acc2..3ff9318 100644
+index c19acc2..f7a228a 100644
 --- a/web/src/index.scss
 +++ b/web/src/index.scss
 @@ -9,7 +9,7 @@ $secondaryColorDark: rgba(12, 12, 12, 0.8);
@@ -316,176 +453,193 @@ index c19acc2..3ff9318 100644
  $gridGap: 2px;
  $containerSize: calc(#{$gridRows} * #{$gridSize + 0.22vh} + #{$gridRows} * #{$gridGap});
  
-@@ -562,3 +562,169 @@ body.inv-dragging {
+@@ -562,3 +562,186 @@ body.inv-dragging {
    transform: translateY(200px);
    transition: all 200ms;
  }
 +
 +// =============================================================================
-+// [ds] Glass & Motion – eigenes Inventar-Design (überschreibt die Standardstile oben)
++// [ds] Design System „GTAV Server UI“ – Inventar (überschreibt die Standardstile oben)
++// Fenster als Gerät (Fläche + Lichtkante), Slots als helle Glas-Kacheln, Akzent Sunset
 +// =============================================================================
-+$a1: #7c5cff;
-+$a2: #22d3ee;
-+$a3: #ff5c8a;
-+$glass: rgba(255, 255, 255, 0.06);
-+$glass2: rgba(255, 255, 255, 0.11);
-+$stroke: rgba(255, 255, 255, 0.14);
-+$card: linear-gradient(150deg, rgba(30, 24, 66, 0.93), rgba(10, 14, 32, 0.96));
++$bg: #090b10;
++$s1: #10131a;
++$s2: #171b24;
++$s3: #202533;
++$s4: #2a3040;
++$line: #272d3b;
++$lineStrong: #6b778f;
++$ink: #eef1f6;
++$inkMuted: #a6aebd;
++$inkSubtle: #8a93a5;
++$accent: #ff7a45;
++$onAccent: #1b0d05;
++$focus: #ffc56b;
++$success: #3ddc97;
++$warning: #ffc145;
++$danger: #ff6b78;
 +$dsFont: 'Outfit', 'Roboto', 'Segoe UI', sans-serif;
-+$radius: 1.6vh;
++$dsMono: 'JetBrains Mono', Consolas, monospace;
++$edge: #2b3242; // Rand der Gerätefläche
++$lightEdge: inset 0 1px 0 rgba(255, 255, 255, 0.07); // Lichtkante oben
++$deviceShadow: 0 2.2vh 5.5vh rgba(0, 0, 0, 0.55);
++$tile: rgba(255, 255, 255, 0.06);
++$tileEdge: rgba(255, 255, 255, 0.09);
 +
 +@keyframes ds-fade { from { opacity: 0; } }
-+@keyframes ds-float { 50% { transform: translate(4vw, 3vw); } }
-+@keyframes ds-rise { from { opacity: 0; transform: translateY(2.5vh) scale(0.98); } }
-+@keyframes ds-glow { 50% { box-shadow: 0 0 0 1px rgba($a2, 0.55), 0 0 2vh rgba($a2, 0.35); } }
++@keyframes ds-rise { from { opacity: 0; transform: translateY(2.2vh); } }
 +
 +body, p, .app-wrapper { font-family: $dsFont; }
 +
 +.inventory-wrapper {
-+  gap: 1.8vh;
++  gap: 1.6vh;
 +  position: relative;
-+  // Hintergrund wie in der Bank (ds_bank): dunkler Verlauf + violetter und cyaner Lichtschein
++  // Abdunklung des Spielbilds (bg, 75 %)
 +  &::before {
 +    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-+    background: radial-gradient(ellipse at center, rgba(10, 8, 30, 0.55), rgba(4, 3, 14, 0.85));
-+    animation: ds-fade 0.4s both;
-+  }
-+  &::after {
-+    content: ''; position: fixed; inset: -20vw; z-index: -1; pointer-events: none;
-+    background:
-+      radial-gradient(19vw 19vw at calc(20vw + 27vw) calc(20vw + 7vw), $a1, transparent 100%),
-+      radial-gradient(19vw 19vw at calc(100% - 20vw - 25vw) calc(100% - 20vw - 3vw), $a2, transparent 100%);
-+    filter: blur(90px); opacity: 0.28; mix-blend-mode: screen;
-+    animation: ds-float 20s ease-in-out infinite;
++    background: rgba($bg, 0.72);
++    animation: ds-fade 0.32s both;
 +  }
 +}
 +
 +// Karten (Taschen, Kofferraum, Boden, Läden …)
 +.inventory-grid-wrapper {
-+  padding: 1.6vh; gap: 1.2vh;
-+  background: $card; border: 1px solid $stroke; border-radius: 2.4vh;
-+  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-+  animation: ds-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
++  padding: 1.5vh; gap: 1.1vh;
++  background: $s2; border: 1px solid $edge; border-radius: 1.5vh;
++  box-shadow: $deviceShadow, $lightEdge;
++  animation: ds-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 +}
 +.inventory-grid-header-wrapper {
-+  align-items: baseline; margin-bottom: 0.8vh;
-+  p { font-size: 1.9vh; font-weight: 800; color: #fff; letter-spacing: 0.02em; }
-+  p:last-child { font-size: 1.35vh; font-weight: 500; color: rgba(244, 246, 251, 0.6); }
++  align-items: baseline; padding-bottom: 1vh; margin-bottom: 0.2vh; border-bottom: 1px solid $line;
++  p { font-size: 1.85vh; font-weight: 700; color: $ink; }
++  p:last-child { font-size: 1.3vh; font-weight: 500; color: $inkMuted; font-variant-numeric: tabular-nums; }
 +}
 +.weight-bar {
-+  height: 0.7vh; border: none; border-radius: 1vh; background: rgba(255, 255, 255, 0.08);
-+  > div { border-radius: 1vh; transition: width 0.5s, background-color 0.5s; } // Farbe (grün → rot) kommt aus der Füllmenge
++  // Segmentierte Anzeige (10 Felder) wie an einem Messgerät
++  height: 0.75vh; border: none; border-radius: 0.3vh; background: transparent;
++  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
++  mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
++  box-shadow: inset 0 0 0 100vh $s1;
++  > div { transition: width 0.4s, background-color 0.4s; } // Farbe (grün → rot) kommt aus der Füllmenge
 +}
-+.inventory-grid-container { gap: 0.6vh; padding: 0.2vh; }
++.inventory-grid-container { gap: 0.75vh; padding: 0.1vh; }
 +
 +// Slots
 +.inventory-slot {
-+  background-color: $glass; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.2vh;
-+  overflow: hidden; color: #e9ebf5; background-size: 6.4vh;
-+  transition: background-color 150ms, border-color 150ms, transform 150ms, box-shadow 150ms;
-+  &:hover { background-color: $glass2; border-color: rgba($a2, 0.6); transform: translateY(-0.2vh); box-shadow: 0 1vh 2.4vh rgba(0, 0, 0, 0.35); }
++  // Glas-Kachel: hell und halbtransparent auf der dunklen Gerätefläche, Icon größer
++  background-color: $tile; border: 1px solid $tileEdge; border-radius: 1.3vh;
++  overflow: hidden; color: $ink; background-size: 6.6vh; background-position: 50% 44%;
++  transition: background-color 120ms, border-color 120ms, box-shadow 120ms;
++  &:hover { background-color: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.18); }
 +}
-+.inventory-slot-label-box {
-+  background: linear-gradient(0deg, rgba(8, 6, 24, 0.9), rgba(8, 6, 24, 0.55));
-+  border-top: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0;
-+}
-+.inventory-slot-label-text { font-family: $dsFont; text-transform: none; font-size: 1.2vh; font-weight: 500; color: #f4f6fb; padding: 0.35vh 0.5vh; }
++// Leere Fächer treten zurück
++.inventory-slot[style*='url("none")'] { background-color: rgba(255, 255, 255, 0.025); border-color: rgba(255, 255, 255, 0.05); }
++.inventory-slot-label-box { background: transparent; border-top: none; border-radius: 0; }
++.inventory-slot-label-text { font-family: $dsFont; text-transform: none; font-size: 1.2vh; font-weight: 500; color: $ink; padding: 0.3vh 0.5vh 0.45vh; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
 +.inventory-slot-number {
-+  background: linear-gradient(120deg, $a1, $a3); color: #fff; font-weight: 600; height: auto; font-size: 1.1vh;
-+  padding: 0.2vh 0.6vh; border-radius: 0 0 1vh 0;
++  background: rgba(255, 255, 255, 0.14); color: $ink; font-weight: 700; height: auto; font-size: 1.15vh;
++  padding: 0.1vh 0.6vh; margin: 0.45vh 0 0 0.45vh; border-radius: 0.6vh;
 +}
-+.item-slot-info-wrapper p, .item-slot-wrapper p { font-size: 1.15vh; color: rgba(244, 246, 251, 0.8); }
-+.item-slot-price-wrapper p, .item-slot-currency-wrapper p { color: #3ee08f; font-weight: 600; font-size: 1.4vh; }
-+.durability-bar { height: 0.35vh; background: rgba(0, 0, 0, 0.45); }
++.item-slot-info-wrapper p, .item-slot-wrapper p { font-size: 1.15vh; font-weight: 600; color: $ink; font-variant-numeric: tabular-nums; }
++.item-slot-info-wrapper p:first-child { font-weight: 500; color: rgba($ink, 0.62); } // Gewicht leiser als Anzahl
++.inventory-slot:focus-visible, .hotbar-item-slot:focus-visible { outline: none; box-shadow: 0 0 0 2px $s2, 0 0 0 4px $focus; }
++.item-slot-price-wrapper p, .item-slot-currency-wrapper p { color: $success; font-weight: 600; font-size: 1.35vh; text-shadow: none; }
++.durability-bar { height: 0.3vh; background: rgba(0, 0, 0, 0.35); }
 +
 +// Steuerung (Menge, Benutzen, Geben, Schließen)
 +.inventory-control .inventory-control-wrapper {
-+  padding: 2vh 1.6vh; gap: 1.2vh; border-radius: 2.4vh;
-+  background: $card; border: 1px solid $stroke;
-+  animation: ds-rise 0.5s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
++  padding: 1.8vh 1.5vh; gap: 1vh; border-radius: 1.5vh;
++  background: $s2; border: 1px solid $edge; box-shadow: $deviceShadow, $lightEdge;
++  animation: ds-rise 0.32s 0.04s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 +}
 +.inventory-control .inventory-control-input {
-+  width: 12vh; border-radius: 1.2vh; background: rgba(0, 0, 0, 0.3); border: 1px solid $stroke;
-+  font-family: $dsFont; font-size: 2vh; font-weight: 800; padding: 1.2vh 0.8vh;
-+  &:focus-within { border-color: $a2; box-shadow: 0 0 0 0.3vh rgba($a2, 0.18); background: rgba(0, 0, 0, 0.4); }
++  width: 12vh; border-radius: 0.95vh; background: $s1; border: 1px solid $lineStrong; color: $ink; box-shadow: inset 0 0.2vh 0.6vh rgba(0, 0, 0, 0.55);
++  font-family: $dsMono; font-size: 1.9vh; font-weight: 600; padding: 1.1vh 0.8vh;
++  &:focus-within { border-color: $focus; box-shadow: 0 0 0 1px $focus; background: $s3; }
 +}
 +.inventory-control .inventory-control-button {
-+  font-family: $dsFont; font-weight: 600; text-transform: none; font-size: 1.5vh; letter-spacing: 0.03em;
-+  border-radius: 1.2vh; padding: 1.2vh 1vh; background: $glass2; border: 1px solid $stroke;
-+  &:hover { background: linear-gradient(120deg, $a1, $a3); border-color: transparent; box-shadow: 0 1vh 2.4vh rgba($a1, 0.35); }
++  // Taste mit Hub
++  font-family: $dsFont; font-weight: 600; text-transform: none; font-size: 1.45vh;
++  border-radius: 0.95vh; padding: 1.1vh 1vh; background: #232838; border: 1px solid #333a4c; color: $ink;
++  box-shadow: 0 0.3vh 0 #0b0d12, $lightEdge;
++  &:hover { background: $s4; }
++  &:active { transform: translateY(0.2vh); box-shadow: 0 0.1vh 0 #0b0d12, $lightEdge; }
++  &:focus-visible { outline: none; box-shadow: 0 0 0 2px $s2, 0 0 0 4px $focus; }
++}
++
++.inventory-control .inventory-control-input + .inventory-control-button {
++  background: $accent; border-color: #ff9466; color: $onAccent; box-shadow: 0 0.3vh 0 #a3461f, inset 0 1px 0 rgba(255, 255, 255, 0.35);
++  &:hover { background: #ff9466; }
 +}
 +
 +// Tooltip & Kontextmenü
 +.tooltip-wrapper, .context-menu-list {
-+  background: linear-gradient(150deg, rgba(34, 26, 74, 0.96), rgba(12, 16, 36, 0.96));
-+  border: 1px solid $stroke; border-radius: 1.4vh; color: #e9ebf5; font-family: $dsFont;
-+  box-shadow: 0 2vh 5vh rgba(0, 0, 0, 0.5);
++  background: $s2; border: 1px solid $edge; border-radius: 1.3vh; color: $ink; font-family: $dsFont;
++  box-shadow: 0 1.5vh 4vh rgba(0, 0, 0, 0.45), $lightEdge;
 +}
-+.tooltip-wrapper { padding: 1.2vh; .divider { background: linear-gradient(90deg, $a1, $a2); height: 2px; border-radius: 2px; margin: 0.4vh 0; } }
-+.tooltip-header-wrapper p { font-weight: 800; font-size: 1.7vh; color: #fff; }
-+.context-menu-item { border-radius: 1vh; color: #e9ebf5; font-family: $dsFont; &:hover { background: $glass2; } }
++.tooltip-wrapper { padding: 1.2vh; .divider { background: $line; height: 1px; margin: 0.5vh 0; } p { color: $inkMuted; } }
++.tooltip-header-wrapper p { font-weight: 600; font-size: 1.6vh; color: $ink; }
++.context-menu-item { border-radius: 0.8vh; color: $ink; font-family: $dsFont; &:hover { background: $s3; } }
 +
 +// Hotbar und Item-Meldungen
-+.hotbar-container { gap: 0.8vh; bottom: 2.4vh; }
++.hotbar-container { gap: 0.7vh; bottom: 2.4vh; }
 +.hotbar-item-slot, .item-notification-item-box {
-+  background-color: rgba(14, 12, 34, 0.9); border: 1px solid $stroke; border-radius: 1.4vh;
++  background-color: rgba($s2, 0.94); border: 1px solid $edge; border-radius: 1.3vh; background-size: 6.6vh;
 +  box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.45);
 +}
-+.item-notification-container { gap: 0.8vh; }
-+.item-notification-action-box { background: linear-gradient(120deg, $a1, $a3); color: #fff; border-radius: 1vh 1vh 0 0; p { font-weight: 600; text-transform: none; } }
++.item-notification-container { gap: 0.7vh; }
++.item-notification-action-box { background: $accent; color: $onAccent; border-radius: 1vh 1vh 0 0; p { font-weight: 600; text-transform: none; } }
 +
 +// Dialoge (Tastenhilfe) und Info-Knopf
-+.useful-controls-dialog { background: linear-gradient(150deg, rgba(34, 26, 74, 0.97), rgba(12, 16, 36, 0.97)); border: 1px solid $stroke; border-radius: 2vh; color: #e9ebf5; font-family: $dsFont; }
-+.useful-controls-button { border-radius: 1.4vh !important; background: $card !important; border: 1px solid $stroke !important; &:hover { background: linear-gradient(120deg, $a1, $a3) !important; } }
++.useful-controls-dialog { background: $s2; border: 1px solid $line; border-radius: 1.3vh; color: $ink; font-family: $dsFont; }
++.useful-controls-button { border-radius: 1.1vh !important; background: $s2 !important; border: 1px solid $line !important; &:hover { background: $s3 !important; } }
 +
 +// Ziehen
-+.item-drag-preview { filter: drop-shadow(0 1vh 1.6vh rgba($a1, 0.55)); }
++.item-drag-preview { filter: drop-shadow(0 1vh 1.4vh rgba(0, 0, 0, 0.5)); }
 +
 +// [ds_koerper] Körper-Panel
 +.ds-body {
 +  width: 36vh; height: calc(#{$containerSize} + 6vh); display: flex; flex-direction: column; gap: 1vh;
-+  padding: 1.6vh; border-radius: 2.4vh; background: $card; border: 1px solid $stroke;
-+  box-shadow: 0 3vh 8vh rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-+  animation: ds-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-+  color: #e9ebf5; font-family: $dsFont; font-size: 1.35vh;
-+  .ds-head { display: flex; justify-content: space-between; align-items: baseline;
-+    span:first-child { font-size: 1.9vh; font-weight: 800; color: #fff; }
-+    span:last-child { font-size: 1.35vh; color: rgba(244, 246, 251, 0.65); }
-+    .warn { color: #ff6b7b !important; font-weight: 600; } }
++  padding: 1.5vh; border-radius: 1.5vh; background: $s2; border: 1px solid $edge;
++  box-shadow: $deviceShadow, $lightEdge;
++  animation: ds-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
++  color: $ink; font-family: $dsFont; font-size: 1.3vh;
++  .ds-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 1vh; border-bottom: 1px solid $line;
++    span:first-child { font-size: 1.85vh; font-weight: 700; color: $ink; }
++    span:last-child { font-size: 1.3vh; color: $inkMuted; }
++    .warn { color: $danger !important; font-weight: 600; } }
 +  .ds-main { display: grid; grid-template-columns: 1fr 15vh 1fr; gap: 0.8vh; flex: 1; min-height: 0; align-items: center; }
 +  .ds-col { display: flex; flex-direction: column; gap: 0.5vh; }
-+  .ds-kl { background: $glass; padding: 0.6vh 0.8vh; cursor: pointer; border-radius: 1vh; border: 1px solid rgba(255, 255, 255, 0.06); transition: 150ms;
-+    .n { display: block; color: #fff; font-size: 1.2vh; font-weight: 500; } .s { font-size: 1vh; color: rgba(244, 246, 251, 0.5); }
-+    &.an { border-color: rgba(62, 224, 143, 0.45); .s { color: #3ee08f; } }
-+    &:hover { background: $glass2; border-color: rgba($a2, 0.6); }
-+    &.over { background: rgba($a2, 0.2); animation: ds-glow 1s infinite; } }
-+  .ds-svg { width: 100%; height: 100%; max-height: 40vh; filter: drop-shadow(0 1.5vh 2.5vh rgba(0, 0, 0, 0.45)); }
-+  .ds-neck { fill: rgba(255, 255, 255, 0.12); }
-+  .ds-zone { fill: rgba(255, 255, 255, 0.1); stroke: rgba(255, 255, 255, 0.25); stroke-width: 1.2; cursor: pointer; transition: fill 200ms, stroke 200ms;
-+    &:hover, &.over { stroke: $a2; stroke-width: 2.4; fill: rgba($a2, 0.18); } &.sel { stroke: #fff; stroke-width: 2.4; }
-+    &.s1 { fill: rgba(255, 209, 102, 0.6); } &.s2 { fill: rgba(255, 159, 67, 0.7); } &.s3 { fill: rgba(255, 77, 94, 0.8); }
++  .ds-kl { background: $tile; padding: 0.6vh 0.8vh; cursor: pointer; border-radius: 0.9vh; border: 1px solid $tileEdge; transition: 120ms;
++    .n { display: block; color: $ink; font-size: 1.2vh; font-weight: 500; } .s { font-size: 1.15vh; color: $inkSubtle; }
++    &.an { .s { color: $success; } .s::before { content: '✓ '; } }
++    &:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.18); }
++    &.over { background: rgba($accent, 0.16); border-color: $accent; } }
++  .ds-svg { width: 100%; height: 100%; max-height: 40vh; }
++  .ds-neck { fill: $s4; }
++  .ds-zone { fill: $s4; stroke: $lineStrong; stroke-width: 1.2; cursor: pointer; transition: fill 120ms, stroke 120ms;
++    &:hover, &.over { stroke: $accent; stroke-width: 2.4; fill: rgba($accent, 0.18); } &.sel { stroke: $ink; stroke-width: 2.4; }
++    &.s1 { fill: rgba($warning, 0.55); } &.s2 { fill: rgba(#ff8f3a, 0.7); } &.s3 { fill: rgba($danger, 0.8); }
 +    &.blutet { animation: ds-bleed 1.4s ease-in-out infinite; } }
-+  .ds-info { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 1.2vh; padding: 1vh; max-height: 16vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7vh; }
-+  .ds-zt { color: #fff; font-weight: 600; }
-+  .ds-empty { color: rgba(244, 246, 251, 0.55); font-size: 1.15vh; }
-+  .ds-inj { border-left: 0.3vh solid #ffd166; padding-left: 0.7vh; &.s2 { border-color: #ff9f43; } &.s3 { border-color: #ff4d5e; }
++  .ds-info { background: $s1; border: 1px solid $line; box-shadow: inset 0 0.2vh 0.6vh rgba(0, 0, 0, 0.5); border-radius: 0.95vh; padding: 1vh; max-height: 16vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7vh; }
++  .ds-zt { color: $ink; font-weight: 600; }
++  .ds-empty { color: $inkMuted; font-size: 1.15vh; }
++  .ds-inj { padding-left: 1.4vh; position: relative;
++    &::before { content: ''; position: absolute; left: 0; top: 0.45vh; width: 0.8vh; height: 0.8vh; border-radius: 50%; background: $warning; }
++    &.s2::before { background: #ff8f3a; } &.s3::before { background: $danger; }
 +    .t { font-size: 1.2vh; margin-bottom: 0.4vh; } }
 +  .acts { display: flex; flex-wrap: wrap; gap: 0.5vh; }
-+  .acts button { font-family: $dsFont; font-size: 1.1vh; font-weight: 600; padding: 0.5vh 0.8vh; border-radius: 0.8vh; border: 1px solid $stroke; color: #fff; background: $glass2; cursor: pointer; transition: 150ms;
-+    &:disabled { opacity: 0.35; cursor: default; } &:hover:not(:disabled) { background: linear-gradient(120deg, $a1, $a3); border-color: transparent; } }
++  .acts button { font-family: $dsFont; font-size: 1.1vh; font-weight: 600; padding: 0.5vh 0.8vh; border-radius: 0.7vh; border: 1px solid $lineStrong; color: $ink; background: $s3; cursor: pointer; transition: 120ms;
++    &:disabled { color: #545c6d; border-color: $line; background: $s2; cursor: default; } &:hover:not(:disabled) { background: $s4; } &:focus-visible { outline: none; box-shadow: 0 0 0 2px $s2, 0 0 0 4px $focus; } }
 +}
-+@keyframes ds-bleed { 50% { fill: rgba(200, 0, 30, 0.9); } }
++@keyframes ds-bleed { 50% { fill: rgba($danger, 0.95); } }
 +
 +// [ds_rucksack] Drittes Fenster: rechte Spalte teilt sich in geöffnetes Inventar (oben) und Rucksack (unten)
 +.ds-rechts { display: flex; flex-direction: column; gap: 1.4vh; }
 +.ds-geteilt .inventory-grid-container { height: calc(2.6 * #{$gridSize + 0.22vh} + 3 * #{$gridGap}); }
-+.ds-geteilt .inventory-grid-wrapper { padding: 1.3vh 1.6vh; gap: 0.9vh; }
-+.ds-zweit .inventory-grid-wrapper {
-+  border-color: rgba($a2, 0.45);
-+  background: linear-gradient(145deg, rgba(34, 211, 238, 0.12), rgba(10, 14, 32, 0.9));
-+  animation-delay: 0.08s;
-+}
-+.ds-zweit .inventory-grid-header-wrapper p:first-child::before { content: '🎒 '; }
++.ds-geteilt .inventory-grid-wrapper { padding: 1.3vh 1.5vh; gap: 0.9vh; }
++.ds-zweit .inventory-grid-wrapper { animation-delay: 0.06s; }
++.ds-zweit .inventory-grid-header-wrapper p:first-child::before { content: 'Rucksack · '; color: $inkSubtle; font-weight: 500; }
 diff --git a/web/src/reducers/refreshSlots.ts b/web/src/reducers/refreshSlots.ts
 index dc3ce66..ec866f4 100644
 --- a/web/src/reducers/refreshSlots.ts

@@ -1,5 +1,5 @@
 diff --git a/web/index.html b/web/index.html
-index b216a76..60c228d 100644
+index b216a76..c44775f 100644
 --- a/web/index.html
 +++ b/web/index.html
 @@ -4,7 +4,9 @@
@@ -9,38 +9,151 @@ index b216a76..60c228d 100644
 -    <title>NUI React Boilerplate</title>
 +    <title>ox_lib</title>
 +    <link rel="preconnect" href="https://fonts.googleapis.com" />
-+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet" />
++    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
    </head>
    <body>
      <div id="root"></div>
+diff --git a/web/src/features/dialog/AlertDialog.tsx b/web/src/features/dialog/AlertDialog.tsx
+index 2034d14..ac0b176 100644
+--- a/web/src/features/dialog/AlertDialog.tsx
++++ b/web/src/features/dialog/AlertDialog.tsx
+@@ -68,12 +68,11 @@ const AlertDialog: React.FC = () => {
+           </ReactMarkdown>
+           <Group position="right" spacing={10}>
+             {dialogData.cancel && (
+-              <Button uppercase variant="default" onClick={() => closeAlert('cancel')} mr={3}>
++              <Button variant="default" onClick={() => closeAlert('cancel')} mr={3}>
+                 {dialogData.labels?.cancel || locale.ui.cancel}
+               </Button>
+             )}
+             <Button
+-              uppercase
+               variant={dialogData.cancel ? 'light' : 'default'}
+               color={dialogData.cancel ? theme.primaryColor : undefined}
+               onClick={() => closeAlert('confirm')}
+diff --git a/web/src/features/dialog/InputDialog.tsx b/web/src/features/dialog/InputDialog.tsx
+index 5a953e8..eb05fd0 100644
+--- a/web/src/features/dialog/InputDialog.tsx
++++ b/web/src/features/dialog/InputDialog.tsx
+@@ -172,7 +172,6 @@ const InputDialog: React.FC = () => {
+             })}
+             <Group position="right" spacing={10}>
+               <Button
+-                uppercase
+                 variant="default"
+                 onClick={() => handleClose()}
+                 mr={3}
+@@ -180,7 +179,7 @@ const InputDialog: React.FC = () => {
+               >
+                 {locale.ui.cancel}
+               </Button>
+-              <Button uppercase variant="light" type="submit">
++              <Button variant="filled" type="submit">
+                 {locale.ui.confirm}
+               </Button>
+             </Group>
 diff --git a/web/src/features/menu/context/ContextMenu.tsx b/web/src/features/menu/context/ContextMenu.tsx
-index 1c8d1f2..9d939b8 100644
+index 1c8d1f2..f995de5 100644
 --- a/web/src/features/menu/context/ContextMenu.tsx
 +++ b/web/src/features/menu/context/ContextMenu.tsx
-@@ -27,15 +27,20 @@ const useStyles = createStyles((theme) => ({
+@@ -27,15 +27,19 @@ const useStyles = createStyles((theme) => ({
      marginBottom: 10,
      gap: 6,
    },
-+  // [ds] Kopf mit Verlauf
++  // [ds] Kopf: Fläche surface-2 mit Haarlinie
    titleContainer: {
 -    borderRadius: 4,
-+    borderRadius: 14,
++    borderRadius: 10,
      flex: '1 85%',
--    backgroundColor: theme.colors.dark[6],
-+    background: 'linear-gradient(120deg, rgba(124, 92, 255, 0.55), rgba(34, 211, 238, 0.25)), rgba(20, 18, 50, 0.95)',
-+    border: '1px solid rgba(255, 255, 255, 0.12)',
-+    boxShadow: '0 10px 26px rgba(0, 0, 0, 0.4)',
+     backgroundColor: theme.colors.dark[6],
++    border: '1px solid #2b3242',
++    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.07)',
    },
    titleText: {
      color: theme.colors.dark[0],
 -    padding: 6,
 +    padding: 9,
      textAlign: 'center',
-+    fontWeight: 800,
-+    letterSpacing: '0.02em',
++    fontWeight: 600,
    },
    buttonsContainer: {
      height: 560,
+diff --git a/web/src/features/menu/context/components/ContextButton.tsx b/web/src/features/menu/context/components/ContextButton.tsx
+index f5d0a80..d3e4551 100644
+--- a/web/src/features/menu/context/components/ContextButton.tsx
++++ b/web/src/features/menu/context/components/ContextButton.tsx
+@@ -24,12 +24,17 @@ const useStyles = createStyles((theme, params: { disabled?: boolean; readOnly?:
+     color: params.disabled ? theme.colors.dark[3] : theme.colors.dark[0],
+     whiteSpace: 'pre-wrap',
+   },
++  // [ds] Gerätefläche mit Lichtkante, Hover eine Stufe heller
+   button: {
+     height: 'fit-content',
+     width: '100%',
+     padding: 10,
++    backgroundColor: theme.colors.dark[6],
++    border: '1px solid #2b3242',
++    borderRadius: 10,
++    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.07)',
+     '&:hover': {
+-      backgroundColor: params.readOnly ? theme.colors.dark[6] : undefined,
++      backgroundColor: params.readOnly ? theme.colors.dark[6] : theme.colors.dark[5],
+       cursor: params.readOnly ? 'unset' : 'pointer',
+     },
+     '&:active': {
+diff --git a/web/src/features/menu/list/Header.tsx b/web/src/features/menu/list/Header.tsx
+index 4d4198b..d1c0ecd 100644
+--- a/web/src/features/menu/list/Header.tsx
++++ b/web/src/features/menu/list/Header.tsx
+@@ -7,16 +7,19 @@ const useStyles = createStyles((theme) => ({
+     borderTopLeftRadius: theme.radius.md,
+     borderTopRightRadius: theme.radius.md,
+     backgroundColor: theme.colors.dark[6],
++    border: '1px solid #2b3242',
++    borderBottom: '1px solid #272d3b',
++    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.07)',
+     height: 60,
+     width: 384,
+     display: 'flex',
+     justifyContent: 'center',
+     alignItems: 'center',
+   },
++  // [ds] Titel als h2: Satzschreibung, keine Versalien
+   heading: {
+-    fontSize: 24,
+-    textTransform: 'uppercase',
+-    fontWeight: 500,
++    fontSize: 18,
++    fontWeight: 600,
+   },
+ }));
+ 
+diff --git a/web/src/features/menu/list/ListItem.tsx b/web/src/features/menu/list/ListItem.tsx
+index 9f930bc..aad7c7e 100644
+--- a/web/src/features/menu/list/ListItem.tsx
++++ b/web/src/features/menu/list/ListItem.tsx
+@@ -20,8 +20,12 @@ const useStyles = createStyles((theme, params: { iconColor?: string }) => ({
+     padding: 2,
+     height: 60,
+     scrollMargin: 8,
++    border: '1px solid #2b3242',
++    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.07)',
++    // [ds] Auswahl deutlich: Akzentfläche + Akzentrand (Menü wird per Pfeiltasten bedient)
+     '&:focus': {
+-      backgroundColor: theme.colors.dark[4],
++      backgroundColor: 'rgba(255, 122, 69, 0.16)',
++      borderColor: '#ff7a45',
+       outline: 'none',
+     },
+   },
+@@ -45,7 +49,6 @@ const useStyles = createStyles((theme, params: { iconColor?: string }) => ({
+   },
+   label: {
+     color: theme.colors.dark[2],
+-    textTransform: 'uppercase',
+     fontSize: 12,
+     verticalAlign: 'middle',
+   },
 diff --git a/web/src/features/menu/list/index.tsx b/web/src/features/menu/list/index.tsx
 index 38737fd..75bede5 100644
 --- a/web/src/features/menu/list/index.tsx
@@ -55,44 +168,75 @@ index 38737fd..75bede5 100644
    },
    buttonsWrapper: {
 diff --git a/web/src/features/notifications/NotificationWrapper.tsx b/web/src/features/notifications/NotificationWrapper.tsx
-index 3139aee..0f1b80a 100644
+index 3139aee..630f835 100644
 --- a/web/src/features/notifications/NotificationWrapper.tsx
 +++ b/web/src/features/notifications/NotificationWrapper.tsx
-@@ -9,31 +9,34 @@ import MarkdownComponents from '../../config/MarkdownComponents';
+@@ -1,7 +1,7 @@
+ import { useNuiEvent } from '../../hooks/useNuiEvent';
+ import { toast, Toaster } from 'react-hot-toast';
+ import ReactMarkdown from 'react-markdown';
+-import { Box, Center, createStyles, Group, keyframes, RingProgress, Stack, Text, ThemeIcon } from '@mantine/core';
++import { Box, createStyles, Group, keyframes, Stack, Text } from '@mantine/core';
+ import React, { useState } from 'react';
+ import tinycolor from 'tinycolor2';
+ import type { NotificationProps } from '../../typings';
+@@ -9,34 +9,63 @@ import MarkdownComponents from '../../config/MarkdownComponents';
  import LibIcon from '../../components/LibIcon';
  
  const useStyles = createStyles((theme) => ({
-+  // [ds] Glass & Motion: Verlauf, feiner Rand, farbige Kante je Typ
++  // [ds] Gerätefläche mit Lichtkante; Status als farbiger Symbolblock links (volle Höhe)
    container: {
 -    width: 300,
 +    width: 340,
      height: 'fit-content',
--    backgroundColor: theme.colors.dark[6],
-+    background: 'linear-gradient(135deg, rgba(30, 24, 66, 0.95), rgba(12, 14, 34, 0.96))',
-+    border: '1px solid rgba(255, 255, 255, 0.12)',
+     backgroundColor: theme.colors.dark[6],
++    border: '1px solid #2b3242',
      color: theme.colors.dark[0],
 -    padding: 12,
 -    borderRadius: theme.radius.sm,
 -    fontFamily: 'Roboto',
 -    boxShadow: theme.shadows.sm,
-+    padding: '12px 14px',
-+    borderRadius: 16,
++    padding: 0,
++    overflow: 'hidden',
++    borderRadius: 12,
 +    fontFamily: theme.fontFamily,
-+    boxShadow: '0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
++    boxShadow: '0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07)',
++  },
++  iconBlock: {
++    width: 44,
++    flex: 'none',
++    alignSelf: 'stretch',
++    display: 'flex',
++    alignItems: 'center',
++    justifyContent: 'center',
++    fontSize: 18,
++    position: 'relative',
++    '& > svg': { position: 'relative' },
++  },
++  drain: {
++    position: 'absolute',
++    left: 0,
++    right: 0,
++    top: 0,
++    height: 0,
++    backgroundColor: 'rgba(16, 19, 26, 0.35)',
++  },
++  body: {
++    padding: '11px 14px 12px',
++    minWidth: 0,
    },
    title: {
 -    fontWeight: 500,
-+    fontWeight: 700,
++    fontWeight: 600,
 +    fontSize: 15,
      lineHeight: 'normal',
    },
    description: {
 -    fontSize: 12,
--    color: theme.colors.dark[2],
++    fontSize: 13,
+     color: theme.colors.dark[2],
 -    fontFamily: 'Roboto',
 -    lineHeight: 'normal',
-+    fontSize: 13,
-+    color: theme.colors.dark[1],
 +    fontFamily: theme.fontFamily,
 +    lineHeight: 1.4,
    },
@@ -107,12 +251,28 @@ index 3139aee..0f1b80a 100644
    },
  }));
  
-@@ -120,21 +123,10 @@ const Notifications: React.FC = () => {
++const drain = keyframes({ from: { height: '0%' }, to: { height: '100%' } });
++
+ const createAnimation = (from: string, to: string, visible: boolean) => keyframes({
+   from: {
+     opacity: visible ? 0 : 1,
+@@ -71,10 +100,6 @@ const getAnimation = (visible: boolean, position: string) => {
+   return `${createAnimation(animation.from, animation.to, visible)} ${animationOptions}`
+ };
+ 
+-const durationCircle = keyframes({
+-  '0%': { strokeDasharray: `0, ${15.1 * 2 * Math.PI}` },
+-  '100%': { strokeDasharray: `${15.1 * 2 * Math.PI}, 0` },
+-});
+ 
+ const Notifications: React.FC = () => {
+   const { classes } = useStyles();
+@@ -120,21 +145,10 @@ const Notifications: React.FC = () => {
        }
      }
  
-+    // [ds] Farben passend zum Server-Design
-+    const akzent = data.type === 'error' ? '#ff5c6c' : data.type === 'success' ? '#3ee08f' : data.type === 'warning' ? '#f5b942' : '#7c5cff';
++    // [ds] Statusfarben des Design Systems (success, danger, warning, info)
++    const akzent = data.type === 'error' ? '#ff6b78' : data.type === 'success' ? '#3ddc97' : data.type === 'warning' ? '#ffc145' : '#6aa8ff';
      if (!data.iconColor) {
 -      switch (data.type) {
 -        case 'error':
@@ -132,34 +292,92 @@ index 3139aee..0f1b80a 100644
      } else {
        iconColor = tinycolor(data.iconColor).toRgbString();
      }
-@@ -144,6 +136,7 @@ const Notifications: React.FC = () => {
-         <Box
-           sx={{
-             animation: getAnimation(t.visible, position),
-+            borderLeft: `4px solid ${data.iconColor ? iconColor : akzent}`,
-             ...data.style,
+@@ -148,52 +162,23 @@ const Notifications: React.FC = () => {
            }}
            className={`${classes.container}`}
+         >
+-          <Group noWrap spacing={12}>
++          <Group noWrap spacing={0} align="stretch">
+             {data.icon && (
+               <>
+-                {data.showDuration ? (
+-                  <RingProgress
+-                    key={toastKey}
+-                    size={38}
+-                    thickness={2}
+-                    sections={[{ value: 100, color: iconColor }]}
+-                    style={{ alignSelf: !data.alignIcon || data.alignIcon === 'center' ? 'center' : 'start' }}
+-                    styles={{
+-                      root: {
+-                        '> svg > circle:nth-of-type(2)': {
+-                          animation: `${durationCircle} linear forwards reverse`,
+-                          animationDuration: `${duration}ms`,
+-                        },
+-                        margin: -3,
+-                      },
+-                    }}
+-                    label={
+-                      <Center>
+-                        <ThemeIcon
+-                          color={iconColor}
+-                          radius="xl"
+-                          size={32}
+-                          variant={tinycolor(iconColor).getAlpha() < 0 ? undefined : 'light'}
+-                        >
+-                          <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} />
+-                        </ThemeIcon>
+-                      </Center>
+-                    }
+-                  />
+-                ) : (
+-                  <ThemeIcon
+-                    color={iconColor}
+-                    radius="xl"
+-                    size={32}
+-                    variant={tinycolor(iconColor).getAlpha() < 0 ? undefined : 'light'}
+-                    style={{ alignSelf: !data.alignIcon || data.alignIcon === 'center' ? 'center' : 'start' }}
+-                  >
+-                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} />
+-                  </ThemeIcon>
+-                )}
++                <Box className={classes.iconBlock} sx={{ backgroundColor: iconColor }}>
++                  {data.showDuration && (
++                    // [ds] Restlaufzeit: dunkler Schleier wächst von oben über den Farbblock
++                    <Box
++                      key={toastKey}
++                      className={classes.drain}
++                      sx={{ animation: `${drain} linear forwards`, animationDuration: `${duration}ms` }}
++                    />
++                  )}
++                  <LibIcon icon={data.icon} fixedWidth color="#10131a" animation={data.iconAnimation} />
++                </Box>
+               </>
+             )}
+-            <Stack spacing={0}>
++            <Stack spacing={0} className={classes.body}>
+               {data.title && <Text className={classes.title}>{data.title}</Text>}
+               {data.description && (
+                 <ReactMarkdown
 diff --git a/web/src/features/progress/Progressbar.tsx b/web/src/features/progress/Progressbar.tsx
-index b883bf2..8526eae 100644
+index b883bf2..ddfb534 100644
 --- a/web/src/features/progress/Progressbar.tsx
 +++ b/web/src/features/progress/Progressbar.tsx
 @@ -6,12 +6,16 @@ import ScaleFade from '../../transitions/ScaleFade';
  import type { ProgressbarProps } from '../../typings';
  
  const useStyles = createStyles((theme) => ({
-+  // [ds] Glass & Motion: schmaler Balken mit Verlauf, Text darüber
++  // [ds] Fortschritt füllt die ganze Karte (Akzent-Tönung mit Kante), Text darüber
    container: {
 -    width: 350,
 -    height: 45,
 -    borderRadius: theme.radius.sm,
 -    backgroundColor: theme.colors.dark[5],
 +    width: 380,
-+    height: 46,
-+    borderRadius: 16,
-+    background: 'linear-gradient(135deg, rgba(30, 24, 66, 0.92), rgba(12, 14, 34, 0.94))',
-+    border: '1px solid rgba(255, 255, 255, 0.12)',
-+    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.4)',
++    height: 48,
++    borderRadius: 12,
++    backgroundColor: theme.colors.dark[6],
++    border: '1px solid #2b3242',
++    boxShadow: '0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07)',
      overflow: 'hidden',
 +    position: 'relative',
    },
@@ -173,19 +391,19 @@ index b883bf2..8526eae 100644
 -    backgroundColor: theme.colors[theme.primaryColor][theme.fn.primaryShade()],
 +    position: 'absolute',
 +    left: 0,
++    top: 0,
 +    bottom: 0,
-+    height: 5,
-+    borderRadius: 5,
-+    background: 'linear-gradient(90deg, #22d3ee, #7c5cff 60%, #ff5c8a)',
-+    boxShadow: '0 0 12px rgba(124, 92, 255, 0.7)',
++    background: 'rgba(255, 122, 69, 0.28)',
++    boxShadow: 'inset -3px 0 0 #ff7a45',
    },
    labelWrapper: {
      position: 'absolute',
++    zIndex: 1,
      display: 'flex',
 -    width: 350,
 -    height: 45,
-+    width: 380,
-+    height: 41,
++    width: '100%',
++    height: '100%',
      alignItems: 'center',
      justifyContent: 'center',
    },
@@ -227,52 +445,52 @@ index b883bf2..8526eae 100644
          </ScaleFade>
        </Box>
 diff --git a/web/src/features/textui/TextUI.tsx b/web/src/features/textui/TextUI.tsx
-index 6bf937c..fc846d1 100644
+index 6bf937c..ce36e1f 100644
 --- a/web/src/features/textui/TextUI.tsx
 +++ b/web/src/features/textui/TextUI.tsx
-@@ -21,15 +21,34 @@ const useStyles = createStyles((theme, params: { position?: TextUiPosition }) =>
+@@ -21,15 +21,35 @@ const useStyles = createStyles((theme, params: { position?: TextUiPosition }) =>
        params.position === 'right-center' ? 'flex-end' :
        params.position === 'left-center' ? 'flex-start' : 'center',
    },
-+  // [ds] Glass & Motion
++  // [ds] Gerätefläche; Taste als Farbblock an der linken Kante (volle Höhe)
    container: {
 -    fontSize: 16,
 -    padding: 12,
 -    margin: 8,
--    backgroundColor: theme.colors.dark[6],
 +    fontSize: 15,
 +    fontWeight: 500,
-+    padding: '10px 16px 10px 12px',
++    padding: '11px 16px',
 +    margin: 12,
-+    background: 'linear-gradient(135deg, rgba(30, 24, 66, 0.92), rgba(12, 14, 34, 0.94))',
-+    border: '1px solid rgba(255, 255, 255, 0.12)',
++    overflow: 'hidden',
+     backgroundColor: theme.colors.dark[6],
++    border: '1px solid #2b3242',
      color: theme.colors.dark[0],
 -    fontFamily: 'Roboto',
 -    borderRadius: theme.radius.sm,
 -    boxShadow: theme.shadows.sm,
 +    fontFamily: theme.fontFamily,
-+    borderRadius: 16,
-+    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.4)',
++    borderRadius: 12,
++    boxShadow: '0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07)',
 +    '& p': { margin: 0, lineHeight: 1.45 },
 +  },
 +  key: {
-+    minWidth: 30,
-+    height: 30,
-+    padding: '0 8px',
-+    borderRadius: 9,
++    minWidth: 46,
++    alignSelf: 'stretch',
++    margin: '-11px 0 -11px -16px',
++    padding: '0 10px',
 +    display: 'inline-flex',
 +    alignItems: 'center',
 +    justifyContent: 'center',
-+    fontWeight: 800,
-+    fontSize: 14,
-+    color: '#fff',
-+    background: 'linear-gradient(135deg, #7c5cff, #22d3ee)',
-+    boxShadow: '0 3px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(124, 92, 255, 0.45)',
++    fontWeight: 700,
++    fontSize: 17,
++    fontFamily: "'JetBrains Mono', Consolas, monospace",
++    color: '#1b0d05',
++    background: '#ff7a45',
 +    flex: 'none',
    },
  }));
  
-@@ -67,9 +86,22 @@ const TextUI: React.FC = () => {
+@@ -67,9 +87,22 @@ const TextUI: React.FC = () => {
                    }}
                  />
                )}
@@ -299,15 +517,14 @@ index 6bf937c..fc846d1 100644
            </Box>
          </ScaleFade>
 diff --git a/web/src/theme/index.ts b/web/src/theme/index.ts
-index b0d21e1..ab11578 100644
+index b0d21e1..e99c9d8 100644
 --- a/web/src/theme/index.ts
 +++ b/web/src/theme/index.ts
-@@ -1,15 +1,42 @@
+@@ -1,14 +1,52 @@
  import { MantineThemeOverride } from '@mantine/core';
  
-+// [ds] Glass & Motion: dunkles Violett/Navy, Akzent Violett → Cyan, Schrift Outfit (wie Bank, Inventar, Tablet)
++// [ds] Design System „GTAV Server UI“: neutrale dunkle Flächen, Akzent Sunset (#ff7a45), Schrift Outfit
 +const FONT = "'Outfit', 'Segoe UI', Roboto, sans-serif";
-+const PANEL = 'linear-gradient(150deg, rgba(30, 24, 66, 0.96), rgba(10, 14, 32, 0.97))';
 +
  export const theme: MantineThemeOverride = {
    colorScheme: 'dark',
@@ -316,37 +533,47 @@ index b0d21e1..ab11578 100644
 +  fontFamily: FONT,
 +  headings: { fontFamily: FONT },
 +  colors: {
-+    // dark[0] = Text, dark[2] = gedämpfter Text, dark[4] = Hover, dark[5] = Spur, dark[6] = Fläche, dark[7–9] = tiefer
-+    dark: ['#f4f6fb', '#d4d7e8', '#a3a8c6', '#727898', '#3b3577', '#2b2660', '#1c1944', '#151336', '#0f0d28', '#09081b'],
-+    ds: ['#f1edff', '#ddd4ff', '#c3b4ff', '#a690ff', '#9077ff', '#7c5cff', '#6c4cf2', '#5b3de0', '#4a30c0', '#3a2599'],
++    // dark[0] = ink, dark[2] = ink-muted, dark[3] = ink-subtle, dark[4] = surface-4 (Hover), dark[5] = surface-3,
++    // dark[6] = surface-2 (Fläche), dark[7] = surface-1, dark[8–9] = tiefer
++    dark: ['#eef1f6', '#c9cfda', '#a6aebd', '#8a93a5', '#2a3040', '#202533', '#171b24', '#10131a', '#0b0d12', '#090b10'],
++    ds: ['#fff1eb', '#ffdccc', '#ffbfa3', '#ffa17a', '#ff8c5e', '#ff7a45', '#f0662f', '#d65422', '#b5441a', '#8f3513'],
 +  },
 +  primaryColor: 'ds',
 +  primaryShade: 5,
-+  radius: { xs: 6, sm: 12, md: 14, lg: 18, xl: 26 },
++  radius: { xs: 6, sm: 10, md: 14, lg: 22, xl: 34 },
 +  shadows: {
 +    xs: '0 4px 12px rgba(0, 0, 0, 0.35)',
-+    sm: '0 10px 28px rgba(0, 0, 0, 0.45)',
-+    md: '0 18px 48px rgba(0, 0, 0, 0.5)',
++    sm: '0 16px 40px rgba(0, 0, 0, 0.45)',
++    md: '0 16px 40px rgba(0, 0, 0, 0.45)',
 +  },
    components: {
      Button: {
-       styles: {
--        root: {
+-      styles: {
++      // Text auf dem Akzent immer dunkel (on-accent), nie Weiß
++      styles: (_theme, params: { variant?: string }) => ({
+         root: {
 -          border: 'none',
--        },
-+        root: { border: 'none', fontWeight: 600, transition: 'filter 150ms, transform 150ms', '&:hover': { filter: 'brightness(1.12)' } },
-+      },
++          fontWeight: 600,
++          transition: 'filter 120ms',
++          '&:hover': { filter: 'brightness(1.12)' },
++          ...(params.variant === 'filled' || params.variant === undefined ? { '&&': { color: '#1b0d05' } } : {}),
++        },
++      }),
 +    },
 +    Modal: {
 +      styles: {
-+        modal: { background: PANEL, border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 30px 90px rgba(0, 0, 0, 0.55)' },
-+        title: { fontWeight: 800, fontSize: 18 },
-+        overlay: { backgroundColor: 'rgba(4, 3, 14, 0.55) !important' },
++        modal: { backgroundColor: '#171b24', border: '1px solid #2b3242', boxShadow: '0 22px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07)' },
++        title: { fontWeight: 600, fontSize: 18 },
++        overlay: { backgroundColor: 'rgba(9, 11, 16, 0.7) !important' },
 +      },
 +    },
 +    Input: {
 +      styles: {
-+        input: { backgroundColor: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', '&:focus, &:focus-within': { borderColor: '#7c5cff' } },
++        input: {
++          backgroundColor: '#202533',
++          border: '1px solid #6b778f',
++          '&:focus, &:focus-within': { borderColor: '#ffc56b', boxShadow: '0 0 0 1px #ffc56b' },
++          '&::placeholder': { color: '#8a93a5' },
+         },
        },
      },
-   },

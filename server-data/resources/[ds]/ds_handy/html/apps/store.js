@@ -21,7 +21,7 @@ ANSICHTEN.appstore = (p) => {
         <div class="label"><b>${esc(a.name)}</b><small>${esc(a.kategorie)} · ${a.groesse} MB</small></div>${storeKnopf(a.key)}</div>`;
     return {
         html: `<div class="kopf"><div class="zeile"><span class="w-klein" style="text-transform:uppercase;color:var(--text2);font-size:0.75em">${esc(datumText())}</span><span></span></div><h1>Apps</h1>
-            <div class="suche">⌕<input id="suche" placeholder="Spiele, Apps und mehr" value="${esc(p.suche || '')}"></div></div>
+            <div class="suche"><span class="ico-inline">${I.lupe}</span><input id="suche" placeholder="Spiele, Apps und mehr" value="${esc(p.suche || '')}"></div></div>
             <div class="inhalt">${l.length ? `<div class="gruppe">${l.map(zeile).join('')}</div>` : '<div class="leer"><b>Keine Treffer</b></div>'}
             <div class="gruppe-fuss" style="margin-top:-0.8em">${S.status.wlan ? 'Mit WLAN verbunden – Laden kostet kein Datenvolumen.' : 'Ohne WLAN wird die App-Größe vom Datenvolumen abgezogen. Zu Hause lädst du über WLAN kostenlos.'}</div></div>`,
     };

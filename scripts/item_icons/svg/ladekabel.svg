@@ -1,12 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<ellipse cx="128" cy="226" rx="92" ry="10" fill="#000" opacity=".28"/>
 
-<path d="M88 70 C 30 120, 60 200, 128 170 S 220 120, 176 200" stroke="#f1f5f9" stroke-width="11" fill="none" stroke-linecap="round"/>
-<g transform="rotate(-25 92 60)"><rect x="70" y="30" width="40" height="52" rx="8" fill="url(#st)"/><rect x="80" y="14" width="20" height="18" rx="3" fill="#9ca3af"/></g>
-<g transform="rotate(20 176 204)"><rect x="160" y="190" width="32" height="44" rx="8" fill="url(#st)"/><rect x="168" y="232" width="16" height="12" rx="3" fill="#9ca3af"/></g>
+<path d="M82 96 C 104 136, 34 150, 52 190 C 70 228, 150 214, 136 170 C 128 146, 150 142, 168 166" fill="none" stroke="#5d6677" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 96 C 104 136, 34 150, 52 190 C 70 228, 150 214, 136 170 C 128 146, 150 142, 168 166" fill="none" stroke="#e9eef6" stroke-width="11.0" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(80 92) rotate(-26)">
+<rect x="-8" y="-10" width="16" height="14" rx="4" fill="#c4cddc" stroke="#5d6677" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="-12" y="-80" width="24" height="28" rx="3" fill="#b4bccb" stroke="#3d4452" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><rect x="-6" y="-72" width="12" height="8" rx="2" fill="#3d4452"/>
+<rect x="-18" y="-56" width="36" height="48" rx="9" fill="#e9eef6" stroke="#5d6677" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="6" y="-50" width="8" height="36" rx="4" fill="#c4cddc"/>
+</g>
+<g transform="translate(168 166) rotate(136)">
+<rect x="-8" y="-10" width="16" height="14" rx="4" fill="#c4cddc" stroke="#5d6677" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="-10" y="-74" width="20" height="22" rx="8" fill="#b4bccb" stroke="#3d4452" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="-18" y="-56" width="36" height="48" rx="9" fill="#e9eef6" stroke="#5d6677" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="6" y="-50" width="8" height="36" rx="4" fill="#c4cddc"/>
+</g>
+<rect transform="rotate(-26 80 92)" x="52" y="42" width="8" height="34" rx="4.0" fill="#fff" opacity=".4"/>
 </svg>

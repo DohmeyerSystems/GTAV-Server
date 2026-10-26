@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#d97706"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<g transform="rotate(-18 128 128)"><rect x="30" y="112" width="196" height="56" rx="28" fill="url(#b)"/>
-<rect x="22" y="104" width="212" height="34" rx="17" fill="url(#w)"/>
-<path d="M44 114 q16 -10 30 0 t30 0 t30 0 t30 0 t30 0 t22 0" stroke="#facc15" stroke-width="7" fill="none" stroke-linecap="round"/>
-<rect x="30" y="128" width="196" height="40" rx="20" fill="url(#b)"/></g>
+<ellipse cx="128" cy="214" rx="96" ry="10" fill="#000" opacity=".28"/>
+<g transform="rotate(-12 128 140)">
+<rect x="32" y="100" width="192" height="44" rx="22" fill="#e7b98a" stroke="#3d230f" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="22" y="112" width="212" height="38" rx="19" fill="#ec4a3f" stroke="#5c1411" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/><rect x="30" y="136" width="196" height="10" rx="5" fill="#b02a24"/>
+<path d="M48 124 l14 -10 l14 10 l14 -10 l14 10 l14 -10 l14 10 l14 -10 l14 10 l14 -10 l14 10 l14 -10" fill="none" stroke="#5e4405" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 124 l14 -10 l14 10 l14 -10 l14 10 l14 -10 l14 10 l14 -10 l14 10 l14 -10 l14 10 l14 -10" fill="none" stroke="#f6c431" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="138" width="196" height="52" rx="26" fill="#b77a45" stroke="#3d230f" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M44 172 Q128 192 212 172 Q206 190 196 190 H60 Q50 190 44 172Z" fill="#82502a"/>
+<rect x="34" y="118" width="46" height="8" rx="4" fill="#fff" opacity=".4"/>
+</g>
 </svg>

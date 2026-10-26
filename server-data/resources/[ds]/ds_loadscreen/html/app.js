@@ -28,7 +28,7 @@ const STAGES = [
 // ---------------------------------------------------------------------------
 
 const handover = window.nuiHandoverData || {};
-if (handover.name) $('hello').textContent = `Hey ${handover.name}, willkommen bei`;
+if (handover.name) $('hello').textContent = `Hey ${handover.name} – die Stadt wird für dich vorbereitet …`;
 if (handover.server) $('server').textContent = handover.server;
 
 // ---------------------------------------------------------------------------
@@ -42,7 +42,7 @@ let lastEvent = Date.now();
 function render() {
     const pct = Math.min(100, Math.round(shown * 100));
     $('fill').style.width = `${pct}%`;
-    $('car').style.left = `${pct}%`;
+    $('progress').setAttribute('aria-valuenow', String(pct));
     $('percent').textContent = `${pct}%`;
     let index = 0;
     STAGES.forEach((s, i) => { if (shown >= s.at) index = i; });
@@ -106,25 +106,18 @@ setInterval(showTip, 7000);
 $('tip-card').addEventListener('click', showTip);
 
 // ---------------------------------------------------------------------------
-// Partikel + Mini-Spiel + Parallax
+// Mini-Spiel „Sterne fangen“ (ohne Hintergrund-Partikel)
 // ---------------------------------------------------------------------------
 
 const canvas = $('particles');
 const ctx = canvas.getContext('2d');
-let dust = [];
 let stars = [];
 let bursts = [];
 let score = 0;
-const mouse = { x: -9999, y: -9999 };
 
 function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    dust = Array.from({ length: Math.round((canvas.width * canvas.height) / 18000) }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        r: Math.random() * 1.6 + 0.3, vx: (Math.random() - 0.5) * 0.2, vy: -Math.random() * 0.3 - 0.05,
-        hue: [255, 190, 330][Math.floor(Math.random() * 3)], a: Math.random() * 0.5 + 0.2,
-    }));
 }
 
 function spawnStar() {
@@ -150,28 +143,13 @@ function drawStar(s) {
         ctx.lineTo(Math.cos(angle) * rad, Math.sin(angle) * rad);
     }
     ctx.closePath();
-    ctx.fillStyle = '#ffe08a';
-    ctx.shadowBlur = 24;
-    ctx.shadowColor = '#ffd36b';
+    ctx.fillStyle = '#ffc145';
     ctx.fill();
     ctx.restore();
 }
 
 function frame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const p of dust) {
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 110) { p.x += (dx / dist) * 1.5; p.y += (dy / dist) * 1.5; }
-        p.x += p.vx; p.y += p.vy;
-        if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 90%, 78%, ${p.a})`;
-        ctx.shadowBlur = 6;
-        ctx.shadowColor = `hsla(${p.hue}, 90%, 70%, .8)`;
-        ctx.fill();
-    }
     stars = stars.filter((s) => {
         s.life++;
         s.spin += 0.02;
@@ -202,7 +180,7 @@ canvas.addEventListener('mousedown', (e) => {
         life: 0,
         parts: Array.from({ length: 22 }, () => {
             const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 3;
-            return { x: s.x, y: s.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, hue: [45, 190, 300][Math.floor(Math.random() * 3)] };
+            return { x: s.x, y: s.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, hue: [20, 40, 45][Math.floor(Math.random() * 3)] };
         }),
     });
     score++;
@@ -211,19 +189,10 @@ canvas.addEventListener('mousedown', (e) => {
     el.classList.remove('pop');
     void el.offsetWidth;
     el.classList.add('pop');
-    const praise = ['Nice!', 'Stark!', 'Volltreffer!', 'Weiter so!', 'Sternenjäger!', 'Legendär!'];
-    $('game-hint').textContent = score % 5 === 0 ? `🏆 ${score} Sterne – ${praise[Math.min(praise.length - 1, score / 5 - 1)]}` : praise[score % 4];
+    const praise = ['Gut gefangen.', 'Stark.', 'Volltreffer.', 'Weiter so.', 'Sternenjäger.', 'Legendär.'];
+    $('game-hint').textContent = score % 5 === 0 ? `${score} Sterne – ${praise[Math.min(praise.length - 1, score / 5 - 1)]}` : praise[score % 4];
 });
 
-window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-    const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
-    document.querySelectorAll('.plx').forEach((node) => {
-        const depth = Number(node.dataset.depth || 0);
-        node.style.transform = `translate(${nx * depth}px, ${ny * depth * 0.5}px)`;
-    });
-});
 window.addEventListener('resize', resize);
 
 resize();

@@ -5,7 +5,7 @@ APPS.crew = { name: 'Crew', klasse: 'g-crew', icon: '<svg viewBox="0 0 24 24" fi
 
 const CREW = { d: null };
 const ASTATUS = { offen: 'In Prüfung', angenommen: 'Genehmigt', abgelehnt: 'Abgelehnt' };
-const geldText = (v) => `$${Number(v || 0).toLocaleString('de-DE')}`;
+const geldText = (v) => `$ ${Number(v || 0).toLocaleString('de-DE')}`;
 
 function crewOhneGang(d) {
     const ein = liste(d.einladungen);
@@ -92,7 +92,7 @@ ANSICHTEN.crewMitglied = (p) => {
         html: `${kopfZurueck('Crew')}<div class="inhalt"><h1 style="font-size:1.6em;margin:0 0 0.2em">${esc(m.name)}</h1>
             <div class="gruppe-fuss" style="margin:0 0 1em">${esc(m.rangName)} · ${m.online ? 'online' : 'offline'}</div>
             ${d.boss ? `<div class="gruppe-titel">Rang</div><div class="gruppe">${liste(d.raenge).map((r) => `<div class="reihe" data-act="crewRang" data-arg="${esc(m.citizenid)}|${r.rang}">
-                <div class="label">${esc(r.name)}${r.rang === 3 ? '<small>Übergibt deinen Posten – du wirst Rechte Hand</small>' : ''}</div>${r.rang === m.rang ? '<span style="color:var(--blau)">✓</span>' : ''}</div>`).join('')}</div>` : ''}
+                <div class="label">${esc(r.name)}${r.rang === 3 ? '<small>Übergibt deinen Posten – du wirst Rechte Hand</small>' : ''}</div>${r.rang === m.rang ? `<span class="haken">${I.haken}</span>` : ''}</div>`).join('')}</div>` : ''}
             ${m.rang < d.rang ? `<div class="gruppe"><div class="reihe rot" data-act="crewRauswerfen" data-arg="${esc(m.citizenid)}">Aus der Gang werfen</div></div>` : ''}
         </div>`,
     };

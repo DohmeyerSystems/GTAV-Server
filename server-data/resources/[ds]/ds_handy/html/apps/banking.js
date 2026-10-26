@@ -4,7 +4,7 @@
 APPS.banking = { name: 'Banking', klasse: 'g-banking', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2.5 7v2h19V7zM4.5 10.5v7h2.5v-7zm5 0v7h2.5v-7h-2.5zm5 0v7H17v-7zm5 0v7H22v-7zM2.5 19v2.5h19V19z" transform="translate(0 0) scale(.96) translate(.5 .3)"/></svg>' };
 
 const BANK = { konten: [], gewaehlt: null };
-const dollar = (v) => `$${Math.floor(Number(v) || 0).toLocaleString('de-DE')}`;
+const dollar = (v) => `$ ${Math.floor(Number(v) || 0).toLocaleString('de-DE')}`;
 const bankKonto = () => BANK.konten.find((k) => k.id === BANK.gewaehlt) || BANK.konten[0];
 
 function bankSetzen(k) {
@@ -29,7 +29,7 @@ ANSICHTEN.banking = (p) => {
                 ${umsaetze.length ? `<div class="gruppe">${umsaetze.map((t) => {
                     const rein = t.trans_type === 'deposit'; const d = t.time ? new Date(t.time * 1000) : null;
                     return `<div class="reihe umsatz"><div class="label"><b>${esc(rein ? t.issuer || t.title : t.receiver || t.title)}</b><small>${esc([t.message, d && d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · '))}</small></div>
-                        <span class="betrag ${rein ? 'plus' : ''}">${rein ? '+' : '−'}${dollar(t.amount)}</span></div>`;
+                        <span class="betrag ${rein ? 'plus' : ''}">${rein ? '+ ' : '− '}${dollar(t.amount)}</span></div>`;
                 }).join('')}</div>` : '<div class="leer" style="padding:1.5em">Keine Umsätze.</div>'}
             </div>`,
     };
