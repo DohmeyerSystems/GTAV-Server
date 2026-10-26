@@ -25,6 +25,18 @@
             <span class="k-zeit" id="k-zeit">00:00</span>
         </div>
     </section>
+    <div id="radar" class="hidden">
+            <header class="kopf">
+                <span class="titel"><i class="led"></i>Radar</span>
+                <span class="eigen">Eigen <b id="r-eigen">0</b> km/h</span>
+            </header>
+            <div class="r-grid">
+                <div class="r-feld"><span class="seite">Vorn</span><b class="r-ziel" id="r-vorn">--</b><span class="r-max">schnellstes <b id="r-vorn-max">--</b></span><span class="r-kz" id="r-vorn-kz">&nbsp;</span></div>
+                <div class="r-feld"><span class="seite">Hinten</span><b class="r-ziel" id="r-hinten">--</b><span class="r-max">schnellstes <b id="r-hinten-max">--</b></span><span class="r-kz" id="r-hinten-kz">&nbsp;</span></div>
+            </div>
+            <div id="r-sperre" class="r-sperre hidden"></div>
+            <footer class="fuss"><span><kbd id="k-radar">NUM4</kbd> an/aus</span><span><kbd id="k-fest">NUM6</kbd> festhalten</span></footer>
+        </div>
     <script src="app.js"></script>
 </body>
 </html>

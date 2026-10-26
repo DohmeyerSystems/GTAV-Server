@@ -63,3 +63,39 @@ Config.Halterung = {
         { waffe = 'WEAPON_CARBINERIFLE', label = 'Karabiner',    rang = 2, munition = { item = 'ammo-rifle', anzahl = 30 } },
     },
 }
+
+---------------------------------------------------------------------------
+-- Sondersignal und Licht (Fahrer eines Einsatzfahrzeugs, Klasse 18 – auch ohne Dienst, z. B. gestohlen)
+-- Die GTA-Standardsirene ist stumm geschaltet; Töne laufen über dieses Skript und sind für alle hörbar.
+---------------------------------------------------------------------------
+Config.Signal = {
+    tasten = {
+        licht = 'Q',             -- Blaulicht an/aus (ersetzt im Einsatzfahrzeug das Radiorad)
+        sirene = 'R',            -- Sirene: aus → Wail → Yelp → Priority → aus (nur mit Blaulicht)
+        horn = 'E',              -- Presslufthorn, solange gehalten (ersetzt die normale Hupe)
+        takedown = 'NUMPAD1',    -- Frontflutlicht
+        suchscheinwerfer = 'NUMPAD2', -- folgt dem Blick (Kamera)
+        seitenlicht = 'NUMPAD3', -- Alley Lights links/rechts
+    },
+    toene = {
+        { label = 'Wail', sound = 'VEHICLES_HORNS_SIREN_1' },
+        { label = 'Yelp', sound = 'VEHICLES_HORNS_SIREN_2' },
+        { label = 'Priority', sound = 'VEHICLES_HORNS_POLICE_WARNING' },
+    },
+    horn = 'SIRENS_AIRHORN',
+    hoerweite = 250.0,           -- Meter, in denen andere Spieler die Signale hören/sehen
+    licht = {
+        takedown = { weite = 45.0, helligkeit = 18.0, radius = 22.0 },
+        seiten = { weite = 25.0, helligkeit = 14.0, radius = 30.0 },
+        such = { weite = 90.0, helligkeit = 40.0, radius = 7.0 },
+    },
+}
+
+-- Radar (Geschwindigkeitsmessung) vorn/hinten – nur Polizei im Dienst, Fahrer/Beifahrer
+Config.Radar = {
+    tasten = { an = 'NUMPAD4', festhalten = 'NUMPAD6' },
+    reichweite = 150.0,          -- Meter
+    kegel = 0.97,                -- Öffnungswinkel als Kosinus (0.97 ≈ ±14°)
+    intervall = 200,
+    festhaltenGueltig = 180,     -- Sekunden: festgehaltene Messung kommt automatisch ins Kontrollprotokoll
+}

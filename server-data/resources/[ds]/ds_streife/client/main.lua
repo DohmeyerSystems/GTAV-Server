@@ -173,6 +173,7 @@ local function kontrolleStarten()
     local plate, modell = kennzeichen(veh), modellName(veh)
     local ok, r = lib.callback.await('ds_streife:server:kontrolle', false, {
         plate = plate, modell = modell, strasse = adresse(), netId = NetworkGetEntityIsNetworked(veh) and VehToNet(veh) or nil,
+        messung = StreifeMessung and StreifeMessung(plate) or nil,
     })
     if not ok then return notify(r or 'Nicht möglich.', 'error') end
     kontrolle = { plate = plate, modell = modell, start = GetGameTimer() }
@@ -231,6 +232,17 @@ lib.registerRadial({ id = 'ds_streife_menu', items = {
     { label = 'Kennzeichen abfragen', icon = 'magnifying-glass', onSelect = function() abfragen() end },
     { label = 'Verkehrskontrolle', icon = 'car-on', onSelect = function() CreateThread(kontrolleTaste) end },
     { label = 'Waffenhalterung', icon = 'gun', onSelect = function() CreateThread(StreifeHalterung) end },
+    { label = 'Radar', icon = 'gauge-high', menu = 'ds_streife_radar' },
+    { label = 'Licht', icon = 'lightbulb', menu = 'ds_streife_licht' },
+} })
+lib.registerRadial({ id = 'ds_streife_radar', items = {
+    { label = 'Radar an/aus', icon = 'power-off', onSelect = function() StreifeRadar('an') end },
+    { label = 'Festhalten/Lösen', icon = 'lock', onSelect = function() StreifeRadar('fest') end },
+} })
+lib.registerRadial({ id = 'ds_streife_licht', items = {
+    { label = 'Flutlicht', icon = 'sun', onSelect = function() StreifeLicht('td') end },
+    { label = 'Suchscheinwerfer', icon = 'lightbulb', onSelect = function() StreifeLicht('sp') end },
+    { label = 'Seitenlicht', icon = 'arrows-left-right', onSelect = function() StreifeLicht('al') end },
 } })
 CreateThread(function()
     while true do radial() Wait(1000) end

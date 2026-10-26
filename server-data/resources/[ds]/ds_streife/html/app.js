@@ -25,9 +25,31 @@ function zeitRel(t) {
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 let kontrolleSeit = null, kontrolleBasis = 0;
 
+const sicht = { scanner: false, kontrolle: false, radar: false };
+function panelSichtbar() { $('#panel').classList.toggle('hidden', !(sicht.scanner || sicht.kontrolle)); }
+
+function radar(m) {
+    sicht.radar = !!m.an;
+    $('#radar').classList.toggle('hidden', !m.an);
+    panelSichtbar();
+    if (!m.an) return;
+    $('#r-eigen').textContent = m.eigen ?? 0;
+    for (const k of ['vorn', 'hinten']) {
+        const d = m[k] || {};
+        const z = $(`#r-${k}`);
+        z.textContent = d.ziel ?? '--'; z.classList.toggle('leer', d.ziel == null);
+        $(`#r-${k}-max`).textContent = d.max ?? '--';
+        $(`#r-${k}-kz`).textContent = d.plate || '\u00a0';
+    }
+    const sp = $('#r-sperre');
+    sp.classList.toggle('hidden', !m.sperre);
+    if (m.sperre) sp.innerHTML = `Festgehalten: <b>${esc(m.sperre.plate)}</b> · <b>${esc(m.sperre.kmh)} km/h</b> (${esc(m.sperre.seite)})`;
+    if (m.tasten) { $('#k-radar').textContent = taste(m.tasten.an); $('#k-fest').textContent = taste(m.tasten.festhalten); }
+}
+
 function stand(m) {
-    const sichtbar = m.an || m.kontrolle;
-    $('#panel').classList.toggle('hidden', !sichtbar);
+    sicht.scanner = !!m.an; sicht.kontrolle = !!m.kontrolle;
+    panelSichtbar();
     $('#scanner').classList.toggle('hidden', !m.an);
     if (m.tasten) { $('#k-scanner').textContent = taste(m.tasten.scanner); $('#k-abfrage').textContent = taste(m.tasten.abfrage); $('#k-kontrolle').textContent = taste(m.tasten.kontrolle); }
     if (m.an) {
@@ -66,6 +88,7 @@ function ton(stufe, laut) {
 window.addEventListener('message', (e) => {
     const m = e.data || {};
     if (m.aktion === 'stand') stand(m);
+    else if (m.aktion === 'radar') radar(m);
     else if (m.aktion === 'alarm') {
         const s = $('#scanner');
         s.classList.remove('alarm-rot', 'alarm-orange'); void s.offsetWidth;

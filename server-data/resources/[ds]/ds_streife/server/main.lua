@@ -85,18 +85,20 @@ lib.callback.register('ds_streife:server:kontrolle', function(src, d)
     if #plate < 1 or #plate > 8 then return false, 'Kein Kennzeichen erkannt.' end
     local modell = tostring(d.modell or ''):sub(1, 60)
     local strasse = tostring(d.strasse or ''):sub(1, 120)
+    local messung = type(d.messung) == 'string' and d.messung:sub(1, 80) or nil
     local ergebnis = pruefen(plate, d.netId)
     local id = started('ds_mdt') and exports.ds_mdt:KontrolleStart(src, plate, modell, strasse) or nil
 
     local hinweise = {}
     for _, t in ipairs(ergebnis.treffer) do hinweise[#hinweise + 1] = t.text end
+    if messung then hinweise[#hinweise + 1] = messung end
     exports.ds_police:AddDispatch({
         type = 'kontrolle', title = 'Verkehrskontrolle',
         text = ('%s · %s%s'):format(plate, modell ~= '' and modell or 'Fahrzeug', #hinweise > 0 and (' · ' .. table.concat(hinweise, ', ')) or ''),
         caller = beamter(src), street = strasse, coords = GetEntityCoords(GetPlayerPed(src)), von = src,
     })
     exports.ds_police:SetStatus(src, 4)
-    aktiv[src] = { id = id, plate = plate, start = os.time() }
+    aktiv[src] = { id = id, plate = plate, start = os.time(), messung = messung }
     log(('%s startet eine Verkehrskontrolle: %s (%s)'):format(beamter(src), plate, strasse), { source = src })
     return true, ergebnis
 end)
@@ -105,6 +107,7 @@ local function beenden(src, ergebnis, notiz)
     local k = aktiv[src]
     if not k then return false end
     aktiv[src] = nil
+    if k.messung then notiz = notiz and ('%s · %s'):format(k.messung, notiz) or k.messung end
     if k.id and started('ds_mdt') then exports.ds_mdt:KontrolleEnde(k.id, ergebnis, notiz) end
     return true, k
 end

@@ -86,7 +86,12 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Num 5** | Streife: Kennzeichen-Scanner an/aus (Streifenwagen, Fahrer/Beifahrer, im Dienst) | ds_streife |
 | **Num 8** | Streife: Kennzeichen im MDT abfragen (letzter Treffer, sonst Fahrzeug vorn) | ds_streife |
 | **Num 9** | Streife: Verkehrskontrolle starten (Fahrzeug vor dir) / beenden (Ergebnis + Notiz) | ds_streife |
-| **Z** im Streifenwagen | Radialmenü → „Streife“: Scanner, Kennzeichen abfragen, Verkehrskontrolle (für Laptops ohne Nummernblock), Waffenhalterung | ds_streife |
+| **Z** im Streifenwagen | Radialmenü → „Streife“: Scanner, Kennzeichen abfragen, Verkehrskontrolle (für Laptops ohne Nummernblock), Waffenhalterung, Radar, Licht | ds_streife |
+| **Q** (Fahrer, Einsatzfahrzeug) | Blaulicht an/aus (ersetzt dort das Radiorad) | ds_streife |
+| **R** (Fahrer, Einsatzfahrzeug) | Sirenenton: aus → Wail → Yelp → Priority → aus (nur mit Blaulicht) | ds_streife |
+| **E** halten (Fahrer, Einsatzfahrzeug) | Presslufthorn (ersetzt dort die normale Hupe, die sonst die GTA-Sirene schaltet) | ds_streife |
+| **Num 1 / 2 / 3** (Fahrer, Einsatzfahrzeug) | Frontflutlicht / Suchscheinwerfer (folgt dem Blick, auch Beifahrer) / Seitenlicht | ds_streife |
+| **Num 4 / Num 6** (Streife, im Dienst) | Radar an/aus / Messung festhalten–lösen (festgehaltene Messung kommt ins Kontrollprotokoll) | ds_streife |
 | **E** / **Mausrad** (Ausrüstung in der Hand) | Kegel, Absperrung, Fackel oder Nagelband abstellen / drehen; zurück am Heck per Target „Zurücklegen“ | ds_streife |
 | **F9** | Notfallknopf | ds_police |
 | **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Tragen (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |

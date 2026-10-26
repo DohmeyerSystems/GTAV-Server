@@ -192,6 +192,10 @@ Vorher: `refresh`, `ensure ds_streife`, `restart ds_mdt`, `restart ds_police`, `
 - [ ] **M9** Nagelband auslegen (quer zur Straße drehen) und mit einem Auto drüberfahren → Reifen platt (Reifen prüfen über ds_mechaniker zeigt „platt“).
 - [ ] **M10** Verband / Munition aus dem Kofferraum nehmen → Items im Inventar, Vorrat sinkt. „Auffüllen“ weg von der Wache → Fehlermeldung, am Fuhrpark → alles voll.
 - [ ] **M11** Im Streifenwagen Z → Streife → Waffenhalterung → Schrotflinte entnehmen (geladen, Seriennummer POL-Kennzeichen). Karabiner mit Rang 0 gesperrt. Fahrzeug im Fuhrpark zurückgeben → abgelehnt („fehlt noch in der Halterung“). Zurücklegen → Rückgabe klappt.
+- [ ] **M12** Im Streifenwagen (Fahrer): Q → Blaulicht ohne Ton. R mehrfach → Wail, Yelp, Priority, aus. E halten → Presslufthorn (keine normale Hupe, GTA-Sirene springt nicht an). Q aus → Ton aus. Aussteigen → Blaulicht läuft weiter.
+- [ ] **M13** Nachts: Num 1 Flutlicht nach vorn, Num 3 Seitenlicht links/rechts, Num 2 Suchscheinwerfer → Kamera drehen, Lichtkegel folgt (Fahrer und Beifahrer).
+- [ ] **M14** Num 4 → Radar oben mittig: eigene Geschwindigkeit, vorn/hinten Ziel + schnellstes. Hinter einem fahrenden NPC → Werte passen ungefähr zum eigenen Tacho. Num 6 → „Festgehalten“. Danach Num 9 (Kontrolle) beim selben Auto → Meldung und Protokoll enthalten „Radar: … km/h“.
+- [ ] **M15** 👥 Zweiter Spieler hört Sirene/Horn und sieht Blaulicht und Lichtkegel.
 
 ## Bekannte offene Punkte aus früheren Runden
 

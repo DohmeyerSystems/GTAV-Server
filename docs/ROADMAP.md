@@ -39,7 +39,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Zellen im Revier für Vergehen und Gewahrsam (`ds_zellen`), Aufzüge für FM-Gebäude (`ds_aufzug`)
 - [x] Streifenwagen: Fahrzeugcomputer (MDT nur im Wagen/Revier), Kennzeichen-Scanner, Verkehrskontrolle per Knopf (`ds_streife`)
 - [x] Streifenwagen Teil 2: Ausrüstung im Kofferraum (Kegel, Absperrung, Fackeln, Nagelband), Waffenhalterung (`ds_streife`)
-- [ ] Streifenwagen Teil 3: Radar, Suchscheinwerfer, Licht
+- [x] Streifenwagen Teil 3: Sondersignal (Blaulicht, Sirenentöne, Horn), Flut-/Seiten-/Suchscheinwerfer, Radar (`ds_streife`)
 - [x] Eigenes Funkgerät (`ds_funk`, ersetzt qbx_radio): geschützte Behördenkanäle digital über Funkmasten, Jedermannfunk analog mit Rauschen, Akku, Status, Notruftaste
 - [x] Sprache in der Nähe (`ds_sprache`): gedämpft in Autos/Räumen, Megafon/Lautsprecher, Zustände (bewusstlos, geknebelt, unter Wasser)
 - [ ] Rangstruktur der Polizei festlegen, Revier-Koordinaten und Zellen ingame setzen und prüfen
