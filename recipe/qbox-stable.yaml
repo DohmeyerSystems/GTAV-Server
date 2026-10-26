@@ -268,6 +268,12 @@ tasks:
     src: ./tmp/qbx_customs.zip
 
   # OX
+  # ox_lib ab 3.41.0 braucht die Resource 'require' (cfxlua-require)
+  - action: download_github
+    src: https://github.com/overextended/cfxlua-require
+    ref: v1.0.0
+    dest: ./resources/[ox]/require
+
   - action: download_file
     path: ./tmp/ox_lib.zip
     url: https://github.com/overextended/ox_lib/releases/latest/download/ox_lib.zip

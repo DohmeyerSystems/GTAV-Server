@@ -1,3 +1,3 @@
-return {
-	{ name = 'weapon', coords = vec3(12.42198, -1105.82, 29.7854), price = 5000 }
-}
+-- [ds_dokumente] Lizenzen können nicht mehr bei ox_inventory gekauft werden.
+-- Führerschein: Fahrschule (Theorie + Praxis), Waffenschein: Antrag bei der Polizei (ds_dokumente).
+return {}

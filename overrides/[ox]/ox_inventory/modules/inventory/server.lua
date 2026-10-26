@@ -1,6 +1,7 @@
 if not lib then return end
 
 local Inventory = {}
+local db = require 'modules.mysql.server'
 
 ---@type table<any, OxInventory>
 local Inventories = {}
@@ -271,7 +272,7 @@ exports('GetInventory', getInventory)
 ---@return (string|number)[] | OxInventory[]
 function Inventory.GetInventories(invType, detailed)
 	if type(invType) ~= 'string' then
-		return error(('expected invType to be a string (received %s)'):format(type(invType)))
+		error(('expected invType to be a string (received %s)'):format(type(invType)))
 	end
 
 	local returnData = {}
