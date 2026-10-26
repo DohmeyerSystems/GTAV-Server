@@ -51,13 +51,23 @@ local function figurZurueck()
     geparkt = nil
 end
 
+---@return number interior, number raum (Raum an der Kamera, 0 = unbekannt)
 local function figurParken(c)
     local ped = cache.ped
     if not geparkt then geparkt = { coords = GetEntityCoords(ped), heading = GetEntityHeading(ped) } end
     SetEntityVisible(ped, false, false)
-    SetEntityCollision(ped, false, false)
-    FreezeEntityPosition(ped, true)
     SetEntityCoords(ped, c.x, c.y, c.z - 0.98, false, false, false, false)
+    -- mit Kollision kurz stehen lassen, bis GTA den Raum erkennt (ohne Kollision bleibt der Raum unbekannt)
+    local interior, raum = 0, 0
+    local t = GetGameTimer()
+    while GetGameTimer() - t < 1500 do
+        interior, raum = GetInteriorFromEntity(ped), GetRoomKeyFromEntity(ped)
+        if interior ~= 0 and raum ~= 0 then break end
+        Wait(50)
+    end
+    FreezeEntityPosition(ped, true)
+    SetEntityCollision(ped, false, false)
+    return interior, raum
 end
 
 local function clearPreview()
@@ -67,6 +77,7 @@ local function clearPreview()
         RenderScriptCams(false, true, 500, true, true)
         DestroyCam(previewCam, true)
         previewCam = nil
+        ClearRoomForGameViewport()
     end
     figurZurueck()
 end
@@ -92,7 +103,8 @@ local function showPreview(model)
     lib.requestModel(hash, 10000)
 
     local p, c = Config.Shop.preview, Config.Shop.previewCam
-    figurParken(c)
+    local vorher = { GetInteriorFromEntity(cache.ped), GetRoomKeyFromEntity(cache.ped) }
+    local interior, raum = figurParken(c)
     previewVehicle = CreateVehicle(hash, p.x, p.y, p.z, p.w, false, false) -- nur lokal
     SetModelAsNoLongerNeeded(hash)
     SetEntityInvincible(previewVehicle, true)
@@ -100,10 +112,15 @@ local function showPreview(model)
     SetVehicleOnGroundProperly(previewVehicle) -- Vorschau-Punkt kann (per /orte) auf Hüfthöhe gesetzt sein
     FreezeEntityPosition(previewVehicle, true)
     SetVehicleDirtLevel(previewVehicle, 0.0)
+    if interior ~= 0 and raum ~= 0 then ForceRoomForEntity(previewVehicle, interior, raum) end
+    -- Diagnose (F8-Konsole), falls die Vorschau im MLO nicht richtig gezeichnet wird
+    print(('[ds_vehicleshop] Vorschau: Verkäufer-Raum %s/%s · Kamera-Raum %s/%s · Interior an Kamera %s, am Auto %s'):format(
+        vorher[1], vorher[2], interior, raum, GetInteriorAtCoords(c.x, c.y, c.z), GetInteriorAtCoords(p.x, p.y, p.z)))
 
     previewCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, 0.0, 0.0, 0.0, 50.0, false, 0)
     PointCamAtCoord(previewCam, p.x, p.y, p.z + 0.5)
     SetCamActive(previewCam, true)
+    if interior ~= 0 and raum ~= 0 then ForceRoomForGameViewport(interior, raum) end
     RenderScriptCams(true, true, 500, true, true)
 
     CreateThread(function()
