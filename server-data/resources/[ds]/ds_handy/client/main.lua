@@ -164,6 +164,13 @@ local function steuerungSperren()
                 DisableControlAction(0, 15, true)
                 DisableControlAction(0, 16, true)
                 DisableControlAction(0, 17, true)
+                DisableControlAction(0, 81, true)  -- im Fahrzeug: Radiosender vor/zurück (Mausrad)
+                DisableControlAction(0, 82, true)
+                DisableControlAction(0, 83, true)  -- Radiotitel
+                DisableControlAction(0, 84, true)
+                DisableControlAction(0, 85, true)  -- Radiorad
+                DisableControlAction(0, 99, true)  -- Fahrzeugwaffe wählen (Mausrad)
+                DisableControlAction(0, 100, true)
             end
             if gesperrt() then schliessen() end
             Wait(0)
