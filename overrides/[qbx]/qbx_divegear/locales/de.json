@@ -1,0 +1,16 @@
+{
+    "error": {
+        "not_standing_up": "Dafür musst du auf festem Boden stehen …",
+        "need_otube": "Dein Sauerstoff ist leer! Besorg dir eine neue Flasche!",
+        "underwater": "Unter Wasser geht das nicht …"
+    },
+    "success": {
+        "took_out": "Du hast deine Ausrüstung abgelegt.",
+        "tube_filled": "Die Sauerstoffflasche ist wieder voll."
+    },
+    "info": {
+        "put_suit": "Taucheranzug anziehen …",
+        "pullout_suit": "Taucheranzug ausziehen …",
+        "filling_air": "Flasche wird gefüllt …"
+    }
+}

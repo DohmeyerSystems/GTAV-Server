@@ -69,7 +69,7 @@ Am Versteck sehen nur Mitglieder dieser Gang das Target-Auge:
 
 ## Technik
 
-- **Gangs:** Qbox-Gangs, zur Laufzeit per `CreateGangs` angelegt (nicht in `shared/gangs.lua`). Mitglieder stehen in der Qbox-Tabelle `player_groups`.
+- **Gangs:** Qbox-Gangs, zur Laufzeit per `CreateGangs` angelegt (nicht in `shared/gangs.lua`). Mitglieder stehen in der Qbox-Tabelle `player_groups`. **Wichtig:** `set qbx:cleanPlayerGroups "false"` in `server.cfg` muss so bleiben – sonst löscht `qbx_core` beim Start alle Gang-Mitglieder, weil die Gangs zu dem Zeitpunkt noch nicht angelegt sind. Manuell aufräumen (nach dem Start, Konsole): `cleanplayergroups`.
 - **Tabellen** (werden automatisch angelegt): `ds_gangs`, `ds_gang_antraege`, `ds_gang_einladungen`, `ds_gang_kasse`, `ds_gang_einfluss`, `ds_gang_tags`.
 - **Stadtteil-Erkennung auf dem Server:** `exports.ds_karte:Zone(coords)` und `exports.ds_karte:Zonen()`. Beide brauchen einen Kartenscan (`/kartescan`); ohne ihn funktionieren die Gebiete nicht.
 - **Anbindungen:**
