@@ -1115,24 +1115,29 @@ end)
 local AUFTRAG_STATUS = { offen = 'Offen', arbeit = 'In Arbeit', fertig = 'Fertig – abholbereit', abgeschlossen = 'Abgeschlossen' }
 local function textFeld(v, max) return type(v) == 'string' and v:gsub('^%s+', ''):gsub('%s+$', ''):sub(1, max) or '' end
 
-lib.callback.register('ds_mechaniker:server:auftragDaten', function(src)
+lib.callback.register('ds_mechaniker:server:auftragDaten', function(src, kennzeichen)
     local p = getPlayer(src)
     if not p or p.PlayerData.job.name ~= Config.Job then return end
     local ped = GetPlayerPed(src)
+    -- Halter des Fahrzeugs nur vorschlagen, wenn er selbst in der Nähe steht (kein Zugriff aufs Zulassungsregister)
+    local halter = type(kennzeichen) == 'string' and kennzeichen ~= '' and GetResourceState('ds_zulassung') == 'started'
+        and exports.ds_zulassung:GetVehicleOwner(kennzeichen) or nil
     -- man selbst zuerst (eigenes Fahrzeug in die Werkstatt geben)
     local leute = { { id = src, name = charName(src), telefon = p.PlayerData.charinfo.phone, selbst = true } }
     for _, other in ipairs(GetPlayers()) do
         other = tonumber(other)
         local op = other ~= src and getPlayer(other)
         if op and #(GetEntityCoords(GetPlayerPed(other)) - GetEntityCoords(ped)) < 10.0 then
-            leute[#leute + 1] = { id = other, name = charName(other), telefon = op.PlayerData.charinfo.phone }
+            leute[#leute + 1] = { id = other, name = charName(other), telefon = op.PlayerData.charinfo.phone,
+                halter = halter and halter.citizenid == op.PlayerData.citizenid or nil }
         end
     end
     local werkstaetten, teile = {}, {}
     for _, w in ipairs(Config.Werkstaetten) do werkstaetten[#werkstaetten + 1] = { id = w.id, label = w.label } end
-    for _, t in ipairs(Config.Teile) do teile[#teile + 1] = { key = t.key, label = t.label } end
+    local da = {}
+    for _, t in ipairs(Config.Teile) do teile[#teile + 1] = { key = t.key, label = t.label } da[t.key] = true end
     teile[#teile + 1] = { key = 'hu', label = 'Hauptuntersuchung' }
-    teile[#teile + 1] = { key = 'tuning', label = 'Tuning' }
+    if not da.tuning then teile[#teile + 1] = { key = 'tuning', label = 'Tuning' } end
     teile[#teile + 1] = { key = 'abschleppen', label = 'Abschleppen' }
     return { leute = leute, werkstaetten = werkstaetten, teile = teile, hier = (inWerkstatt(src) or {}).id }
 end)

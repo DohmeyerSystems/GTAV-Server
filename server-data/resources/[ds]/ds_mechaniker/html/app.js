@@ -267,8 +267,10 @@ function partCard(p, i, elektro) {
     return card;
 }
 
+let letzteDiagnose = null;
 async function loadDiagnose() {
     const d = await post('diagnose');
+    letzteDiagnose = d && !d.keins && !d.fehler ? d : null;
     const empty = $('dg-empty');
     const veh = $('dg-veh');
     if (!d || d.keins || d.fehler) {
@@ -331,6 +333,28 @@ $('btn-verbinden').addEventListener('click', async () => {
 });
 $('btn-trennen').addEventListener('click', async () => { await post('trennen'); loadDiagnose(); });
 $('btn-hu').addEventListener('click', () => post('hu'));
+
+/* Auftrag aus der Diagnose: auffällige Bauteile (unter 60 % oder mit Hinweis) vorankreuzen, Befunde als Notiz */
+const AUFFAELLIG = 60;
+$('btn-dg-auftrag').addEventListener('click', async () => {
+    const d = letzteDiagnose;
+    if (!d) return;
+    const arbeiten = [];
+    const befunde = [];
+    d.daten.teile.forEach((p) => {
+        if (d.fahrzeug.elektro && p.key === 'oel') return;
+        const v = Math.round(p.wert);
+        if (!p.aktion && v >= AUFFAELLIG) return;
+        arbeiten.push(p.key);
+        befunde.push(p.aktion ? `${p.label}: ${p.zustand || p.aktion}` : `${p.label} ${v} % (${p.zustand || statusText(v)})`);
+    });
+    const pf = d.daten.probefahrt;
+    (pf && pf.befunde || []).filter((b) => b.stufe !== 'gut').forEach((b) => befunde.push(`Probefahrt: ${b.text}`));
+    const notiz = befunde.length ? `Diagnose ${Math.round(d.daten.km).toLocaleString('de-DE')} km: ${befunde.join('; ')}` : '';
+    setTab('auftraege');
+    await openForm({ arbeiten, notiz: notiz.slice(0, 500) });
+    if (!arbeiten.length) toast('Diagnose ohne Befund – Arbeiten bitte selbst ankreuzen.', 'good');
+});
 $('btn-probefahrt').addEventListener('click', () => post('probefahrt'));
 
 /* ---------------- Aufträge ---------------- */
@@ -381,17 +405,19 @@ async function loadWerkstattAuftraege() {
 
 /* Formular „Auftrag anlegen“ */
 let formArbeiten = new Set();
-async function openForm() {
+async function openForm(vorgabe) {
+    if (!(vorgabe && vorgabe.arbeiten)) vorgabe = null; // Klick-Event vom Knopf ist keine Vorgabe
     const d = (await post('auftragDaten')) || {};
-    formArbeiten = new Set();
+    formArbeiten = new Set(vorgabe ? vorgabe.arbeiten : []);
     const sp = $('f-spieler');
     sp.replaceChildren();
     (d.leute || []).forEach((p) => {
-        const o = el('option', '', p.selbst ? `${p.name} (ich selbst)` : `${p.name} (in der Nähe)`);
+        const o = el('option', '', p.selbst ? `${p.name} (ich selbst)` : p.halter ? `${p.name} (Halter, in der Nähe)` : `${p.name} (in der Nähe)`);
         o.value = p.id;
         o.dataset.telefon = p.telefon || '';
         sp.append(o);
     });
+    const halter = (d.leute || []).find((p) => p.halter);
     const frei = el('option', '', 'Anderer Kunde (Name eintragen, z. B. Anruf)');
     frei.value = '';
     sp.append(frei);
@@ -406,8 +432,8 @@ async function openForm() {
     const ch = $('f-arbeiten');
     ch.replaceChildren();
     (d.teile || []).forEach((t) => {
-        const b = el('button', 'check', t.label);
-        b.setAttribute('aria-pressed', 'false');
+        const b = el('button', 'check' + (formArbeiten.has(t.key) ? ' on' : ''), t.label);
+        b.setAttribute('aria-pressed', String(formArbeiten.has(t.key)));
         b.addEventListener('click', () => {
             if (formArbeiten.has(t.key)) formArbeiten.delete(t.key); else formArbeiten.add(t.key);
             b.classList.toggle('on', formArbeiten.has(t.key));
@@ -419,7 +445,8 @@ async function openForm() {
     $('f-telefon').value = '';
     $('f-kennzeichen').value = d.kennzeichen || '';
     $('f-termin').value = '';
-    $('f-notiz').value = '';
+    $('f-notiz').value = vorgabe ? vorgabe.notiz : '';
+    if (halter) sp.value = String(halter.id);
     spielerGewaehlt();
     $('form').classList.remove('hidden');
 }

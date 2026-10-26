@@ -300,11 +300,12 @@ RegisterNUICallback('erledigt', function(data, cb)
 end)
 
 RegisterNUICallback('auftragDaten', function(_, cb)
-    local d = lib.callback.await('ds_mechaniker:server:auftragDaten', false) or {}
     -- Kennzeichen vorschlagen: angeschlossenes Fahrzeug, sonst das nächste in der Nähe
     pruefeVerbindung()
     local veh = diag and diag.veh or lib.getClosestVehicle(GetEntityCoords(cache.ped), 6.0, false)
-    if veh and DoesEntityExist(veh) then d.kennzeichen = GetVehicleNumberPlateText(veh):gsub('^%s+', ''):gsub('%s+$', '') end
+    local kennzeichen = veh and DoesEntityExist(veh) and GetVehicleNumberPlateText(veh):gsub('^%s+', ''):gsub('%s+$', '') or nil
+    local d = lib.callback.await('ds_mechaniker:server:auftragDaten', false, kennzeichen) or {}
+    d.kennzeichen = kennzeichen
     cb(d)
 end)
 
