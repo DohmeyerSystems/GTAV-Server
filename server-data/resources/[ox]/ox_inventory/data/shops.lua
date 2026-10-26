@@ -1,40 +1,12 @@
-local shops = {
+return {
 	General = {
 		name = 'Shop',
 		blip = {
 			id = 59, colour = 69, scale = 0.8
 		}, inventory = {
-			-- [ds] Supermarkt-Sortiment, Preise wie im echten Leben (Kartenzahlung möglich)
-			{ name = 'water', price = 1 },
-			{ name = 'sprunk', price = 2 },
-			{ name = 'ecola', price = 2 },
-			{ name = 'orangensaft', price = 3 },
-			{ name = 'energydrink', price = 2 },
-			{ name = 'coffee', price = 2 },
-			{ name = 'sandwich', price = 4 },
-			{ name = 'brezel', price = 1 },
-			{ name = 'kaesetoast', price = 3 },
-			{ name = 'donut', price = 2 },
-			{ name = 'schokoriegel', price = 1 },
-			{ name = 'beer', price = 2 },
-			-- [ds_alltag] Zutaten zum Kochen
-			{ name = 'ei', price = 1 }, { name = 'milch', price = 3 }, { name = 'butter', price = 4 }, { name = 'mehl', price = 3 }, { name = 'zucker', price = 3 },
-			{ name = 'nudeln', price = 2 }, { name = 'reis', price = 3 }, { name = 'kartoffeln', price = 3 }, { name = 'zwiebel', price = 1 },
-			{ name = 'tomate', price = 1 }, { name = 'paprika', price = 2 }, { name = 'salat', price = 2 }, { name = 'kaese', price = 1 },
-			{ name = 'broetchen', price = 1 }, { name = 'hackfleisch', price = 4 }, { name = 'haehnchen', price = 6 }, { name = 'speck', price = 3 },
-			{ name = 'wuerstchen', price = 1 }, { name = 'steak', price = 12 },
-			{ name = 'backpulver', price = 2 }, { name = 'tuetchen', price = 1 }, -- [ds_krimi] Haushalt
-			{ name = 'pflaster', price = 3 }, -- [ds_koerper] Erste Hilfe
-			{ name = 'verband', price = 6 },
-			{ name = 'kuehlpack', price = 4 },
-			{ name = 'schmerzmittel', price = 8 },
-			{ name = 'brandsalbe', price = 9 },
-			{ name = 'medikit', price = 45 },
-			{ name = 'notfallkit', price = 450 }, -- [ds_mechaniker]
-			{ name = 'autoshampoo', price = 8 },
-			{ name = 'starthilfekabel', price = 25 },
-			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
-			{ name = 'rucksack_mittel', price = 95 },
+			{ name = 'burger', price = 10 },
+			{ name = 'water', price = 10 },
+			{ name = 'cola', price = 10 },
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
 			vec3(-3038.71, 585.9, 7.9),
@@ -47,17 +19,16 @@ local shops = {
 			vec3(2557.94, 382.05, 108.62),
 			vec3(373.55, 325.56, 103.56),
 		}, targets = {
-			-- [ds] Verkäufer hinter der Theke: ansprechen mit [E] oder Alt-Taste (Positionen ingame prüfen)
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(24.47, -1346.62, 28.5), heading = 271.66, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(-3039.54, 584.38, 6.91), heading = 17.27, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(-3242.97, 1000.01, 11.83), heading = 357.57, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(1728.07, 6415.63, 34.04), heading = 242.95, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(1697.6, 4922.9, 41.06), heading = 322.0, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(1959.82, 3740.48, 31.34), heading = 301.57, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(549.13, 2670.85, 41.16), heading = 99.39, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(2677.47, 3279.76, 54.24), heading = 335.08, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(2556.66, 380.84, 107.62), heading = 356.67, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(372.66, 326.98, 102.57), heading = 253.73, distance = 3.0 },
+			{ loc = vec3(25.06, -1347.32, 29.5), length = 0.7, width = 0.5, heading = 0.0, minZ = 29.5, maxZ = 29.9, distance = 1.5 },
+			{ loc = vec3(-3039.18, 585.13, 7.91), length = 0.6, width = 0.5, heading = 15.0, minZ = 7.91, maxZ = 8.31, distance = 1.5 },
+			{ loc = vec3(-3242.2, 1000.58, 12.83), length = 0.6, width = 0.6, heading = 175.0, minZ = 12.83, maxZ = 13.23, distance = 1.5 },
+			{ loc = vec3(1728.39, 6414.95, 35.04), length = 0.6, width = 0.6, heading = 65.0, minZ = 35.04, maxZ = 35.44, distance = 1.5 },
+			{ loc = vec3(1698.37, 4923.43, 42.06), length = 0.5, width = 0.5, heading = 235.0, minZ = 42.06, maxZ = 42.46, distance = 1.5 },
+			{ loc = vec3(1960.54, 3740.28, 32.34), length = 0.6, width = 0.5, heading = 120.0, minZ = 32.34, maxZ = 32.74, distance = 1.5 },
+			{ loc = vec3(548.5, 2671.25, 42.16), length = 0.6, width = 0.5, heading = 10.0, minZ = 42.16, maxZ = 42.56, distance = 1.5 },
+			{ loc = vec3(2678.29, 3279.94, 55.24), length = 0.6, width = 0.5, heading = 330.0, minZ = 55.24, maxZ = 55.64, distance = 1.5 },
+			{ loc = vec3(2557.19, 381.4, 108.62), length = 0.6, width = 0.5, heading = 0.0, minZ = 108.62, maxZ = 109.02, distance = 1.5 },
+			{ loc = vec3(373.13, 326.29, 103.57), length = 0.6, width = 0.5, heading = 345.0, minZ = 103.57, maxZ = 103.97, distance = 1.5 },
 		}
 	},
 
@@ -66,17 +37,9 @@ local shops = {
 		blip = {
 			id = 93, colour = 69, scale = 0.8
 		}, inventory = {
-			-- [ds] Getränkemarkt
-			{ name = 'water', price = 1 },
-			{ name = 'sprunk', price = 2 },
-			{ name = 'ecola', price = 2 },
-			{ name = 'orangensaft', price = 3 },
-			{ name = 'grapejuice', price = 3 },
-			{ name = 'beer', price = 2 },
-			{ name = 'wine', price = 9 },
-			{ name = 'vodka', price = 15 },
-			{ name = 'whiskey', price = 25 },
-			{ name = 'schokoriegel', price = 1 },
+			{ name = 'water', price = 10 },
+			{ name = 'cola', price = 10 },
+			{ name = 'burger', price = 15 },
 		}, locations = {
 			vec3(1135.808, -982.281, 46.415),
 			vec3(-1222.915, -906.983, 12.326),
@@ -86,13 +49,12 @@ local shops = {
 			vec3(1392.562, 3604.684, 34.980),
 			vec3(-1393.409, -606.624, 30.319)
 		}, targets = {
-			-- [ds] Verkäufer hinter der Theke: ansprechen mit [E] oder Alt-Taste (Positionen ingame prüfen)
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(1134.2, -983.26, 45.41), heading = 277.24, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(-1221.58, -908.15, 11.33), heading = 35.49, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(-1486.59, -377.68, 39.16), heading = 139.51, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(-2966.39, 391.42, 14.04), heading = 87.48, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(1165.32, 2710.79, 37.15), heading = 176.18, distance = 3.0 },
-			{ ped = `mp_m_shopkeep_01`, loc = vec3(1392.6, 3606.4, 33.98), heading = 200.0, distance = 3.0 },
+			{ loc = vec3(1134.9, -982.34, 46.41), length = 0.5, width = 0.5, heading = 96.0, minZ = 46.4, maxZ = 46.8, distance = 1.5 },
+			{ loc = vec3(-1222.33, -907.82, 12.43), length = 0.6, width = 0.5, heading = 32.7, minZ = 12.3, maxZ = 12.7, distance = 1.5 },
+			{ loc = vec3(-1486.67, -378.46, 40.26), length = 0.6, width = 0.5, heading = 133.77, minZ = 40.1, maxZ = 40.5, distance = 1.5 },
+			{ loc = vec3(-2967.0, 390.9, 15.14), length = 0.7, width = 0.5, heading = 85.23, minZ = 15.0, maxZ = 15.4, distance = 1.5 },
+			{ loc = vec3(1165.95, 2710.20, 38.26), length = 0.6, width = 0.5, heading = 178.84, minZ = 38.1, maxZ = 38.5, distance = 1.5 },
+			{ loc = vec3(1393.0, 3605.95, 35.11), length = 0.6, width = 0.6, heading = 200.0, minZ = 35.0, maxZ = 35.4, distance = 1.5 }
 		}
 	},
 
@@ -101,23 +63,12 @@ local shops = {
 		blip = {
 			id = 402, colour = 69, scale = 0.8
 		}, inventory = {
-			{ name = 'autobatterie', price = 180 }, -- [ds_mechaniker] Einbau durch die Werkstatt
-			{ name = 'starthilfekabel', price = 25 },
-			{ name = 'lockpick', price = 10 },
-			{ name = 'duenger', price = 12 }, -- [ds_krimi] (legal erhältlich)
-			{ name = 'feinwaage', price = 35 },
-			{ name = 'bohrer', price = 220 },
-			{ name = 'spraydose', price = 9 }, -- [ds_gangs]
-			{ name = 'graffiti_entferner', price = 22 },
-			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
-			{ name = 'rucksack_mittel', price = 95 },
-			{ name = 'rucksack_gross', price = 180 },
+			{ name = 'lockpick', price = 10 }
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
 			vec3(342.99, -1298.26, 32.51)
 		}, targets = {
-			-- [ds] Verkäufer hinter der Theke: ansprechen mit [E] oder Alt-Taste (Positionen ingame prüfen)
-			{ ped = `s_m_m_autoshop_01`, loc = vec3(2747.71, 3472.85, 54.67), heading = 255.08, distance = 3.0 },
+			{ loc = vec3(2746.8, 3473.13, 55.67), length = 0.6, width = 3.0, heading = 65.0, minZ = 55.0, maxZ = 56.8, distance = 3.0 }
 		}
 	},
 
@@ -129,8 +80,6 @@ local shops = {
 			{ name = 'ammo-9', price = 5, },
 			{ name = 'WEAPON_KNIFE', price = 200 },
 			{ name = 'WEAPON_BAT', price = 100 },
-			{ name = 'rucksack_mittel', price = 95 }, -- [ds_rucksack] Outdoor
-			{ name = 'rucksack_gross', price = 180 },
 			{ name = 'WEAPON_PISTOL', price = 1000, metadata = { registered = true }, license = 'weapon' }
 		}, locations = {
 			vec3(-662.180, -934.961, 21.829),
@@ -143,72 +92,52 @@ local shops = {
 			vec3(-1117.58, 2698.61, 18.55),
 			vec3(842.44, -1033.42, 28.19)
 		}, targets = {
-			-- [ds] Verkäufer hinter der Theke: ansprechen mit [E] oder Alt-Taste (Positionen ingame prüfen)
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(-661.96, -933.53, 20.83), heading = 177.05, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(809.68, -2159.13, 28.62), heading = 1.43, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(1692.67, 3761.38, 33.71), heading = 227.65, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(-331.23, 6085.37, 30.45), heading = 228.02, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(253.63, -51.02, 68.94), heading = 72.91, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(23.0, -1105.67, 28.8), heading = 162.91, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(2567.48, 292.59, 107.73), heading = 349.68, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(-1118.59, 2700.05, 17.55), heading = 221.89, distance = 3.0 },
-			{ ped = `s_m_y_ammucity_01`, loc = vec3(841.92, -1035.32, 27.19), heading = 1.56, distance = 3.0 },
+			{ loc = vec3(-660.92, -934.10, 21.94), length = 0.6, width = 0.5, heading = 180.0, minZ = 21.8, maxZ = 22.2, distance = 2.0 },
+			{ loc = vec3(808.86, -2158.50, 29.73), length = 0.6, width = 0.5, heading = 360.0, minZ = 29.6, maxZ = 30.0, distance = 2.0 },
+			{ loc = vec3(1693.57, 3761.60, 34.82), length = 0.6, width = 0.5, heading = 227.39, minZ = 34.7, maxZ = 35.1, distance = 2.0 },
+			{ loc = vec3(-330.29, 6085.54, 31.57), length = 0.6, width = 0.5, heading = 225.0, minZ = 31.4, maxZ = 31.8, distance = 2.0 },
+			{ loc = vec3(252.85, -51.62, 70.0), length = 0.6, width = 0.5, heading = 70.0, minZ = 69.9, maxZ = 70.3, distance = 2.0 },
+			{ loc = vec3(23.68, -1106.46, 29.91), length = 0.6, width = 0.5, heading = 160.0, minZ = 29.8, maxZ = 30.2, distance = 2.0 },
+			{ loc = vec3(2566.59, 293.13, 108.85), length = 0.6, width = 0.5, heading = 360.0, minZ = 108.7, maxZ = 109.1, distance = 2.0 },
+			{ loc = vec3(-1117.61, 2700.26, 18.67), length = 0.6, width = 0.5, heading = 221.82, minZ = 18.5, maxZ = 18.9, distance = 2.0 },
+			{ loc = vec3(841.05, -1034.76, 28.31), length = 0.6, width = 0.5, heading = 360.0, minZ = 28.2, maxZ = 28.6, distance = 2.0 }
 		}
 	},
 
 	PoliceArmoury = {
 		name = 'Police Armoury',
 		groups = shared.police,
-		firmenkonto = true, -- [ds_haushalt] bezahlt das Konto der Behörde (Wochenbudget aus der Staatskasse)
 		blip = {
 			id = 110, colour = 84, scale = 0.8
 		}, inventory = {
-			-- [ds_police] Dienstausrüstung ohne Waffenschein, nach Rang (grade); Einkaufspreise zahlt die Behörde
-			{ name = 'handcuffs', price = 40 },
-			{ name = 'radio', price = 250 },
-			{ name = 'WEAPON_FLASHLIGHT', price = 30 },
-			{ name = 'WEAPON_NIGHTSTICK', price = 60 },
-			{ name = 'WEAPON_STUNGUN', price = 900, metadata = { registered = true, serial = 'POL' } },
-			{ name = 'ammo-9', price = 1 },
-			{ name = 'WEAPON_PISTOL', price = 650, metadata = { registered = true, serial = 'POL' }, grade = 1 },
-			{ name = 'ammo-rifle', price = 2, grade = 2 },
-			{ name = 'WEAPON_CARBINERIFLE', price = 1800, metadata = { registered = true, serial = 'POL' }, grade = 2 },
-		},
-		-- [ds_police] kein fester Ort: geöffnet über den Revier-Punkt „Waffenkammer“ (/pdpunkt)
+			{ name = 'ammo-9', price = 5, },
+			{ name = 'ammo-rifle', price = 5, },
+			{ name = 'WEAPON_FLASHLIGHT', price = 200 },
+			{ name = 'WEAPON_NIGHTSTICK', price = 100 },
+			{ name = 'WEAPON_PISTOL', price = 500, metadata = { registered = true, serial = 'POL' }, license = 'weapon' },
+			{ name = 'WEAPON_CARBINERIFLE', price = 1000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 3 },
+			{ name = 'WEAPON_STUNGUN', price = 500, metadata = { registered = true, serial = 'POL'} }
+		}, locations = {
+			vec3(451.51, -979.44, 30.68)
+		}, targets = {
+			{ loc = vec3(453.21, -980.03, 30.68), length = 0.5, width = 3.0, heading = 270.0, minZ = 30.5, maxZ = 32.0, distance = 6 }
+		}
 	},
 
 	Medicine = {
 		name = 'Medicine Cabinet',
-		firmenkonto = true, -- [ds] bezahlt das Konto der Wache/Klinik (Job des Käufers), nicht der Mitarbeiter
 		groups = {
-			['ambulance'] = 0,
-			['krankenhaus'] = 0, -- [ds_koerper]
+			['ambulance'] = 0
 		},
 		blip = {
 			id = 403, colour = 69, scale = 0.8
 		}, inventory = {
-			-- [ds_medical] firstaid wird zum Wiederbeleben benötigt
-			{ name = 'firstaid', price = 120 },
-			{ name = 'bandage', price = 5 },
-			-- [ds_koerper] Behandlungsmaterial (Einkaufspreise, bezahlt vom Firmenkonto)
-			{ name = 'pflaster', price = 2 },
-			{ name = 'verband', price = 6 },
-			{ name = 'kuehlpack', price = 4 },
-			{ name = 'schmerzmittel', price = 9 },
-			{ name = 'brandsalbe', price = 10 },
-			{ name = 'schiene', price = 35 },
-			{ name = 'infusion', price = 45 },
-			{ name = 'nahtset', price = 60 },
-			{ name = 'gips', price = 80 },
+			{ name = 'medikit', price = 26 },
+			{ name = 'bandage', price = 5 }
 		}, locations = {
-			vec3(306.3687, -601.5139, 43.28406),
-			vec3(1833.82, 3677.39, 34.28), -- [ds_medical] Sandy Shores (Reihenfolge = Config.Wachen)
-			vec3(-255.32, 6320.69, 32.43), -- [ds_medical] Paleto Bay
+			vec3(306.3687, -601.5139, 43.28406)
 		}, targets = {
-			-- [ds_medical] ohne Target ist der Schrank bei inventory:target true nicht nutzbar
-			{ loc = vec3(306.37, -601.51, 43.28), length = 1.0, width = 1.0, heading = 0.0, minZ = 42.8, maxZ = 44.3, distance = 2.0 },
-			{ loc = vec3(1833.82, 3677.39, 34.28), length = 1.0, width = 1.0, heading = 0.0, minZ = 33.8, maxZ = 35.3, distance = 2.0 },
-			{ loc = vec3(-255.32, 6320.69, 32.43), length = 1.0, width = 1.0, heading = 0.0, minZ = 31.9, maxZ = 33.4, distance = 2.0 },
+
 		}
 	},
 
@@ -230,71 +159,11 @@ local shops = {
 	VendingMachineDrinks = {
 		name = 'Vending Machine',
 		inventory = {
-			{ name = 'water', price = 2 },
-			{ name = 'sprunk', price = 2 },
-			{ name = 'ecola', price = 2 },
+			{ name = 'water', price = 10 },
+			{ name = 'cola', price = 10 },
 		},
 		model = {
 			`prop_vend_soda_02`, `prop_vend_fridge01`, `prop_vend_water_01`, `prop_vend_soda_01`
 		}
-	},
-
-	-- [ds] Weitere Automaten und Imbissbuden (Objekte in der Welt, geöffnet per [E] über ds_interaktion)
-	VendingMachineSnacks = {
-		name = 'Snackautomat',
-		inventory = {
-			{ name = 'schokoriegel', price = 2 },
-			{ name = 'brezel', price = 2 },
-			{ name = 'donut', price = 2 },
-		},
-	},
-
-	VendingMachineCoffee = {
-		name = 'Kaffeeautomat',
-		inventory = {
-			{ name = 'coffee', price = 2 },
-		},
-	},
-
-	Imbiss = {
-		name = 'Imbiss',
-		inventory = {
-			{ name = 'hotdog', price = 4 },
-			{ name = 'burger', price = 7 },
-			{ name = 'doener', price = 7 },
-			{ name = 'pommes', price = 3 },
-			{ name = 'ecola', price = 3 },
-			{ name = 'sprunk', price = 3 },
-			{ name = 'water', price = 2 },
-		},
-	},
+	}
 }
-
--- [ds_orte] Verkäufer und Laden-Punkte, die das Team mit /orte verschoben hat (data/orte.json bzw. GlobalState.ds_orte).
--- Schlüssel: ox_inventory:shops.<Typ>.<Nr> (Verkäufer + Laden-Punkt) oder ox_inventory:shops.<Typ>.locations.<Nr>.
-do
-    local orte = GlobalState.ds_orte
-    if type(orte) ~= 'table' then
-        local ok, d = pcall(json.decode, LoadResourceFile('ds_orte', 'data/orte.json') or '')
-        orte = ok and type(d) == 'table' and d or {}
-    end
-    for key, v in pairs(orte) do
-        local typ, rest = key:match('^ox_inventory:shops%.(%w+)%.(.+)$')
-        local shop = typ and shops[typ]
-        if shop and type(v) == 'table' and v.x then
-            local nr = tonumber(rest)
-            local lnr = tonumber(rest:match('^locations%.(%d+)$') or '')
-            if nr then
-                if shop.targets and shop.targets[nr] then
-                    shop.targets[nr].loc = vec3(v.x, v.y, v.z - 1.0)
-                    shop.targets[nr].heading = v.w or shop.targets[nr].heading
-                end
-                if shop.locations and shop.locations[nr] then shop.locations[nr] = vec3(v.x, v.y, v.z) end
-            elseif lnr and shop.locations and shop.locations[lnr] then
-                shop.locations[lnr] = vec3(v.x, v.y, v.z)
-            end
-        end
-    end
-end
-
-return shops

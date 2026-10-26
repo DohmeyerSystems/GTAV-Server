@@ -1,6 +1,7 @@
 if not lib then return end
 
 local Inventory = {}
+local db = require 'modules.mysql.server'
 
 ---@type table<any, OxInventory>
 local Inventories = {}
@@ -40,18 +41,6 @@ function OxInventory:closeInventory(noEvent)
     self.open = false
     self.currentShop = nil
     self.containerSlot = nil
-
-    -- [ds_rucksack] zweites Inventar (Rucksack) mit schließen
-    if self.zweit then
-        local zweit = Inventory(self.zweit)
-        self.zweit = nil
-
-        if zweit then
-            zweit.openedBy[self.id] = nil
-            zweit:set('open', false)
-            TriggerEvent('ox_inventory:closedInventory', self.id, zweit.id)
-        end
-    end
 
 	if not noEvent then
 		TriggerClientEvent('ox_inventory:closeInventory', self.id, true)
@@ -271,7 +260,7 @@ exports('GetInventory', getInventory)
 ---@return (string|number)[] | OxInventory[]
 function Inventory.GetInventories(invType, detailed)
 	if type(invType) ~= 'string' then
-		return error(('expected invType to be a string (received %s)'):format(type(invType)))
+		error(('expected invType to be a string (received %s)'):format(type(invType)))
 	end
 
 	local returnData = {}
@@ -1717,60 +1706,10 @@ end
 
 local GetLocks = require 'modules.locks'
 
----[ds_rucksack] Zweites Inventar neben dem geöffneten (z. B. Rucksack): als dritte Spalte sichtbar,
----Verschieben zwischen allen drei läuft über swapItems (Typ 'zweit').
----@param playerId number
----@param invId? string|number nil/false = entfernen
----@return boolean
-function Inventory.SetZweit(playerId, invId)
-	local player = Inventory(playerId) --[[@as OxInventory?]]
-
-	if not player or not player.player then return false end
-
-	if player.zweit then
-		local alt = Inventory(player.zweit)
-		player.zweit = nil
-
-		if alt then
-			alt.openedBy[player.id] = nil
-			alt:set('open', false)
-		end
-	end
-
-	if not invId then
-		TriggerClientEvent('ox_inventory:setupZweit', player.id, false)
-		return true
-	end
-
-	if not player.open then return false end
-
-	local inv = Inventory(invId) --[[@as OxInventory?]]
-
-	if not inv or inv == player or inv.id == player.open or inv.player then return false end
-
-	inv:set('open', true)
-	inv.openedBy[player.id] = true
-	player.zweit = inv.id
-
-	TriggerClientEvent('ox_inventory:setupZweit', player.id, {
-		id = inv.id,
-		label = inv.label,
-		type = 'zweit',
-		slots = inv.slots,
-		weight = inv.weight,
-		maxWeight = inv.maxWeight,
-		items = inv.items,
-	})
-
-	return true
-end
-
-exports('SetZweit', Inventory.SetZweit)
-
 ---@param source number
 ---@param data SwapSlotData
 lib.callback.register('ox_inventory:swapItems', function(source, data)
-	if data.fromType ~= data.toType and data.toType ~= 'player' and data.fromType ~= 'player' and data.toType ~= 'zweit' and data.fromType ~= 'zweit' then
+	if data.fromType ~= data.toType and data.toType ~= 'player' and data.fromType ~= 'player' then
         Utils.LogExploit(source, 'swapItems', 'Triggered event with invalid data', true)
         return
     end
@@ -1781,17 +1720,8 @@ lib.callback.register('ox_inventory:swapItems', function(source, data)
 
 	if not playerInventory or not playerInventory.open then return end
 
-	-- [ds_rucksack] 'zweit' = zweites Inventar (Rucksack); Ablegen auf den Boden nur aus dem eigenen Inventar
-	if (data.fromType == 'zweit' or data.toType == 'zweit') and (not playerInventory.zweit or data.toType == 'newdrop') then return end
-
-	local function seite(invType)
-		if invType == 'player' then return playerInventory end
-		if invType == 'zweit' then return Inventory(playerInventory.zweit) end
-		return Inventory(playerInventory.open)
-	end
-
-	local toInventory = seite(data.toType)
-	local fromInventory = seite(data.fromType)
+	local toInventory = (data.toType == 'player' and playerInventory) or Inventory(playerInventory.open)
+	local fromInventory = (data.fromType == 'player' and playerInventory) or Inventory(playerInventory.open)
 
 	if not fromInventory or not toInventory then
 		playerInventory:closeInventory()
@@ -1799,9 +1729,6 @@ lib.callback.register('ox_inventory:swapItems', function(source, data)
 	end
 
     if data.toType == 'inspect' or data.fromType == 'inspect' then return end
-
-	-- [ds_rucksack] kein direkter Tausch Laden/Werkbank <-> Rucksack
-	if (data.fromType == 'zweit' or data.toType == 'zweit') and (fromInventory.type == 'shop' or toInventory.type == 'shop' or fromInventory.type == 'crafting' or toInventory.type == 'crafting') then return end
 
     local activeSlots <close> = GetLocks({
        	('inventory-%s:slot-%s'):format(fromInventory.id, data.fromSlot),

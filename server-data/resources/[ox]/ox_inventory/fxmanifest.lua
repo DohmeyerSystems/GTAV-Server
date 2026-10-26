@@ -4,7 +4,7 @@ lua54 'yes'
 game 'gta5'
 name 'ox_inventory'
 author 'Overextended'
-version '2.48.0'
+version '2.48.1'
 repository 'https://github.com/overextended/ox_inventory'
 description 'Slot-based inventory with item metadata support'
 
@@ -28,11 +28,7 @@ server_scripts {
     'init.lua'
 }
 
-client_scripts {
-    'init.lua',
-    'client_ds_koerper.lua', -- [ds_koerper] Körper-Panel im Inventar
-    'client_ds_rucksack.lua', -- [ds_rucksack] Rucksack als drittes Fenster
-}
+client_script 'init.lua'
 
 ui_page 'web/build/index.html'
 
