@@ -346,17 +346,8 @@ return {
         },
 
         -- Job Garages
-        police = {
-            label = 'Police',
-            vehicleType = VehicleType.CAR,
-            groups = 'police',
-            accessPoints = {
-                {
-                    coords = vec4(454.6, -1017.4, 28.4, 0),
-                    spawn = vec4(438.4, -1018.3, 27.7, 90.0),
-                }
-            },
-        },
+        -- [Aurelia-Life] Polizei-Garage entfernt: Dienstfahrzeuge kommen aus dem Fuhrpark von ds_police (/pdpunkt).
+        -- Sie lag am alten Vanilla-MRPD und zeigte in der FM-Tiefgarage zwei Kegel-Markierungen.
 
         -- Gang Garages
         ballas = {
