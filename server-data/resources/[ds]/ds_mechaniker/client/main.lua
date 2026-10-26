@@ -65,7 +65,16 @@ end
 RegisterNetEvent('ds_mechaniker:client:anwenden', function(netId, art, wert)
     if GetInvokingResource() or not NetworkDoesEntityExistWithNetworkId(netId) then return end
     local veh = NetToVeh(netId)
-    if veh == 0 or not RequestVehicleControl(veh) then return end
+    if veh == 0 then return end
+    if art == 'scheiben' then
+        -- kommt an alle Spieler: Scheiben lokal heil machen; heruntergelassene Fenster stellt nur der Owner wieder her
+        for i = 0, 7 do FixVehicleWindow(veh, i) end
+        if NetworkHasControlOfEntity(veh) and Entity(veh).state.ds_fenster then
+            for i = 0, 3 do if Entity(veh).state.ds_fenster[tostring(i)] then RollDownWindow(veh, i) end end
+        end
+        return
+    end
+    if not RequestVehicleControl(veh) then return end
     if art == 'motor' then
         if GetVehicleEngineHealth(veh) < wert then SetVehicleEngineHealth(veh, wert + 0.0) end
         SetVehicleUndriveable(veh, false)
@@ -87,11 +96,6 @@ RegisterNetEvent('ds_mechaniker:client:anwenden', function(netId, art, wert)
     elseif art == 'waschen' then
         SetVehicleDirtLevel(veh, 0.0)
         WashDecalsFromVehicle(veh, 1.0)
-    elseif art == 'scheiben' then
-        for i = 0, 7 do FixVehicleWindow(veh, i) end
-        if Entity(veh).state.ds_fenster then
-            for i = 0, 3 do if Entity(veh).state.ds_fenster[tostring(i)] then RollDownWindow(veh, i) end end
-        end
     elseif art == 'reifen' or art == 'reifenFlicken' then
         for i = 0, 7 do SetVehicleTyreFixed(veh, i) end
     end

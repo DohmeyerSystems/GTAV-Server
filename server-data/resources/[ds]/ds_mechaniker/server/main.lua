@@ -497,7 +497,8 @@ lib.callback.register('ds_mechaniker:server:reparieren', function(src, netId, ke
     if not entnommen then return false, 'Teile konnten nicht entnommen werden.' end
 
     if key == 'scheiben' then
-        applyOwner(veh, src, 'scheiben')
+        -- Scheiben-Reparatur überträgt GTA nicht: bei allen Spielern lokal anwenden (sonst bleibt sie für andere zerbrochen)
+        TriggerClientEvent('ds_mechaniker:client:anwenden', -1, NetworkGetNetworkIdFromEntity(veh), 'scheiben')
         arbeit[src] = arbeit[src] or {}
         table.insert(arbeit[src], { text = ('Scheiben (%dx %s)'):format(anzahl, exports.ox_inventory:Items(teil.item)?.label or teil.item),
             betrag = math.floor((Config.Grosshandel.preise[teil.item] or 0) * anzahl * Config.Aufschlag + teil.lohn) })
