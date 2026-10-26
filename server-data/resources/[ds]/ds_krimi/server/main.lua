@@ -56,7 +56,7 @@ local ORTE
 do
     local ok, t = pcall(json.decode, GetResourceKvpString('orte') or '')
     ORTE = ok and type(t) == 'table' and t or {}
-    for _, k in ipairs({ 'waescher', 'hehler', 'banken' }) do ORTE[k] = ORTE[k] or {} end
+    for _, k in ipairs({ 'waescher', 'hehler', 'banken', 'juweliere' }) do ORTE[k] = ORTE[k] or {} end
     GlobalState.ds_krimi_orte = ORTE
 end
 Krimi.orte = function() return ORTE end
@@ -65,7 +65,7 @@ function Krimi.orteSpeichern()
     GlobalState.ds_krimi_orte = ORTE
 end
 
-lib.addCommand('krimi', { help = 'Kriminalität: Orte setzen/entfernen (Geldwäscher, Hehler, Banken)', restricted = Config.Recht }, function(src)
+lib.addCommand('krimi', { help = 'Kriminalität: Orte setzen/entfernen (Geldwäscher, Hehler, Banken, Juweliere)', restricted = Config.Recht }, function(src)
     TriggerClientEvent('ds_krimi:client:admin', src)
 end)
 
@@ -77,8 +77,8 @@ lib.callback.register('ds_krimi:server:ort', function(src, aktion, art, wert)
     local c = GetEntityCoords(ped)
     if aktion == 'setzen' then
         local o = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ped) }
-        if art == 'banken' then
-            o.name = type(wert) == 'string' and wert:sub(1, 40) or ('Bank %d'):format(#liste + 1)
+        if art == 'banken' or art == 'juweliere' then
+            o.name = type(wert) == 'string' and wert:sub(1, 40) or ('%s %d'):format(art == 'banken' and 'Bank' or 'Juwelier', #liste + 1)
             o.beute = {}
         end
         liste[#liste + 1] = o
@@ -89,7 +89,7 @@ lib.callback.register('ds_krimi:server:ort', function(src, aktion, art, wert)
         if not b then return false end
         b.beute[#b.beute + 1] = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ped) }
         Krimi.orteSpeichern()
-        return true, ('Schließfach %d gesetzt.'):format(#b.beute)
+        return true, ('%s %d gesetzt.'):format(art == 'juweliere' and 'Vitrine' or 'Schließfach', #b.beute)
     elseif aktion == 'entfernen' then
         if not liste[tonumber(wert) or 0] then return false end
         table.remove(liste, tonumber(wert))

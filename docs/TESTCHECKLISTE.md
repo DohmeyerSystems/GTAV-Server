@@ -101,6 +101,8 @@ Vorher **0.4** erledigen, also `Config.Polizei` auf 0 setzen.
 - [X] **G11** `/krimi` → Hehler-Abgabe setzen. Mit dem Hehler sprechen: Auftrag mit Modell und Wegpunkt. Passendes NPC-Auto knacken (Dietrich) und kurzschließen, an der Abgabe **E** drücken. Bezahlung je nach Zustand. Ein eigenes zugelassenes Auto wird abgelehnt.
 - [X] **G12** `/krimi` → Bank am Hacking-Panel einer Fleeca setzen, dann Schließfächer. Mit Laptop hacken (mhacking-Minispiel). ⚠ Öffnet sich die **Tresortür** nach 60 s sichtbar? Schließfächer aufbohren.
 - [X] **G13** Beim Respawn im Krankenhaus gehen Drogen, Schwarzgeld und Laptop verloren.
+- [ ] **G15** Juwelier: `/krimi` → „Juwelier“ setzen, dann mehrere Vitrinen. Mit Waffe in der Hand „Vitrine einschlagen“: Splitter, Animation, Beute (Ring/Kette/Uhr/Diamant mit Icons). ⚠ Läuft die Alarmsirene? Einsatz im MDT? Ohne Waffe kein Einschlagen. Nach 3 Min. Sirene aus, Laden 2 Std. leer.
+- [ ] **G16** Beim Hehler „Schmuck anbieten“: Liste mit Preisen, Verkauf gegen Schwarzgeld.
 - [X] **G14** **`Config.Polizei` wieder auf die Originalwerte setzen** und `restart ds_krimi`.
 
 ---

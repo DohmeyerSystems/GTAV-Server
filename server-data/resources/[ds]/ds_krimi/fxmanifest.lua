@@ -16,6 +16,7 @@ client_scripts {
     'client/drogen.lua',
     'client/raub.lua',
     'client/bank.lua',
+    'client/juwelier.lua',
 }
 
 server_scripts {
@@ -24,6 +25,7 @@ server_scripts {
     'server/drogen.lua',
     'server/raub.lua',
     'server/bank.lua',
+    'server/juwelier.lua',
 }
 
 dependencies {

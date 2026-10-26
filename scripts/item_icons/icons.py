@@ -539,6 +539,36 @@ ICONS['graffiti_entferner'] = svg('''<rect x="80" y="92" width="96" height="126"
 <rect x="88" y="100" width="10" height="110" rx="5" fill="url(#gloss)" opacity=".6"/>''',
     lg('ge1', '#2dd4bf', '#0f766e', '1', '0'))
 
+# [ds_krimi] Juwelierraub (Qbox-Items mit eigenem Icon)
+ICONS['diamond'] = svg('''<g transform="translate(128 132)">
+<path d="M-62 -26 L-34 -58 H34 L62 -26 L0 62 Z" fill="url(#dm1)" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round"/>
+<path d="M-62 -26 H62 M-34 -58 L-16 -26 L0 -58 L16 -26 L34 -58 M-16 -26 L0 62 L16 -26" fill="none" stroke="#e0f2fe" stroke-opacity=".75" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M-34 -58 L-16 -26 L-62 -26 Z" fill="#fff" opacity=".35"/>
+</g><circle cx="196" cy="60" r="5" fill="#fff"/><path d="M196 48 v24 M184 60 h24" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>''',
+    lg('dm1', '#bae6fd', '#38bdf8', '1', '1'))
+ICONS['diamond_ring'] = svg('''<ellipse cx="128" cy="150" rx="62" ry="54" fill="none" stroke="url(#rg1)" stroke-width="16"/>
+<ellipse cx="128" cy="150" rx="62" ry="54" fill="none" stroke="#fff7d6" stroke-opacity=".5" stroke-width="3" transform="translate(-3 -4)"/>
+<path d="M104 96 L114 80 H142 L152 96 L128 120 Z" fill="url(#rg2)" stroke="#e0f2fe" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M104 96 H152 M114 80 L122 96 L128 80 L134 96 L142 80" fill="none" stroke="#e0f2fe" stroke-width="1.8"/>''',
+    lg('rg1', '#fde68a', '#b45309', '1', '1') + lg('rg2', '#e0f2fe', '#38bdf8', '1', '1'))
+def _kette():
+    teile = []
+    for i in range(13):
+        x = 56 + i * 12
+        y = 62 + (36 - (i - 6) ** 2) * 3.2
+        w = -(i - 6) * 11
+        teile.append(f'<ellipse cx="{x}" cy="{y:.0f}" rx="9" ry="6" transform="rotate({w} {x} {y:.0f})" fill="none" stroke="url(#gc1)" stroke-width="5"/>')
+    return ''.join(teile)
+ICONS['goldchain'] = svg(_kette() + '<path d="M128 184 v8" stroke="url(#gc1)" stroke-width="4"/><circle cx="128" cy="204" r="14" fill="url(#gc1)"/><circle cx="124" cy="200" r="4.5" fill="#fff7d6" opacity=".7"/>',
+    lg('gc1', '#fde68a', '#b45309', '1', '1'))
+ICONS['rolex'] = svg('''<rect x="104" y="30" width="48" height="66" rx="10" fill="url(#rx1)"/><rect x="104" y="160" width="48" height="66" rx="10" fill="url(#rx1)"/>
+<path d="M112 44 h32 M112 58 h32 M112 72 h32 M112 174 h32 M112 188 h32 M112 202 h32" stroke="#92400e" stroke-opacity=".45" stroke-width="3"/>
+<circle cx="128" cy="128" r="50" fill="url(#rx1)"/><circle cx="128" cy="128" r="40" fill="#0f172a"/>
+<circle cx="128" cy="128" r="40" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="2 8.5"/>
+<path d="M128 128 V100 M128 128 L146 138" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/><circle cx="128" cy="128" r="4" fill="#fde68a"/>
+<rect x="176" y="122" width="10" height="12" rx="3" fill="#b45309"/>''',
+    lg('rx1', '#fde68a', '#b45309', '1', '1'))
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, data in ICONS.items():

@@ -268,18 +268,21 @@ return {
     },
 
     ['diamond'] = {
-        label = 'Diamond',
-        weight = 1500,
+        label = 'Diamant (lose)',
+        weight = 1,
+        description = 'Geschliffen, ca. 1 Karat – Herkunft besser nicht erwähnen', -- [ds_krimi] Juwelierraub, Ankauf beim Hehler
     },
 
     ['diamond_ring'] = {
-        label = 'Diamond Ring',
-        weight = 1500,
+        label = 'Diamantring',
+        weight = 10,
+        description = 'Gold mit Brillant', -- [ds_krimi] Juwelierraub, Ankauf beim Hehler
     },
 
     ['rolex'] = {
-        label = 'Golden Watch',
-        weight = 1500,
+        label = 'Luxusuhr',
+        weight = 150,
+        description = 'Edelstahl/Gold, Seriennummer weggefeilt', -- [ds_krimi] Juwelierraub, Ankauf beim Hehler
     },
 
     ['goldbar'] = {
@@ -288,8 +291,9 @@ return {
     },
 
     ['goldchain'] = {
-        label = 'Golden Chain',
-        weight = 1500,
+        label = 'Goldkette',
+        weight = 30,
+        description = '585er Gold', -- [ds_krimi] Juwelierraub, Ankauf beim Hehler
     },
 
     ['10kgoldchain'] = {

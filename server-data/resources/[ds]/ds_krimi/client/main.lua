@@ -12,6 +12,7 @@ local ARTEN = {
     { key = 'waescher', label = 'Geldwäscher (NPC hier, Blickrichtung zählt)' },
     { key = 'hehler', label = 'Hehler-Abgabe (Fahrzeuge abliefern)' },
     { key = 'banken', label = 'Bank: Hacking-Panel an der Tresortür' },
+    { key = 'juweliere', label = 'Juwelier: Mitte des Ladens (danach Vitrinen setzen)' },
 }
 
 RegisterNetEvent('ds_krimi:client:admin', function()
@@ -21,8 +22,8 @@ RegisterNetEvent('ds_krimi:client:admin', function()
     for _, a in ipairs(ARTEN) do
         opts[#opts + 1] = { title = ('Neu: %s'):format(a.label), icon = 'plus', onSelect = function()
             local name
-            if a.key == 'banken' then
-                local i = lib.inputDialog('Bank', { { type = 'input', label = 'Name', placeholder = 'Fleeca Legion Square', required = true } })
+            if a.key == 'banken' or a.key == 'juweliere' then
+                local i = lib.inputDialog(a.key == 'banken' and 'Bank' or 'Juwelier', { { type = 'input', label = 'Name', placeholder = a.key == 'banken' and 'Fleeca Legion Square' or 'Vangelico Rockford Hills', required = true } })
                 if not i then return end
                 name = i[1]
             end
@@ -34,8 +35,8 @@ RegisterNetEvent('ds_krimi:client:admin', function()
         for i, o in ipairs(orte[a.key] or {}) do
             local d = #(hier - vec3(o.x, o.y, o.z))
             if d < 80.0 then
-                opts[#opts + 1] = { title = ('%s %d%s'):format(a.key == 'banken' and 'Bank' or a.label:match('^[^%(]+'):gsub('%s+$', ''), i, o.name and (' · ' .. o.name) or ''),
-                    description = ('%.0f m entfernt%s'):format(d, o.beute and (' · %d Schließfächer'):format(#o.beute) or ''), icon = 'location-dot', arrow = true,
+                opts[#opts + 1] = { title = ('%s %d%s'):format(a.key == 'banken' and 'Bank' or a.key == 'juweliere' and 'Juwelier' or a.label:match('^[^%(]+'):gsub('%s+$', ''), i, o.name and (' · ' .. o.name) or ''),
+                    description = ('%.0f m entfernt%s'):format(d, o.beute and (' · %d %s'):format(#o.beute, a.key == 'juweliere' and 'Vitrinen' or 'Schließfächer') or ''), icon = 'location-dot', arrow = true,
                     onSelect = function()
                         local sub = {
                             { title = 'Entfernen', icon = 'trash', onSelect = function()
@@ -43,8 +44,10 @@ RegisterNetEvent('ds_krimi:client:admin', function()
                                 Krimi.notify(msg or 'Nicht möglich.', ok and 'success' or 'error')
                             end },
                         }
-                        if a.key == 'banken' then
-                            table.insert(sub, 1, { title = 'Schließfach hier hinzufügen', description = 'Vor das Schließfach/den Tresorwagen stellen und ansehen', icon = 'box', onSelect = function()
+                        if a.key == 'banken' or a.key == 'juweliere' then
+                            local j = a.key == 'juweliere'
+                            table.insert(sub, 1, { title = j and 'Vitrine hier hinzufügen' or 'Schließfach hier hinzufügen',
+                                description = j and 'Direkt vor die Vitrine stellen und sie ansehen' or 'Vor das Schließfach/den Tresorwagen stellen und ansehen', icon = j and 'gem' or 'box', onSelect = function()
                                 local ok, msg = lib.callback.await('ds_krimi:server:ort', false, 'beute', a.key, i)
                                 Krimi.notify(msg or 'Nicht möglich.', ok and 'success' or 'error')
                             end })

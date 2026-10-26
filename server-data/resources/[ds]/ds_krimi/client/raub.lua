@@ -72,7 +72,11 @@ local function hehlerBauen()
         FreezeEntityPosition(ped, true)
         SetBlockingOfNonTemporaryEvents(ped, true)
         TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_STAND_IMPATIENT', 0, true)
-        exports.ox_target:addLocalEntity(ped, { { name = 'ds_krimi_hehler', icon = 'fa-solid fa-car-side', label = 'Mit dem Hehler sprechen', distance = 2.5, onSelect = function() hehlerReden(i) end } })
+        exports.ox_target:addLocalEntity(ped, {
+            { name = 'ds_krimi_hehler', icon = 'fa-solid fa-car-side', label = 'Mit dem Hehler sprechen', distance = 2.5, onSelect = function() hehlerReden(i) end },
+            { name = 'ds_krimi_hehler_schmuck', icon = 'fa-solid fa-gem', label = 'Schmuck anbieten', distance = 2.5,
+                canInteract = function() return SchmuckDabei and SchmuckDabei() end, onSelect = function() SchmuckVerkaufen() end },
+        })
         hehlerPeds[#hehlerPeds + 1] = ped
     end
     SetModelAsNoLongerNeeded(model)
