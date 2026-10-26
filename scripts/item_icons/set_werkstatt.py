@@ -1,5 +1,5 @@
 """Item-Icons: Werkstatt, Fahrzeugteile, Elektronik, Graffiti, Lizenzen (Paket „werkstatt“)."""
-from nightline import M, K, p, r, c, e, svg, box, stroke, handle, gloss, cylinder, card, gear
+from nightline import M, K, p, r, c, e, svg, box, stroke, handle, gloss, cylinder, card, gear, CARD_EMBLEM
 
 pa = M['paper']
 mt, dk = M['metal'], M['dark']
@@ -269,20 +269,24 @@ ICONS['starthilfekabel'] = svg(f'''
 {_clamp(118, 100, 14, 'dark')}
 {gloss(60, 104, 7, 36).replace('<rect', '<rect transform="rotate(-16 72 98)"')}''', (134, 228, 96))
 
-# Lizenzen – Karte aus nightline.card(), Emblem rechts unten
+# Lizenzen – Karte aus nightline.card() mit großer Plakette (Silhouette je Ausweis verschieden)
+_ex, _ey = CARD_EMBLEM
+
+# Führerschein – runde rote Plakette mit Lenkrad (Kranz, drei Speichen, Nabe)
 ICONS['driver_license'] = svg(card('red', f'''
-{c(192, 162, 16, 'none', dk[1], 6)}
-<path d="M176 162 h32 M192 162 v16" stroke="{dk[1]}" stroke-width="5" stroke-linecap="round"/>
-{c(192, 162, 6, dk[1])}'''))
+{c(_ex, _ey, 27, 'none', '#fff', 10)}
+<path d="M{_ex-27} {_ey-2} h54 M{_ex} {_ey} v27" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+{c(_ex, _ey, 12, '#fff')}{c(_ex, _ey, 5, rd[2])}''', badge='circle'))
 
+# Waffenschein – grüne Raute mit Zielscheibe/Fadenkreuz
 ICONS['weaponlicense'] = svg(card('green', f'''
-{c(192, 162, 13, 'none', g[2], 4)}
-<path d="M192 144 v36 M174 162 h36" stroke="{g[2]}" stroke-width="4" stroke-linecap="round"/>
-{c(192, 162, 4, rd[1])}'''))
+{c(_ex, _ey, 24, '#fff')}{c(_ex, _ey, 15, g[2])}{c(_ex, _ey, 7, '#fff')}
+<path d="M{_ex} {_ey-40} v12 M{_ex} {_ey+28} v12 M{_ex-40} {_ey} h12 M{_ex+28} {_ey} h12" stroke="#fff" stroke-width="8" stroke-linecap="round"/>''', badge='diamond'))
 
+# Anwaltsausweis – dunkles Achteck mit goldener Waage
 ICONS['lawyerpass'] = svg(card('dark', f'''
-<path d="M192 146 v30 M180 177 h24 M174 152 h36" stroke="{dk[1]}" stroke-width="4" stroke-linecap="round"/>
-<path d="M174 152 l-7 12 M174 152 l7 12 M210 152 l-7 12 M210 152 l7 12" stroke="{dk[1]}" stroke-width="3" stroke-linecap="round"/>
-{p('M164 164 h20 a10 8 0 0 1 -20 0z', gd[1], gd[3], 3)}
-{p('M200 164 h20 a10 8 0 0 1 -20 0z', gd[1], gd[3], 3)}
-{c(192, 146, 4, gd[1])}'''))
+<path d="M{_ex} {_ey-24} v42 M{_ex-16} {_ey+20} h32 M{_ex-26} {_ey-16} h52" stroke="{gd[1]}" stroke-width="8" stroke-linecap="round"/>
+<path d="M{_ex-26} {_ey-16} l-11 20 M{_ex-26} {_ey-16} l11 20 M{_ex+26} {_ey-16} l-11 20 M{_ex+26} {_ey-16} l11 20" stroke="{gd[1]}" stroke-width="4" stroke-linecap="round"/>
+{p(f'M{_ex-40} {_ey+4} h28 a14 11 0 0 1 -28 0z', gd[1])}
+{p(f'M{_ex+12} {_ey+4} h28 a14 11 0 0 1 -28 0z', gd[1])}
+{c(_ex, _ey-24, 6, gd[1])}''', badge='octagon'))

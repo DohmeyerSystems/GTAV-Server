@@ -1,15 +1,15 @@
 // Werkstatt-Tablet + Minispiele + Checkliste. Nur textContent, keine HTML-Strings aus Spieldaten.
 const resource = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_mechaniker';
 const $ = (id) => document.getElementById(id);
-const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('de-DE');
+const money = (n) => '$ ' + Math.round(Number(n) || 0).toLocaleString('de-DE');
 
 const TABS = {
-    uebersicht: ['Werkstatt', 'Übersicht'],
-    diagnose: ['OBD-Diagnose', 'Fahrzeugdiagnose'],
-    auftraege: ['Werkstatt & Pannenhilfe', 'Aufträge'],
-    teile: ['Autoteile-Großhandel', 'Teile bestellen'],
-    lager: ['Werkstatt-Lager', 'Lagerbestand'],
-    rechnung: ['Abrechnung', 'Rechnung stellen'],
+    uebersicht: 'Übersicht',
+    diagnose: 'Fahrzeugdiagnose',
+    auftraege: 'Aufträge',
+    teile: 'Teile bestellen',
+    lager: 'Lagerbestand',
+    rechnung: 'Rechnung stellen',
 };
 
 let open = false;
@@ -38,14 +38,62 @@ function el(tag, cls, text) {
 
 function toast(text, kind) {
     const t = el('div', 'toast ' + (kind || ''), text);
+    t.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
     $('toasts').appendChild(t);
-    setTimeout(() => t.remove(), 4200);
+    // Fehler bleiben länger stehen und lassen sich wegklicken
+    if (kind === 'bad') t.addEventListener('click', () => t.remove());
+    setTimeout(() => t.remove(), kind === 'bad' ? 12000 : 4200);
+}
+
+// Bestätigung für Geld-Aktionen (Rechnung, Bestellung) im vorhandenen Sheet-Stil
+function bestaetigen(titel, text, knopf) {
+    return new Promise((resolve) => {
+        $('cf-title').textContent = titel;
+        $('cf-text').textContent = text;
+        $('cf-ok').textContent = knopf;
+        const box = $('confirm');
+        const fertig = (ok) => {
+            box.classList.add('hidden');
+            $('cf-ok').onclick = $('cf-abbrechen').onclick = null;
+            document.removeEventListener('keydown', taste, true);
+            resolve(ok);
+        };
+        const taste = (e) => {
+            if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); fertig(false); }
+        };
+        $('cf-ok').onclick = () => fertig(true);
+        $('cf-abbrechen').onclick = () => fertig(false);
+        document.addEventListener('keydown', taste, true);
+        box.classList.remove('hidden');
+        $('cf-abbrechen').focus();
+    });
+}
+
+// Zweiter Klick bestätigt (Abschließen, Erledigt, Dienst beenden); nach 3 s zurück
+function zweiterKlick(btn, frage, aktion) {
+    let scharf = false;
+    let timer = null;
+    const text = btn.textContent;
+    btn.addEventListener('click', () => {
+        if (!scharf) {
+            scharf = true;
+            btn.classList.add('armed');
+            btn.textContent = frage;
+            timer = setTimeout(() => { scharf = false; btn.classList.remove('armed'); btn.textContent = text; }, 3000);
+            return;
+        }
+        clearTimeout(timer);
+        scharf = false;
+        btn.classList.remove('armed');
+        btn.textContent = text;
+        aktion();
+    });
 }
 
 function row(title, sub, right) {
     const r = el('div', 'row');
     const left = el('div');
-    left.append(el('div', 't', title));
+    left.append(typeof title === 'string' ? el('div', 't', title) : title);
     if (sub) left.append(el('div', 's', sub));
     r.append(left);
     if (right) r.append(right);
@@ -59,7 +107,7 @@ function renderBasis() {
     $('me-name').textContent = basis.name || '–';
     $('me-rang').textContent = basis.rang || '';
     const d = $('me-dienst');
-    d.textContent = basis.dienst ? 'Im Dienst · beenden' : 'Nicht im Dienst · melden';
+    d.textContent = basis.dienst ? 'Im Dienst · beenden' : 'Nicht im Dienst · Dienst melden';
     d.className = 'chip klickbar ' + (basis.dienst ? 'ok' : 'no');
     const ba = $('badge-auftraege');
     ba.textContent = basis.auftraege || 0;
@@ -75,8 +123,8 @@ function setTab(name) {
     $('form').classList.add('hidden');
     document.querySelectorAll('.nav').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === name));
-    $('tab-eyebrow').textContent = TABS[name][0];
-    $('tab-title').textContent = TABS[name][1];
+    $('tab-title').textContent = TABS[name];
+    document.querySelectorAll('[data-for]').forEach((b) => b.classList.toggle('hidden', b.dataset.for !== name));
     ({ uebersicht: loadUebersicht, diagnose: loadDiagnose, auftraege: loadAuftraege, teile: loadTeile, lager: loadLager, rechnung: loadInvoice })[name]();
 }
 
@@ -90,7 +138,17 @@ tick();
 /* ---------------- Übersicht ---------------- */
 
 // Zum Dienst melden / abmelden (überall)
+let dienstScharf = null;
 $('me-dienst').addEventListener('click', async () => {
+    const chip = $('me-dienst');
+    if (basis.dienst && !dienstScharf) {
+        chip.textContent = 'Dienst wirklich beenden?';
+        chip.classList.add('armed');
+        dienstScharf = setTimeout(() => { dienstScharf = null; renderBasis(); }, 3000);
+        return;
+    }
+    clearTimeout(dienstScharf);
+    dienstScharf = null;
     const r = await post('dienst');
     if (!r) return;
     toast(r.msg || (r.ok ? 'Erledigt.' : 'Nicht möglich.'), r.ok ? 'good' : '');
@@ -107,6 +165,20 @@ async function loadUebersicht() {
     $('ov-bestellungen').textContent = basis.bestellungen || 0;
     const k = basis.kollegen || [];
     $('ov-kollegen-anzahl').textContent = k.length;
+    const todo = $('ov-todo');
+    todo.replaceChildren();
+    const sprung = (text, sub, ziel, knopf) => {
+        let b = null;
+        if (ziel) {
+            b = el('button', 'ghost', knopf || 'Öffnen');
+            b.addEventListener('click', () => setTab(ziel));
+        }
+        todo.append(row(text, sub, b));
+    };
+    if (!basis.dienst) sprung('Nicht im Dienst', 'An der Stempeluhr melden oder unten links auf „Dienst melden“.');
+    if (basis.auftraege) sprung(`${basis.auftraege} offene Werkstatt-Aufträge`, 'Übernehmen, bearbeiten, Rechnung stellen.', 'auftraege');
+    if (basis.bestellungen) sprung(`${basis.bestellungen} Bestellung unterwegs`, 'Status und Restzeit unter „Teile bestellen“.', 'teile');
+    sprung('Fahrzeug prüfen', 'Diagnosegerät anschließen und Verschleiß ablesen.', 'diagnose');
     const list = $('ov-kollegen');
     list.replaceChildren();
     if (!k.length) list.append(el('div', 'empty', 'Niemand im Dienst.'));
@@ -137,7 +209,6 @@ function bestellenFuer(item, anzahl) {
 
 function partCard(p, i, elektro) {
     const card = el('div', 'part');
-    card.style.animationDelay = i * 0.05 + 's';
     const off = elektro && p.key === 'oel';
     const v = Math.round(p.wert);
     if (off) card.classList.add('off');
@@ -159,6 +230,7 @@ function partCard(p, i, elektro) {
     const need = el('div', 'need');
     const btns = el('div', 'btns');
     const btn = el('button', 'fix', 'Arbeit beginnen');
+    btn.dataset.wert = off ? 999 : v;
     btns.append(btn);
     if (off) {
         btn.disabled = true;
@@ -171,7 +243,7 @@ function partCard(p, i, elektro) {
     } else if (p.menge) {
         need.append(document.createTextNode('Benötigt: '));
         need.append(el('b', '', `${p.menge}× ${p.itemLabel}`));
-        need.append(el('span', p.vorhanden < p.menge ? 'miss' : 'ok', ` (${p.vorhanden} dabei)`));
+        need.append(el('span', p.vorhanden < p.menge ? 'miss' : 'ok', p.vorhanden < p.menge ? ` (nur ${p.vorhanden} dabei)` : ` (${p.vorhanden} dabei)`));
         if (p.lager !== undefined) need.append(document.createTextNode(` · Lager: ${p.lager}`));
         if (p.ziel < 100) need.append(document.createTextNode(` · unterwegs bis ${p.ziel} %`));
         btn.textContent = p.grund || 'Arbeit beginnen';
@@ -215,7 +287,8 @@ async function loadDiagnose() {
     fuel.classList.toggle('hidden', !k);
     if (k) {
         fuel.textContent = `${k.sorte} · ${k.tank} ${k.einheit} · ${k.stand} %`;
-        fuel.title = k.warnung;
+        fuel.className = 'chip fuel' + (k.warnung ? ' warn' : '');
+        fuel.title = k.warnung || '';
     }
     const ort = $('chip-ort');
     ort.textContent = d.daten.werkstatt ? 'In der Werkstatt' : 'Unterwegs (mobile Reparatur)';
@@ -226,9 +299,13 @@ async function loadDiagnose() {
     const hu = $('btn-hu');
     hu.disabled = !basis.darfHU || !d.daten.werkstatt;
     hu.title = !basis.darfHU ? 'Erst ab Rang 2' : (!d.daten.werkstatt ? 'Nur in der Werkstatt' : '');
+    $('dg-hu-hint').textContent = hu.disabled ? `HU durchführen: ${hu.title}.` : '';
     const parts = $('parts');
     parts.replaceChildren();
     d.daten.teile.forEach((p, i) => parts.append(partCard(p, i, d.fahrzeug.elektro)));
+    const aktiv = [...parts.querySelectorAll('.fix:not(:disabled)')];
+    aktiv.sort((a, b) => Number(a.dataset.wert) - Number(b.dataset.wert));
+    aktiv.slice(1).forEach((b) => b.classList.add('second'));
     const prot = $('protokoll');
     const pf = d.daten.probefahrt;
     prot.classList.toggle('hidden', !pf);
@@ -267,26 +344,30 @@ async function loadWerkstattAuftraege() {
     a.forEach((x) => {
         const acts = el('div', 'acts');
         acts.append(el('span', 'status ' + x.status, x.statusText));
-        const knopf = (text, aktion, cls) => {
+        const knopf = (text, aktion, cls, frage) => {
             const b = el('button', cls || 'ghost', text);
-            b.addEventListener('click', async () => {
+            const ausfuehren = async () => {
                 const res = await post('auftragStatus', { id: x.id, aktion });
-                toast((res && res.message) || 'Fehler', res && res.ok ? 'good' : 'bad');
+                toast((res && res.message) || 'Status konnte nicht geändert werden. Bitte erneut versuchen.', res && res.ok ? 'good' : 'bad');
                 loadWerkstattAuftraege();
-            });
+            };
+            if (frage) zweiterKlick(b, frage, ausfuehren); else b.addEventListener('click', ausfuehren);
             acts.append(b);
         };
-        if (x.status === 'offen') knopf('Übernehmen', 'uebernehmen', 'ghost accent');
-        if (x.status === 'offen' || x.status === 'arbeit') knopf('Fertig melden', 'fertig', x.status === 'arbeit' ? 'ghost accent' : 'ghost');
+        if (x.status === 'offen') knopf('Übernehmen', 'uebernehmen');
+        if (x.status === 'offen' || x.status === 'arbeit') knopf('Fertig melden', 'fertig');
         if (x.status === 'fertig') {
-            const rb = el('button', 'ghost accent', 'Rechnung');
+            const rb = el('button', 'ghost', 'Rechnung stellen');
             rb.addEventListener('click', () => { rechnungFuer = x.cid || null; setTab('rechnung'); });
             acts.append(rb);
-            knopf('Abschließen', 'abschliessen');
+            knopf('Abschließen', 'abschliessen', 'ghost', 'Wirklich abschließen?');
         }
-        const r2 = row(`#${x.id} · ${x.kunde}${x.kennzeichen ? ' · ' + x.kennzeichen : ''}`,
+        const titel = el('div', 't');
+        titel.append(el('span', 'mono id', `#${x.id}`), document.createTextNode(` ${x.kunde}`));
+        if (x.kennzeichen) titel.append(document.createTextNode(' '), el('span', 'plate', x.kennzeichen));
+        const r2 = row(titel,
             [x.werkstatt, x.termin ? `Termin: ${x.termin}` : null, x.telefon ? `Tel. ${x.telefon}` : null,
-                x.mechaniker ? `Mechaniker: ${x.mechaniker}` : `angelegt von ${x.ersteller}`, x.tage > 0 ? `seit ${x.tage} Tag(en)` : null].filter(Boolean).join(' · '), acts);
+                x.mechaniker ? `Mechaniker: ${x.mechaniker}` : `angelegt von ${x.ersteller}`, x.tage > 0 ? `seit ${x.tage} ${x.tage === 1 ? 'Tag' : 'Tagen'}` : null].filter(Boolean).join(' · '), acts);
         const left = r2.firstChild;
         if (x.arbeiten.length) {
             const tags = el('div', 'tags');
@@ -326,9 +407,11 @@ async function openForm() {
     ch.replaceChildren();
     (d.teile || []).forEach((t) => {
         const b = el('button', 'check', t.label);
+        b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', () => {
             if (formArbeiten.has(t.key)) formArbeiten.delete(t.key); else formArbeiten.add(t.key);
             b.classList.toggle('on', formArbeiten.has(t.key));
+            b.setAttribute('aria-pressed', String(formArbeiten.has(t.key)));
         });
         ch.append(b);
     });
@@ -369,7 +452,7 @@ $('f-anlegen').addEventListener('click', async () => {
         toast(res.message, 'good');
         $('form').classList.add('hidden');
         loadWerkstattAuftraege();
-    } else toast((res && res.message) || 'Fehlgeschlagen.', 'bad');
+    } else toast((res && res.message) || 'Auftrag konnte nicht angelegt werden. Eingaben prüfen und erneut versuchen.', 'bad');
 });
 
 async function loadAuftraege() {
@@ -381,16 +464,17 @@ async function loadAuftraege() {
     if (!a.length) list.append(el('div', 'empty', 'Keine offenen Rufe. Kunden rufen mit /pannenhilfe oder über das Radialmenü (Z).'));
     a.forEach((x) => {
         const acts = el('div', 'acts');
-        const take = el('button', 'ghost accent', x.mechaniker ? 'Route setzen' : 'Annehmen');
+        const take = el('button', 'ghost', x.mechaniker ? 'Route setzen' : 'Annehmen');
         take.addEventListener('click', async () => {
             const res = await post('annehmen', { id: x.id });
-            toast((res && res.message) || 'Fehler', res && res.ok ? 'good' : 'bad');
+            toast((res && res.message) || 'Ruf konnte nicht angenommen werden.', res && res.ok ? 'good' : 'bad');
             loadAuftraege();
         });
         const done = el('button', 'ghost', 'Erledigt');
-        done.addEventListener('click', async () => {
+        zweiterKlick(done, 'Wirklich erledigt?', async () => {
             const res = await post('erledigt', { id: x.id });
-            toast((res && res.message) || 'Erledigt.', 'good');
+            const ok = res && res.ok !== false;
+            toast((res && res.message) || (ok ? 'Ruf als erledigt markiert.' : 'Ruf konnte nicht abgeschlossen werden.'), ok ? 'good' : 'bad');
             loadAuftraege();
         });
         acts.append(take, done);
@@ -411,7 +495,6 @@ function renderKatalog() {
     box.replaceChildren();
     (katalog.artikel || []).forEach((a, i) => {
         const c = el('div', 'item' + (cart.get(a.item) ? ' in' : ''));
-        c.style.animationDelay = i * 0.03 + 's';
         c.append(el('div', 'n', a.label), el('div', 'd', a.beschreibung || ''), el('div', 'p', money(a.preis)));
         const st = el('div', 'stepper');
         const minus = el('button', '', '−');
@@ -448,7 +531,7 @@ function renderCart() {
         lines.append(l);
     });
     if (!lines.children.length) lines.append(el('div', 'empty', 'Noch nichts ausgewählt.'));
-    const gebuehr = art === 'lieferung' ? (katalog.gebuehr || 0) : 0;
+    const gebuehr = art === 'lieferung' && cart.size ? (katalog.gebuehr || 0) : 0;
     $('sum-teile').textContent = money(teile);
     $('sum-gebuehr').textContent = money(gebuehr);
     $('sum-total').textContent = money(teile + gebuehr);
@@ -469,9 +552,13 @@ function renderCart() {
     document.querySelectorAll('.art-opt').forEach((b) => b.classList.toggle('active', b.dataset.art === art));
     const btn = $('btn-bestellen');
     const hint = $('cart-hint');
-    btn.disabled = !katalog.darf || cart.size === 0 || teile + gebuehr > katalog.konto;
+    const zuViele = cart.size > (katalog.maxPositionen || 10);
+    btn.disabled = !katalog.darf || cart.size === 0 || zuViele || teile + gebuehr > katalog.konto;
+    btn.textContent = cart.size ? `Teile bestellen · ${money(teile + gebuehr)}` : 'Teile bestellen';
+    hint.classList.toggle('warn', btn.disabled && cart.size > 0);
     if (!katalog.darf) hint.textContent = 'Bestellen dürfen Gesellen und höher im Dienst.';
-    else if (cart.size > (katalog.maxPositionen || 10)) hint.textContent = `Höchstens ${katalog.maxPositionen} Positionen.`;
+    else if (cart.size === 0) hint.textContent = 'Wähle mindestens ein Teil aus dem Katalog.';
+    else if (zuViele) hint.textContent = `Höchstens ${katalog.maxPositionen} Positionen.`;
     else if (teile + gebuehr > katalog.konto) hint.textContent = 'Das Firmenkonto reicht nicht.';
     else hint.textContent = art === 'lieferung'
         ? 'Die Ware wird ins Lager der gewählten Werkstatt geliefert. Alle Mechaniker im Dienst werden benachrichtigt.'
@@ -506,6 +593,9 @@ $('in-ziel').addEventListener('change', (e) => { ziel = e.target.value; });
 $('btn-bestellen').addEventListener('click', async () => {
     const posten = [];
     cart.forEach((anzahl, item) => posten.push({ item, anzahl }));
+    const summe = $('sum-total').textContent;
+    const wohin = art === 'lieferung' ? `Lieferung nach ${$('in-ziel').selectedOptions[0]?.textContent || 'Werkstatt'}` : 'Abholung am Großhandel';
+    if (!(await bestaetigen('Bestellung aufgeben?', `${posten.length} Position(en) für ${summe} vom Firmenkonto · ${wohin}.`, 'Bestellen'))) return;
     $('btn-bestellen').disabled = true;
     const r = await post('bestellen', { posten, art, ziel });
     if (r && r.ok) {
@@ -529,7 +619,10 @@ async function loadLager() {
         if (!w.liste.length) grid.append(el('div', 'empty', 'Leer – unter „Teile bestellen“ nachbestellen.'));
         w.liste.forEach((x) => {
             const r2 = row(x.label, x.teil ? 'Ersatzteil' : 'Sonstiges', el('b', '', x.anzahl));
-            if (x.teil && x.anzahl < 3) r2.classList.add('low');
+            if (x.teil && x.anzahl < 3) {
+                r2.classList.add('low');
+                r2.firstChild.append(el('span', 'chip fuel warn', 'Knapp'));
+            }
             grid.append(r2);
         });
         box.append(head, grid);
@@ -562,11 +655,11 @@ async function loadInvoice() {
         sel.append(o);
     });
     rechnungFuer = null;
-    if (!sel.children.length) {
-        const o = el('option', '', 'Niemand in der Nähe');
-        o.value = '';
-        sel.append(o);
-    }
+    // Niemand vorauswählen, außer der Kunde kommt aus einem Auftrag
+    const leer = el('option', '', sel.children.length ? 'Kunde wählen …' : 'Niemand in der Nähe – unten suchen');
+    leer.value = '';
+    sel.prepend(leer);
+    if (!sel.querySelector('option[selected]')) sel.value = '';
     $('btn-bill').disabled = !sel.value;
 }
 
@@ -582,7 +675,7 @@ $('in-suche').addEventListener('input', (e) => {
         const l = r.liste || [];
         if (!l.length) box.append(el('div', 'empty', 'Niemand gefunden.'));
         l.forEach((x) => {
-            const b = el('button', 'ghost accent', 'Auswählen');
+            const b = el('button', 'ghost', 'Auswählen');
             b.addEventListener('click', () => {
                 const sel = $('in-target');
                 let o = [...sel.options].find((op) => op.value === 'cid:' + x.cid);
@@ -602,6 +695,7 @@ $('in-suche').addEventListener('input', (e) => {
     }, 300);
 });
 
+$('in-target').addEventListener('change', (e) => { $('btn-bill').disabled = !e.target.value; });
 $('in-amount').addEventListener('input', (e) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
     e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';
@@ -609,14 +703,17 @@ $('in-amount').addEventListener('input', (e) => {
 $('btn-bill').addEventListener('click', async () => {
     const amount = parseInt($('in-amount').value.replace(/\D/g, ''), 10) || 0;
     if (amount < 1) return toast('Bitte einen Betrag eingeben.', 'bad');
-    $('btn-bill').disabled = true;
     const t = $('in-target').value;
+    if (!t) return toast('Bitte zuerst einen Kunden wählen.', 'bad');
+    const kunde = $('in-target').selectedOptions[0].textContent.replace(/ \((in der Nähe|Suche)\)$/, '');
+    if (!(await bestaetigen('Rechnung senden?', `${money(amount)} an ${kunde}${$('in-reason').value.trim() ? ' für „' + $('in-reason').value.trim() + '“' : ''}.`, 'Rechnung senden'))) return;
+    $('btn-bill').disabled = true;
     const res = await post('rechnung', { target: /^\d+$/.test(t) ? Number(t) : t, amount, reason: $('in-reason').value.trim() });
     if (res && res.ok) {
         toast(res.message, 'good');
         loadInvoice();
     } else {
-        toast((res && res.message) || 'Fehlgeschlagen.', 'bad');
+        toast((res && res.message) || 'Rechnung konnte nicht gesendet werden. Bitte erneut versuchen.', 'bad');
         $('btn-bill').disabled = false;
     }
 });
@@ -631,6 +728,7 @@ function closeTablet(notify) {
 }
 
 document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.goto)));
 $('btn-close').addEventListener('click', () => closeTablet(true));
 
 /* ---------------- Minispiel: Muttern über Kreuz ---------------- */

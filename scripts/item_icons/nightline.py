@@ -106,18 +106,51 @@ def plate(cx=128, cy=176, rx=100, ry=34):
             + e(cx, cy, rx * .7, ry * .62, pp[0]))
 
 
-def card(main, emblem='', mat='paper', rot=-10):
-    """Ausweis-Karte (Lizenzen): Kopfband in Material `main`, Foto, Zeilen, Chip, optionales Emblem rechts unten."""
-    pa, b, mt, g = M[mat], M[main], M['metal'], M['gold']
+CARD_EMBLEM = (180, 142)  # Mittelpunkt der Emblem-Plakette auf der Karte (vor Drehung)
+
+
+def plaque(shape, cx, cy, rad, mat):
+    """Emblem-Plakette mit eigener Silhouette: 'circle', 'shield', 'diamond' oder 'octagon'."""
+    hi, mid, lo, ln = M[mat]
+    if shape == 'circle':
+        return c(cx, cy, rad, mid, ln)
+    if shape == 'shield':
+        w, t = rad * .88, rad * .92
+        d = (f'M{cx-w} {cy-t} h{2*w} v{rad*.78} q0 {rad*.72} {-w} {rad*1.08} '
+             f'q{-w} {-rad*.36} {-w} {-rad*1.08}z')
+        return p(d, mid, ln)
+    if shape == 'diamond':
+        q = rad * 1.05
+        return p(f'M{cx} {cy-q} L{cx+q} {cy} L{cx} {cy+q} L{cx-q} {cy}Z', mid, ln, K * 1.6)
+    if shape == 'octagon':
+        pts = ' '.join(f'{cx + rad * 1.04 * math.cos(math.pi / 8 + i * math.pi / 4):.1f},'
+                       f'{cy + rad * 1.04 * math.sin(math.pi / 8 + i * math.pi / 4):.1f}' for i in range(8))
+        return p('M' + ' L'.join(pts.split(' ')) + 'Z', mid, ln)
+    raise ValueError(shape)
+
+
+def card(main, emblem='', mat='paper', rot=-10, badge=None, rad=44):
+    """Ausweis-Karte (Lizenzen): Kopfband in Material `main`, Foto, Zeilen.
+
+    badge=None: klassisch mit Chip-Zeilen, `emblem` frei positioniert.
+    badge='circle'|'shield'|'diamond'|'octagon': große Plakette in `main` rechts (Mittelpunkt
+    CARD_EMBLEM, Radius `rad`), `emblem` zeichnet das Symbol darauf; Textzeilen werden kürzer."""
+    pa, b, mt = M[mat], M[main], M['metal']
+    if badge:
+        ex, ey = CARD_EMBLEM
+        lines = (f'{r(106, 116, 24, 10, 5, mt[2])}\n{r(106, 140, 18, 8, 4, pa[2])}\n'
+                 f'{r(106, 160, 22, 8, 4, pa[2])}')
+        emblem = plaque(badge, ex, ey, rad, main) + emblem
+    else:
+        lines = (f'{r(108, 116, 84, 10, 5, mt[2])}\n{r(108, 136, 104, 8, 4, pa[2])}\n'
+                 f'{r(108, 152, 60, 8, 4, pa[2])}')
     return f'''<g transform="rotate({rot} 128 128)">
 {r(28, 64, 200, 128, 16, pa[1], pa[3])}
 <path d="M28 80 a16 16 0 0 1 16 -16 h168 a16 16 0 0 1 16 16 v14 h-200z" fill="{b[1]}"/>
 <rect x="28" y="94" width="200" height="6" fill="{b[2]}"/>
 {r(44, 112, 52, 64, 8, pa[2])}
 {c(70, 134, 12, mt[2])}<path d="M50 176 q20 -30 40 0z" fill="{mt[2]}"/>
-{r(108, 116, 84, 10, 5, mt[2])}
-{r(108, 136, 104, 8, 4, pa[2])}
-{r(108, 152, 60, 8, 4, pa[2])}
+{lines}
 {emblem}
 <rect x="40" y="72" width="70" height="8" rx="4" fill="#fff" opacity=".45"/>
 </g>'''

@@ -1,6 +1,6 @@
 """Item-Icons: Ausweise, Fahrzeug & Werkstatt, Erste Hilfe, Alltag (Basis-Set)."""
 import math
-from nightline import M, K, p, r, c, svg, box
+from nightline import M, K, p, r, c, svg, box, card, CARD_EMBLEM
 
 pa, b = M['paper'], M['blue']
 mt, dk = M['metal'], M['dark']
@@ -9,19 +9,9 @@ rd, y, g = M['red'], M['yellow'], M['green']
 ICONS = {}
 
 # Personalausweis – Karte leicht gekippt, blauer Kopf, Foto, Chip, keine Schrift
-ICONS['id_card'] = svg(f'''<g transform="rotate(-10 128 128)">
-{r(28, 64, 200, 128, 16, pa[1], pa[3])}
-<path d="M28 80 a16 16 0 0 1 16 -16 h168 a16 16 0 0 1 16 16 v14 h-200z" fill="{b[1]}"/>
-<rect x="28" y="94" width="200" height="6" fill="{b[2]}"/>
-{r(44, 112, 52, 64, 8, pa[2])}
-{c(70, 134, 12, M['metal'][2])}<path d="M50 176 q20 -30 40 0z" fill="{M['metal'][2]}"/>
-{r(108, 116, 84, 10, 5, M['metal'][2])}
-{r(108, 136, 104, 8, 4, pa[2])}
-{r(108, 152, 72, 8, 4, pa[2])}
-{r(186, 152, 30, 24, 5, M['gold'][1], M['gold'][3], 4)}
-<path d="M196 152v24M206 152v24M186 164h30" stroke="{M['gold'][2]}" stroke-width="3"/>
-<rect x="40" y="72" width="70" height="8" rx="4" fill="#fff" opacity=".45"/>
-</g>''')
+_ex, _ey = CARD_EMBLEM
+ICONS['id_card'] = svg(card('blue', f'''
+<path d="M{_ex} {_ey-26} l7.6 15.5 l17 2.5 l-12.3 12 l2.9 17 l-15.2 -8 l-15.2 8 l2.9 -17 l-12.3 -12 l17 -2.5z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>''', badge='shield'))
 
 # Fahrzeugschlüssel – Funk-Fob + Bart + Ring
 ICONS['fahrzeugschluessel'] = svg(f'''
