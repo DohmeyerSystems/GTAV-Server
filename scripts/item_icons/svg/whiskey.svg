@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#78350f"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<rect x="114" y="26" width="28" height="18" rx="4" fill="#111827"/><rect x="118" y="42" width="20" height="22" fill="url(#gl)"/>
-<rect x="72" y="62" width="112" height="148" rx="14" fill="url(#gl)"/><rect x="82" y="112" width="92" height="56" rx="4" fill="#111827"/>
-<text x="128" y="146" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="700" fill="#fbbf24">WHISKEY</text>
-<path d="M86 76 v120" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="124" cy="228" rx="76" ry="10" fill="#000" opacity=".28"/>
+
+<rect x="106" y="50" width="28" height="40" rx="4" fill="#a9d8ef" stroke="#2a5a73" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/><rect x="124" y="50" width="10" height="40" fill="#6aa9c8"/>
+<rect x="102" y="22" width="36" height="32" rx="6" fill="#b77a45" stroke="#3d230f" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><rect x="126" y="22" width="12" height="32" rx="4" fill="#82502a"/>
+<path d="M52 100 L70.0 78.0 L186.0 78.0 L186.0 202.0 L168 224 L52 224Z" fill="#2a5a73" stroke="#2a5a73" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M52 100 L70.0 78.0 L186.0 78.0 L168 100Z" fill="#e6f6ff"/><path d="M168 100 L186.0 78.0 L186.0 202.0 L168 224Z" fill="#6aa9c8"/><rect x="52" y="100" width="116" height="124" fill="#a9d8ef"/>
+<rect x="60" y="120" width="100" height="96" fill="#ff8f3a"/>
+<path d="M168 120 L178 108 V202 L168 214z" fill="#c9601a"/>
+<rect x="60" y="120" width="100" height="8" fill="#ffc58a"/>
+<rect x="72" y="142" width="76" height="52" rx="6" fill="#363c4c" stroke="#0f1116" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="82" y="152" width="56" height="32" rx="4" fill="none" stroke="#f2c94c" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M110 158 l10 10 -10 10 -10 -10z" fill="#f2c94c"/>
+<rect x="62" y="108" width="8" height="60" rx="4.0" fill="#fff" opacity=".4"/>
 </svg>

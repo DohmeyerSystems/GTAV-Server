@@ -1,22 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9ff"/><stop offset="1" stop-color="#dfe6f5"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#7c5cff"/></linearGradient><linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#c9a13c"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<g transform="rotate(-8 128 128)">
-<rect x="26" y="58" width="204" height="134" rx="16" fill="url(#k)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
-<path d="M26 74 a16 16 0 0 1 16 -16 h172 a16 16 0 0 1 16 16 v14 h-204z" fill="url(#h)"/>
-<text x="40" y="82" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="15" font-weight="800" fill="#fff" letter-spacing="1.5">ANWALTSAUSWEIS</text>
-<rect x="40" y="100" width="54" height="66" rx="7" fill="#c9d3ea"/>
-<circle cx="67" cy="124" r="13" fill="#8b98b8"/><path d="M45 166 q22 -30 44 0z" fill="#8b98b8"/>
-<rect x="106" y="104" width="86" height="8" rx="4" fill="#9aa6c2"/>
-<rect x="106" y="120" width="104" height="7" rx="3.5" fill="#c3cbe0"/>
-<rect x="106" y="134" width="70" height="7" rx="3.5" fill="#c3cbe0"/>
-<rect x="106" y="152" width="30" height="22" rx="4" fill="url(#chip)"/>
-<path d="M114 152v22M128 152v22M106 163h30" stroke="#a9852b" stroke-width="1.5"/>
-<path d="M200 144v30M188 174h24M184 150h32" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/><path d="M184 150 l-7 13 h14z M216 150 l-7 13 h14z" fill="#7c5cff"/>
-<rect x="26" y="58" width="204" height="60" rx="16" fill="url(#gloss)" opacity=".35"/>
+<ellipse cx="128" cy="228" rx="84" ry="10" fill="#000" opacity=".28"/>
+<g transform="rotate(-10 128 128)">
+<rect x="28" y="64" width="200" height="128" rx="16" fill="#e9eef6" stroke="#5d6677" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M28 80 a16 16 0 0 1 16 -16 h168 a16 16 0 0 1 16 16 v14 h-200z" fill="#363c4c"/>
+<rect x="28" y="94" width="200" height="6" fill="#22262f"/>
+<rect x="44" y="112" width="52" height="64" rx="8" fill="#c4cddc"/>
+<circle cx="70" cy="134" r="12" fill="#7a8496"/><path d="M50 176 q20 -30 40 0z" fill="#7a8496"/>
+<rect x="108" y="116" width="84" height="10" rx="5" fill="#7a8496"/>
+<rect x="108" y="136" width="104" height="8" rx="4" fill="#c4cddc"/>
+<rect x="108" y="152" width="60" height="8" rx="4" fill="#c4cddc"/>
+
+<path d="M192 146 v30 M180 177 h24 M174 152 h36" stroke="#363c4c" stroke-width="4" stroke-linecap="round"/>
+<path d="M174 152 l-7 12 M174 152 l7 12 M210 152 l-7 12 M210 152 l7 12" stroke="#363c4c" stroke-width="3" stroke-linecap="round"/>
+<path d="M164 164 h20 a10 8 0 0 1 -20 0z" fill="#f2c94c" stroke="#5a410a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<path d="M200 164 h20 a10 8 0 0 1 -20 0z" fill="#f2c94c" stroke="#5a410a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<circle cx="192" cy="146" r="4" fill="#f2c94c"/>
+<rect x="40" y="72" width="70" height="8" rx="4" fill="#fff" opacity=".45"/>
 </g>
 </svg>

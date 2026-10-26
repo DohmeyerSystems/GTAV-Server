@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<radialGradient id="pa" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#991b1b"/></radialGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<path d="M128 70 q-70 -10 -70 60 q0 70 40 78 q20 4 30 -10 q10 14 30 10 q40 -8 40 -78 q0 -70 -70 -60z" fill="url(#pa)"/><path d="M128 70 q0 -20 18 -30" stroke="#15803d" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="96" cy="112" rx="12" ry="24" fill="#fff" opacity=".35"/>
+<ellipse cx="128" cy="226" rx="82" ry="10" fill="#000" opacity=".28"/>
+
+<clipPath id="zt_pa"><path d="M128 70 C68 56 42 92 50 142 C56 190 76 222 100 220 C114 219 122 212 128 206 C134 212 142 219 156 220 C180 222 200 190 206 142 C214 92 188 56 128 70Z"/></clipPath><path d="M128 70 C68 56 42 92 50 142 C56 190 76 222 100 220 C114 219 122 212 128 206 C134 212 142 219 156 220 C180 222 200 190 206 142 C214 92 188 56 128 70Z" fill="#ff8f3a" stroke="#5e2a08" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><g clip-path="url(#zt_pa)"><ellipse cx="206" cy="150" rx="40" ry="90" fill="#c9601a"/></g>
+<path d="M98 96 C86 130 88 178 100 214" fill="none" stroke="#c9601a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 96 C168 130 166 178 156 214" fill="none" stroke="#c9601a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92 76 C104 58 152 58 164 76 C150 86 106 86 92 76Z" fill="#3fbf62" stroke="#0f4220" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<path d="M128 70 Q126 44 150 28" fill="none" stroke="#0f4220" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 70 Q126 44 150 28" fill="none" stroke="#3fbf62" stroke-width="9.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="66" y="108" width="9" height="50" rx="4.5" fill="#fff" opacity=".4"/>
 </svg>

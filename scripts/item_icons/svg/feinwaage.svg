@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2937"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<rect x="48" y="96" width="160" height="100" rx="16" fill="url(#fw)"/><rect x="64" y="110" width="128" height="40" rx="6" fill="#0b1020"/>
-<text x="180" y="140" text-anchor="end" font-family="monospace" font-size="26" font-weight="700" fill="#22d3ee">0.00g</text><circle cx="88" cy="174" r="8" fill="#ef4444"/><circle cx="116" cy="174" r="8" fill="#9ca3af"/>
-<rect x="60" y="80" width="136" height="20" rx="6" fill="#e5e7eb"/>
+<ellipse cx="128" cy="222" rx="96" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M30 126 L59.7 89.69999999999999 L225.7 89.69999999999999 L225.7 177.7 L196 214 L30 214Z" fill="#0f1116" stroke="#0f1116" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M30 126 L59.7 89.69999999999999 L225.7 89.69999999999999 L196 126Z" fill="#59617a"/><path d="M196 126 L225.7 89.69999999999999 L225.7 177.7 L196 214Z" fill="#22262f"/><rect x="30" y="126" width="166" height="88" fill="#363c4c"/>
+<path d="M46 118 L66 94 L212 94 L192 118Z" fill="#eef1f6" stroke="#3d4452" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M46 118 h146 v6 h-146z" fill="#7a8496"/>
+<rect x="44" y="140" width="100" height="40" rx="6" fill="#0f1116"/>
+<rect x="54" y="150" width="22" height="20" rx="3" fill="#22b3a3"/><rect x="82" y="150" width="22" height="20" rx="3" fill="#22b3a3"/><rect x="110" y="150" width="22" height="20" rx="3" fill="#22b3a3"/>
+<circle cx="170" cy="148" r="10" fill="#ec4a3f" stroke="#5c1411" stroke-width="3" paint-order="stroke"/><circle cx="170" cy="176" r="10" fill="#b4bccb" stroke="#3d4452" stroke-width="3" paint-order="stroke"/>
+<rect x="74" y="99" width="60" height="7" rx="3.5" fill="#fff" opacity=".4"/>
 </svg>

@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<ellipse cx="128" cy="44" rx="46" ry="12" fill="#cbd5e1"/>
-<rect x="82" y="44" width="92" height="160" fill="url(#d)"/><ellipse cx="128" cy="204" rx="46" ry="12" fill="url(#d)"/>
-<ellipse cx="128" cy="44" rx="40" ry="9" fill="#e5e7eb"/><rect x="118" y="38" width="20" height="8" rx="4" fill="#9ca3af"/>
-<text x="128" y="140" text-anchor="middle" font-family="Arial" font-size="20" font-weight="900" fill="#fff" transform="rotate(-8 128 132)">eCola</text><path d="M86 170 q42 -22 84 0" stroke="#fff" stroke-width="5" fill="none"/>
-<rect x="92" y="50" width="10" height="148" fill="#fff" opacity=".28"/>
+<ellipse cx="128" cy="228" rx="84" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M78 56 a50 14 0 0 1 100 0 v150 a50 14 0 0 1 -100 0z" fill="#ec4a3f" stroke="#5c1411" stroke-width="6" paint-order="stroke"/>
+<path d="M150 46 a50 14 0 0 1 28 10 v150 a50 14 0 0 1 -28 12z" fill="#b02a24"/>
+<path d="M78 128 q26 -26 50 0 t50 -10 v26 q-24 14 -50 0 t-50 10z" fill="#fff"/>
+<ellipse cx="128" cy="56" rx="50" ry="14" fill="#b4bccb" stroke="#3d4452" stroke-width="4"/>
+<ellipse cx="128" cy="56" rx="38" ry="9" fill="#eef1f6"/>
+<rect x="116" y="48" width="26" height="10" rx="5" fill="#7a8496"/>
+<rect x="90" y="76" width="10" height="110" rx="5" fill="#fff" opacity=".35"/>
 </svg>

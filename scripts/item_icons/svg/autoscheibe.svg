@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5f3fc"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<ellipse cx="128" cy="216" rx="100" ry="10" fill="#000" opacity=".28"/>
 
-<path d="M36 176 L74 82 Q128 70 182 82 L220 176 Q128 188 36 176z" fill="url(#glas)" stroke="#1f2937" stroke-width="8" stroke-linejoin="round"/>
-<path d="M72 150 q16 -54 56 -66" stroke="#fff" stroke-opacity=".7" stroke-width="8" fill="none" stroke-linecap="round"/>
-<path d="M100 160 q10 -26 30 -36" stroke="#fff" stroke-opacity=".4" stroke-width="6" fill="none" stroke-linecap="round"/>
-
+<path d="M26 190 L70 72 Q128 58 186 72 L230 190 Q128 208 26 190Z" fill="#363c4c" stroke="#0f1116" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<path d="M44 181 L82 84 Q128 72 174 84 L212 181 Q128 196 44 181Z" fill="#a9d8ef"/>
+<path d="M150 77 Q164 80 174 84 L212 181 Q198 184 182 186Z" fill="#6aa9c8"/>
+<path d="M44 181 L82 84 Q100 79 112 77 L70 184Z" fill="#e6f6ff"/>
+<rect x="122" y="76" width="12" height="18" rx="3" fill="#363c4c"/>
+<rect x="98" y="90" width="60" height="18" rx="8" fill="#363c4c" stroke="#0f1116" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M92 164 L128 112" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
 </svg>

@@ -1,13 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#451a03"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<path d="M70 70 q58 -26 116 0 l14 120 q-72 26 -144 0z" fill="url(#sk)"/>
-<path d="M78 66 q50 -18 100 0 l-6 -18 q-44 -14 -88 0z" fill="#451a03"/>
-<rect x="84" y="108" width="88" height="54" rx="8" fill="#fff" opacity=".85"/>
-<text x="128" y="143" text-anchor="middle" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#451a03">KAFFEE</text><ellipse cx="100" cy="190" rx="12" ry="8" fill="#451a03"/><ellipse cx="128" cy="190" rx="12" ry="8" fill="#451a03"/><ellipse cx="156" cy="190" rx="12" ry="8" fill="#451a03"/>
-<path d="M70 70 q58 -26 116 0 l4 40 q-62 -20 -124 0z" fill="url(#gloss)" opacity=".25"/>
+<ellipse cx="128" cy="226" rx="92" ry="10" fill="#000" opacity=".28"/>
+
+<g transform="rotate(-30 82 98)"><ellipse cx="82" cy="98" rx="39.6" ry="54.0" fill="#b77a45" stroke="#3d230f" stroke-width="6" paint-order="stroke"/><path d="M99.82 60.2 A39.6 54.0 0 0 1 119.62 98 A39.6 54.0 0 0 1 99.82 135.8 Q111.7 98 99.82 60.2Z" fill="#82502a"/><path d="M85.6 51.199999999999996 C62.2 80.0 101.8 116.0 78.4 144.8" fill="none" stroke="#3d230f" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(28 176 104)"><ellipse cx="176" cy="104" rx="39.6" ry="54.0" fill="#b77a45" stroke="#3d230f" stroke-width="6" paint-order="stroke"/><path d="M193.82 66.2 A39.6 54.0 0 0 1 213.62 104 A39.6 54.0 0 0 1 193.82 141.8 Q205.7 104 193.82 66.2Z" fill="#82502a"/><path d="M179.6 57.199999999999996 C156.2 86.0 195.8 122.0 172.4 150.8" fill="none" stroke="#3d230f" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(70 126 158)"><ellipse cx="126" cy="158" rx="44.0" ry="60.0" fill="#b77a45" stroke="#3d230f" stroke-width="6" paint-order="stroke"/><path d="M145.8 116.0 A44.0 60.0 0 0 1 167.8 158 A44.0 60.0 0 0 1 145.8 200.0 Q159.0 158 145.8 116.0Z" fill="#82502a"/><path d="M130.0 106.0 C104.0 138.0 148.0 178.0 122.0 210.0" fill="none" stroke="#3d230f" stroke-width="7.0" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="80" y="118" width="8" height="34" rx="4" fill="#fff" opacity=".4" transform="rotate(70 126 158)"/>
 </svg>

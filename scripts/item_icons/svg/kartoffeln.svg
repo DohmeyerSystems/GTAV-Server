@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<radialGradient id="ko" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e7c48a"/><stop offset="1" stop-color="#a16207"/></radialGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<ellipse cx="96" cy="150" rx="54" ry="40" fill="url(#ko)"/><ellipse cx="160" cy="136" rx="50" ry="38" fill="url(#ko)"/><circle cx="84" cy="140" r="3" fill="#78350f"/><circle cx="170" cy="128" r="3" fill="#78350f"/><circle cx="150" cy="150" r="3" fill="#78350f"/>
+<ellipse cx="128" cy="222" rx="96" ry="10" fill="#000" opacity=".28"/>
+
+<clipPath id="zt_k1"><path d="M120 70 C164 50 214 60 222 100 C230 140 196 160 160 156 C124 152 100 140 98 110 C96 90 104 78 120 70Z"/></clipPath><path d="M120 70 C164 50 214 60 222 100 C230 140 196 160 160 156 C124 152 100 140 98 110 C96 90 104 78 120 70Z" fill="#b77a45" stroke="#3d230f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><g clip-path="url(#zt_k1)"><ellipse cx="210" cy="130" rx="46" ry="40" fill="#82502a"/></g>
+<path d="M144 92 q6 -6 12 0" fill="none" stroke="#3d230f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 110 q6 -6 12 0" fill="none" stroke="#3d230f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<clipPath id="zt_k2"><path d="M58 128 C78 102 140 104 170 122 C204 142 196 202 150 212 C110 220 58 214 42 186 C32 166 42 146 58 128Z"/></clipPath><path d="M58 128 C78 102 140 104 170 122 C204 142 196 202 150 212 C110 220 58 214 42 186 C32 166 42 146 58 128Z" fill="#b77a45" stroke="#3d230f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><g clip-path="url(#zt_k2)"><ellipse cx="176" cy="206" rx="60" ry="46" fill="#82502a"/></g>
+<path d="M82 150 q6 -6 12 0" fill="none" stroke="#3d230f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 176 q6 -6 12 0" fill="none" stroke="#3d230f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 192 q6 -6 12 0" fill="none" stroke="#3d230f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="70" y="132" width="46" height="9" rx="4.5" fill="#fff" opacity=".4"/>
 </svg>

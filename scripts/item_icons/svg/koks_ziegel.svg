@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="kz1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="kz2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
-<path d="M40 150 l88 -44 l88 44 l-88 44z" fill="#f1f5f9"/><path d="M40 150 v26 l88 44 v-26z" fill="url(#kz1)"/><path d="M216 150 v26 l-88 44 v-26z" fill="url(#kz2)"/><path d="M70 150 l58 -29 l58 29" stroke="#a16207" stroke-width="6" fill="none" opacity=".6"/><text x="128" y="160" text-anchor="middle" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="20" font-weight="800" fill="#475569">1 KG</text>
+<ellipse cx="128" cy="210" rx="98" ry="10" fill="#000" opacity=".28"/>
+
+<path d="M30 132 L64.2 90.19999999999999 L226.2 90.19999999999999 L226.2 162.2 L192 204 L30 204Z" fill="#5d6677" stroke="#5d6677" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/><path d="M30 132 L64.2 90.19999999999999 L226.2 90.19999999999999 L192 132Z" fill="#ffffff"/><path d="M192 132 L226.2 90.19999999999999 L226.2 162.2 L192 204Z" fill="#c4cddc"/><rect x="30" y="132" width="162" height="72" fill="#e9eef6"/>
+<path d="M64 132 L98.2 90.19999999999999 L122.2 90.19999999999999 L88 132Z" fill="#e7b98a"/><rect x="64" y="132" width="24" height="72" fill="#b77a45"/><path d="M136 132 L170.2 90.19999999999999 L194.2 90.19999999999999 L160 132Z" fill="#e7b98a"/><rect x="136" y="132" width="24" height="72" fill="#b77a45"/>
+<rect x="42" y="138" width="16" height="7" rx="3.5" fill="#fff" opacity=".4"/>
+<path d="M42 126 L60.2 98.19999999999999" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/>
 </svg>

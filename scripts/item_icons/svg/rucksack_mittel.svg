@@ -1,17 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#4c1d95"/></linearGradient><linearGradient id="rt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<ellipse cx="128" cy="230" rx="80" ry="10" fill="#000" opacity=".28"/>
 
-<path d="M99.28999999999999 77.84 q0 -22.62 28.71 -22.62 q28.71 0 28.71 22.62" fill="none" stroke="#1f2937" stroke-width="7.83" stroke-linecap="round"/>
-<rect x="62.75" y="67.84" width="130.5" height="146.16" rx="33.06" fill="url(#rk)"/>
-<path d="M68.75 117.5344 q59.25 -29.232 118.5 0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="4.35"/>
-<rect x="83.63" y="135.0736" width="88.74000000000001" height="64.3104" rx="17.4" fill="url(#rt)"/>
-<path d="M91.46000000000001 148.228 h73.08000000000001" stroke="#e5e7eb" stroke-width="3.48" stroke-linecap="round" stroke-dasharray="5.22 4.35"/>
-<rect x="120.17" y="140.92000000000002" width="15.66" height="14.616" rx="3" fill="#e5e7eb"/>
-<rect x="62.75" y="67.84" width="130.5" height="58.464" rx="33.06" fill="url(#gloss)" opacity=".3"/>
-<text x="128" y="187.69119999999998" text-anchor="middle" font-family="'Outfit','Segoe UI',Arial,sans-serif" font-size="19.14" font-weight="800" fill="#fff">35 L</text>
+<path d="M104 52 a24 24 0 0 1 48 0" fill="none" stroke="#073a35" stroke-width="16" stroke-linecap="round"/>
+<path d="M104 52 a24 24 0 0 1 48 0" fill="none" stroke="#147a70" stroke-width="8" stroke-linecap="round"/>
+<path d="M58 106 a46 46 0 0 1 46 -46 h48 a46 46 0 0 1 46 46 v98 a16 16 0 0 1 -16 16 h-108 a16 16 0 0 1 -16 -16z" fill="#22b3a3" stroke="#073a35" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M170 66 a46 46 0 0 1 28 40 v98 a16 16 0 0 1 -16 16 h-12z" fill="#147a70"/>
+<path d="M66 108 a40 40 0 0 1 40 -38 h44 a40 40 0 0 1 40 38 v12 h-124z" fill="#7fe3d6" stroke="#073a35" stroke-width="4" stroke-linejoin="round"/>
+<rect x="82" y="146" width="92" height="56" rx="12" fill="#147a70" stroke="#073a35" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M90 160 h76" stroke="#073a35" stroke-width="4" stroke-linecap="round"/>
+<rect x="120" y="112" width="16" height="22" rx="4" fill="#f6c431" stroke="#5e4405" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="78" y="78" width="40" height="7" rx="3.5" fill="#fff" opacity=".4"/>
 </svg>

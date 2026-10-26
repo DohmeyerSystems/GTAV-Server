@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="door" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0b1020"/></linearGradient>
-</defs>
-<ellipse cx="128" cy="226" rx="80" ry="11" fill="#000" opacity=".35" filter="url(#sh)"/>
+<ellipse cx="128" cy="222" rx="100" ry="10" fill="#000" opacity=".28"/>
 
-<path d="M30 160 q8 -70 70 -84 h70 q36 6 56 44 v58 a12 12 0 0 1 -12 12 h-172 a12 12 0 0 1 -12 -12z" fill="url(#door)"/>
-<path d="M66 128 q6 -34 40 -40 h54 q22 4 36 32z" fill="#0b1020" opacity=".85"/>
-<path d="M66 128 q6 -34 40 -40 h54 q22 4 36 32z" fill="url(#glass)" opacity=".5"/>
-<rect x="168" y="146" width="34" height="9" rx="4.5" fill="#e5e7eb"/>
-<path d="M30 160 q8 -70 70 -84 h70 q36 6 56 44" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+<path d="M40 114 L92 50 H206 A16 16 0 0 1 222 66 V196 A12 12 0 0 1 210 208 H44 A12 12 0 0 1 32 196 V124Z" fill="#3d7fe0" stroke="#10295a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<path d="M32 180 H222 V196 A12 12 0 0 1 210 208 H44 A12 12 0 0 1 32 196Z" fill="#2556a8"/>
+<path d="M206 50 A16 16 0 0 1 222 66 V180 H206Z" fill="#2556a8"/>
+<path d="M64 114 L102 66 H190 A8 8 0 0 1 198 74 V114Z" fill="#a9d8ef" stroke="#10295a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>
+<path d="M150 66 H190 A8 8 0 0 1 198 74 V114 H124Z" fill="#6aa9c8"/>
+<path d="M38 162 H218" fill="none" stroke="#10295a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="128" width="40" height="12" rx="6" fill="#b4bccb" stroke="#3d4452" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="44" y="136" width="72" height="7" rx="3.5" fill="#fff" opacity=".4"/>
 </svg>
