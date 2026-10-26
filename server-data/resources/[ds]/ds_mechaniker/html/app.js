@@ -214,14 +214,14 @@ async function loadDiagnose() {
     const k = d.fahrzeug.kraftstoff;
     fuel.classList.toggle('hidden', !k);
     if (k) {
-        fuel.textContent = `⛽ ${k.sorte} · ${k.tank} ${k.einheit} · ${k.stand} %`;
+        fuel.textContent = `${k.sorte} · ${k.tank} ${k.einheit} · ${k.stand} %`;
         fuel.title = k.warnung;
     }
     const ort = $('chip-ort');
     ort.textContent = d.daten.werkstatt ? 'In der Werkstatt' : 'Unterwegs (mobile Reparatur)';
     ort.className = 'chip ' + (d.daten.werkstatt ? 'ok' : '');
     const tools = $('chip-tools');
-    tools.textContent = d.daten.werkzeug ? 'Werkzeugkasten ✓' : 'Werkzeugkasten fehlt';
+    tools.textContent = d.daten.werkzeug ? 'Werkzeugkasten dabei' : 'Werkzeugkasten fehlt';
     tools.className = 'chip ' + (d.daten.werkzeug ? 'ok' : 'no');
     const hu = $('btn-hu');
     hu.disabled = !basis.darfHU || !d.daten.werkstatt;
