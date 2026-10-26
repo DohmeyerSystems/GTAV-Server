@@ -14,6 +14,7 @@ shared_scripts {
 client_scripts {
     'client/main.lua',
     'client/hoeren.lua',
+    'client/kreis.lua',
 }
 
 server_script 'server/main.lua'

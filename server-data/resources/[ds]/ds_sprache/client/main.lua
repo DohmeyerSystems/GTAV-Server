@@ -84,9 +84,10 @@ local aktuell = 'normal'
 local function setzen(modus, reichweite, klang)
     if modus == aktuell then return end
     aktuell = modus
-    if reichweite then pma:overrideProximityRange(reichweite + 0.0, true) else pma:clearProximityOverride() end
-    LocalPlayer.state:set('submix', klang or nil, true)
+    -- Modus zuerst setzen: client/kreis.lua liest ihn, wenn sich die Reichweite ändert
     LocalPlayer.state:set('ds_sprache', modus ~= 'normal' and modus or nil, true)
+    LocalPlayer.state:set('submix', klang or nil, true)
+    if reichweite then pma:overrideProximityRange(reichweite + 0.0, true) else pma:clearProximityOverride() end
 end
 
 CreateThread(function()

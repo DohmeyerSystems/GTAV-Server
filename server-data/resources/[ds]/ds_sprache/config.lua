@@ -21,3 +21,11 @@ Config.Gedaempft = {
 -- Zustände des Sprechers
 Config.Knebel = { reichweite = 1.5 }   -- geknebelt: nur noch gedämpftes Murmeln direkt daneben
 Config.Stumm = { reichweite = 0.3 }    -- bewusstlos oder unter Wasser: praktisch niemand hört etwas
+
+-- Reichweiten-Kreis: beim Umschalten der Sprechlautstärke (Taste ^) und beim Megafon/Mikrofon
+Config.Kreis = {
+    dauer = 2500,               -- ms, wie lange der Kreis nach dem Umschalten sichtbar bleibt
+    farbe = { 255, 122, 69 },   -- Akzent Sunset
+    alpha = 90,
+    hoehe = 1.2,                -- Höhe der Kreiswand in Metern
+}

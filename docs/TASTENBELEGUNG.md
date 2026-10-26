@@ -32,7 +32,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Feststelltaste** (halten) | Über Funk sprechen | pma-voice |
 | **Bild↑** / `/funk` | Funkgerät öffnen (Kanal, Dienstkanäle, Lautstärke, Status, Notruftaste) – auch durch Benutzen des Items „Funkgerät“ | ds_funk |
 | **Bild↓** halten | Megafon (Einsatzfahrzeug, Fahrer/Beifahrer) bzw. Bühnen-Mikrofon (wenn man an einem steht) | ds_sprache |
-| **F11** | Sprechlautstärke (Flüstern / Normal / Rufen) | pma-voice |
+| **^** (links neben 1) | Sprechlautstärke umschalten: Flüstern 1,5 m / Normal 3 m / Rufen 6 m – ein Kreis am Boden zeigt kurz die Reichweite (ds_sprache). Wer schon früher gespielt hat, hat evtl. noch F11 (FiveM merkt sich die erste Belegung) | pma-voice + ds_sprache |
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
