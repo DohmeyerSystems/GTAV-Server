@@ -15,7 +15,10 @@ Config.Permissions = {
 Config.JailDistance = 10.0
 
 -- Strafkatalog: config/strafkatalog.lua (erzeugt aus scripts/strafkatalog/gen.py, Übersicht: docs/STRAFKATALOG.md)
-Config.PenalCode = Strafkatalog
+Config.PenalCode = Strafkatalog or {}
+if not Strafkatalog then
+    print('^1[ds_mdt] Strafkatalog fehlt – nach einem Update erst „refresh“, dann „restart ds_mdt“ (fxmanifest lädt config/strafkatalog.lua).^0')
+end
 
 -- Misdemeanors (ohne Felony) werden in der Zelle im Revier abgesessen (ds_zellen), höchstens so viele Minuten
 Config.ZelleMax = 30
