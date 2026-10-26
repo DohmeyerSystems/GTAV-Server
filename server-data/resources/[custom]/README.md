@@ -14,7 +14,8 @@ Hier kommen **eigene / zusätzliche Resources** hin (eigene Scripts, MLOs, Fahrz
 |---|---|---|
 | `K4MB1-StarterShells` | Shells für leere Immobilien (`ds_immobilien`) | |
 | `zero_vinewoodfree` | Map Vinewood | |
-| `(MLO) Fivem Supply - Astos & Shett 15 Locations` | MLO-Paket (15 Orte) | Braucht `/assetpacks` (verschlüsselt). Ordnername mit Leer- und Sonderzeichen – Lizenz und Startmeldungen in der Server-Konsole prüfen. |
+
+**Entfernt:** `(MLO) Fivem Supply - Astos & Shett 15 Locations` (Tankstellen). Es ersetzte auch den Innenraum der Tankstellen-Shops (`v_68_*`, `v_gasstation.ybn` …) und kollidierte so mit FM `supermarkets-interior-v2`: Tresen fehlte, Raum zu dunkel (z. B. 24/7 Strawberry).
 
 **Nie zwei MLOs für denselben Ort gleichzeitig** (z. B. zwei Mission-Row-Reviere) – das erzeugt unsichtbare Kollisionen und Lücken.
 
