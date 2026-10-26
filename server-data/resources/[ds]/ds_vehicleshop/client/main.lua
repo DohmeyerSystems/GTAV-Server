@@ -36,6 +36,30 @@ end
 -- Vorschau
 ---------------------------------------------------------------------------
 
+-- Die eigene Figur steht während der Vorschau unsichtbar an der Kamera: GTA zeichnet die Objekte eines
+-- MLO-Raums (Einrichtung, das Vorschau-Auto) nur, wenn der Spieler im selben Raum ist – eine Skript-Kamera allein reicht nicht.
+local geparkt -- { coords, heading } Position vor der Vorschau
+
+local function figurZurueck()
+    if not geparkt then return end
+    local ped = cache.ped
+    SetEntityCoords(ped, geparkt.coords.x, geparkt.coords.y, geparkt.coords.z - 0.98, false, false, false, false)
+    SetEntityHeading(ped, geparkt.heading)
+    FreezeEntityPosition(ped, false)
+    SetEntityCollision(ped, true, true)
+    SetEntityVisible(ped, true, false)
+    geparkt = nil
+end
+
+local function figurParken(c)
+    local ped = cache.ped
+    if not geparkt then geparkt = { coords = GetEntityCoords(ped), heading = GetEntityHeading(ped) } end
+    SetEntityVisible(ped, false, false)
+    SetEntityCollision(ped, false, false)
+    FreezeEntityPosition(ped, true)
+    SetEntityCoords(ped, c.x, c.y, c.z - 0.98, false, false, false, false)
+end
+
 local function clearPreview()
     if previewVehicle and DoesEntityExist(previewVehicle) then DeleteEntity(previewVehicle) end
     previewVehicle = nil
@@ -43,17 +67,23 @@ local function clearPreview()
         RenderScriptCams(false, true, 500, true, true)
         DestroyCam(previewCam, true)
         previewCam = nil
-        ClearRoomForGameViewport()
     end
+    figurZurueck()
 end
 
----Raum des Innenraums (MLO), in dem der Spieler steht: Skript-Kameras kennen ihren Raum nicht,
----dann bleibt der Innenraum schwarz bzw. ohne Raumlicht (FM-PDM). 0, 0 = draußen.
-local function eigenerRaum()
-    local interior = GetInteriorFromEntity(cache.ped)
-    if interior == 0 then return 0, 0 end
-    return interior, GetRoomKeyFromEntity(cache.ped)
-end
+-- Absicherung: Ist kein Menü/Dialog mehr offen (Fenster ohne Rückruf geschlossen), Vorschau beenden und Figur zurückholen
+CreateThread(function()
+    local seit
+    while true do
+        if geparkt and not IsNuiFocused() then
+            seit = seit or GetGameTimer()
+            if GetGameTimer() - seit > 1500 then clearPreview() seit = nil end
+        else
+            seit = nil
+        end
+        Wait(250)
+    end
+end)
 
 local function showPreview(model)
     clearPreview()
@@ -61,7 +91,8 @@ local function showPreview(model)
     if not IsModelInCdimage(hash) then return end
     lib.requestModel(hash, 10000)
 
-    local p = Config.Shop.preview
+    local p, c = Config.Shop.preview, Config.Shop.previewCam
+    figurParken(c)
     previewVehicle = CreateVehicle(hash, p.x, p.y, p.z, p.w, false, false) -- nur lokal
     SetModelAsNoLongerNeeded(hash)
     SetEntityInvincible(previewVehicle, true)
@@ -69,24 +100,10 @@ local function showPreview(model)
     SetVehicleOnGroundProperly(previewVehicle) -- Vorschau-Punkt kann (per /orte) auf Hüfthöhe gesetzt sein
     FreezeEntityPosition(previewVehicle, true)
     SetVehicleDirtLevel(previewVehicle, 0.0)
-    -- Raum des Autos bevorzugen (Vorschau-Platz kann in einem anderen Raum als der Verkäufer liegen), sonst der des Spielers
-    local interior, raum = 0, 0
-    local t = GetGameTimer()
-    while GetGameTimer() - t < 500 do
-        interior, raum = GetInteriorFromEntity(previewVehicle), GetRoomKeyFromEntity(previewVehicle)
-        if interior ~= 0 and raum ~= 0 then break end
-        Wait(50)
-    end
-    if interior == 0 or raum == 0 then
-        interior, raum = eigenerRaum()
-        if interior ~= 0 and raum ~= 0 then ForceRoomForEntity(previewVehicle, interior, raum) end
-    end
 
-    local c = Config.Shop.previewCam
     previewCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, 0.0, 0.0, 0.0, 50.0, false, 0)
     PointCamAtCoord(previewCam, p.x, p.y, p.z + 0.5)
     SetCamActive(previewCam, true)
-    if interior ~= 0 and raum ~= 0 then ForceRoomForGameViewport(interior, raum) end
     RenderScriptCams(true, true, 500, true, true)
 
     CreateThread(function()
