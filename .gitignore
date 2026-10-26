@@ -20,54 +20,65 @@ __pycache__/
 !server-data/resources/**/*.zip
 scripts/karte/ausgabe/
 
-# Große Spieldateien von MLOs/Fahrzeugen in [custom] (GitHub erlaubt max. 100 MB je Datei).
-# Sie bleiben nur auf dem Server – ins Repo kommen fxmanifest, Lua, Configs, Readmes.
-server-data/resources/\[custom\]/**/*.ytd
-server-data/resources/\[custom\]/**/*.ydr
-server-data/resources/\[custom\]/**/*.ydd
-server-data/resources/\[custom\]/**/*.yft
-server-data/resources/\[custom\]/**/*.ybn
-server-data/resources/\[custom\]/**/*.ymap
-server-data/resources/\[custom\]/**/*.ytyp
-server-data/resources/\[custom\]/**/*.ymf
-server-data/resources/\[custom\]/**/*.ycd
-server-data/resources/\[custom\]/**/*.ynv
-server-data/resources/\[custom\]/**/*.ynd
-server-data/resources/\[custom\]/**/*.ypt
-server-data/resources/\[custom\]/**/*.awc
-server-data/resources/\[custom\]/**/*.rpf
-server-data/resources/\[custom\]/**/*.fxap
+# Große Spieldateien (MLOs, Fahrzeuge, Maps, gekaufte Resources) und .fxap bleiben nur auf dem Server –
+# in ALLEN Resource-Ordnern (auch neuen wie [maps], [fmfranco], [prompt]). GitHub erlaubt max. 100 MB je Datei.
+# Ins Repo kommen fxmanifest, Lua, Configs, Readmes. Original-Archive separat aufbewahren!
+server-data/resources/**/*.ytd
+server-data/resources/**/*.ydr
+server-data/resources/**/*.ydd
+server-data/resources/**/*.yft
+server-data/resources/**/*.ybn
+server-data/resources/**/*.ymap
+server-data/resources/**/*.ytyp
+server-data/resources/**/*.ymf
+server-data/resources/**/*.ycd
+server-data/resources/**/*.ynv
+server-data/resources/**/*.ynd
+server-data/resources/**/*.ypt
+server-data/resources/**/*.awc
+server-data/resources/**/*.rpf
+server-data/resources/**/*.fxap
 
-# Gekaufte Resources von FM Franco (Keymaster): wie [custom] – Spieldateien und .fxap bleiben nur auf dem Server
-server-data/resources/\[fmfranco\]/**/*.ytd
-server-data/resources/\[fmfranco\]/**/*.ydr
-server-data/resources/\[fmfranco\]/**/*.ydd
-server-data/resources/\[fmfranco\]/**/*.yft
-server-data/resources/\[fmfranco\]/**/*.ybn
-server-data/resources/\[fmfranco\]/**/*.ymap
-server-data/resources/\[fmfranco\]/**/*.ytyp
-server-data/resources/\[fmfranco\]/**/*.ymf
-server-data/resources/\[fmfranco\]/**/*.ycd
-server-data/resources/\[fmfranco\]/**/*.ynv
-server-data/resources/\[fmfranco\]/**/*.ynd
-server-data/resources/\[fmfranco\]/**/*.ypt
-server-data/resources/\[fmfranco\]/**/*.awc
-server-data/resources/\[fmfranco\]/**/*.rpf
-server-data/resources/\[fmfranco\]/**/*.fxap
-
-# Gekaufte Resources in [prompt]: wie [custom] – Spieldateien und .fxap bleiben nur auf dem Server
-server-data/resources/\[prompt\]/**/*.ytd
-server-data/resources/\[prompt\]/**/*.ydr
-server-data/resources/\[prompt\]/**/*.ydd
-server-data/resources/\[prompt\]/**/*.yft
-server-data/resources/\[prompt\]/**/*.ybn
-server-data/resources/\[prompt\]/**/*.ymap
-server-data/resources/\[prompt\]/**/*.ytyp
-server-data/resources/\[prompt\]/**/*.ymf
-server-data/resources/\[prompt\]/**/*.ycd
-server-data/resources/\[prompt\]/**/*.ynv
-server-data/resources/\[prompt\]/**/*.ynd
-server-data/resources/\[prompt\]/**/*.ypt
-server-data/resources/\[prompt\]/**/*.awc
-server-data/resources/\[prompt\]/**/*.rpf
-server-data/resources/\[prompt\]/**/*.fxap
+# Ausnahme: Upstream-Resources (von scripts/fetch_resources.py), deren Spieldateien schon immer im Repo liegen
+!server-data/resources/\[ox\]/**/*.ytd
+!server-data/resources/\[ox\]/**/*.ydr
+!server-data/resources/\[ox\]/**/*.ydd
+!server-data/resources/\[ox\]/**/*.yft
+!server-data/resources/\[ox\]/**/*.ybn
+!server-data/resources/\[ox\]/**/*.ymap
+!server-data/resources/\[ox\]/**/*.ytyp
+!server-data/resources/\[ox\]/**/*.ymf
+!server-data/resources/\[ox\]/**/*.ycd
+!server-data/resources/\[ox\]/**/*.ynv
+!server-data/resources/\[ox\]/**/*.ynd
+!server-data/resources/\[ox\]/**/*.ypt
+!server-data/resources/\[ox\]/**/*.awc
+!server-data/resources/\[ox\]/**/*.rpf
+!server-data/resources/\[qbx\]/**/*.ytd
+!server-data/resources/\[qbx\]/**/*.ydr
+!server-data/resources/\[qbx\]/**/*.ydd
+!server-data/resources/\[qbx\]/**/*.yft
+!server-data/resources/\[qbx\]/**/*.ybn
+!server-data/resources/\[qbx\]/**/*.ymap
+!server-data/resources/\[qbx\]/**/*.ytyp
+!server-data/resources/\[qbx\]/**/*.ymf
+!server-data/resources/\[qbx\]/**/*.ycd
+!server-data/resources/\[qbx\]/**/*.ynv
+!server-data/resources/\[qbx\]/**/*.ynd
+!server-data/resources/\[qbx\]/**/*.ypt
+!server-data/resources/\[qbx\]/**/*.awc
+!server-data/resources/\[qbx\]/**/*.rpf
+!server-data/resources/\[standalone\]/**/*.ytd
+!server-data/resources/\[standalone\]/**/*.ydr
+!server-data/resources/\[standalone\]/**/*.ydd
+!server-data/resources/\[standalone\]/**/*.yft
+!server-data/resources/\[standalone\]/**/*.ybn
+!server-data/resources/\[standalone\]/**/*.ymap
+!server-data/resources/\[standalone\]/**/*.ytyp
+!server-data/resources/\[standalone\]/**/*.ymf
+!server-data/resources/\[standalone\]/**/*.ycd
+!server-data/resources/\[standalone\]/**/*.ynv
+!server-data/resources/\[standalone\]/**/*.ynd
+!server-data/resources/\[standalone\]/**/*.ypt
+!server-data/resources/\[standalone\]/**/*.awc
+!server-data/resources/\[standalone\]/**/*.rpf

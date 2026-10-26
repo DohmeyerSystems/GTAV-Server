@@ -80,7 +80,7 @@ else
   if [[ -n "$spiel" ]]; then
     git reset -q
     echo "$spiel" | head -n 10
-    die "$(wc -l <<<"$spiel") Spieldateien wären hochgeladen worden. Diese Endungen in .gitignore aufnehmen (für [custom] sind sie es schon)."
+    die "$(wc -l <<<"$spiel") Spieldateien wären hochgeladen worden. Liegen sie in [ox], [qbx] oder [standalone]? Dort sind Spieldateien erlaubt, sonst bitte Claude fragen."
   fi
   # Sicherheitsnetz 3: GitHub lehnt Dateien über 100 MB ab
   gross="$(git diff --cached --name-only --diff-filter=AM -z | xargs -0 -r du -m 2>/dev/null | awk '$1 >= 95 { $1=""; print }')"
