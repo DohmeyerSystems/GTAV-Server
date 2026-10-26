@@ -3,45 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <title>MDT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <div id="mdt" class="hidden">
-        <div class="laptop">
-            <header class="topbar">
-                <div class="brand"><span class="badge-icon">★</span><span id="mdt-title">MDT</span></div>
-                <div class="topbar-right">
-                    <span id="me-label"></span>
-                    <span id="clock">--:--</span>
-                    <button class="dienst-btn" id="btn-dienst" title="Dienst beenden">Dienst beenden</button>
-                    <button class="icon-btn" id="btn-close" title="Schließen (ESC)">✕</button>
-                </div>
-            </header>
-            <div class="layout">
-                <nav class="sidebar">
-                    <button class="nav-item active" data-tab="dashboard">📡 Leitstelle</button>
-                    <button class="nav-item" data-tab="personen">👤 Personen</button>
-                    <button class="nav-item" data-tab="fahrzeuge">🚓 Fahrzeuge</button>
-                    <button class="nav-item" data-tab="fahndungen">🚨 Fahndungen</button>
-                    <button class="nav-item" data-tab="berichte">📝 Berichte</button>
-                    <button class="nav-item" data-tab="strafkatalog">⚖️ Strafkatalog</button>
+<body data-dept="police">
+    <div id="app" class="hidden">
+        <div class="backdrop"></div>
+        <div class="device">
+            <div class="screen">
+                <nav class="side">
+                    <div class="brand">
+                        <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8.5l1.1 2.3 2.5.4-1.8 1.7.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.7 2.5-.4z"/></svg></div>
+                        <div class="brand-text">
+                            <div class="firm" id="firm">LSPD</div>
+                            <div class="device-name" id="device-name">Mobile Data Terminal</div>
+                        </div>
+                    </div>
+                    <button class="nav active" data-tab="dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg><span>Leitstelle</span><span class="badge hidden" id="badge-dashboard"></span></button>
+                    <button class="nav" data-tab="personen"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/></svg><span>Personen</span></button>
+                    <button class="nav" data-tab="fahrzeuge"><svg viewBox="0 0 24 24"><path d="M3 13l2.2-6h13.6L21 13v5H3z"/><path d="M3 13h18M6 18v2M18 18v2"/><circle cx="7" cy="15.5" r=".6"/><circle cx="17" cy="15.5" r=".6"/></svg><span>Fahrzeuge</span></button>
+                    <button class="nav" data-tab="fahndungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Fahndungen</span><span class="badge hidden" id="badge-fahndungen"></span></button>
+                    <button class="nav" data-tab="berichte"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Berichte</span></button>
+                    <button class="nav" data-tab="strafkatalog"><svg viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg><span>Strafkatalog</span></button>
+                    <div class="me">
+                        <div class="me-name" id="me-name"></div>
+                        <div class="me-rang" id="me-rang"></div>
+                        <div class="me-status" id="me-status"></div>
+                        <button class="ghost" id="btn-dienst">Dienst beenden</button>
+                    </div>
                 </nav>
-                <main class="content" id="content"></main>
+
+                <main class="main">
+                    <header class="topbar">
+                        <h1 id="title">Leitstelle</h1>
+                        <div class="top-right">
+                            <div class="top-actions" id="top-actions"></div>
+                            <span class="clock" id="clock">--:--</span>
+                            <button class="ghost" id="btn-close">Schließen <kbd>ESC</kbd></button>
+                        </div>
+                    </header>
+                    <div class="view" id="content"></div>
+
+                    <div class="sheet hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                        <div class="sheet-card">
+                            <h2 id="modal-title"></h2>
+                            <div id="modal-body"></div>
+                        </div>
+                    </div>
+                    <div class="sheet hidden" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+                        <div class="sheet-card confirm-card">
+                            <h2 id="confirm-title"></h2>
+                            <p class="confirm-text" id="confirm-text"></p>
+                            <div class="actions"><button class="ghost" id="confirm-no">Zurück</button><button class="primary small" id="confirm-yes"></button></div>
+                        </div>
+                    </div>
+                </main>
             </div>
         </div>
+        <div id="toasts" aria-live="polite"></div>
     </div>
-
-    <div id="modal" class="modal hidden">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h2 id="modal-title"></h2>
-                <button class="icon-btn" id="modal-close">✕</button>
-            </div>
-            <div id="modal-body"></div>
-        </div>
-    </div>
-
-    <div id="toast" class="toast hidden"></div>
 
     <script src="app.js"></script>
 </body>
