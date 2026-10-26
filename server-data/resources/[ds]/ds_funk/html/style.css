@@ -20,7 +20,7 @@
     --danger-soft: rgba(255, 107, 120, .14);
     --lcd: #0c1410;
     --lcd-ink: #b9f5d0;
-    --lcd-dim: #4f7a62;
+    --lcd-dim: #6f9e84; /* ausgeschaltetes Display: gedimmt, aber lesbar (6,1:1) */
     --font: 'Outfit', 'Segoe UI', sans-serif;
     --mono: 'JetBrains Mono', Consolas, monospace;
 }
