@@ -59,7 +59,17 @@ else
   liste="$(git diff --cached --name-status)"
   neu="$(git diff --cached --name-only --diff-filter=ACMR)" # Entfernen aus dem Repo ist immer erlaubt
   # Sicherheitsnetz 1: nichts Geheimes / Laufzeitdaten
-  geheim="$(grep -Ei '(secrets\.cfg|\.env$|\.sql$|txData/|server-data/cache/|server-data/db/|\.replxx_history|\.log$)' <<<"$neu" || true)"
+  geheim="$(grep -Ei '(secrets\.cfg|\.env$|txData/|server-data/cache/|server-data/db/|\.replxx_history|\.log$)' <<<"$neu" || true)"
+  # .sql: nur Installationsdateien von Resources (unter server-data/resources/, < 1 MB, ohne Spieler-Kennungen).
+  # Alles andere könnte ein Datenbank-Dump mit Spielerdaten sein.
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    if [[ "$f" == server-data/resources/* && -f "$f" && "$(du -k "$f" | cut -f1)" -lt 1024 ]] \
+       && ! grep -Eqi '(license2?|discord|steam|fivem|xbl|live|ip):[0-9a-z]' "$f"; then
+      continue
+    fi
+    geheim="$(printf '%s\n%s' "$geheim" "$f" | sed '/^$/d')"
+  done < <(grep -Ei '\.sql$' <<<"$neu" || true)
   if [[ -n "$geheim" ]]; then
     git reset -q
     echo "$geheim" | head -n 10
