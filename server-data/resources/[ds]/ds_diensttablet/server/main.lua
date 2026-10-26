@@ -4,7 +4,7 @@
 local function started(res) return GetResourceState(res) == 'started' end
 local function getPlayer(src) return exports.qbx_core:GetPlayer(src) end
 local function nameVon(p) return p and ('%s %s'):format(p.PlayerData.charinfo.firstname, p.PlayerData.charinfo.lastname) or '?' end
-local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
+local function money(v) return ('$ %s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
 local function text(v, min, max)
     if type(v) ~= 'string' then return nil end
     v = v:gsub('^%s+', ''):gsub('%s+$', '')
@@ -128,7 +128,7 @@ cb('start', false, function(src, p, j, modul)
     local seit = heute()
     if modul == 'taxi' then
         local r = MySQL.single.await('SELECT COUNT(*) AS n, COALESCE(SUM(betrag), 0) AS summe, COALESCE(SUM(km), 0) AS km FROM ds_dt_fahrten WHERE fahrer = ? AND zeit >= ?', { p.PlayerData.citizenid, seit })
-        d.statistik = { { label = 'Fahrten heute', wert = r and r.n or 0 }, { label = 'Umsatz heute', wert = money(r and r.summe) }, { label = 'Kilometer heute', wert = ('%.1f km'):format(r and r.km or 0) } }
+        d.statistik = { { label = 'Fahrten heute', wert = r and r.n or 0 }, { label = 'Umsatz heute', wert = money(r and r.summe) }, { label = 'Kilometer heute', wert = (('%.1f km'):format(r and r.km or 0):gsub('%.', ',')) } }
     elseif modul == 'autohaus' then
         local r = MySQL.single.await('SELECT COUNT(*) AS n, COALESCE(SUM(preis), 0) AS summe, COALESCE(SUM(CASE WHEN haendler = ? THEN provision ELSE 0 END), 0) AS prov FROM ds_autohaus_verkaeufe WHERE zeit >= ?',
             { p.PlayerData.citizenid, os.time() - 7 * 86400 })
