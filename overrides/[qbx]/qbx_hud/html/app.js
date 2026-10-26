@@ -21,7 +21,7 @@ const ICONS = {
     hygiene: '<path d="M7 4a3 3 0 0 1 5.8-1H18v2h-5.2A3 3 0 0 1 10 7v1h1a5 5 0 0 1 5 5v7H6v-7a5 5 0 0 1 3-4.6V7a3 3 0 0 1-2-3zm3 0a1 1 0 1 0 0 0zM8 14v4h6v-4z"/><circle cx="18.5" cy="9" r="1.2"/><circle cx="20" cy="12.5" r="1"/>',
     blase: '<path d="M7 2h10v2h-1v3l3 4v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9l3-4V4H7zm3 2v3.7L7.5 11H17l-3-3.3V4z"/>',
 };
-const FARBEN = { health: '#3ee08f', armor: '#5b8cff', hunger: '#f5b942', thirst: '#38bdf8', stress: '#ff5c8a', oxygen: '#c4b5fd', voice: '#f4f6fb', radio: '#22d3ee', parachute: '#fbbf24', hygiene: '#7dd3fc', blase: '#facc15' };
+const FARBEN = { health: '#3ddc97', armor: '#5b8cff', hunger: '#ffc145', thirst: '#38bdf8', stress: '#ff6b78', oxygen: '#a6aebd', voice: '#eef1f6', radio: '#22d3ee', parachute: '#fbbf24', hygiene: '#7dd3fc', blase: '#facc15' };
 const RINGE = ['health', 'armor', 'hunger', 'thirst', 'hygiene', 'blase', 'stress', 'oxygen', 'voice', 'radio', 'parachute'];
 const UMFANG = 2 * Math.PI * 22;
 const ringe = {};
@@ -62,7 +62,7 @@ function hudtick(d) {
     $('status').classList.toggle('hidden', !d.show || d.cinematic);
     const tot = d.playerDead === true;
     const hp = tot ? 0 : d.health;
-    ring('health', hp, !d.dynamicHealth || hp < 100 || tot, { farbe: tot ? '#ff5c6c' : FARBEN.health, kritisch: hp <= 25 });
+    ring('health', hp, !d.dynamicHealth || hp < 100 || tot, { farbe: tot ? '#ff6b78' : FARBEN.health, kritisch: hp <= 25 });
     ring('armor', d.armor, !d.dynamicArmor || d.armor > 0);
     ring('hunger', d.hunger, !d.dynamicHunger || d.hunger < 90, { kritisch: d.hunger <= 15 });
     ring('thirst', d.thirst, !d.dynamicThirst || d.thirst < 90, { kritisch: d.thirst <= 15 });
@@ -74,7 +74,7 @@ function hudtick(d) {
     const verbraucht = Math.max(0, Math.min(100, Number(d.oxygen) || 0));
     ring('oxygen', 100 - verbraucht, !d.dynamicOxygen || verbraucht > 0, { kritisch: verbraucht >= 85 });
     const s = stimme(d.voice);
-    ring('voice', s.v, true, { spricht: d.talking, farbe: d.talking ? '#3ee08f' : FARBEN.voice });
+    ring('voice', s.v, true, { spricht: d.talking, farbe: d.talking ? '#3ddc97' : FARBEN.voice });
     ring('radio', 100, !!d.radio && d.radio !== 0, { marke: d.radio ? String(d.radio) : '' });
     ring('parachute', 100, Number(d.parachute) >= 0); // -1 = kein Fallschirm
     if (d.cruise !== undefined) $('i-tempomat').classList.toggle('an', !!d.cruise);
