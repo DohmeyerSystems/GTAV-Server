@@ -30,7 +30,7 @@ async function post(name, data = {}) {
 }
 
 const asArray = (v) => (Array.isArray(v) ? v : Object.values(v || {}));
-const money = (v) => '$' + Math.round(Number(v || 0)).toLocaleString('de-DE');
+const money = (v) => '$ ' + Math.round(Number(v || 0)).toLocaleString('de-DE');
 const initials = (c) => ((c.firstname || '?')[0] + (c.lastname || '?')[0]).toUpperCase();
 
 function formatDate(iso) {
@@ -42,43 +42,31 @@ function formatDate(iso) {
 // Karten
 // ---------------------------------------------------------------------------
 
-function attachTilt(card) {
-    card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        card.style.transform = `rotateY(${(x - 0.5) * 16}deg) rotateX(${(0.5 - y) * 14}deg) translateY(-8px)`;
-        card.style.setProperty('--mx', `${x * 100}%`);
-        card.style.setProperty('--my', `${y * 100}%`);
-    });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-}
-
 function renderCards() {
     const box = $('cards');
     box.replaceChildren();
     const characters = asArray(state.characters);
     for (let i = 0; i < state.slots; i++) {
         const c = characters[i];
-        const card = el('div', 'glass card' + (c ? '' : ' empty'));
-        card.style.animationDelay = `${0.15 + i * 0.09}s`;
-        card.appendChild(el('div', 'shine'));
+        const card = el('button', 'card' + (c ? '' : ' empty'));
+        card.type = 'button';
         if (c) {
             card.appendChild(el('div', 'avatar', initials(c)));
             card.appendChild(el('div', 'slot-no', `#${i + 1}`));
             card.appendChild(el('div', 'name', `${c.firstname} ${c.lastname}`));
-            card.appendChild(el('div', 'meta', c.einreiseOffen ? 'Einreise offen' : (c.job || 'Arbeitslos')));
+            card.appendChild(el('div', 'meta' + (c.einreiseOffen ? ' warn' : ''), c.einreiseOffen ? 'Einreise offen' : (c.job || 'Arbeitslos')));
             card.appendChild(el('div', 'money', money(Number(c.cash) + Number(c.bank))));
-            if (selected && selected.citizenid === c.citizenid) card.classList.add('active');
+            const aktiv = !!(selected && selected.citizenid === c.citizenid);
+            card.classList.toggle('active', aktiv);
+            card.setAttribute('aria-pressed', String(aktiv));
             card.addEventListener('click', () => select(c));
             card.addEventListener('dblclick', () => play());
         } else {
-            card.appendChild(el('div', 'plus', '+'));
+            card.appendChild(el('div', 'plus'));
             card.appendChild(el('div', 'name', 'Neuer Charakter'));
             card.appendChild(el('div', 'meta', 'Freier Slot'));
             card.addEventListener('click', openCreate);
         }
-        attachTilt(card);
         box.appendChild(card);
     }
 }
@@ -115,7 +103,7 @@ function showDetails() {
     if (c.einreiseOffen) chips.push(el('span', 'chip warn', 'Einreise nicht abgeschlossen'));
     $('detail-chips').replaceChildren(...chips);
     $('detail-name').textContent = `${c.firstname} ${c.lastname}`;
-    $('detail-sub').textContent = `Bürger-ID ${c.citizenid}`;
+    $('detail-sub').replaceChildren('Bürger-ID ', el('span', 'mono', c.citizenid));
     const stats = [
         ['Geburtsdatum', formatDate(c.birthdate)],
         ['Nationalität', c.nationality || '–'],
@@ -150,7 +138,10 @@ async function play() {
 
 function setGender(value) {
     gender = value;
-    document.querySelectorAll('#f-gender button').forEach((b) => b.classList.toggle('active', Number(b.dataset.value) === value));
+    document.querySelectorAll('#f-gender button').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.value) === value);
+        b.setAttribute('aria-pressed', String(Number(b.dataset.value) === value));
+    });
     $('f-gender').classList.toggle('right', value === 1);
 }
 
@@ -195,7 +186,7 @@ async function create(e) {
     }
     busy = false;
     $('btn-create').classList.remove('loading');
-    showError('create-error', (res && res.message) || 'Unbekannter Fehler');
+    showError('create-error', (res && res.message) || 'Der Charakter konnte nicht angelegt werden. Versuch es gleich noch einmal.');
 }
 
 function fullName(c) { return `${c.firstname} ${c.lastname}`; }
@@ -219,7 +210,7 @@ async function confirmDelete(e) {
     const res = await post('delete', { citizenid: selected.citizenid, name: $('delete-input').value });
     busy = false;
     $('delete-ok').classList.remove('loading');
-    if (!res || !res.ok) return showError('delete-error', (res && res.message) || 'Löschen fehlgeschlagen.');
+    if (!res || !res.ok) return showError('delete-error', (res && res.message) || 'Der Charakter konnte nicht gelöscht werden. Versuch es gleich noch einmal.');
     $('modal').classList.add('hidden');
     state.characters = asArray(res.characters);
     state.slots = res.slots;
@@ -229,63 +220,9 @@ async function confirmDelete(e) {
 }
 
 // ---------------------------------------------------------------------------
-// Bewegung: Partikel, Parallax, Ped drehen
+// Ped drehen (freie Fläche in der Mitte)
 // ---------------------------------------------------------------------------
 
-const canvas = $('particles');
-const ctx = canvas.getContext('2d');
-let particles = [];
-const mouse = { x: -9999, y: -9999 };
-
-function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const count = Math.round((canvas.width * canvas.height) / 26000);
-    particles = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.8 + 0.4,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: -Math.random() * 0.35 - 0.05,
-        hue: [255, 190, 330][Math.floor(Math.random() * 3)],
-        a: Math.random() * 0.5 + 0.2,
-    }));
-}
-
-function tick() {
-    if (!$('app').classList.contains('hidden')) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const p of particles) {
-            const dx = p.x - mouse.x, dy = p.y - mouse.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 120) { p.x += (dx / dist) * 1.6; p.y += (dy / dist) * 1.6; } // weichen der Maus aus
-            p.x += p.vx; p.y += p.vy;
-            if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
-            if (p.x < -10) p.x = canvas.width + 10; else if (p.x > canvas.width + 10) p.x = -10;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `hsla(${p.hue}, 90%, 75%, ${p.a})`;
-            ctx.shadowBlur = 8;
-            ctx.shadowColor = `hsla(${p.hue}, 90%, 70%, .8)`;
-            ctx.fill();
-        }
-    }
-    requestAnimationFrame(tick);
-}
-
-window.addEventListener('resize', resize);
-window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-    const nx = e.clientX / window.innerWidth - 0.5;
-    const ny = e.clientY / window.innerHeight - 0.5;
-    document.querySelectorAll('.layer, .plx').forEach((node) => {
-        const depth = Number(node.dataset.depth || 0);
-        node.style.transform = `translate(${nx * depth}px, ${ny * depth}px)`;
-    });
-});
-
-// Ped drehen
 let dragX = null;
 $('rotate-zone').addEventListener('mousedown', (e) => { dragX = e.clientX; });
 window.addEventListener('mouseup', () => { dragX = null; });
@@ -329,7 +266,6 @@ function open(data) {
 
     selected = state.characters[0] || null;
     $('app').classList.remove('hidden');
-    resize();
     renderCards();
     showDetails();
 }
@@ -367,5 +303,3 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !$('details').classList.contains('hidden') && $('modal').classList.contains('hidden') && document.activeElement === document.body) play();
 });
 
-resize();
-tick();

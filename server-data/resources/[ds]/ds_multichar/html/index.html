@@ -4,45 +4,37 @@
     <meta charset="UTF-8">
     <title>Charakterauswahl</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app" class="hidden">
-        <canvas id="particles"></canvas>
-        <div class="blob b1 plx" data-depth="18"></div>
-        <div class="blob b2 plx" data-depth="-14"></div>
-        <div class="blob b3 plx" data-depth="10"></div>
         <div class="vignette"></div>
 
         <!-- Ped drehen: freie Fläche in der Mitte -->
         <div id="rotate-zone" title="Ziehen zum Drehen"></div>
 
-        <div class="layer" data-depth="6"><header class="brand">
-            <div class="logo"><span></span></div>
-            <div>
-                <div class="eyebrow">Willkommen in</div>
-                <h1 id="server-name">Los Santos</h1>
-                <div class="sub">Wähle deinen Charakter</div>
-            </div>
-        </header></div>
+        <header class="brand">
+            <h1 id="server-name">Los Santos</h1>
+            <div class="sub">Wähle deinen Charakter oder lege einen neuen an.</div>
+        </header>
 
-        <div class="drag-hint">↔ Ziehen zum Drehen</div>
+        <div class="drag-hint"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg>Ziehen zum Drehen</div>
 
         <!-- Rechtes Panel: Details / Erstellen -->
-        <div class="layer" data-depth="-6"><aside id="panel" class="glass panel">
+        <aside id="panel" class="window panel">
             <section id="details">
                 <div class="chip-row" id="detail-chips"></div>
                 <h2 id="detail-name">–</h2>
                 <div class="muted" id="detail-sub">–</div>
                 <dl class="stats" id="detail-stats"></dl>
-                <button class="btn primary big" id="btn-play"><span>Spielen</span></button>
+                <button class="btn primary big" id="btn-play"><span>Einsteigen</span></button>
                 <button class="btn ghost danger" id="btn-delete">Charakter löschen</button>
             </section>
 
             <section id="create" class="hidden">
                 <h2>Neuer Charakter</h2>
-                <div class="muted">Dein Name in der Stadt – wähle ihn mit Bedacht.</div>
+                <div class="muted">Dein Name in der Stadt – wähle ihn mit Bedacht. Er steht später im Ausweis.</div>
                 <form id="create-form" autocomplete="off">
                     <div class="row2">
                         <label class="field"><span>Vorname</span><input id="f-first" type="text" required></label>
@@ -56,8 +48,8 @@
                     </div>
                     <div class="field"><span>Geschlecht</span>
                         <div class="segmented" id="f-gender">
-                            <button type="button" data-value="0" class="active">♂ Männlich</button>
-                            <button type="button" data-value="1">♀ Weiblich</button>
+                            <button type="button" data-value="0" class="active" aria-pressed="true">Männlich</button>
+                            <button type="button" data-value="1" aria-pressed="false">Weiblich</button>
                             <i class="slider"></i>
                         </div>
                     </div>
@@ -71,22 +63,22 @@
                     </div>
                 </form>
             </section>
-        </aside></div>
+        </aside>
 
         <!-- Karten -->
-        <div class="layer" data-depth="4"><nav id="cards" class="cards"></nav></div>
+        <nav id="cards" class="cards" aria-label="Charaktere"></nav>
 
         <!-- Löschen bestätigen -->
         <div class="modal hidden" id="modal">
-            <form class="glass modal-box" id="delete-form">
-                <div class="modal-icon">!</div>
-                <h3>Charakter endgültig löschen?</h3>
+            <form class="window modal-box" id="delete-form" role="alertdialog" aria-modal="true" aria-labelledby="delete-title">
+                <div class="modal-icon" aria-hidden="true"></div>
+                <h3 id="delete-title">Charakter endgültig löschen?</h3>
                 <p id="delete-text"></p>
                 <input type="text" id="delete-input" autocomplete="off">
                 <div class="error hidden" id="delete-error"></div>
                 <div class="actions">
                     <button type="button" class="btn ghost" id="delete-cancel">Abbrechen</button>
-                    <button type="submit" class="btn danger-solid" id="delete-ok" disabled>Löschen</button>
+                    <button type="submit" class="btn danger-solid" id="delete-ok" disabled><span>Endgültig löschen</span></button>
                 </div>
             </form>
         </div>
