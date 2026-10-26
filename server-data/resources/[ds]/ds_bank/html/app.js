@@ -1,14 +1,14 @@
 // Bank-Oberfläche: nur textContent, keine HTML-Strings aus Spieldaten.
 const resource = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_bank';
 const $ = (id) => document.getElementById(id);
-const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('de-DE');
+const money = (n) => '$ ' + Math.round(Number(n) || 0).toLocaleString('de-DE');
 
 const state = { open: false, atm: false, accounts: [], selected: null, tab: 'deposit', busy: false, shown: 0 };
 
 const TEXT = {
     deposit: { button: 'Einzahlen', hint: 'Bargeld auf das ausgewählte Konto einzahlen.' },
     withdraw: { button: 'Abheben', hint: 'Geld vom ausgewählten Konto als Bargeld auszahlen.' },
-    transfer: { button: 'Überweisen', hint: 'An eigene Konten (Privat ↔ Firma) per Klick, an andere Personen per Bürger-ID (steht im Personalausweis).' },
+    transfer: { button: 'Überweisen', hint: 'An eigene Konten per Klick, an andere Personen per Bürger-ID (steht im Personalausweis). Vor dem Senden prüfst du Betrag und Empfänger noch einmal.' },
 };
 
 function post(name, data) {
@@ -27,10 +27,30 @@ function el(tag, cls, text) {
 }
 
 function toast(text, kind) {
+    const bad = kind === 'bad';
     const t = el('div', 'toast ' + (kind || ''), text);
+    t.setAttribute('role', bad ? 'alert' : 'status');
+    // Fehler bleiben länger stehen und lassen sich wegklicken
+    if (bad) t.addEventListener('click', () => t.remove());
     $('toasts').appendChild(t);
-    setTimeout(() => t.classList.add('bye'), 3200);
-    setTimeout(() => t.remove(), 3600);
+    setTimeout(() => t.remove(), bad ? 12000 : 3600);
+}
+
+// Bestätigung vor Überweisungen: nennt Betrag und Empfänger
+let bestaetigung = null;
+function bestaetigen(amount, rows) {
+    return new Promise((resolve) => {
+        $('confirm-sum').textContent = money(amount);
+        $('confirm-rows').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
+        $('confirm-yes').textContent = `${money(amount)} überweisen`;
+        $('confirm').classList.remove('hidden');
+        bestaetigung = resolve;
+        $('confirm-yes').focus();
+    });
+}
+function bestaetigungZu(ja) {
+    $('confirm').classList.add('hidden');
+    if (bestaetigung) { const r = bestaetigung; bestaetigung = null; r(ja); }
 }
 
 function current() {
@@ -59,11 +79,11 @@ function renderAccounts() {
     box.replaceChildren();
     state.accounts.forEach((acc, i) => {
         const b = el('button', 'acc' + (acc.id === state.selected ? ' active' : ''));
-        b.style.animationDelay = (i * 0.05) + 's';
+        b.setAttribute('aria-pressed', String(acc.id === state.selected));
         b.append(el('div', 't', i === 0 ? 'Privatkonto' : (acc.type || 'Firmenkonto')));
         b.append(el('div', 'n', acc.name || acc.id));
         b.append(el('div', 'a', money(acc.amount)));
-        if (acc.frozen) b.append(el('div', 'lock', 'Gesperrt'));
+        if (acc.frozen) b.append(el('span', 'tag bad lock', 'Gesperrt'));
         b.addEventListener('click', () => select(acc.id));
         box.append(b);
     });
@@ -73,14 +93,15 @@ function renderAccounts() {
 function txRow(tx, i) {
     const incoming = tx.trans_type === 'deposit';
     const row = el('div', 'tx ' + (incoming ? 'in' : 'out'));
-    row.style.animationDelay = Math.min(i, 12) * 0.03 + 's';
-    row.append(el('div', 'ic', incoming ? '+' : '−'));
+    const ic = el('div', 'ic');
+    ic.setAttribute('aria-hidden', 'true');
+    row.append(ic);
     const mid = el('div');
     mid.append(el('div', 'ti', tx.title || (incoming ? 'Gutschrift' : 'Belastung')));
     const who = incoming ? tx.issuer : tx.receiver;
     mid.append(el('div', 'me', [tx.message, who].filter(Boolean).join(' · ')));
     row.append(mid);
-    const right = el('div', 'am', (incoming ? '+' : '−') + money(tx.amount));
+    const right = el('div', 'am', (incoming ? '+ ' : '− ') + money(tx.amount));
     const d = tx.time ? new Date(tx.time * 1000) : null;
     right.append(el('div', 'da', d ? d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''));
     row.append(right);
@@ -108,13 +129,13 @@ function renderHistory() {
     renderTx($('tx-full'), list, 200);
 }
 
-// Eigene Konten als Empfänger (Privat ↔ Firma): Klick setzt die Kontonummer
+// Eigene Konten als Empfänger (Privat und Firma): Klick setzt die Kontonummer
 function renderOwnAccounts() {
     const box = $('own-accounts');
     box.replaceChildren();
     const acc = current();
-    state.accounts.filter((a) => a !== acc).forEach((a, i) => {
-        const b = el('button', $('in-recipient').value === a.id ? 'sel' : '', `→ ${a === personal() ? 'Privatkonto' : (a.name || a.id)}`);
+    state.accounts.filter((a) => a !== acc).forEach((a) => {
+        const b = el('button', $('in-recipient').value === a.id ? 'sel' : '', a === personal() ? 'Privatkonto' : (a.name || a.id));
         b.type = 'button';
         b.title = a.id;
         b.addEventListener('click', () => { $('in-recipient').value = a.id; renderOwnAccounts(); });
@@ -195,6 +216,14 @@ async function submit(e) {
     if (named) recipient = named.id;
     if (state.tab === 'transfer' && recipient === acc.id) return toast('Das ist dasselbe Konto.', 'bad');
     if (state.tab === 'transfer' && !recipient) return toast('Bitte einen Empfänger angeben.', 'bad');
+    if (state.tab === 'transfer') {
+        const own = state.accounts.find((a) => a.id === recipient);
+        const an = own ? (own === personal() ? 'Dein Privatkonto' : `Firmenkonto ${own.name || own.id}`) : `Bürger-ID ${recipient.toUpperCase()}`;
+        const rows = [['An', an], ['Von', acc === personal() ? 'Privatkonto' : (acc.name || acc.id)]];
+        const zweck = $('in-comment').value.trim();
+        if (zweck) rows.push(['Verwendungszweck', zweck]);
+        if (!(await bestaetigen(amount, rows))) return;
+    }
 
     state.busy = true;
     $('btn-submit').classList.add('busy');
@@ -208,8 +237,10 @@ async function submit(e) {
     state.busy = false;
     $('btn-submit').classList.remove('busy');
 
-    if (!res || !res.ok) {
-        if (res && res.message) toast(res.message, 'bad');
+    if (!res) return toast('Die Bank antwortet gerade nicht. Versuch es gleich noch einmal.', 'bad');
+    if (!res.ok) {
+        // Ohne eigene Meldung schickt Renewed-Banking den Grund als 'notify'
+        if (res.message) toast(res.message, 'bad');
         return;
     }
     state.accounts = res.accounts || state.accounts;
@@ -228,6 +259,9 @@ function open(data) {
     state.accounts = Array.isArray(data.accounts) ? data.accounts : [];
     state.selected = state.accounts[0] ? state.accounts[0].id : null;
     state.shown = 0;
+    // Eingaben vom letzten Besuch nicht stehen lassen (Empfänger nie vorauswählen)
+    $('in-recipient').value = '';
+    $('in-comment').value = '';
 
     const app = $('app');
     app.classList.remove('hidden');
@@ -257,6 +291,7 @@ function open(data) {
 function close(notify) {
     if (!state.open) return;
     state.open = false;
+    bestaetigungZu(false);
     $('panel').classList.add('out');
     setTimeout(() => {
         if (!state.open) $('app').classList.add('hidden');
@@ -272,10 +307,14 @@ window.addEventListener('message', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.open) close(true);
+    if (e.key !== 'Escape' || !state.open) return;
+    if (!$('confirm').classList.contains('hidden')) return bestaetigungZu(false);
+    close(true);
 });
 
 $('form').addEventListener('submit', submit);
+$('confirm-yes').addEventListener('click', () => bestaetigungZu(true));
+$('confirm-no').addEventListener('click', () => bestaetigungZu(false));
 $('btn-close').addEventListener('click', () => close(true));
 $('btn-manage').addEventListener('click', () => { state.open = false; $('app').classList.add('hidden'); post('manage'); });
 $('in-search').addEventListener('input', renderHistory);
