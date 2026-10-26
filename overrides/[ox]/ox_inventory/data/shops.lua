@@ -112,6 +112,7 @@ local shops = {
 			{ name = 'rucksack_klein', price = 45 }, -- [ds_rucksack]
 			{ name = 'rucksack_mittel', price = 95 },
 			{ name = 'rucksack_gross', price = 180 },
+			{ name = 'radio', price = 150 }, -- [ds_funk] Funkgerät (Jedermannfunk ab Kanal 11; Kanäle 1–10 nur Behörden)
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
 			vec3(342.99, -1298.26, 32.51)
@@ -131,6 +132,7 @@ local shops = {
 			{ name = 'WEAPON_BAT', price = 100 },
 			{ name = 'rucksack_mittel', price = 95 }, -- [ds_rucksack] Outdoor
 			{ name = 'rucksack_gross', price = 180 },
+			{ name = 'radio', price = 150 }, -- [ds_funk] Funkgerät (Jedermannfunk ab Kanal 11; Kanäle 1–10 nur Behörden)
 			{ name = 'WEAPON_PISTOL', price = 1000, metadata = { registered = true }, license = 'weapon' }
 		}, locations = {
 			vec3(-662.180, -934.961, 21.829),

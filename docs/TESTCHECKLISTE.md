@@ -158,7 +158,7 @@ Einrichten geht allein, Einsperren braucht eine zweite Person (gefesselt).
 
 Allein prüfbar: Oberfläche, Kanalwahl, Akku. Empfang, Rauschen und Sprecher-Anzeige brauchen einen zweiten Spieler.
 
-- [ ] **K1** Funkgerät (YouTool/Waffenkammer oder `/giveitem`) benutzen oder **Bild↑** → Gerät unten rechts. Ein/Aus, Kanal ‹ › und Eingabe (z. B. `145,5`), Lautstärke.
+- [ ] **K1** Funkgerät (YouTool 150 $, Polizei-Waffenkammer oder `/giveitem <ID> radio 1`) benutzen oder **Bild↑** → Gerät unten rechts. Ein/Aus, Kanal ‹ › und Eingabe (z. B. `145,5`), Lautstärke.
 - [ ] **K2** Als Zivilist Kanal 1–10 → „Geschützter Kanal – keine Berechtigung“. Als Polizist **im Dienst** → Dienstkanäle als Schnellwahl, Status 1–6 setzt den Funkstatus (MDT zeigt ihn), Notruftaste 1 s halten → Notruf in der Leitstelle.
 - [ ] **K3** Dienst beenden, während man auf Kanal 2 ist → nach spätestens 10 s „Kein Zugang mehr … Funk getrennt“.
 - [ ] **K4** Zwei Spieler auf Kanal 2: Display zeigt „▸ Funkrufname · Name“ des Sprechers, auch bei geschlossenem Gerät als kleine Anzeige über dem Tacho. Einer fährt weit raus (Wüste/Berge) oder in eine Tiefgarage → abgehackt, dann nichts; Sender hört „Kein Netz“-Töne.
