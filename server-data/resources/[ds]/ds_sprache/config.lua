@@ -7,6 +7,9 @@ Config.Taste = 'PAGEDOWN'
 Config.Megafon = {
     reichweite = 60.0,          -- Meter
     klassen = { [18] = true },  -- Einsatzfahrzeuge
+    -- Rückmeldung nur für den Sprecher (auch beim Bühnen-Mikrofon): Klicken beim Drücken/Loslassen, Rauschen solange gehalten.
+    -- Lautstärke 0–1, 0 = aus. Die eigene Stimme hört man nicht (FiveM/Mumble gibt sie nicht zurück).
+    klang = { klick = 0.35, rauschen = 0.05 },
 }
 
 -- Bühnen-Mikrofone (Team: /buehne). Standard-Reichweite und Stehbereich in Metern

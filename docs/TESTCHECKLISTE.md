@@ -174,7 +174,7 @@ Allein prüfbar: Oberfläche, Kanalwahl, Akku. Empfang, Rauschen und Sprecher-An
 - [ ] **L4** Team: `/buehne` → Mikrofon aufstellen. Draufstellen → Hinweis „[Bild↓] Ins Mikrofon sprechen“, halten → große Reichweite. `/buehne` → Löschen.
 - [ ] **L5** A fesseln, Target „Knebeln“ → A nur noch direkt daneben als Murmeln hörbar. „Knebel abnehmen“ oder Handschellen ab → wieder normal.
 - [ ] **L6** A bewusstlos oder taucht unter → nicht mehr zu hören. Wiederbelebt/aufgetaucht → normal.
-- [ ] **L0** **^** drücken → Meldung „Flüstern/Normal/Rufen · x m“ und ein Kreis am Boden für 2,5 s. Bild↓ im Polizeiauto halten → Kreis 60 m bleibt sichtbar, solange gehalten.
+- [ ] **L0** **^** drücken → Meldung „Flüstern/Normal/Rufen · x m“ und ein Kreis am Boden für 2,5 s. Bild↓ im Polizeiauto halten → Klicken + leises Rauschen (nur für dich), Kreis 60 m bleibt sichtbar; Loslassen → Klicken, Rauschen aus.
 - [ ] **L7** Funk: A und B auf demselben Kanal, A im geschlossenen Auto → Funk bleibt klar (nicht gedämpft).
 
 ## Bekannte offene Punkte aus früheren Runden

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="UTF-8"><title>ds_sprache</title></head>
+<body style="margin:0;background:transparent">
+<script>
+// Megafon/Mikrofon: Rückmeldung nur für den Sprecher – Klicken beim Ein-/Ausschalten, leises Rauschen solange gehalten.
+// Alles per WebAudio erzeugt (keine Sounddateien). Lautstärke kommt aus config.lua (Config.Megafon.klang).
+'use strict';
+let ctx, rauschen, cfg = { klick: 0.35, rauschen: 0.05 };
+
+function kontext() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+}
+
+function rauschPuffer(sek) {
+    const c = kontext();
+    const b = c.createBuffer(1, Math.floor(c.sampleRate * sek), c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+}
+
+// Klick: kurzer Knack (gefiltertes Rauschen) + kleiner Ton, beim Ausschalten etwas tiefer
+function klick(an) {
+    const c = kontext(); const t = c.currentTime;
+    const q = c.createBufferSource(); q.buffer = rauschPuffer(0.04);
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = an ? 2400 : 1600; f.Q.value = 1.2;
+    const g = c.createGain(); g.gain.setValueAtTime(cfg.klick, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    q.connect(f).connect(g).connect(c.destination); q.start(t);
+    const o = c.createOscillator(); o.type = 'square'; o.frequency.value = an ? 1250 : 900;
+    const g2 = c.createGain(); g2.gain.setValueAtTime(cfg.klick * 0.25, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    o.connect(g2).connect(c.destination); o.start(t); o.stop(t + 0.07);
+}
+
+// Rauschen: Lautsprecher-Band (400–3500 Hz), leise, mit sanftem Ein-/Ausblenden
+function rauschenStart() {
+    if (rauschen) return;
+    const c = kontext(); const t = c.currentTime;
+    const q = c.createBufferSource(); q.buffer = rauschPuffer(2); q.loop = true;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 400;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3500;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(cfg.rauschen, t + 0.08);
+    q.connect(hp).connect(lp).connect(g).connect(c.destination); q.start(t);
+    rauschen = { q, g };
+}
+function rauschenStop() {
+    if (!rauschen) return;
+    const c = kontext(); const t = c.currentTime; const r = rauschen; rauschen = null;
+    r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.linearRampToValueAtTime(0, t + 0.06);
+    r.q.stop(t + 0.08);
+}
+
+window.addEventListener('message', (e) => {
+    const m = e.data || {};
+    if (m.klang) cfg = { ...cfg, ...m.klang };
+    if (m.laut === true) { klick(true); rauschenStart(); }
+    else if (m.laut === false) { rauschenStop(); klick(false); }
+});
+</script>
+</body>
+</html>

@@ -83,6 +83,8 @@ end)
 local aktuell = 'normal'
 local function setzen(modus, reichweite, klang)
     if modus == aktuell then return end
+    local laut = function(m) return m == 'megafon' or m == 'mikrofon' end
+    if laut(modus) ~= laut(aktuell) then SendNUIMessage({ laut = laut(modus), klang = Config.Megafon.klang }) end
     aktuell = modus
     -- Modus zuerst setzen: client/kreis.lua liest ihn, wenn sich die Reichweite ändert
     LocalPlayer.state:set('ds_sprache', modus ~= 'normal' and modus or nil, true)
@@ -175,6 +177,7 @@ RegisterNetEvent('ds_sprache:client:buehnen', buehnenMenue)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     if aktuell ~= 'normal' then pma:clearProximityOverride() end
+    SendNUIMessage({ laut = false })
     LocalPlayer.state:set('submix', nil, true)
     LocalPlayer.state:set('ds_sprache', nil, true)
 end)

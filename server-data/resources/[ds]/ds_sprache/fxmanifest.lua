@@ -19,6 +19,12 @@ client_scripts {
 
 server_script 'server/main.lua'
 
+ui_page 'html/index.html'
+
+files {
+    'html/index.html',
+}
+
 dependencies {
     'ox_lib',
     'qbx_core',
