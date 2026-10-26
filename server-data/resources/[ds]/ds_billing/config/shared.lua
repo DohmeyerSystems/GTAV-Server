@@ -55,7 +55,7 @@ Config.Kataloge = {
     },
 }
 
--- Strafzettel vor Ort: alle Infractions (nur Bußgeld) aus dem gemeinsamen Strafkatalog; Vergehen und Verbrechen laufen über das MDT
+-- Strafzettel vor Ort: alle Ordnungswidrigkeiten (nur Bußgeld) aus dem gemeinsamen Strafkatalog; Vergehen und Verbrechen laufen über das MDT
 for _, d in ipairs(Strafkatalog or {}) do
     if d.klasse == 'I' then Config.Kataloge.bussgeld[#Config.Kataloge.bussgeld + 1] = { label = ('%s – %s'):format(d.id, d.label), amount = d.fine } end
 end

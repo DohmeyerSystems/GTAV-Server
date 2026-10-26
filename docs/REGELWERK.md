@@ -112,7 +112,7 @@ Aurelia-Life ist ein deutscher Whitelist-Roleplay-Server mit Fokus auf **realist
 
 1. **Dienst ist Dienst.** Wer im Dienst ist, handelt nach seinem Auftrag, trägt die Dienstkleidung und nutzt Dienstfahrzeuge nur dienstlich.
 2. Dienstausrüstung, Uniformen und Fahrzeuge werden nicht privat genutzt und nicht weitergegeben.
-3. Die Polizei handelt nach dem **Strafkatalog** im MDT (`docs/STRAFKATALOG.md`: Infraction = Bußgeld, Misdemeanor = Zelle im Revier, Felony = Staatsgefängnis). Festnahmen, Durchsuchungen und Beschlagnahmungen werden ausgespielt und dokumentiert.
+3. Die Polizei handelt nach dem **Strafkatalog** im MDT (`docs/STRAFKATALOG.md`: Ordnungswidrigkeit = Bußgeld, Vergehen = Zelle im Revier, Verbrechen = Staatsgefängnis). Festnahmen, Durchsuchungen und Beschlagnahmungen werden ausgespielt und dokumentiert.
 4. **Korruption** (Bestechung, Weitergabe von Dienstwissen an Kriminelle) ist nur nach Absprache mit der jeweiligen Leitung **und** dem Team erlaubt. Sonst gilt sie als Metagaming.
 5. **Verfolgungen** enden nicht durch Ausloggen. Wer gefasst wird, spielt Verhör, Strafe und Haft aus.
 6. Notrufe sind ernst gemeint. Missbrauch des Notrufs (110, 112, 911) ist eine Straftat und wird zusätzlich OOC sanktioniert, wenn er stört.

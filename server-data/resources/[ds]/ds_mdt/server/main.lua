@@ -405,7 +405,7 @@ copCallback('applyCharges', function(src, data)
         end
     end
     if #charges == 0 then return false, 'Keine Delikte ausgewählt.' end
-    -- Haftort: mit Felony Staatsgefängnis, sonst Zelle im Revier (gedeckelt)
+    -- Haftort: mit Verbrechen (Felony) Staatsgefängnis, sonst Zelle im Revier (gedeckelt)
     local zelle = jail > 0 and not felony
     jail = math.min(jail, zelle and Config.ZelleMax or exports.ds_police:GetMaxJail())
 

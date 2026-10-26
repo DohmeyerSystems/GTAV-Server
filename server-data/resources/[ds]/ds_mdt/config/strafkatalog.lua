@@ -1,32 +1,32 @@
 -- Strafkatalog San Andreas (amerikanisch, angelehnt an das kalifornische Recht).
 -- Erzeugt aus scripts/strafkatalog/gen.py – dort ändern und neu erzeugen, dann stimmt auch docs/STRAFKATALOG.md.
--- Wird geladen von ds_mdt (Strafen in der Akte) und ds_billing (Strafzettel = alle Infractions).
+-- Wird geladen von ds_mdt (Strafen in der Akte) und ds_billing (Strafzettel = alle Ordnungswidrigkeiten).
 --
--- klasse: I = Infraction (nur Bußgeld), M = Misdemeanor (Haft in der Zelle im Revier, ds_zellen),
---         F = Felony (Haft im Staatsgefängnis, xt-prison). fine = $, jail = Minuten.
+-- klasse: I = Ordnungswidrigkeit/Infraction (nur Bußgeld), M = Vergehen/Misdemeanor (Haft in der Zelle im Revier, ds_zellen),
+--         F = Verbrechen/Felony (Haft im Staatsgefängnis, xt-prison). fine = $, jail = Minuten.
 -- fs/ws = Führerschein/Waffenschein einziehen (Hinweis im MDT), hinweis = Zusatz für den Beamten.
 
 Strafkatalog = {
-    -- Verkehr (Vehicle Code)
-    { id = 'VC 22350a', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Geschwindigkeit bis 20 km/h zu schnell', fine = 150, jail = 0 },
-    { id = 'VC 22350b', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Geschwindigkeit 21–40 km/h zu schnell', fine = 400, jail = 0 },
-    { id = 'VC 22350c', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Geschwindigkeit über 40 km/h zu schnell', fine = 1000, jail = 0 },
-    { id = 'VC 21453', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Rotlichtverstoß', fine = 350, jail = 0 },
-    { id = 'VC 22500', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Falschparken / Halteverbot', fine = 100, jail = 0 },
-    { id = 'VC 23123', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Handy am Steuer', fine = 250, jail = 0 },
-    { id = 'VC 27315', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Nicht angeschnallt', fine = 100, jail = 0 },
-    { id = 'VC 4000', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Fahrzeug nicht zugelassen', fine = 500, jail = 0 },
-    { id = 'VC 16028', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Fahren ohne Versicherung', fine = 1000, jail = 0 },
-    { id = 'VC 24252', klasse = 'I', category = 'Verkehr (Vehicle Code)', label = 'Fahrzeug nicht verkehrssicher / HU überzogen', fine = 200, jail = 0 },
-    { id = 'VC 12500', klasse = 'M', category = 'Verkehr (Vehicle Code)', label = 'Fahren ohne Führerschein (oder ohne nötige Klasse)', fine = 1500, jail = 5 },
-    { id = 'VC 14601', klasse = 'M', category = 'Verkehr (Vehicle Code)', label = 'Fahren trotz Führerscheinentzug', fine = 3000, jail = 15 },
-    { id = 'VC 2800', klasse = 'M', category = 'Verkehr (Vehicle Code)', label = 'Nicht anhalten trotz Aufforderung der Polizei', fine = 2500, jail = 10 },
-    { id = 'VC 20002', klasse = 'M', category = 'Verkehr (Vehicle Code)', label = 'Unfallflucht (nur Sachschaden)', fine = 2000, jail = 10 },
-    { id = 'VC 23103', klasse = 'M', category = 'Verkehr (Vehicle Code)', label = 'Rücksichtsloses Fahren', fine = 2000, jail = 10, fs = true },
-    { id = 'VC 23109', klasse = 'M', category = 'Verkehr (Vehicle Code)', label = 'Illegales Straßenrennen', fine = 3000, jail = 15, fs = true },
-    { id = 'VC 23152', klasse = 'M', category = 'Verkehr (Vehicle Code)', label = 'Fahren unter Alkohol oder Drogen (DUI)', fine = 2500, jail = 15, fs = true },
-    { id = 'VC 2800.2', klasse = 'F', category = 'Verkehr (Vehicle Code)', label = 'Flucht vor der Polizei mit Gefährdung anderer', fine = 7500, jail = 35, fs = true },
-    { id = 'VC 20001', klasse = 'F', category = 'Verkehr (Vehicle Code)', label = 'Unfallflucht mit Verletzten', fine = 10000, jail = 45, fs = true },
+    -- Verkehr
+    { id = 'VC 22350a', klasse = 'I', category = 'Verkehr', label = 'Geschwindigkeit bis 20 km/h zu schnell', fine = 150, jail = 0 },
+    { id = 'VC 22350b', klasse = 'I', category = 'Verkehr', label = 'Geschwindigkeit 21–40 km/h zu schnell', fine = 400, jail = 0 },
+    { id = 'VC 22350c', klasse = 'I', category = 'Verkehr', label = 'Geschwindigkeit über 40 km/h zu schnell', fine = 1000, jail = 0 },
+    { id = 'VC 21453', klasse = 'I', category = 'Verkehr', label = 'Rotlichtverstoß', fine = 350, jail = 0 },
+    { id = 'VC 22500', klasse = 'I', category = 'Verkehr', label = 'Falschparken / Halteverbot', fine = 100, jail = 0 },
+    { id = 'VC 23123', klasse = 'I', category = 'Verkehr', label = 'Handy am Steuer', fine = 250, jail = 0 },
+    { id = 'VC 27315', klasse = 'I', category = 'Verkehr', label = 'Nicht angeschnallt', fine = 100, jail = 0 },
+    { id = 'VC 4000', klasse = 'I', category = 'Verkehr', label = 'Fahrzeug nicht zugelassen', fine = 500, jail = 0 },
+    { id = 'VC 16028', klasse = 'I', category = 'Verkehr', label = 'Fahren ohne Versicherung', fine = 1000, jail = 0 },
+    { id = 'VC 24252', klasse = 'I', category = 'Verkehr', label = 'Fahrzeug nicht verkehrssicher / HU überzogen', fine = 200, jail = 0 },
+    { id = 'VC 12500', klasse = 'M', category = 'Verkehr', label = 'Fahren ohne Führerschein (oder ohne nötige Klasse)', fine = 1500, jail = 5 },
+    { id = 'VC 14601', klasse = 'M', category = 'Verkehr', label = 'Fahren trotz Führerscheinentzug', fine = 3000, jail = 15 },
+    { id = 'VC 2800', klasse = 'M', category = 'Verkehr', label = 'Nicht anhalten trotz Aufforderung der Polizei', fine = 2500, jail = 10 },
+    { id = 'VC 20002', klasse = 'M', category = 'Verkehr', label = 'Unfallflucht (nur Sachschaden)', fine = 2000, jail = 10 },
+    { id = 'VC 23103', klasse = 'M', category = 'Verkehr', label = 'Rücksichtsloses Fahren', fine = 2000, jail = 10, fs = true },
+    { id = 'VC 23109', klasse = 'M', category = 'Verkehr', label = 'Illegales Straßenrennen', fine = 3000, jail = 15, fs = true },
+    { id = 'VC 23152', klasse = 'M', category = 'Verkehr', label = 'Fahren unter Alkohol oder Drogen (DUI)', fine = 2500, jail = 15, fs = true },
+    { id = 'VC 2800.2', klasse = 'F', category = 'Verkehr', label = 'Flucht vor der Polizei mit Gefährdung anderer', fine = 7500, jail = 35, fs = true },
+    { id = 'VC 20001', klasse = 'F', category = 'Verkehr', label = 'Unfallflucht mit Verletzten', fine = 10000, jail = 45, fs = true },
     -- Öffentliche Ordnung
     { id = 'PC 415', klasse = 'I', category = 'Öffentliche Ordnung', label = 'Ruhestörung / Störung der öffentlichen Ordnung', fine = 300, jail = 0 },
     { id = 'PC 647f', klasse = 'I', category = 'Öffentliche Ordnung', label = 'Öffentliche Trunkenheit', fine = 250, jail = 0 },
@@ -65,14 +65,14 @@ Strafkatalog = {
     { id = 'PC 246', klasse = 'F', category = 'Waffen', label = 'Schüsse auf bewohnte Gebäude oder Fahrzeuge', fine = 10000, jail = 45, ws = true },
     { id = 'PC 30605', klasse = 'F', category = 'Waffen', label = 'Besitz einer Kriegswaffe (vollautomatisch)', fine = 15000, jail = 60, ws = true, hinweis = 'Waffe beschlagnahmen' },
     { id = 'PC 26500', klasse = 'F', category = 'Waffen', label = 'Illegaler Waffenhandel', fine = 15000, jail = 60, ws = true },
-    -- Drogen (Health & Safety Code)
-    { id = 'HS 11357', klasse = 'I', category = 'Drogen (Health & Safety Code)', label = 'Cannabis über der erlaubten Menge (Eigenbedarf)', fine = 500, jail = 0, hinweis = 'Cannabis beschlagnahmen' },
-    { id = 'HS 11350', klasse = 'M', category = 'Drogen (Health & Safety Code)', label = 'Besitz harter Drogen (Kokain u. a.)', fine = 2500, jail = 15, hinweis = 'Drogen beschlagnahmen' },
-    { id = 'HS 11358', klasse = 'M', category = 'Drogen (Health & Safety Code)', label = 'Illegaler Cannabis-Anbau', fine = 4000, jail = 20, hinweis = 'Pflanzen vernichten' },
-    { id = 'HS 11359', klasse = 'M', category = 'Drogen (Health & Safety Code)', label = 'Cannabis-Besitz zum Verkauf', fine = 3000, jail = 20, hinweis = 'Drogen beschlagnahmen' },
-    { id = 'HS 11351', klasse = 'F', category = 'Drogen (Health & Safety Code)', label = 'Besitz harter Drogen zum Verkauf', fine = 10000, jail = 45, hinweis = 'Drogen beschlagnahmen' },
-    { id = 'HS 11352', klasse = 'F', category = 'Drogen (Health & Safety Code)', label = 'Handel mit / Transport harter Drogen', fine = 15000, jail = 60, hinweis = 'Drogen beschlagnahmen' },
-    { id = 'HS 11379.6', klasse = 'F', category = 'Drogen (Health & Safety Code)', label = 'Herstellung von Drogen (Labor)', fine = 20000, jail = 75, hinweis = 'Labor räumen, Ware beschlagnahmen' },
+    -- Drogen
+    { id = 'HS 11357', klasse = 'I', category = 'Drogen', label = 'Cannabis über der erlaubten Menge (Eigenbedarf)', fine = 500, jail = 0, hinweis = 'Cannabis beschlagnahmen' },
+    { id = 'HS 11350', klasse = 'M', category = 'Drogen', label = 'Besitz harter Drogen (Kokain u. a.)', fine = 2500, jail = 15, hinweis = 'Drogen beschlagnahmen' },
+    { id = 'HS 11358', klasse = 'M', category = 'Drogen', label = 'Illegaler Cannabis-Anbau', fine = 4000, jail = 20, hinweis = 'Pflanzen vernichten' },
+    { id = 'HS 11359', klasse = 'M', category = 'Drogen', label = 'Cannabis-Besitz zum Verkauf', fine = 3000, jail = 20, hinweis = 'Drogen beschlagnahmen' },
+    { id = 'HS 11351', klasse = 'F', category = 'Drogen', label = 'Besitz harter Drogen zum Verkauf', fine = 10000, jail = 45, hinweis = 'Drogen beschlagnahmen' },
+    { id = 'HS 11352', klasse = 'F', category = 'Drogen', label = 'Handel mit / Transport harter Drogen', fine = 15000, jail = 60, hinweis = 'Drogen beschlagnahmen' },
+    { id = 'HS 11379.6', klasse = 'F', category = 'Drogen', label = 'Herstellung von Drogen (Labor)', fine = 20000, jail = 75, hinweis = 'Labor räumen, Ware beschlagnahmen' },
     -- Staat, Justiz und Geld
     { id = 'PC 32', klasse = 'M', category = 'Staat, Justiz und Geld', label = 'Begünstigung (Hilfe nach der Tat)', fine = 2500, jail = 15 },
     { id = 'PC 538d', klasse = 'M', category = 'Staat, Justiz und Geld', label = 'Sich als Polizist ausgeben', fine = 3000, jail = 20 },
@@ -82,4 +82,4 @@ Strafkatalog = {
     { id = 'PC 186.22', klasse = 'F', category = 'Staat, Justiz und Geld', label = 'Bandenkriminalität (Tat für eine Gang, zusätzlich)', fine = 10000, jail = 30 },
 }
 
-StrafkatalogKlassen = { I = 'Infraction', M = 'Misdemeanor', F = 'Felony' }
+StrafkatalogKlassen = { I = 'Ordnungswidrigkeit', M = 'Vergehen', F = 'Verbrechen' }

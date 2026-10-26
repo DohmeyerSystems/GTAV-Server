@@ -35,8 +35,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Koordinaten Autohaus/Zulassungsstelle ingame prüfen, Fahrzeugpreise an die Wirtschaft anpassen
 - [x] Polizei: Festnahme, Kontrolle, Haft, Abschleppen, Revier, Fuhrpark, Notruf (`ds_police`)
 - [x] Polizei-Computer: Leitstelle, Akten, Fahndungen, Berichte, Strafkatalog (`ds_mdt`)
-- [x] Strafkatalog San Andreas (amerikanisch, 66 Delikte, Infraction/Misdemeanor/Felony), gemeinsam für MDT und Strafzettel (`docs/STRAFKATALOG.md`)
-- [x] Zellen im Revier für Misdemeanors und Gewahrsam (`ds_zellen`), Aufzüge für FM-Gebäude (`ds_aufzug`)
+- [x] Strafkatalog San Andreas (amerikanisch, 66 Delikte, Ordnungswidrigkeit/Vergehen/Verbrechen), gemeinsam für MDT und Strafzettel (`docs/STRAFKATALOG.md`)
+- [x] Zellen im Revier für Vergehen und Gewahrsam (`ds_zellen`), Aufzüge für FM-Gebäude (`ds_aufzug`)
 - [ ] Rangstruktur der Polizei festlegen, Revier-Koordinaten und Zellen ingame setzen und prüfen
 
 ## Stufe 2 – damit eine Stadt entsteht

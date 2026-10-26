@@ -8,7 +8,7 @@ def kat(name, liste):
         d['category'] = name
         K.append(d)
 
-kat('Verkehr (Vehicle Code)', [
+kat('Verkehr', [
     ('VC 22350a', 'I', 'Geschwindigkeit bis 20 km/h zu schnell', 150, 0),
     ('VC 22350b', 'I', 'Geschwindigkeit 21–40 km/h zu schnell', 400, 0),
     ('VC 22350c', 'I', 'Geschwindigkeit über 40 km/h zu schnell', 1000, 0),
@@ -71,7 +71,7 @@ kat('Waffen', [
     ('PC 30605', 'F', 'Besitz einer Kriegswaffe (vollautomatisch)', 15000, 60, {'ws': True, 'hinweis': 'Waffe beschlagnahmen'}),
     ('PC 26500', 'F', 'Illegaler Waffenhandel', 15000, 60, {'ws': True}),
 ])
-kat('Drogen (Health & Safety Code)', [
+kat('Drogen', [
     ('HS 11357', 'I', 'Cannabis über der erlaubten Menge (Eigenbedarf)', 500, 0, {'hinweis': 'Cannabis beschlagnahmen'}),
     ('HS 11350', 'M', 'Besitz harter Drogen (Kokain u. a.)', 2500, 15, {'hinweis': 'Drogen beschlagnahmen'}),
     ('HS 11358', 'M', 'Illegaler Cannabis-Anbau', 4000, 20, {'hinweis': 'Pflanzen vernichten'}),
@@ -89,7 +89,7 @@ kat('Staat, Justiz und Geld', [
     ('PC 186.22', 'F', 'Bandenkriminalität (Tat für eine Gang, zusätzlich)', 10000, 30),
 ])
 
-KL = {'I': 'Infraction', 'M': 'Misdemeanor', 'F': 'Felony'}
+KL = {'I': 'Ordnungswidrigkeit', 'M': 'Vergehen', 'F': 'Verbrechen'}
 ids = [k['id'] for k in K]
 assert len(ids) == len(set(ids))
 for k in K:
@@ -99,10 +99,10 @@ for k in K:
 def lua_str(s): return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
 out = ['-- Strafkatalog San Andreas (amerikanisch, angelehnt an das kalifornische Recht).',
        '-- Erzeugt aus scripts/strafkatalog/gen.py – dort ändern und neu erzeugen, dann stimmt auch docs/STRAFKATALOG.md.',
-       '-- Wird geladen von ds_mdt (Strafen in der Akte) und ds_billing (Strafzettel = alle Infractions).',
+       '-- Wird geladen von ds_mdt (Strafen in der Akte) und ds_billing (Strafzettel = alle Ordnungswidrigkeiten).',
        '--',
-       '-- klasse: I = Infraction (nur Bußgeld), M = Misdemeanor (Haft in der Zelle im Revier, ds_zellen),',
-       '--         F = Felony (Haft im Staatsgefängnis, xt-prison). fine = $, jail = Minuten.',
+       '-- klasse: I = Ordnungswidrigkeit/Infraction (nur Bußgeld), M = Vergehen/Misdemeanor (Haft in der Zelle im Revier, ds_zellen),',
+       '--         F = Verbrechen/Felony (Haft im Staatsgefängnis, xt-prison). fine = $, jail = Minuten.',
        '-- fs/ws = Führerschein/Waffenschein einziehen (Hinweis im MDT), hinweis = Zusatz für den Beamten.',
        '',
        'Strafkatalog = {']
@@ -118,23 +118,23 @@ for k in K:
     out.append(f"    {{ id = {lua_str(k['id'])}, klasse = '{k['klasse']}', category = {lua_str(k['category'])}, label = {lua_str(k['label'])}, fine = {k['fine']}, jail = {k['jail']}{extra} }},")
 out.append('}')
 out.append('')
-out.append("StrafkatalogKlassen = { I = 'Infraction', M = 'Misdemeanor', F = 'Felony' }")
+out.append("StrafkatalogKlassen = { I = 'Ordnungswidrigkeit', M = 'Vergehen', F = 'Verbrechen' }")
 open('server-data/resources/[ds]/ds_mdt/config/strafkatalog.lua', 'w').write('\n'.join(out) + '\n')
 
 def geld(v): return '$' + f'{v:,}'.replace(',', '.')
 md = ['# Strafkatalog San Andreas', '',
-      'Gilt für die Polizei (MDT, Taste F7) und Strafzettel vor Ort. Angelehnt an das kalifornische Recht (San Andreas = Kalifornien): **VC** = Vehicle Code (Verkehr), **PC** = Penal Code (Strafrecht), **HS** = Health & Safety Code (Drogen).', '',
+      'Gilt für die Polizei (MDT, Taste F7) und Strafzettel vor Ort. Angelehnt an das kalifornische Recht (San Andreas = Kalifornien). Die Codes bleiben amerikanisch: **VC** = Vehicle Code (Verkehr), **PC** = Penal Code (Strafrecht), **HS** = Health & Safety Code (Drogen).', '',
       '> Erzeugt aus `scripts/strafkatalog/gen.py`. Beträge und Zeiten nur dort ändern, dann neu erzeugen – sonst passen Spiel und diese Seite nicht mehr zusammen.', '',
       '## Klassen', '',
-      '| Klasse | Bedeutung | Folge |', '|---|---|---|',
-      '| **Infraction** | Ordnungswidrigkeit | nur Bußgeld (Strafzettel vor Ort) |',
-      '| **Misdemeanor** | Vergehen | Bußgeld + Haft in der **Zelle im Revier** (zusammen höchstens 30 Min.) |',
-      '| **Felony** | Verbrechen | Bußgeld + Haft im **Staatsgefängnis** (Bolingbroke) |', '',
+      '| Klasse | US-Recht | Folge |', '|---|---|---|',
+      '| **Ordnungswidrigkeit** | Infraction | nur Bußgeld (Strafzettel vor Ort) |',
+      '| **Vergehen** | Misdemeanor | Bußgeld + Haft in der **Zelle im Revier** (zusammen höchstens 30 Min.) |',
+      '| **Verbrechen** | Felony | Bußgeld + Haft im **Staatsgefängnis** (Bolingbroke) |', '',
       '## Wie gerechnet wird', '',
       '1. Mehrere Delikte werden **addiert** (Bußgeld und Haft).',
-      '2. Ist **mindestens eine Felony** dabei, geht es ins Staatsgefängnis. Sonst wird die Haft in der Zelle im Revier abgesessen, höchstens 30 Minuten.',
+      '2. Ist **mindestens ein Verbrechen** dabei, geht es ins Staatsgefängnis. Sonst wird die Haft in der Zelle im Revier abgesessen, höchstens 30 Minuten.',
       '3. Haft insgesamt höchstens **120 Minuten** (Spielzeit, läuft nur online).',
-      '4. **FS** = Führerschein wird eingezogen, **WS** = Waffenschein wird eingezogen (Ziel-Auge „Lizenz einziehen“).',
+      '4. „Führerschein einziehen“ / „Waffenschein einziehen“: Lizenz per Ziel-Auge „Lizenz einziehen“ entziehen.',
       '5. Gegenstände aus der Tat (Waffen, Drogen, Schwarzgeld, Diebesgut) werden zusätzlich beschlagnahmt; Schäden können per Rechnung ersetzt werden.',
       '6. Strafmilderung (Geständnis, Kooperation) oder -verschärfung entscheidet der Beamte im Rahmen des Regelwerks – im MDT gilt der Katalogwert.', '']
 last = None
@@ -142,7 +142,7 @@ for k in K:
     if k['category'] != last:
         md += ['', f"## {k['category']}", '', '| Code | Delikt | Klasse | Bußgeld | Haft | Zusatz |', '|---|---|---|---:|---:|---|']
         last = k['category']
-    zus = ', '.join([x for x in ['FS' if k.get('fs') else '', 'WS' if k.get('ws') else '', k.get('hinweis', '')] if x])
+    zus = ', '.join([x for x in ['Führerschein einziehen' if k.get('fs') else '', 'Waffenschein einziehen' if k.get('ws') else '', k.get('hinweis', '')] if x])
     md.append(f"| {k['id']} | {k['label']} | {KL[k['klasse']]} | {geld(k['fine'])} | {str(k['jail']) + ' Min.' if k['jail'] else '–'} | {zus} |")
 open('docs/STRAFKATALOG.md', 'w').write('\n'.join(md) + '\n')
 print(len(K), 'Delikte:', {c: sum(1 for k in K if k['klasse'] == c) for c in 'IMF'})

@@ -20,5 +20,5 @@ if not Strafkatalog then
     print('^1[ds_mdt] Strafkatalog fehlt – nach einem Update erst „refresh“, dann „restart ds_mdt“ (fxmanifest lädt config/strafkatalog.lua).^0')
 end
 
--- Misdemeanors (ohne Felony) werden in der Zelle im Revier abgesessen (ds_zellen), höchstens so viele Minuten
+-- Vergehen (ohne Verbrechen) werden in der Zelle im Revier abgesessen (ds_zellen), höchstens so viele Minuten
 Config.ZelleMax = 30

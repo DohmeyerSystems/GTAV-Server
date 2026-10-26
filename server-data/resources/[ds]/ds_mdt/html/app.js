@@ -407,7 +407,7 @@ async function openPerson(citizenid) {
 // Strafen verhängen
 // ---------------------------------------------------------------------------
 
-// Klassen-Kennzeichen: I = Infraction, M = Misdemeanor (Zelle), F = Felony (Staatsgefängnis)
+// Klassen-Kennzeichen: I = Ordnungswidrigkeit, M = Vergehen (Zelle), F = Verbrechen (Staatsgefängnis)
 function klasseTag(k) {
     const name = (dash.klassen || {})[k] || k;
     return el('span', 'klasse k-' + String(k).toLowerCase(), k ? name : '');
@@ -440,7 +440,7 @@ function chargeModal(person) {
         fineB.textContent = money(fine);
         jailB.textContent = jail ? `${Math.min(jail, deckel)} Min.` : '–';
         jailHint.textContent = jail > deckel ? `auf ${deckel} Min. gedeckelt (Summe ${jail})` : '';
-        ortB.textContent = !jail ? 'keine Haft' : felony ? 'Staatsgefängnis (Felony)' : 'Zelle im Revier (Misdemeanor)';
+        ortB.textContent = !jail ? 'keine Haft' : felony ? 'Staatsgefängnis (Verbrechen)' : 'Zelle im Revier (Vergehen)';
         const hinweise = [];
         if (!felony && jail) hinweise.push('Im Revier per Ziel-Auge „In Zelle sperren“ – Minuten und Grund sind dort vorausgefüllt.');
         if (fs) hinweise.push('Führerschein einziehen.');
@@ -462,7 +462,7 @@ function chargeModal(person) {
             update();
         });
         const lbl = el('span', 'lbl', c.label);
-        if (c.hinweis || c.fs || c.ws) lbl.append(el('small', 'zusatz', [c.fs ? 'FS' : '', c.ws ? 'WS' : '', c.hinweis || ''].filter(Boolean).join(' · ')));
+        if (c.hinweis || c.fs || c.ws) lbl.append(el('small', 'zusatz', [c.fs ? 'Führerschein einziehen' : '', c.ws ? 'Waffenschein einziehen' : '', c.hinweis || ''].filter(Boolean).join(' · ')));
         append(row, cb, el('span', 'id', c.id), klasseTag(c.klasse), lbl, el('span', 'val', `${money(c.fine)}${c.jail ? ` · ${c.jail} Min.` : ''}`));
         list.appendChild(row);
     }
@@ -692,14 +692,14 @@ function renderPenalCode() {
             const klasse = (dash.klassen || {})[c.klasse] || '';
             if (s && !`${c.id} ${c.label} ${c.category} ${klasse}`.toLowerCase().includes(s)) continue;
             const delikt = el('td', null, c.label);
-            if (c.hinweis || c.fs || c.ws) delikt.append(el('small', 'zusatz', [c.fs ? 'FS' : '', c.ws ? 'WS' : '', c.hinweis || ''].filter(Boolean).join(' · ')));
+            if (c.hinweis || c.fs || c.ws) delikt.append(el('small', 'zusatz', [c.fs ? 'Führerschein einziehen' : '', c.ws ? 'Waffenschein einziehen' : '', c.hinweis || ''].filter(Boolean).join(' · ')));
             append(table, append(el('tr'), append(el('td'), mono(c.id)), delikt, append(el('td'), klasseTag(c.klasse)), el('td', 'muted', c.category),
                 el('td', 'num', money(c.fine)), el('td', 'num', c.jail ? `${c.jail} Min.` : '–')));
         }
     };
     q.addEventListener('input', draw);
     draw();
-    setContent(el('p', 'sub', 'Strafen verhängst du in der Akte einer Person. Infraction = nur Bußgeld · Misdemeanor = Zelle im Revier (max. 30 Min.) · Felony = Staatsgefängnis. FS/WS = Führer-/Waffenschein einziehen.'), q, card(null, table));
+    setContent(el('p', 'sub', 'Strafen verhängst du in der Akte einer Person. Ordnungswidrigkeit = nur Bußgeld · Vergehen = Zelle im Revier (max. 30 Min.) · Verbrechen = Staatsgefängnis.'), q, card(null, table));
 }
 
 // ---------------------------------------------------------------------------
