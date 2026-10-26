@@ -21,6 +21,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | `/poller` (Team) | Poller einrichten: Gruppen, Poller setzen oder vorhandene Karten-Poller übernehmen, Berechtigungen | ds_poller |
 | `/pdpunkt` (Team) | Revier-Punkte setzen: Dienst, Umkleide, Waffenkammer, Spinde, Asservaten, MDT, Empfang, Waffenbehörde, Fuhrpark | ds_police |
 | `/aufzug` (Team) | Aufzüge anlegen: Haltepunkt je Etage vor der Aufzugstür, Zugang je Etage (Job, Rang, Dienst) | ds_aufzug |
+| `/buehne` (Team) | Bühnen-Mikrofone aufstellen (Name, Reichweite, Stehbereich), hinteleportieren, löschen | ds_sprache |
 | `/zellen` (Team) | Zellen im Revier anlegen (Platz, Ausgang, Tür, Plätze), Belegung ansehen, freilassen. Einsperren: Polizei im Dienst per Target am Gefesselten „In Zelle sperren“ | ds_zellen |
 | `/gewerbeamtsetzen` · `/arbeitsamtsetzen` (Team) | Gewerbeamt bzw. Arbeitsamt (NPC) an die eigene Position stellen, Blick in die eigene Richtung | ds_firmen · ds_arbeitsamt |
 | `/plz <PLZ>` · `/adresse` | Wegpunkt zu einer Postleitzahl (ohne Nummer: eigene PLZ) · aktuelle Adresse mit PLZ | ds_karte |
@@ -30,6 +31,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **N** (halten) | Sprechen (GTA-Einstellung „Push-to-Talk“) | pma-voice |
 | **Feststelltaste** (halten) | Über Funk sprechen | pma-voice |
 | **Bild↑** / `/funk` | Funkgerät öffnen (Kanal, Dienstkanäle, Lautstärke, Status, Notruftaste) – auch durch Benutzen des Items „Funkgerät“ | ds_funk |
+| **Bild↓** halten | Megafon (Einsatzfahrzeug, Fahrer/Beifahrer) bzw. Bühnen-Mikrofon (wenn man an einem steht) | ds_sprache |
 | **F11** | Sprechlautstärke (Flüstern / Normal / Rufen) | pma-voice |
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |

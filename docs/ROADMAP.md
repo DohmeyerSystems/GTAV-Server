@@ -38,7 +38,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Strafkatalog San Andreas (amerikanisch, 66 Delikte, Ordnungswidrigkeit/Vergehen/Verbrechen), gemeinsam für MDT und Strafzettel (`docs/STRAFKATALOG.md`)
 - [x] Zellen im Revier für Vergehen und Gewahrsam (`ds_zellen`), Aufzüge für FM-Gebäude (`ds_aufzug`)
 - [x] Eigenes Funkgerät (`ds_funk`, ersetzt qbx_radio): geschützte Behördenkanäle digital über Funkmasten, Jedermannfunk analog mit Rauschen, Akku, Status, Notruftaste
-- [ ] Sprache in der Nähe (`ds_sprache`): gedämpft in Autos/Räumen, Megafon/Lautsprecher, Zustände (bewusstlos, geknebelt, unter Wasser)
+- [x] Sprache in der Nähe (`ds_sprache`): gedämpft in Autos/Räumen, Megafon/Lautsprecher, Zustände (bewusstlos, geknebelt, unter Wasser)
 - [ ] Rangstruktur der Polizei festlegen, Revier-Koordinaten und Zellen ingame setzen und prüfen
 
 ## Stufe 2 – damit eine Stadt entsteht

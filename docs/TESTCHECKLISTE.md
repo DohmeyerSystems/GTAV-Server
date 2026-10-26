@@ -165,6 +165,16 @@ Allein prüfbar: Oberfläche, Kanalwahl, Akku. Empfang, Rauschen und Sprecher-An
 - [ ] **K5** Zwei Spieler auf Kanal 145,5: nah klar, ab ~1 km rauschiger, ab ~2 km stark gestört, darüber nichts. Beim Loslassen kurzes Rauschen.
 - [ ] **K6** Gefesselt oder bewusstlos → kein Senden/Empfangen. Akku: im Fahrzeug mit laufendem Motor lädt er (⚡), sonst sinkt er langsam; bei 0 % geht das Gerät aus.
 
+## L Sprache (ds_sprache) – braucht zwei Spieler
+
+- [ ] **L1** A sitzt in einem Auto mit geschlossenen Türen und Scheiben, B steht daneben: B hört A dumpf und leiser. Fenster runter oder Tür auf → sofort normal. Beide im selben Auto → normal.
+- [ ] **L2** A im Gebäude (MLO/Interior), B draußen vor der Tür: dumpf. Beide drinnen → normal.
+- [ ] **L3** A in einem Polizeiauto (Fahrer), **Bild↓** halten und sprechen: B hört A in ~50 m mit Lautsprecher-Klang. Loslassen → normale Reichweite. Auf der Rückbank oder in einem Zivilauto → nichts.
+- [ ] **L4** Team: `/buehne` → Mikrofon aufstellen. Draufstellen → Hinweis „[Bild↓] Ins Mikrofon sprechen“, halten → große Reichweite. `/buehne` → Löschen.
+- [ ] **L5** A fesseln, Target „Knebeln“ → A nur noch direkt daneben als Murmeln hörbar. „Knebel abnehmen“ oder Handschellen ab → wieder normal.
+- [ ] **L6** A bewusstlos oder taucht unter → nicht mehr zu hören. Wiederbelebt/aufgetaucht → normal.
+- [ ] **L7** Funk: A und B auf demselben Kanal, A im geschlossenen Auto → Funk bleibt klar (nicht gedämpft).
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären
