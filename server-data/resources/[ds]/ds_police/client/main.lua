@@ -428,17 +428,20 @@ lib.addKeybind({
 RegisterNetEvent('ds_police:client:dispatch', function(data)
     if GetInvokingResource() then return end
     local panic = data.type == 'panik'
-    lib.notify({
-        title = ('#%d %s'):format(data.id, data.title),
-        description = ('%s%s'):format(data.text, data.street ~= '' and ('\n📍 ' .. data.street) or ''),
-        type = panic and 'error' or 'warning',
-        duration = panic and 20000 or 12000,
-    })
-    PlaySoundFrontend(-1, panic and 'TIMER_STOP' or 'Event_Start_Text', panic and 'HUD_MINI_GAME_SOUNDSET' or 'GTAO_FM_Events_Soundset', false)
+    local kontrolle = data.type == 'kontrolle' -- Verkehrskontrolle (ds_streife): Eigensicherung, keine Alarmierung
+    if data.von ~= cache.serverId then
+        lib.notify({
+            title = ('#%d %s'):format(data.id, data.title),
+            description = ('%s%s%s'):format(data.text, kontrolle and data.caller and ('\n👮 ' .. data.caller) or '', data.street ~= '' and ('\n📍 ' .. data.street) or ''),
+            type = panic and 'error' or kontrolle and 'inform' or 'warning',
+            duration = panic and 20000 or kontrolle and 7000 or 12000,
+        })
+        if not kontrolle then PlaySoundFrontend(-1, panic and 'TIMER_STOP' or 'Event_Start_Text', panic and 'HUD_MINI_GAME_SOUNDSET' or 'GTAO_FM_Events_Soundset', false) end
+    end
 
     local blip = AddBlipForCoord(data.coords.x, data.coords.y, data.coords.z)
-    SetBlipSprite(blip, panic and 161 or 526)
-    SetBlipColour(blip, panic and 1 or 3)
+    SetBlipSprite(blip, panic and 161 or kontrolle and 56 or 526)
+    SetBlipColour(blip, panic and 1 or kontrolle and 38 or 3)
     SetBlipScale(blip, 1.1)
     SetBlipFlashes(blip, panic)
     BeginTextCommandSetBlipName('STRING')

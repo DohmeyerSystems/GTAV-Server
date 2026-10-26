@@ -228,6 +228,7 @@ function renderDashboard() {
         const main = append(el('div', 'main'),
             append(el('div', 't'), mono('#' + d.id), d.title,
                 d.type === 'panik' ? tag('Notfall', 'bad') : null,
+                d.type === 'kontrolle' ? tag('Verkehrskontrolle', 'warn') : null,
                 d.assigned ? tag('Übernommen: ' + d.assigned, 'good') : tag('Offen', 'warn')),
             el('div', 'm', `${d.time}${ort ? ' · ' + ort : ''}`),
             d.text ? el('div', 'b', d.text) : null);
@@ -532,13 +533,20 @@ function renderVehicleSearch(initial) {
         for (const h of asArray(v.history)) {
             history.appendChild(append(el('div', 'item'), append(el('div', 'main'), el('div', 't', `${h.von} an ${h.an}`), el('div', 'm', h.datum))));
         }
+        const kontrollen = el('div', 'list');
+        for (const k of asArray(v.kontrollen)) {
+            kontrollen.appendChild(append(el('div', 'item'), append(el('div', 'main'),
+                el('div', 't', k.ergebnis ? `${k.ergebnis}${k.notiz ? ` – ${k.notiz}` : ''}` : 'Läuft'),
+                el('div', 'm', `${k.datum} · ${k.beamter}${k.ort ? ` · ${k.ort}` : ''}`))));
+        }
         const acts = append(el('div', 'line'),
             v.owner ? button('Akte des Halters', '', () => openPerson(v.owner.citizenid)) : null,
             v.warrant ? null : button('Fahndung anlegen', '', () => warrantModal('fahrzeug', v.plate, v.plate)));
         result.replaceChildren(...[banner,
             append(el('div', 'cols'),
                 append(card(null), append(el('h2'), 'Kennzeichen ', mono(v.plate)), details(rows), acts),
-                cardCount('Halterwechsel', asArray(v.history).length, asArray(v.history).length ? history : emptyText('Keine Halterwechsel.')))].filter(Boolean));
+                cardCount('Halterwechsel', asArray(v.history).length, asArray(v.history).length ? history : emptyText('Keine Halterwechsel.'))),
+            cardCount('Verkehrskontrollen', asArray(v.kontrollen).length, asArray(v.kontrollen).length ? kontrollen : emptyText('Dieses Kennzeichen wurde noch nicht kontrolliert.'))].filter(Boolean));
     };
     q.addEventListener('keydown', (e) => { if (e.key === 'Enter') search(); });
     setContent(el('p', 'sub', 'Halterabfrage über die Zulassungsstelle.'),
@@ -742,7 +750,7 @@ window.addEventListener('message', (event) => {
         sidebar();
         uhr();
         $('app').classList.remove('hidden');
-        switchTab('dashboard');
+        if (msg.plate) openVehicleSearch(msg.plate); else switchTab('dashboard');
         clearInterval(refreshTimer);
         refreshTimer = setInterval(() => {
             const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);

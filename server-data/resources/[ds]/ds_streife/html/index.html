@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Streife</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <section id="panel" class="hidden" aria-live="polite">
+        <div id="scanner" class="hidden">
+            <header class="kopf">
+                <span class="titel"><i class="led"></i>Kennzeichen-Scanner</span>
+                <kbd id="k-scanner">NUM5</kbd>
+            </header>
+            <div class="zeile" id="z-vorn"></div>
+            <div class="zeile" id="z-hinten"></div>
+            <div id="treffer"></div>
+            <footer class="fuss"><span><kbd id="k-abfrage">NUM8</kbd> im MDT abfragen</span><span><kbd id="k-kontrolle">NUM9</kbd> Kontrolle</span></footer>
+        </div>
+        <div id="kontrolle" class="hidden">
+            <span class="punkt"></span>
+            <div class="k-text"><b>Verkehrskontrolle</b><span id="k-info">–</span><small><kbd id="k-ende">NUM9</kbd> beenden</small></div>
+            <span class="k-zeit" id="k-zeit">00:00</span>
+        </div>
+    </section>
+    <script src="app.js"></script>
+</body>
+</html>

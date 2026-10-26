@@ -82,7 +82,11 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **F7** | Polizei-Computer (MDT); außer Dienst: zum Dienst melden, im MDT „Dienst beenden“ | ds_mdt |
+| **F7** | Polizei-Computer (MDT) – nur im Streifenwagen (eingebaut) oder am Laptop im Revier; außer Dienst: zum Dienst melden, im MDT „Dienst beenden“ | ds_mdt |
+| **Num 5** | Streife: Kennzeichen-Scanner an/aus (Streifenwagen, Fahrer/Beifahrer, im Dienst) | ds_streife |
+| **Num 8** | Streife: Kennzeichen im MDT abfragen (letzter Treffer, sonst Fahrzeug vorn) | ds_streife |
+| **Num 9** | Streife: Verkehrskontrolle starten (Fahrzeug vor dir) / beenden (Ergebnis + Notiz) | ds_streife |
+| **Z** im Streifenwagen | Radialmenü → „Streife“: Scanner, Kennzeichen abfragen, Verkehrskontrolle (für Laptops ohne Nummernblock) | ds_streife |
 | **F9** | Notfallknopf | ds_police |
 | **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Tragen (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
 | **G** | Beim Tragen: absetzen · getragen/auf der Trage (wach): losreißen/aufstehen · Trage schieben: abstellen | ds_medical |

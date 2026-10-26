@@ -31,7 +31,7 @@ Config.Keybinds = {
     { key = 'M', label = 'Handy' },
     { key = 'N', label = 'Sprechen (Push-to-Talk)' },
     { key = 'CAPS', label = 'Über Funk sprechen' },
-    { key = 'F11', label = 'Sprechlautstärke wechseln' },
+    { key = '^', label = 'Sprechlautstärke wechseln' },
     { key = 'I', label = 'HUD-Einstellungen' },
     { key = 'F5', label = 'Emote-Menü (X = abbrechen)' },
     { key = 'STRG', label = 'Ducken / Schleichen' },

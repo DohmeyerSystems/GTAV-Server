@@ -177,6 +177,17 @@ Allein prüfbar: Oberfläche, Kanalwahl, Akku. Empfang, Rauschen und Sprecher-An
 - [ ] **L0** **^** drücken → Meldung „Flüstern/Normal/Rufen · x m“ und ein Kreis am Boden für 2,5 s. Bild↓ im Polizeiauto halten → Klicken + leises Rauschen (nur für dich), Kreis 60 m bleibt sichtbar; Loslassen → Klicken, Rauschen aus.
 - [ ] **L7** Funk: A und B auf demselben Kanal, A im geschlossenen Auto → Funk bleibt klar (nicht gedämpft).
 
+## M Streifenwagen (ds_streife, ds_mdt) – allein testbar
+
+Vorher: `refresh`, `ensure ds_streife`, `restart ds_mdt`, `restart ds_police`, `restart ds_vehiclekeys`. Polizei im Dienst, Streifenwagen aus dem Fuhrpark.
+
+- [ ] **M1** F7 zu Fuß draußen → Meldung „gibt es im Streifenwagen und am Laptop im Revier“. Im Streifenwagen und am Laptop im Revier öffnet sich das MDT.
+- [ ] **M2** Num 5 (oder Z → Streife → Scanner) → Panel rechts. Hinter ein NPC-Auto fahren → Kennzeichen vorn mit „Kein Eintrag“, eigenes Privatauto davor parken → „Keine Auffälligkeit“.
+- [ ] **M3** Im MDT eine Fahrzeug-Fahndung auf das eigene Privatauto anlegen, nach 90 s wieder ranfahren → roter Treffer, Doppelton, Meldung, Eintrag unter „Letzte Treffer“. Num 8 → MDT öffnet direkt die Fahrzeugabfrage.
+- [ ] **M4** Privatauto ohne Versicherung bzw. mit abgelaufener HU → oranger/gelber Treffer.
+- [ ] **M5** NPC-Auto kurzschließen, 10 Min. warten (Carjacking: 1 Min.), mit dem Streifenwagen dahinter → „Als gestohlen gemeldet“.
+- [ ] **M6** Num 9 hinter einem Auto → Meldung „an die Leitstelle gemeldet, Status 4“ mit Abfrageergebnis, Kontrolle-Leiste mit Zeit. MDT → Leitstelle zeigt „Verkehrskontrolle“, Kollegen sehen Kartensymbol (Streifenwagen, blau). Num 9 erneut (auch zu Fuß) → Ergebnis + Notiz → Status 1. MDT → Fahrzeugabfrage des Kennzeichens → „Verkehrskontrollen“ mit dem Eintrag.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

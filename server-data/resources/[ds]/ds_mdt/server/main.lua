@@ -63,6 +63,21 @@ MySQL.ready(function()
             PRIMARY KEY (`id`), KEY `ziel_aktiv` (`ziel`, `aktiv`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_mdt_kontrollen` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `plate` varchar(10) NOT NULL,
+            `fahrzeug` varchar(100) DEFAULT NULL,
+            `halter` varchar(50) DEFAULT NULL,
+            `ort` varchar(150) DEFAULT NULL,
+            `beamter` varchar(100) NOT NULL,
+            `ergebnis` varchar(40) DEFAULT NULL,
+            `notiz` varchar(500) DEFAULT NULL,
+            `beginn` timestamp NOT NULL DEFAULT current_timestamp(),
+            `ende` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`), KEY `plate` (`plate`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
 end)
 
 ---------------------------------------------------------------------------
@@ -297,7 +312,28 @@ copCallback('searchVehicle', function(_, plate)
     for _, h in ipairs(history or {}) do
         list[#list + 1] = { datum = h.datum, von = nameFromCharinfo(h.von_info), an = nameFromCharinfo(h.an_info) }
     end
-    return { plate = plate, owner = owner, warrant = getActiveWarrant('fahrzeug', plate), history = list }
+    local kontrollen = MySQL.query.await([[
+        SELECT beamter, ort, ergebnis, notiz, DATE_FORMAT(beginn, "%d.%m.%Y %H:%i") AS datum FROM ds_mdt_kontrollen
+        WHERE plate = ? ORDER BY id DESC LIMIT 15
+    ]], { plate })
+    return { plate = plate, owner = owner, warrant = getActiveWarrant('fahrzeug', plate), history = list, kontrollen = kontrollen or {} }
+end)
+
+---------------------------------------------------------------------------
+-- Verkehrskontrollen (ds_streife): Protokoll je Kennzeichen, erscheint in der Fahrzeugabfrage
+---------------------------------------------------------------------------
+
+---@return integer id
+exports('KontrolleStart', function(src, plate, fahrzeug, ort)
+    plate = normPlate(plate)
+    local owner = GetResourceState('ds_zulassung') == 'started' and exports.ds_zulassung:GetVehicleOwner(plate) or nil
+    return MySQL.insert.await('INSERT INTO ds_mdt_kontrollen (plate, fahrzeug, halter, ort, beamter) VALUES (?, ?, ?, ?, ?)',
+        { plate:sub(1, 10), tostring(fahrzeug or ''):sub(1, 100), owner and owner.citizenid or nil, tostring(ort or ''):sub(1, 150), officerName(src) })
+end)
+
+exports('KontrolleEnde', function(id, ergebnis, notiz)
+    return MySQL.update.await('UPDATE ds_mdt_kontrollen SET ergebnis = ?, notiz = ?, ende = NOW() WHERE id = ? AND ende IS NULL',
+        { tostring(ergebnis or 'Ohne Beanstandung'):sub(1, 40), notiz and tostring(notiz):sub(1, 500) or nil, tonumber(id) or 0 }) > 0
 end)
 
 ---------------------------------------------------------------------------

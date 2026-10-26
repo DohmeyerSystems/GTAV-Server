@@ -1,9 +1,15 @@
 -- Schlüssel:
 --   * Item 'fahrzeugschluessel' mit metadata.plate (dauerhaft, kann weitergegeben/gestohlen werden)
 --   * temporäre Schlüssel (Admin-/Dienstfahrzeuge) im Player-State 'ds_tempKeys' (weg nach Relog)
--- Ein kurzgeschlossenes oder per Carjacking übernommenes Fahrzeug hat Entity-State 'hotwired'.
+-- Ein kurzgeschlossenes oder per Carjacking übernommenes Fahrzeug hat Entity-State 'hotwired'
+-- und 'ds_gestohlen' = { zeit, art } (ds_streife: Kennzeichen-Scanner meldet es nach einer Weile als gestohlen).
 
 local lastLockpick = {} -- source -> os.time()
+
+local function gestohlen(vehicle, art)
+    local st = Entity(vehicle).state
+    if not st.ds_gestohlen then st:set('ds_gestohlen', { zeit = os.time(), art = art }, true) end
+end
 
 local function log(category, message, opts)
     if GetResourceState('ds_logs') == 'started' then
@@ -180,6 +186,7 @@ RegisterNetEvent('ds_vehiclekeys:server:hotwired', function(netId)
     local vehicle = getVehicleNear(src, netId, 5.0)
     if not vehicle or not isDriver(src, vehicle) then return end
     Entity(vehicle).state:set('hotwired', true, true)
+    gestohlen(vehicle, 'kurzgeschlossen')
     log('fahrzeug', ('Fahrzeug kurzgeschlossen (%s)'):format(vehiclePlate(vehicle)), { source = src })
 end)
 
@@ -191,6 +198,7 @@ RegisterNetEvent('ds_vehiclekeys:server:carjacked', function(netId)
     if not GetIsVehicleEngineRunning(vehicle) then return end
     -- Schlüssel steckt bei NPC-Fahrzeugen noch – Motor läuft weiter
     Entity(vehicle).state:set('hotwired', true, true)
+    gestohlen(vehicle, 'carjacking')
     log('fahrzeug', ('Carjacking (%s)'):format(vehiclePlate(vehicle)), { source = src })
 end)
 

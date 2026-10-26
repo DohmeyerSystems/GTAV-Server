@@ -3,6 +3,10 @@ Config = {}
 -- Taste zum Öffnen (nur Polizei im Dienst). Zusätzlich: Laptop im Revier (ds_police).
 Config.Key = 'F7'
 
+-- Realistisch: der Computer ist im Streifenwagen eingebaut bzw. steht im Revier. false = überall mit F7
+Config.NurFahrzeugOderRevier = true
+Config.Fahrzeugklassen = { [18] = true } -- Einsatzfahrzeuge
+
 Config.Title = 'LSPD · Mobile Data Terminal'
 
 -- Ab welchem Rang (grade.level) darf man ...

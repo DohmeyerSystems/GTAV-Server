@@ -28,8 +28,19 @@ local function istPolizist()
     return job ~= nil and job.type == 'leo'
 end
 
-local function open()
+---Sitzt der Spieler in einem Einsatzfahrzeug (Fahrzeugcomputer)?
+local function imEinsatzfahrzeug()
+    local veh = cache.vehicle
+    return veh and Config.Fahrzeugklassen[GetVehicleClass(veh)] == true
+end
+
+---@param opts? { revier?: boolean, plate?: string } revier = vom Laptop im Revier, plate = Fahrzeugabfrage direkt öffnen
+local function open(opts)
+    opts = type(opts) == 'table' and opts or {}
     if isOpen or IsPauseMenuActive() then return end
+    if Config.NurFahrzeugOderRevier and not opts.revier and not imEinsatzfahrzeug() then
+        return lib.notify({ title = 'MDT', description = 'Den Polizei-Computer gibt es im Streifenwagen und am Laptop im Revier.', type = 'error' })
+    end
     if not isCopOnDuty() then
         -- Außer Dienst: über das MDT zum Dienst melden
         if not istPolizist() then return end
@@ -44,7 +55,7 @@ local function open()
     if not data then return end
     isOpen = true
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open', data = data })
+    SendNUIMessage({ action = 'open', data = data, plate = type(opts.plate) == 'string' and opts.plate:sub(1, 8) or nil })
     if not cache.vehicle then
         lib.requestAnimDict('amb@world_human_seat_wall_tablet@female@base')
         TaskPlayAnim(cache.ped, 'amb@world_human_seat_wall_tablet@female@base', 'base', 3.0, 3.0, -1, 49, 0, false, false, false)
@@ -58,7 +69,9 @@ lib.addKeybind({
     onPressed = function() if isOpen then close() else open() end end,
 })
 
-RegisterNetEvent('ds_mdt:client:open', open) -- vom Laptop im Revier (ds_police)
+-- vom Laptop im Revier (ds_police) bzw. aus dem Streifenwagen (ds_streife: Kennzeichen direkt abfragen)
+AddEventHandler('ds_mdt:client:open', function(opts) open(opts or { revier = true }) end)
+exports('Oeffnen', function(opts) open(opts) end)
 
 RegisterNUICallback('close', function(_, cb)
     close()
