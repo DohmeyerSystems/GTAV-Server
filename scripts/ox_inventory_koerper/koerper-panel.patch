@@ -38,7 +38,7 @@ index 0000000..5fdcc98
 +};
 +
 +const STUFE = ['', 'leicht', 'mittel', 'schwer'];
-+const LINKS = ['Kopf', 'Oberkörper'];
++const haelfte = (n: number) => Math.ceil(n / 2); // Kleidung gleichmäßig auf beide Spalten, sonst läuft eine Spalte in den Info-Kasten
 +
 +const ZONEN: { key: string; el: 'ellipse' | 'path'; props: Record<string, string | number> }[] = [
 +  { key: 'kopf', el: 'ellipse', props: { cx: 100, cy: 42, rx: 27, ry: 33 } },
@@ -98,8 +98,8 @@ index 0000000..5fdcc98
 +  const blutet = (key: string) => inj(key).some((v) => v.b && !v.v);
 +  const zl = (key: string) => data.zonen.find((z) => z.key === key)?.label || key;
 +  const blut = Math.round(data.zustand?.blut ?? 100);
-+  const links = (data.kleidung || []).filter((k) => LINKS.includes(k.gruppe));
-+  const rechts = (data.kleidung || []).filter((k) => !LINKS.includes(k.gruppe));
++  const links = (data.kleidung || []).slice(0, haelfte((data.kleidung || []).length));
++  const rechts = (data.kleidung || []).slice(haelfte((data.kleidung || []).length));
 +  const sel = zone || data.zonen.find((z) => inj(z.key).length)?.key || null;
 +  const global = data.behandlungen.filter((b) => b.global);
 +
@@ -599,7 +599,7 @@ index c19acc2..f7a228a 100644
 +
 +// [ds_koerper] Körper-Panel
 +.ds-body {
-+  width: 36vh; height: calc(#{$containerSize} + 6vh); display: flex; flex-direction: column; gap: 1vh;
++  width: 40vh; height: calc(#{$containerSize} + 6vh); display: flex; flex-direction: column; gap: 1vh;
 +  padding: 1.5vh; border-radius: 1.5vh; background: $s2; border: 1px solid $edge;
 +  box-shadow: $deviceShadow, $lightEdge;
 +  animation: ds-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -608,10 +608,10 @@ index c19acc2..f7a228a 100644
 +    span:first-child { font-size: 1.85vh; font-weight: 700; color: $ink; }
 +    span:last-child { font-size: 1.3vh; color: $inkMuted; }
 +    .warn { color: $danger !important; font-weight: 600; } }
-+  .ds-main { display: grid; grid-template-columns: 1fr 15vh 1fr; gap: 0.8vh; flex: 1; min-height: 0; align-items: center; }
-+  .ds-col { display: flex; flex-direction: column; gap: 0.5vh; }
-+  .ds-kl { background: $tile; padding: 0.6vh 0.8vh; cursor: pointer; border-radius: 0.9vh; border: 1px solid $tileEdge; transition: 120ms;
-+    .n { display: block; color: $ink; font-size: 1.2vh; font-weight: 500; } .s { font-size: 1.15vh; color: $inkSubtle; }
++  .ds-main { display: grid; grid-template-columns: minmax(0, 1fr) 13vh minmax(0, 1fr); gap: 0.8vh; flex: 1; min-height: 0; align-items: center; overflow: hidden; }
++  .ds-col { display: flex; flex-direction: column; gap: 0.5vh; max-height: 100%; min-height: 0; overflow-y: auto; }
++  .ds-kl { background: $tile; padding: 0.45vh 0.75vh; line-height: 1.25; cursor: pointer; border-radius: 0.9vh; border: 1px solid $tileEdge; transition: 120ms;
++    .n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: $ink; font-size: 1.2vh; font-weight: 500; } .s { font-size: 1.15vh; color: $inkSubtle; }
 +    &.an { .s { color: $success; } .s::before { content: '✓ '; } }
 +    &:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.18); }
 +    &.over { background: rgba($accent, 0.16); border-color: $accent; } }
@@ -621,7 +621,7 @@ index c19acc2..f7a228a 100644
 +    &:hover, &.over { stroke: $accent; stroke-width: 2.4; fill: rgba($accent, 0.18); } &.sel { stroke: $ink; stroke-width: 2.4; }
 +    &.s1 { fill: rgba($warning, 0.55); } &.s2 { fill: rgba(#ff8f3a, 0.7); } &.s3 { fill: rgba($danger, 0.8); }
 +    &.blutet { animation: ds-bleed 1.4s ease-in-out infinite; } }
-+  .ds-info { background: $s1; border: 1px solid $line; box-shadow: inset 0 0.2vh 0.6vh rgba(0, 0, 0, 0.5); border-radius: 0.95vh; padding: 1vh; max-height: 16vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7vh; }
++  .ds-info { background: $s1; border: 1px solid $line; box-shadow: inset 0 0.2vh 0.6vh rgba(0, 0, 0, 0.5); border-radius: 0.95vh; padding: 1vh; flex: none; max-height: 16vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7vh; }
 +  .ds-zt { color: $ink; font-weight: 600; }
 +  .ds-empty { color: $inkMuted; font-size: 1.15vh; }
 +  .ds-inj { padding-left: 1.4vh; position: relative;
