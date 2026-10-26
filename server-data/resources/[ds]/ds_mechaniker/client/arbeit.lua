@@ -245,7 +245,8 @@ local function hingehen(ziel, text)
         local nah = #(GetEntityCoords(cache.ped).xy - stand.xy) < 1.1
         local label = nah and ('[E] %s'):format(text) or nil
         if label ~= shown then
-            if label then lib.showTextUI(label, { icon = 'wrench' }) else lib.hideTextUI() end
+            -- unten mittig: rechts mittig steht das Schritte-Fenster
+            if label then lib.showTextUI(label, { icon = 'wrench', position = 'bottom-center' }) else lib.hideTextUI() end
             shown = label
         end
         if nah and IsControlJustReleased(0, 38) then
