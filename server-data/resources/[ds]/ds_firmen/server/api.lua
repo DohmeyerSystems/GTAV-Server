@@ -123,6 +123,19 @@ API.kuendigen = { fn = function(src, f)
     return Personal.entlassen(src, f, FW.cid(src))
 end }
 
+---Ränge im übernommenen Betrieb (Rollen-Einstellung), nur für Branchen mit passendem Modul
+local function betriebsRaenge(f)
+    for _, b in ipairs(Config.Betriebe) do
+        local jc = Config.BetriebJobs[b.job]
+        if jc and F.hatModul(f, b.modul) then
+            local l = {}
+            for g = 0, jc.maxGrad do l[#l + 1] = { wert = g, label = jc.grade[g] or ('Rang ' .. g) } end
+            return { label = jc.label, liste = l }
+        end
+    end
+    return nil
+end
+
 API['rollen.liste'] = { modus = 'buero', fn = function(src, f)
     if not (F.darf(src, f, 'personal.ansehen') or F.darf(src, f, 'personal.rollenbearbeiten')) then return false, 'KEIN_RECHT' end
     local ich = F.rolle(src, f)
@@ -130,11 +143,12 @@ API['rollen.liste'] = { modus = 'buero', fn = function(src, f)
     for _, r in ipairs(Personal.rollenListe(f)) do
         local n = 0
         for _, m in pairs(F.mitglieder[f.id] or {}) do if m.rolle == r.id then n = n + 1 end end
-        l[#l + 1] = { id = r.id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = r.rechte, alles = r.alles, limit = r.limit, personen = n,
+        l[#l + 1] = { id = r.id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = r.rechte, alles = r.alles, limit = r.limit, personen = n, jobGrad = r.jobGrad,
             bearbeitbar = F.darf(src, f, 'personal.rollenbearbeiten') and Personal.unterMir(src, f, r.rang) }
     end
     return true, { rollen = l, eigeneRechte = F.rechteSet(src, f), ichInhaber = ich and ich.inhaber == true, eigenerRang = ich and ich.inhaber and 999 or (ich and ich.rang or 0),
-        lohnIntervall = Config.Lohn.intervallMin, eigenesLimit = ich and ich.inhaber and Config.LimitMax or (ich and ich.limit or 0), limitMax = Config.LimitMax }
+        lohnIntervall = Config.Lohn.intervallMin, eigenesLimit = ich and ich.inhaber and Config.LimitMax or (ich and ich.limit or 0), limitMax = Config.LimitMax,
+        betriebsRaenge = betriebsRaenge(f) }
 end }
 API['rollen.speichern'] = { recht = 'personal.rollenbearbeiten', modus = 'buero', fn = function(src, f, d) return Personal.rolleSpeichern(src, f, d) end }
 API['rollen.loeschen'] = { recht = 'personal.rollenbearbeiten', modus = 'buero', fn = function(src, f, d) return Personal.rolleLoeschen(src, f, d.id) end }

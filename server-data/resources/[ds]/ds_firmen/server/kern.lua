@@ -258,6 +258,7 @@ function F.laden()
     Lager.artikelLaden()
     Personal.laden()
     Fuhrpark.laden()
+    Betriebe.laden()
     for _, f in pairs(F.liste) do F.einrichten(f) end
     local mitJournal = Finanzen.mitJournal()
     for _, f in pairs(F.liste) do Finanzen.eroeffnen(f, mitJournal) end
@@ -284,6 +285,7 @@ function F.aufloesen(f, grund, restAnInhaber, src)
         F.besitzerSetzen(s, nil)
     end
     Fuhrpark.aufloesen(f)
+    Betriebe.firmaAufgeloest(f)
     Finanzen.kontoZugriffEntziehen(f)
     local alle = { f.inhaber }
     for cid in pairs(F.mitglieder[f.id] or {}) do alle[#alle + 1] = cid end

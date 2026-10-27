@@ -349,3 +349,24 @@ Umsetzung und **Abweichungen** vom Plan (§7/§8):
 - **Nicht gebaut:** NPC-Aufträge (Catering/Fracht) und Lieferfristen – Phase 7+.
 
 Tests: `ds_firmen/tests/run.py` – 289 Prüfungen, davon 44 neu (Speisekarte, Bon-Ablauf mit Rechten, Gerichte vom Koch/aus dem Lager, Storno mit Rückbuchung, Abrechnen mit Trinkgeld/Ablehnung/Rechnung, Fracht annehmen–abholen–zustellen mit Ortsprüfung und zwei Rechnungen, Aufbrechen). Ein dabei gefundener Fehler (nil-Lücke in einer SQL-Parameterliste beim Abrechnen) ist behoben. Nicht automatisch getestet: echtes ox_inventory-Verhalten der Kiste (Gewicht, Benutzen), Push an den Küchenmonitor im Spiel.
+
+## 19. Phase 6b – umgesetzt am 27.10.2026
+
+Umsetzung von §9 (Betreiber-Adapter) für LS Customs Burton und Sandy Shores.
+
+Migration 13: `ds_firmen_rollen.job_grad` (Rang im Betrieb je Rolle, leer = automatisch), `ds_firmen_betriebe` (Betrieb → Firma, Kaufpreis), `ds_firmen_betriebsdienst` (Merkzettel: Job auf Zeit und vorheriger Primärjob), neue Rechte `werkstatt.arbeiten` und `betriebe.verwalten` (`Config.RechteErgaenzung[13]`). Neue Branche „Kfz-Werkstatt“ (Modul `werkstatt`, Rollen-Vorlage `werkstatt`), Betriebe in `config/betriebe.lua`, Modul `server/betriebe.lua`, Tab „Betriebe“ im Büro-PC.
+
+**Ablauf**
+- **Übernahme/Rückgabe** im Büro-PC (Recht `betriebe.verwalten`, Tageslimit, Kategorie „Betriebe“). Rückgabe zu `Config.RueckkaufStadt`; Auflösung gibt Betriebe ohne Erstattung zurück. Die Wochenpacht läuft mit der Pacht der Gewerbeflächen. Lagerbestand, Werkzeug und Spinde gehören zum Betrieb.
+- **Dienst:** An der Stempeluhr bekommt ein Firmenmitglied mit `werkstatt.arbeiten` den Qbox-Job `mechanic` als Primärjob (Grad aus der Rolle, höchstens 3 = Meister/in, nie der Chef-Grad 4 mit Zugriff aufs Staatskonto). Beim Dienstende kommt der vorherige Primärjob zurück. Ein Watchdog (20 s) beendet den Dienst bei Rechteentzug, Kündigung, Rückgabe, `/duty` aus oder Jobwechsel von außen und gleicht den Rang an. Absturz, Logout und Neustart setzen den Job über `ds_firmen_betriebsdienst` zurück (beim Login bzw. Start).
+- **Adapter in ds_mechaniker:** `Betreiber.*` fragt `exports.ds_firmen:BetriebsDienst/BetriebsBetreiber`. Konto-Schlüssel ist das Konto (`mechanic` oder `firma_<id>`) – in der bestehenden Spalte `job` von `ds_werkstatt_bestellungen/_auftraege`, ohne Migration. Lager per ox_inventory-Hook `openInventory` auf den Arbeitgeber beschränkt; Werkstatt-Halle (100 %-Reparatur, HU), Fahrzeuge, Werkzeugausgabe nur in eigenen Werkstätten. Großhandel, Teilebestellung, Tuningteile (qbx_customs) und Wrack-Prämie über `BetriebBuchen` ins Journal; Rechnungen (Tablet und /rechnung) mit `firma` → Zahlung über `RechnungBezahlt` mit Umsatzsteuer, keine Provision.
+- **Lohn:** zahlt die Firma (Rolle). `qbx_core/config/server.lua` (`sendPaycheck`) zahlt im Betriebsdienst kein Staatsgehalt; ds_karriere zählt dort keine Dienstzeit/Aufgaben.
+
+**Abweichungen vom Plan (§9)**
+- `qbx:max_jobs_per_player` = **2** statt 3 (eigener Job + Job auf Zeit genügt; jeder weitere Platz erlaubt auch Mehrfachanstellung über das Boss-Menü).
+- Kein Rollen-Flag `job`: Das Recht `werkstatt.arbeiten` entscheidet, der Grad steht optional in der Rolle.
+- Wer bei der Stadt als Mechaniker angestellt ist, kann nicht zusätzlich für eine Firma stempeln (zwei Arbeitgeber im selben Beruf).
+- Pannenhilfe-Rufe (`/pannenhilfe`, Dienste-App) gehen weiter an alle Mechaniker im Dienst (Stadt und Firmen) – wer zuerst annimmt.
+- Unterwegs bestellte Lieferungen landen im Lager der Zielwerkstatt, auch wenn sie inzwischen den Betreiber gewechselt hat.
+
+Tests: `ds_firmen/tests/run.py` – 334 Prüfungen, davon 37 neu (Branche/Modul, Kauf ohne Doppelbuchung, Pacht, Dienst mit Job auf Zeit und Rückkehr zum alten Job, Exporte für Konto und Buchungen, Rang aus der Rolle mit Obergrenze, Rechteentzug, `/duty`, Büro-PC, `max_jobs` zu klein, Staatsmechaniker, Fremde, Absturz offline, Login mit Merkzettel, Rückgabe, Auflösung). Playwright: Tab „Betriebe“ und Rang in der Rolle. Nicht automatisch getestet: ds_mechaniker-Adapter (nur Lint), ox_inventory-Hook, qbx_customs, Qbox-Jobwechsel und Paycheck im echten Spiel.

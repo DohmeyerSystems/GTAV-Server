@@ -78,6 +78,7 @@ function tabs() {
             buero() && recht('personal.ansehen') && ['personal', 'Personal'],
             buero() && (recht('personal.ansehen') || recht('personal.rollenbearbeiten')) && ['rollen', 'Rollen'],
             buero() && recht('standorte.verwalten') && ['standorte', 'Standorte'],
+            buero() && modul('werkstatt') && ['betriebe', 'Betriebe'],
             buero() && (recht('fuhrpark.nutzen') || recht('fuhrpark.verwalten')) && ['fuhrpark', 'Fuhrpark'],
             buero() && recht('firma.profil') && ['profil', 'Profil'],
             ['firma', 'Firma'],
@@ -119,7 +120,7 @@ async function zeichnen() {
     const v = $('#view');
     const fn = { uebersicht: vUebersicht, kasse: vKasse, personal: vPersonal, rollen: vRollen, profil: vProfil, firma: vFirma, gewerbeamt: vGewerbeamt,
         auftraege: vAuftraege, kunden: vKunden, angebote: vAngebote, rechnungen: vRechnungen, finanzen: vFinanzen,
-        lager: vLager, einkauf: vEinkauf, standorte: vStandorte, fuhrpark: vFuhrpark, service: vService, kueche: vKueche, logistik: vLogistik }[S.tab];
+        lager: vLager, einkauf: vEinkauf, standorte: vStandorte, betriebe: vBetriebe, fuhrpark: vFuhrpark, service: vService, kueche: vKueche, logistik: vLogistik }[S.tab];
     if (!S.f && S.tab !== 'gewerbeamt') {
         v.innerHTML = '<div class="lade">Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).</div>';
         return;
@@ -199,6 +200,7 @@ const AKTIONEN = {
     'auftraege.anlegen': 'Auftrag angelegt', 'auftraege.bearbeiten': 'Auftrag bearbeitet', 'auftraege.zuweisen': 'Auftrag zugewiesen', 'auftraege.status': 'Auftragsstatus',
     'rechnungen.erstellen': 'Rechnung gestellt', 'rechnungen.stornieren': 'Rechnung storniert', 'rechnungen.bezahlen': 'Rechnung bezahlt', 'rechnungen.eingang': 'Zahlung eingegangen',
     'lager.artikel': 'Artikel geändert', 'lager.inventur': 'Inventur', 'standorte.kaufen': 'Fläche gekauft', 'standorte.entfernen': 'Fläche abgegeben',
+    'betrieb.kaufen': 'Betrieb übernommen', 'betrieb.rueckgabe': 'Betrieb zurückgegeben', 'betrieb.dienst': 'Dienst im Betrieb',
     'einkauf.firma': 'Bei Firma bestellt', 'einkauf.stornieren': 'Bestellung storniert', 'einkauf.wareneingang': 'Ware geliefert',
     'bestellungen.annehmen': 'Bestellung angenommen', 'bestellungen.ablehnen': 'Bestellung abgelehnt', 'bestellungen.liefern': 'Bestellung geliefert',
     'fuhrpark.kauf': 'Fahrzeug gekauft', 'fuhrpark.einbringen': 'Fahrzeug eingebracht', 'fuhrpark.zuweisen': 'Fahrzeug zugewiesen',
@@ -270,10 +272,16 @@ async function vRollen() {
             ${darf ? '<button class="primary" data-rolle-neu="1">Neue Rolle</button>' : ''}</div>
         <div class="grid g2">${l.map((ro) => `<div class="card">
             <div class="card-kopf"><h2>${esc(ro.name)} <span class="chip">Rang ${ro.rang}</span></h2><span class="chip">${ro.personen} Person${ro.personen === 1 ? '' : 'en'}</span></div>
-            <div class="hint">${geld(ro.lohn)} je ${rollenDaten.lohnIntervall} Min. im Dienst · Tageslimit ${geld(ro.limit)} · ${ro.alles ? 'alle Rechte' : `${liste(ro.rechte).length} Rechte`}</div>
+            <div class="hint">${geld(ro.lohn)} je ${rollenDaten.lohnIntervall} Min. im Dienst · Tageslimit ${geld(ro.limit)} · ${ro.alles ? 'alle Rechte' : `${liste(ro.rechte).length} Rechte`}${rangImBetrieb(ro)}</div>
             <div class="hint">${ro.alles ? 'Darf alles (wie der Inhaber).' : esc(liste(ro.rechte).map(rechtLabel).join(', ') || 'keine Rechte')}</div>
             ${ro.bearbeitbar ? `<div class="zeile"><button class="ghost klein" data-rolle-bearbeiten="${ro.id}">Bearbeiten</button><button class="danger klein" data-rolle-loeschen="${ro.id}" data-name="${esc(ro.name)}">Löschen</button></div>` : ''}
         </div>`).join('')}</div>`;
+}
+function rangImBetrieb(ro) {
+    const br = rollenDaten.betriebsRaenge;
+    if (!br) return '';
+    const g = liste(br.liste).find((x) => x.wert === ro.jobGrad);
+    return ` · ${esc(br.label)}: ${g ? esc(g.label) : 'automatisch'}`;
 }
 function rechtLabel(k) {
     for (const g of S.katalog) for (const r of liste(g.rechte)) if (r.key === k) return r.label;
@@ -287,6 +295,7 @@ function rolleFormular(ro) {
         return `<label class="check ${aus ? 'aus' : ''}"><input type="checkbox" data-recht="${r.key}" ${hat.has(r.key) ? 'checked' : ''} ${aus ? 'disabled' : ''}>${esc(r.label)}</label>`;
     }).join('')}</div>`).join('');
     const maxRang = Math.min(99, rollenDaten.eigenerRang - 1);
+    const br = rollenDaten.betriebsRaenge;
     blatt(`<h3>${ro ? 'Rolle bearbeiten' : 'Neue Rolle'}</h3>
         <div class="grid g3">
             <label class="feld"><span>Name</span><input type="text" id="r-name" maxlength="40" value="${esc(ro ? ro.name : '')}"></label>
@@ -296,6 +305,8 @@ function rolleFormular(ro) {
         <label class="feld"><span>Tageslimit für Auszahlung, Überweisung und Eingangsrechnungen ($, höchstens ${geld(rollenDaten.eigenesLimit)})</span>
             <input type="number" id="r-limit" min="0" max="${rollenDaten.eigenesLimit}" value="${ro ? ro.limit : Math.min(5000, rollenDaten.eigenesLimit)}"></label>
         ${rollenDaten.ichInhaber ? `<label class="check"><input type="checkbox" id="r-alles" ${ro && ro.alles ? 'checked' : ''}>Alle Rechte (Geschäftsführung)</label>` : ''}
+        ${br ? `<label class="feld"><span>Rang in der übernommenen ${esc(br.label)} (Qbox-Rang beim Dienst an der Stempeluhr)</span><select id="r-grad">
+            <option value="">automatisch aus den Rechten</option>${liste(br.liste).map((g) => `<option value="${g.wert}" ${ro && ro.jobGrad === g.wert ? 'selected' : ''}>${esc(g.label)}</option>`).join('')}</select></label>` : ''}
         <div class="grid g2" style="max-height:44vh;overflow:auto">${gruppen}</div>
         <div class="knoepfe"><button class="ghost" data-a="0">Abbrechen</button><button class="primary" id="r-speichern" data-id="${ro ? ro.id : ''}">Speichern</button></div>`, 'breit');
 }
@@ -509,7 +520,9 @@ document.addEventListener('click', async (e) => {
     if (t.id === 'r-speichern') {
         const rechte = [...document.querySelectorAll('[data-recht]')].filter((c) => c.checked && !c.disabled).map((c) => c.dataset.recht);
         const alles = $('#r-alles') ? $('#r-alles').checked : false;
-        const r = await api('rollen.speichern', { id: d.id ? Number(d.id) : null, name: $('#r-name').value, rang: Number($('#r-rang').value), lohn: Number($('#r-lohn').value), limit: Number($('#r-limit').value), rechte, alles });
+        const grad = $('#r-grad') ? $('#r-grad').value : undefined;
+        const r = await api('rollen.speichern', { id: d.id ? Number(d.id) : null, name: $('#r-name').value, rang: Number($('#r-rang').value), lohn: Number($('#r-lohn').value), limit: Number($('#r-limit').value), rechte, alles,
+            jobGrad: grad === undefined || grad === '' ? grad : Number(grad) });
         toast(r.meldung, r.ok ? 'ok' : 'fehler');
         if (r.ok) { blattZu(); await zeichnen(); }
         return;

@@ -19,6 +19,25 @@ function IsMechanicOnDuty()
     return j and j.name == Config.Job and j.onduty
 end
 
+-- Betreiber (ds_firmen, Phase 6b): Werkstätten können einer Firma gehören. Nur für die Anzeige – der Server prüft selbst.
+local function betriebKey(w) return ('%s:%s'):format(Config.Job, w.id) end
+local function betreiber(w) return (GlobalState.ds_betriebe or {})[betriebKey(w)] end
+
+---Gehört die Werkstatt meinem Arbeitgeber im Dienst? (Firmendienst: nur diese; sonst nur Staatswerkstätten)
+local function meineWerkstatt(w)
+    if betreiber(w) then return LocalPlayer.state.ds_betrieb == betriebKey(w) end
+    return LocalPlayer.state.ds_betrieb == nil
+end
+
+---Darf ich hier einstempeln? (Firmenwerkstatt: Firmenmitglied mit Recht; Staatswerkstatt: Qbox-Job)
+local function darfStempeln(w)
+    if betreiber(w) then
+        for _, k in ipairs(LocalPlayer.state.ds_betriebe or {}) do if k == betriebKey(w) then return true end end
+        return false
+    end
+    return isEmployee() and LocalPlayer.state.ds_betrieb == nil
+end
+
 local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
 local function wNotify(msg, kind) Notify(msg, kind, 'Werkstatt') end
 
@@ -72,25 +91,27 @@ CreateThread(function() Wait(2000) updateRadial() end)
 -- Stempeluhr, Lager, Fahrzeuge
 ---------------------------------------------------------------------------
 
-local function openStempeluhr()
+local function openStempeluhr(w)
     local j = job()
+    local b = betreiber(w)
+    local imDienst = b and LocalPlayer.state.ds_betrieb == betriebKey(w) or (not b and j.name == Config.Job and j.onduty)
     local options = {
-        { title = j.onduty and 'Dienst beenden' or 'Dienst beginnen', icon = j.onduty and 'right-from-bracket' or 'right-to-bracket', onSelect = function()
+        { title = imDienst and 'Dienst beenden' or 'Dienst beginnen', icon = imDienst and 'right-from-bracket' or 'right-to-bracket',
+          description = b and ('Betrieb von „%s“'):format(b.name) or nil, onSelect = function()
             local ok, msg = lib.callback.await('ds_mechaniker:server:dienst', false)
             wNotify(msg, ok and 'success' or 'error')
         end },
     }
-    if j.onduty then
+    if imDienst then
         options[#options + 1] = { title = 'Werkstatt-Tablet', description = ('Aufträge, Diagnose, Teile bestellen, Lager – auch mit [%s]'):format(Config.Tablet.taste),
             icon = 'tablet-screen-button', onSelect = function() OpenWerkstattTablet() end }
     end
-    if j.isboss then
+    if j.isboss and j.name == Config.Job and not b then
         options[#options + 1] = { title = 'Verwaltung (Mitarbeiter, Ränge, Firmenkonto)', icon = 'briefcase', onSelect = function()
             exports.qbx_management:OpenBossMenu('job')
         end }
     end
-    local w = Config.WerkstattAm(GetEntityCoords(cache.ped), 'stempeluhr', 5.0)
-    lib.registerContext({ id = 'ds_mech_stempeluhr', title = w and w.label or Config.Firma, options = options })
+    lib.registerContext({ id = 'ds_mech_stempeluhr', title = b and ('%s · %s'):format(w.label, b.name) or w.label, options = options })
     lib.showContext('ds_mech_stempeluhr')
 end
 
@@ -131,12 +152,13 @@ end
 
 for _, w in ipairs(Config.Werkstaetten) do
     addBlip(w.coords, w.blip.sprite, w.blip.color, w.label)
-    interactionPoint(w.stempeluhr, 'Stempeluhr', 'clock', isEmployee, openStempeluhr)
-    interactionPoint(w.lager, 'Werkstatt-Lager', 'boxes-stacked', IsMechanicOnDuty, function()
+    local imDienstHier = function() return IsMechanicOnDuty() and meineWerkstatt(w) end
+    interactionPoint(w.stempeluhr, 'Stempeluhr', 'clock', function() return darfStempeln(w) or imDienstHier() end, function() openStempeluhr(w) end)
+    interactionPoint(w.lager, 'Werkstatt-Lager', 'boxes-stacked', imDienstHier, function()
         exports.ox_inventory:openInventory('stash', Config.LagerId(w))
     end)
-    interactionPoint(w.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', IsMechanicOnDuty, openFahrzeuge)
-    interactionPoint(w.spind, 'Umkleide & Spind', 'shirt', isEmployee, function() openSpind(w) end)
+    interactionPoint(w.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', imDienstHier, openFahrzeuge)
+    interactionPoint(w.spind, 'Umkleide & Spind', 'shirt', function() return darfStempeln(w) or imDienstHier() end, function() openSpind(w) end)
 end
 
 ---------------------------------------------------------------------------

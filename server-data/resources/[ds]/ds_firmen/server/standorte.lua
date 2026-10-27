@@ -24,9 +24,9 @@ function Standorte.frei(s)
     return true
 end
 
----Wochenpacht aller Flächen einer Firma
+---Wochenpacht aller Flächen und übernommenen Betriebe einer Firma
 function Standorte.pacht(f)
-    local n = 0
+    local n = Betriebe.pacht(f)
     for _, s in ipairs(F.standorteVon(f)) do n = n + (s.pacht or 0) end
     return n
 end

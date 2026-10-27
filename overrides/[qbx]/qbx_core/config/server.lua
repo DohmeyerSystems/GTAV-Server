@@ -137,6 +137,8 @@ return {
     ---@param player Player Player object
     ---@param payment number Payment amount
     sendPaycheck = function (player, payment)
+        -- [ds_firmen] Personal im übernommenen Betrieb (Job auf Zeit) bekommt den Lohn von seiner Firma, nicht vom Staat
+        if GetResourceState('ds_firmen') == 'started' and exports.ds_firmen:BetriebsDienst(player.PlayerData.source) then return end
         player.Functions.AddMoney('bank', payment)
         Notify(player.PlayerData.source, locale('info.received_paycheck', payment))
         TriggerEvent('qbx_core:server:onPaycheck', player.PlayerData.source, payment)

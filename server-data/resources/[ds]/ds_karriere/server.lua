@@ -116,6 +116,11 @@ AddEventHandler('onResourceStop', function(res) if res == GetCurrentResourceName
 -- Dienstzeit und Aufgaben
 ---------------------------------------------------------------------------
 
+---Firmenpersonal in einem übernommenen Betrieb (ds_firmen, Job auf Zeit): Ränge bestimmt die Firma, keine Laufbahn
+local function imFirmenbetrieb(src)
+    return GetResourceState('ds_firmen') == 'started' and exports.ds_firmen:BetriebsDienst(src) ~= nil
+end
+
 CreateThread(function()
     local tick = 0
     while true do
@@ -124,7 +129,7 @@ CreateThread(function()
         for _, id in ipairs(GetPlayers()) do
             local p = getPlayer(tonumber(id))
             local job = p and p.PlayerData.job
-            if job and job.onduty and Config.Laufbahnen[job.name] then
+            if job and job.onduty and Config.Laufbahnen[job.name] and not imFirmenbetrieb(tonumber(id)) then
                 local a = akte(p.PlayerData.citizenid, job.name)
                 a.minuten = a.minuten + 1
                 a.dirty = true
@@ -138,7 +143,7 @@ end)
 exports('Aufgabe', function(src, key, anzahl)
     local p = getPlayer(src)
     local job = p and p.PlayerData.job
-    if not job or not job.onduty or not Config.Laufbahnen[job.name] then return end
+    if not job or not job.onduty or not Config.Laufbahnen[job.name] or imFirmenbetrieb(src) then return end
     local a = akte(p.PlayerData.citizenid, job.name)
     a.aufgaben[key] = (a.aufgaben[key] or 0) + (anzahl or 1)
     a.dirty = true

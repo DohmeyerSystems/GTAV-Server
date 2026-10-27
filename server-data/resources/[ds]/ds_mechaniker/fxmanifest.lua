@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'ds_mechaniker'
 description 'Mechaniker: Werkstatt-Tablet, Bauteile mit Verschleiß, Reparatur in echten Arbeitsschritten, Teilebestellung, Abschleppen, Pannenhilfe, NPC-Notdienst'
-version '1.1.0'
+version '1.2.0'
 
 shared_scripts {
     '@ox_lib/init.lua',

@@ -126,9 +126,10 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 |---|---|---|
 | **E** am Gewerbeamt (Rathaus) | Firma gründen (Assistent) · Business-Center (Büro-PC für die eigenen Firmen) | ds_firmen |
 | **E** am Tresen | Einkaufen (Kunden) · Kassieren, Regal einräumen (Personal) | ds_firmen |
-| **E** am Büro-PC / `/firma` | Firmen-Oberfläche: am Büro-PC alles (Lager, Einkauf, Finanzen, Angebote, Rechnungen, Personal, Rollen, Standorte, Fuhrpark, Profil, Verkauf …), sonst Tablet (Übersicht, Service/Küche, Logistik, Kasse, eigene Aufträge, Kunden, Lagerbestand, Rechnung vor Ort, Dienst) | ds_firmen |
+| **E** am Büro-PC / `/firma` | Firmen-Oberfläche: am Büro-PC alles (Lager, Einkauf, Finanzen, Angebote, Rechnungen, Personal, Rollen, Standorte, Betriebe, Fuhrpark, Profil, Verkauf …), sonst Tablet (Übersicht, Service/Küche, Logistik, Kasse, eigene Aufträge, Kunden, Lagerbestand, Rechnung vor Ort, Dienst) | ds_firmen |
 | **F4** | Ohne Job-Modul: Firmen-Tablet · mit Job-Modul: Dienst-Tablet, darin „Meine Firma“ | ds_diensttablet · ds_firmen |
 | **E** am Lager / Arbeitsplatz | Lager öffnen · Rezepte herstellen (im Dienst) | ds_firmen |
+| **E** an der Stempeluhr einer übernommenen LS Customs | Dienst für die eigene Firma beginnen/beenden (Werkstatt-Job auf Zeit, Rang aus der Rolle) | ds_mechaniker · ds_firmen |
 | `/firmenadmin` | Team: Standorte anlegen, Punkte setzen, Firmen entziehen | ds_firmen |
 | `/firmenabgleich` | Team: Firmenkonten mit dem Journal abgleichen (Bewegungen außerhalb des Büro-PCs) | ds_firmen |
 

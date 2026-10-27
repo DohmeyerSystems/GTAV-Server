@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'ds_karriere'
 description 'Jobs & Karriere: Bewerbung (Tablet + vor Ort), Ausbildung, Theorie-/Praxisprüfungen, Beförderungen nach Dienstzeit und Leistung'
-version '1.0.0'
+version '1.0.1'
 
 shared_scripts {
     '@ox_lib/init.lua',

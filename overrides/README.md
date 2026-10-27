@@ -87,3 +87,5 @@ Regeln:
 | `[ox]/ox_inventory/data/shops.lua` | YouTool verkauft das Funkgerät (`radio`, 150 $) und das Crew-Tablet (`crew_tablet`, 450 $) | Jedermannfunk (`ds_funk`), Gang-Verwaltung (`ds_gangs`) |
 | `[ox]/ox_inventory/data/items.lua` | Item `crew_tablet`: „Tablet“, 600 g, öffnet das Crew-Tablet (export `ds_gangs.tablet`) | `ds_gangs` |
 | `[ox]/ox_inventory/data/items.lua` | Item `frachtkiste` (versiegelte Kiste, Server-Export `ds_firmen.frachtkiste` zum Aufbrechen) | Logistik zwischen Firmen (`ds_firmen`) |
+| `[qbx]/qbx_core/config/server.lua` (`sendPaycheck`) | Kein Staats-Gehalt für Personal im übernommenen Betrieb (`exports.ds_firmen:BetriebsDienst`) – den Lohn zahlt die Firma | Firmen 2.0 Phase 6b (LS Customs als Spielerfirma), sonst doppelter Lohn |
+| `[qbx]/qbx_customs/server/main.lua` | Tuningteile bezahlt `exports.ds_mechaniker:TeileBezahlen` (Konto des Arbeitgebers: Stadt oder Firma); Tunen in einer Werkstatt eines anderen Betreibers gesperrt (`DarfHierArbeiten`) | Firmen 2.0 Phase 6b |

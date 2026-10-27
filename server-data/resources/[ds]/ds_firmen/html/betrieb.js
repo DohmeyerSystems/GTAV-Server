@@ -8,6 +8,7 @@ Object.assign(I, {
     lager: '<path d="M3 9 12 4l9 5v11H3z"/><path d="M7 20v-7h10v7M7 16h10"/>',
     einkauf: '<path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
     standorte: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    betriebe: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
     fuhrpark: '<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 11h10"/><circle cx="7.5" cy="16" r="1.4"/><circle cx="16.5" cy="16" r="1.4"/>',
 });
 
@@ -180,6 +181,24 @@ async function vStandorte() {
         <div class="hint">Rückgabe nur mit leerem Lager und Regal; die Stadt zahlt ${Math.round(d.rueckkauf * 100)} % des Kaufpreises zurück. Jede Fläche hat eigenes Lager, Regal und Firmenparkplatz; Preise gelten für alle Flächen.</div>`;
 }
 
+// ---------------------------------------------------------------- Betriebe (Phase 6b): Werkstätten der Stadt übernehmen
+async function vBetriebe() {
+    const r = await api('betriebe.liste');
+    if (!r.ok) return `<div class="lade">${esc(r.meldung)}</div>`;
+    const d = r.daten;
+    const l = liste(d.betriebe);
+    const voll = d.eigene >= d.max;
+    return `<div class="zeile"><span class="hint" style="flex:1">${d.eigene} von ${d.max} Betrieben · Personal mit dem Recht „In übernommenen Werkstätten arbeiten“ stempelt an der Stempeluhr vor Ort ein
+            und bekommt für die Dauer des Dienstes den Werkstatt-Job (Rang je Rolle unter „Rollen“).</span><span class="hint">Firmenkonto <b class="mono">${geld(d.konto)}</b></span></div>
+        <div class="grid g2">${l.map((b) => `<div class="card"><div class="card-kopf"><h2>${esc(b.label)}</h2>${b.eigen ? chip('eigener Betrieb', 'akzent') : b.betreiber ? chip(`geführt von ${b.betreiber}`) : chip('Stadt', 'gut')}</div>
+            <div class="hint">Übernahme ${geld(b.preis)} · Pacht ${geld(b.pacht)}/Woche${b.eigen ? ` · seit ${datum(b.seit)} · ${b.imDienst} im Dienst` : ''}</div>
+            <div class="hint">Lagerbestand, Werkzeug und Spinde gehören zum Betrieb und gehen mit. Reparaturen, Teile, Tuning und Rechnungen laufen über euer Firmenkonto.</div>
+            <div class="zeile"><button class="ghost klein" data-wegpunkt="${b.coords.x}|${b.coords.y}">Auf der Karte</button>
+                ${d.darf && b.eigen ? `<button class="danger klein" data-be-rueckgabe="${esc(b.key)}" data-name="${esc(b.label)}" data-preis="${b.rueckkauf}">An die Stadt zurückgeben</button>` : ''}
+                ${d.darf && !b.betreiber && b.passt ? `<button class="primary klein" data-be-kaufen="${esc(b.key)}" data-name="${esc(b.label)}" data-preis="${b.preis}" data-pacht="${b.pacht}" ${voll ? 'disabled' : ''}>Übernehmen</button>` : ''}</div></div>`).join('')}</div>
+        ${d.darf ? '' : '<div class="hint">Übernehmen und zurückgeben darf nur, wer das Recht „Betriebe der Stadt übernehmen“ hat.</div>'}`;
+}
+
 // ---------------------------------------------------------------- Fuhrpark
 const ZUSTAND = { 0: ['unterwegs', 'akzent'], 1: ['in der Garage', 'gut'], 2: ['Abschlepphof', 'bad'] };
 async function vFuhrpark() {
@@ -289,6 +308,15 @@ document.addEventListener('click', async (e) => {
     if (d.stRueckgabe) {
         if (!(await frage(`${d.name} zurückgeben?`, `Lager und Regal müssen leer sein. Die Stadt zahlt ${geld(d.preis)} aufs Firmenkonto.`, 'Zurückgeben', true))) return;
         return ausfuehren('standorte.rueckgabe', { standort: Number(d.stRueckgabe), key: schluessel() });
+    }
+    // Betriebe
+    if (d.beKaufen) {
+        if (!(await frage(`${d.name} übernehmen?`, `${geld(d.preis)} vom Firmenkonto an die Stadt (zählt in dein Tageslimit), danach ${geld(d.pacht)} Pacht pro Woche.`, 'Übernehmen'))) return;
+        return ausfuehren('betriebe.kaufen', { betrieb: d.beKaufen, key: schluessel() });
+    }
+    if (d.beRueckgabe) {
+        if (!(await frage(`${d.name} zurückgeben?`, `Alle, die dort Dienst haben, werden ausgestempelt. Die Stadt zahlt ${geld(d.preis)} aufs Firmenkonto; Lager und Werkzeug bleiben im Betrieb.`, 'Zurückgeben', true))) return;
+        return ausfuehren('betriebe.rueckgabe', { betrieb: d.beRueckgabe, key: schluessel() });
     }
     // Fuhrpark
     if (d.fpSchluessel) return ausfuehren('fuhrpark.schluessel', { fahrzeug: Number(d.fpSchluessel) }, false);

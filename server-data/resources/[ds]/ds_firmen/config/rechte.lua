@@ -57,8 +57,12 @@ Config.RechteKatalog = {
         { key = 'logistik.disponieren', label = 'Frachtaufträge annehmen, ablehnen und Fahrern zuweisen' },
         { key = 'logistik.fahren', label = 'Fracht abholen und zustellen' },
     } },
+    { gruppe = 'Werkstatt', rechte = {
+        { key = 'werkstatt.arbeiten', label = 'In übernommenen Werkstätten arbeiten (Dienst an der Stempeluhr)' },
+    } },
     { gruppe = 'Betrieb', rechte = {
         { key = 'standorte.verwalten', label = 'Filialen kaufen und zurückgeben' },
+        { key = 'betriebe.verwalten', label = 'Betriebe der Stadt übernehmen und zurückgeben (z. B. LS Customs)' },
         { key = 'fuhrpark.nutzen', label = 'Firmenfahrzeuge nutzen (Schlüssel beim Ausparken)' },
         { key = 'fuhrpark.verwalten', label = 'Fuhrpark verwalten (kaufen, zuweisen, Schlüssel)' },
     } },
@@ -99,6 +103,11 @@ Config.RechteErgaenzung = {
         ['fuhrpark.nutzen'] = { 'logistik.fahren' },
         ['personal.einstellen'] = { 'logistik.disponieren' },
     },
+    -- Migration 13 (Phase 6b): Betriebsübernahme
+    [13] = {
+        ['standorte.verwalten'] = { 'betriebe.verwalten' },
+        ['produktion.herstellen'] = { 'werkstatt.arbeiten' },
+    },
 }
 
 -- Rollen, mit denen neue Firmen starten (rang: höher = höher gestellt). Danach frei änderbar.
@@ -122,6 +131,17 @@ Config.RollenVorlagen = {
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
             'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten', 'logistik.fahren', 'logistik.disponieren' } },
         { rang = 3, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
+    },
+    -- Kfz-Werkstatt: grad = Qbox-Rang im übernommenen Betrieb (config/betriebe.lua, höchstens Meister/in)
+    werkstatt = {
+        { rang = 1, name = 'Auszubildende/r', lohn = 110, grad = 0, rechte = { 'werkstatt.arbeiten', 'lager.ansehen', 'kunden.ansehen', 'auftraege.bearbeiten' } },
+        { rang = 2, name = 'Mechaniker/in', lohn = 150, grad = 1, rechte = { 'werkstatt.arbeiten', 'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'kunden.ansehen',
+            'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'kasse.kassieren' } },
+        { rang = 3, name = 'Meister/in', lohn = 190, grad = 3, limit = 3000, rechte = { 'werkstatt.arbeiten', 'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'lager.inventur',
+            'einkauf.bestellen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'auftraege.ansehen', 'auftraege.erstellen', 'auftraege.zuweisen',
+            'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'fuhrpark.verwalten',
+            'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen', 'finanzen.einzahlen', 'kasse.kassieren' } },
+        { rang = 4, name = 'Werkstattleitung', lohn = 220, alles = true, rechte = {} },
     },
 }
 

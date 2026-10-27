@@ -10,7 +10,7 @@ local INHABER = { name = 'Inhaber/in', rang = math.huge, alles = true, rechte = 
 
 local function rolleAusZeile(r)
     return { id = r.id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = RechteLib.bereinigen(F.dec(r.rechte) or {}, BEKANNT), alles = r.alles == 1 or r.alles == true,
-        limit = tonumber(r.limit_tag) or Config.LimitStandard }
+        limit = tonumber(r.limit_tag) or Config.LimitStandard, jobGrad = tonumber(r.job_grad) }
 end
 
 function Personal.laden()
@@ -75,9 +75,9 @@ function Personal.rollenAnlegen(f, vorlage)
     for _, r in ipairs(Config.RollenVorlagen[vorlage] or Config.RollenVorlagen.standard) do
         local rechte = RechteLib.bereinigen(r.rechte, BEKANNT)
         local limit = r.limit or Config.LimitStandard
-        local id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles, limit_tag) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            { f.id, r.rang, r.name, r.lohn, json.encode(rechte), r.alles and 1 or 0, limit })
-        F.rollen[f.id][id] = { id = id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = rechte, alles = r.alles == true, limit = limit }
+        local id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles, limit_tag, job_grad) VALUES (?, ?, ?, ?, ?, ?, ?, NULLIF(?, -1))',
+            { f.id, r.rang, r.name, r.lohn, json.encode(rechte), r.alles and 1 or 0, limit, r.grad or -1 })
+        F.rollen[f.id][id] = { id = id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = rechte, alles = r.alles == true, limit = limit, jobGrad = r.grad }
     end
 end
 
@@ -104,24 +104,28 @@ function Personal.rolleSpeichern(src, f, d)
     if not RechteLib.teilmenge(rechte, ich) then return false, 'Du kannst nur Rechte vergeben, die du selbst hast.' end
     local alles = d.alles == true
     if alles and not ich.inhaber then return false, '„Alle Rechte“ vergibt nur der Inhaber.' end
+    -- Rang im übernommenen Betrieb (z. B. Werkstatt): leer = automatisch aus den Rechten
+    local jobGrad = d.jobGrad ~= nil and d.jobGrad ~= '' and Validierung.zahl(d.jobGrad, 0, 9) or nil
+    if d.jobGrad ~= nil and d.jobGrad ~= '' and not jobGrad then return false, 'Ungültiger Rang im Betrieb.' end
     local id = tonumber(d.id)
     local alt = id and F.rollen[f.id] and F.rollen[f.id][id]
     if id and not alt then return false, 'NICHT_GEFUNDEN' end
     if alt and not unterMir(src, f, alt.rang) then return false, 'Nur Rollen unterhalb deiner eigenen.' end
     if alt then
-        MySQL.update.await('UPDATE ds_firmen_rollen SET name = ?, rang = ?, lohn = ?, rechte = ?, alles = ?, limit_tag = ? WHERE id = ? AND firma = ?',
-            { name, rang, lohn, json.encode(rechte), alles and 1 or 0, limit, id, f.id })
-        alt.name, alt.rang, alt.lohn, alt.rechte, alt.alles, alt.limit = name, rang, lohn, rechte, alles, limit
+        MySQL.update.await('UPDATE ds_firmen_rollen SET name = ?, rang = ?, lohn = ?, rechte = ?, alles = ?, limit_tag = ?, job_grad = NULLIF(?, -1) WHERE id = ? AND firma = ?',
+            { name, rang, lohn, json.encode(rechte), alles and 1 or 0, limit, jobGrad or -1, id, f.id })
+        alt.name, alt.rang, alt.lohn, alt.rechte, alt.alles, alt.limit, alt.jobGrad = name, rang, lohn, rechte, alles, limit, jobGrad
     else
         local n = 0
         for _ in pairs(F.rollen[f.id] or {}) do n = n + 1 end
         if n >= Config.MaxRollen then return false, ('Höchstens %d Rollen.'):format(Config.MaxRollen) end
-        id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles, limit_tag) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            { f.id, rang, name, lohn, json.encode(rechte), alles and 1 or 0, limit })
+        id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles, limit_tag, job_grad) VALUES (?, ?, ?, ?, ?, ?, ?, NULLIF(?, -1))',
+            { f.id, rang, name, lohn, json.encode(rechte), alles and 1 or 0, limit, jobGrad or -1 })
         F.rollen[f.id] = F.rollen[f.id] or {}
-        F.rollen[f.id][id] = { id = id, rang = rang, name = name, lohn = lohn, rechte = rechte, alles = alles, limit = limit }
+        F.rollen[f.id][id] = { id = id, rang = rang, name = name, lohn = lohn, rechte = rechte, alles = alles, limit = limit, jobGrad = jobGrad }
     end
-    Audit.log(f.id, src, alt and 'rolle.bearbeiten' or 'rolle.anlegen', { id = id, name = name, rang = rang, lohn = lohn, rechte = rechte, alles = alles, limit = limit })
+    Audit.log(f.id, src, alt and 'rolle.bearbeiten' or 'rolle.anlegen', { id = id, name = name, rang = rang, lohn = lohn, rechte = rechte, alles = alles, limit = limit, jobGrad = jobGrad })
+    Betriebe.rolleGeaendert(f)
     Finanzen.kontoZugriff(f)
     F.mitgliederSenden(f)
     return true, 'Rolle gespeichert.'
@@ -205,6 +209,7 @@ function Personal.entlassen(src, f, cid)
     F.indexSetzen(cid, f.id, false)
     local p = FW.srcVonCid(cid)
     if p then
+        if Betriebe.dienst[p] and Betriebe.dienst[p].firma == f.id then Betriebe.dienstBeenden(p) end
         if F.dienst[p] == f.id then F.dienst[p] = nil end
         F.meineSenden(p)
         if not selbst then FW.notify(p, ('Du wurdest bei „%s“ entlassen.'):format(f.name), 'warning') end
@@ -230,6 +235,7 @@ function Personal.rolleSetzen(src, f, cid, rolleId)
     FW.mail(cid, f.name, 'Neue Position', ('Hallo %s,\n\ndu bist bei „%s“ ab sofort %s.\n\n%s'):format(m.name, f.name, neu.name, f.name))
     Finanzen.kontoZugriff(f)
     Audit.log(f.id, src, 'personal.rolle', { cid = cid, name = m.name, von = alt and alt.name, zu = neu.name })
+    Betriebe.rolleGeaendert(f)
     return true, ('%s ist jetzt %s.'):format(m.name, neu.name)
 end
 
@@ -238,6 +244,12 @@ end
 ---------------------------------------------------------------------------
 
 function Personal.dienst(src, f)
+    -- Dienst in einem übernommenen Betrieb (Stempeluhr dort) endet auch hier, Job wird zurückgesetzt
+    local bd = Betriebe.dienst[src]
+    if bd then
+        Betriebe.dienstBeenden(src)
+        if bd.firma == f.id then return true, 'Dienst beendet.' end
+    end
     if F.dienst[src] == f.id then
         F.dienst[src] = nil
         F.meineSenden(src)
@@ -258,7 +270,7 @@ CreateThread(function()
             local r = f and F.rolle(src, f)
             if not r then
                 F.dienst[src] = nil
-            elseif F.typOf(f).garage ~= true and F.anFirmenstandort(src, f, Config.Lohn.dienstradius) == false then
+            elseif not Betriebe.dienst[src] and F.typOf(f).garage ~= true and F.anFirmenstandort(src, f, Config.Lohn.dienstradius) == false then
                 F.dienst[src] = nil
                 F.meineSenden(src)
                 FW.notify(src, ('Dienst bei „%s“ beendet – du warst nicht am Arbeitsplatz.'):format(f.name), 'warning')

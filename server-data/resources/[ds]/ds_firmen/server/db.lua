@@ -394,6 +394,38 @@ local MIGRATIONEN = {
             if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
         end
     end,
+    -- 13: Übernehmbare Job-Betriebe (Betreiber), Dienst mit Qbox-Job auf Zeit, Rang im Betrieb je Rolle; neue Rechte
+    function()
+        spalte('ds_firmen_rollen', 'job_grad', 'int(11) DEFAULT NULL')
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_betriebe` (
+                `betrieb` varchar(40) NOT NULL,
+                `firma` int(11) NOT NULL,
+                `preis` int(11) NOT NULL DEFAULT 0,
+                `seit` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`betrieb`),
+                KEY `firma` (`firma`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        -- Wer im Betrieb Dienst hat, bekommt den Qbox-Job auf Zeit; vorher_job stellt ihn nach Dienstende, Absturz oder Neustart wieder her
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_betriebsdienst` (
+                `citizenid` varchar(50) NOT NULL,
+                `betrieb` varchar(40) NOT NULL,
+                `firma` int(11) NOT NULL,
+                `job` varchar(50) NOT NULL,
+                `vorher_job` varchar(50) NOT NULL DEFAULT 'unemployed',
+                `beginn` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`citizenid`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        local bekannt = RechteLib.bekannt(Config.RechteKatalog)
+        for _, r in ipairs(MySQL.query.await('SELECT id, rechte FROM ds_firmen_rollen') or {}) do
+            local alt = dec(r.rechte) or {}
+            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung[13], bekannt)
+            if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
+        end
+    end,
 }
 
 function DB.start()

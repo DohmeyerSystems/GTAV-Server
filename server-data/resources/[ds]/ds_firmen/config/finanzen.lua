@@ -19,10 +19,12 @@ Config.Kategorien = {
     fahrzeug = { label = 'Fahrzeuge (Kauf)', guv = false },
     -- Phase 6
     trinkgeld = { label = 'Trinkgeld (an Personal)', guv = false },
+    -- Phase 6b
+    betrieb = { label = 'Betriebe (Übernahme/Rückgabe)', guv = false },
 }
 
 -- Diese Kategorien zählen ins Tageslimit einer Rolle (Inhaber: unbegrenzt)
-Config.LimitKategorien = { 'auszahlung', 'ueberweisung', 'eingangsrechnung', 'standort', 'fahrzeug' }
+Config.LimitKategorien = { 'auszahlung', 'ueberweisung', 'eingangsrechnung', 'standort', 'fahrzeug', 'betrieb' }
 
 Config.Finanzen = {
     journalSeite = 25,     -- Buchungen je Seite im Büro-PC

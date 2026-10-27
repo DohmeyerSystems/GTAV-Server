@@ -261,6 +261,23 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ox_inv
 - [ ] **Q11** Zweite Fracht abholen, Kiste im Inventar benutzen → Abfrage → Inhalt im Inventar, alle drei Firmen bekommen eine Meldung, Bestellung „verloren“.
 - [ ] **Q12** Frachtauftrag zurückziehen (vor Abholung) → Bestellung wieder offen, direkt liefern möglich.
 
+## R Firmen 2.0 Phase 6b (Werkstatt-Übernahme)
+
+Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, **Server neu starten** (`qbx:max_jobs_per_player` ist jetzt 2 – Convars greifen erst nach dem Neustart). Konsole: „Migration 13 ausgeführt“. Test-Charakter mit eigenem Job (z. B. `/setjob [ID] police 0`), nicht `mechanic`.
+
+- [ ] **R1** Gewerbeamt: Firma gründen, Branche „Kfz-Werkstatt“, ohne Gewerbefläche, Startkapital ≥ 200.000. Rollen-Vorlage: Auszubildende/r, Mechaniker/in, Meister/in, Werkstattleitung.
+- [ ] **R2** Büro-PC (Business-Center) → Betriebe → LS Customs Burton übernehmen → $180.000 vom Firmenkonto, Journal „Betriebe“, Karte „eigener Betrieb“. Standorte zeigt die Pacht inkl. $1.800.
+- [ ] **R3** Burton, Stempeluhr: „[E] Stempeluhr“ sichtbar (auch ohne Job), Titel „… · Firmenname“ → Dienst beginnen → Job Mechaniker, Rang „Meister/in“ (Inhaber), im Dienst; F4 öffnet das Werkstatt-Tablet, Kontostand = Firmenkonto.
+- [ ] **R4** Lager Burton öffnen geht. Nach Sandy fahren: Lager/Fahrzeuge dort nicht sichtbar; über ox_inventory erzwungen → „gehört einem anderen Betrieb“.
+- [ ] **R5** Großhandel: Teil kaufen → Firmenkonto belastet, Journal „Großhandel“ mit deinem Namen. Teilebestellung (Lieferung) → nur Burton als Ziel; Lieferung kommt im Lager Burton an.
+- [ ] **R6** Reparatur in der Halle Burton bis 100 %, Rechnung über das Tablet an dich selbst → Rechnung „Firmenname“, bezahlen → Journal „Rechnung bezahlt“ inkl. 10 % USt.
+- [ ] **R7** Tuning im LS-Customs-Menü in Burton → Teil vom Firmenkonto. In Sandy (Staat) Tuning-Menü: abgelehnt.
+- [ ] **R8** Nach 10 Min. Dienst: Lohn kommt von der Firma (Journal „Löhne“), **kein** Qbox-Gehalt „Paycheck“ zusätzlich.
+- [ ] **R9** Stempeluhr → Dienst beenden → wieder Polizei als Hauptjob, Job „mechanic“ weg (`/job`). Dasselbe über Büro-PC „Dienst beenden“ und Werkstatt-Tablet.
+- [ ] **R10** Im Dienst Verbindung trennen (F8 `quit`), neu einloggen → wieder Polizei, kein Mechaniker-Job. Dasselbe mit `restart ds_firmen` während des Dienstes.
+- [ ] **R11** Rollen → Rolle bearbeiten → „Rang in der übernommenen Werkstatt“ ändern, während jemand im Dienst ist → Rang ändert sich innerhalb ~20 s, Dienst läuft weiter. Recht „In übernommenen Werkstätten arbeiten“ entziehen → Dienst endet, Job zurück.
+- [ ] **R12** 👥 Staatsmechaniker (Qbox-Job `mechanic`) an der Stempeluhr Burton → abgelehnt; in Sandy wie bisher (Staatskonto, Karriere zählt). Betriebe → Burton zurückgeben → $90.000 zurück, Personal ausgestempelt, Burton wieder „Stadt“.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

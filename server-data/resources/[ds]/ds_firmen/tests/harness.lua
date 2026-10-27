@@ -35,6 +35,7 @@ function GetPlayers() local l = {} for id in pairs(SPIELER) do l[#l + 1] = tostr
 function GetPlayerPed(src) return src end
 function GetEntityCoords(ped) return POS[ped] or (ENTITY[ped] and ENTITY[ped].pos) or vec3(0, 0, 0) end
 function GetEntityHeading() return 0.0 end
+function TriggerEvent() end
 function TriggerClientEvent(name, src, data) EVENTS[#EVENTS + 1] = { name = name, src = src } end
 EVENT_HANDLERS = {}
 function AddEventHandler(name, fn) EVENT_HANDLERS[name] = fn return name end
@@ -44,6 +45,10 @@ function DoesEntityExist(e) return ENTITY[e] ~= nil end
 function RegisterNetEvent() end
 function print() end
 GlobalState = {}
+-- Statebags der Spieler (Player(src).state:set)
+PSTATE = {}
+local stateMeta = { __index = { set = function(st, k, v) rawset(st, k, v) end } }
+function Player(src) PSTATE[src] = PSTATE[src] or { state = setmetatable({}, stateMeta) } return PSTATE[src] end
 EVENTS = {}
 CALLBACKS = {}
 ZUSTIMMUNG = true
@@ -56,7 +61,8 @@ lib = {
 -- Spieler (Qbox)
 SPIELER, POS = {}, {}
 function spieler(src, cid, geld)
-    local p = { PlayerData = { source = src, citizenid = cid, charinfo = { firstname = 'Vorname' .. src, lastname = 'Nach' }, money = { bank = geld or 0, cash = 0 } } }
+    local p = { PlayerData = { source = src, citizenid = cid, charinfo = { firstname = 'Vorname' .. src, lastname = 'Nach' }, money = { bank = geld or 0, cash = 0 },
+        job = { name = 'unemployed', onduty = false, grade = { level = 0 } }, jobs = {} } }
     p.Functions = {
         GetMoney = function(art) return p.PlayerData.money[art] or 0 end,
         RemoveMoney = function(art, b) if (p.PlayerData.money[art] or 0) < b then return false end p.PlayerData.money[art] = p.PlayerData.money[art] - b return true end,
@@ -76,7 +82,37 @@ local bank = {
     CreateJobAccount = function(_, j) if BANK_KAPUTT then error('Bank kaputt') end KONTEN[j.name] = KONTEN[j.name] or 0 return {} end,
     addAccountMember = function() end, removeAccountMember = function() end,
 }
+-- Qbox-Jobs (mehrere Jobs, Primärjob, Dienst); OFFLINE = ausgeloggte Charaktere
+OFFLINE, MAX_JOBS = {}, 2
+local function perCid(cid)
+    for _, p in pairs(SPIELER) do if p.PlayerData.citizenid == cid then return p end end
+    return OFFLINE[cid]
+end
 local qbx = {
+    AddPlayerToJob = function(_, cid, job, grad)
+        local p = perCid(cid)
+        if not p then return false, { code = 'player_not_found' } end
+        local n = 0
+        for _ in pairs(p.PlayerData.jobs) do n = n + 1 end
+        if n >= MAX_JOBS and not p.PlayerData.jobs[job] then return false, { code = 'max_jobs' } end
+        p.PlayerData.jobs[job] = grad
+        if p.PlayerData.job.name == job then p.PlayerData.job = { name = job, onduty = false, grade = { level = grad } } end
+        return true
+    end,
+    SetPlayerPrimaryJob = function(_, cid, job)
+        local p = perCid(cid)
+        if not p or (job ~= 'unemployed' and p.PlayerData.jobs[job] == nil) then return false end
+        p.PlayerData.job = { name = job, onduty = false, grade = { level = p.PlayerData.jobs[job] or 0 } }
+        return true
+    end,
+    RemovePlayerFromJob = function(_, cid, job)
+        local p = perCid(cid)
+        if not p then return false end
+        p.PlayerData.jobs[job] = nil
+        if p.PlayerData.job.name == job then p.PlayerData.job = { name = 'unemployed', onduty = false, grade = { level = 0 } } end
+        return true
+    end,
+    SetJobDuty = function(_, src, an) if SPIELER[src] then SPIELER[src].PlayerData.job.onduty = an == true end end,
     GetPlayer = function(_, src) return SPIELER[src] end,
     GetPlayerByCitizenId = function(_, cid) for _, p in pairs(SPIELER) do if p.PlayerData.citizenid == cid then return p end end end,
     AddMoney = function(_, wer, art, b)
@@ -166,6 +202,7 @@ DB_FIRMEN, DB_NEXT = {}, 100
 BUCHUNGEN, KONTAKTE, AUFTRAEGE = {}, {}, {}
 ARTIKEL, LAGERJOURNAL, BESTELLUNGEN, FZ = {}, {}, {}, {}
 BONS, FRACHT = {}, {}
+BETRIEBE_DB, BDIENST_DB = {}, {}
 -- generisches UPDATE … SET a = ?, b = ? WHERE id = ? AND status = ? für Tabellen mit Statusmaschine
 local function setzeMitStatus(t, sql, p)
     local felder = {}
@@ -196,6 +233,8 @@ MySQL = {
             KONTAKTE[DB_NEXT] = { id = DB_NEXT, firma = p[1], typ = p[2], ref = p[3], name = p[4], telefon = p[5], status = 'aktiv' }
             return DB_NEXT
         end
+        if sql:find('INSERT INTO ds_firmen_betriebe ') then BETRIEBE_DB[p[1]] = { betrieb = p[1], firma = p[2], preis = p[3], seit = os.time() } return 1 end
+        if sql:find('INSERT INTO ds_firmen_betriebsdienst') then BDIENST_DB[p[1]] = { citizenid = p[1], betrieb = p[2], firma = p[3], job = p[4], vorher_job = p[5] } return 1 end
         if sql:find('INSERT INTO ds_firmen_artikel') then ARTIKEL[p[1] .. ':' .. p[2]] = { firma = p[1], item = p[2], vk = p[3], b2b = p[4], ek = p[5], mindest = p[6] } return 1 end
         if sql:find('INSERT INTO ds_firmen_lagerjournal') then
             DB_NEXT = DB_NEXT + 1
@@ -236,6 +275,10 @@ MySQL = {
     end },
     query = { await = function(sql, p)
         if sql:find('DELETE FROM ds_firmen WHERE id') then DB_FIRMEN[p[1]] = nil end
+        if sql:find('DELETE FROM ds_firmen_betriebsdienst') then BDIENST_DB[p[1]] = nil return {} end
+        if sql:find('DELETE FROM ds_firmen_betriebe ') then BETRIEBE_DB[p[1]] = nil return {} end
+        if sql:find('FROM ds_firmen_betriebe$') or sql:find('FROM ds_firmen_betriebe ') then local l = {} for _, r in pairs(BETRIEBE_DB) do l[#l + 1] = r end return l end
+        if sql:find('FROM ds_firmen_betriebsdienst') then local l = {} for _, r in pairs(BDIENST_DB) do l[#l + 1] = r end return l end
         if sql:find('SELECT DISTINCT firma FROM ds_firmen_buchungen') then
             local set, l = {}, {}
             for _, b in pairs(BUCHUNGEN) do if not set[b.firma] then set[b.firma] = true l[#l + 1] = { firma = b.firma } end end
@@ -293,6 +336,7 @@ MySQL = {
         return 1
     end },
     scalar = { await = function(sql, p)
+        if sql:find('SELECT vorher_job FROM ds_firmen_betriebsdienst') then return BDIENST_DB[p[1]] and BDIENST_DB[p[1]].vorher_job end
         if sql:find('name_norm = %?') then for _, r in pairs(DB_FIRMEN) do if r.name_norm == p[1] then return 1 end end return 0 end
         if sql:find('FROM ds_firmen_buchungen WHERE schluessel') then return #rows(BUCHUNGEN, function(b) return b.schluessel == p[1] end) end
         if sql:find('SUM%(CASE WHEN richtung') then return journalSaldo(p[1]) end
@@ -313,6 +357,7 @@ MySQL = {
         return 0
     end },
     single = { await = function(sql, p)
+        if sql:find('FROM ds_firmen_betriebsdienst WHERE citizenid') then return BDIENST_DB[p[1]] end
         if sql:find('FROM ds_firmen_kontakte WHERE id') then local k = KONTAKTE[p[1]] return k and k.firma == p[2] and k.status == 'aktiv' and k or nil end
         if sql:find('FROM ds_firmen_kontakte WHERE firma') then for _, k in pairs(KONTAKTE) do if k.firma == p[1] and k.typ == p[2] and k.ref == p[3] then return k end end return nil end
         local function kopie(r) if not r then return nil end local c = {} for k, v in pairs(r) do c[k] = v end return c end

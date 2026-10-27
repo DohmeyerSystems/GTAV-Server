@@ -77,6 +77,16 @@ local function getBillingJob(player)
     return jobConfig, job
 end
 
+---Konto, für das der Spieler ausstellt: Job-Konto oder – im übernommenen Betrieb (ds_firmen) – das Firmenkonto
+---@return string konto, string label, integer? firma
+local function ausstellerKonto(src, job)
+    if GetResourceState('ds_firmen') == 'started' then
+        local ok, bd = pcall(function() return exports.ds_firmen:BetriebsDienst(src) end)
+        if ok and bd then return bd.konto, bd.name, bd.firma end
+    end
+    return job.name, job.label, nil
+end
+
 local function trimText(value, maxLength)
     if type(value) ~= 'string' then return nil end
     value = value:gsub('^%s+', ''):gsub('%s+$', ''):gsub('%s+', ' ')
@@ -114,14 +124,15 @@ lib.callback.register('ds_billing:server:create', function(src, targetId, data)
         return false, 'Der Empfänger hat zu viele offene Rechnungen.'
     end
 
+    local konto, kontoLabel, firma = ausstellerKonto(src, job)
     local id = MySQL.insert.await([[
-        INSERT INTO ds_rechnungen (typ, empfaenger, empfaenger_name, aussteller, aussteller_name, job, job_label, betrag, grund)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ]], { jobConfig.typ, recipient, charName(target), issuer.PlayerData.citizenid, charName(issuer), job.name, job.label, amount, reason })
+        INSERT INTO ds_rechnungen (typ, empfaenger, empfaenger_name, aussteller, aussteller_name, job, job_label, betrag, grund, firma)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, 0))
+    ]], { jobConfig.typ, recipient, charName(target), issuer.PlayerData.citizenid, charName(issuer), konto, kontoLabel, amount, reason, firma or 0 })
 
     local label = Config.Labels[jobConfig.typ]
-    notify(targetId, ('%s von %s über %s: %s\nBezahlen mit /%s'):format(label, job.label, formatMoney(amount), reason, Config.Command), 'warning')
-    mail(recipient, job.label, ('%s #%d über %s'):format(label, id, formatMoney(amount)),
+    notify(targetId, ('%s von %s über %s: %s\nBezahlen mit /%s'):format(label, kontoLabel, formatMoney(amount), reason, Config.Command), 'warning')
+    mail(recipient, kontoLabel, ('%s #%d über %s'):format(label, id, formatMoney(amount)),
         ('%s #%d\n\nBetrag: %s\nGrund: %s\nAusgestellt von: %s\n\nBezahlen mit /%s, im Tablet oder in der Rechnungen-App.'):format(label, id, formatMoney(amount), reason, charName(issuer), Config.Command))
     if jobConfig.typ == 'bussgeld' and amount >= 100 then if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'bussgeld') end end
     log('rechnung', ('%s #%d über %s ausgestellt (%s)'):format(label, id, formatMoney(amount), job.label), {
@@ -229,7 +240,7 @@ lib.callback.register('ds_billing:server:getIssued', function(src)
     return MySQL.query.await([[
         SELECT id, typ, empfaenger_name, aussteller, aussteller_name, betrag, grund, DATE_FORMAT(erstellt_am, '%d.%m.%Y %H:%i') AS datum
         FROM ds_rechnungen WHERE job = ? AND status = ? ORDER BY id DESC LIMIT 100
-    ]], { job.name, STATUS_OPEN }), player.PlayerData.citizenid, job.isboss == true
+    ]], { (ausstellerKonto(src, job)), STATUS_OPEN }), player.PlayerData.citizenid, job.isboss == true
 end)
 
 lib.callback.register('ds_billing:server:cancel', function(src, id)
@@ -239,7 +250,7 @@ lib.callback.register('ds_billing:server:cancel', function(src, id)
     if not id or not job then return false end
 
     local bill = MySQL.single.await('SELECT aussteller, job, empfaenger, typ FROM ds_rechnungen WHERE id = ? AND status = ?', { id, STATUS_OPEN })
-    if not bill or bill.job ~= job.name then return false end
+    if not bill or bill.job ~= (ausstellerKonto(src, job)) then return false end
     if bill.aussteller ~= player.PlayerData.citizenid and not job.isboss then return false end
 
     local changed = MySQL.update.await('UPDATE ds_rechnungen SET status = ?, erledigt_am = NOW(), erledigt_von = ? WHERE id = ? AND status = ?',

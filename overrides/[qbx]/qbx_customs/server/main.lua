@@ -38,7 +38,11 @@ local function allowedInZone(source, zone)
     local job = exports.qbx_core:GetPlayer(source)?.PlayerData?.job
     if not job or not job.onduty then return false end
     for _, name in ipairs(cfg.job) do
-        if job.name == name then return true end
+        if job.name == name then
+            -- [ds_firmen 6b] in einer Werkstatt, die einem anderen Arbeitgeber gehört, nicht tunen
+            if name == 'mechanic' and GetResourceState('ds_mechaniker') == 'started' then return exports.ds_mechaniker:DarfHierArbeiten(source) end
+            return true
+        end
     end
     return false
 end
@@ -62,12 +66,10 @@ lib.callback.register('qbx_customs:server:pay', function(source, mod, level)
     -- [ds_mechaniker] Mechaniker kaufen Tuningteile über das Firmenkonto und stellen dem Kunden eine Rechnung
     local job = exports.qbx_core:GetPlayer(source)?.PlayerData?.job?.name
     local price = getModPrice(mod, level)
-    if job == 'mechanic' and GetResourceState('Renewed-Banking') == 'started' then
+    if job == 'mechanic' and GetResourceState('ds_mechaniker') == 'started' then
+        -- [ds_firmen 6b] Konto des Arbeitgebers: Stadt (Job-Konto) oder Firma (Journal)
         if price <= 0 then return true end
-        if exports['Renewed-Banking']:removeAccountMoney(job, price) then
-            exports['Renewed-Banking']:handleTransaction(job, 'Tuningteile', price, ('Teil %s Stufe %s'):format(tostring(mod), tostring(level or '-')), 'Werkstatt', 'Teilelieferant', 'withdraw')
-            return true
-        end
+        if exports.ds_mechaniker:TeileBezahlen(source, price, ('Tuningteil %s Stufe %s'):format(tostring(mod), tostring(level or '-'))) then return true end
         exports.qbx_core:Notify(source, 'Das Firmenkonto reicht für dieses Teil nicht.', 'error')
         return false
     end

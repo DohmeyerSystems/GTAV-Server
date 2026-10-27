@@ -4,7 +4,8 @@
 --   gruendung     kosten = Gründungsgebühr (Staatskasse), startkapital = mind. Einzahlung aufs Firmenkonto bei Gründung
 --   rollen        Rollen-Vorlage (Config.RollenVorlagen)
 --   limits        mitarbeiter (ohne Inhaber), standorte (Gewerbeflächen insgesamt inkl. Hauptsitz)
---   module        Zusatzbereiche: 'gastro' (Speisekarte, Bons, Küche), 'logistik' (Frachtaufträge zwischen Firmen)
+--   module        Zusatzbereiche: 'gastro' (Speisekarte, Bons, Küche), 'logistik' (Frachtaufträge zwischen Firmen),
+--                 'werkstatt' (Betriebe der Stadt übernehmen: LS Customs, config/betriebe.lua)
 Config.Branchen = {}
 
 local function B(def)
@@ -37,6 +38,8 @@ B({ key = 'kurier', label = 'Kurierdienst', gruppe = 'Dienstleistungen', sitz = 
     beschreibung = 'Frachtaufträge anderer Firmen: Kisten abholen und zustellen.' })
 B({ key = 'spedition', label = 'Spedition / Logistik', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister', module = { 'logistik' },
     beschreibung = 'Warentransport zwischen Firmen mit dem eigenen Fuhrpark.' })
+B({ key = 'werkstatt', label = 'Kfz-Werkstatt', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'werkstatt', module = { 'werkstatt' },
+    beschreibung = 'Übernimmt eine Werkstatt der Stadt (LS Customs): Reparaturen, Tuning, Pannenhilfe, Teilelager – über das Firmenkonto.' })
 B({ key = 'sicherheit', label = 'Sicherheitsunternehmen', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
 B({ key = 'event', label = 'Eventmanagement', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
 B({ key = 'werbung', label = 'Werbe- und Medienagentur', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
