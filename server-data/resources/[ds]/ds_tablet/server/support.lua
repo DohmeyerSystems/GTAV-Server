@@ -106,9 +106,37 @@ end
 ---@param includeInternal boolean
 local function getMessages(reportId, includeInternal)
     return MySQL.query.await(([[
-        SELECT autor, autor_typ, intern, text, DATE_FORMAT(erstellt_am, '%%d.%%m. %%H:%%i') AS datum
+        SELECT autor, autor_typ, intern, text, DATE_FORMAT(erstellt_am, '%%d.%%m. %%H:%%i') AS datum,
+            UNIX_TIMESTAMP(erstellt_am) AS zeit
         FROM ds_report_nachrichten WHERE report_id = ? %s ORDER BY id ASC
     ]]):format(includeInternal and '' or 'AND intern = 0'), { reportId })
+end
+
+---Wer eine Aktion ausführt: Teammitglied im Spiel (src) oder externes System (z. B. Discord-Bot, ohne src)
+---@alias ReportActor { src?: number, name: string, license?: string }
+
+---@param src number
+---@return ReportActor
+local function actorFromSource(src)
+    return { src = src, name = GetPlayerName(src), license = getLicense(src) }
+end
+
+---Log mit Quelle; bei externen Akteuren steht der Name im Text
+local function logAs(actor, category, message, opts)
+    opts = opts or {}
+    if actor.src then
+        opts.source = actor.src
+    else
+        message = ('%s – %s'):format(message, actor.name)
+    end
+    log(category, message, opts)
+end
+
+-- Server-Events für andere Resources (z. B. aurelia_bridge → Discord):
+--   ds_tablet:server:reportCreated (id)
+--   ds_tablet:server:reportUpdated (id, was)   was = 'spieler' | 'uebernehmen' | 'antworten' | 'notiz' | 'erledigt'
+local function emitUpdated(id, what)
+    TriggerEvent('ds_tablet:server:reportUpdated', id, what)
 end
 
 ---Wird von main.lua für das Tablet genutzt
@@ -152,6 +180,7 @@ lib.callback.register('ds_tablet:server:sendReport', function(src, data)
     local staffOnline = notifyStaff(('Support #%d – %s'):format(id, category),
         ('[%d] %s: %s\n/reports zum Bearbeiten'):format(src, label, text:sub(1, 150)), 'warning')
     log('support', ('Neue Anfrage #%d (%s)'):format(id, category), { source = src, fields = { { name = 'Text', value = text } } })
+    TriggerEvent('ds_tablet:server:reportCreated', id)
     return true, staffOnline
 end)
 
@@ -191,6 +220,7 @@ lib.callback.register('ds_tablet:server:replyReport', function(src, id, text)
     else
         notifyStaff(('Support #%d'):format(id), msg, 'warning')
     end
+    emitUpdated(id, 'spieler')
     return true
 end)
 
@@ -221,48 +251,53 @@ end)
 
 local actions = {}
 
-function actions.uebernehmen(src, id, row)
-    local name = GetPlayerName(src)
+-- Alle Aktionen: actions[name](actor, id, row, text) -> boolean
+-- teleport/holen brauchen ein Teammitglied im Spiel (actor.src).
+
+function actions.uebernehmen(actor, id, row)
     MySQL.update.await('UPDATE ds_reports SET status = ?, bearbeiter = ?, bearbeiter_license = ? WHERE id = ?',
-        { STATUS_WORKING, name, getLicense(src), id })
+        { STATUS_WORKING, actor.name, actor.license, id })
     local owner = getReportOwner(row)
-    if owner then notify(owner, 'Support', ('%s kümmert sich um deine Anfrage #%d.'):format(name, id)) end
-    log('support', ('Anfrage #%d übernommen'):format(id), { source = src })
+    if owner then notify(owner, 'Support', ('%s kümmert sich um deine Anfrage #%d.'):format(actor.name, id)) end
+    logAs(actor, 'support', ('Anfrage #%d übernommen'):format(id))
     return true
 end
 
-function actions.antworten(src, id, row, text)
+function actions.antworten(actor, id, row, text)
     text = cleanText(text)
     if not text then return false end
-    addMessage(id, GetPlayerName(src), 'team', text, false)
+    addMessage(id, actor.name, 'team', text, false)
     if row.status == STATUS_OPEN then
         MySQL.update.await('UPDATE ds_reports SET status = ?, bearbeiter = ?, bearbeiter_license = ? WHERE id = ?',
-            { STATUS_WORKING, GetPlayerName(src), getLicense(src), id })
+            { STATUS_WORKING, actor.name, actor.license, id })
     end
     local owner = getReportOwner(row)
-    if owner then notify(owner, ('Support #%d – Antwort'):format(id), ('%s: %s\nVerlauf im Tablet (F6)'):format(GetPlayerName(src), text:sub(1, 200)), 'success') end
-    log('support', ('Antwort auf #%d'):format(id), { source = src, fields = { { name = 'Text', value = text } } })
+    if owner then notify(owner, ('Support #%d – Antwort'):format(id), ('%s: %s\nVerlauf im Tablet (F6)'):format(actor.name, text:sub(1, 200)), 'success') end
+    logAs(actor, 'support', ('Antwort auf #%d'):format(id), { fields = { { name = 'Text', value = text } } })
     return true
 end
 
-function actions.notiz(src, id, _, text)
+function actions.notiz(actor, id, _, text)
     text = cleanText(text)
     if not text then return false end
-    addMessage(id, GetPlayerName(src), 'team', text, true)
+    addMessage(id, actor.name, 'team', text, true)
     return true
 end
 
-function actions.erledigt(src, id, row)
+function actions.erledigt(actor, id, row)
     MySQL.update.await('UPDATE ds_reports SET status = ?, bearbeiter = ?, bearbeiter_license = ?, erledigt_am = NOW() WHERE id = ?',
-        { STATUS_DONE, GetPlayerName(src), getLicense(src), id })
+        { STATUS_DONE, actor.name, actor.license, id })
     local owner = getReportOwner(row)
     if owner then notify(owner, 'Support', ('Deine Anfrage #%d wurde abgeschlossen.'):format(id), 'success') end
-    log('support', ('Anfrage #%d abgeschlossen'):format(id), { source = src })
+    logAs(actor, 'support', ('Anfrage #%d abgeschlossen'):format(id))
     return true
 end
 
-function actions.teleport(src, _, row)
-    local owner = getReportOwner(row)
+local NEEDS_INGAME = { teleport = true, holen = true }
+
+function actions.teleport(actor, _, row)
+    local src = actor.src
+    local owner = src and getReportOwner(row)
     if not owner then return false end
     local coords = GetEntityCoords(GetPlayerPed(owner))
     exports.qbx_core:SetPlayerBucket(src, GetPlayerRoutingBucket(owner))
@@ -271,8 +306,9 @@ function actions.teleport(src, _, row)
     return true
 end
 
-function actions.holen(src, _, row)
-    local owner = getReportOwner(row)
+function actions.holen(actor, _, row)
+    local src = actor.src
+    local owner = src and getReportOwner(row)
     if not owner then return false end
     local coords = GetEntityCoords(GetPlayerPed(src))
     exports.qbx_core:SetPlayerBucket(owner, GetPlayerRoutingBucket(src))
@@ -290,7 +326,9 @@ lib.callback.register('ds_tablet:server:updateReport', function(src, id, action,
     local row = MySQL.single.await('SELECT id, citizenid, status FROM ds_reports WHERE id = ?', { id })
     if not row then return false end
     if row.status == STATUS_DONE and action ~= 'teleport' and action ~= 'holen' then return false end
-    return fn(src, id, row, text)
+    local ok = fn(actorFromSource(src), id, row, text)
+    if ok and not NEEDS_INGAME[action] then emitUpdated(id, action) end
+    return ok
 end)
 
 lib.addCommand('reports', {
@@ -369,24 +407,28 @@ exports('GetReports', function(filter)
     return rows
 end)
 
-exports('GetReportDetail', function(id)
+local function getReportDetail(id)
     id = tonumber(id)
     local row = id and MySQL.single.await([[
         SELECT id, citizenid, spieler, kategorie, text, status, bearbeiter,
-            DATE_FORMAT(erstellt_am, '%d.%m.%Y %H:%i') AS datum, DATE_FORMAT(erledigt_am, '%d.%m.%Y %H:%i') AS erledigt
+            DATE_FORMAT(erstellt_am, '%d.%m.%Y %H:%i') AS datum, DATE_FORMAT(erledigt_am, '%d.%m.%Y %H:%i') AS erledigt,
+            UNIX_TIMESTAMP(erstellt_am) AS erstellt
         FROM ds_reports WHERE id = ?
     ]], { id })
     if not row then return nil end
     row.source = getReportOwner(row)
     row.messages = getMessages(id, true)
     return row
-end)
+end
+exports('GetReportDetail', getReportDetail)
 
+---@param actor ReportActor
 ---@return boolean ok, string? fehler
-exports('ReportAction', function(src, id, action, text)
+local function runAction(actor, id, action, text)
     id = tonumber(id)
     local fn = actions[action]
     if not id or not fn then return false, 'Unbekannte Aktion.' end
+    if NEEDS_INGAME[action] and not actor.src then return false, 'Nur im Spiel möglich.' end
     local row = MySQL.single.await('SELECT id, citizenid, status FROM ds_reports WHERE id = ?', { id })
     if not row then return false, 'Ticket nicht gefunden.' end
     if row.status == STATUS_DONE and action ~= 'teleport' and action ~= 'holen' and action ~= 'notiz' then
@@ -395,9 +437,38 @@ exports('ReportAction', function(src, id, action, text)
     if (action == 'antworten' or action == 'notiz') and not cleanText(text) then
         return false, ('Bitte 2–%d Zeichen schreiben.'):format(MAX_TEXT)
     end
-    local ok = fn(src, id, row, text)
-    if not ok then return false, (action == 'teleport' or action == 'holen') and 'Spieler ist nicht online.' or 'Aktion fehlgeschlagen.' end
+    local ok = fn(actor, id, row, text)
+    if not ok then return false, NEEDS_INGAME[action] and 'Spieler ist nicht online.' or 'Aktion fehlgeschlagen.' end
+    if not NEEDS_INGAME[action] then emitUpdated(id, action) end
     return true
+end
+
+---Für ds_admin (Teammitglied im Spiel)
+---@return boolean ok, string? fehler
+exports('ReportAction', function(src, id, action, text)
+    return runAction(actorFromSource(src), id, action, text)
+end)
+
+---Für externe Systeme ohne Spieler (z. B. Discord-Bot über aurelia_bridge).
+---actor.name erscheint als Bearbeiter/Autor, actor.license (z. B. "discord:123…") gruppiert die /reportstats.
+---@param actor { name: string, license?: string }
+---@return boolean ok, string? fehler
+exports('ReportActionAs', function(actor, id, action, text)
+    if type(actor) ~= 'table' or type(actor.name) ~= 'string' then return false, 'Ungültiger Akteur.' end
+    local name = actor.name:gsub('[%c]', ' '):gsub('^%s+', ''):gsub('%s+$', ''):sub(1, 100)
+    if name == '' then return false, 'Ungültiger Akteur.' end
+    local license = type(actor.license) == 'string' and actor.license:sub(1, 80) or nil
+    return runAction({ name = name, license = license }, id, action, text)
+end)
+
+---Neue Tickets seit einer ID (aufsteigend, max. 20) und die aktuell höchste ID
+---@return table[] reports, integer maxId
+exports('GetReportsSince', function(afterId)
+    afterId = tonumber(afterId) or 0
+    local rows = MySQL.query.await('SELECT id FROM ds_reports WHERE id > ? ORDER BY id ASC LIMIT 20', { afterId }) or {}
+    local list = {}
+    for _, r in ipairs(rows) do list[#list + 1] = getReportDetail(r.id) end
+    return list, MySQL.scalar.await('SELECT COALESCE(MAX(id), 0) FROM ds_reports') or 0
 end)
 
 exports('GetStats', function()
