@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rollo Control</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="screen" class="d-none">
+        <div class="rollo-window">
+            <div class="bg-animation">
+                <div class="floating-orb orb-1"></div>
+                <div class="floating-orb orb-2"></div>
+                <div class="floating-orb orb-3"></div>
+            </div>
+            
+            <div class="window-titlebar">
+                <div class="window-controls">
+                    <button id="closeButton" class="window-btn close-btn">
+                        <span class="btn-icon">×</span>
+                    </button>
+                    <button id="minimizeButton" class="window-btn minimize-btn">
+                        <span class="btn-icon">–</span>
+                    </button>
+                    <button id="maximizeButton" class="window-btn maximize-btn">
+                        <span class="btn-icon">□</span>
+                    </button>
+                </div>
+                <div class="window-title">
+                    <h5 id="objectName">🏠 Rollo Control</h5>
+                    <div class="title-glow"></div>
+                </div>
+                <div class="spacer"></div>
+            </div>
+            
+            <div class="rollo-content">
+                <div class="rollo-visual">
+                    <div class="window-frame">
+                        <div class="frame-border"></div>
+                        <div class="rollo-blind" id="rolloBlinds">
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                            <div class="blind-slat"><div class="slat-highlight"></div></div>
+                        </div>
+                        <div class="rollo-bottom-rail">
+                            <div class="rail-grip"></div>
+                        </div>
+                        <div class="window-reflection"></div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="panel-header">
+                        <div class="panel-indicator"></div>
+                        <span class="panel-title">Controls</span>
+                    </div>
+                    
+                    <div class="control-buttons">
+                        <button class="control-btn up-btn" id="toggleButton">
+                            <div class="btn-bg-effect"></div>
+                            <span class="btn-icon">▲</span>
+                            <span class="btn-text">OPEN</span>
+                            <div class="btn-particles"></div>
+                        </button>
+                        
+                        <div class="position-indicator">
+                            <div class="position-track">
+                                <div class="position-fill" id="positionFill"></div>
+                                <div class="position-thumb" id="positionThumb">
+                                    <div class="thumb-glow"></div>
+                                </div>
+                                <div class="track-shine"></div>
+                            </div>
+                            <span class="position-label" id="positionLabel">0%</span>
+                        </div>
+                        
+                        <button class="control-btn down-btn" id="toggleButton2">
+                            <div class="btn-bg-effect"></div>
+                            <span class="btn-icon">▼</span>
+                            <span class="btn-text">CLOSE</span>
+                            <div class="btn-particles"></div>
+                        </button>
+                    </div>
+                    
+                    <div class="status-display">
+                        <div class="status-container">
+                            <div class="status-dot">
+                                <div class="status-pulse"></div>
+                            </div>
+                            <span class="status-text">READY</span>
+                        </div>
+                        <div class="connection-indicator">
+                            <div class="signal-bar"></div>
+                            <div class="signal-bar"></div>
+                            <div class="signal-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="window-edge-glow"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

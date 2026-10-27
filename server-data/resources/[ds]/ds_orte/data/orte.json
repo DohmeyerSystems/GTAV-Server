@@ -1,1 +1,54 @@
-{}
+{
+    "ds_interaktion:Config.Banks.3.coords": {
+        "x": 145.84,
+        "y": -1044.44,
+        "z": 29.37
+    },
+    "ds_vehicleshop:Config.Shop.blip.coords": {
+        "x": -34.96,
+        "y": -1097.79,
+        "z": 26.48
+    },
+    "ds_vehicleshop:Config.Shop.delivery": {
+        "w": 158.18,
+        "x": -51.32,
+        "y": -1095.83,
+        "z": 26.48
+    },
+    "ds_vehicleshop:Config.Shop.preview": {
+        "w": 158.18,
+        "x": -51.32,
+        "y": -1095.83,
+        "z": 26.48
+    },
+    "ds_vehicleshop:Config.Shop.previewCam": {
+        "x": -51.36,
+        "y": -1102.59,
+        "z": 26.51
+    },
+    "ds_vehicleshop:Config.Shop.salesman.coords": {
+        "boden": true,
+        "w": 157.46,
+        "x": -30.73,
+        "y": -1087.43,
+        "z": 25.65
+    },
+    "ds_vehicleshop:Config.Shop.testDrive": {
+        "w": 78.27,
+        "x": -61.07,
+        "y": -1111.61,
+        "z": 26.44
+    },
+    "ox_inventory:shops.Ammunation.2": {
+        "w": 356.76,
+        "x": 818.04,
+        "y": -2156.93,
+        "z": 28.93
+    },
+    "ox_inventory:shops.General.1": {
+        "w": 192.18,
+        "x": 29.16,
+        "y": -1340.44,
+        "z": 29.5
+    }
+}

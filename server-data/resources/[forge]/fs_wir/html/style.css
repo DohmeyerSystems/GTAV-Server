@@ -1,0 +1,897 @@
+/* 2025 Rollo Control UI - Premium Enhanced Version */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh; /* Geändert von 150vh auf 100vh */
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    overflow: hidden;
+    perspective: 1000px;
+}
+#screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+     transform: translate(-50%, -50%); /* Das ist die magische Zeile! */
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    scale: 0.9;
+    filter: blur(10px);
+}
+
+
+#screen:not(.d-none) {
+    opacity: 1;
+    visibility: visible;
+    scale: 1;
+    filter: blur(0px);
+}
+
+.rollo-window {
+    width: 450px; /* War 420px */
+    height: 690px; /* War 640px */
+    background: rgba(15, 15, 25, 0.95);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    box-shadow: 
+        0 32px 64px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    position: relative;
+    transform: translateZ(0);
+}
+
+/* Animierter Hintergrund */
+.bg-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.floating-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(1px);
+    opacity: 0.6;
+    animation: float 20s infinite linear;
+}
+
+.orb-1 {
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent 70%);
+    top: -60px;
+    left: -60px;
+    animation-delay: 0s;
+}
+
+.orb-2 {
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.25), transparent 70%);
+    top: 40%;
+    right: -40px;
+    animation-delay: -7s;
+}
+
+.orb-3 {
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.2), transparent 70%);
+    bottom: -50px;
+    left: 30%;
+    animation-delay: -14s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    25% { transform: translate(30px, -40px) rotate(90deg) scale(1.1); }
+    50% { transform: translate(-20px, -60px) rotate(180deg) scale(0.9); }
+    75% { transform: translate(-40px, 20px) rotate(270deg) scale(1.05); }
+}
+
+/* Glassmorphism Effekt */
+.rollo-window::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.3) 20%, 
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0.3) 80%, 
+        transparent 100%
+    );
+    z-index: 2;
+}
+
+.window-edge-glow {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, 
+        rgba(59, 130, 246, 0.1), 
+        rgba(139, 92, 246, 0.1), 
+        rgba(16, 185, 129, 0.1),
+        rgba(59, 130, 246, 0.1)
+    );
+    background-size: 300% 300%;
+    border-radius: 26px;
+    z-index: -1;
+    animation: edgeGlow 8s ease-in-out infinite;
+    opacity: 0.7;
+}
+
+@keyframes edgeGlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Titel-Leiste Verbessert */
+.window-titlebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    position: relative;
+    z-index: 3;
+    backdrop-filter: blur(10px);
+}
+
+.window-controls {
+    display: flex;
+    gap: 10px;
+    width: 140px;
+}
+
+.window-btn {
+    width: 16px;
+    height: 16px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0.8;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon {
+    font-size: 10px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.7);
+    position: relative;
+    z-index: 1;
+}
+
+.window-btn::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.window-btn:hover {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
+.window-btn:hover::before {
+    opacity: 1;
+}
+
+.close-btn { 
+    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.minimize-btn { 
+    background: linear-gradient(135deg, #ffd93d, #f4c430);
+    box-shadow: 0 4px 12px rgba(255, 217, 61, 0.3);
+}
+
+.maximize-btn { 
+    background: linear-gradient(135deg, #6bcf7f, #57ca85);
+    box-shadow: 0 4px 12px rgba(107, 207, 127, 0.3);
+}
+
+.window-title {
+    flex-grow: 1;
+    text-align: center;
+    position: relative;
+}
+
+#objectName {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    position: relative;
+    z-index: 1;
+}
+
+.title-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 40px;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+    border-radius: 20px;
+    animation: titleShimmer 3s ease-in-out infinite;
+}
+
+@keyframes titleShimmer {
+    0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scaleX(1); }
+    50% { opacity: 0.6; transform: translate(-50%, -50%) scaleX(1.2); }
+}
+
+.spacer {
+    width: 80px;
+}
+
+/* Rollo Inhalt Verbessert */
+.rollo-content {
+    padding: 30px;
+    height: calc(100% - 75px);
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Visuelle Rollo-Anzeige Verbessert */
+.rollo-visual {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.window-frame {
+    width: 180px;
+    height: 200px;
+    background: linear-gradient(145deg, 
+        rgba(45, 45, 60, 0.9), 
+        rgba(25, 25, 35, 0.95)
+    );
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+        inset 0 2px 6px rgba(255, 255, 255, 0.08),
+        0 8px 24px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+    transform: translateZ(0);
+}
+
+.frame-border {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+.window-reflection {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.05) 0%,
+        transparent 30%,
+        transparent 70%,
+        rgba(255, 255, 255, 0.03) 100%
+    );
+    pointer-events: none;
+}
+
+.rollo-blind {
+    position: absolute;
+    top: 0;
+    left: 12px;
+    right: 12px;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(0%);
+    z-index: 2;
+}
+
+.rollo-blind.open {
+    transform: translateY(-85%);
+}
+
+.rollo-blind.closed {
+    transform: translateY(0%);
+}
+
+.blind-slat {
+    height: 18px;
+    background: linear-gradient(180deg, 
+        rgba(250, 250, 255, 0.95) 0%,
+        rgba(230, 230, 245, 0.9) 30%,
+        rgba(210, 210, 235, 0.85) 70%,
+        rgba(190, 190, 225, 0.8) 100%
+    );
+    margin-bottom: 3px;
+    border-radius: 3px;
+    box-shadow: 
+        0 2px 4px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.slat-highlight {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.6), 
+        transparent
+    );
+}
+
+.blind-slat::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.08);
+    transform: translateY(-50%);
+}
+
+.rollo-bottom-rail {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    height: 12px;
+    background: linear-gradient(180deg, 
+        rgba(160, 160, 175, 0.95), 
+        rgba(120, 120, 135, 0.9)
+    );
+    border-radius: 6px;
+    box-shadow: 
+        0 3px 6px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.rail-grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 4px;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(0, 0, 0, 0.3), 
+        transparent
+    );
+    border-radius: 2px;
+}
+
+.rollo-blind.open ~ .rollo-bottom-rail {
+    transform: translateY(-170px);
+}
+
+/* Bedienfeld Verbessert */
+.control-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+}
+
+.control-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, 
+        rgba(255, 255, 255, 0.02), 
+        transparent 50%, 
+        rgba(255, 255, 255, 0.02)
+    );
+    pointer-events: none;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.panel-indicator {
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(45deg, #3b82f6, #6366f1);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+    animation: indicatorPulse 2s ease-in-out infinite;
+}
+
+@keyframes indicatorPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+.panel-title {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.control-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.control-btn {
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.8px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    color: white;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-bg-effect {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.15), 
+        transparent
+    );
+    transition: left 0.6s ease;
+    z-index: 0;
+}
+
+.btn-icon, .btn-text {
+    position: relative;
+    z-index: 2;
+}
+
+.btn-particles {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.control-btn:hover .btn-bg-effect {
+    left: 100%;
+}
+
+.control-btn:hover .btn-particles {
+    opacity: 1;
+    animation: particleFloat 0.6s ease-out;
+}
+
+@keyframes particleFloat {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -150%) scale(1.5); opacity: 0.8; }
+    100% { transform: translate(-50%, -200%) scale(0); opacity: 0; }
+}
+
+.up-btn {
+    background: linear-gradient(135deg, 
+        rgba(74, 222, 128, 0.9), 
+        rgba(34, 197, 94, 0.95)
+    );
+    box-shadow: 
+        0 6px 20px rgba(34, 197, 94, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.up-btn:hover {
+    background: linear-gradient(135deg, 
+        rgba(34, 197, 94, 0.95), 
+        rgba(22, 163, 74, 1)
+    );
+    transform: translateY(-3px);
+    box-shadow: 
+        0 12px 32px rgba(34, 197, 94, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.down-btn {
+    background: linear-gradient(135deg, 
+        rgba(248, 113, 113, 0.9), 
+        rgba(239, 68, 68, 0.95)
+    );
+    box-shadow: 
+        0 6px 20px rgba(239, 68, 68, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.down-btn:hover {
+    background: linear-gradient(135deg, 
+        rgba(239, 68, 68, 0.95), 
+        rgba(220, 38, 38, 1)
+    );
+    transform: translateY(-3px);
+    box-shadow: 
+        0 12px 32px rgba(239, 68, 68, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.control-btn:active {
+    transform: translateY(-1px);
+    transition: transform 0.1s ease;
+}
+
+/* Positions-Anzeige Verbessert */
+.position-indicator {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.position-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.track-shine {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.1), 
+        transparent
+    );
+    animation: trackShine 3s ease-in-out infinite;
+}
+
+@keyframes trackShine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.position-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        rgba(59, 130, 246, 0.8), 
+        rgba(99, 102, 241, 0.9)
+    );
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+}
+
+.position-thumb {
+    position: absolute;
+    top: -4px;
+    left: 0%;
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(135deg, 
+        rgba(59, 130, 246, 1), 
+        rgba(99, 102, 241, 1)
+    );
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 
+        0 4px 12px rgba(59, 130, 246, 0.5),
+        0 0 0 2px rgba(255, 255, 255, 0.2);
+    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.thumb-glow {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.4), transparent 60%);
+    border-radius: 50%;
+    animation: thumbGlow 2s ease-in-out infinite;
+}
+
+@keyframes thumbGlow {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+.position-label {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 40px;
+    text-align: right;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Status-Anzeige Verbessert */
+.status-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.status-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 
+        0 0 16px rgba(16, 185, 129, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    position: relative;
+    animation: statusPulse 2s ease-in-out infinite;
+}
+
+.status-pulse {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent 60%);
+    border-radius: 50%;
+    animation: pulseRing 2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+@keyframes pulseRing {
+    0% { transform: scale(0.8); opacity: 0.8; }
+    50% { transform: scale(1.2); opacity: 0.4; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+.status-text {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.connection-indicator {
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+}
+
+.signal-bar {
+    width: 3px;
+    background: linear-gradient(to top, rgba(59, 130, 246, 0.4), rgba(59, 130, 246, 0.8));
+    border-radius: 2px;
+    animation: signalStrength 1.5s ease-in-out infinite;
+}
+
+.signal-bar:nth-child(1) { height: 6px; animation-delay: 0s; }
+.signal-bar:nth-child(2) { height: 9px; animation-delay: 0.2s; }
+.signal-bar:nth-child(3) { height: 12px; animation-delay: 0.4s; }
+
+@keyframes signalStrength {
+    0%, 100% { opacity: 0.4; transform: scaleY(0.8); }
+    50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* Utility Klassen */
+.d-none {
+    display: none !important;
+}
+
+/* Lade-Zustände */
+.control-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.control-btn.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: buttonSpin 1s linear infinite;
+}
+
+@keyframes buttonSpin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Responsives Design */
+@media (max-width: 480px) {
+    .rollo-window {
+        width: 360px;
+        height: 580px;
+    }
+}
+
+/* ================================================================= */
+/* Verbesserte Fenster-Steuerungssymbole (Close, Minimize, Maximize) */
+/* ================================================================= */
+
+/* 1. Original-Text-Icons ausblenden und Span als Container vorbereiten */
+.window-btn .btn-icon {
+    /* Wir machen das Span-Element zu einem Block, damit wir die Pseudoelemente gut positionieren können */
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    
+    /* Wir blenden das ursprüngliche Textzeichen (×, –, □) aus */
+    font-size: 0;
+    color: transparent;
+}
+
+/* 2. Gemeinsame Stile für alle neuen Symbol-Teile */
+.window-btn .btn-icon::before,
+.window-btn .btn-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background-color: rgba(0, 0, 0, 0.65); /* Eine dunkle, halbtransparente Farbe für guten Kontrast */
+    border-radius: 1px; /* Leicht abgerundete Ecken für ein weicheres Aussehen */
+    transition: all 0.2s ease-in-out;
+}
+
+/* 3. Schließen-Icon (X) erstellen */
+.close-btn .btn-icon::before,
+.close-btn .btn-icon::after {
+    width: 10px;
+    height: 2px;
+}
+
+.close-btn .btn-icon::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.close-btn .btn-icon::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Hover-Effekt für das Schließen-Icon: Dreht sich leicht */
+.close-btn:hover .btn-icon::before,
+.close-btn:hover .btn-icon::after {
+    transform: translate(-50%, -50%) rotate(180deg);
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+
+/* 4. Minimieren-Icon (-) erstellen */
+.minimize-btn .btn-icon::before {
+    width: 9px;
+    height: 2px;
+    transform: translate(-50%, -50%);
+}
+
+/* Hover-Effekt für das Minimieren-Icon: Wird etwas breiter */
+.minimize-btn:hover .btn-icon::before {
+    width: 11px;
+}
+
+
+/* 5. Maximieren-Icon (□) erstellen */
+.maximize-btn .btn-icon::before {
+    width: 7px;
+    height: 7px;
+    background-color: transparent; /* Wir verwenden nur den Rand */
+    border: 1.5px solid rgba(0, 0, 0, 0.65);
+    transform: translate(-50%, -50%);
+}
+
+/* Hover-Effekt für das Maximieren-Icon: Skaliert leicht hoch */
+.maximize-btn:hover .btn-icon::before {
+    transform: translate(-50%, -50%) scale(1.1);
+    border-color: rgba(0, 0, 0, 0.8);
+}
