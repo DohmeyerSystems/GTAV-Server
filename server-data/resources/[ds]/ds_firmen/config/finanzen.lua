@@ -14,7 +14,13 @@ Config.Kategorien = {
     einkauf = { label = 'Großhandel', guv = true },
     gebuehr = { label = 'Gebühren', guv = true },
     aufloesung = { label = 'Auflösung', guv = false },
+    -- Phase 5
+    standort = { label = 'Gewerbeflächen (Kauf/Rückgabe)', guv = false },
+    fahrzeug = { label = 'Fahrzeuge (Kauf)', guv = false },
 }
+
+-- Diese Kategorien zählen ins Tageslimit einer Rolle (Inhaber: unbegrenzt)
+Config.LimitKategorien = { 'auszahlung', 'ueberweisung', 'eingangsrechnung', 'standort', 'fahrzeug' }
 
 Config.Finanzen = {
     journalSeite = 25,     -- Buchungen je Seite im Büro-PC
@@ -34,4 +40,24 @@ Config.Auftraege = {
 
 Config.Rechnungen = {
     maxOffenProEmpfaenger = 10, -- offene Rechnungen derselben Firma an denselben Empfänger
+}
+
+-- Lager (Phase 5): Artikelstamm, Lagerjournal, Inventur
+Config.Artikel = {
+    maxVk = 1000000,        -- höchster Verkaufs-/Firmenpreis je Stück
+    maxMindest = 10000,     -- höchster Mindestbestand
+    journalSeite = 30,
+}
+
+-- Einkauf bei anderen Firmen (Phase 5)
+Config.Bestellungen = {
+    maxPositionen = 10,
+    maxMenge = 1000,        -- je Position
+    maxOffen = 30,          -- offene Bestellungen je Käuferfirma
+}
+
+-- Fuhrpark (Phase 5)
+Config.Fuhrpark = {
+    max = 15,               -- Firmenfahrzeuge je Firma
+    schluesselRadius = 12.0, -- Ausparken am Firmenparkplatz: Schlüssel an das berechtigte Mitglied in diesem Umkreis
 }

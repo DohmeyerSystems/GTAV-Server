@@ -148,7 +148,47 @@ end
 
 local openCatalog
 
-local function openVehicle(entry, category)
+local openVehicle
+
+---Firmen, für die der Spieler Fahrzeuge kaufen darf (ds_firmen: Recht „Fuhrpark verwalten“)
+local function firmenMitFuhrpark()
+    if GetResourceState('ds_firmen') ~= 'started' then return {} end
+    local ok, meine = pcall(function() return exports.ds_firmen:Meine() end)
+    local l = {}
+    for _, f in ipairs(ok and meine and meine.firmen or {}) do
+        if f.rechte and f.rechte['fuhrpark.verwalten'] then l[#l + 1] = { value = f.id, label = f.name } end
+    end
+    return l
+end
+
+---Menüpunkt „Auf Firma kaufen“ (nil, wenn keine passende Firma)
+local function firmenKauf(entry, category)
+    local firmen = firmenMitFuhrpark()
+    if #firmen == 0 then return nil end
+    return {
+        title = 'Auf Firma kaufen',
+        description = 'Zahlt das Firmenkonto (Tageslimit deiner Rolle). Halter wird der Inhaber, das Fahrzeug kommt in den Fuhrpark.',
+        icon = 'building',
+        onSelect = function()
+            local input = lib.inputDialog(('%s für die Firma'):format(label(entry)), {
+                { type = 'select', label = 'Firma', options = firmen, default = firmen[1].value, required = true },
+            })
+            if not input then return openVehicle(entry, category) end
+            local confirm = lib.alertDialog({
+                header = ('%s auf Firma kaufen?'):format(label(entry)),
+                content = ('Preis: **%s** vom Firmenkonto'):format(formatMoney(entry.price)),
+                centered = true, cancel = true, labels = { confirm = 'Kaufen', cancel = 'Abbrechen' },
+            })
+            if confirm ~= 'confirm' then return openVehicle(entry, category) end
+            clearPreview()
+            local key = ('%08x%06x'):format(GetGameTimer(), math.random(0, 0xFFFFFF))
+            local ok, result = lib.callback.await('ds_vehicleshop:server:buyFirma', false, entry.model, input[1], key)
+            notify(ok and ('Firmenfahrzeug gekauft! Kennzeichen %s, Schlüssel im Inventar. Zulassung und Versicherung an der Zulassungsstelle.'):format(result) or result, ok and 'success' or 'error')
+        end,
+    }
+end
+
+function openVehicle(entry, category)
     showPreview(entry.model)
     lib.registerContext({
         id = 'ds_vehicleshop_vehicle',
@@ -195,6 +235,7 @@ local function openVehicle(entry, category)
                     notify(ok and ('Gekauft! Kurzzeitkennzeichen %s (3 Tage gültig), Schlüssel im Inventar. Jetzt zur Zulassungsstelle: Versicherung abschließen und zulassen.'):format(result) or result, ok and 'success' or 'error')
                 end,
             },
+            firmenKauf(entry, category),
         },
     })
     lib.showContext('ds_vehicleshop_vehicle')

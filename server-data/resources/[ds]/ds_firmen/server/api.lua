@@ -17,8 +17,7 @@ local MELDUNG = {
 ---------------------------------------------------------------------------
 
 local function imEigenenBuero(src, f)
-    local s = F.standortVon(f)
-    if s and F.nahAnPunkt(src, s, 'buero', 3.5) then return true end
+    if F.standortAmPunkt(src, f, 'buero', 3.5) then return true end
     if f.sitzArt == 'immobilie' and FW.started('ds_immobilien') then
         local ok, drin = pcall(function() return exports.ds_immobilien:Drinnen(src) end)
         if ok and drin and tostring(drin) == tostring(f.sitzRef) then return true end
@@ -61,7 +60,6 @@ local function sitzText(f)
 end
 
 local function uebersicht(src, f, modus)
-    local s = F.standortVon(f)
     local rechte = F.rechteSet(src, f)
     local r = F.rolle(src, f)
     local liste = Personal.liste(f)
@@ -76,11 +74,11 @@ local function uebersicht(src, f, modus)
         inhaber = f.inhaberName, ichInhaber = f.inhaber == FW.cid(src), rolle = r and r.name, rechte = rechte, modus = modus,
         dienst = F.dienst[src] == f.id, offen = f.offen, kannOeffnen = F.typOf(f).regal == true,
         konto = rechte['finanzen.ansehen'] and Finanzen.kontostand(f) or nil,
-        pacht = s and s.pacht or 0, faellig = f.faellig, rueckstand = f.rueckstand, insolvenzAb = Config.Insolvenz,
+        pacht = Standorte.pacht(f), flaechen = #F.standorteVon(f), faellig = f.faellig, rueckstand = f.rueckstand, insolvenzAb = Config.Insolvenz,
         personal = { gesamt = #liste + 1, online = online + (inhaberOnline and 1 or 0), dienst = imDienst, max = F.branche(f).limits.mitarbeiter },
         lager = rechte['lager.ansehen'] and Lager.uebersicht(f) or nil,
         regalTyp = F.typOf(f).regal == true, katalog = Config.Grosshandel[F.typOf(f).katalog or ''] ~= nil,
-        profil = f.profil, rueckkauf = math.floor((s and s.preis or 0) * Config.RueckkaufStadt),
+        profil = f.profil, rueckkauf = Gruendung.rueckkauf(f),
         vorgaenge = (r and r.alles) and Audit.liste(f.id, 8) or nil,
     }
 end

@@ -317,3 +317,19 @@ Umgesetzt wie in §5/§8, mit diesen **Abweichungen** (bewusst, für später vor
 - **Direktzugriff in der Bank-App** (Recht „Firmenkonto“) bleibt erhalten; solche Bewegungen erscheinen nur als Abgleich-Differenz.
 
 Tests: `ds_firmen/tests/run.py` – 155 Prüfungen (Statusmaschine, Positionen, Rechte-Ergänzung, Journal-Idempotenz, leeres Konto, Firma↔Firma mit fehlschlagender Gutschrift, Ein-/Auszahlung, Tageslimit, Überweisung, Auftrag → Rechnung → Zahlung, Storno, Eingangsrechnung, Abgleich). Nicht automatisch getestet: Angebote (SQL-lastig, nur Playwright-Klicktest der Oberfläche), echte oxmysql-/Renewed-Banking-Antworten, Migrationen gegen eine echte MariaDB.
+
+## 17. Phase 5 – umgesetzt am 27.10.2026
+
+Entscheidungen (27.10.2026): Fuhrpark über Autohaus „Auf Firma kaufen“ und Einbringen; Lieferung zwischen Firmen durch Freigabe des Lieferanten (physische Fahrten erst mit Logistik in Phase 6); Filialen jetzt.
+
+Migrationen 8–11: `ds_firmen_standorte.besitzer` (Hauptsitz bleibt zusätzlich in `ds_firmen.standort`), `ds_firmen_artikel` (Übernahme aus `daten.preise`) und `ds_firmen_lagerjournal`, neue Rechte für bestehende Rollen (`Config.RechteErgaenzung[9]`), `ds_firmen_bestellungen`, `ds_firmen_fahrzeuge`. Neue Module: `server/betrieb.lua` (Lager/Inventur/Standorte/Einkauf-API), `server/fuhrpark.lua`; `server/lager.lua` und `server/einkauf.lua` neu geschrieben; Oberfläche `html/betrieb.js`. ds_vehicleshop: `ds_vehicleshop:server:buyFirma` + Menüpunkt.
+
+Umsetzung und **Abweichungen** vom Plan:
+- **Stash-IDs:** Hauptsitz behält `firma_<id>_lager/_regal` (keine Umbenennung bestehender Lager), Filialen `firma_<id>_lager_<standort>`. Shop/Garage: `firma_<id>` bzw. `firma_<id>_<standort>`.
+- **Lagerjournal** ist ein Begleitbuch: Spielerbewegungen kommen aus dem ox_inventory-Hook `swapItems` und werden erst im Nachher-Ereignis (nur bei Erfolg) gebucht. Server-seitige Änderungen anderer Resources (Admin-Befehle, Verderb) erscheinen erst als Inventur-Differenz.
+- **Selbstbedienung:** Scheitert ein Kauf nach unserem Hook (z. B. anderer Hook lehnt ab), legt ds_firmen die Ware zurück ins Regal (vorher ging sie verloren). Nur Käufe, bei denen tatsächlich entnommen wurde, werden zurückgelegt.
+- **Keine Reservierung** von Material für Aufträge und **kein Lieferschein mit Fahrt** (Phase 6). Bestellungen liefern nur aus dem Lager (nicht aus dem Regal).
+- **Filialen:** alle Flächen teilen Preise und Pacht-Fälligkeit; Limit `limits.standorte` (Standard 3). Kauf/Rückgabe laufen über das Journal (Kategorie „Gewerbeflächen“, nicht in der GuV) und das Tageslimit.
+- **Fuhrpark:** Halter in Qbox (`player_vehicles.citizenid`) ist der Inhaber; die Firmenzuordnung steht in `ds_firmen_fahrzeuge`. Schlüssel nur temporär (bis Relog). `qbx_garages:server:vehicleSpawned` liefert keinen Spieler – deshalb bekommen alle berechtigten Mitglieder im Umkreis von 12 m den Schlüssel. Kosten (Versicherung/Steuer über ds_zulassung) zahlt weiterhin der Halter privat.
+
+Tests: `ds_firmen/tests/run.py` – 237 Prüfungen, davon 65 neu (Filialen, Lager-IDs, Großhandel an Filiale mit Idempotenz und Platzmangel, Artikel/Mindestbestand, Entnahmerecht, Journal bei Tausch, Inventur mit Differenz, Rückgabe, Bestellung → Lieferung → Rechnung → Zahlung, Fuhrpark mit Zuweisung/Schlüssel/Tageslimit, Auflösung). Nicht automatisch getestet: echtes ox_inventory-Hook-Verhalten, qbx_garages-Ausparken, Autohaus-Menü (nur Lint).

@@ -28,16 +28,24 @@ pruefe(Status.positionen({ { text = 'A1', menge = 1, preis = 1 }, { text = 'A2',
 pruefe(Status.positionen('quatsch', 20) == nil, 'kein Array')
 
 local bekannt = RechteLib.bekannt(Config.RechteKatalog)
-local neu = RechteLib.ergaenzen({ 'finanzen.konto', 'kasse.kassieren' }, Config.RechteErgaenzung, bekannt)
+local neu = RechteLib.ergaenzen({ 'finanzen.konto', 'kasse.kassieren' }, Config.RechteErgaenzung[4], bekannt)
 local set = {} for _, k in ipairs(neu) do set[k] = true end
 pruefe(set['finanzen.auszahlen'] and set['rechnungen.bezahlen'] and set['rechnungen.erstellen'] and set['kasse.kassieren'], 'Ergänzung nach Regeln')
 pruefe(not set['angebote.erstellen'], 'keine Rechte ohne Regel')
-pruefe(#RechteLib.ergaenzen({ 'lager.ansehen' }, Config.RechteErgaenzung, bekannt) == 1, 'nichts dazu ohne Quelle')
+pruefe(#RechteLib.ergaenzen({ 'lager.ansehen' }, Config.RechteErgaenzung[4], bekannt) == 1, 'nichts dazu ohne Quelle')
+local neu9 = RechteLib.ergaenzen({ 'lager.verwalten' }, Config.RechteErgaenzung[9], bekannt)
+pruefe(#neu9 == 4, 'Phase 5: Lager-Rechte bleiben erhalten (entnehmen, Inventur, Bestellungen)')
 for _, v in ipairs(Config.RollenVorlagen.standard) do
     pruefe(#RechteLib.bereinigen(v.rechte, bekannt) == #v.rechte, 'Vorlage nur bekannte Rechte: ' .. v.name)
 end
-for _, liste in pairs(Config.RechteErgaenzung) do
-    for _, k in ipairs(liste) do pruefe(bekannt[k], 'Ergänzung kennt Recht ' .. k) end
+for _, regeln in pairs(Config.RechteErgaenzung) do
+    for quelle, liste in pairs(regeln) do
+        pruefe(bekannt[quelle], 'Ergänzung kennt Quelle ' .. quelle)
+        for _, k in ipairs(liste) do pruefe(bekannt[k], 'Ergänzung kennt Recht ' .. k) end
+    end
+end
+for _, v in ipairs(Config.RollenVorlagen.dienstleister) do
+    pruefe(#RechteLib.bereinigen(v.rechte, bekannt) == #v.rechte, 'Vorlage nur bekannte Rechte: ' .. v.name)
 end
 
 return ok, nicht, meldungen

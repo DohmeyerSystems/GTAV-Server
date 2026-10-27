@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'ds_vehicleshop'
 description 'Autohaus: Katalog, Vorschau, Probefahrt, Kauf beim NPC oder über Autohändler (Job)'
-version '1.0.0'
+version '1.1.0'
 
 shared_scripts {
     '@ox_lib/init.lua',

@@ -15,8 +15,10 @@ function Buchhaltung.limitFrei(src, f)
     local r = F.rolle(src, f)
     if not r then return 0 end
     if r.inhaber then return math.huge end
-    local heute = tonumber(MySQL.scalar.await([[SELECT COALESCE(SUM(betrag), 0) FROM ds_firmen_buchungen WHERE firma = ? AND akteur = ? AND richtung = 'aus'
-        AND status = 'ok' AND kategorie IN ('auszahlung', 'ueberweisung', 'eingangsrechnung') AND zeit >= CURDATE()]], { f.id, FW.cid(src) })) or 0
+    local p = { f.id, FW.cid(src) }
+    for _, k in ipairs(Config.LimitKategorien) do p[#p + 1] = k end
+    local heute = tonumber(MySQL.scalar.await(([[SELECT COALESCE(SUM(betrag), 0) FROM ds_firmen_buchungen WHERE firma = ? AND akteur = ? AND richtung = 'aus'
+        AND status = 'ok' AND kategorie IN (%s) AND zeit >= CURDATE()]]):format(('?, '):rep(#Config.LimitKategorien):sub(1, -3)), p)) or 0
     return math.max(0, (r.limit or 0) - heute)
 end
 
@@ -97,13 +99,12 @@ function Buchhaltung.liquiditaet(f)
             for _, b in ipairs(r.eingang or {}) do if b.status == 'offen' then verbindlichkeiten = verbindlichkeiten + b.betrag end end
         end
     end
-    local s = F.standortVon(f)
     local lohn = 0
     for _, m in pairs(F.mitglieder[f.id] or {}) do
         local r = F.rollen[f.id] and F.rollen[f.id][m.rolle]
         lohn = lohn + (r and r.lohn or 0)
     end
-    return { forderungen = forderungen, verbindlichkeiten = verbindlichkeiten, pacht = s and s.pacht or 0, faellig = f.faellig,
+    return { forderungen = forderungen, verbindlichkeiten = verbindlichkeiten, pacht = Standorte.pacht(f), faellig = f.faellig,
         lohnStunde = math.floor(lohn * 60 / Config.Lohn.intervallMin) }
 end
 

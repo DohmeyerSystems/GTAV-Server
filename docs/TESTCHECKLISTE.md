@@ -227,6 +227,23 @@ Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_billing`, `resta
 - [ ] **O11** 👥 Kunde (Person) zahlt die Rechnung per `/rechnungen` → Firmenkonto +Betrag−USt., Journal „Rechnung bezahlt (Kunde)“, Auftrag „Bezahlt“.
 - [ ] **O12** 👥 Mitarbeiter am Tablet: sieht nur eigene Aufträge, kann Status setzen, fremde nicht. Person als Kunde anlegen (sie stimmt zu, Handynummer wird übernommen).
 
+## P Firmen 2.0 Phase 5 (Lager, Einkauf bei Firmen, Filialen, Fuhrpark)
+
+Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_firmen`, `restart ds_vehicleshop`. Konsole: „Migration 8/9/10/11 ausgeführt“, keine roten Fehler.
+
+- [ ] **P1** Bestehende Firma: Lager-Tab zeigt Bestand aus Lager und Regal; Ladenpreise sind die alten Regalpreise. Selbstbedienung am Tresen verkauft weiter zu diesen Preisen.
+- [ ] **P2** Lager am Standort öffnen, Ware einlegen und herausnehmen → beide Bewegungen mit deinem Namen unter „Lagerbewegungen“.
+- [ ] **P3** Rolle ohne „Ware entnehmen“: Einräumen geht, Herausnehmen wird abgelehnt (Hinweis).
+- [ ] **P4** Inventur (Fläche wählen) → „Anfangsbestand“. 2 Stück aus dem Lager nehmen, dann erneut Inventur: keine Abweichung (die Entnahme ist gebucht). Ware per Admin-Befehl aus dem Lager löschen → nächste Inventur zeigt die Differenz.
+- [ ] **P5** Artikel bearbeiten: Mindestbestand über den Bestand setzen → Übersicht/ Lager zeigen „unter Mindestbestand“.
+- [ ] **P6** Einkauf → Großhandel mit Lieferfläche → Ware im gewählten Lager, Buchung „Großhandel“, EK im Artikel.
+- [ ] **P7** Zweitfirma (z. B. Brauerei) setzt Firmenpreis für Bier. Erste Firma: Einkauf → Bei Firmen bestellen → Warenkorb → senden. Zweitfirma: Eingehende Bestellungen → Annehmen → Liefern → Ware wechselt das Lager, Rechnung erscheint beim Käufer unter Rechnungen → Eingang → bezahlen.
+- [ ] **P8** Liefern mit zu wenig Bestand → Meldung, nichts bewegt, keine Rechnung.
+- [ ] **P9** Standorte → freie Fläche kaufen → Punkte (Tresen, Lager, Büro-PC, Arbeitsplatz) an der Filiale funktionieren, Shop der Filiale verkauft aus ihrem eigenen Regal. Rückgabe mit Ware → abgelehnt; leer → 50 % aufs Firmenkonto.
+- [ ] **P10** Autohaus: Fahrzeug → „Auf Firma kaufen“ → Firmenkonto belastet, Fahrzeug im Fuhrpark, Halter = Inhaber.
+- [ ] **P11** Eigenes Fahrzeug einbringen → Fuhrpark. Am Firmenparkplatz einparken und wieder ausparken → Schlüssel-Hinweis.
+- [ ] **P12** 👥 Fahrzeug einem Mitarbeiter zuweisen → nur er (und Fuhrpark-Verwalter) bekommt beim Ausparken / am Büro-PC den Schlüssel; ein anderer Mitarbeiter bekommt „kein Schlüssel“.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

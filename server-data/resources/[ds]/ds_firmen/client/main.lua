@@ -43,13 +43,15 @@ end)
 -- Einkaufen (Selbstbedienung) und Kasse
 ---------------------------------------------------------------------------
 
-local function einkaufen(firmaId)
-    exports.ox_inventory:openInventory('shop', { type = ('firma_%d'):format(firmaId), id = 1 })
+---@param shopTyp string „firma_<id>“ (Hauptsitz) oder „firma_<id>_<standort>“ (Filiale)
+local function einkaufen(shopTyp)
+    if type(shopTyp) ~= 'string' or not shopTyp:match('^firma_%d+') then return end
+    exports.ox_inventory:openInventory('shop', { type = shopTyp, id = 1 })
 end
 
-RegisterNetEvent('ds_firmen:client:laden', function(firmaId)
+RegisterNetEvent('ds_firmen:client:laden', function(shopTyp)
     if GetInvokingResource() then return end
-    einkaufen(firmaId)
+    einkaufen(shopTyp)
 end)
 
 local function kassieren(firmaId)
@@ -213,22 +215,22 @@ local function punkteSetzen(s)
     local mitglied = function() return meinStandort(s) end
     -- Theke: Kunden kaufen ein (bei übernommenen NPC-Läden macht das der Verkäufer)
     if p.theke and t.regal and not s.shop then
-        punktErstellen(liste, v3(p.theke), ('Einkaufen: %s'):format(s.firmaName or s.name), 'basket-shopping', function() einkaufen(s.firma) end,
+        punktErstellen(liste, v3(p.theke), ('Einkaufen: %s'):format(s.firmaName or s.name), 'basket-shopping', function() einkaufen(s.shopTyp) end,
             function() return not meinStandort(s) end)
     end
     if p.theke then
         punktErstellen(liste, v3(p.theke), 'Tresen (Personal)', 'cash-register', function()
             local options = {}
             if darf(s.firma, 'kasse.kassieren') then options[#options + 1] = { title = 'Kassieren', description = imDienst(s.firma) and nil or 'Nur im Dienst', disabled = not imDienst(s.firma), icon = 'cash-register', onSelect = function() kassieren(s.firma) end } end
-            if t.regal and darf(s.firma, 'lager.verwalten') then options[#options + 1] = { title = 'Regal einräumen', icon = 'boxes-stacked', onSelect = function() antwort(call('lagerOeffnen', s.firma, 'regal')) end } end
-            if t.regal then options[#options + 1] = { title = 'Selbst einkaufen', icon = 'basket-shopping', onSelect = function() einkaufen(s.firma) end } end
+            if t.regal and darf(s.firma, 'lager.verwalten') then options[#options + 1] = { title = 'Regal einräumen', icon = 'boxes-stacked', onSelect = function() antwort(call('lagerOeffnen', s.firma, 'regal', s.id)) end } end
+            if t.regal then options[#options + 1] = { title = 'Selbst einkaufen', icon = 'basket-shopping', onSelect = function() einkaufen(s.shopTyp) end } end
             if #options == 0 then options[1] = { title = 'Keine Rechte am Tresen', disabled = true } end
             lib.registerContext({ id = 'ds_firma_tresen', title = s.firmaName or s.name, options = options })
             lib.showContext('ds_firma_tresen')
         end, mitglied, s.shop ~= nil)
     end
     if p.lager then
-        punktErstellen(liste, v3(p.lager), 'Lager', 'warehouse', function() antwort(call('lagerOeffnen', s.firma, 'lager')) end,
+        punktErstellen(liste, v3(p.lager), 'Lager', 'warehouse', function() antwort(call('lagerOeffnen', s.firma, 'lager', s.id)) end,
             function() return meinStandort(s) and darf(s.firma, 'lager.verwalten') end, s.shop ~= nil)
     end
     if p.buero then

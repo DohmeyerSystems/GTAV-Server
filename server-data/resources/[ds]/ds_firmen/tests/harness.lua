@@ -33,10 +33,14 @@ function IsPlayerAceAllowed() return false end
 function GetPlayerName(src) return 'Spieler' .. src end
 function GetPlayers() local l = {} for id in pairs(SPIELER) do l[#l + 1] = tostring(id) end return l end
 function GetPlayerPed(src) return src end
-function GetEntityCoords(ped) return POS[ped] or vec3(0, 0, 0) end
+function GetEntityCoords(ped) return POS[ped] or (ENTITY[ped] and ENTITY[ped].pos) or vec3(0, 0, 0) end
 function GetEntityHeading() return 0.0 end
 function TriggerClientEvent(name, src, data) EVENTS[#EVENTS + 1] = { name = name, src = src } end
-function AddEventHandler() end
+EVENT_HANDLERS = {}
+function AddEventHandler(name, fn) EVENT_HANDLERS[name] = fn return name end
+ENTITY = {}
+function Entity(e) ENTITY[e] = ENTITY[e] or { state = {} } return ENTITY[e] end
+function DoesEntityExist(e) return ENTITY[e] ~= nil end
 function RegisterNetEvent() end
 function print() end
 GlobalState = {}
@@ -82,8 +86,28 @@ local qbx = {
         return true
     end,
 }
-local ox = setmetatable({ GetInventoryItems = function() return {} end, Items = function(_, n) return { label = n } end, Search = function() return 0 end }, { __index = function() return function() return true end end })
+-- ox_inventory: Stashes als Zähler INV[id][item] = n
+INV = {}
+local function inv(id) INV[id] = INV[id] or {} return INV[id] end
+local ox = setmetatable({
+    GetInventoryItems = function(_, id) local l = {} for name, n in pairs(INV[id] or {}) do if n > 0 then l[#l + 1] = { name = name, count = n, metadata = {} } end end return l end,
+    Items = function(_, n) if n == 'gibtsnicht' then return nil end return { label = n } end,
+    Search = function(_, id, _, item) return (INV[id] or {})[item] or 0 end,
+    AddItem = function(_, id, item, n) if KEIN_PLATZ == id then return false end inv(id)[item] = (inv(id)[item] or 0) + n return true end,
+    RemoveItem = function(_, id, item, n) local i = inv(id) if (i[item] or 0) < n then return false end i[item] = i[item] - n return true end,
+    CanCarryItem = function(_, id) return KEIN_PLATZ ~= id end,
+    ClearInventory = function(_, id) INV[id] = nil end,
+    GetInventory = function() return nil end,
+}, { __index = function() return function() return true end end })
 IMMO = {}
+-- qbx_vehicles / ds_vehiclekeys
+FAHRZEUGE, TEMPKEYS = {}, {}
+local qbxv = {
+    GetPlayerVehicle = function(_, id) return FAHRZEUGE[id] end,
+    GetPlayerVehicles = function(_, f) local l = {} for _, v in pairs(FAHRZEUGE) do if not f.citizenid or v.citizenid == f.citizenid then l[#l + 1] = v end end return l end,
+    SetPlayerVehicleOwner = function(_, id, cid) if not FAHRZEUGE[id] then return false end FAHRZEUGE[id].citizenid = cid return true end,
+}
+local vkeys = { GiveTempKey = function(_, src, plate) TEMPKEYS[src] = TEMPKEYS[src] or {} TEMPKEYS[src][plate] = true end }
 local immo = { GetObjekte = function(_, cid) local l = {} for _, o in pairs(IMMO) do if o.besitzer == cid then l[#l + 1] = o end end return l end,
     Objekt = function(_, id) return IMMO[tonumber(id)] end, Drinnen = function(_, src) return DRINNEN and DRINNEN[src] end }
 -- ds_billing (Firmenrechnungen)
@@ -119,14 +143,16 @@ local billing = {
     end,
     FirmaAlleStornieren = function() return 0 end,
 }
-exports = setmetatable({ ['Renewed-Banking'] = bank, qbx_core = qbx, ox_inventory = ox, ds_immobilien = immo, ds_billing = billing,
+exports = setmetatable({ ['Renewed-Banking'] = bank, qbx_core = qbx, ox_inventory = ox, ds_immobilien = immo, ds_billing = billing, qbx_vehicles = qbxv, ds_vehiclekeys = vkeys,
     ds_logs = { Log = function() end }, ds_handy = { Mail = function() end } }, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end })
 
 -- MySQL: genug für Gründung/Personal (Eindeutigkeit von name_norm und standort wie in der echten Tabelle),
 -- Journal (eindeutiger Schlüssel), Kontakte und Aufträge
 DB_FIRMEN, DB_NEXT = {}, 100
 BUCHUNGEN, KONTAKTE, AUFTRAEGE = {}, {}, {}
+ARTIKEL, LAGERJOURNAL, BESTELLUNGEN, FZ = {}, {}, {}, {}
 local function rows(t, fn) local l = {} for _, r in pairs(t) do if fn(r) then l[#l + 1] = r end end return l end
+function limitKat(k) for _, x in ipairs(Config.LimitKategorien) do if x == k then return true end end return false end
 function journalSaldo(fid)
     local s = 0
     for _, b in pairs(BUCHUNGEN) do if b.firma == fid and b.status == 'ok' then s = s + (b.richtung == 'ein' and (b.betrag - b.steuer) or -b.betrag) end end
@@ -145,6 +171,19 @@ MySQL = {
             KONTAKTE[DB_NEXT] = { id = DB_NEXT, firma = p[1], typ = p[2], ref = p[3], name = p[4], telefon = p[5], status = 'aktiv' }
             return DB_NEXT
         end
+        if sql:find('INSERT INTO ds_firmen_artikel') then ARTIKEL[p[1] .. ':' .. p[2]] = { firma = p[1], item = p[2], vk = p[3], b2b = p[4], ek = p[5], mindest = p[6] } return 1 end
+        if sql:find('INSERT INTO ds_firmen_lagerjournal') then
+            DB_NEXT = DB_NEXT + 1
+            if #p == 7 then LAGERJOURNAL[#LAGERJOURNAL + 1] = { firma = p[1], standort = p[2], item = p[3], menge = 0, art = p[4] }
+            else LAGERJOURNAL[#LAGERJOURNAL + 1] = { firma = p[1], standort = p[2], item = p[3], menge = p[4], art = p[5], ref = p[6], akteur = p[7] } end
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_bestellungen') then
+            DB_NEXT = DB_NEXT + 1
+            BESTELLUNGEN[DB_NEXT] = { id = DB_NEXT, kaeufer = p[1], kaeufer_standort = p[2], lieferant = p[3], positionen = p[4], summe = p[5], status = 'offen' }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_fahrzeuge') then FZ[p[1]] = { fahrzeug = p[1], firma = p[2] } return 1 end
         if sql:find('INSERT INTO ds_firmen_auftraege %(') then
             DB_NEXT = DB_NEXT + 1
             AUFTRAEGE[DB_NEXT] = { id = DB_NEXT, firma = p[1], kontakt = p[2], angebot = p[3], titel = p[4], positionen = p[6], summe = p[7], status = 'offen' }
@@ -167,11 +206,28 @@ MySQL = {
             for _, b in pairs(BUCHUNGEN) do if not set[b.firma] then set[b.firma] = true l[#l + 1] = { firma = b.firma } end end
             return l
         end
+        if sql:find('DELETE FROM ds_firmen_fahrzeuge') then FZ[p[1]] = nil return {} end
+        if sql:find('FROM ds_firmen_lagerjournal WHERE firma = %? AND standort = %? GROUP BY item') then
+            local sum = {}
+            for _, r in ipairs(LAGERJOURNAL) do if r.firma == p[1] and r.standort == p[2] then sum[r.item] = (sum[r.item] or 0) + r.menge end end
+            local l = {} for item, n in pairs(sum) do l[#l + 1] = { item = item, soll = n } end
+            return l
+        end
+        if sql:find('FROM ds_firmen_bestellungen WHERE') then
+            local l = {} for _, b in pairs(BESTELLUNGEN) do if (sql:find('kaeufer = %?') and b.kaeufer == p[1]) or (sql:find('lieferant = %?') and b.lieferant == p[1]) then l[#l + 1] = { id = b.id, kaeufer = b.kaeufer, kaeufer_standort = b.kaeufer_standort, lieferant = b.lieferant, positionen = b.positionen, summe = b.summe, status = b.status, rechnung = b.rechnung } end end
+            return l
+        end
         if sql:find('FROM ds_firmen_auftraege a') then return rows(AUFTRAEGE, function(r) return r.firma == p[1] and (not p[2] or r.zugewiesen == p[2]) end) end
         return {}
     end },
     update = { await = function(sql, p)
         if sql:find('UPDATE ds_firmen_buchungen SET status') then BUCHUNGEN[p[2]].status = p[1] return 1 end
+        if sql:find('UPDATE ds_firmen_bestellungen SET status') then
+            local b = BESTELLUNGEN[p[2]]
+            if b and b.status == p[3] then b.status = p[1] return 1 end
+            return 0
+        end
+        if sql:find('UPDATE ds_firmen_bestellungen SET rechnung') then BESTELLUNGEN[p[2]].rechnung = p[1] return 1 end
         if sql:find('UPDATE ds_firmen_auftraege SET status = %? WHERE id = %? AND status = %?') then
             local a = AUFTRAEGE[p[2]]
             if a and a.status == p[3] then a.status = p[1] return 1 end
@@ -189,16 +245,22 @@ MySQL = {
         if sql:find('FROM ds_firmen_buchungen WHERE firma = %? AND akteur = %?') then
             local s = 0
             for _, b in pairs(BUCHUNGEN) do
-                if b.firma == p[1] and b.akteur == p[2] and b.richtung == 'aus' and b.status == 'ok' and (b.kategorie == 'auszahlung' or b.kategorie == 'ueberweisung' or b.kategorie == 'eingangsrechnung') then s = s + b.betrag end
+                if b.firma == p[1] and b.akteur == p[2] and b.richtung == 'aus' and b.status == 'ok' and limitKat(b.kategorie) then s = s + b.betrag end
             end
             return s
         end
+        if sql:find("FROM ds_firmen_lagerjournal WHERE firma = %? AND standort = %? AND art IN") then
+            local n = 0 for _, r in ipairs(LAGERJOURNAL) do if r.firma == p[1] and r.standort == p[2] and (r.art == 'anfangsbestand' or r.art == 'inventur') then n = n + 1 end end
+            return n
+        end
+        if sql:find('FROM ds_firmen_bestellungen WHERE kaeufer') then local n = 0 for _, b in pairs(BESTELLUNGEN) do if b.kaeufer == p[1] and (b.status == 'offen' or b.status == 'angenommen') then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_auftraege WHERE firma') then return #rows(AUFTRAEGE, function(a) return a.firma == p[1] and a.status ~= 'bezahlt' and a.status ~= 'storniert' end) end
         return 0
     end },
     single = { await = function(sql, p)
         if sql:find('FROM ds_firmen_kontakte WHERE id') then local k = KONTAKTE[p[1]] return k and k.firma == p[2] and k.status == 'aktiv' and k or nil end
         if sql:find('FROM ds_firmen_kontakte WHERE firma') then for _, k in pairs(KONTAKTE) do if k.firma == p[1] and k.typ == p[2] and k.ref == p[3] then return k end end return nil end
+        if sql:find('FROM ds_firmen_bestellungen WHERE id') then local b = BESTELLUNGEN[p[1]] if not b then return nil end local c = {} for k, v in pairs(b) do c[k] = v end return c end
         if sql:find('FROM ds_firmen_auftraege WHERE id') then local a = AUFTRAEGE[p[1]] return a and a.firma == p[2] and a or nil end
         return nil
     end },

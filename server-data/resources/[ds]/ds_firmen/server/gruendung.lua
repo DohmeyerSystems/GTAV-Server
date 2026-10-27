@@ -110,6 +110,8 @@ function Gruendung.gruenden(src, d)
         F.liste[id] = f
         F.mitglieder[id] = {}
         F.indexSetzen(cid, id, true)
+        f.artikel = {}
+        if s then F.besitzerSetzen(s, f) end
         Personal.rollenAnlegen(f, b.rollen)
         if not Finanzen.kontoAnlegen(f) then error('Firmenkonto konnte nicht angelegt werden') end
         F.einrichten(f)
@@ -121,6 +123,7 @@ function Gruendung.gruenden(src, d)
     if not ok then
         FW.gutschreiben(src, 'bank', gesamt, ('Erstattung Gründung %s'):format(name))
         F.liste[id], F.mitglieder[id], F.rollen[id] = nil, nil, nil
+        if s and s.besitzer == id then F.besitzerSetzen(s, nil) end
         F.indexSetzen(cid, id, false)
         MySQL.update.await("UPDATE ds_firmen SET status = 'fehlgeschlagen', name_norm = NULL, standort = NULL WHERE id = ?", { id })
         MySQL.query.await('DELETE FROM ds_firmen_rollen WHERE firma = ?', { id })
@@ -151,12 +154,18 @@ end
 -- Verkauf der Firma
 ---------------------------------------------------------------------------
 
+---Rückkaufpreis der Stadt für alle Flächen der Firma
+function Gruendung.rueckkauf(f)
+    local n = 0
+    for _, s in ipairs(F.standorteVon(f)) do n = n + (s.preis or 0) end
+    return math.floor(n * Config.RueckkaufStadt)
+end
+
 function Gruendung.verkaufenStadt(src, f)
     if f.inhaber ~= FW.cid(src) then return false, 'Nur der Inhaber.' end
-    local s = F.standortVon(f)
-    local erloes = math.floor((s and s.preis or 0) * Config.RueckkaufStadt)
+    local erloes = Gruendung.rueckkauf(f)
     F.aufloesen(f, 'an die Stadt verkauft / aufgegeben', true, src)
-    if erloes > 0 then FW.gutschreiben(src, 'bank', erloes, ('Rückkauf %s'):format(s.name)) end
+    if erloes > 0 then FW.gutschreiben(src, 'bank', erloes, ('Rückkauf Gewerbeflächen %s'):format(f.name)) end
     FW.log(('%s gibt „%s“ auf (Rückkauf %s)'):format(FW.name(src), f.name, F.money(erloes)), { source = src })
     return true, erloes > 0 and ('Verkauft. %s Rückkaufpreis + Restguthaben auf dein Bankkonto.'):format(F.money(erloes)) or 'Aufgelöst. Das Restguthaben ging auf dein Bankkonto.'
 end
@@ -180,6 +189,7 @@ function Gruendung.verkaufenAn(src, f, ziel, preis)
         MySQL.update.await("UPDATE ds_firmen_mitglieder SET status = 'ehemalig' WHERE firma = ? AND citizenid = ?", { f.id, neu })
         F.mitglieder[f.id][neu] = nil
     end
+    Fuhrpark.inhaberWechsel(f, neu)
     f.inhaber, f.inhaberName = neu, FW.name(ziel)
     F.indexSetzen(alt, f.id, false)
     F.indexSetzen(neu, f.id, true)

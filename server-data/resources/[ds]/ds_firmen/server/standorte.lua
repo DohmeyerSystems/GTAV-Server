@@ -19,9 +19,16 @@ end
 function Standorte.amGewerbeamt(src) return #(FW.pos(src) - Standorte.gewerbeamtOrt().xyz) <= 5.0 end
 
 function Standorte.frei(s)
-    if Standorte.reserviert[s.id] then return false end
+    if Standorte.reserviert[s.id] or (s.besitzer and F.liste[s.besitzer]) then return false end
     for _, f in pairs(F.liste) do if f.standort == s.id then return false end end
     return true
+end
+
+---Wochenpacht aller Flächen einer Firma
+function Standorte.pacht(f)
+    local n = 0
+    for _, s in ipairs(F.standorteVon(f)) do n = n + (s.pacht or 0) end
+    return n
 end
 
 ---Freie Gewerbeflächen, optional nur passende Typen
@@ -47,8 +54,7 @@ CreateThread(function()
         local jetzt = os.time()
         for _, f in pairs(F.liste) do
             if f.faellig <= jetzt then
-                local s = F.standortVon(f)
-                local pacht = s and s.pacht or 0
+                local pacht = Standorte.pacht(f)
                 f.faellig = f.faellig + Config.PachtIntervallTage * 86400
                 if Finanzen.abbuchen(f, pacht, 'Pacht & Gewerbesteuer', ('Woche bis %s'):format(os.date('%d.%m.', f.faellig)), 'Staatskasse', 'pacht') then
                     Finanzen.anStaat(pacht, 'Pacht & Gewerbesteuer', f.name, f.name)
@@ -157,9 +163,8 @@ lib.callback.register('ds_firmen:server:adminBearbeiten', function(src, id, feld
         return false, 'Unbekanntes Feld.'
     end
     F.standortSpeichern(s)
-    for _, f in pairs(F.liste) do
-        if f.standort == s.id then Lager.shopAktualisieren(f) Lager.garageRegistrieren(f) end
-    end
+    local f = F.firmaVonStandort(s)
+    if f then Lager.shopAktualisieren(f, s) Lager.garageRegistrieren(f, s) end
     F.senden(s)
     Audit.log(nil, src, 'team.standort.bearbeiten', { id = s.id, feld = feld, wert = type(wert) == 'string' and wert or nil })
     return true, 'Gespeichert.'
@@ -168,12 +173,81 @@ end)
 lib.callback.register('ds_firmen:server:adminEntziehen', function(src, id)
     local s = F.standorte[tonumber(id) or 0]
     if not FW.istAdmin(src) or not s then return false, 'Nicht erlaubt.' end
-    for _, f in pairs(F.liste) do
-        if f.standort == s.id then
-            F.aufloesen(f, ('vom Team entzogen (%s)'):format(FW.name(src)), true, src)
-            FW.log(('%s entzieht Firma „%s“'):format(FW.name(src), f.name), { source = src })
-            return true, 'Firma entzogen. Restguthaben ging an den Inhaber.'
-        end
+    local f = F.firmaVonStandort(s)
+    if not f then return false, 'Keine Firma an diesem Standort.' end
+    if not F.istHauptsitz(f, s) then
+        Standorte.filialeEntfernen(f, s, src, ('vom Team entzogen (%s)'):format(FW.name(src)))
+        FW.log(('%s entzieht „%s“ die Filiale %s'):format(FW.name(src), f.name, s.name), { source = src })
+        return true, 'Filiale entzogen (Lager und Regal geräumt). Die Firma besteht weiter.'
     end
-    return false, 'Keine Firma an diesem Standort.'
+    F.aufloesen(f, ('vom Team entzogen (%s)'):format(FW.name(src)), true, src)
+    FW.log(('%s entzieht Firma „%s“'):format(FW.name(src), f.name), { source = src })
+    return true, 'Firma entzogen. Restguthaben ging an den Inhaber.'
 end)
+
+---------------------------------------------------------------------------
+-- Filialen: weitere Gewerbeflächen einer Firma (Kauf vom Firmenkonto, Rückgabe an die Stadt)
+---------------------------------------------------------------------------
+
+---Passende freie Flächen für eine Firma (Typ der Branche)
+function Standorte.freieFuer(f)
+    return Standorte.freie(F.branche(f).standortTyp)
+end
+
+function Standorte.filialeKaufen(src, f, standortId, key)
+    local s = F.standorte[tonumber(standortId) or 0]
+    if not s or s.typ ~= F.branche(f).standortTyp then return false, 'Diese Gewerbefläche passt nicht zur Branche.' end
+    if not Standorte.frei(s) then return false, 'Diese Gewerbefläche ist schon vergeben.' end
+    local max = F.branche(f).limits.standorte or 3
+    if #F.standorteVon(f) >= max then return false, ('Höchstens %d Gewerbeflächen für diese Branche.'):format(max) end
+    Standorte.reserviert[s.id] = true
+    local ok, err = Buchhaltung.zahlung(src, f, s.preis, function()
+        local gebucht, fehler = Finanzen.buchen({ firma = f, richtung = 'aus', betrag = s.preis, kategorie = 'standort', zweck = ('Kauf Gewerbefläche %s'):format(s.name),
+            gegen = { typ = 'staat', name = 'Stadt Los Santos' }, akteur = src, schluessel = key })
+        if not gebucht then return false, fehler == 'DOPPELT' and 'Schon gekauft.' or fehler end
+        Finanzen.anStaat(s.preis, 'Gewerbefläche', ('%s kauft %s'):format(f.name, s.name), f.name)
+        F.besitzerSetzen(s, f)
+        if not f.standort and F.branche(f).standortTyp == s.typ and #F.standorteVon(f) == 1 and f.sitzArt ~= 'immobilie' then
+            -- Firma ohne Fläche: erste Fläche wird Hauptsitz (Lager, Büro-PC)
+            f.standort, f.sitzArt = s.id, 'standort'
+            F.speichern(f)
+        end
+        Lager.einrichtenStandort(f, s)
+        return true
+    end)
+    Standorte.reserviert[s.id] = nil
+    if not ok then return false, err end
+    F.senden(s)
+    F.mitgliederSenden(f)
+    Audit.log(f.id, src, 'standorte.kaufen', { name = s.name, betrag = s.preis })
+    FW.log(('„%s“ kauft die Gewerbefläche %s für %s (%s)'):format(f.name, s.name, F.money(s.preis), FW.name(src)), { source = src })
+    return true, ('%s gehört jetzt zu „%s“. Pacht %s pro Woche.'):format(s.name, f.name, F.money(s.pacht))
+end
+
+---Filiale räumen und freigeben (ohne Erstattung – Team/Insolvenz) bzw. mit Rückkauf
+function Standorte.filialeEntfernen(f, s, src, grund)
+    local ox = exports.ox_inventory
+    ox:ClearInventory(F.lagerId(f, s))
+    if F.typVonStandort(s).regal then ox:ClearInventory(F.regalId(f, s)) end
+    if s.shop then F.uebernommen[s.shop] = nil end
+    F.besitzerSetzen(s, nil)
+    F.senden(s)
+    F.mitgliederSenden(f)
+    Audit.log(f.id, src, 'standorte.entfernen', { name = s.name, grund = grund })
+end
+
+function Standorte.filialeZurueckgeben(src, f, standortId, key)
+    local s = F.standortDerFirma(f, standortId)
+    if not s then return false, 'NICHT_GEFUNDEN' end
+    if F.istHauptsitz(f, s) then return false, 'Den Hauptsitz gibst du nur mit der ganzen Firma auf.' end
+    local b = Lager.bestand(f, s)
+    if next(b) then return false, 'Erst Lager und Regal dieser Filiale leeren.' end
+    local erloes = math.floor((s.preis or 0) * Config.RueckkaufStadt)
+    Standorte.filialeEntfernen(f, s, src, 'zurückgegeben')
+    if erloes > 0 then
+        Finanzen.buchen({ firma = f, richtung = 'ein', betrag = erloes, kategorie = 'standort', zweck = ('Rückgabe %s'):format(s.name),
+            gegen = { typ = 'staat', name = 'Stadt Los Santos' }, akteur = src, schluessel = key })
+    end
+    FW.log(('„%s“ gibt die Filiale %s zurück (%s)'):format(f.name, s.name, FW.name(src)), { source = src })
+    return true, erloes > 0 and ('%s zurückgegeben – %s Rückkauf aufs Firmenkonto.'):format(s.name, F.money(erloes)) or ('%s zurückgegeben.'):format(s.name)
+end

@@ -64,7 +64,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Firmen/Läden in Spielerhand: Gewerbeamt, Läden übernehmen, Gastronomie, Produktion, Dienstleister, Personal, Lager, Kasse, Großhandel (`ds_firmen`)
 - [x] Firmen 2.0 Phase 1–3: Bestandsaufnahme, Architektur (`docs/FIRMEN_ARCHITEKTUR.md`), Module, Migrationen, Rollen/Rechte, mehrere Firmen, Gründungsassistent, Büro-PC/Tablet, Business-Center
 - [x] Firmen 2.0 Phase 4: Finanzen (Journal, GuV, Tageslimit), Kunden, Angebote, Aufträge, Rechnungen über ds_billing – Ingame-Test: Testcheckliste O1–O12
-- [ ] Firmen 2.0 Phase 5–9: Lager/Einkauf zwischen Firmen, Filialen, Fuhrpark, Referenzbranchen (Restaurant, Logistik, Werkstatt-Übernahme), Kredite, Anteile, NPC-Aufträge
+- [x] Firmen 2.0 Phase 5: Artikelstamm, Lagerjournal, Mindestbestand, Inventur, Einkauf bei anderen Firmen, Filialen, Fuhrpark (Autohaus „Auf Firma kaufen“) – Ingame-Test: Testcheckliste P1–P12
+- [ ] Firmen 2.0 Phase 6–9: Referenzbranchen (Restaurant, Logistik mit physischer Lieferung, Werkstatt-Übernahme), Kredite, Anteile, NPC-Aufträge
 - [ ] Firmen: erste Standorte für Gastronomie/Produktion/Dienstleister mit `/firmenadmin` anlegen, Gewerbeamt per `/firmenadmin` an einen erreichbaren Ort stellen, Preise/Löhne nach Tests justieren
 - [x] Wohnungen/Immobilien mit Möbeln, Bildern, Garten, Garage, Makler und Einbruch (`ds_immobilien`)
 - [ ] Immobilien: Türen, Innenraum-Ausgänge (`/immo_ausgang`) und Möbelhaus-Koordinaten ingame prüfen, erste Objekte anlegen

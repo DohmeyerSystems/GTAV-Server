@@ -161,7 +161,7 @@ local MIGRATIONEN = {
         local bekannt = RechteLib.bekannt(Config.RechteKatalog)
         for _, r in ipairs(MySQL.query.await('SELECT id, rechte FROM ds_firmen_rollen') or {}) do
             local alt = dec(r.rechte) or {}
-            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung, bekannt)
+            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung[4], bekannt)
             if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
         end
     end,
@@ -242,6 +242,100 @@ local MIGRATIONEN = {
                 `zeit` timestamp NOT NULL DEFAULT current_timestamp(),
                 PRIMARY KEY (`id`),
                 KEY `auftrag` (`auftrag`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
+    -- 8: Filialen – jede Gewerbefläche kennt ihre Firma (Hauptsitz bleibt zusätzlich in ds_firmen.standort)
+    function()
+        spalte('ds_firmen_standorte', 'besitzer', 'int(11) DEFAULT NULL')
+        if not indexDa('ds_firmen_standorte', 'besitzer') then MySQL.query.await('ALTER TABLE `ds_firmen_standorte` ADD KEY `besitzer` (`besitzer`)') end
+        MySQL.update.await([[UPDATE ds_firmen_standorte s JOIN ds_firmen f ON f.standort = s.id AND f.status = 'aktiv' SET s.besitzer = f.id WHERE s.besitzer IS NULL]])
+    end,
+    -- 9: Artikelstamm (Preise aus daten.preise übernommen) und Lagerjournal; neue Rechte für bestehende Rollen
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_artikel` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `item` varchar(60) NOT NULL,
+                `vk` int(11) DEFAULT NULL,
+                `b2b` int(11) DEFAULT NULL,
+                `ek` int(11) DEFAULT NULL,
+                `mindest` int(11) NOT NULL DEFAULT 0,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `firma_item` (`firma`, `item`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_lagerjournal` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `standort` int(11) DEFAULT NULL,
+                `item` varchar(60) NOT NULL,
+                `menge` int(11) NOT NULL,
+                `art` varchar(20) NOT NULL,
+                `ref` varchar(60) DEFAULT NULL,
+                `akteur` varchar(50) DEFAULT NULL,
+                `akteur_name` varchar(100) DEFAULT NULL,
+                `zeit` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `firma_zeit` (`firma`, `zeit`),
+                KEY `firma_standort_item` (`firma`, `standort`, `item`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        for _, f in ipairs(MySQL.query.await("SELECT id, daten FROM ds_firmen WHERE status = 'aktiv'") or {}) do
+            local d = dec(f.daten) or {}
+            for item, preis in pairs(type(d.preise) == 'table' and d.preise or {}) do
+                if type(item) == 'string' and tonumber(preis) and tonumber(preis) > 0 then
+                    MySQL.insert.await('INSERT IGNORE INTO ds_firmen_artikel (firma, item, vk) VALUES (?, ?, ?)', { f.id, item:sub(1, 60), math.floor(tonumber(preis)) })
+                end
+            end
+        end
+        local bekannt = RechteLib.bekannt(Config.RechteKatalog)
+        for _, r in ipairs(MySQL.query.await('SELECT id, rechte FROM ds_firmen_rollen') or {}) do
+            local alt = dec(r.rechte) or {}
+            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung[9], bekannt)
+            if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
+        end
+    end,
+    -- 10: Bestellungen zwischen Firmen
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_bestellungen` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `kaeufer` int(11) NOT NULL,
+                `kaeufer_standort` int(11) NOT NULL,
+                `lieferant` int(11) NOT NULL,
+                `positionen` longtext NOT NULL,
+                `summe` int(11) NOT NULL,
+                `status` varchar(12) NOT NULL DEFAULT 'offen',
+                `rechnung` int(11) DEFAULT NULL,
+                `notiz` varchar(200) DEFAULT NULL,
+                `erstellt_von` varchar(100) NOT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                `geaendert` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `kaeufer_status` (`kaeufer`, `status`),
+                KEY `lieferant_status` (`lieferant`, `status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
+    -- 11: Fuhrpark (Fahrzeuge aus player_vehicles, die der Firma gehören)
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_fahrzeuge` (
+                `fahrzeug` int(11) NOT NULL,
+                `firma` int(11) NOT NULL,
+                `kennzeichen` varchar(12) NOT NULL,
+                `modell` varchar(60) NOT NULL,
+                `bezeichnung` varchar(100) DEFAULT NULL,
+                `zugewiesen` varchar(50) DEFAULT NULL,
+                `zugewiesen_name` varchar(100) DEFAULT NULL,
+                `herkunft` varchar(12) NOT NULL DEFAULT 'kauf',
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`fahrzeug`),
+                KEY `firma` (`firma`),
+                KEY `kennzeichen` (`kennzeichen`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ]])
     end,

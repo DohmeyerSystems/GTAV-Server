@@ -132,14 +132,15 @@ local function addSocietyMoney(amount, title, message, issuer)
 end
 
 ---Fahrzeug anlegen, ausliefern und Schlüssel geben. Geld muss vorher abgebucht sein.
----@return string? plate
-local function deliverVehicle(buyerSrc, entry)
+---@param ownerCid? string Halter (Firmenkauf: Inhaber der Firma), sonst der Käufer
+---@return string? plate, integer? vehicleId
+local function deliverVehicle(buyerSrc, entry, ownerCid)
     local player = exports.qbx_core:GetPlayer(buyerSrc)
     local plate = generatePlate()
 
     local vehicleId, err = exports.qbx_vehicles:CreatePlayerVehicle({
         model = entry.model,
-        citizenid = player.PlayerData.citizenid,
+        citizenid = ownerCid or player.PlayerData.citizenid,
         props = { plate = plate },
     })
     if not vehicleId then
@@ -164,7 +165,7 @@ local function deliverVehicle(buyerSrc, entry)
     exports.ds_vehiclekeys:GiveKeyItem(buyerSrc, plate, vehicleLabel(entry))
     -- Neuwagen: Kurzzeitkennzeichen, Versicherung + Zulassung macht der Käufer an der Zulassungsstelle
     if GetResourceState('ds_zulassung') == 'started' then exports.ds_zulassung:Neuwagen(vehicleId) end
-    return plate
+    return plate, vehicleId
 end
 
 ---------------------------------------------------------------------------
@@ -192,6 +193,31 @@ lib.callback.register('ds_vehicleshop:server:buy', function(src, model)
 
     addSocietyMoney(math.floor(entry.price * Config.NpcSaleToSociety), ('Verkauf %s'):format(plate), vehicleLabel(entry), 'Showroom')
     log('fahrzeug', ('Fahrzeugkauf: %s für %s (%s)'):format(vehicleLabel(entry), formatMoney(entry.price), plate), { source = src })
+    return true, plate
+end)
+
+---------------------------------------------------------------------------
+-- Kauf auf Firmenkosten (ds_firmen: Recht „Fuhrpark verwalten“, Firmenkonto, Tageslimit der Rolle)
+---------------------------------------------------------------------------
+
+lib.callback.register('ds_vehicleshop:server:buyFirma', function(src, model, firmaId, key)
+    local entry = getCatalog()[model]
+    if not entry or not exports.qbx_core:GetPlayer(src) then return false, 'Unbekanntes Fahrzeug.' end
+    if not nearShop(src, 30.0) then return false, 'Du bist nicht im Autohaus.' end
+    if GetResourceState('ds_firmen') ~= 'started' then return false, 'Das Firmensystem ist nicht erreichbar.' end
+
+    local ok, err, buchung, halter = exports.ds_firmen:FahrzeugKaufBezahlen(src, firmaId, entry.price, vehicleLabel(entry), key)
+    if not ok then return false, err or 'Zahlung fehlgeschlagen.' end
+
+    local plate, vehicleId = deliverVehicle(src, entry, halter)
+    if not plate then
+        exports.ds_firmen:FahrzeugKaufErstatten(firmaId, buchung, entry.price)
+        return false, 'Kauf fehlgeschlagen, der Betrag wurde dem Firmenkonto erstattet.'
+    end
+    exports.ds_firmen:FahrzeugKaufRegistrieren(src, firmaId, vehicleId, plate, entry.model, vehicleLabel(entry))
+
+    addSocietyMoney(math.floor(entry.price * Config.NpcSaleToSociety), ('Verkauf %s'):format(plate), vehicleLabel(entry), 'Showroom (Firmenkunde)')
+    log('fahrzeug', ('Firmenfahrzeug: %s für %s (%s, Firma #%s)'):format(vehicleLabel(entry), formatMoney(entry.price), plate, tostring(firmaId)), { source = src })
     return true, plate
 end)
 

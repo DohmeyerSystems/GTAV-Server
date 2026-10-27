@@ -18,7 +18,7 @@ lib.callback.register('ds_firmen:server:herstellenStart', function(src, firmaId,
     anzahl = F.clamp(math.floor(tonumber(anzahl) or 1), 1, Config.MaxProDurchgang)
     if not r or not F.darf(src, f, 'produktion.herstellen') then return false, 'Dafür fehlt dir das Recht.' end
     if F.dienst[src] ~= f.id then return false, 'Nur im Dienst.' end
-    if not F.nahAnPunkt(src, F.standortVon(f), 'station', 4.0) then return false, 'Nur am Arbeitsplatz.' end
+    if not F.standortAmPunkt(src, f, 'station', 4.0) then return false, 'Nur am Arbeitsplatz.' end
     local ok, fehlt = genugZutaten(src, r, anzahl)
     if not ok then return false, ('Dir fehlt: %s (Lager → ins eigene Inventar nehmen).'):format(ox:Items(fehlt)?.label or fehlt) end
     local spiel = r.schritte ~= nil and FW.started('ds_alltag')
@@ -37,7 +37,7 @@ lib.callback.register('ds_firmen:server:herstellen', function(src, ergebnis)
         local min = exports.ds_alltag:Mindestdauer(r.schritte) * 0.8 + (h.anzahl - 1) * 800
         if GetGameTimer() - h.ab < min then return false, 'Zu schnell.' end
     elseif os.time() - h.start < (r.dauer * h.anzahl) / 1000 - 2 then return false, 'Zu schnell.' end
-    if not F.nahAnPunkt(src, F.standortVon(f), 'station', 5.0) then return false, 'Du hast den Arbeitsplatz verlassen.' end
+    if not F.standortAmPunkt(src, f, 'station', 5.0) then return false, 'Du hast den Arbeitsplatz verlassen.' end
     local ok, fehlt = genugZutaten(src, r, h.anzahl)
     if not ok then return false, ('Dir fehlt: %s.'):format(ox:Items(fehlt)?.label or fehlt) end
     local menge = r.menge * h.anzahl

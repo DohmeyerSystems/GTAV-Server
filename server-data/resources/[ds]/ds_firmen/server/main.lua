@@ -43,8 +43,13 @@ lib.callback.register('ds_firmen:server:regal', function(src, firmaId)
     local f = F.firmaFuer(src, firmaId)
     if not f or not F.darf(src, f, 'preise.setzen') then return nil end
     local regal = {}
-    for name, anzahl in pairs(Lager.regalBestand(f)) do
-        regal[#regal + 1] = { item = name, label = exports.ox_inventory:Items(name)?.label or name, anzahl = anzahl, preis = f.daten.preise[name] }
+    local summe = {}
+    for _, s in ipairs(F.standorteVon(f)) do
+        if F.typVonStandort(s).regal then for name, n in pairs(Lager.regalBestand(f, s)) do summe[name] = (summe[name] or 0) + n end end
+    end
+    for name, anzahl in pairs(summe) do
+        local a = Lager.artikel(f, name)
+        regal[#regal + 1] = { item = name, label = exports.ox_inventory:Items(name)?.label or name, anzahl = anzahl, preis = a and a.vk }
     end
     table.sort(regal, function(a, b) return a.label < b.label end)
     return regal
@@ -71,6 +76,15 @@ end)
 
 ---ds_billing: Person hat eine Firmenrechnung bezahlt → Journal, Umsatzsteuer, Auftrag (true = verbucht)
 exports('RechnungBezahlt', function(bill, zahler) return Rechnungen.bezahlt(bill, zahler) end)
+
+---ds_vehicleshop: Fahrzeugkauf auf Firmenkosten (Recht „Fuhrpark verwalten“, Tageslimit). → ok, fehler, buchungId, halterCid
+exports('FahrzeugKaufBezahlen', function(src, firmaId, preis, bezeichnung, key)
+    return Fuhrpark.kaufBezahlen(src, firmaId, preis, bezeichnung, Buchhaltung.schluessel(src, key))
+end)
+exports('FahrzeugKaufErstatten', function(firmaId, buchung, preis) Fuhrpark.kaufErstatten(firmaId, buchung, preis) end)
+exports('FahrzeugKaufRegistrieren', function(src, firmaId, fahrzeug, kennzeichen, modell, bezeichnung)
+    return Fuhrpark.kaufRegistrieren(src, firmaId, fahrzeug, kennzeichen, modell, bezeichnung)
+end)
 
 ---Hat der Spieler in dieser Firma das Recht? (Rechtekatalog config/rechte.lua)
 exports('Darf', function(src, firmaId, recht)

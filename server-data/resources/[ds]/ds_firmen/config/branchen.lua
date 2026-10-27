@@ -3,12 +3,14 @@
 --   standortTyp   welche Gewerbeflächen (Config.Typen) passen, wenn sitz 'standort' erlaubt ist
 --   gruendung     kosten = Gründungsgebühr (Staatskasse), startkapital = mind. Einzahlung aufs Firmenkonto bei Gründung
 --   rollen        Rollen-Vorlage (Config.RollenVorlagen)
---   limits        mitarbeiter (ohne Inhaber)
+--   limits        mitarbeiter (ohne Inhaber), standorte (Gewerbeflächen insgesamt inkl. Hauptsitz)
 Config.Branchen = {}
 
 local function B(def)
     def.gruendung = def.gruendung or { kosten = 250, startkapital = 0 }
-    def.limits = def.limits or { mitarbeiter = 25 }
+    def.limits = def.limits or {}
+    def.limits.mitarbeiter = def.limits.mitarbeiter or 25
+    def.limits.standorte = def.limits.standorte or 3
     def.rollen = def.rollen or 'standard'
     Config.Branchen[def.key] = def
 end

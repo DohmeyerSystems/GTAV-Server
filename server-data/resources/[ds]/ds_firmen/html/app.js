@@ -50,22 +50,34 @@ const S = { firmen: [], f: null, tab: 'uebersicht', gewerbeamt: false, amGewerbe
 const recht = (k) => !!(S.f && S.f.rechte && S.f.rechte[k]);
 const buero = () => !!(S.f && S.f.modus === 'buero');
 
+// Bereiche nach Recht und Modus; ['#', 'Name'] = Gruppenüberschrift in der Navigation
 function tabs() {
     const t = [];
+    const gruppe = (name, eintraege) => { const l = eintraege.filter(Boolean); if (l.length) t.push(['#', name], ...l); };
     if (S.f) {
         t.push(['uebersicht', 'Übersicht']);
-        if (recht('kasse.kassieren')) t.push(['kasse', 'Kasse']);
-        t.push(['auftraege', 'Aufträge']);
-        if (recht('kunden.ansehen')) t.push(['kunden', 'Kunden']);
-        if (buero() && (recht('angebote.erstellen') || recht('angebote.freigeben'))) t.push(['angebote', 'Angebote']);
-        if ((buero() && recht('rechnungen.ansehen')) || recht('rechnungen.erstellen')) t.push(['rechnungen', 'Rechnungen']);
-        if (buero() && (recht('finanzen.ansehen') || recht('finanzen.einzahlen'))) t.push(['finanzen', 'Finanzen']);
-        if (buero()) {
-            if (recht('personal.ansehen')) t.push(['personal', 'Personal']);
-            if (recht('personal.ansehen') || recht('personal.rollenbearbeiten')) t.push(['rollen', 'Rollen']);
-            if (recht('firma.profil')) t.push(['profil', 'Profil']);
-        }
-        t.push(['firma', 'Firma']);
+        gruppe('Tagesgeschäft', [
+            recht('kasse.kassieren') && ['kasse', 'Kasse'],
+            ['auftraege', 'Aufträge'],
+            recht('kunden.ansehen') && ['kunden', 'Kunden'],
+        ]);
+        gruppe('Waren', [
+            recht('lager.ansehen') && ['lager', 'Lager'],
+            buero() && (recht('einkauf.bestellen') || recht('bestellungen.bearbeiten')) && ['einkauf', 'Einkauf'],
+        ]);
+        gruppe('Geld', [
+            buero() && (recht('angebote.erstellen') || recht('angebote.freigeben')) && ['angebote', 'Angebote'],
+            ((buero() && recht('rechnungen.ansehen')) || recht('rechnungen.erstellen')) && ['rechnungen', 'Rechnungen'],
+            buero() && (recht('finanzen.ansehen') || recht('finanzen.einzahlen')) && ['finanzen', 'Finanzen'],
+        ]);
+        gruppe('Organisation', [
+            buero() && recht('personal.ansehen') && ['personal', 'Personal'],
+            buero() && (recht('personal.ansehen') || recht('personal.rollenbearbeiten')) && ['rollen', 'Rollen'],
+            buero() && recht('standorte.verwalten') && ['standorte', 'Standorte'],
+            buero() && (recht('fuhrpark.nutzen') || recht('fuhrpark.verwalten')) && ['fuhrpark', 'Fuhrpark'],
+            buero() && recht('firma.profil') && ['profil', 'Profil'],
+            ['firma', 'Firma'],
+        ]);
     }
     if (S.amGewerbeamt) t.push(['gewerbeamt', 'Gewerbeamt']);
     return t;
@@ -84,9 +96,13 @@ function rahmen() {
     $('#me-modus').textContent = f ? (buero() ? 'Büro-PC · volle Verwaltung' : 'Tablet · volle Verwaltung am Büro-PC') : (S.amGewerbeamt ? 'Gewerbeamt' : '');
     $('#device').className = `device ${f && !buero() ? 'tablet' : 'buero'}`;
     const t = tabs();
-    if (!t.find(([k]) => k === S.tab)) S.tab = t.length ? t[0][0] : 'uebersicht';
-    $('#nav').innerHTML = t.map(([k, l]) => `<button class="nav ${k === S.tab ? 'active' : ''}" data-tab="${k}">${ico(k)}${l}</button>`).join('');
+    const echte = t.filter(([k]) => k !== '#');
+    if (!echte.find(([k]) => k === S.tab)) S.tab = echte.length ? echte[0][0] : 'uebersicht';
+    $('#nav').innerHTML = t.map(([k, l]) => (k === '#' ? `<div class="nav-gruppe">${esc(l)}</div>`
+        : `<button class="nav ${k === S.tab ? 'active' : ''}" data-tab="${k}">${ico(k)}${l}</button>`)).join('');
     $('#titel').textContent = (t.find(([k]) => k === S.tab) || [, 'Firma'])[1];
+    const aktiv = $('#nav .active');
+    if (aktiv) aktiv.scrollIntoView({ block: 'nearest' });
     const d = $('#dienst');
     d.hidden = !f;
     if (f) { d.textContent = f.dienst ? 'Dienst beenden' : 'Dienst beginnen'; d.className = f.dienst ? 'primary' : 'ghost'; }
@@ -98,7 +114,8 @@ async function zeichnen() {
     rahmen();
     const v = $('#view');
     const fn = { uebersicht: vUebersicht, kasse: vKasse, personal: vPersonal, rollen: vRollen, profil: vProfil, firma: vFirma, gewerbeamt: vGewerbeamt,
-        auftraege: vAuftraege, kunden: vKunden, angebote: vAngebote, rechnungen: vRechnungen, finanzen: vFinanzen }[S.tab];
+        auftraege: vAuftraege, kunden: vKunden, angebote: vAngebote, rechnungen: vRechnungen, finanzen: vFinanzen,
+        lager: vLager, einkauf: vEinkauf, standorte: vStandorte, fuhrpark: vFuhrpark }[S.tab];
     if (!S.f && S.tab !== 'gewerbeamt') {
         v.innerHTML = '<div class="lade">Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).</div>';
         return;
@@ -133,14 +150,14 @@ async function vUebersicht() {
     const lager = f.lager;
     const vorgaenge = liste(f.vorgaenge);
     const schnell = [];
-    if (buero() && f.regalTyp && recht('preise.setzen')) schnell.push('<button class="ghost" data-menue="preise">Preise im Regal</button>');
-    if (buero() && f.katalog && recht('einkauf.bestellen')) schnell.push('<button class="ghost" data-menue="grosshandel">Großhandel bestellen</button>');
+    if (lager && recht('lager.ansehen')) schnell.push('<button class="ghost" data-tab="lager">Lager und Preise</button>');
+    if (buero() && recht('einkauf.bestellen')) schnell.push('<button class="ghost" data-tab="einkauf">Ware bestellen</button>');
     return `<div class="grid g4">
             ${f.konto != null ? `<div class="card stat"><span class="k">Firmenkonto</span><span class="v mono">${geld(f.konto)}</span><span class="s">${buero() ? 'Buchungen und Zahlungen unter „Finanzen“' : 'Zahlungen am Büro-PC'}</span></div>` : ''}
             <div class="card stat"><span class="k">Personal</span><span class="v">${f.personal.gesamt}<small> / ${f.personal.max + 1}</small></span><span class="s">${f.personal.online} online · ${f.personal.dienst} im Dienst</span></div>
             ${f.pacht > 0 ? `<div class="card stat ${f.rueckstand > 0 ? 'bad' : tage !== null && tage <= 1 ? 'warn' : ''}"><span class="k">Wochenpacht</span><span class="v mono">${geld(f.pacht)}</span>
                 <span class="s">${f.rueckstand > 0 ? `${f.rueckstand} von ${f.insolvenzAb} Wochen offen!` : `nächste am ${datum(f.faellig)}`}</span></div>` : ''}
-            ${lager ? `<div class="card stat"><span class="k">Lager</span><span class="v">${lager.lager.stueck.toLocaleString('de-DE')}<small> Stück</small></span><span class="s">${lager.lager.sorten} Sorten${lager.regal ? ` · Regal ${lager.regal.stueck} Stück` : ''}</span></div>` : ''}
+            ${lager ? `<div class="card stat ${lager.unterMindest ? 'warn' : ''}"><span class="k">Lager${lager.flaechen > 1 ? ` · ${lager.flaechen} Flächen` : ''}</span><span class="v">${lager.lager.stueck.toLocaleString('de-DE')}<small> Stück</small></span><span class="s">${lager.unterMindest ? `${lager.unterMindest} Artikel unter Mindestbestand` : `${lager.lager.sorten} Sorten${lager.regal ? ` · Regal ${lager.regal.stueck} Stück` : ''}`}</span></div>` : ''}
         </div>
         <div class="grid g2">
             <div class="card">
@@ -177,6 +194,11 @@ const AKTIONEN = {
     'angebote.abgelehnt': 'Angebot abgelehnt', 'angebote.loeschen': 'Angebot gelöscht',
     'auftraege.anlegen': 'Auftrag angelegt', 'auftraege.bearbeiten': 'Auftrag bearbeitet', 'auftraege.zuweisen': 'Auftrag zugewiesen', 'auftraege.status': 'Auftragsstatus',
     'rechnungen.erstellen': 'Rechnung gestellt', 'rechnungen.stornieren': 'Rechnung storniert', 'rechnungen.bezahlen': 'Rechnung bezahlt', 'rechnungen.eingang': 'Zahlung eingegangen',
+    'lager.artikel': 'Artikel geändert', 'lager.inventur': 'Inventur', 'standorte.kaufen': 'Fläche gekauft', 'standorte.entfernen': 'Fläche abgegeben',
+    'einkauf.firma': 'Bei Firma bestellt', 'einkauf.stornieren': 'Bestellung storniert', 'einkauf.wareneingang': 'Ware geliefert',
+    'bestellungen.annehmen': 'Bestellung angenommen', 'bestellungen.ablehnen': 'Bestellung abgelehnt', 'bestellungen.liefern': 'Bestellung geliefert',
+    'fuhrpark.kauf': 'Fahrzeug gekauft', 'fuhrpark.einbringen': 'Fahrzeug eingebracht', 'fuhrpark.zuweisen': 'Fahrzeug zugewiesen',
+    'fuhrpark.schluessel': 'Schlüssel genommen', 'fuhrpark.herausnehmen': 'Fahrzeug abgegeben',
 };
 function auditText(a) {
     let d = {};

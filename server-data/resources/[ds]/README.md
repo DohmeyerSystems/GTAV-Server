@@ -11,7 +11,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_tablet` | Spieler-Tablet (OOC, Taste F6): Charakter, Rechnungen bezahlen, Server-Status, Support-Anfragen, Einstellungen. Team: `/reports` | `config/shared.lua` |
 | `ds_logs` | Zentrale Logs: Konsole + **ein** Discord-Kanal (Webhook in `secrets.cfg`), gebündelt und mit Rate-Limit-Schutz | `config.lua` |
 | `ds_vehiclekeys` | Fahrzeugschlüssel als Item, [L] auf/ab, Motor nur mit Schlüssel, [J] kurzschließen, Aufbrechen mit Dietrich, NPC-Autos abgeschlossen, Carjacking nur bewaffnet | `config/shared.lua` |
-| `ds_vehicleshop` | Autohaus (PDM): Katalog, Vorschau, Probefahrt, Kauf beim NPC oder über Autohändler (Rabatt + Provision) | `config/shared.lua` |
+| `ds_vehicleshop` | Autohaus (PDM): Katalog, Vorschau, Probefahrt, Kauf beim NPC oder über Autohändler (Rabatt + Provision), Kauf auf Firmenkosten für den Fuhrpark (`ds_firmen`) | `config/shared.lua` |
 | `ds_zulassung` | Zulassungsstelle & Schlüsseldienst: **Zulassung** (Neuwagen kommen mit Kurzzeitkennzeichen, 3 Tage), **Kfz-Versicherung** Pflicht (Haftpflicht/Teilkasko/Vollkasko, Beitrag alle 7 Tage, sonst erlischt der Schutz; Kasko senkt die Abschleppgebühr), **HU** (14 Tage, Neuwagen 28; in der Werkstatt ab Rang 2 oder an der Prüfstelle in LS Customs), Abmelden (keine Kfz-Steuer), Wunschkennzeichen, Nachschlüssel, Halterwechsel, Halterabfrage. Polizei: „Fahrzeugpapiere prüfen“ am Fahrzeug, Papiere im MDT, neue Bußgelder. Fahrzeuge von vor dem System gelten als zugelassen + Haftpflicht | `config/shared.lua` |
 | `ds_police` | Polizei im Spiel: Handschellen, Durchsuchen, Eskortieren, Fahrzeug rein/raus, Kontrolle, Lizenz einziehen, Haft (xt-prison), Abschleppen, Dienst, Umkleide, Fuhrpark, `/notruf`, Notfallknopf, Kollegen auf der Karte | `config/shared.lua` |
 | `ds_funk` | Funkgerät auf pma-voice (ersetzt `qbx_radio`): Item „Funkgerät“ benutzen, `/funk` oder **Bild↑**. Kanäle 1–10 = geschützter Behördenfunk (digital über die Funkmasten aus `ds_handy/funkmasten.lua`: klar, abgehackt oder weg; Sprecher-Anzeige, Teilnehmerliste), ab 11 = Jedermannfunk (analog, ~2,5 km direkt, Rauschen nach Entfernung/Gebäuden). Akku im Item (Laden im Fahrzeug), Status 1–6 und Notruftaste (1 s halten) für Polizei/Rettungsdienst, kein Funk gefesselt/bewusstlos | `config.lua` |
@@ -197,6 +197,7 @@ Einrichten: in Discord Kanal → Einstellungen → Integrationen → Webhooks �
 - Verkäufer-NPC → „Fahrzeugkatalog“: Kategorien → Fahrzeug → **Vorschau** (dreht sich im Showroom), **Probefahrt** (90 s, `/probefahrt` beendet), **Kaufen** (Bankkonto).
 - Gekaufte Fahrzeuge stehen direkt draußen, der Schlüssel liegt im Inventar. Danach normal in jeder Garage einparken.
 - **Autohändler** (Job `cardealer`, im Dienst) verkaufen per ox_target am Kunden: Fahrzeug wählen, bis 10 % Rabatt, Kunde bestätigt. Händler erhält 5 % Provision, Rest aufs Firmenkonto `cardealer`.
+- **Auf Firma kaufen:** Wer in einer Firma den Fuhrpark verwalten darf, sieht am Fahrzeug „Auf Firma kaufen“ – das Firmenkonto zahlt (Tageslimit der Rolle), Halter wird der Firmeninhaber, das Fahrzeug steht im Fuhrpark (`ds_firmen`).
 - Käufe direkt beim NPC: Geld verschwindet aus der Wirtschaft (`Config.NpcSaleToSociety = 0.0`).
 - Preise = Listenpreise aus `qbx_core/shared/vehicles.lua` × `Config.PriceMultiplier`.
 
@@ -414,8 +415,8 @@ Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl 
 **Büro-PC und Tablet:**
 - **Büro-PC** (volle Verwaltung): Punkt „Büro-PC“ am Standort, **in der Sitz-Immobilie** (`/firma` drinnen) oder im **Business-Center** im Gewerbeamt (Tagespass $50 vom Firmenkonto, 24 Std.).
 - **Tablet** (überall): **F4** (ohne Job-Modul direkt, sonst im Dienst-Tablet „Meine Firma“) oder `/firma` – Übersicht, Kasse, Dienst, Öffnen/Schließen, Kündigen.
-- Bereiche: Übersicht (Konto, Personal, Pacht, Lager, letzte Vorgänge) · Kasse · Aufträge · Kunden · Angebote · Rechnungen · Finanzen · Personal (einstellen, Rolle zuweisen, entlassen) · Rollen · Profil · Firma (Verkaufen, Aufgeben, Protokoll) · Gewerbeamt.
-- Am **Tablet** gibt es zusätzlich: eigene Aufträge (Status setzen, Notiz), Kunden ansehen/vor Ort anlegen, Rechnung vor Ort stellen.
+- Bereiche (in Gruppen): Übersicht · **Tagesgeschäft** Kasse, Aufträge, Kunden · **Waren** Lager, Einkauf · **Geld** Angebote, Rechnungen, Finanzen · **Organisation** Personal, Rollen, Standorte, Fuhrpark, Profil, Firma · Gewerbeamt.
+- Am **Tablet** gibt es zusätzlich: eigene Aufträge (Status setzen, Notiz), Kunden ansehen/vor Ort anlegen, Rechnung vor Ort stellen, Lagerbestand ansehen.
 - Mehrere Firmen: oben links umschalten. Dienst ist immer nur in einer Firma.
 
 **Rollen und Rechte:** Jede Firma startet mit Rollen aus einer Vorlage (z. B. Aushilfe, Mitarbeiter/in, Schichtleitung, Geschäftsführung) und kann sie frei ändern: Name, Rang, Lohn, Tageslimit, **feine Rechte** (Profil, Öffnen, Personal, Finanzen ansehen/einzahlen/auszahlen/überweisen, Firmenkonto in der Bank, Kunden, Angebote, Aufträge, Rechnungen, Kassieren, Preise, Lager, Einkauf, Herstellen). Regeln: Niemand bearbeitet Rollen auf oder über dem eigenen Rang und vergibt nur Rechte, die er selbst hat; „alle Rechte“ vergibt nur der Inhaber. Alles prüft der Server.
@@ -439,6 +440,26 @@ Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl 
 - **Gewinn und Verlust** je Woche (8 Wochen) und je Kategorie, **Liquidität** (offene Forderungen, Verbindlichkeiten, Lohnkosten) – nur aus echten Buchungen. Ein-/Auszahlungen und Startkapital zählen nicht zum Ergebnis.
 - **Abgleich:** Wer direkt in der Bank-App am Firmenkonto bucht, umgeht das Journal; der Büro-PC zeigt den Unterschied an. Team: `/firmenabgleich` prüft alle Firmen.
 - Firmen aus der Zeit vor dem Journal bekommen beim ersten Start eine **Eröffnungsbuchung** über den damaligen Kontostand.
+
+**Lager** (Büro-PC → Lager; im Tablet nur Bestand):
+- **Artikel:** je Ware Ladenpreis (Selbstbedienung am Tresen, gilt für alle Flächen), **Firmenpreis** (Angebot für andere Firmen), **Mindestbestand** und EK (letzter Einkaufspreis je Stück, automatisch). Unter Mindestbestand: Hinweis in Lager und Übersicht. Die alten Regalpreise wurden übernommen; „Preise im Regal“ am Tresen funktioniert weiter.
+- **Lagerbewegungen** (`ds_firmen_lagerjournal`): Großhandel, Verkauf, Einlagern/Entnehmen durch Personal (mit Name), Lieferungen zwischen Firmen, Inventur. Der Bestand selbst liegt nur in ox_inventory.
+- **Entnehmen** aus Lager und Regal nur mit dem Recht „Ware entnehmen“; Einräumen mit „Lager öffnen/einräumen“.
+- **Inventur** je Fläche: zählt Lager und Regal, vergleicht mit den Lagerbewegungen und bucht Differenzen (z. B. fehlende Ware); zeigt den Lagerwert zu EK. Die erste Inventur einer Fläche erfasst den Anfangsbestand.
+
+**Einkauf** (Büro-PC → Einkauf):
+- **Großhandel:** wie bisher, jetzt mit Wahl der Lieferfläche; nie doppelt ausgeführt.
+- **Bei Firmen bestellen:** Suche nach Ware anderer Firmen (Firmenpreis, Lagerbestand), Warenkorb je Lieferant, Bestellung mit Lieferfläche und Notiz. Der Lieferant bekommt Mail und Hinweis, nimmt an und klickt **„Liefern“**: Die Ware wechselt aus seinem Lager in das Lager des Käufers (alles oder nichts), die **Rechnung** geht automatisch an den Käufer (bezahlen unter Rechnungen → Eingang). Offene Bestellungen kann der Käufer stornieren, der Lieferant ablehnen.
+
+**Standorte und Filialen** (Büro-PC → Standorte, Recht „Filialen kaufen“):
+- Bis zu **3 Gewerbeflächen** je Firma (`limits.standorte` je Branche): freie passende Flächen kaufen (vom Firmenkonto, zählt ins Tageslimit) oder zurückgeben (nur mit leerem Lager/Regal, Stadt zahlt 50 % zurück).
+- Jede Fläche hat eigenes Lager, Regal, Arbeitsplatz, Büro-PC und Firmenparkplatz; Pacht wird für alle Flächen zusammen fällig. Auch übernommene 24/7-Läden können Filialen sein.
+- Firmen ohne Fläche (Business-Center) können eine Fläche kaufen – die erste wird ihr Hauptsitz.
+
+**Fuhrpark** (Büro-PC → Fuhrpark):
+- **Kaufen** im Autohaus: am Fahrzeug „Auf Firma kaufen“ (Recht „Fuhrpark verwalten“, Firmenkonto, Tageslimit der Rolle). **Einbringen:** eigenes Fahrzeug an die Firma übergeben. Halter (Qbox) ist immer der Inhaber der Firma.
+- **Schlüssel:** Beim Ausparken am Firmenparkplatz bekommen alle Berechtigten in der Nähe einen temporären Schlüssel; am Büro-PC „Schlüssel nehmen“. Ein Fahrzeug kann einer Person **zugewiesen** werden – dann bekommt nur sie (und wer den Fuhrpark verwaltet) den Schlüssel.
+- Bei Verkauf der Firma wechselt der Halter aller Firmenfahrzeuge zum neuen Inhaber; bei Auflösung bleiben sie beim bisherigen Inhaber.
 
 **Kunden, Angebote, Aufträge, Rechnungen:**
 - **Kunden/Lieferanten:** Person neben dir (stimmt der Speicherung von Name und Handynummer zu) oder andere Firma (Suche). Notiz, Telefon, Kunde/Lieferant.
@@ -470,7 +491,7 @@ Konfiguration:
 - `config.lua`: Gewerbeflächen-Typen, Preise, Großhandel-Gebinde, Rezepte, Umsatzsteuer, Lohnintervall, Insolvenz
 - `config/branchen.lua`: Branchen, Sitzarten, Gründungskosten, Business-Center, Limits, Profil-Farben/Symbole
 - `config/rechte.lua`: Rechtekatalog, Rollen-Vorlagen, Tageslimit · `config/namen.lua`: Sperrliste
-- `config/finanzen.lua`: Buchungskategorien, Journal/GuV, Angebote (Gültigkeit), Obergrenzen für Aufträge und offene Rechnungen
+- `config/finanzen.lua`: Buchungskategorien, Tageslimit-Kategorien, Journal/GuV, Angebote (Gültigkeit), Obergrenzen für Aufträge, Rechnungen, Bestellungen, Fuhrpark
 - Datenbank: Migrationen laufen beim Start automatisch (`ds_firmen_schema`), vorher `scripts/backup-db.sh`. Tests ohne Spiel: `python3 ds_firmen/tests/run.py`.
 - Architektur und Ausbauplan: `docs/FIRMEN_ARCHITEKTUR.md`
 

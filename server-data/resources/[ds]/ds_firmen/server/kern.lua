@@ -1,12 +1,12 @@
 -- Kern: Zustand, Hilfsfunktionen, Mitgliedschaften (n:m), Speichern, öffentliche Daten, Laden, Auflösen.
 Firmen = {
-    standorte = {},   -- [id] = { id, name, typ, preis, pacht, punkte, shop }
+    standorte = {},   -- [id] = { id, name, typ, preis, pacht, punkte, shop, besitzer (firmaId) }
     liste = {},       -- [id] = Firma (nur status 'aktiv')
     mitglieder = {},  -- [firmaId][citizenid] = { name, rolle (id), seit }
     rollen = {},      -- [firmaId][rolleId] = { id, rang, name, lohn, rechte = {…}, alles }
     proCid = {},      -- [citizenid] = { [firmaId] = true } (Inhaber und Mitarbeiter)
     dienst = {},      -- [src] = firmaId (höchstens eine Firma gleichzeitig)
-    uebernommen = {}, -- ['General 1'] = firmaId
+    uebernommen = {}, -- ['General 1'] = { firma, standort }
     geladen = false,
 }
 local F = Firmen
@@ -29,12 +29,59 @@ function F.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 function F.typOf(f) return Config.Typen[f.typ] or {} end
 function F.branche(f) return Config.Branchen[f.branche or f.typ] or { key = f.typ, label = (Config.Typen[f.typ] or {}).label or f.typ, sitz = { 'standort' }, limits = { mitarbeiter = 25 } } end
+---Hauptsitz (Gewerbefläche aus ds_firmen.standort) oder nil
 function F.standortVon(f) return f.standort and F.standorte[f.standort] or nil end
+function F.typVonStandort(s) return Config.Typen[s and s.typ or ''] or {} end
+function F.istHauptsitz(f, s) return s ~= nil and f.standort == s.id end
+
+---Alle Gewerbeflächen einer Firma: Hauptsitz zuerst, dann Filialen (nach ID)
+function F.standorteVon(f)
+    local l = {}
+    for _, s in pairs(F.standorte) do
+        if s.besitzer == f.id or s.id == f.standort then l[#l + 1] = s end
+    end
+    table.sort(l, function(a, b)
+        if (a.id == f.standort) ~= (b.id == f.standort) then return a.id == f.standort end
+        return a.id < b.id
+    end)
+    return l
+end
+
+---Firma, der eine Gewerbefläche gehört
+function F.firmaVonStandort(s)
+    if not s then return nil end
+    if s.besitzer and F.liste[s.besitzer] then return F.liste[s.besitzer] end
+    for _, f in pairs(F.liste) do if f.standort == s.id then return f end end
+    return nil
+end
+
+---Gewerbefläche dieser Firma per ID (nil, wenn sie ihr nicht gehört)
+function F.standortDerFirma(f, id)
+    local s = F.standorte[tonumber(id) or 0]
+    if s and (s.besitzer == f.id or s.id == f.standort) then return s end
+    return nil
+end
+
+---Erste Gewerbefläche der Firma mit Punkt in Reichweite (z. B. 'station', 'buero', 'lager')
+function F.standortAmPunkt(src, f, punkt, r)
+    for _, s in ipairs(F.standorteVon(f)) do if F.nahAnPunkt(src, s, punkt, r) then return s end end
+    return nil
+end
+
+---Ist der Spieler an irgendeiner Gewerbefläche der Firma? (nil, wenn die Firma keine hat)
+function F.anFirmenstandort(src, f, r)
+    local l = F.standorteVon(f)
+    if #l == 0 then return nil end
+    for _, s in ipairs(l) do if F.nahAmStandort(src, s, r) then return true end end
+    return false
+end
 
 function F.konto(f) return ('firma_%d'):format(f.id) end
-function F.lagerId(f) return ('firma_%d_lager'):format(f.id) end
-function F.regalId(f) return ('firma_%d_regal'):format(f.id) end
-function F.shopTyp(f) return ('firma_%d'):format(f.id) end
+-- Lager/Regal/Shop/Garage: Hauptsitz wie bisher (keine Umbenennung bestehender Stashes), Filialen mit Standort-ID
+local function hauptsitz(f, s) return not s or s.id == f.standort end
+function F.lagerId(f, s) return hauptsitz(f, s) and ('firma_%d_lager'):format(f.id) or ('firma_%d_lager_%d'):format(f.id, s.id) end
+function F.regalId(f, s) return hauptsitz(f, s) and ('firma_%d_regal'):format(f.id) or ('firma_%d_regal_%d'):format(f.id, s.id) end
+function F.shopTyp(f, s) return hauptsitz(f, s) and ('firma_%d'):format(f.id) or ('firma_%d_%d'):format(f.id, s.id) end
 
 function F.nahAnPunkt(src, s, punkt, r)
     local p = s and s.punkte[punkt]
@@ -116,10 +163,10 @@ end
 ---------------------------------------------------------------------------
 
 function F.oeffentlich(s)
-    local f
-    for _, x in pairs(F.liste) do if x.standort == s.id then f = x break end end
+    local f = F.firmaVonStandort(s)
     return { id = s.id, name = s.name, typ = s.typ, preis = s.preis, pacht = s.pacht, punkte = s.punkte, shop = s.shop,
-        firma = f and f.id or nil, firmaName = f and f.name or nil, offen = f and f.offen or false }
+        firma = f and f.id or nil, firmaName = f and f.name or nil, offen = f and f.offen or false, shopTyp = f and F.shopTyp(f, s) or nil,
+        filiale = f ~= nil and f.standort ~= s.id or nil }
 end
 
 function F.senden(s) if s then TriggerClientEvent('ds_firmen:client:standort', -1, F.oeffentlich(s)) end end
@@ -151,8 +198,15 @@ end
 function F.einrichten(f)
     Finanzen.kontoAnlegen(f)
     Lager.einrichten(f)
-    local s = F.standortVon(f)
-    if s and s.shop then F.uebernommen[s.shop] = f.id end
+    for _, s in ipairs(F.standorteVon(f)) do
+        if s.shop then F.uebernommen[s.shop] = { firma = f.id, standort = s.id } end
+    end
+end
+
+---Gewerbefläche einer Firma zuordnen bzw. freigeben (Speicher + DB)
+function F.besitzerSetzen(s, f)
+    s.besitzer = f and f.id or nil
+    MySQL.update.await('UPDATE ds_firmen_standorte SET besitzer = ? WHERE id = ?', { s.besitzer, s.id })
 end
 
 local function firmaAusZeile(r)
@@ -168,7 +222,7 @@ F.firmaAusZeile = firmaAusZeile
 
 function F.laden()
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_firmen_standorte') or {}) do
-        F.standorte[r.id] = { id = r.id, name = r.name, typ = r.typ, preis = r.preis, pacht = r.pacht, punkte = F.dec(r.punkte) or {}, shop = r.shop }
+        F.standorte[r.id] = { id = r.id, name = r.name, typ = r.typ, preis = r.preis, pacht = r.pacht, punkte = F.dec(r.punkte) or {}, shop = r.shop, besitzer = r.besitzer }
     end
     -- NPC-Läden als Standorte anlegen (einmalig)
     local vorhanden = {}
@@ -188,8 +242,16 @@ function F.laden()
         local f = firmaAusZeile(r)
         F.liste[f.id] = f
         indexSetzen(f.inhaber, f.id, true)
+        local s = F.standortVon(f)
+        if s and s.besitzer ~= f.id then F.besitzerSetzen(s, f) end
     end
+    -- Flächen, deren Firma nicht (mehr) aktiv ist, wieder freigeben
+    for _, s in pairs(F.standorte) do
+        if s.besitzer and not F.liste[s.besitzer] then F.besitzerSetzen(s, nil) end
+    end
+    Lager.artikelLaden()
     Personal.laden()
+    Fuhrpark.laden()
     for _, f in pairs(F.liste) do F.einrichten(f) end
     local mitJournal = Finanzen.mitJournal()
     for _, f in pairs(F.liste) do Finanzen.eroeffnen(f, mitJournal) end
@@ -201,7 +263,7 @@ end
 ---------------------------------------------------------------------------
 
 function F.aufloesen(f, grund, restAnInhaber, src)
-    local s = F.standortVon(f)
+    local flaechen = F.standorteVon(f)
     local rest = Finanzen.kontostand(f)
     if rest > 0 and Finanzen.abbuchen(f, rest, 'Auflösung', grund, restAnInhaber and f.inhaberName or 'Staatskasse', 'aufloesung') then
         if restAnInhaber then FW.gutschreiben(f.inhaber, 'bank', rest, ('Auflösung %s'):format(f.name))
@@ -209,9 +271,13 @@ function F.aufloesen(f, grund, restAnInhaber, src)
     end
     for p, id in pairs(F.dienst) do if id == f.id then F.dienst[p] = nil end end
     if FW.started('ds_billing') then pcall(function() exports.ds_billing:FirmaAlleStornieren(f.id, ('Firma aufgelöst: %s'):format(grund)) end) end
-    ox:ClearInventory(F.lagerId(f))
-    if F.typOf(f).regal then ox:ClearInventory(F.regalId(f)) end
-    if s and s.shop then F.uebernommen[s.shop] = nil end
+    for _, s in ipairs(flaechen) do
+        ox:ClearInventory(F.lagerId(f, s))
+        if F.typVonStandort(s).regal then ox:ClearInventory(F.regalId(f, s)) end
+        if s.shop then F.uebernommen[s.shop] = nil end
+        F.besitzerSetzen(s, nil)
+    end
+    Fuhrpark.aufloesen(f)
     Finanzen.kontoZugriffEntziehen(f)
     local alle = { f.inhaber }
     for cid in pairs(F.mitglieder[f.id] or {}) do alle[#alle + 1] = cid end
@@ -228,7 +294,7 @@ function F.aufloesen(f, grund, restAnInhaber, src)
             F.meineSenden(p)
         end
     end
-    F.senden(s)
+    for _, s in ipairs(flaechen) do F.senden(s) end
     Audit.log(f.id, src, 'firma.aufloesen', { grund = grund, rest = rest, restAnInhaber = restAnInhaber })
     FW.log(('Firma „%s“ aufgelöst: %s (Restguthaben %s %s)'):format(f.name, grund, F.money(rest), restAnInhaber and 'an Inhaber' or 'an Staatskasse'))
 end

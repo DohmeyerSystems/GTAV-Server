@@ -42,9 +42,17 @@ Config.RechteKatalog = {
     } },
     { gruppe = 'Lager & Betrieb', rechte = {
         { key = 'lager.ansehen', label = 'Lagerbestand sehen' },
-        { key = 'lager.verwalten', label = 'Lager und Regal öffnen' },
-        { key = 'einkauf.bestellen', label = 'Ware bestellen (Firmenkonto)' },
+        { key = 'lager.verwalten', label = 'Lager und Regal öffnen, einräumen, Artikel pflegen' },
+        { key = 'lager.entnehmen', label = 'Ware aus Lager und Regal entnehmen' },
+        { key = 'lager.inventur', label = 'Inventur durchführen' },
+        { key = 'einkauf.bestellen', label = 'Ware bestellen (Großhandel und andere Firmen, Firmenkonto)' },
+        { key = 'bestellungen.bearbeiten', label = 'Bestellungen anderer Firmen annehmen und liefern' },
         { key = 'produktion.herstellen', label = 'Herstellen / Kochen' },
+    } },
+    { gruppe = 'Betrieb', rechte = {
+        { key = 'standorte.verwalten', label = 'Filialen kaufen und zurückgeben' },
+        { key = 'fuhrpark.nutzen', label = 'Firmenfahrzeuge nutzen (Schlüssel beim Ausparken)' },
+        { key = 'fuhrpark.verwalten', label = 'Fuhrpark verwalten (kaufen, zuweisen, Schlüssel)' },
     } },
 }
 
@@ -59,33 +67,44 @@ Config.RechteAlt = {
     finanzen = { 'finanzen.ansehen', 'finanzen.konto' },
 }
 
--- Phase 4: bestehende Rollen bekommen die neuen Rechte nach diesen Regeln (wer links hat, bekommt rechts dazu).
--- Einmalig in Migration 4; danach im Büro-PC frei änderbar.
+-- Neue Rechte für bestehende Rollen, je Migration (wer links hat, bekommt rechts dazu).
+-- Einmalig beim Datenbank-Update; danach im Büro-PC frei änderbar.
 Config.RechteErgaenzung = {
-    ['finanzen.ansehen'] = { 'rechnungen.ansehen' },
-    ['finanzen.konto'] = { 'finanzen.einzahlen', 'finanzen.auszahlen', 'finanzen.ueberweisen', 'rechnungen.bezahlen', 'rechnungen.stornieren' },
-    ['kasse.kassieren'] = { 'finanzen.einzahlen', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen' },
-    ['personal.einstellen'] = { 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
-        'auftraege.zuweisen', 'auftraege.abschliessen', 'rechnungen.ansehen' },
+    -- Migration 4 (Phase 4)
+    [4] = {
+        ['finanzen.ansehen'] = { 'rechnungen.ansehen' },
+        ['finanzen.konto'] = { 'finanzen.einzahlen', 'finanzen.auszahlen', 'finanzen.ueberweisen', 'rechnungen.bezahlen', 'rechnungen.stornieren' },
+        ['kasse.kassieren'] = { 'finanzen.einzahlen', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen' },
+        ['personal.einstellen'] = { 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
+            'auftraege.zuweisen', 'auftraege.abschliessen', 'rechnungen.ansehen' },
+    },
+    -- Migration 9 (Phase 5): wer heute Lager öffnen darf, darf weiter entnehmen
+    [9] = {
+        ['lager.verwalten'] = { 'lager.entnehmen', 'lager.inventur', 'bestellungen.bearbeiten' },
+        ['kasse.kassieren'] = { 'fuhrpark.nutzen' },
+        ['personal.einstellen'] = { 'fuhrpark.nutzen', 'fuhrpark.verwalten' },
+    },
 }
 
 -- Rollen, mit denen neue Firmen starten (rang: höher = höher gestellt). Danach frei änderbar.
 Config.RollenVorlagen = {
     standard = {
         { rang = 1, name = 'Aushilfe', lohn = 60, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen' } },
-        { rang = 2, name = 'Mitarbeiter/in', lohn = 90, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten',
-            'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen' } },
+        { rang = 2, name = 'Mitarbeiter/in', lohn = 90, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'lager.entnehmen',
+            'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen' } },
         { rang = 3, name = 'Schichtleitung', lohn = 120, limit = 2000, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'einkauf.bestellen',
             'preise.setzen', 'firma.oeffnen', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen',
             'finanzen.ansehen', 'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'auftraege.ansehen', 'auftraege.erstellen',
-            'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen' } },
+            'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
+            'lager.entnehmen', 'lager.inventur', 'bestellungen.bearbeiten', 'fuhrpark.nutzen', 'fuhrpark.verwalten' } },
         { rang = 4, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
     dienstleister = {
-        { rang = 1, name = 'Mitarbeiter/in', lohn = 80, rechte = { 'kasse.kassieren', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen' } },
+        { rang = 1, name = 'Mitarbeiter/in', lohn = 80, rechte = { 'kasse.kassieren', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen' } },
         { rang = 2, name = 'Teamleitung', lohn = 110, limit = 2000, rechte = { 'kasse.kassieren', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen',
             'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
-            'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen' } },
+            'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
+            'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten' } },
         { rang = 3, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
 }

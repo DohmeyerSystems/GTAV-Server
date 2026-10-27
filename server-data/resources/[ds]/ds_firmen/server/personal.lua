@@ -243,8 +243,7 @@ function Personal.dienst(src, f)
         F.meineSenden(src)
         return true, 'Dienst beendet.'
     end
-    local s = F.standortVon(f)
-    if s and F.typOf(f).garage ~= true and not F.nahAmStandort(src, s, 30.0) then return false, 'Dienstbeginn nur am Standort.' end
+    if F.typOf(f).garage ~= true and F.anFirmenstandort(src, f, 30.0) == false then return false, 'Dienstbeginn nur an einem Standort der Firma.' end
     local vorher = F.dienst[src] and F.liste[F.dienst[src]]
     F.dienst[src] = f.id
     F.meineSenden(src)
@@ -257,10 +256,9 @@ CreateThread(function()
         for src, id in pairs(F.dienst) do
             local f = F.liste[id]
             local r = f and F.rolle(src, f)
-            local s = f and F.standortVon(f)
             if not r then
                 F.dienst[src] = nil
-            elseif s and F.typOf(f).garage ~= true and not F.nahAmStandort(src, s, Config.Lohn.dienstradius) then
+            elseif F.typOf(f).garage ~= true and F.anFirmenstandort(src, f, Config.Lohn.dienstradius) == false then
                 F.dienst[src] = nil
                 F.meineSenden(src)
                 FW.notify(src, ('Dienst bei „%s“ beendet – du warst nicht am Arbeitsplatz.'):format(f.name), 'warning')
