@@ -2,6 +2,7 @@
 -- öffnen/schließen per ox_target oder Fernbedienung. Die Prüfung, wer darf, macht der Server.
 -- Zielen und Türsystem wie bei den Grundstückstoren (ds_immobilien/client/grundstueck.lua).
 
+local TOR_TEMPO = 2.0 -- Geschwindigkeit, mit der Tore selbst auf- und zufahren (ox_doorlock: 10 = sehr schnell)
 local T = Config.Tore
 local function tNotify(msg, kind) Notify(msg, kind, 'Werkstatt') end
 local verwalter = {} -- [werkstattId] = true, wenn der Server das Einrichten erlaubt hat (nur für die Anzeige)
@@ -96,6 +97,8 @@ end
 
 local function anwenden(e)
     local h = e.hash
+    -- Ohne Auto-Geschwindigkeit fährt ein Rolltor nicht selbst, sondern lässt sich nur aufdrücken (wie bei ox_doorlock)
+    DoorSystemSetAutomaticRate(h, TOR_TEMPO, false, false)
     if e.t.zu ~= (e.t.umgekehrt == true) then
         DoorSystemSetHoldOpen(h, false)
         DoorSystemSetOpenRatio(h, 0.0, false, true)

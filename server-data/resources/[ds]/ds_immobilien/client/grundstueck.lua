@@ -1,5 +1,6 @@
 -- Grundstück (Client): Grenze ziehen (Makler/Admin) und anzeigen, Tore (Türsystem, Fernbedienung), Welt-Objekte ausblenden
 
+local TOR_TEMPO = 2.0 -- Geschwindigkeit, mit der Tore selbst auf- und zufahren (ox_doorlock: 10 = sehr schnell)
 local G = Config.Grundstueck
 local function notify(msg, kind) lib.notify({ title = 'Grundstück', description = msg, type = kind or 'inform', duration = 7000 }) end
 
@@ -238,6 +239,8 @@ end
 ---Bei „umgekehrt“ (spiegelverkehrt reagierende Spiel-Tore) werden die Befehle getauscht
 local function torAnwenden(e)
     local h = e.hash
+    -- Ohne Auto-Geschwindigkeit fährt ein Rolltor nicht selbst, sondern lässt sich nur aufdrücken (wie bei ox_doorlock)
+    DoorSystemSetAutomaticRate(h, TOR_TEMPO, false, false)
     if e.t.zu ~= (e.t.umgekehrt == true) then
         DoorSystemSetHoldOpen(h, false)
         DoorSystemSetOpenRatio(h, 0.0, false, true)
