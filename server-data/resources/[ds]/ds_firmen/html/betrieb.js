@@ -193,9 +193,10 @@ async function vBetriebe() {
         <div class="grid g2">${l.map((b) => `<div class="card"><div class="card-kopf"><h2>${esc(b.label)}</h2>${b.eigen ? chip('eigener Betrieb', 'akzent') : b.betreiber ? chip(`geführt von ${b.betreiber}`) : chip('Stadt', 'gut')}</div>
             <div class="hint">Übernahme ${geld(b.preis)} · Pacht ${geld(b.pacht)}/Woche${b.eigen ? ` · seit ${datum(b.seit)} · ${b.imDienst} im Dienst` : ''}</div>
             <div class="hint">Lagerbestand, Werkzeug und Spinde gehören zum Betrieb und gehen mit. Reparaturen, Teile, Tuning und Rechnungen laufen über euer Firmenkonto.</div>
-            <div class="zeile"><button class="ghost klein" data-wegpunkt="${b.coords.x}|${b.coords.y}">Auf der Karte</button>
+            ${b.eingerichtet ? '' : '<div class="hint">Noch nicht eingerichtet – das Team setzt die Punkte vor Ort, danach ist der Betrieb übernehmbar.</div>'}
+            <div class="zeile">${b.coords ? `<button class="ghost klein" data-wegpunkt="${b.coords.x}|${b.coords.y}">Auf der Karte</button>` : ''}
                 ${d.darf && b.eigen ? `<button class="danger klein" data-be-rueckgabe="${esc(b.key)}" data-name="${esc(b.label)}" data-preis="${b.rueckkauf}">An die Stadt zurückgeben</button>` : ''}
-                ${d.darf && !b.betreiber && b.passt ? `<button class="primary klein" data-be-kaufen="${esc(b.key)}" data-name="${esc(b.label)}" data-preis="${b.preis}" data-pacht="${b.pacht}" ${voll ? 'disabled' : ''}>Übernehmen</button>` : ''}</div></div>`).join('')}</div>
+                ${d.darf && !b.betreiber && b.passt && b.eingerichtet ? `<button class="primary klein" data-be-kaufen="${esc(b.key)}" data-name="${esc(b.label)}" data-preis="${b.preis}" data-pacht="${b.pacht}" ${voll ? 'disabled' : ''}>Übernehmen</button>` : ''}</div></div>`).join('')}</div>
         ${d.darf ? '' : '<div class="hint">Übernehmen und zurückgeben darf nur, wer das Recht „Betriebe der Stadt übernehmen“ hat.</div>'}`;
 }
 

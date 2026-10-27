@@ -141,6 +141,7 @@ Vorher: Server stoppen, Ordner `server-data/cache` löschen, Server starten.
 - [ ] **I8** PDM: Verkäufer, Vorschau-Fahrzeug (kollidiert es mit den Ausstellungsautos?), Auslieferung – `/orte` → Autohaus (PDM).
 - [ ] **I9** **`/aufzug`** (z. B. MRPD oder Rathaus): „Neuer Aufzug hier“ vor der Aufzugstür im EG, dann in jede weitere Etage gehen (Treppe/Noclip) → Aufzug → „Etage hier hinzufügen“. Danach als Spieler: [E] am Haltepunkt → Etage wählen → Abblenden, Ankunft vor der Tür der Zieletage, Blick vom Aufzug weg. Eine Etage per „Zugang“ auf `police` + „Nur im Dienst“ stellen → außer Dienst ausgegraut. Danach `sudo ./scripts/sync.sh "Aufzüge angelegt"`.
 - [ ] **I9** Umgebung jeder Map: keine fehlenden Gebäude, unsichtbaren Wände oder schwebenden Objekte.
+- [ ] **I10** **`/werkstattpunkt`** → Tuner-Werkstatt: alle Punkte vor Ort setzen (Ausparkplatz im Fahrzeug) → „In Betrieb“, Blip erscheint, Stempeluhr/Lager/Spind/Firmenfahrzeuge funktionieren für Mechaniker. Dasselbe für Rusty Garage. Danach Büro-PC einer Werkstatt-Firma → Betriebe: beide „Übernehmen“ möglich (vorher Hinweis „Noch nicht eingerichtet“).
 
 ---
 

@@ -49,13 +49,13 @@ local function addBlip(coords, sprite, color, label)
     SetBlipAsShortRange(blip, true)
     BeginTextCommandSetBlipName('STRING')
     AddTextComponentSubstringPlayerName(label)
-    EndTextCommandSetBlipName(blip)
+    EndTextCommandSetBlipName(blip)    return blip
 end
 
 ---[E]-Punkt, nur sichtbar wenn `visible()` true ist
 local function interactionPoint(coords, label, icon, visible, onSelect)
     local shown = false
-    lib.points.new({
+    return lib.points.new({
         coords = coords,
         distance = 3.0,
         nearby = function(self)
@@ -150,16 +150,83 @@ local function openSpind(w)
     lib.showContext('ds_mech_spind')
 end
 
-for _, w in ipairs(Config.Werkstaetten) do
-    addBlip(w.coords, w.blip.sprite, w.blip.color, w.label)
-    local imDienstHier = function() return IsMechanicOnDuty() and meineWerkstatt(w) end
-    interactionPoint(w.stempeluhr, 'Stempeluhr', 'clock', function() return darfStempeln(w) or imDienstHier() end, function() openStempeluhr(w) end)
-    interactionPoint(w.lager, 'Werkstatt-Lager', 'boxes-stacked', imDienstHier, function()
-        exports.ox_inventory:openInventory('stash', Config.LagerId(w))
-    end)
-    interactionPoint(w.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', imDienstHier, openFahrzeuge)
-    interactionPoint(w.spind, 'Umkleide & Spind', 'shirt', function() return darfStempeln(w) or imDienstHier() end, function() openSpind(w) end)
+-- Blips und [E]-Punkte der Werkstätten; neu aufgebaut, wenn das Team Punkte setzt (/werkstattpunkt)
+local aufgebaut = { blips = {}, punkte = {} }
+
+local function werkstaettenAufbauen()
+    for _, b in ipairs(aufgebaut.blips) do RemoveBlip(b) end
+    for _, p in ipairs(aufgebaut.punkte) do p:remove() end
+    aufgebaut = { blips = {}, punkte = {} }
+    lib.hideTextUI()
+    Config.PunkteAnwenden(GlobalState.ds_werkstatt_punkte)
+    local P = aufgebaut.punkte
+    for _, w in ipairs(Config.Aktive()) do
+        aufgebaut.blips[#aufgebaut.blips + 1] = addBlip(w.coords, w.blip.sprite, w.blip.color, w.label)
+        local imDienstHier = function() return IsMechanicOnDuty() and meineWerkstatt(w) end
+        P[#P + 1] = interactionPoint(w.stempeluhr, 'Stempeluhr', 'clock', function() return darfStempeln(w) or imDienstHier() end, function() openStempeluhr(w) end)
+        P[#P + 1] = interactionPoint(w.lager, 'Werkstatt-Lager', 'boxes-stacked', imDienstHier, function()
+            exports.ox_inventory:openInventory('stash', Config.LagerId(w))
+        end)
+        P[#P + 1] = interactionPoint(w.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', imDienstHier, openFahrzeuge)
+        P[#P + 1] = interactionPoint(w.spind, 'Umkleide & Spind', 'shirt', function() return darfStempeln(w) or imDienstHier() end, function() openSpind(w) end)
+    end
 end
+
+werkstaettenAufbauen()
+AddStateBagChangeHandler('ds_werkstatt_punkte', 'global', function() SetTimeout(0, werkstaettenAufbauen) end)
+
+---------------------------------------------------------------------------
+-- Team: Werkstatt-Punkte setzen (/werkstattpunkt)
+---------------------------------------------------------------------------
+
+local punktMenue
+local function werkstattPunkte(w)
+    local o = (GlobalState.ds_werkstatt_punkte or {})[w.id] or {}
+    local options = {
+        { title = Config.Bereit(w) and 'In Betrieb' or 'Aus – es fehlen noch Punkte', icon = Config.Bereit(w) and 'circle-check' or 'pen-ruler', readOnly = true,
+          description = 'Ohne alle Punkte: kein Blip, keine Stempeluhr, nicht übernehmbar' },
+    }
+    for _, p in ipairs(Config.Punkte) do
+        local gesetzt = p.key == 'fahrzeuge' and w.fahrzeuge.point or p.key == 'spawn' and w.fahrzeuge.spawn or w[p.key]
+        options[#options + 1] = { title = ('%s hierher'):format(p.label), icon = p.icon,
+            description = o[p.key] and 'ingame gesetzt' or gesetzt and 'Standard aus config.lua' or 'nicht gesetzt',
+            onSelect = function()
+                local ok, msg = lib.callback.await('ds_mechaniker:server:punktSetzen', false, w.id, p.key)
+                wNotify(msg, ok and 'success' or 'error')
+                SetTimeout(300, function() werkstattPunkte(w) end)
+            end }
+    end
+    options[#options + 1] = { title = ('Radius der Halle: %.0f m'):format(w.radius or 0), icon = 'circle-dot', description = 'Bereich, in dem Reparaturen als „in der Werkstatt“ gelten',
+        onSelect = function()
+            local i = lib.inputDialog('Radius der Halle', { { type = 'number', label = 'Meter', default = w.radius, min = 5, max = 60, required = true } })
+            if not i then return end
+            local ok, msg = lib.callback.await('ds_mechaniker:server:punktSetzen', false, w.id, 'radius', i[1])
+            wNotify(msg, ok and 'success' or 'error')
+        end }
+    if o.coords and SetNewWaypoint then
+        options[#options + 1] = { title = 'Wegpunkt zur Halle', icon = 'location-dot', onSelect = function() SetNewWaypoint(w.coords.x, w.coords.y) end }
+    end
+    if next(o) then
+        options[#options + 1] = { title = 'Alle ingame gesetzten Punkte zurücksetzen', icon = 'eraser', onSelect = function()
+            if lib.alertDialog({ header = w.label, content = 'Alle ingame gesetzten Punkte dieser Werkstatt löschen?', cancel = true, centered = true }) ~= 'confirm' then return end
+            local ok, msg = lib.callback.await('ds_mechaniker:server:punktZuruecksetzen', false, w.id, '*')
+            wNotify(msg, ok and 'success' or 'error')
+        end }
+    end
+    lib.registerContext({ id = 'ds_mech_punkte_w', title = w.label, menu = 'ds_mech_punkte', options = options })
+    lib.showContext('ds_mech_punkte_w')
+end
+
+punktMenue = function()
+    local options = {}
+    for _, w in ipairs(Config.Werkstaetten) do
+        options[#options + 1] = { title = w.label, description = Config.Bereit(w) and 'in Betrieb' or 'aus – Punkte fehlen', arrow = true,
+            icon = Config.Bereit(w) and 'wrench' or 'pen-ruler', onSelect = function() werkstattPunkte(w) end }
+    end
+    lib.registerContext({ id = 'ds_mech_punkte', title = 'Werkstatt-Punkte (Team)', options = options })
+    lib.showContext('ds_mech_punkte')
+end
+RegisterNetEvent('ds_mechaniker:client:punktMenue', function() punktMenue() end)
 
 ---------------------------------------------------------------------------
 -- Großhandel

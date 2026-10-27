@@ -80,7 +80,7 @@ end
 
 function Betreiber.werkstaetten(src)
     local l = {}
-    for _, w in ipairs(Config.Werkstaetten) do if Betreiber.darf(src, w) then l[#l + 1] = w end end
+    for _, w in ipairs(Config.Aktive()) do if Betreiber.darf(src, w) then l[#l + 1] = w end end
     return l
 end
 
@@ -695,6 +695,78 @@ lib.callback.register('ds_mechaniker:server:rechnung', function(src, target, amo
     arbeit[src] = nil
     log(('%s stellt Rechnung #%d über %s an %s'):format(charName(src), id, money(amount), name), { source = src })
     return true, ('Rechnung #%d über %s an %s gestellt.'):format(id, money(amount), name)
+end)
+
+---------------------------------------------------------------------------
+-- Werkstatt-Punkte ingame (/werkstattpunkt): gespeichert im KVP, für Clients über GlobalState
+---------------------------------------------------------------------------
+
+local punkte = {}
+do
+    local ok, t = pcall(json.decode, GetResourceKvpString('werkstatt_punkte') or '')
+    if ok and type(t) == 'table' then punkte = t end
+    Config.PunkteAnwenden(punkte)
+    GlobalState.ds_werkstatt_punkte = punkte
+end
+
+local function punkteSpeichern()
+    SetResourceKvp('werkstatt_punkte', json.encode(punkte))
+    Config.PunkteAnwenden(punkte)
+    GlobalState.ds_werkstatt_punkte = punkte
+end
+
+local function werkstattDef(id)
+    for _, w in ipairs(Config.Werkstaetten) do if w.id == id then return w end end
+end
+
+lib.addCommand('werkstattpunkt', {
+    help = 'Punkte einer Werkstatt setzen (Halle, Stempeluhr, Lager, Spind, Firmenfahrzeuge)',
+    restricted = Config.PunktRecht,
+}, function(src)
+    if src == 0 then return end
+    TriggerClientEvent('ds_mechaniker:client:punktMenue', src)
+end)
+
+lib.callback.register('ds_mechaniker:server:punktSetzen', function(src, id, key, wert)
+    if not IsPlayerAceAllowed(src, 'command.werkstattpunkt') then return false, 'Nicht erlaubt.' end
+    local w = werkstattDef(id)
+    if not w then return false, 'Werkstatt nicht gefunden.' end
+    punkte[w.id] = punkte[w.id] or {}
+    if key == 'radius' then
+        local r = tonumber(wert)
+        if not r or r < 5 or r > 60 then return false, 'Radius zwischen 5 und 60 m.' end
+        punkte[w.id].radius = math.floor(r * 10 + 0.5) / 10
+    else
+        local gueltig = false
+        for _, p in ipairs(Config.Punkte) do if p.key == key then gueltig = true end end
+        if not gueltig then return false, 'Unbekannter Punkt.' end
+        local ped = GetPlayerPed(src)
+        local veh = GetVehiclePedIsIn(ped, false)
+        if key == 'spawn' and veh == 0 then return false, 'Für den Ausparkplatz im Fahrzeug sitzen (Blickrichtung zählt).' end
+        local ent = key == 'spawn' and veh or ped
+        local c = GetEntityCoords(ent)
+        punkte[w.id][key] = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ent) }
+    end
+    punkteSpeichern()
+    log(('%s setzt Werkstatt-Punkt „%s“ (%s)'):format(charName(src), key, w.label), { source = src })
+    return true, Config.Bereit(w) and ('%s: gespeichert – Werkstatt in Betrieb.'):format(w.label) or ('%s: gespeichert.'):format(w.label)
+end)
+
+lib.callback.register('ds_mechaniker:server:punktZuruecksetzen', function(src, id, key)
+    if not IsPlayerAceAllowed(src, 'command.werkstattpunkt') then return false, 'Nicht erlaubt.' end
+    local w = werkstattDef(id)
+    if not w or not punkte[w.id] then return false, 'Nichts gespeichert.' end
+    if key == '*' then punkte[w.id] = nil else punkte[w.id][key] = nil end
+    punkteSpeichern()
+    log(('%s setzt Werkstatt-Punkt „%s“ (%s) zurück'):format(charName(src), key == '*' and 'alle' or key, w.label), { source = src })
+    return true, ('%s: auf Standard zurückgesetzt.'):format(w.label)
+end)
+
+---Für ds_firmen: Werkstatt in Betrieb (alle Punkte gesetzt)? Mit Hallenmitte für die Karte.
+exports('WerkstattBereit', function(id)
+    local w = werkstattDef(id)
+    if not Config.Bereit(w) then return false end
+    return true, { x = w.coords.x, y = w.coords.y, z = w.coords.z }
 end)
 
 ---------------------------------------------------------------------------

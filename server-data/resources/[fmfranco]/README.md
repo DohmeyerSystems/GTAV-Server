@@ -28,7 +28,8 @@ Gestartet wird **einzeln** nach der Anleitung des Herstellers (`server-data/reso
 | `ammunation-big/small` | Ammu-Nation | Shop-Verkäufer (`ox_inventory` shops) |
 | `barber-shops`, `binco`, `suburban`, `ponsonbys` | Friseur, Kleidung | Zonen in `illenium-appearance` |
 | `pdm-interior-ph-v1` | Autohaus PDM | `ds_vehicleshop` (Verkäufer, Vorschau-Platz) – `/orte` |
-| `towing-impound-*`, `tuner-shop`, `rusty-garage` | Abschlepphof, Tuner, Werkstatt | ggf. Mechaniker-/Polizei-Punkte |
+| `tuner-shop`, `rusty-garage` | Tuner-Werkstatt, Rusty Garage | Werkstätten in `ds_mechaniker` (Punkte per `/werkstattpunkt`), danach als Betrieb für Firmen übernehmbar (`ds_firmen/config/betriebe.lua`) |
+| `towing-impound-*` | Abschlepphof | ggf. Polizei-/Abschlepp-Punkte |
 | `aldente`, `bean-machine`, `beach-club`, `lucky-plucker`, `taco-farmer`, `malibu-club`, `moore-club`, `larrys`, `south-side-square`, `m-houses-01`, `csi-interior`, `grotti-auto`, `jewelry` | Gastronomie, Clubs, Häuser, Juwelier … | Firmen-Standorte (`/firmenadmin`), Immobilien (Makler) |
 
 **Nicht gleichzeitig starten** (doppelte Maps = unsichtbare Wände, fehlende Gebäude): keine zweite Map für dieselben Orte (MRPD, Pillbox, 24/7, Fleeca …). Das alte nteam-MRPD und `vwp_247shop` wurden deshalb entfernt.

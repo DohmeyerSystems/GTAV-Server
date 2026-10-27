@@ -244,12 +244,22 @@ end)
 -- Übernahme und Rückgabe (Büro-PC, Recht „betriebe.verwalten“)
 ---------------------------------------------------------------------------
 
+---Ist der Betrieb vor Ort eingerichtet? Werkstätten fragen ds_mechaniker (Punkte per /werkstattpunkt) → ok, coords
+function Betriebe.verfuegbar(b)
+    if b.job == 'mechanic' and GetResourceState('ds_mechaniker') == 'started' then
+        local ok, bereit, c = pcall(function() return exports.ds_mechaniker:WerkstattBereit(b.kennung) end)
+        if ok and bereit ~= nil then return bereit == true, c or b.coords end -- nil: ältere ds_mechaniker-Version ohne Export
+    end
+    return b.coords ~= nil, b.coords
+end
+
 function Betriebe.liste(src, f)
     local l = {}
     for _, b in ipairs(Config.Betriebe) do
         local e = Betriebe.betreiber[b.key]
         local fb = e and F.liste[e.firma]
-        l[#l + 1] = { key = b.key, label = b.label, preis = b.preis, pacht = b.pacht, coords = { x = b.coords.x, y = b.coords.y },
+        local da, c = Betriebe.verfuegbar(b)
+        l[#l + 1] = { key = b.key, label = b.label, preis = b.preis, pacht = b.pacht, coords = c and { x = c.x, y = c.y } or nil, eingerichtet = da or e ~= nil,
             passt = F.hatModul(f, b.modul), eigen = fb ~= nil and fb.id == f.id, betreiber = fb and fb.name or nil, seit = e and e.seit or nil,
             rueckkauf = e and math.floor((e.preis or 0) * Config.RueckkaufStadt) or nil, imDienst = 0 }
         if fb and fb.id == f.id then
@@ -264,6 +274,7 @@ function Betriebe.kaufen(src, f, key, schluessel)
     if not b then return false, 'NICHT_GEFUNDEN' end
     if not F.hatModul(f, b.modul) then return false, ('Für %s braucht die Firma die passende Branche.'):format(b.label) end
     if Betriebe.betreiber[key] or Betriebe.reserviert[key] then return false, 'Dieser Betrieb hat schon einen Betreiber.' end
+    if not Betriebe.verfuegbar(b) then return false, ('%s ist noch nicht eingerichtet (Team: /werkstattpunkt).'):format(b.label) end
     if #Betriebe.von(f) >= Config.MaxBetriebeProFirma then return false, ('Höchstens %d Betriebe je Firma.'):format(Config.MaxBetriebeProFirma) end
     Betriebe.reserviert[key] = true
     local ok, err = Buchhaltung.zahlung(src, f, b.preis, function()

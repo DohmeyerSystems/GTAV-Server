@@ -23,7 +23,10 @@ K.daten.bcBis = os.time() + 3600
 
 -- Übernahme
 local l = rufe(1, 'betriebe.liste', W.id)
-pruefe(l.ok and #l.daten.betriebe == 2 and l.daten.betriebe[1].passt and not l.daten.betriebe[1].betreiber, 'Liste: zwei freie Betriebe')
+pruefe(l.ok and #l.daten.betriebe == 4 and l.daten.betriebe[1].passt and not l.daten.betriebe[1].betreiber, 'Liste: vier Betriebe')
+pruefe(l.daten.betriebe[1].eingerichtet and not l.daten.betriebe[3].eingerichtet and l.daten.betriebe[3].coords == nil, 'Tuner ohne Punkte: nicht eingerichtet, keine Karte')
+local nichtDa = rufe(1, 'betriebe.kaufen', W.id, { betrieb = 'mechanic:tuner', key = 'kauf-tuner-1' })
+pruefe(nichtDa.ok == false and tostring(nichtDa.meldung):find('eingerichtet'), 'nicht eingerichtete Werkstatt nicht übernehmbar: ' .. tostring(nichtDa.meldung))
 pruefe(rufe(9, 'betriebe.kaufen', K.id, { betrieb = BURTON, key = 'kauf-kurier-1' }).ok == false, 'Kurierdienst darf keine Werkstatt übernehmen')
 local vorher = konto(W)
 local a = rufe(1, 'betriebe.kaufen', W.id, { betrieb = BURTON, key = 'kauf-burton-1' })

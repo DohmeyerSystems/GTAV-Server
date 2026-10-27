@@ -29,7 +29,59 @@ Config.Werkstaetten = {
         fahrzeuge = { point = vec3(1164.9, 2643.2, 38.0), spawn = vec4(1160.6, 2648.4, 37.6, 0.0) },
         blip = { sprite = 446, color = 5 },
     },
+    -- FM-Franco-Interiors ([fmfranco]): Lage nicht bekannt – alle Punkte setzt das Team ingame mit /werkstattpunkt.
+    -- Bis alle Punkte gesetzt sind, ist die Werkstatt aus (kein Blip, keine Stempeluhr, nicht übernehmbar).
+    {
+        id = 'tuner', label = 'Tuner-Werkstatt', radius = 22.0, fahrzeuge = {},
+        blip = { sprite = 446, color = 5 },
+    },
+    {
+        id = 'rusty', label = 'Rusty Garage', radius = 20.0, fahrzeuge = {},
+        blip = { sprite = 446, color = 5 },
+    },
 }
+
+-- Werkstatt-Punkte ingame (/werkstattpunkt): überschreiben die Werte oben, gespeichert im Server-KVP, verteilt über GlobalState
+Config.PunktRecht = 'group.admin'
+Config.Punkte = {
+    { key = 'coords', label = 'Hallenmitte (Reparaturbereich)', icon = 'warehouse' },
+    { key = 'stempeluhr', label = 'Stempeluhr', icon = 'clock' },
+    { key = 'lager', label = 'Lager', icon = 'boxes-stacked' },
+    { key = 'spind', label = 'Umkleide & Spind', icon = 'shirt' },
+    { key = 'fahrzeuge', label = 'Firmenfahrzeuge: Ausgabe', icon = 'truck-pickup' },
+    { key = 'spawn', label = 'Firmenfahrzeuge: Ausparkplatz (im Fahrzeug, Blickrichtung zählt)', icon = 'car' },
+}
+
+local STANDARD = {}
+for _, w in ipairs(Config.Werkstaetten) do
+    STANDARD[w.id] = { coords = w.coords, stempeluhr = w.stempeluhr, lager = w.lager, spind = w.spind,
+        point = w.fahrzeuge.point, spawn = w.fahrzeuge.spawn, radius = w.radius }
+end
+
+---Gespeicherte Punkte anwenden – beginnt immer bei den Standardwerten (zurückgesetzte Punkte gelten wieder)
+function Config.PunkteAnwenden(over)
+    over = type(over) == 'table' and over or {}
+    for _, w in ipairs(Config.Werkstaetten) do
+        local s, o = STANDARD[w.id], over[w.id] or {}
+        local function v3(p, std) return p and vec3(p.x, p.y, p.z) or std end
+        w.coords, w.stempeluhr, w.lager, w.spind = v3(o.coords, s.coords), v3(o.stempeluhr, s.stempeluhr), v3(o.lager, s.lager), v3(o.spind, s.spind)
+        w.fahrzeuge = { point = v3(o.fahrzeuge, s.point), spawn = o.spawn and vec4(o.spawn.x, o.spawn.y, o.spawn.z, o.spawn.w or 0.0) or s.spawn }
+        w.radius = tonumber(o.radius) or s.radius
+    end
+end
+
+---Alle Punkte gesetzt? Sonst ist die Werkstatt aus.
+function Config.Bereit(w)
+    return w ~= nil and w.coords ~= nil and w.stempeluhr ~= nil and w.lager ~= nil and w.spind ~= nil
+        and w.fahrzeuge.point ~= nil and w.fahrzeuge.spawn ~= nil
+end
+
+---Werkstätten, die in Betrieb sind
+function Config.Aktive()
+    local l = {}
+    for _, w in ipairs(Config.Werkstaetten) do if Config.Bereit(w) then l[#l + 1] = w end end
+    return l
+end
 
 ---Stash-IDs: Burton behält die alten Namen (vorhandener Bestand bleibt erhalten)
 function Config.LagerId(w) return w.id == 'burton' and 'ds_werkstatt_lager' or ('ds_werkstatt_lager_' .. w.id) end
@@ -37,7 +89,7 @@ function Config.SpindId(w) return w.id == 'burton' and 'ds_werkstatt_spind' or (
 
 ---Werkstatt, deren Punkt `key` (stempeluhr, lager, spind, fahrzeuge) höchstens `dist` entfernt ist
 function Config.WerkstattAm(coords, key, dist)
-    for _, w in ipairs(Config.Werkstaetten) do
+    for _, w in ipairs(Config.Aktive()) do
         local p = key == 'fahrzeuge' and w.fahrzeuge.point or w[key]
         if #(coords - p) <= dist then return w end
     end
@@ -45,14 +97,14 @@ end
 
 ---Werkstatt, in deren Halle `coords` liegt
 function Config.WerkstattIn(coords)
-    for _, w in ipairs(Config.Werkstaetten) do
+    for _, w in ipairs(Config.Aktive()) do
         if #(coords - w.coords) <= w.radius then return w end
     end
 end
 
 function Config.WerkstattById(id)
     for _, w in ipairs(Config.Werkstaetten) do
-        if w.id == id then return w end
+        if w.id == id then return Config.Bereit(w) and w or nil end
     end
 end
 

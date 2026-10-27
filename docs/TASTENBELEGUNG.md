@@ -22,6 +22,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Ende** | Versenkbare Poller in der Nähe hoch/runter (auch im Fahrzeug, nur Berechtigte im Dienst); alternativ Radialmenü (Y) → „Poller“ | ds_poller |
 | `/poller` (Team) | Poller einrichten: Gruppen, Poller setzen oder vorhandene Karten-Poller übernehmen, Berechtigungen | ds_poller |
 | `/pdpunkt` (Team) | Revier-Punkte setzen: Dienst, Umkleide, Waffenkammer, Spinde, Asservaten, MDT, Empfang, Waffenbehörde, Fuhrpark | ds_police |
+| `/werkstattpunkt` (Team) | Werkstatt-Punkte setzen: Hallenmitte, Stempeluhr, Lager, Spind, Firmenfahrzeuge, Ausparkplatz, Radius. Tuner-Werkstatt und Rusty Garage gehen erst in Betrieb (Blip, Stempeluhr, übernehmbar für Firmen), wenn alle Punkte gesetzt sind | ds_mechaniker |
 | `/aufzug` (Team) | Aufzüge anlegen: Haltepunkt je Etage vor der Aufzugstür, Zugang je Etage (Job, Rang, Dienst) | ds_aufzug |
 | `/buehne` (Team) | Bühnen-Mikrofone aufstellen (Name, Reichweite, Stehbereich), hinteleportieren, löschen | ds_sprache |
 | `/zellen` (Team) | Zellen im Revier anlegen (Platz, Ausgang, Tür, Plätze), Belegung ansehen, freilassen. Einsperren: Polizei im Dienst per Target am Gefesselten „In Zelle sperren“ | ds_zellen |
