@@ -502,6 +502,18 @@ exports('Mail', function(citizenid, von, betreff, text)
     return zustellenMail(citizenid, { vonName = vonName or 'Unbekannt', vonAdresse = vonAdresse, betreff = betreff, text = text }) ~= nil
 end)
 
+---Mitteilung auf dem Handy (für andere Resources), nur wenn das Gerät an ist und die App installiert hat.
+---@return boolean zugestellt
+exports('Mitteilung', function(src, app, titel, text)
+    local cid = Handy.cidOf(src)
+    if not cid or not APPS[app] then return false end
+    local ziel, g = geraetMitApp(cid, app)
+    if not ziel then return false end
+    TriggerClientEvent('ds_handy:client:mitteilung', ziel, { app = app, titel = tostring(titel or ''):sub(1, 60), text = tostring(text or ''):sub(1, 160),
+        stumm = g.einstellungen.lautlos or g.einstellungen.nichtStoeren })
+    return true
+end)
+
 -- Kompatibilität: Qbox-Resources, die noch qb-phone-Mails schicken (z. B. qbx_truckrobbery)
 local function qbMail(citizenid, m)
     if type(m) ~= 'table' or not citizenid then return end

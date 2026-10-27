@@ -397,6 +397,8 @@ local ERLAUBT = {
     news = true, newsSchreiben = true, newsLoeschen = true,
     -- Crew (server/crew.lua → ds_gangs)
     crew = true, crewAntrag = true, crewAntwort = true,
+    -- Firmen (server/firmen.lua → ds_firmen)
+    firmen = true, firmaProfil = true, firmaBewerben = true, firmaZurueckziehen = true, firmaApi = true,
 }
 
 RegisterNUICallback('server', function(d, cb)

@@ -80,6 +80,7 @@ function tabs() {
         ]);
         gruppe('Organisation', [
             buero() && recht('personal.ansehen') && ['personal', 'Personal'],
+            recht('personal.einstellen') && ['stellen', 'Stellen'],
             buero() && (recht('personal.ansehen') || recht('personal.rollenbearbeiten')) && ['rollen', 'Rollen'],
             buero() && recht('standorte.verwalten') && ['standorte', 'Standorte'],
             buero() && modul('werkstatt') && ['betriebe', 'Betriebe'],
@@ -127,7 +128,7 @@ async function zeichnen() {
     const fn = { uebersicht: vUebersicht, kasse: vKasse, personal: vPersonal, rollen: vRollen, profil: vProfil, firma: vFirma, gewerbeamt: vGewerbeamt,
         auftraege: vAuftraege, kunden: vKunden, angebote: vAngebote, rechnungen: vRechnungen, finanzen: vFinanzen,
         lager: vLager, einkauf: vEinkauf, standorte: vStandorte, betriebe: vBetriebe, fuhrpark: vFuhrpark, service: vService, kueche: vKueche, logistik: vLogistik,
-        npc: vNpc, kredite: vKredite, anteile: vAnteile, kette: vKette, vertraege: vVertraege, bewertungen: vBewertungen }[S.tab];
+        npc: vNpc, kredite: vKredite, anteile: vAnteile, kette: vKette, vertraege: vVertraege, bewertungen: vBewertungen, stellen: vStellen }[S.tab];
     if (!S.f && S.tab !== 'gewerbeamt') {
         v.innerHTML = '<div class="lade">Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).</div>';
         return;

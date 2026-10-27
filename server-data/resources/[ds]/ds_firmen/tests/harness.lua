@@ -217,6 +217,7 @@ BONS, FRACHT = {}, {}
 BETRIEBE_DB, BDIENST_DB = {}, {}
 NPC_DB, TOPF, KREDITE_DB, ANTEILE_DB, HANDEL = {}, {}, {}, {}, {}
 VERTRAEGE_DB, BEWERTUNGEN_DB, ANLASS_DB = {}, {}, {}
+STELLEN_DB, BEWERB_DB = {}, {}
 FIRMA_ALTER = os.time() - 30 * 86400
 local function kopie(r) if not r then return nil end local c = {} for k, v in pairs(r) do c[k] = v end return c end
 -- generisches UPDATE … SET a = ?, b = ? WHERE id = ? AND status = ? für Tabellen mit Statusmaschine
@@ -238,6 +239,16 @@ function journalSaldo(fid)
 end
 MySQL = {
     insert = { await = function(sql, p)
+        if sql:find('INSERT INTO ds_firmen_stellen') then
+            DB_NEXT = DB_NEXT + 1
+            STELLEN_DB[DB_NEXT] = { id = DB_NEXT, firma = p[1], titel = p[2], text = p[3], rolle = p[4] ~= 0 and p[4] or nil, status = 'offen', erstellt = p[5], erstellt_von = p[6] }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_bewerbungen') then
+            DB_NEXT = DB_NEXT + 1
+            BEWERB_DB[DB_NEXT] = { id = DB_NEXT, stelle = p[1], firma = p[2], citizenid = p[3], titel = p[4], name = p[5], nummer = p[6], text = p[7], status = p[8], zeit = p[9] }
+            return DB_NEXT
+        end
         if sql:find('INSERT INTO ds_firmen_buchungen') then
             if p[10] then for _, b in pairs(BUCHUNGEN) do if b.schluessel == p[10] then error('Duplicate entry schluessel') end end end
             DB_NEXT = DB_NEXT + 1
@@ -315,6 +326,21 @@ MySQL = {
         return DB_NEXT
     end },
     query = { await = function(sql, p)
+        if sql:find('FROM ds_firmen_bewertungen GROUP BY firma') then
+            local n = {} for _, b in pairs(BEWERTUNGEN_DB) do n[b.firma] = n[b.firma] or { firma = b.firma, n = 0, s = 0 } n[b.firma].n = n[b.firma].n + 1 n[b.firma].s = n[b.firma].s + b.sterne end
+            local l = {} for _, x in pairs(n) do l[#l + 1] = { firma = x.firma, n = x.n, schnitt = x.s / x.n } end return l
+        end
+        if sql:find("FROM ds_firmen_stellen WHERE status = 'offen' GROUP BY firma") then
+            local n = {} for _, x in pairs(STELLEN_DB) do if x.status == 'offen' then n[x.firma] = (n[x.firma] or 0) + 1 end end
+            local l = {} for f, c in pairs(n) do l[#l + 1] = { firma = f, n = c } end return l
+        end
+        if sql:find("FROM ds_firmen_stellen WHERE firma = %? AND status = 'offen'") then local l = {} for _, x in pairs(STELLEN_DB) do if x.firma == p[1] and x.status == 'offen' then l[#l + 1] = kopie(x) end end return l end
+        if sql:find("FROM ds_firmen_stellen WHERE status = 'offen'") then local l = {} for _, x in pairs(STELLEN_DB) do if x.status == 'offen' then l[#l + 1] = kopie(x) end end return l end
+        if sql:find('FROM ds_firmen_stellen WHERE firma') then local l = {} for _, x in pairs(STELLEN_DB) do if x.firma == p[1] then l[#l + 1] = kopie(x) end end return l end
+        if sql:find('FROM ds_firmen_bewerbungen WHERE citizenid') then local l = {} for _, x in pairs(BEWERB_DB) do if x.citizenid == p[1] then l[#l + 1] = kopie(x) end end table.sort(l, function(a, b) return a.id > b.id end) return l end
+        if sql:find('FROM ds_firmen_bewerbungen WHERE stelle') then local l = {} for _, x in pairs(BEWERB_DB) do if x.stelle == p[1] and (x.status == 'offen' or x.status == 'gespraech') then l[#l + 1] = kopie(x) end end return l end
+        if sql:find("FROM ds_firmen_bewerbungen WHERE firma = %? AND status IN") then local l = {} for _, x in pairs(BEWERB_DB) do if x.firma == p[1] and (x.status == 'offen' or x.status == 'gespraech') then l[#l + 1] = kopie(x) end end return l end
+        if sql:find('FROM ds_firmen_bewerbungen') then local l = {} for _, x in pairs(BEWERB_DB) do if x.firma == p[1] then l[#l + 1] = kopie(x) end end return l end
         if sql:find('DELETE FROM ds_firmen WHERE id') then DB_FIRMEN[p[1]] = nil end
         if sql:find('DELETE FROM ds_firmen_bewertung_anlass') then ANLASS_DB[p[1] .. ':' .. p[2]] = nil return {} end
         if sql:find('FROM ds_firmen_bewertung_anlass WHERE citizenid') then
@@ -398,6 +424,15 @@ MySQL = {
         end
         if sql:find('DELETE FROM ds_firmen_bewertung_anlass WHERE bis') then local n = 0 for k, r in pairs(ANLASS_DB) do if r.bis < p[1] then ANLASS_DB[k] = nil n = n + 1 end end return n end
         if sql:find('DELETE FROM ds_firmen_npc_topf') then local n = 0 for w in pairs(TOPF) do if w < p[1] then TOPF[w] = nil n = n + 1 end end return n end
+        if sql:find("UPDATE ds_firmen_bewerbungen SET status = 'zurueckgezogen'") then
+            local b = BEWERB_DB[p[2]] if b and b.citizenid == p[3] and (b.status == 'offen' or b.status == 'gespraech') then b.status = 'zurueckgezogen' return 1 end return 0
+        end
+        if sql:find("UPDATE ds_firmen_bewerbungen SET status = 'abgelehnt'") then local b = BEWERB_DB[p[3]] if b and b.status == p[4] then b.status, b.antwort = 'abgelehnt', p[1] return 1 end return 0 end
+        if sql:find('UPDATE ds_firmen_bewerbungen SET status = %?') then local b = BEWERB_DB[p[5]] if b and b.status == p[6] then b.status, b.antwort, b.bearbeitet_von = p[1], p[2], p[4] return 1 end return 0 end
+        if sql:find('DELETE FROM ds_firmen_bewerbungen') then local n = 0 for id, b in pairs(BEWERB_DB) do if b.status ~= 'offen' and b.status ~= 'gespraech' and b.zeit < p[1] then BEWERB_DB[id] = nil n = n + 1 end end return n end
+        if sql:find("UPDATE ds_firmen_stellen SET status = 'geschlossen' WHERE id") then local x = STELLEN_DB[p[1]] if x and x.firma == p[2] and x.status == 'offen' then x.status = 'geschlossen' return 1 end return 0 end
+        if sql:find("UPDATE ds_firmen_stellen SET status = 'geschlossen' WHERE firma") then local n = 0 for _, x in pairs(STELLEN_DB) do if x.firma == p[1] and x.status == 'offen' then x.status = 'geschlossen' n = n + 1 end end return n end
+        if sql:find('UPDATE ds_firmen_stellen SET titel') then local x = STELLEN_DB[p[4]] if x and x.firma == p[5] and x.status == 'offen' then x.titel, x.text, x.rolle = p[1], p[2], p[3] ~= 0 and p[3] or nil return 1 end return 0 end
         if sql:find('UPDATE ds_firmen_buchungen SET status') then BUCHUNGEN[p[2]].status = p[1] return 1 end
         if sql:find('INSERT INTO ds_firmen_bewertung_anlass') then ANLASS_DB[p[1] .. ':' .. p[2]] = { firma = p[1], citizenid = p[2], anlass = p[3], bis = p[4] } return 1 end
         if sql:find('UPDATE ds_firmen_vertraege SET frist = 0') then local v = VERTRAEGE_DB[p[1]] if v.frist > 0 then v.frist = 0 return 1 end return 0 end
@@ -446,6 +481,10 @@ MySQL = {
         return 1
     end },
     scalar = { await = function(sql, p)
+        if sql:find('FROM ds_firmen_bewerbungen WHERE stelle = %? AND citizenid') then local n = 0 for _, b in pairs(BEWERB_DB) do if b.stelle == p[1] and b.citizenid == p[2] and (b.status == 'offen' or b.status == 'gespraech') then n = n + 1 end end return n end
+        if sql:find('FROM ds_firmen_bewerbungen WHERE citizenid') then local n = 0 for _, b in pairs(BEWERB_DB) do if b.citizenid == p[1] and (b.status == 'offen' or b.status == 'gespraech') then n = n + 1 end end return n end
+        if sql:find('FROM ds_firmen_bewerbungen WHERE firma') then local n = 0 for _, b in pairs(BEWERB_DB) do if b.firma == p[1] and (b.status == 'offen' or b.status == 'gespraech') then n = n + 1 end end return n end
+        if sql:find("FROM ds_firmen_stellen WHERE firma = %? AND status = 'offen'") then local n = 0 for _, x in pairs(STELLEN_DB) do if x.firma == p[1] and x.status == 'offen' then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_vertraege WHERE %(kaeufer') then local n = 0 for _, v in pairs(VERTRAEGE_DB) do if (v.kaeufer == p[1] or v.lieferant == p[2]) and (v.status == 'angeboten' or v.status == 'aktiv') then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_bewertungen WHERE citizenid') then local n = 0 for _, b in pairs(BEWERTUNGEN_DB) do if b.citizenid == p[1] and b.firma == p[2] and b.zeit >= p[3] then n = n + 1 end end return n end
         if sql:find('SELECT version FROM ds_firmen_schema') then return DB.zielVersion end
@@ -482,6 +521,8 @@ MySQL = {
         return 0
     end },
     single = { await = function(sql, p)
+        if sql:find('FROM ds_firmen_stellen WHERE id') then return kopie(STELLEN_DB[p[1]]) end
+        if sql:find('FROM ds_firmen_bewerbungen WHERE id') then return kopie(BEWERB_DB[p[1]]) end
         if sql:find('FROM ds_firmen_betriebsdienst WHERE citizenid') then return BDIENST_DB[p[1]] end
         if sql:find('FROM ds_firmen_npc WHERE id') then return kopie(NPC_DB[p[1]]) end
         if sql:find('FROM ds_firmen_vertraege WHERE id') then return kopie(VERTRAEGE_DB[p[1]]) end

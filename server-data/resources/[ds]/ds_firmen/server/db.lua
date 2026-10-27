@@ -581,6 +581,45 @@ local MIGRATIONEN = {
         spalte('ds_firmen_standorte', 'notiz', 'varchar(200) DEFAULT NULL')
         if not indexDa('ds_firmen_standorte', 'vorlage') then MySQL.query.await('ALTER TABLE `ds_firmen_standorte` ADD UNIQUE KEY `vorlage` (`vorlage`)') end
     end,
+    -- 17: Stellenanzeigen und Bewerbungen (Handy-App „Firmen“, Website)
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_stellen` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `titel` varchar(60) NOT NULL,
+                `text` varchar(1000) NOT NULL,
+                `rolle` int(11) DEFAULT NULL,
+                `status` varchar(12) NOT NULL DEFAULT 'offen',
+                `erstellt` int(11) NOT NULL,
+                `erstellt_von` varchar(100) NOT NULL,
+                PRIMARY KEY (`id`),
+                KEY `firma_status` (`firma`, `status`),
+                KEY `status` (`status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_bewerbungen` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `stelle` int(11) NOT NULL,
+                `firma` int(11) NOT NULL,
+                `citizenid` varchar(50) NOT NULL,
+                `titel` varchar(60) NOT NULL,
+                `name` varchar(100) NOT NULL,
+                `nummer` varchar(20) DEFAULT NULL,
+                `text` text NOT NULL,
+                `status` varchar(14) NOT NULL DEFAULT 'offen',
+                `antwort` varchar(300) DEFAULT NULL,
+                `zeit` int(11) NOT NULL,
+                `bearbeitet` int(11) DEFAULT NULL,
+                `bearbeitet_von` varchar(100) DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `firma_status` (`firma`, `status`),
+                KEY `citizen_status` (`citizenid`, `status`),
+                KEY `stelle` (`stelle`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
 }
 
 function DB.start()

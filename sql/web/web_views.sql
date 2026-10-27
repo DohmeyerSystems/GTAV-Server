@@ -6,7 +6,7 @@
 --
 -- Einspielen: sudo ./scripts/setup-web-db.sh   (legt auch Nutzer, Web-Datenbank und Rechte an)
 -- Erneut ausführen ist gefahrlos (CREATE OR REPLACE). Voraussetzung: Der Spielserver lief mindestens einmal mit
--- ds_firmen, ds_gangs und ds_handy, damit die Tabellen existieren.
+-- ds_firmen (ab Migration 17: Stellen), ds_gangs und ds_handy, damit die Tabellen existieren.
 -- Zuordnungen (Stadtteile, Farben, Branchen) stammen aus ds_karte/data/plz.json, ds_gangs/config.lua und
 -- ds_firmen/config/branchen.lua – nach Änderungen dort dieses Skript neu erzeugen lassen.
 
@@ -37,36 +37,82 @@ SELECT n.id AS artikel, m.bild
 FROM ds_handy_news n
 JOIN ds_handy_medien m ON m.id = n.medium;
 
--- Firmen der Stadt: Name, Branche, Standort, geöffnet ja/nein (nur aktive; braucht ds_firmen ab Version 2)
+-- Branchen (Schlüssel → Klartext, aus ds_firmen/config/branchen.lua) – Hilfsview für die Firmen-Views
+CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_branchen (`key`, label) AS
+SELECT 'laden', 'Laden / Supermarkt'
+UNION ALL SELECT 'imbiss', 'Imbiss / Restaurant'
+UNION ALL SELECT 'cafe', 'Café'
+UNION ALL SELECT 'bar', 'Bar / Club'
+UNION ALL SELECT 'baeckerei', 'Bäckerei'
+UNION ALL SELECT 'elektronik', 'Elektronik / Handyladen'
+UNION ALL SELECT 'brauerei', 'Brauerei'
+UNION ALL SELECT 'weingut', 'Weingut'
+UNION ALL SELECT 'farm', 'Landwirtschaft / Hof'
+UNION ALL SELECT 'muehle', 'Mühle / Mälzerei'
+UNION ALL SELECT 'dienstleister', 'Dienstleister (allgemein)'
+UNION ALL SELECT 'kurier', 'Kurierdienst'
+UNION ALL SELECT 'spedition', 'Spedition / Logistik'
+UNION ALL SELECT 'werkstatt', 'Kfz-Werkstatt'
+UNION ALL SELECT 'sicherheit', 'Sicherheitsunternehmen'
+UNION ALL SELECT 'event', 'Eventmanagement'
+UNION ALL SELECT 'werbung', 'Werbe- und Medienagentur'
+UNION ALL SELECT 'foto', 'Fotograf / Fotostudio'
+UNION ALL SELECT 'reinigung', 'Gebäudereinigung / Hausmeisterservice'
+UNION ALL SELECT 'it', 'IT-Dienstleister';
+
+-- Firmen der Stadt: Name, Branche, Standort, geöffnet ja/nein (nur aktive; braucht ds_firmen ab Version 2).
+-- Ab Phase 11 zusätzlich (hinten angehängt): öffentliches Profil, Ruf, Kundenbewertung, offene Stellen.
 CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_firmen AS
 SELECT
     f.id,
     f.name,
     COALESCE(f.branche, f.typ) AS typ,
-    CASE COALESCE(f.branche, f.typ)
-            WHEN 'laden' THEN 'Laden / Supermarkt'
-            WHEN 'imbiss' THEN 'Imbiss / Restaurant'
-            WHEN 'cafe' THEN 'Café'
-            WHEN 'bar' THEN 'Bar / Club'
-            WHEN 'baeckerei' THEN 'Bäckerei'
-            WHEN 'brauerei' THEN 'Brauerei'
-            WHEN 'weingut' THEN 'Weingut'
-            WHEN 'elektronik' THEN 'Elektronik / Handyladen'
-            WHEN 'dienstleister' THEN 'Dienstleister'
-            WHEN 'kurier' THEN 'Kurierdienst'
-            WHEN 'sicherheit' THEN 'Sicherheitsunternehmen'
-            WHEN 'event' THEN 'Eventmanagement'
-            WHEN 'werbung' THEN 'Werbe- und Medienagentur'
-            WHEN 'foto' THEN 'Fotograf / Fotostudio'
-            WHEN 'reinigung' THEN 'Gebäudereinigung / Hausmeisterservice'
-            WHEN 'it' THEN 'IT-Dienstleister'
-            ELSE COALESCE(f.branche, f.typ)
-        END AS branche,
+    COALESCE(b.label, f.branche, f.typ) AS branche,
     s.name AS standort,
-    f.offen = 1 AS geoeffnet
+    f.offen = 1 AS geoeffnet,
+    JSON_VALUE(f.profil, '$.beschreibung') AS beschreibung,
+    JSON_VALUE(f.profil, '$.zeiten') AS oeffnungszeiten,
+    JSON_VALUE(f.profil, '$.farbe') AS farbe,
+    f.ruf,
+    (SELECT ROUND(AVG(bw.sterne), 1) FROM ds_firmen_bewertungen bw WHERE bw.firma = f.id) AS bewertung,
+    (SELECT COUNT(*) FROM ds_firmen_bewertungen bw WHERE bw.firma = f.id) AS bewertungen,
+    (SELECT COUNT(*) FROM ds_firmen_stellen st WHERE st.firma = f.id AND st.status = 'offen') AS offene_stellen
 FROM ds_firmen f
 LEFT JOIN ds_firmen_standorte s ON s.id = f.standort
+LEFT JOIN v_web_branchen b ON b.`key` = COALESCE(f.branche, f.typ)
 WHERE f.status = 'aktiv';
+
+-- Offene Stellenanzeigen (Phase 11). Lohn je Stunde aus der angegebenen Rolle (Lohn je 10 Min. × 6), sonst leer.
+-- Bewerben geht nur im Spiel (Handy-App „Firmen“) – die Bewerbung gehört zum Charakter, nicht zur Website.
+CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_stellen AS
+SELECT
+    st.id,
+    f.id AS firma_id,
+    f.name AS firma,
+    COALESCE(b.label, f.branche, f.typ) AS branche,
+    st.titel,
+    st.`text`,
+    r.name AS rolle,
+    r.lohn * 6 AS lohn_stunde,
+    FROM_UNIXTIME(st.erstellt) AS seit
+FROM ds_firmen_stellen st
+JOIN ds_firmen f ON f.id = st.firma AND f.status = 'aktiv'
+LEFT JOIN ds_firmen_rollen r ON r.id = st.rolle AND r.firma = st.firma
+LEFT JOIN v_web_branchen b ON b.`key` = COALESCE(f.branche, f.typ)
+WHERE st.status = 'offen';
+
+-- Kundenbewertungen (Phase 11). Name = Charaktername (im Spiel als „öffentlich mit deinem Namen“ angekündigt), keine Citizen-ID.
+CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_bewertungen AS
+SELECT
+    bw.id,
+    f.id AS firma_id,
+    f.name AS firma,
+    bw.sterne,
+    bw.`text`,
+    bw.name,
+    FROM_UNIXTIME(bw.zeit) AS zeit
+FROM ds_firmen_bewertungen bw
+JOIN ds_firmen f ON f.id = bw.firma AND f.status = 'aktiv';
 
 -- Gangs: Name, Kürzel, Farbe, Gründung (keine Kasse, kein Konzept, keine Mitglieder)
 CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_gangs AS

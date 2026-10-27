@@ -271,3 +271,18 @@ Alle Apps aus dem App Store. Server-Logik in `server/stadt.lua`, Oberflächen in
 - Birdy-Erwähnungen lösen keine Mitteilung aus.
 - Die Dienste-App ersetzt das MDT nicht. Personen- und Fahrzeugabfragen bleiben im MDT bzw. im Tablet.
 
+## 10. Firmen-App (Phase 11 der Firmen, `server/firmen.lua`, `html/apps/firmen.js`)
+
+App Store, Kategorie Business, 28 MB. Logik und Rechte liegen in `ds_firmen`; das Handy ruft nur Exporte auf. 0,3 MB je Aktualisierung, Profil 0,1 MB.
+
+| Bereich | Was |
+|---|---|
+| Branchenbuch | Alle aktiven Firmen mit Suche (Name oder Branche), geöffnet/geschlossen, Kundenbewertung (Schnitt, Anzahl), Zahl offener Stellen. Profil: Beschreibung, Öffnungszeiten, Ruf, „Navi hierher“ (Hauptsitz), offene Stellen, neueste Bewertungen |
+| Jobs | Alle offenen Stellen der Stadt mit Lohn je Stunde (wenn die Firma eine Rolle angegeben hat). Bewerben mit Text (40–1.500 Zeichen); Name und Handynummer gehen an die Firma. Höchstens 3 laufende Bewerbungen je Person |
+| Bewerbungen | Eigene Bewerbungen mit Status (eingegangen, Gespräch, Zusage, Absage), Antwort der Firma, zurückziehen. Antworten kommen zusätzlich per Mail |
+| Mein Betrieb | Für Mitglieder: Dienst, geöffnet, Firmenkonto (mit Recht „Finanzen ansehen“). **Kundenaufträge** ansehen und im Dienst annehmen (Recht „npc.annehmen“), laufende mit Navi. **Bons** (Gastro) nur ansehen. **Bewerbungen** beantworten (Recht „personal.einstellen“): einladen, Zusage, Absage mit Nachricht, Bewerber anrufen oder anschreiben |
+
+Sicherheit: Das Handy darf nur freigegebene Aktionen auslösen (`exports.ds_firmen:HandyApi`: Übersicht, Kundenaufträge ansehen/annehmen, Bons ansehen, Bewertungen, Stellen und Bewerbungen). Geld, Personal, Lager und Einkauf bleiben am Büro-PC/Tablet. Rechte, Mitgliedschaft und Ratenlimit prüft dieselbe Funktion wie bei der Firmen-Oberfläche.
+
+Mitteilungen: Neuer Export `exports.ds_handy:Mitteilung(src, app, titel, text)` – zeigt ein Banner, wenn das Handy an ist und die App installiert hat (sonst `false`, ds_firmen zeigt dann einen Hinweis am Bildschirm). ds_firmen nutzt das für eingehende Bewerbungen.
+

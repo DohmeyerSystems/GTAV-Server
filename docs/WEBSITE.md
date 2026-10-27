@@ -28,7 +28,10 @@ Die Website läuft am besten auf **demselben Server** und verbindet sich über `
 | `v_web_statistik` | `einwohner`, `fahrzeuge`, `firmen`, `gangs`, `artikel` (eine Zeile) |
 | `v_web_news` | `id`, `titel`, `text`, `autor_name`, `eilmeldung` (0/1), `hat_bild` (0/1), `veroeffentlicht` (DATETIME) |
 | `v_web_news_bilder` | `artikel` (= News-ID), `bild` (Data-URL, z. B. `data:image/jpeg;base64,…`) |
-| `v_web_firmen` | `id`, `name`, `typ`, `branche` (Klartext), `standort`, `geoeffnet` (0/1) |
+| `v_web_firmen` | `id`, `name`, `typ`, `branche` (Klartext), `standort`, `geoeffnet` (0/1), ab Phase 11 dahinter: `beschreibung`, `oeffnungszeiten`, `farbe` (Hex, Firmenfarbe), `ruf` (0–100), `bewertung` (Schnitt 1–5, leer ohne Bewertung), `bewertungen` (Anzahl), `offene_stellen` |
+| `v_web_stellen` | `id`, `firma_id`, `firma`, `branche`, `titel`, `text`, `rolle` (leer = keine Angabe), `lohn_stunde` ($ je Stunde, leer = keine Angabe), `seit` (DATETIME) – nur offene Stellen aktiver Firmen |
+| `v_web_bewertungen` | `id`, `firma_id`, `firma`, `sterne` (1–5), `text`, `name` (Charaktername), `zeit` (DATETIME) |
+| `v_web_branchen` | `key`, `label` – Hilfsview (Branchen-Klartext) |
 | `v_web_gangs` | `id`, `label`, `kuerzel`, `farbe` (Hex), `gegruendet` (DATETIME) |
 | `v_web_gebiete` | `zone` (GTA-Zone, z. B. `DAVIS`), `stadtteil` (Klartext), `gang`, `gang_label`, `farbe` (Hex), `einfluss` – nur Gebiete, die eine Gang besitzt (Einfluss ≥ 40) |
 
@@ -45,7 +48,9 @@ Lesen nur aus diesen Views in DB_NAME:
 - v_web_statistik: einwohner, fahrzeuge, firmen, gangs, artikel (eine Zeile)
 - v_web_news: id, titel, text, autor_name, eilmeldung (0/1), hat_bild (0/1), veroeffentlicht (DATETIME) – sortieren nach veroeffentlicht DESC, max. 50
 - v_web_news_bilder: artikel (= v_web_news.id), bild (Data-URL) – nur laden, wenn hat_bild = 1
-- v_web_firmen: id, name, typ, branche, standort, geoeffnet (0/1)
+- v_web_firmen: id, name, typ, branche, standort, geoeffnet (0/1), beschreibung, oeffnungszeiten, farbe (Hex), ruf (0–100), bewertung (1–5 oder NULL), bewertungen, offene_stellen
+- v_web_stellen: id, firma_id, firma, branche, titel, text, rolle, lohn_stunde, seit (DATETIME) – Jobbörse; Bewerben NUR im Spiel (Handy-App „Firmen“), auf der Website nur ein Hinweis darauf
+- v_web_bewertungen: id, firma_id, firma, sterne (1–5), text, name, zeit (DATETIME) – je Firma die neuesten 5–10 zeigen, sortiert nach zeit DESC
 - v_web_gangs: id, label, kuerzel, farbe (Hex), gegruendet
 - v_web_gebiete: zone (GTA-Zonenkürzel wie DAVIS), stadtteil, gang, gang_label, farbe (Hex), einfluss
 Schreiben nur in DB_WEB_NAME.web_bewerbungen: discord_name, alter_jahre, erfahrung, charakteridee, regelwerk_gelesen (status und erstellt_am setzt die Datenbank).

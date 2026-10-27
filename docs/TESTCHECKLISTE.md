@@ -344,6 +344,22 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_fir
 - [ ] **V9** `/firmentakt` → Liste der Takte. `/firmentakt lohn` → Lohn sofort (Personal im Dienst bekommt Meldung), `/firmentakt pacht`, `/firmentakt wartung`.
 - [ ] **V10** Neue Firma gründen → Rollen „Mitarbeiter/in“ mit 180 $ je 10 Min.; Kundenauftrag „Warenlieferung“ bietet rund 550–700 $.
 
+## W Firmen 2.0 Phase 11 (Handy-App „Firmen“, Stellen, Website)
+
+Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_firmen`, `restart ds_handy`. Konsole: „Migration 17 ausgeführt“. Danach `sudo ./scripts/setup-web-db.sh` (neue Views).
+
+- [ ] **W1** Handy → App Store → „Firmen“ laden. Branchenbuch zeigt alle Firmen mit geöffnet/geschlossen und Bewertung; Suche „caf“ filtert.
+- [ ] **W2** Firma antippen → Profil mit Beschreibung, Öffnungszeiten (Profil im Büro-PC gepflegt), Ruf, „Navi hierher“ setzt den Wegpunkt.
+- [ ] **W3** Büro-PC oder Tablet → Reiter „Stellen“ → „Stelle ausschreiben“ mit Rolle → erscheint im Handy unter „Jobs“ mit Lohn je Stunde.
+- [ ] **W4** 👥 Zweite Person bewirbt sich im Handy → Inhaber bekommt Mitteilung aufs Handy und eine Mail; Reiter „Stellen“ zeigt Name, Nummer, Text.
+- [ ] **W5** 👥 Inhaber: Handy → Mein Betrieb → Bewerbungen → „Zum Gespräch einladen“ mit Nachricht → Bewerber bekommt Mail; Status „Gespräch“ in seiner App.
+- [ ] **W6** 👥 Zusage → Mail „Komm in unser Büro“; Person ist **nicht** automatisch eingestellt. Einstellen im Büro wie bisher.
+- [ ] **W7** 👥 Gleiche Stelle nochmal bewerben → abgelehnt; vierte offene Bewerbung → abgelehnt; zurückziehen geht.
+- [ ] **W8** Stelle schließen → offene Bewerbungen bekommen automatisch eine Absage-Mail.
+- [ ] **W9** Mein Betrieb (im Dienst): Kundenaufträge → Anfrage antippen → annehmen → Ziel auf der Karte. Gastro: Bons sichtbar.
+- [ ] **W10** Handy ohne Datenvolumen und ohne WLAN → „Kein Datenvolumen“; im WLAN (zu Hause) kostenlos.
+- [ ] **W11** Website (nach `setup-web-db.sh`): `SELECT * FROM v_web_stellen`, `v_web_bewertungen`, `v_web_firmen` als Nutzer `aurelia_web` – Daten da, `SELECT * FROM ds_firmen` verweigert.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

@@ -481,3 +481,21 @@ Ergebnis (gleiche Annahmen): alle Branchen +280 bis +1.560 $/h Gewinn für Inhab
 
 Tests: `ds_firmen/tests/run.py` – 508 Prüfungen, davon 47 neu in `test_server_inbetrieb.lua` (Vorlagen gültig und vollständig, Import ohne Doppelte, Entwurf nicht kaufbar, Prüfung fehlender und zu weit entfernter Punkte, Parkplatz bei Dienstleistern, Freigabe, Zurückstellen, Admin-Liste, `/firmenstatus`, `/firmentakt`).
 
+## 24. Phase 11 – Handy und Website (27.10.2026)
+
+Entscheidung (27.10.2026): Phase 11 = Handy & Website (Firmenverzeichnis, Stellen + Bewerbung, Firmen-App fürs Personal, Website-Views).
+
+Migration 17: `ds_firmen_stellen` (Anzeigen), `ds_firmen_bewerbungen` (mit Titel-Kopie, Name, Handynummer, Text, Status, Antwort). Neues Modul `server/stellen.lua`, Reiter „Stellen“ (`html/stellen.js`, Recht `personal.einstellen`, auch am Tablet), `Config.Stellen` in `config/wachstum.lua`.
+
+**Stellen und Bewerbungen:** Höchstens 5 offene Anzeigen je Firma (Titel 5–60, Text 20–1.000 Zeichen, optional Rolle → Lohn je Stunde). Bewerben nur im Spiel über die Handy-App (40–1.500 Zeichen, höchstens 3 laufende je Person, keine doppelte Bewerbung, Mitglieder bewerben sich nicht; je Person exklusiv, Drossel 3 s). Eingang: Mitteilung aufs Handy an alle online mit `personal.einstellen` und Mail an den Inhaber. Entscheidungen: Gespräch → Zusage/Absage, je Übergang genau einmal (bedingtes UPDATE), Antwort per Mail mit Ort des Hauptsitzes. **Eine Zusage stellt nicht ein** – eingestellt wird wie bisher persönlich im Büro (Nähe + Zustimmung). Stelle schließen oder Firma auflösen → offene Bewerbungen bekommen automatisch eine Absage. Wartung löscht erledigte Bewerbungen nach 60 Tagen (Text enthält persönliche Angaben).
+
+**Firmenverzeichnis:** `Stellen.verzeichnis()` – alle aktiven Firmen mit Branche, geöffnet, Ruf, Bewertungsschnitt, offenen Stellen, Profil und Ort des Hauptsitzes; zwei gruppierte Abfragen für alle Firmen (kein N+1), 60 s zwischengespeichert.
+
+**Handy (ds_handy, App „Firmen“):** Branchenbuch, Jobs, eigene Bewerbungen, „Mein Betrieb“ (siehe `docs/HANDY.md` §10). Firmenaktionen nur über `exports.ds_firmen:HandyApi` mit fester Liste (`handy.betrieb`, `npc.liste`, `npc.annehmen`, `gastro.daten`, `bewertungen.liste`, `stellen.*`, `bewerbung.entscheiden`) – dieselbe Prüfung wie die NUI (`F.apiAufruf`: Ratenlimit, Mitgliedschaft, Recht, Büro-Modus). Neuer Export `ds_handy:Mitteilung`.
+
+**Website:** `v_web_firmen` erweitert (Beschreibung, Öffnungszeiten, Farbe, Ruf, Bewertung, Anzahl, offene Stellen – hinten angehängt, bestehende Spalten unverändert), neu `v_web_stellen`, `v_web_bewertungen`, `v_web_branchen` (Branchen-Klartext an einer Stelle statt CASE je View; behebt fehlende Klartexte für Hof, Mühle, Spedition, Werkstatt). Nach dem Update `sudo ./scripts/setup-web-db.sh` erneut ausführen (Views + Rechte). Geprüft gegen MariaDB 10.11: fremde Rollen und aufgelöste Firmen erscheinen nicht, der Web-Nutzer liest nur die Views.
+
+**Abweichungen / offen:** Bewerben über die Website gibt es bewusst nicht (Bewerbung gehört zum Charakter). Die Arbeit-App (ds_karriere) zeigt weiterhin nur Fraktions-/Jobbewerbungen; Firmenbewerbungen stehen in der Firmen-App. Mitteilungen bei neuen Kundenaufträgen bleiben Hinweise am Bildschirm für Personal im Dienst.
+
+Tests: `ds_firmen/tests/run.py` – 541 Prüfungen, davon 33 neu in `test_server_stellen.lua` (Anzeigen und Grenzen, Verzeichnis/Profil/Jobbörse, Bewerben mit Nummer, Mitteilung und Mail, doppelt/Mitglied/Höchstzahl, Einladen/Zusage/Absage mit Mail, keine Einstellung durch Zusage, Zurückziehen, Schließen mit Absagen, Handy-Freigabeliste, Auflösung, Wartung). Playwright: Reiter „Stellen“ (Büro/Tablet) und alle Ansichten der Handy-App.
+

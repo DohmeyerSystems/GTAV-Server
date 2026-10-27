@@ -603,6 +603,7 @@ select.feld-voll option { background: var(--gruppe); }
 .g-birdy { background: linear-gradient(180deg, #4cb5f9, #1d8ae0); }
 .g-news { background: linear-gradient(180deg, #e0262b, #8e0e12); }
 .g-crew { background: linear-gradient(180deg, #3a3a3c, #0d0d0f); }
+.g-firmen { background: linear-gradient(180deg, #ff9a6b, #e2552a); }
 .crew-punkt { width: 0.75em; height: 0.75em; border-radius: 50%; flex-shrink: 0; border: 2px solid transparent; box-sizing: border-box; }
 .crew-punkt.gross { width: 0.55em; height: 0.55em; }
 .crew-online { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--text3); flex-shrink: 0; }

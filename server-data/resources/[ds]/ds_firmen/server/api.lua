@@ -188,7 +188,8 @@ local function antwort(ok, wert)
     return { ok = false, fehler = code, meldung = MELDUNG[wert] or wert or 'Nicht möglich.' }
 end
 
-lib.callback.register('ds_firmen:server:api', function(src, aktion, firmaId, daten)
+---Ein API-Aufruf mit allen Prüfungen (Ratenlimit, Mitgliedschaft, Recht, Büro) – NUI und Handy-App
+function F.apiAufruf(src, aktion, firmaId, daten)
     if not F.geladen then return antwort(false, 'NICHT_BEREIT') end
     local a = type(aktion) == 'string' and API[aktion]
     if not a then return antwort(false, 'UNGUELTIG') end
@@ -215,6 +216,8 @@ lib.callback.register('ds_firmen:server:api', function(src, aktion, firmaId, dat
     end
     if a1 and type(a2) == 'string' then return { ok = true, meldung = a2 } end
     return antwort(a1, a2)
-end)
+end
+
+lib.callback.register('ds_firmen:server:api', function(src, aktion, firmaId, daten) return F.apiAufruf(src, aktion, firmaId, daten) end)
 
 AddEventHandler('playerDropped', function() zaehler[source] = nil end)

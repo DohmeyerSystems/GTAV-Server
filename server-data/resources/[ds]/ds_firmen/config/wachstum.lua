@@ -118,3 +118,18 @@ Config.Bewertungen = {
     rufJeStern = 1,            -- Ruf-Änderung: (Sterne − 3) × diesen Wert
     textMax = 300,
 }
+
+---------------------------------------------------------------------------
+-- Stellenanzeigen und Bewerbungen (Phase 11: Handy-App „Firmen“, Website). Verwalten: Recht „personal.einstellen“.
+-- Eine Zusage ersetzt nicht die Einstellung – die passiert wie bisher persönlich im Büro (Personal → Einstellen).
+---------------------------------------------------------------------------
+Config.Stellen = {
+    maxOffen = 5,           -- offene Stellenanzeigen je Firma
+    maxBewerbungen = 3,     -- offene Bewerbungen je Person (alle Firmen zusammen)
+    text = { 40, 1500 },    -- Länge des Bewerbungstexts
+    titel = { 5, 60 },
+    beschreibung = { 20, 1000 },
+    antwort = 300,          -- Länge der Antwort der Firma (geht per Mail an die Person)
+    verzeichnisSek = 60,    -- Firmenverzeichnis (Handy) so lange zwischenspeichern
+}
+
