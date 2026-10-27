@@ -165,3 +165,9 @@ textarea { height: auto; min-height: 84px; padding: 10px; resize: vertical; line
 .toast { padding: 10px 16px; border-radius: var(--radius-sm); background: var(--surface-3); border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); font-weight: 600; animation: rise .2s both; max-width: 520px; }
 .toast.ok { border-color: var(--success); } .toast.fehler { border-color: var(--danger); color: var(--danger); }
 .lade { padding: 40px; text-align: center; color: var(--ink-subtle); }
+
+/* Phase 7: Kundenaufträge, Anteile */
+.npc-schritte { margin: 4px 0 8px 18px; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.npc-schritte li.erledigt { text-decoration: line-through; }
+.balken { height: 8px; border-radius: 999px; background: var(--surface-4); overflow: hidden; }
+.balken > span { display: block; height: 100%; background: var(--firma); border-radius: 999px; }

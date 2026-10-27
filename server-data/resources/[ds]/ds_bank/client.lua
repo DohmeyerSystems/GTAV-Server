@@ -52,6 +52,17 @@ RegisterNUICallback('action', function(data, cb)
     cb({ ok = true, accounts = result })
 end)
 
+-- Privatkredit der Staatsbank (ds_firmen prüft Ort, Rahmen und Zahlung)
+local KREDIT = { daten = true, beantragen = true, tilgen = true }
+RegisterNUICallback('kredit', function(data, cb)
+    if isAtm or type(data) ~= 'table' or not KREDIT[data.aktion] then return cb({ ok = false, meldung = 'Kredite nur am Bankschalter.' }) end
+    if GetResourceState('ds_firmen') ~= 'started' then return cb({ ok = false, meldung = 'Kredite sind gerade nicht verfügbar.' }) end
+    cb(lib.callback.await('ds_firmen:server:privatkredit', false, data.aktion, {
+        betrag = tonumber(data.betrag), wochen = tonumber(data.wochen), id = tonumber(data.id),
+        zweck = type(data.zweck) == 'string' and data.zweck:sub(1, 120) or nil,
+    }) or { ok = false, meldung = 'Keine Antwort.' })
+end)
+
 RegisterNUICallback('manage', function(_, cb)
     cb(true)
     close()

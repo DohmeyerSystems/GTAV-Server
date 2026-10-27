@@ -264,7 +264,10 @@ end
 exports('frachtkiste', function(event, _, inventory, slot)
     if event ~= 'usingItem' then return end
     local src = inventory.id
-    SetTimeout(0, function() Logistik.aufbrechen(src, slot) end)
+    SetTimeout(0, function()
+        local d = ox:GetSlot(src, slot)
+        if d and d.metadata and d.metadata.npc then Npc.aufbrechen(src, slot) else Logistik.aufbrechen(src, slot) end
+    end)
     return false
 end)
 

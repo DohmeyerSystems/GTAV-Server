@@ -370,3 +370,24 @@ Migration 13: `ds_firmen_rollen.job_grad` (Rang im Betrieb je Rolle, leer = auto
 - Unterwegs bestellte Lieferungen landen im Lager der Zielwerkstatt, auch wenn sie inzwischen den Betreiber gewechselt hat.
 
 Tests: `ds_firmen/tests/run.py` – 334 Prüfungen, davon 37 neu (Branche/Modul, Kauf ohne Doppelbuchung, Pacht, Dienst mit Job auf Zeit und Rückkehr zum alten Job, Exporte für Konto und Buchungen, Rang aus der Rolle mit Obergrenze, Rechteentzug, `/duty`, Büro-PC, `max_jobs` zu klein, Staatsmechaniker, Fremde, Absturz offline, Login mit Merkzettel, Rückgabe, Auflösung). Playwright: Tab „Betriebe“ und Rang in der Rolle. Nicht automatisch getestet: ds_mechaniker-Adapter (nur Lint), ox_inventory-Hook, qbx_customs, Qbox-Jobwechsel und Paycheck im echten Spiel.
+
+## 20. Phase 7 – umgesetzt am 27.10.2026
+
+Entscheidungen (27.10.2026): NPC-Aufträge, Ruf, Kredite und Anteile in einem Schritt; NPC-Aufträge bringen **neues Geld mit Obergrenze** (statt aus der Staatskasse).
+
+Migration 14: `ds_firmen.ruf`, `ds_firmen_npc` (Angebote/Aufträge mit Schritten als JSON), `ds_firmen_npc_topf` (Wochensumme), `ds_kredite` (Firmen und Personen), `ds_firmen_anteile`, `ds_firmen_anteil_handel`, neue Rechte `npc.annehmen` und `finanzen.kredit` (`Config.RechteErgaenzung[14]`). Neue Module `server/npc.lua`, `server/kredite.lua`, `server/anteile.lua`, `client/npc.lua`, Oberfläche `html/wachstum.js`, Konfiguration `config/wachstum.lua`. ds_bank: Reiter „Kredit“ am Schalter.
+
+**Kundenaufträge (§8 NPC-Nachfrage):** Alle 12 Minuten bekommt jede Firma mit Personal im Dienst bis zu 2–4 Anfragen (mehr mit gutem Ruf). Arten je Modul/Branche: Catering (Speisekarte), Warenlieferung (Artikel mit Preis), Fracht (Kiste von A nach B), Pannenhilfe (Werkstatt: Werkzeug + Teil), Dienstleistung (Arbeit vor Ort mit Mindestdauer). Ablauf in Schritten an 17 Treffpunkten; der Server prüft Ort, Dienst, Waren und Dauer. Bezahlt wird nach dem letzten Schritt (Journal `npc`, mit Umsatzsteuer), nach der Frist 60 %, nach doppelter Frist gescheitert. Obergrenzen: Wochentopf, je Firma und Tag Anzahl und Betrag.
+
+**Ruf:** 0–100 (Start 50, Anzeige in Sternen). Pünktlich +2, abgebrochen −3, gescheitert −5, Kiste aufgebrochen −8. Wirkt auf Zahl (ab 60/85 je +1) und Preis der Angebote (Faktor 0,85–1,2).
+
+**Kredite (§10):** Staatskasse als Kreditgeber. Rahmen Firma: 3 × durchschnittliche Wocheneinnahmen der letzten 4 Wochen (GuV-Kategorien, netto), Firma mindestens 3 Tage alt; Person: 5.000 + 2 × Bankguthaben, nur mit Job oder Firma, nur am Bankschalter. Ein Kredit gleichzeitig, kein neuer nach einem Ausfall. Zins 1,5 % je Woche Laufzeit (einfach), 2–12 Wochen. Über $50.000 entscheidet das Team (`/kredite`). Wöchentliche Rate (Firmen: Tilgung `kredit` und Zins `zinsen` getrennt im Journal); bei Ausfall Mahnstufe + 2 % Verzugszins, ab Stufe 3 Pfändung (Firmenkonto bzw. Bankkonto, auch offline), Firmen ab Stufe 5 Insolvenz (Auflösung, Rest abgeschrieben). Sondertilgung jederzeit.
+
+**Anteile (§10):** Umwandlung durch den Inhaber ($2.500, nicht umkehrbar) → 100 Anteile. Verkauf an eine Person neben dir (Zustimmung, Bank → Bank, Umschreibung, Handelsbuch); auch ohne Mitgliedschaft über `/anteile`. Wer mehr als 50 hält, wird Inhaber; der bisherige bleibt mit der höchsten Rolle. Ausschüttung durch den Inhaber (anteilig, auf $100 abgerundet, auch offline). Auflösung mit Restguthaben verteilt es nach Anteilen. Verkauf der ganzen Firma ist bei Anteilsgesellschaften gesperrt.
+
+**Abweichungen vom Plan**
+- Kredite: keine Bonitätsprüfung aus der Verzugshistorie über den einen Ausfall hinaus, keine Lohnpfändung beim Gehalt (die Pfändung greift aufs Bankkonto).
+- Anteile: kein Marktplatz (nur Angebot von Person zu Person), keine Abstimmungen – die Mehrheit entscheidet über den Inhaber.
+- NPC-Treffpunkte sind feste Orte aus der Konfiguration (ingame prüfen), keine NPC-Figuren an den Zielen.
+
+Tests: `ds_firmen/tests/run.py` – 393 Prüfungen, davon 55 neu (Fracht mit Kiste Schritt für Schritt, Ort/Dienst/Zuteilung, Bezahlung mit Steuer, Ruf, Verspätung, Abbruch, Ablauf, Tageslimit, Wochentopf, Arbeit mit Mindestdauer, Catering-Waren; Kreditrahmen, Auszahlung aus der Staatskasse, Rate mit Zins-Aufteilung, Mahnung, Inkasso, Insolvenz, Privatkredit am Schalter mit Team-Freigabe und Sondertilgung; Umwandlung, Verkauf, Depot, Mehrheitswechsel, Ausschüttung, Auflösung). Playwright: Reiter Kundenaufträge, Kredite, Anteile, Übersicht mit Ruf, Bankschalter „Kredit“. Nicht automatisch getestet: Markierungen/Fortschrittsbalken im Spiel, Kistengewicht, echte Renewed-Banking-Antworten, Qbox-Geld offline.

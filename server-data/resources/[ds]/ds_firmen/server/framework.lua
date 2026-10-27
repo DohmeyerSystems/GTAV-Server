@@ -28,6 +28,10 @@ function FW.abziehen(src, art, betrag, grund)
     return p ~= nil and p.Functions.RemoveMoney(art, betrag, grund) == true
 end
 
+---Geld eines Charakters (citizenid, auch offline)
+function FW.geldCid(cid, art) return tonumber(exports.qbx_core:GetMoney(cid, art)) or 0 end
+function FW.abziehenCid(cid, art, betrag, grund) return exports.qbx_core:RemoveMoney(cid, art, betrag, grund) == true end
+
 ---Gutschrift an Spieler (src) oder Charakter (citizenid, auch offline)
 function FW.gutschreiben(wer, art, betrag, grund) return exports.qbx_core:AddMoney(wer, art, betrag, grund) end
 

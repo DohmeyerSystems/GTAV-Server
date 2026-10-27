@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_firmen'
-description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht, Finanzjournal, Kunden, Angebote, Aufträge, Rechnungen (ds_billing), Artikel/Lagerjournal/Inventur, Filialen, Einkauf bei Firmen, Fuhrpark, Gastronomie (Kellner/Küche), Logistik (Frachtkisten), Übernahme von Job-Betrieben (LS Customs) – Büro-PC und Tablet'
-version '2.4.0'
+description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht, Finanzjournal, Kunden, Angebote, Aufträge, Rechnungen (ds_billing), Artikel/Lagerjournal/Inventur, Filialen, Einkauf bei Firmen, Fuhrpark, Gastronomie (Kellner/Küche), Logistik (Frachtkisten), Übernahme von Job-Betrieben (LS Customs), Kundenaufträge (NPC) mit Ruf, Kredite, Anteile – Büro-PC und Tablet'
+version '2.5.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -14,6 +14,7 @@ shared_scripts {
     'config/branchen.lua',
     'config/finanzen.lua',
     'config/betriebe.lua',
+    'config/wachstum.lua',
     'shared/validierung.lua',
     'shared/rechte.lua',
     'shared/status.lua',
@@ -22,6 +23,7 @@ shared_scripts {
 client_scripts {
     'client/main.lua',
     'client/nui.lua',
+    'client/npc.lua',
 }
 
 server_scripts {
@@ -46,6 +48,9 @@ server_scripts {
     'server/gastro.lua',
     'server/logistik.lua',
     'server/betriebe.lua',
+    'server/npc.lua',
+    'server/kredite.lua',
+    'server/anteile.lua',
     'server/main.lua',
 }
 
@@ -58,6 +63,7 @@ files {
     'html/kontor.js',
     'html/betrieb.js',
     'html/gastro.js',
+    'html/wachstum.js',
 }
 
 dependencies {

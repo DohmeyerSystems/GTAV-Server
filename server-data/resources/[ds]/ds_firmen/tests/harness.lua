@@ -38,7 +38,11 @@ function GetEntityHeading() return 0.0 end
 function TriggerEvent() end
 function TriggerClientEvent(name, src, data) EVENTS[#EVENTS + 1] = { name = name, src = src } end
 EVENT_HANDLERS = {}
-function AddEventHandler(name, fn) EVENT_HANDLERS[name] = fn return name end
+function AddEventHandler(name, fn)
+    local alt = EVENT_HANDLERS[name]
+    EVENT_HANDLERS[name] = alt and function(...) alt(...) fn(...) end or fn
+    return name
+end
 ENTITY = {}
 function Entity(e) ENTITY[e] = ENTITY[e] or { state = {} } return ENTITY[e] end
 function DoesEntityExist(e) return ENTITY[e] ~= nil end
@@ -110,6 +114,13 @@ local qbx = {
         if not p then return false end
         p.PlayerData.jobs[job] = nil
         if p.PlayerData.job.name == job then p.PlayerData.job = { name = 'unemployed', onduty = false, grade = { level = 0 } } end
+        return true
+    end,
+    GetMoney = function(_, wer, art) local p = SPIELER[wer] or perCid(wer) return p and p.PlayerData.money[art] or false end,
+    RemoveMoney = function(_, wer, art, b)
+        local p = SPIELER[wer] or perCid(wer)
+        if not p or (p.PlayerData.money[art] or 0) < b then return false end
+        p.PlayerData.money[art] = p.PlayerData.money[art] - b
         return true
     end,
     SetJobDuty = function(_, src, an) if SPIELER[src] then SPIELER[src].PlayerData.job.onduty = an == true end end,
@@ -203,10 +214,13 @@ BUCHUNGEN, KONTAKTE, AUFTRAEGE = {}, {}, {}
 ARTIKEL, LAGERJOURNAL, BESTELLUNGEN, FZ = {}, {}, {}, {}
 BONS, FRACHT = {}, {}
 BETRIEBE_DB, BDIENST_DB = {}, {}
+NPC_DB, TOPF, KREDITE_DB, ANTEILE_DB, HANDEL = {}, {}, {}, {}, {}
+FIRMA_ALTER = os.time() - 30 * 86400
+local function kopie(r) if not r then return nil end local c = {} for k, v in pairs(r) do c[k] = v end return c end
 -- generisches UPDATE … SET a = ?, b = ? WHERE id = ? AND status = ? für Tabellen mit Statusmaschine
 local function setzeMitStatus(t, sql, p)
     local felder = {}
-    for name in sql:match('SET (.-) WHERE'):gmatch('(%w+) = %?') do felder[#felder + 1] = name end
+    for name in sql:match('SET (.-) WHERE'):gmatch('([%w_]+) = %?') do felder[#felder + 1] = name end
     local id, von = p[#felder + 1], p[#felder + 2]
     local r = t[id]
     if not r or (sql:find('AND status = %?') and r.status ~= von) then return 0 end
@@ -233,6 +247,19 @@ MySQL = {
             KONTAKTE[DB_NEXT] = { id = DB_NEXT, firma = p[1], typ = p[2], ref = p[3], name = p[4], telefon = p[5], status = 'aktiv' }
             return DB_NEXT
         end
+        if sql:find('INSERT INTO ds_firmen_npc ') then
+            DB_NEXT = DB_NEXT + 1
+            NPC_DB[DB_NEXT] = { id = DB_NEXT, firma = p[1], art = p[2], titel = p[3], schritte = p[4], preis = p[5], frist = p[6], status = p[7], bis = p[8], bezahlt = 0 }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_kredite') then
+            DB_NEXT = DB_NEXT + 1
+            KREDITE_DB[DB_NEXT] = { id = DB_NEXT, schuldner_typ = p[1], schuldner = p[2], name = p[3], antragsteller = p[4], betrag = p[5], wochen = p[6], zins = p[7],
+                rate = p[8], rest = p[9], gezahlt = 0, faellig = 0, mahnstufe = 0, status = 'pruefung', zweck = p[10] }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_anteile ') then ANTEILE_DB[p[1] .. ':' .. p[2]] = { firma = p[1], citizenid = p[2], name = p[3], anteile = p[4] } return 1 end
+        if sql:find('INSERT INTO ds_firmen_anteil_handel') then HANDEL[#HANDEL + 1] = { firma = p[1], von = p[2], an = p[3], anteile = p[4], preis = p[5] } return #HANDEL end
         if sql:find('INSERT INTO ds_firmen_betriebe ') then BETRIEBE_DB[p[1]] = { betrieb = p[1], firma = p[2], preis = p[3], seit = os.time() } return 1 end
         if sql:find('INSERT INTO ds_firmen_betriebsdienst') then BDIENST_DB[p[1]] = { citizenid = p[1], betrieb = p[2], firma = p[3], job = p[4], vorher_job = p[5] } return 1 end
         if sql:find('INSERT INTO ds_firmen_artikel') then ARTIKEL[p[1] .. ':' .. p[2]] = { firma = p[1], item = p[2], vk = p[3], b2b = p[4], ek = p[5], mindest = p[6] } return 1 end
@@ -275,6 +302,19 @@ MySQL = {
     end },
     query = { await = function(sql, p)
         if sql:find('DELETE FROM ds_firmen WHERE id') then DB_FIRMEN[p[1]] = nil end
+        if sql:find("FROM ds_firmen_npc WHERE fahrer = %?") then local l = {} for _, r in pairs(NPC_DB) do if r.fahrer == p[1] and r.status == 'angenommen' then l[#l + 1] = kopie(r) end end table.sort(l, function(a, b) return a.id < b.id end) return l end
+        if sql:find("FROM ds_firmen_npc WHERE status IN") then local l = {} for _, r in pairs(NPC_DB) do if (r.status == 'angeboten' or r.status == 'angenommen') and r.bis < p[1] then l[#l + 1] = kopie(r) end end return l end
+        if sql:find('FROM ds_firmen_npc') then local l = {} for _, r in pairs(NPC_DB) do if r.firma == p[1] then l[#l + 1] = kopie(r) end end table.sort(l, function(a, b) return a.id > b.id end) return l end
+        if sql:find('FROM ds_kredite WHERE schuldner_typ = %? AND schuldner = %? AND status IN') then
+            local l = {} for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == p[1] and r.schuldner == p[2] and (r.status == 'pruefung' or r.status == 'aktiv' or r.status == 'inkasso') then l[#l + 1] = kopie(r) end end return l
+        end
+        if sql:find('FROM ds_kredite WHERE schuldner_typ') then local l = {} for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == p[1] and r.schuldner == p[2] then l[#l + 1] = kopie(r) end end return l end
+        if sql:find("FROM ds_kredite WHERE status IN %('aktiv', 'inkasso'%) AND faellig") then
+            local l = {} for _, r in pairs(KREDITE_DB) do if (r.status == 'aktiv' or r.status == 'inkasso') and r.faellig <= p[1] then l[#l + 1] = kopie(r) end end table.sort(l, function(a, b) return a.id < b.id end) return l
+        end
+        if sql:find('DELETE FROM ds_firmen_anteile WHERE firma = %? AND citizenid') then ANTEILE_DB[p[1] .. ':' .. p[2]] = nil return {} end
+        if sql:find('DELETE FROM ds_firmen_anteile WHERE firma') then for k, r in pairs(ANTEILE_DB) do if r.firma == p[1] then ANTEILE_DB[k] = nil end end return {} end
+        if sql:find('FROM ds_firmen_anteile') then local l = {} for _, r in pairs(ANTEILE_DB) do l[#l + 1] = kopie(r) end return l end
         if sql:find('DELETE FROM ds_firmen_betriebsdienst') then BDIENST_DB[p[1]] = nil return {} end
         if sql:find('DELETE FROM ds_firmen_betriebe ') then BETRIEBE_DB[p[1]] = nil return {} end
         if sql:find('FROM ds_firmen_betriebe$') or sql:find('FROM ds_firmen_betriebe ') then local l = {} for _, r in pairs(BETRIEBE_DB) do l[#l + 1] = r end return l end
@@ -307,6 +347,16 @@ MySQL = {
     end },
     update = { await = function(sql, p)
         if sql:find('UPDATE ds_firmen_buchungen SET status') then BUCHUNGEN[p[2]].status = p[1] return 1 end
+        if sql:find('INSERT INTO ds_firmen_npc_topf') then TOPF[p[1]] = (TOPF[p[1]] or 0) + p[2] return 1 end
+        if sql:find("UPDATE ds_firmen_npc SET schritte") then local r = NPC_DB[p[2]] if r and r.status == 'angenommen' then r.schritte = p[1] return 1 end return 0 end
+        if sql:find('UPDATE ds_firmen_npc SET') then return setzeMitStatus(NPC_DB, sql, p) end
+        if sql:find("UPDATE ds_kredite SET status = 'aktiv'") then local r = KREDITE_DB[p[3]] if r and r.status == 'pruefung' then r.status, r.faellig, r.entschieden_von = 'aktiv', p[1], p[2] return 1 end return 0 end
+        if sql:find("UPDATE ds_kredite SET status = 'abgelehnt'") then local r = KREDITE_DB[p[2]] if r then r.status = 'abgelehnt' return 1 end return 0 end
+        if sql:find('UPDATE ds_kredite SET rest = %?, gezahlt = %?, mahnstufe = %?, status = %?, faellig') then
+            local r = KREDITE_DB[p[6]] if r and r.faellig == p[7] then r.rest, r.gezahlt, r.mahnstufe, r.status, r.faellig = p[1], p[2], p[3], p[4], p[5] return 1 end return 0
+        end
+        if sql:find('UPDATE ds_kredite SET rest = %?') then local r = KREDITE_DB[p[5]] r.rest, r.gezahlt, r.mahnstufe, r.status = p[1], p[2], p[3], p[4] return 1 end
+        if sql:find('UPDATE ds_kredite SET gezahlt = gezahlt %+ rest') then local r = KREDITE_DB[p[1]] r.gezahlt, r.rest, r.status, r.mahnstufe = r.gezahlt + r.rest, 0, 'getilgt', 0 return 1 end
         do
             local nach, von = sql:match("UPDATE ds_firmen_bestellungen SET status = '(%w+)' WHERE id = %? AND status = '(%w+)'")
             if nach then local b = BESTELLUNGEN[p[1]] if b and b.status == von then b.status = nach return 1 end return 0 end
@@ -336,6 +386,18 @@ MySQL = {
         return 1
     end },
     scalar = { await = function(sql, p)
+        if sql:find('SELECT summe FROM ds_firmen_npc_topf') then return TOPF[p[1]] end
+        if sql:find("FROM ds_firmen_npc WHERE firma = %? AND status = 'angeboten'") then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and r.status == 'angeboten' then n = n + 1 end end return n end
+        if sql:find('FROM ds_firmen_npc WHERE firma = %? AND angenommen >=') then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and (r.angenommen or 0) >= p[2] then n = n + 1 end end return n end
+        if sql:find('SUM%(bezahlt%)') then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and (r.erledigt or 0) >= p[2] then n = n + (r.bezahlt or 0) end end return n end
+        if sql:find("FROM ds_kredite WHERE schuldner_typ = %? AND schuldner = %? AND status = 'abgeschrieben'") then
+            local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == p[1] and r.schuldner == p[2] and r.status == 'abgeschrieben' then n = n + 1 end end return n
+        end
+        if sql:find('UNIX_TIMESTAMP%(erstellt%) FROM ds_firmen WHERE') then return FIRMA_ALTER end
+        if sql:find("SUM%(betrag %- steuer%), 0%) FROM ds_firmen_buchungen WHERE firma = %? AND richtung = 'ein'") then
+            local guv = {} for i = 2, #p do guv[p[i]] = true end
+            local n = 0 for _, b in pairs(BUCHUNGEN) do if b.firma == p[1] and b.richtung == 'ein' and b.status == 'ok' and guv[b.kategorie] then n = n + b.betrag - b.steuer end end return n
+        end
         if sql:find('SELECT vorher_job FROM ds_firmen_betriebsdienst') then return BDIENST_DB[p[1]] and BDIENST_DB[p[1]].vorher_job end
         if sql:find('name_norm = %?') then for _, r in pairs(DB_FIRMEN) do if r.name_norm == p[1] then return 1 end end return 0 end
         if sql:find('FROM ds_firmen_buchungen WHERE schluessel') then return #rows(BUCHUNGEN, function(b) return b.schluessel == p[1] end) end
@@ -358,6 +420,8 @@ MySQL = {
     end },
     single = { await = function(sql, p)
         if sql:find('FROM ds_firmen_betriebsdienst WHERE citizenid') then return BDIENST_DB[p[1]] end
+        if sql:find('FROM ds_firmen_npc WHERE id') then return kopie(NPC_DB[p[1]]) end
+        if sql:find('FROM ds_kredite WHERE id') then return kopie(KREDITE_DB[p[1]]) end
         if sql:find('FROM ds_firmen_kontakte WHERE id') then local k = KONTAKTE[p[1]] return k and k.firma == p[2] and k.status == 'aktiv' and k or nil end
         if sql:find('FROM ds_firmen_kontakte WHERE firma') then for _, k in pairs(KONTAKTE) do if k.firma == p[1] and k.typ == p[2] and k.ref == p[3] then return k end end return nil end
         local function kopie(r) if not r then return nil end local c = {} for k, v in pairs(r) do c[k] = v end return c end

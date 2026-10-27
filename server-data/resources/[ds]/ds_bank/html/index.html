@@ -63,6 +63,7 @@
                     <button data-tab="withdraw" class="tab">Abheben</button>
                     <button data-tab="transfer" class="tab" id="tab-transfer">Überweisen</button>
                     <button data-tab="history" class="tab">Kontoauszug</button>
+                    <button data-tab="kredit" class="tab" id="tab-kredit">Kredit</button>
                     <span class="tab-ink" id="tab-ink"></span>
                 </nav>
 
@@ -102,6 +103,21 @@
                     <div class="history-full hidden" id="history-full">
                         <input id="in-search" class="search" placeholder="Buchungen durchsuchen …">
                         <div class="tx-list" id="tx-full"></div>
+                    </div>
+
+                    <!-- Privatkredit der Staatsbank (nur am Schalter, Daten von ds_firmen) -->
+                    <div class="kredit hidden" id="kredit-view">
+                        <p class="hint" id="kr-hint"></p>
+                        <div id="kr-form">
+                            <div class="field"><label for="kr-betrag">Betrag</label>
+                                <div class="amount-wrap"><b>$</b><input id="kr-betrag" inputmode="numeric" maxlength="9" placeholder="0"></div></div>
+                            <div class="field"><label for="kr-wochen">Laufzeit</label><select id="kr-wochen" class="mono-in"></select></div>
+                            <div class="field"><label for="kr-zweck">Zweck <i>(optional)</i></label><input id="kr-zweck" maxlength="120" placeholder="z. B. Auto, Wohnung"></div>
+                            <dl class="confirm-rows" id="kr-rechnung"></dl>
+                            <button type="button" class="primary" id="kr-beantragen">Kredit beantragen</button>
+                        </div>
+                        <h2 class="side-title">Meine Kredite</h2>
+                        <div class="tx-list" id="kr-liste"></div>
                     </div>
 
                     <div class="recent" id="recent">

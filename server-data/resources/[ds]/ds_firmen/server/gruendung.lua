@@ -173,6 +173,7 @@ end
 function Gruendung.verkaufenAn(src, f, ziel, preis)
     ziel, preis = tonumber(ziel), Validierung.zahl(preis, 1, 100000000)
     if f.inhaber ~= FW.cid(src) then return false, 'Nur der Inhaber.' end
+    if Anteile.istAG(f) then return false, 'Eine Anteilsgesellschaft wechselt den Besitzer über ihre Anteile (Reiter „Anteile“).' end
     if not ziel or ziel == src or not FW.spieler(ziel) or not preis then return false, 'Käufer und Preis angeben.' end
     if #(FW.pos(src) - FW.pos(ziel)) > 5.0 then return false, 'Die Person muss neben dir stehen.' end
     local neu = FW.cid(ziel)

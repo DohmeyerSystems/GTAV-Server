@@ -175,6 +175,10 @@ Geldflüsse:
 - **Pacht:** Firmenkonto → Staatskasse.
 - **Löhne:** Firmenkonto → Mitarbeiter.
 
-Die Firmen erzeugen also kein Geld aus dem Nichts, sondern verteilen das vorhandene Geld zwischen Spielern um. Die Großhandelspreise liegen bei etwa 50–60 % der Ladenpreise. Produktionsbetriebe sind günstiger als der Großhandel und sollten deshalb Abnehmer unter den anderen Firmen finden.
+- **Kundenaufträge (NPC, Phase 7):** Die Stadt bezahlt erledigte Aufträge – **das ist neues Geld**, begrenzt auf $150.000 je Kalenderwoche (alle Firmen) und $8.000 bzw. 6 Aufträge je Firma und Tag (`ds_firmen/config/wachstum.lua`). 10 % davon gehen als Umsatzsteuer an die Staatskasse.
+- **Kredite (Phase 7):** Staatskasse → Firma/Person, Raten mit Zins zurück an die Staatskasse (kein neues Geld; Zinsen sind eine Geldsenke für Spieler).
+- **Ausschüttungen:** Firmenkonto → Anteilseigner.
+
+Bis auf die Kundenaufträge erzeugen die Firmen kein Geld aus dem Nichts, sondern verteilen das vorhandene Geld zwischen Spielern um. Den Wochentopf der Kundenaufträge im Blick behalten: Steigen Preise und Kontostände zu schnell, `Config.NPC.wochenTopf` senken. Die Großhandelspreise liegen bei etwa 50–60 % der Ladenpreise. Produktionsbetriebe sind günstiger als der Großhandel und sollten deshalb Abnehmer unter den anderen Firmen finden.
 
 Noch offen: Lohn pro Tour für zivile Jobs (kommt mit dem Arbeitsamt), Miete (mit Wohnungen).

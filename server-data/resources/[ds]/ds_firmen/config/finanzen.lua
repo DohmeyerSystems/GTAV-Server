@@ -21,10 +21,15 @@ Config.Kategorien = {
     trinkgeld = { label = 'Trinkgeld (an Personal)', guv = false },
     -- Phase 6b
     betrieb = { label = 'Betriebe (Übernahme/Rückgabe)', guv = false },
+    -- Phase 7
+    npc = { label = 'Kundenaufträge (Stadt)', guv = true },
+    kredit = { label = 'Kredit (Auszahlung/Tilgung)', guv = false },
+    zinsen = { label = 'Kreditzinsen', guv = true },
+    ausschuettung = { label = 'Ausschüttung an Anteilseigner', guv = false },
 }
 
 -- Diese Kategorien zählen ins Tageslimit einer Rolle (Inhaber: unbegrenzt)
-Config.LimitKategorien = { 'auszahlung', 'ueberweisung', 'eingangsrechnung', 'standort', 'fahrzeug', 'betrieb' }
+Config.LimitKategorien = { 'auszahlung', 'ueberweisung', 'eingangsrechnung', 'standort', 'fahrzeug', 'betrieb', 'kredit' }
 
 Config.Finanzen = {
     journalSeite = 25,     -- Buchungen je Seite im Büro-PC

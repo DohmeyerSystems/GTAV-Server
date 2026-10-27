@@ -81,6 +81,7 @@ local function uebersicht(src, f, modus)
         regalTyp = F.typOf(f).regal == true, katalog = Config.Grosshandel[F.typOf(f).katalog or ''] ~= nil,
         profil = f.profil, rueckkauf = Gruendung.rueckkauf(f),
         vorgaenge = (r and r.alles) and Audit.liste(f.id, 8) or nil,
+        ruf = Ruf.wert(f), sterne = Ruf.sterne(f), npc = #Npc.artenFuer(f) > 0, ag = Anteile.istAG(f),
     }
 end
 

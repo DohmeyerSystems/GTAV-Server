@@ -426,6 +426,93 @@ local MIGRATIONEN = {
             if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
         end
     end,
+    -- 14: Ruf, NPC-Aufträge mit Wochentopf, Kredite (Firmen und Personen), Anteile mit Handelsbuch; neue Rechte
+    function()
+        spalte('ds_firmen', 'ruf', ('int(11) NOT NULL DEFAULT %d'):format(Config.Ruf.start))
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_npc` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `art` varchar(20) NOT NULL,
+                `titel` varchar(100) NOT NULL,
+                `schritte` longtext NOT NULL,
+                `preis` int(11) NOT NULL,
+                `frist` int(11) NOT NULL,
+                `status` varchar(14) NOT NULL DEFAULT 'angeboten',
+                `fahrer` varchar(50) DEFAULT NULL,
+                `fahrer_name` varchar(100) DEFAULT NULL,
+                `angenommen` int(11) DEFAULT NULL,
+                `bis` int(11) NOT NULL,
+                `bezahlt` int(11) NOT NULL DEFAULT 0,
+                `erledigt` int(11) DEFAULT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `firma_status` (`firma`, `status`),
+                KEY `fahrer_status` (`fahrer`, `status`),
+                KEY `status_bis` (`status`, `bis`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_npc_topf` (
+                `woche` varchar(8) NOT NULL,
+                `summe` int(11) NOT NULL DEFAULT 0,
+                PRIMARY KEY (`woche`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_kredite` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `schuldner_typ` varchar(6) NOT NULL,
+                `schuldner` varchar(50) NOT NULL,
+                `name` varchar(100) NOT NULL,
+                `antragsteller` varchar(50) NOT NULL,
+                `betrag` int(11) NOT NULL,
+                `wochen` int(11) NOT NULL,
+                `zins` int(11) NOT NULL,
+                `rate` int(11) NOT NULL,
+                `rest` int(11) NOT NULL,
+                `gezahlt` int(11) NOT NULL DEFAULT 0,
+                `faellig` int(11) NOT NULL DEFAULT 0,
+                `mahnstufe` int(11) NOT NULL DEFAULT 0,
+                `status` varchar(14) NOT NULL DEFAULT 'pruefung',
+                `zweck` varchar(120) DEFAULT NULL,
+                `entschieden_von` varchar(100) DEFAULT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `schuldner` (`schuldner_typ`, `schuldner`, `status`),
+                KEY `status_faellig` (`status`, `faellig`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_anteile` (
+                `firma` int(11) NOT NULL,
+                `citizenid` varchar(50) NOT NULL,
+                `name` varchar(100) NOT NULL,
+                `anteile` int(11) NOT NULL,
+                PRIMARY KEY (`firma`, `citizenid`),
+                KEY `citizenid` (`citizenid`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_anteil_handel` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `von` varchar(50) NOT NULL,
+                `an` varchar(50) NOT NULL,
+                `anteile` int(11) NOT NULL,
+                `preis` int(11) NOT NULL,
+                `zeit` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `firma` (`firma`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        local bekannt = RechteLib.bekannt(Config.RechteKatalog)
+        for _, r in ipairs(MySQL.query.await('SELECT id, rechte FROM ds_firmen_rollen') or {}) do
+            local alt = dec(r.rechte) or {}
+            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung[14], bekannt)
+            if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
+        end
+    end,
 }
 
 function DB.start()

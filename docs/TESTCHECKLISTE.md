@@ -278,6 +278,25 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, **Server neu starten** (`q
 - [ ] **R11** Rollen → Rolle bearbeiten → „Rang in der übernommenen Werkstatt“ ändern, während jemand im Dienst ist → Rang ändert sich innerhalb ~20 s, Dienst läuft weiter. Recht „In übernommenen Werkstätten arbeiten“ entziehen → Dienst endet, Job zurück.
 - [ ] **R12** 👥 Staatsmechaniker (Qbox-Job `mechanic`) an der Stempeluhr Burton → abgelehnt; in Sandy wie bisher (Staatskonto, Karriere zählt). Betriebe → Burton zurückgeben → $90.000 zurück, Personal ausgestempelt, Burton wieder „Stadt“.
 
+## S Firmen 2.0 Phase 7 (Kundenaufträge, Ruf, Kredite, Anteile)
+
+Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_firmen`, `restart ds_bank`. Konsole: „Migration 14 ausgeführt“. Zum schnellen Testen in `ds_firmen/config/wachstum.lua` vorübergehend `neuAlleMin = 1` setzen.
+
+- [ ] **S1** Kurierdienst: Dienst beginnen → nach ein paar Minuten Meldung „Neue Kundenanfrage“, Firmen-Tablet → Kundenaufträge zeigt sie mit Preis, Frist und zwei Schritten.
+- [ ] **S2** Annehmen → orange Markierung + Route. Am Abholort [E] → Frachtkiste im Inventar (Gewicht passt). Am Ziel [E] → Kiste weg, Meldung mit Betrag, Firmenkonto + Betrag − 10 %, Journal „Kundenaufträge (Stadt)“.
+- [ ] **S3** Übersicht: Ruf 52 (Sterne). Auftrag abbrechen → Ruf −3, Kiste verschwindet.
+- [ ] **S4** Auftrag annehmen und die Frist verstreichen lassen, dann erledigen → 60 % Bezahlung. Doppelte Frist → „gescheitert“, Ruf −5.
+- [ ] **S5** Kiste eines Kundenauftrags im Inventar benutzen → Abfrage → Auftrag gescheitert, Ruf −8.
+- [ ] **S6** Reinigungsfirma: Auftrag „Büroreinigung“ → am Ort [E] → 90 s Fortschrittsbalken (Abbrechen geht, danach neu ansetzen) → erledigt.
+- [ ] **S7** Imbiss mit Speisekarte: Catering verlangt Gerichte – ohne genug im Inventar „Dir fehlt …“, mit genug werden sie abgegeben.
+- [ ] **S8** Büro-PC → Kredite: Rahmen erst nach Einnahmen (4 Wochen); Antrag unter $50.000 → sofort ausgezahlt (Firmenkonto +, Staatskasse −, Mail). Zweiter Antrag → „Erst den laufenden Kredit tilgen“.
+- [ ] **S9** Fälligkeit testen (DB: `UPDATE ds_kredite SET faellig = 0 WHERE id = …`) → nach ≤ 5 Min. Rate eingezogen, Journal: Tilgung und Kreditzinsen getrennt. Mit leerem Konto → Mahn-Mail, Verzugszins.
+- [ ] **S10** Am Bankschalter → Reiter „Kredit“ (am Geldautomaten nicht sichtbar): ohne Job „kein Kredit“, mit Job Rahmen 5.000 + 2 × Guthaben. Antrag → Geld auf dem Privatkonto, „Komplett tilgen“ funktioniert.
+- [ ] **S11** Antrag über $50.000 (Firma) → „in Prüfung“; Team `/kredite` → bewilligen → Auszahlung und Mail; ablehnen mit Begründung → Mail.
+- [ ] **S12** Büro-PC → Anteile → Umwandeln ($2.500) → 100 Anteile beim Inhaber. Firma verkaufen (Reiter Firma) ist jetzt gesperrt.
+- [ ] **S13** 👥 30 Anteile an eine Person neben dir verkaufen → sie bestätigt, Geld wechselt, `/anteile` zeigt ihr Depot. Weitere 25 verkaufen → sie ist Inhaber/in, du bleibst mit der höchsten Rolle.
+- [ ] **S14** 👥 Neuer Inhaber schüttet $1.000 aus → 550/450 auf die Bankkonten, Mails. Der frühere Inhaber kann nicht ausschütten.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

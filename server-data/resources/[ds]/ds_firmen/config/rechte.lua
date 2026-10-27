@@ -18,6 +18,7 @@ Config.RechteKatalog = {
         { key = 'finanzen.einzahlen', label = 'Privatgeld aufs Firmenkonto einzahlen' },
         { key = 'finanzen.auszahlen', label = 'Vom Firmenkonto auszahlen (Tageslimit der Rolle)' },
         { key = 'finanzen.ueberweisen', label = 'Überweisen an Personen/Firmen (Tageslimit der Rolle)' },
+        { key = 'finanzen.kredit', label = 'Kredite beantragen und tilgen (Tageslimit der Rolle)' },
     } },
     { gruppe = 'Kunden & Aufträge', rechte = {
         { key = 'kunden.ansehen', label = 'Kunden und Lieferanten sehen' },
@@ -29,6 +30,7 @@ Config.RechteKatalog = {
         { key = 'auftraege.zuweisen', label = 'Aufträge zuweisen und fremde bearbeiten' },
         { key = 'auftraege.bearbeiten', label = 'Eigene Aufträge bearbeiten (Status, Notiz)' },
         { key = 'auftraege.abschliessen', label = 'Aufträge abnehmen und abschließen' },
+        { key = 'npc.annehmen', label = 'Kundenanfragen aus der Stadt (NPC) annehmen und zuteilen' },
     } },
     { gruppe = 'Rechnungen', rechte = {
         { key = 'rechnungen.ansehen', label = 'Rechnungen sehen (Ausgang und Eingang)' },
@@ -103,6 +105,11 @@ Config.RechteErgaenzung = {
         ['fuhrpark.nutzen'] = { 'logistik.fahren' },
         ['personal.einstellen'] = { 'logistik.disponieren' },
     },
+    -- Migration 14 (Phase 7): Kundenanfragen (NPC)
+    [14] = {
+        ['auftraege.zuweisen'] = { 'npc.annehmen' },
+        ['logistik.disponieren'] = { 'npc.annehmen' },
+    },
     -- Migration 13 (Phase 6b): Betriebsübernahme
     [13] = {
         ['standorte.verwalten'] = { 'betriebe.verwalten' },
@@ -121,7 +128,7 @@ Config.RollenVorlagen = {
             'finanzen.ansehen', 'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'auftraege.ansehen', 'auftraege.erstellen',
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
             'lager.entnehmen', 'lager.inventur', 'bestellungen.bearbeiten', 'fuhrpark.nutzen', 'fuhrpark.verwalten',
-            'gastro.bedienen', 'gastro.kueche', 'logistik.fahren', 'logistik.disponieren' } },
+            'gastro.bedienen', 'gastro.kueche', 'logistik.fahren', 'logistik.disponieren', 'npc.annehmen' } },
         { rang = 4, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
     dienstleister = {
@@ -129,7 +136,7 @@ Config.RollenVorlagen = {
         { rang = 2, name = 'Teamleitung', lohn = 110, limit = 2000, rechte = { 'kasse.kassieren', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen',
             'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
-            'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten', 'logistik.fahren', 'logistik.disponieren' } },
+            'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten', 'logistik.fahren', 'logistik.disponieren', 'npc.annehmen' } },
         { rang = 3, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
     -- Kfz-Werkstatt: grad = Qbox-Rang im übernommenen Betrieb (config/betriebe.lua, höchstens Meister/in)
@@ -140,7 +147,7 @@ Config.RollenVorlagen = {
         { rang = 3, name = 'Meister/in', lohn = 190, grad = 3, limit = 3000, rechte = { 'werkstatt.arbeiten', 'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'lager.inventur',
             'einkauf.bestellen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'auftraege.ansehen', 'auftraege.erstellen', 'auftraege.zuweisen',
             'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'fuhrpark.verwalten',
-            'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen', 'finanzen.einzahlen', 'kasse.kassieren' } },
+            'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen', 'finanzen.einzahlen', 'kasse.kassieren', 'npc.annehmen' } },
         { rang = 4, name = 'Werkstattleitung', lohn = 220, alles = true, rechte = {} },
     },
 }

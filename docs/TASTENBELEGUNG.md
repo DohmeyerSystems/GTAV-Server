@@ -36,6 +36,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
+| `/anteile` | Depot: Anteile an Firmen ansehen und an Personen neben dir verkaufen | ds_firmen |
+| `/kredite` (Team) | Kreditanträge über $50.000 bewilligen oder ablehnen | ds_firmen |
 | **E** / Alt-Taste am Verkäufer (24/7, Getränkemarkt, YouTool, Ammu-Nation) | Laden öffnen (Essen, Getränke, Erste Hilfe, Pannen-Notfallset …) | ox_inventory |
 | **Linke Alt-Taste** an einem Rad → Reifen prüfen | Profiltiefe und Luftdruck ablesen | ds_mechaniker |
 | **Linke Alt-Taste** vorne bei offener Motorhaube → Ölstand prüfen | Messstab (Öl) und Kühlmittel ablesen | ds_mechaniker |
@@ -129,6 +131,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **E** am Büro-PC / `/firma` | Firmen-Oberfläche: am Büro-PC alles (Lager, Einkauf, Finanzen, Angebote, Rechnungen, Personal, Rollen, Standorte, Betriebe, Fuhrpark, Profil, Verkauf …), sonst Tablet (Übersicht, Service/Küche, Logistik, Kasse, eigene Aufträge, Kunden, Lagerbestand, Rechnung vor Ort, Dienst) | ds_firmen |
 | **F4** | Ohne Job-Modul: Firmen-Tablet · mit Job-Modul: Dienst-Tablet, darin „Meine Firma“ | ds_diensttablet · ds_firmen |
 | **E** am Lager / Arbeitsplatz | Lager öffnen · Rezepte herstellen (im Dienst) | ds_firmen |
+| **E** am Ziel eines Kundenauftrags (orange Markierung, Route auf der Karte) | Ware abholen, übergeben oder Arbeit vor Ort beginnen | ds_firmen |
+| Bankschalter → Reiter **Kredit** | Privatkredit der Staatsbank beantragen, Rate und Rest sehen, komplett tilgen | ds_bank · ds_firmen |
 | **E** an der Stempeluhr einer übernommenen LS Customs | Dienst für die eigene Firma beginnen/beenden (Werkstatt-Job auf Zeit, Rang aus der Rolle) | ds_mechaniker · ds_firmen |
 | `/firmenadmin` | Team: Standorte anlegen, Punkte setzen, Firmen entziehen | ds_firmen |
 | `/firmenabgleich` | Team: Firmenkonten mit dem Journal abgleichen (Bewegungen außerhalb des Büro-PCs) | ds_firmen |

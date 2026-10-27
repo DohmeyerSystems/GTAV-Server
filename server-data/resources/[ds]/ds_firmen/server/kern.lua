@@ -222,7 +222,7 @@ local function firmaAusZeile(r)
     return { id = r.id, standort = r.standort, name = r.name, typ = r.typ, branche = r.branche or r.typ, inhaber = r.inhaber, inhaberName = r.inhaber_name,
         offen = r.offen == 1 or r.offen == true, daten = daten, faellig = r.faellig, rueckstand = r.rueckstand,
         status = r.status, sitzArt = r.sitz_art or 'standort', sitzRef = r.sitz_ref, rechtsform = r.rechtsform,
-        profil = F.dec(r.profil) or {}, erstellt = r.erstellt }
+        profil = F.dec(r.profil) or {}, erstellt = r.erstellt, ruf = tonumber(r.ruf) or Config.Ruf.start }
 end
 F.firmaAusZeile = firmaAusZeile
 
@@ -259,6 +259,7 @@ function F.laden()
     Personal.laden()
     Fuhrpark.laden()
     Betriebe.laden()
+    Anteile.laden()
     for _, f in pairs(F.liste) do F.einrichten(f) end
     local mitJournal = Finanzen.mitJournal()
     for _, f in pairs(F.liste) do Finanzen.eroeffnen(f, mitJournal) end
@@ -273,7 +274,9 @@ function F.aufloesen(f, grund, restAnInhaber, src)
     local flaechen = F.standorteVon(f)
     local rest = Finanzen.kontostand(f)
     if rest > 0 and Finanzen.abbuchen(f, rest, 'Auflösung', grund, restAnInhaber and f.inhaberName or 'Staatskasse', 'aufloesung') then
-        if restAnInhaber then FW.gutschreiben(f.inhaber, 'bank', rest, ('Auflösung %s'):format(f.name))
+        -- Anteilsgesellschaft: Restguthaben anteilig an alle Anteilseigner
+        if restAnInhaber and Anteile.istAG(f) then Anteile.verteilen(f, rest, ('Auflösung %s'):format(f.name))
+        elseif restAnInhaber then FW.gutschreiben(f.inhaber, 'bank', rest, ('Auflösung %s'):format(f.name))
         else Finanzen.anStaat(rest, 'Insolvenzmasse', f.name, f.name) end
     end
     for p, id in pairs(F.dienst) do if id == f.id then F.dienst[p] = nil end end
@@ -286,6 +289,7 @@ function F.aufloesen(f, grund, restAnInhaber, src)
     end
     Fuhrpark.aufloesen(f)
     Betriebe.firmaAufgeloest(f)
+    Anteile.aufgeloest(f)
     Finanzen.kontoZugriffEntziehen(f)
     local alle = { f.inhaber }
     for cid in pairs(F.mitglieder[f.id] or {}) do alle[#alle + 1] = cid end

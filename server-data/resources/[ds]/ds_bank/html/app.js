@@ -38,11 +38,12 @@ function toast(text, kind) {
 
 // Bestätigung vor Überweisungen: nennt Betrag und Empfänger
 let bestaetigung = null;
-function bestaetigen(amount, rows) {
+function bestaetigen(amount, rows, titel, knopf) {
     return new Promise((resolve) => {
+        $('confirm-title').textContent = titel || 'Überweisung prüfen';
         $('confirm-sum').textContent = money(amount);
         $('confirm-rows').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
-        $('confirm-yes').textContent = `${money(amount)} überweisen`;
+        $('confirm-yes').textContent = knopf || `${money(amount)} überweisen`;
         $('confirm').classList.remove('hidden');
         bestaetigung = resolve;
         $('confirm-yes').focus();
@@ -173,10 +174,20 @@ function moveInk() {
 }
 
 function setTab(tab) {
-    if (state.atm && tab === 'transfer') tab = 'deposit';
+    if (state.atm && (tab === 'transfer' || tab === 'kredit')) tab = 'deposit';
     state.tab = tab;
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     moveInk();
+    const kredit = tab === 'kredit';
+    $('kredit-view').classList.toggle('hidden', !kredit);
+    if (kredit) {
+        $('form').classList.add('hidden');
+        $('recent').classList.add('hidden');
+        $('history-full').classList.add('hidden');
+        document.querySelector('.content').classList.add('wide');
+        kreditLaden();
+        return;
+    }
     const history = tab === 'history';
     $('form').classList.toggle('hidden', history);
     $('recent').classList.toggle('hidden', history);
@@ -253,6 +264,94 @@ async function submit(e) {
     renderAccount();
 }
 
+// ---------------------------------------------------------------- Privatkredit (Staatsbank, ds_firmen)
+const kr = { daten: null };
+const KR_STATUS = { pruefung: 'in Prüfung', aktiv: 'läuft', inkasso: 'Inkasso', getilgt: 'getilgt', abgelehnt: 'abgelehnt', abgeschrieben: 'ausgefallen' };
+
+function krBetrag() { return parseInt($('kr-betrag').value.replace(/\D/g, ''), 10) || 0; }
+
+function krRechnung() {
+    const b = kr.daten && kr.daten.bedingungen;
+    if (!b) return;
+    const betrag = krBetrag(), wochen = Number($('kr-wochen').value) || b.laufzeit[0];
+    const zins = Math.floor(betrag * b.zinsProWoche * wochen + 0.5);
+    const rows = [['Zinsen', money(zins)], ['Zurück gesamt', money(betrag + zins)], ['Wochenrate', money(Math.ceil((betrag + zins) / wochen))]];
+    $('kr-rechnung').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
+}
+
+async function kreditLaden() {
+    const res = await post('kredit', { aktion: 'daten' });
+    if (!res || !res.ok) {
+        kr.daten = null;
+        $('kr-hint').textContent = (res && res.meldung) || 'Kredite sind gerade nicht verfügbar.';
+        $('kr-form').classList.add('hidden');
+        $('kr-liste').replaceChildren();
+        return;
+    }
+    kr.daten = res;
+    const b = res.bedingungen;
+    $('kr-form').classList.toggle('hidden', !(res.rahmen > 0));
+    $('kr-hint').textContent = res.rahmen > 0
+        ? `Die Staatsbank leiht dir bis ${money(res.rahmen)}. Zins ${String(b.zinsProWoche * 100).replace('.', ',')} % je Woche Laufzeit, die Rate wird wöchentlich vom Privatkonto eingezogen. Bei Verzug: Mahnung mit Verzugszins, ab Stufe ${b.inkassoAb} Pfändung des Kontos. Über ${money(b.freigabeAb)} prüft die Bank persönlich.`
+        : (res.grund || 'Zurzeit kein Kredit möglich.');
+    const sel = $('kr-wochen');
+    if (!sel.children.length) {
+        for (let w = b.laufzeit[0]; w <= b.laufzeit[1]; w++) { const o = el('option', null, `${w} Wochen`); o.value = String(w); sel.append(o); }
+        sel.value = String(Math.min(b.laufzeit[1], 6));
+    }
+    krRechnung();
+    const box = $('kr-liste');
+    box.replaceChildren();
+    if (!res.kredite || !res.kredite.length) box.append(el('div', 'empty', 'Noch keine Kredite.'));
+    (res.kredite || []).forEach((k) => {
+        const row = el('div', 'tx out');
+        const ic = el('div', 'ic');
+        ic.setAttribute('aria-hidden', 'true');
+        row.append(ic);
+        const mid = el('div');
+        mid.append(el('div', 'ti', `Kredit #${k.id} · ${money(k.betrag)} · ${KR_STATUS[k.status] || k.status}`));
+        const laeuft = k.status === 'aktiv' || k.status === 'inkasso';
+        mid.append(el('div', 'me', laeuft ? `Rate ${money(k.rate)} · nächste am ${new Date(k.faellig * 1000).toLocaleDateString('de-DE')}${k.mahnstufe ? ` · Mahnstufe ${k.mahnstufe}` : ''}` : `${k.wochen} Wochen${k.zweck ? ' · ' + k.zweck : ''}`));
+        row.append(mid);
+        const right = el('div', 'am', laeuft ? `Rest ${money(k.rest)}` : '');
+        if (laeuft) {
+            const b2 = el('button', 'ghost', 'Komplett tilgen');
+            b2.type = 'button';
+            b2.addEventListener('click', async () => {
+                if (!(await bestaetigen(k.rest, [['Kredit', `#${k.id}`], ['Von', 'Privatkonto']], 'Kredit tilgen', `${money(k.rest)} tilgen`))) return;
+                const r = await post('kredit', { aktion: 'tilgen', id: k.id });
+                toast((r && r.meldung) || 'Nicht möglich.', r && r.ok ? 'good' : 'bad');
+                kreditLaden();
+            });
+            right.append(b2);
+        }
+        row.append(right);
+        box.append(row);
+    });
+}
+
+$('kr-betrag').addEventListener('input', (e) => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+    e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';
+    krRechnung();
+});
+$('kr-wochen').addEventListener('change', krRechnung);
+$('kr-beantragen').addEventListener('click', async () => {
+    if (!kr.daten || state.busy) return;
+    const betrag = krBetrag(), wochen = Number($('kr-wochen').value);
+    if (betrag < kr.daten.bedingungen.minBetrag) return toast(`Mindestens ${money(kr.daten.bedingungen.minBetrag)}.`, 'bad');
+    if (betrag > kr.daten.rahmen) return toast(`Höchstens ${money(kr.daten.rahmen)}.`, 'bad');
+    const zins = Math.floor(betrag * kr.daten.bedingungen.zinsProWoche * wochen + 0.5);
+    if (!(await bestaetigen(betrag, [['Laufzeit', `${wochen} Wochen`], ['Wochenrate', money(Math.ceil((betrag + zins) / wochen))], ['Zurück gesamt', money(betrag + zins)]],
+        'Kredit beantragen', 'Verbindlich beantragen'))) return;
+    state.busy = true;
+    const r = await post('kredit', { aktion: 'beantragen', betrag, wochen, zweck: $('kr-zweck').value.trim() });
+    state.busy = false;
+    toast((r && r.meldung) || 'Die Bank antwortet gerade nicht.', r && r.ok ? 'good' : 'bad');
+    if (r && r.ok) { $('kr-betrag').value = ''; $('kr-zweck').value = ''; }
+    kreditLaden();
+});
+
 function open(data) {
     state.open = true;
     state.atm = !!data.atm;
@@ -269,6 +368,7 @@ function open(data) {
     $('brand-eyebrow').textContent = 'Fleeca Bank';
     $('brand-title').textContent = state.atm ? 'Geldautomat' : 'Bankschalter';
     $('tab-transfer').classList.toggle('hidden', state.atm);
+    $('tab-kredit').classList.toggle('hidden', state.atm);
     $('btn-manage').classList.toggle('hidden', state.atm);
     $('panel').classList.remove('out');
 
