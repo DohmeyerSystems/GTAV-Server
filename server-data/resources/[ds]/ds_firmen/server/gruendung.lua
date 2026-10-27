@@ -26,6 +26,22 @@ local function eigeneImmobilien(cid)
     return out
 end
 
+---Übernehmbare Betriebe einer Branche (z. B. Werkstätten) – nur als Hinweis im Assistenten, gekauft wird später am Büro-PC
+function Gruendung.betriebeFuer(b)
+    local l = {}
+    for _, m in ipairs(b.module or {}) do
+        for _, be in ipairs(Config.Betriebe) do
+            if be.modul == m then
+                local da = Betriebe.verfuegbar(be)
+                local e = Betriebe.betreiber[be.key]
+                local fb = e and F.liste[e.firma]
+                l[#l + 1] = { label = be.label, preis = be.preis, pacht = be.pacht, frei = e == nil and da, betreiber = fb and fb.name or nil, eingerichtet = da }
+            end
+        end
+    end
+    return l
+end
+
 ---Daten für den Assistenten
 function Gruendung.daten(src)
     local cid = FW.cid(src)
@@ -35,7 +51,7 @@ function Gruendung.daten(src)
         for _, s in ipairs(b.sitz) do sitz[s] = true end
         branchen[#branchen + 1] = { key = b.key, label = b.label, gruppe = b.gruppe, beschreibung = b.beschreibung, sitz = sitz,
             kosten = b.gruendung.kosten, startkapital = b.gruendung.startkapital or 0, mitarbeiter = b.limits.mitarbeiter,
-            standorte = sitz.standort and Standorte.freie(b.standortTyp) or {} }
+            standorte = sitz.standort and Standorte.freie(b.standortTyp) or {}, betriebe = Gruendung.betriebeFuer(b) }
     end
     table.sort(branchen, function(a, b) return a.gruppe == b.gruppe and a.label < b.label or a.gruppe < b.gruppe end)
     return {

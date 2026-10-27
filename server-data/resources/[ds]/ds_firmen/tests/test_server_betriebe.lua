@@ -21,6 +21,12 @@ local _, r2 = Gruendung.gruenden(9, { branche = 'kurier', name = 'Kraft Kurier',
 local K = F.liste[type(r2) == 'table' and r2.id or -1]
 K.daten.bcBis = os.time() + 3600
 
+-- Hinweis im Gründungsassistenten (Kfz-Werkstatt)
+local gd = Gruendung.daten(1)
+local wb
+for _, x in ipairs(gd.branchen) do if x.key == 'werkstatt' then wb = x end end
+pruefe(wb and #wb.betriebe == 4 and wb.betriebe[1].frei and not wb.betriebe[3].eingerichtet, 'Assistent: Werkstatt-Branche zeigt übernehmbare Werkstätten')
+
 -- Übernahme
 local l = rufe(1, 'betriebe.liste', W.id)
 pruefe(l.ok and #l.daten.betriebe == 4 and l.daten.betriebe[1].passt and not l.daten.betriebe[1].betreiber, 'Liste: vier Betriebe')

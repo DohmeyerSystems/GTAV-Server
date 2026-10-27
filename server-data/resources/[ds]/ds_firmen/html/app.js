@@ -386,6 +386,18 @@ async function vGewerbeamt() {
         ${S.firmen.length ? `<h2>Deine Firmen</h2><div class="grid g3">${bc}</div>` : ''}`;
 }
 
+// Branchen mit übernehmbaren Betrieben (Kfz-Werkstatt): gekauft wird nach der Gründung am Büro-PC → Betriebe
+function betriebeHinweis(b) {
+    const l = liste(b.betriebe);
+    const frei = l.filter((x) => x.frei).length;
+    return `<div class="card"><h2>Werkstatt nach der Gründung übernehmen</h2>
+        <div class="hint">Werkstätten sind keine Gewerbefläche: Nach der Gründung übernimmst du eine am <b>Büro-PC → Betriebe</b>
+        (ohne eigene Fläche: hier im Business-Center). Den Kaufpreis zahlt das Firmenkonto – plane das Startkapital entsprechend.
+        Höchstens 2 Werkstätten je Firma. ${frei ? `Zurzeit ${frei} frei.` : 'Zurzeit ist keine frei.'}</div>
+        <div class="summe">${l.map((x) => `<span>${esc(x.label)} <span class="hint">· ${x.frei ? 'frei' : x.betreiber ? `geführt von ${esc(x.betreiber)}` : 'noch nicht eingerichtet'}</span></span>
+            <span class="mono">${geld(x.preis)} · ${geld(x.pacht)}/Woche</span>`).join('')}</div></div>`;
+}
+
 function wizardHtml() {
     const w = S.wizard;
     const d = w.daten;
@@ -399,6 +411,7 @@ function wizardHtml() {
             ${Object.entries(gruppen).map(([g, l]) => `<h2>${esc(g)}</h2><div class="grid g3">${l.map((x) => `<button class="card klickbar ${w.branche === x.key ? 'gewaehlt' : ''}" data-branche="${x.key}">
                 <b>${esc(x.label)}</b><span class="hint">${esc(x.beschreibung || '')}</span>
                 <span class="hint">Gründung ${geld(x.kosten)}${x.startkapital ? ` · Startkapital ab ${geld(x.startkapital)}` : ''} · ${x.sitz.standort && !x.sitz.keiner ? 'braucht Gewerbefläche' : 'auch ohne Gewerbefläche'}</span></button>`).join('')}</div>`).join('')}`;
+        if (b && liste(b.betriebe).length) inhalt = betriebeHinweis(b) + inhalt; // oben, sonst unter allen Branchen versteckt
     } else if (w.schritt === 1) {
         inhalt = `<label class="feld"><span>Firmenname (${d.regeln.min}–${d.regeln.max} Zeichen)</span><input type="text" id="w-name" maxlength="${d.regeln.max}" value="${esc(w.name || '')}" placeholder="z. B. Müllers Imbiss"><span class="status ${w.nameOk ? 'ok' : 'fehler'}" id="w-name-status">${esc(w.nameMeldung || '')}</span></label>
             <label class="feld"><span>Beschreibung (öffentlich, optional)</span><textarea id="w-text" maxlength="500">${esc(w.beschreibung || '')}</textarea></label>`;
@@ -412,6 +425,7 @@ function wizardHtml() {
             : '<div class="hint">Zurzeit ist keine passende Gewerbefläche frei.</div>'}`);
         if (b.sitz.immobilie) opt.push(`<h2>Eigene Immobilie</h2>${liste(d.immobilien).length ? `<div class="grid g2">${liste(d.immobilien).map((o) => `<button class="card klickbar ${w.sitz === 'immobilie' && w.immobilie === o.id ? 'gewaehlt' : ''}" data-immobilie="${o.id}"><b>${esc(o.name)}</b><span class="hint">${esc(o.adresse || '')}</span><span class="hint">Büro-PC: drinnen mit /firma</span></button>`).join('')}</div>`
             : '<div class="hint">Du besitzt oder mietest keine passende Immobilie.</div>'}`);
+        if (liste(b.betriebe).length) opt.unshift(betriebeHinweis(b));
         if (b.sitz.keiner) opt.push(`<h2>Ohne Gewerbefläche</h2><button class="card klickbar ${w.sitz === 'keiner' ? 'gewaehlt' : ''}" data-keiner="1"><b>Business-Center</b><span class="hint">Verwaltung hier im Gewerbeamt (Tagespass vom Firmenkonto), unterwegs per Tablet. Kein Lager, keine Pacht.</span></button>`);
         inhalt = opt.join('');
     } else if (w.schritt === 4) {
@@ -428,6 +442,7 @@ function wizardHtml() {
                 ${s ? `<span>Gewerbefläche ${esc(s.name)}</span><span class="mono">${geld(s.preis)}</span>` : ''}
                 <span>Startkapital (aufs Firmenkonto)</span><span class="mono">${geld(w.startkapital)}</span>
                 <span class="gesamt">Gesamt</span><span class="gesamt mono">${geld(gesamt)}</span></div>
+                ${liste(b.betriebe).length ? '<div class="hint">Die Werkstatt selbst übernimmst du danach am Büro-PC → Betriebe (Kaufpreis vom Firmenkonto).</div>' : ''}
                 <div class="hint">Du hast ${geld(d.geld.bank)} auf der Bank und ${geld(d.geld.bar)} bar. Bezahlt wird komplett von der Bank, sonst komplett bar.${s ? ` Danach ${geld(s.pacht)} Pacht pro Woche vom Firmenkonto.` : ''}</div></div></div>`;
     }
     const weiterOk = wizardWeiterOk();
