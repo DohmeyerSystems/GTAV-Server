@@ -28,4 +28,30 @@ Config.StandortVorlagen = {
     -- Handel und Dienstleistung
     { key = 'dienst_hafen', name = 'Hafenbüro Elysian Island', typ = 'dienstleister', notiz = 'Für Spedition/Kurier: Büro + großer Parkplatz am Hafen' },
     { key = 'dienst_innenstadt', name = 'Büro Innenstadt', typ = 'dienstleister', notiz = 'Für Sicherheit, Werbung, IT, Event: Büro mit Parkplatz' },
+
+    -- Erweiterung: Vanilla-Orte ohne MLO. Alle Anker 'grob' (aus dem Gedächtnis, nicht vermessen) – Gebäude vor Ort suchen.
+    -- Bewusst nicht dabei: Weazel News (News-App), Downtown Cab Co. (Taxi), Maze Bank Arena (NPC-Aufträge), GoPostal (Paketdienst).
+    { key = 'elektronik_digiden_mirror', name = 'Digital Den Mirror Park', typ = 'elektronik', anker = vec3(1137.0, -470.0, 66.7), genau = 'grob',
+        notiz = 'Vanilla-Laden am Mirror Park Blvd' },
+    { key = 'elektronik_digiden_seoul', name = 'Digital Den Little Seoul', typ = 'elektronik', anker = vec3(-656.0, -857.0, 24.5), genau = 'grob',
+        notiz = 'Vanilla-Laden; davor liegt ein Handy-Punkt (ds_handy/config.lua) – nicht überdecken' },
+    { key = 'dienst_lifeinvader', name = 'LifeInvader-Gebäude', typ = 'dienstleister', anker = vec3(-1083.0, -246.0, 37.8), genau = 'grob',
+        notiz = 'Rockford Hills – für IT oder Werbung/Medien' },
+    { key = 'imbiss_upnatom', name = 'Up-n-Atom Vinewood', typ = 'imbiss', anker = vec3(89.0, 289.0, 110.2), genau = 'grob',
+        notiz = 'Vanilla-Burgerladen am Vinewood Blvd' },
+    { key = 'bar_hen_house', name = 'Hen House', typ = 'bar', anker = vec3(-301.0, 6262.0, 31.5), genau = 'grob', notiz = 'Vanilla-Bar in Paleto Bay' },
+    { key = 'brauerei_cypress', name = 'Lagerhalle Cypress Flats', typ = 'brauerei', anker = vec3(820.0, -2150.0, 29.6), genau = 'grob',
+        notiz = 'Industriegebiet Cypress Flats – passende Halle vor Ort suchen' },
+    { key = 'dienst_la_mesa', name = 'Lagerhalle La Mesa', typ = 'dienstleister', anker = vec3(850.0, -1000.0, 28.0), genau = 'grob',
+        notiz = 'Für Spedition, Gebäudereinigung oder Hausmeisterservice: Halle mit Hof' },
+    { key = 'dienst_pillbox_sicherheit', name = 'Büro Pillbox Hill', typ = 'dienstleister', anker = vec3(-60.0, -800.0, 44.2), genau = 'grob',
+        notiz = 'Bürogegend Downtown – für Sicherheitsunternehmen' },
+    { key = 'dienst_downtown_agentur', name = 'Agentur Downtown', typ = 'dienstleister', anker = vec3(150.0, -700.0, 33.1), genau = 'grob',
+        notiz = 'Bürogegend Downtown – für Eventmanagement oder Fotostudio' },
+    { key = 'baeckerei_paleto', name = 'Bäckerei Paleto Bay', typ = 'baeckerei', anker = vec3(-150.0, 6310.0, 31.4), genau = 'grob',
+        notiz = 'Ladenzeile am Paleto Blvd – Ladenlokal vor Ort suchen' },
+    { key = 'laden_paleto', name = 'Laden Paleto Bay', typ = 'laden', anker = vec3(-120.0, 6350.0, 31.5), genau = 'grob',
+        notiz = 'Ladenzeile am Paleto Blvd – Ladenlokal vor Ort suchen' },
+    { key = 'cafe_sandy', name = 'Café Sandy Shores', typ = 'cafe', anker = vec3(1950.0, 3740.0, 32.3), genau = 'grob',
+        notiz = 'Alhambra Drive – Ladenlokal vor Ort suchen' },
 }

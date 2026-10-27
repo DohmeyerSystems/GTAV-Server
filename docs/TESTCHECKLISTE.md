@@ -354,7 +354,7 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_bil
 
 Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_firmen`. Konsole: „Migration 16 ausgeführt“.
 
-- [ ] **V1** `/firmenadmin` → „Vorlagen importieren (19 neu)“ → 19 Entwürfe oben in der Liste (Stift-Symbol, „Entwurf, Punkte fehlen“). Nochmal importieren → „Alle Vorlagen sind schon angelegt“.
+- [ ] **V1** `/firmenadmin` → „Vorlagen importieren (31 neu)“ → 31 Entwürfe oben in der Liste (Stift-Symbol, „Entwurf, Punkte fehlen“). Nochmal importieren → „Alle Vorlagen sind schon angelegt“.
 - [ ] **V2** Gewerbeamt: Entwürfe erscheinen **nicht** als Gewerbefläche.
 - [ ] **V3** Entwurf „Yellow Jack Inn“ → „Zur Vorlage teleportieren“ → du stehst vor der Bar (± 30 m, auf dem Boden). Bei „grob“-Vorlagen (Hof, Mühle) das Gebäude in der Nähe suchen.
 - [ ] **V4** „Freigeben“ ist ausgegraut, Eintrag oben zeigt „Fehlt: Theke, Lager, Büro, Arbeitsplatz“. Punkte einzeln setzen → Menü neu öffnen → „Bereit zur Freigabe“ → Freigeben → Gewerbeamt zeigt die Fläche.
