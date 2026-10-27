@@ -153,6 +153,13 @@ function Einkauf.bestellungen(f)
             b.kaeuferName, b.lieferantName = k and k.name or ('Firma #%d'):format(b.kaeufer), li and li.name or ('Firma #%d'):format(b.lieferant)
             local s = F.standorte[b.kaeufer_standort]
             b.ziel = s and s.name or '–'
+            if b.status == 'versand' or b.status == 'verloren' then
+                local fr = MySQL.single.await('SELECT id, status, spedition, preis FROM ds_firmen_fracht WHERE bestellung = ? ORDER BY id DESC LIMIT 1', { b.id })
+                if fr then
+                    local sp = F.liste[fr.spedition]
+                    b.fracht = { id = fr.id, status = fr.status, preis = fr.preis, spedition = sp and sp.name or ('Firma #%d'):format(fr.spedition) }
+                end
+            end
         end
         return l
     end
@@ -200,6 +207,20 @@ function Einkauf.stornieren(src, f, id)
     return true, ('Bestellung #%d storniert.'):format(b.id)
 end
 
+---Rechnung des Lieferanten an den Käufer (ds_billing), an der Bestellung vermerkt. → Rechnungs-ID oder nil
+function Einkauf.rechnungStellen(f, k, b, ausstellerCid, ausstellerName)
+    local pos = {}
+    for _, p in ipairs(b.positionen) do pos[#pos + 1] = { text = p.label, menge = p.menge, preis = p.preis } end
+    local rechnung = exports.ds_billing:CreateBill({ recipient = 'firma:' .. k.id, recipientName = k.name, issuer = ausstellerCid, issuerName = ausstellerName,
+        job = F.konto(f), jobLabel = f.name, typ = 'rechnung', amount = b.summe, reason = ('Lieferung zu Bestellung #%d'):format(b.id), firma = f.id, positionen = pos })
+    if rechnung then MySQL.update.await('UPDATE ds_firmen_bestellungen SET rechnung = ? WHERE id = ?', { rechnung, b.id }) end
+    return rechnung
+end
+
+Einkauf.bestellung = bestellung
+Einkauf.benachrichtigen = benachrichtigen
+Einkauf.statusWechsel = statusWechsel
+
 ---Ware aus dem eigenen Lager ins Käuferlager, Rechnung an den Käufer. Alles oder nichts.
 function Einkauf.liefern(src, f, id, standortId)
     if not FW.started('ds_billing') then return false, 'Das Rechnungssystem ist nicht gestartet.' end
@@ -222,10 +243,7 @@ function Einkauf.liefern(src, f, id, standortId)
         return false, grund
     end
     -- Rechnung zuerst: scheitert die Ware, wird sie storniert
-    local pos = {}
-    for _, p in ipairs(b.positionen) do pos[#pos + 1] = { text = p.label, menge = p.menge, preis = p.preis } end
-    local rechnung = exports.ds_billing:CreateBill({ recipient = 'firma:' .. k.id, recipientName = k.name, issuer = FW.cid(src), issuerName = FW.name(src),
-        job = F.konto(f), jobLabel = f.name, typ = 'rechnung', amount = b.summe, reason = ('Lieferung zu Bestellung #%d'):format(b.id), firma = f.id, positionen = pos })
+    local rechnung = Einkauf.rechnungStellen(f, k, b, FW.cid(src), FW.name(src))
     if not rechnung then return zurueck('Die Rechnung konnte nicht angelegt werden.') end
     -- Ware bewegen (alles oder nichts)
     local raus, rein = {}, {}
@@ -242,7 +260,6 @@ function Einkauf.liefern(src, f, id, standortId)
         exports.ds_billing:FirmaStornieren(rechnung, f.id, 'System (Lieferung fehlgeschlagen)')
         return zurueck(('Lieferung von %s fehlgeschlagen – nichts wurde bewegt.'):format(fehler.label))
     end
-    MySQL.update.await('UPDATE ds_firmen_bestellungen SET rechnung = ? WHERE id = ?', { rechnung, b.id })
     local ref = ('Bestellung #%d'):format(b.id)
     for _, p in ipairs(b.positionen) do
         Lager.journal(f, qs, p.item, -p.menge, 'lieferung', ref, src)

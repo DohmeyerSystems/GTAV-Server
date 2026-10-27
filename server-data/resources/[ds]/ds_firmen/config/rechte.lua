@@ -49,6 +49,14 @@ Config.RechteKatalog = {
         { key = 'bestellungen.bearbeiten', label = 'Bestellungen anderer Firmen annehmen und liefern' },
         { key = 'produktion.herstellen', label = 'Herstellen / Kochen' },
     } },
+    { gruppe = 'Gastronomie', rechte = {
+        { key = 'gastro.bedienen', label = 'Gäste bedienen: Bestellung aufnehmen, servieren, abrechnen' },
+        { key = 'gastro.kueche', label = 'Küche: Bons zubereiten und fertig melden' },
+    } },
+    { gruppe = 'Logistik', rechte = {
+        { key = 'logistik.disponieren', label = 'Frachtaufträge annehmen, ablehnen und Fahrern zuweisen' },
+        { key = 'logistik.fahren', label = 'Fracht abholen und zustellen' },
+    } },
     { gruppe = 'Betrieb', rechte = {
         { key = 'standorte.verwalten', label = 'Filialen kaufen und zurückgeben' },
         { key = 'fuhrpark.nutzen', label = 'Firmenfahrzeuge nutzen (Schlüssel beim Ausparken)' },
@@ -84,27 +92,35 @@ Config.RechteErgaenzung = {
         ['kasse.kassieren'] = { 'fuhrpark.nutzen' },
         ['personal.einstellen'] = { 'fuhrpark.nutzen', 'fuhrpark.verwalten' },
     },
+    -- Migration 12 (Phase 6): Gastronomie und Logistik
+    [12] = {
+        ['kasse.kassieren'] = { 'gastro.bedienen' },
+        ['produktion.herstellen'] = { 'gastro.kueche' },
+        ['fuhrpark.nutzen'] = { 'logistik.fahren' },
+        ['personal.einstellen'] = { 'logistik.disponieren' },
+    },
 }
 
 -- Rollen, mit denen neue Firmen starten (rang: höher = höher gestellt). Danach frei änderbar.
 Config.RollenVorlagen = {
     standard = {
-        { rang = 1, name = 'Aushilfe', lohn = 60, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen' } },
+        { rang = 1, name = 'Aushilfe', lohn = 60, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'gastro.bedienen', 'gastro.kueche' } },
         { rang = 2, name = 'Mitarbeiter/in', lohn = 90, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'lager.entnehmen',
-            'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen' } },
+            'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'gastro.bedienen', 'gastro.kueche', 'logistik.fahren' } },
         { rang = 3, name = 'Schichtleitung', lohn = 120, limit = 2000, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'einkauf.bestellen',
             'preise.setzen', 'firma.oeffnen', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen',
             'finanzen.ansehen', 'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'auftraege.ansehen', 'auftraege.erstellen',
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
-            'lager.entnehmen', 'lager.inventur', 'bestellungen.bearbeiten', 'fuhrpark.nutzen', 'fuhrpark.verwalten' } },
+            'lager.entnehmen', 'lager.inventur', 'bestellungen.bearbeiten', 'fuhrpark.nutzen', 'fuhrpark.verwalten',
+            'gastro.bedienen', 'gastro.kueche', 'logistik.fahren', 'logistik.disponieren' } },
         { rang = 4, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
     dienstleister = {
-        { rang = 1, name = 'Mitarbeiter/in', lohn = 80, rechte = { 'kasse.kassieren', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen' } },
+        { rang = 1, name = 'Mitarbeiter/in', lohn = 80, rechte = { 'kasse.kassieren', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'logistik.fahren' } },
         { rang = 2, name = 'Teamleitung', lohn = 110, limit = 2000, rechte = { 'kasse.kassieren', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen',
             'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
-            'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten' } },
+            'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten', 'logistik.fahren', 'logistik.disponieren' } },
         { rang = 3, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
 }

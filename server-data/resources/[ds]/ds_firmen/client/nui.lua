@@ -44,6 +44,12 @@ function FirmaNUI.oeffnen(opts)
     end)
 end
 
+-- Gastronomie: neuer/geänderter Bon → Küchenmonitor und Service neu laden (nur wenn offen)
+RegisterNetEvent('ds_firmen:client:gastro', function(firmaId)
+    if GetInvokingResource() then return end
+    if offen then SendNUIMessage({ aktion = 'gastro', firma = firmaId }) end
+end)
+
 -- Server hat Mitgliedschaften geändert → Oberfläche neu laden
 function FirmaNUI.meineGeaendert() if offen then SendNUIMessage({ aktion = 'neuLaden' }) end end
 

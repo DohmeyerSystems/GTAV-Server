@@ -244,6 +244,23 @@ Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_firmen`, `restar
 - [ ] **P11** Eigenes Fahrzeug einbringen → Fuhrpark. Am Firmenparkplatz einparken und wieder ausparken → Schlüssel-Hinweis.
 - [ ] **P12** 👥 Fahrzeug einem Mitarbeiter zuweisen → nur er (und Fuhrpark-Verwalter) bekommt beim Ausparken / am Büro-PC den Schlüssel; ein anderer Mitarbeiter bekommt „kein Schlüssel“.
 
+## Q Firmen 2.0 Phase 6a (Restaurant, Logistik)
+
+Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ox_inventory` (neues Item `frachtkiste`), `restart ds_firmen`. Konsole: „Migration 12 ausgeführt“.
+
+- [ ] **Q1** Imbiss: Lager → Burger und eCola bearbeiten → „Auf der Speisekarte“ (Speisen/Getränke). Service zeigt beide mit Preis.
+- [ ] **Q2** Im Dienst im Lokal: Service → 2× Burger („ohne Zwiebeln“), 1× eCola, Tisch 4 → An die Küche. Zweites Personal sieht den Bon sofort in der Küche.
+- [ ] **Q3** Küche: Zubereiten → Fertig melden ohne Burger im Inventar → Meldung „Es fehlt …“. Burger kochen, eCola im Lager → Fertig melden klappt, eCola im Lagerjournal.
+- [ ] **Q4** Service → Servieren (ohne Gast) → Gerichte beim Kellner. Tisch 4 abrechnen ist danach unter „Offene Tische“.
+- [ ] **Q5** 👥 Gast am Tisch: Bon mit Gast → Servieren → Gerichte beim Gast. Abrechnen sofort mit $5 Trinkgeld → Gast bestätigt, Firmenkonto + Summe − 10 % USt., Kellner +$5.
+- [ ] **Q6** 👥 Abrechnen als Rechnung → Gast hat sie unter /rechnungen; bezahlen → Firmenjournal „Rechnung bezahlt“.
+- [ ] **Q7** Bon nach „fertig“ stornieren → Gerichte wieder im Lager.
+- [ ] **Q8** Spedition gründen (Branche „Spedition / Logistik“). Brauerei verkauft Bier an eine Firma (Phase 5) → Eingehende Bestellung → „Per Spedition“ → Spedition, $150.
+- [ ] **Q9** Spedition: Logistik → Annehmen → zum Lager der Brauerei → Abholen → Frachtkiste im Inventar (Gewicht passt), Brauerei-Lager weniger.
+- [ ] **Q10** Zum Lager des Käufers → Zustellen → Ware im Käuferlager; Käufer hat Warenrechnung, Brauerei hat Frachtrechnung im Eingang.
+- [ ] **Q11** Zweite Fracht abholen, Kiste im Inventar benutzen → Abfrage → Inhalt im Inventar, alle drei Firmen bekommen eine Meldung, Bestellung „verloren“.
+- [ ] **Q12** Frachtauftrag zurückziehen (vor Abholung) → Bestellung wieder offen, direkt liefern möglich.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

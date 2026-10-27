@@ -415,7 +415,7 @@ Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl 
 **Büro-PC und Tablet:**
 - **Büro-PC** (volle Verwaltung): Punkt „Büro-PC“ am Standort, **in der Sitz-Immobilie** (`/firma` drinnen) oder im **Business-Center** im Gewerbeamt (Tagespass $50 vom Firmenkonto, 24 Std.).
 - **Tablet** (überall): **F4** (ohne Job-Modul direkt, sonst im Dienst-Tablet „Meine Firma“) oder `/firma` – Übersicht, Kasse, Dienst, Öffnen/Schließen, Kündigen.
-- Bereiche (in Gruppen): Übersicht · **Tagesgeschäft** Kasse, Aufträge, Kunden · **Waren** Lager, Einkauf · **Geld** Angebote, Rechnungen, Finanzen · **Organisation** Personal, Rollen, Standorte, Fuhrpark, Profil, Firma · Gewerbeamt.
+- Bereiche (in Gruppen): Übersicht · **Tagesgeschäft** Service, Küche (Gastronomie), Logistik (Speditionen), Kasse, Aufträge, Kunden · **Waren** Lager, Einkauf · **Geld** Angebote, Rechnungen, Finanzen · **Organisation** Personal, Rollen, Standorte, Fuhrpark, Profil, Firma · Gewerbeamt.
 - Am **Tablet** gibt es zusätzlich: eigene Aufträge (Status setzen, Notiz), Kunden ansehen/vor Ort anlegen, Rechnung vor Ort stellen, Lagerbestand ansehen.
 - Mehrere Firmen: oben links umschalten. Dienst ist immer nur in einer Firma.
 
@@ -460,6 +460,18 @@ Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl 
 - **Kaufen** im Autohaus: am Fahrzeug „Auf Firma kaufen“ (Recht „Fuhrpark verwalten“, Firmenkonto, Tageslimit der Rolle). **Einbringen:** eigenes Fahrzeug an die Firma übergeben. Halter (Qbox) ist immer der Inhaber der Firma.
 - **Schlüssel:** Beim Ausparken am Firmenparkplatz bekommen alle Berechtigten in der Nähe einen temporären Schlüssel; am Büro-PC „Schlüssel nehmen“. Ein Fahrzeug kann einer Person **zugewiesen** werden – dann bekommt nur sie (und wer den Fuhrpark verwaltet) den Schlüssel.
 - Bei Verkauf der Firma wechselt der Halter aller Firmenfahrzeuge zum neuen Inhaber; bei Auflösung bleiben sie beim bisherigen Inhaber.
+
+**Gastronomie** (Imbiss/Restaurant, Café, Bar – Tablet oder Büro-PC, im Dienst im Lokal):
+- **Speisekarte:** Lager → Artikel bearbeiten → „Auf der Speisekarte“ mit Kategorie (Speisen, Getränke, Desserts); Preis = Ladenpreis.
+- **Service (Kellner):** Gerichte antippen, Tischnummer, optional den Gast am Tisch auswählen, Hinweise je Gericht („ohne Zwiebeln“) → **An die Küche**.
+- **Küche:** Bon-Monitor mit Spalten Neu → In Zubereitung → An der Ausgabe, Wartezeit je Bon (rot ab 15 Min.), aktualisiert sich bei neuen Bons von selbst. **Fertig melden** nimmt die Gerichte aus dem Inventar des Kochs (frisch gekocht am Arbeitsplatz), fehlende aus Lager oder Regal des Lokals (z. B. Getränke).
+- **Servieren:** Der Kellner serviert – die Gerichte landen beim Gast am Tisch (sonst beim Kellner zum Hinbringen). Storno vor dem Servieren; fertige Gerichte gehen dann zurück ins Lager.
+- **Abrechnen am Tisch:** alle servierten Bons eines Tisches zusammen – sofort (bar oder Karte, Gast bestätigt, Trinkgeld bis 50 % geht an den Kellner) oder als Rechnung an den Gast.
+
+**Logistik** (Kurierdienst und neue Branche „Spedition / Logistik“):
+- Lieferant wählt bei einer Bestellung **„Per Spedition“** (statt „Direkt liefern“): Spedition, Frachtpreis, Lager. Die Spedition nimmt an, teilt einen Fahrer ein.
+- **Abholen** am Lager-Punkt des Lieferanten (im Dienst, Tablet → Logistik): Die Ware wird zur versiegelten **Frachtkiste** im Inventar des Fahrers (Gewicht = Inhalt). **Zustellen** am Lager-Punkt des Käufers: Ware ins Lager, Warenrechnung an den Käufer, Frachtrechnung an den Lieferanten.
+- Die Kiste kann jeder **aufbrechen** (Item benutzen): Der Inhalt gehört dann ihm, die Lieferung gilt als verloren (alle drei Firmen werden informiert).
 
 **Kunden, Angebote, Aufträge, Rechnungen:**
 - **Kunden/Lieferanten:** Person neben dir (stimmt der Speicherung von Name und Handynummer zu) oder andere Firma (Suche). Notiz, Telefon, Kunde/Lieferant.

@@ -77,6 +77,7 @@ local function uebersicht(src, f, modus)
         pacht = Standorte.pacht(f), flaechen = #F.standorteVon(f), faellig = f.faellig, rueckstand = f.rueckstand, insolvenzAb = Config.Insolvenz,
         personal = { gesamt = #liste + 1, online = online + (inhaberOnline and 1 or 0), dienst = imDienst, max = F.branche(f).limits.mitarbeiter },
         lager = rechte['lager.ansehen'] and Lager.uebersicht(f) or nil,
+        module = F.branche(f).module,
         regalTyp = F.typOf(f).regal == true, katalog = Config.Grosshandel[F.typOf(f).katalog or ''] ~= nil,
         profil = f.profil, rueckkauf = Gruendung.rueckkauf(f),
         vorgaenge = (r and r.alles) and Audit.liste(f.id, 8) or nil,

@@ -86,3 +86,4 @@ Regeln:
 | `[ox]/ox_inventory/data/items.lua` | Item `radio`: „Funkgerät“, 350 g, nicht stapelbar, öffnet `ds_funk` (export `ds_funk.benutzen`) | `qbx_radio` entfernt, eigenes Funkgerät `ds_funk` |
 | `[ox]/ox_inventory/data/shops.lua` | YouTool verkauft das Funkgerät (`radio`, 150 $) und das Crew-Tablet (`crew_tablet`, 450 $) | Jedermannfunk (`ds_funk`), Gang-Verwaltung (`ds_gangs`) |
 | `[ox]/ox_inventory/data/items.lua` | Item `crew_tablet`: „Tablet“, 600 g, öffnet das Crew-Tablet (export `ds_gangs.tablet`) | `ds_gangs` |
+| `[ox]/ox_inventory/data/items.lua` | Item `frachtkiste` (versiegelte Kiste, Server-Export `ds_firmen.frachtkiste` zum Aufbrechen) | Logistik zwischen Firmen (`ds_firmen`) |

@@ -17,6 +17,8 @@ Config.Kategorien = {
     -- Phase 5
     standort = { label = 'Gewerbeflächen (Kauf/Rückgabe)', guv = false },
     fahrzeug = { label = 'Fahrzeuge (Kauf)', guv = false },
+    -- Phase 6
+    trinkgeld = { label = 'Trinkgeld (an Personal)', guv = false },
 }
 
 -- Diese Kategorien zählen ins Tageslimit einer Rolle (Inhaber: unbegrenzt)
@@ -60,4 +62,24 @@ Config.Bestellungen = {
 Config.Fuhrpark = {
     max = 15,               -- Firmenfahrzeuge je Firma
     schluesselRadius = 12.0, -- Ausparken am Firmenparkplatz: Schlüssel an das berechtigte Mitglied in diesem Umkreis
+}
+
+-- Gastronomie (Phase 6): Speisekarte = Artikel mit „Auf der Karte“, Preis = Ladenpreis
+Config.Gastro = {
+    kategorien = { { key = 'speisen', label = 'Speisen' }, { key = 'getraenke', label = 'Getränke' }, { key = 'desserts', label = 'Desserts' } },
+    maxTisch = 40,
+    maxPositionen = 15,
+    maxOffen = 60,            -- offene Bons je Firma
+    radiusStandort = 60.0,    -- Kellner/Küche müssen an einer Fläche der Firma sein
+    radiusGast = 5.0,         -- Servieren/Abrechnen: Gast steht am Tisch
+    maxTrinkgeld = 0.5,       -- höchstens 50 % der Rechnung
+}
+
+-- Logistik (Phase 6): Frachtkisten zwischen Firmen
+Config.Logistik = {
+    item = 'frachtkiste',
+    minPreis = 25,
+    maxPreis = 100000,
+    radius = 4.0,             -- Abholen/Zustellen am Lager-Punkt
+    grundgewicht = 4000,      -- Leergewicht der Kiste (g)
 }

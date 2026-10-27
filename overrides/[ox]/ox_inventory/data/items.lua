@@ -219,6 +219,16 @@ return {
         }
     },
 
+    ['frachtkiste'] = {
+        label = 'Frachtkiste',
+        weight = 1000,
+        stack = false,
+        close = true,
+        consume = 0,
+        description = 'Versiegelte Frachtkiste einer Spedition (ds_firmen).',
+        server = { export = 'ds_firmen.frachtkiste' }, -- [ds_firmen] Aufbrechen = Inhalt entnehmen
+    },
+
     ['crew_tablet'] = {
         label = 'Tablet',
         weight = 600,

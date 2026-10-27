@@ -39,7 +39,7 @@ API['lager.daten'] = { recht = 'lager.ansehen', fn = function(_, f, d)
         local a = Lager.artikel(f, item) or {}
         local b = bestand[item] or { lager = 0, regal = 0 }
         l[#l + 1] = { item = item, label = label(item), lager = b.lager, regal = b.regal, gesamt = gesamt[item] or 0, vk = a.vk, b2b = a.b2b, ek = a.ek,
-            mindest = a.mindest or 0, unter = (a.mindest or 0) > 0 and (gesamt[item] or 0) < a.mindest }
+            mindest = a.mindest or 0, unter = (a.mindest or 0) > 0 and (gesamt[item] or 0) < a.mindest, karte = a.karte == true, kategorie = a.kategorie }
     end
     table.sort(l, function(a, b) return a.label < b.label end)
     local vorschlaege = {}
@@ -48,7 +48,7 @@ API['lager.daten'] = { recht = 'lager.ansehen', fn = function(_, f, d)
     local vl = {}
     for item in pairs(vorschlaege) do if not set[item] then vl[#vl + 1] = { item = item, label = label(item) } end end
     table.sort(vl, function(a, b) return a.label < b.label end)
-    return true, { flaechen = fl, standort = s and s.id or nil, artikel = l, vorschlaege = vl }
+    return true, { flaechen = fl, standort = s and s.id or nil, artikel = l, vorschlaege = vl, gastro = F.hatModul(f, 'gastro') and Config.Gastro.kategorien or nil }
 end }
 
 API['lager.artikel'] = { recht = 'lager.verwalten', modus = 'buero', fn = function(src, f, d)
@@ -66,6 +66,16 @@ API['lager.artikel'] = { recht = 'lager.verwalten', modus = 'buero', fn = functi
     if (vk ~= (a.vk or 0) or b2b ~= (a.b2b or 0)) and not F.darf(src, f, 'preise.setzen') then return false, 'Preise ändern: dafür fehlt dir das Recht.' end
     felder.vk = vk > 0 and vk or false
     felder.b2b = b2b > 0 and b2b or false
+    -- Speisekarte (Gastronomie): Preis = Ladenpreis
+    if F.hatModul(f, 'gastro') then
+        local karte = d.karte == true
+        if karte ~= (a.karte == true) and not F.darf(src, f, 'preise.setzen') then return false, 'Speisekarte ändern: dafür fehlt dir das Recht.' end
+        if karte and vk <= 0 then return false, 'Für die Speisekarte braucht der Artikel einen Ladenpreis.' end
+        local kat
+        for _, k in ipairs(Config.Gastro.kategorien) do if k.key == d.kategorie then kat = k.key end end
+        felder.karte = karte
+        felder.kategorie = kat or false
+    end
     Lager.artikelSpeichern(f, item, felder)
     Lager.shopAktualisieren(f)
     Audit.log(f.id, src, 'lager.artikel', { item = item, preis = vk, betrag = b2b, name = ('Mindestbestand %d'):format(mindest) })

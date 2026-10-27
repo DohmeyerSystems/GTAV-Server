@@ -22,7 +22,7 @@ function Lager.artikelLaden()
     for _, f in pairs(F.liste) do f.artikel = {} end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_firmen_artikel') or {}) do
         local f = F.liste[r.firma]
-        if f then f.artikel[r.item] = { vk = r.vk, b2b = r.b2b, ek = r.ek, mindest = r.mindest or 0 } end
+        if f then f.artikel[r.item] = { vk = r.vk, b2b = r.b2b, ek = r.ek, mindest = r.mindest or 0, karte = r.karte == 1 or r.karte == true, kategorie = r.kategorie } end
     end
 end
 
@@ -39,10 +39,11 @@ function Lager.artikelSpeichern(f, item, felder)
         if v == false then a[k] = nil else a[k] = v end
     end
     a.mindest = a.mindest or 0
+    a.karte = a.karte == true
     f.artikel[item] = a
-    MySQL.insert.await([[INSERT INTO ds_firmen_artikel (firma, item, vk, b2b, ek, mindest) VALUES (?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE vk = VALUES(vk), b2b = VALUES(b2b), ek = VALUES(ek), mindest = VALUES(mindest)]],
-        { f.id, item, a.vk, a.b2b, a.ek, a.mindest })
+    MySQL.insert.await([[INSERT INTO ds_firmen_artikel (firma, item, vk, b2b, ek, mindest, karte, kategorie) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE vk = VALUES(vk), b2b = VALUES(b2b), ek = VALUES(ek), mindest = VALUES(mindest), karte = VALUES(karte), kategorie = VALUES(kategorie)]],
+        { f.id, item, a.vk, a.b2b, a.ek, a.mindest, a.karte and 1 or 0, a.kategorie })
     return a
 end
 

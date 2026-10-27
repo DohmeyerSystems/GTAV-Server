@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_firmen'
-description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht, Finanzjournal, Kunden, Angebote, Aufträge, Rechnungen (ds_billing), Artikel/Lagerjournal/Inventur, Filialen, Einkauf bei Firmen, Fuhrpark – Büro-PC und Tablet'
-version '2.2.0'
+description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht, Finanzjournal, Kunden, Angebote, Aufträge, Rechnungen (ds_billing), Artikel/Lagerjournal/Inventur, Filialen, Einkauf bei Firmen, Fuhrpark, Gastronomie (Kellner/Küche), Logistik (Frachtkisten) – Büro-PC und Tablet'
+version '2.3.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -42,6 +42,8 @@ server_scripts {
     'server/auftraege.lua',
     'server/betrieb.lua',
     'server/fuhrpark.lua',
+    'server/gastro.lua',
+    'server/logistik.lua',
     'server/main.lua',
 }
 
@@ -53,6 +55,7 @@ files {
     'html/app.js',
     'html/kontor.js',
     'html/betrieb.js',
+    'html/gastro.js',
 }
 
 dependencies {

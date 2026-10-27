@@ -339,6 +339,61 @@ local MIGRATIONEN = {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ]])
     end,
+    -- 12: Gastronomie (Speisekarte im Artikelstamm, Bons) und Logistik (Frachtaufträge); neue Rechte
+    function()
+        spalte('ds_firmen_artikel', 'karte', 'tinyint(1) NOT NULL DEFAULT 0')
+        spalte('ds_firmen_artikel', 'kategorie', 'varchar(20) DEFAULT NULL')
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_bons` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `standort` int(11) NOT NULL,
+                `tisch` int(11) NOT NULL,
+                `gast` varchar(50) DEFAULT NULL,
+                `gast_name` varchar(100) DEFAULT NULL,
+                `positionen` longtext NOT NULL,
+                `summe` int(11) NOT NULL,
+                `status` varchar(14) NOT NULL DEFAULT 'offen',
+                `bereit` longtext DEFAULT NULL,
+                `kellner` varchar(50) DEFAULT NULL,
+                `kellner_name` varchar(100) DEFAULT NULL,
+                `koch_name` varchar(100) DEFAULT NULL,
+                `rechnung` int(11) DEFAULT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                `geaendert` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `firma_status` (`firma`, `status`),
+                KEY `tisch` (`firma`, `standort`, `tisch`, `status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_fracht` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `bestellung` int(11) NOT NULL,
+                `lieferant` int(11) NOT NULL,
+                `quelle` int(11) NOT NULL,
+                `kaeufer` int(11) NOT NULL,
+                `ziel` int(11) NOT NULL,
+                `spedition` int(11) NOT NULL,
+                `preis` int(11) NOT NULL,
+                `status` varchar(14) NOT NULL DEFAULT 'angefragt',
+                `fahrer` varchar(50) DEFAULT NULL,
+                `fahrer_name` varchar(100) DEFAULT NULL,
+                `rechnung` int(11) DEFAULT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                `geaendert` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `spedition_status` (`spedition`, `status`),
+                KEY `bestellung` (`bestellung`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        local bekannt = RechteLib.bekannt(Config.RechteKatalog)
+        for _, r in ipairs(MySQL.query.await('SELECT id, rechte FROM ds_firmen_rollen') or {}) do
+            local alt = dec(r.rechte) or {}
+            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung[12], bekannt)
+            if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
+        end
+    end,
 }
 
 function DB.start()

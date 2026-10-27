@@ -333,3 +333,19 @@ Umsetzung und **Abweichungen** vom Plan:
 - **Fuhrpark:** Halter in Qbox (`player_vehicles.citizenid`) ist der Inhaber; die Firmenzuordnung steht in `ds_firmen_fahrzeuge`. Schlüssel nur temporär (bis Relog). `qbx_garages:server:vehicleSpawned` liefert keinen Spieler – deshalb bekommen alle berechtigten Mitglieder im Umkreis von 12 m den Schlüssel. Kosten (Versicherung/Steuer über ds_zulassung) zahlt weiterhin der Halter privat.
 
 Tests: `ds_firmen/tests/run.py` – 237 Prüfungen, davon 65 neu (Filialen, Lager-IDs, Großhandel an Filiale mit Idempotenz und Platzmangel, Artikel/Mindestbestand, Entnahmerecht, Journal bei Tausch, Inventur mit Differenz, Rückgabe, Bestellung → Lieferung → Rechnung → Zahlung, Fuhrpark mit Zuweisung/Schlüssel/Tageslimit, Auflösung). Nicht automatisch getestet: echtes ox_inventory-Hook-Verhalten, qbx_garages-Ausparken, Autohaus-Menü (nur Lint).
+
+## 18. Phase 6a – umgesetzt am 27.10.2026
+
+Entscheidungen (27.10.2026): Phase 6 geteilt – 6a Restaurant + Logistik jetzt, 6b Werkstatt-Übernahme danach; Restaurant mit Kellner + Tisch; Logistik mit physischen Frachtkisten.
+
+Migration 12: `ds_firmen_artikel.karte/kategorie` (Speisekarte im Artikelstamm), `ds_firmen_bons`, `ds_firmen_fracht`, neue Rechte (`gastro.bedienen`, `gastro.kueche`, `logistik.disponieren`, `logistik.fahren`) für bestehende Rollen nach `Config.RechteErgaenzung[12]`. Branchen tragen jetzt `module` (`gastro`: Imbiss, Café, Bar; `logistik`: Kurierdienst, neue Branche Spedition); der Core prüft nur `F.hatModul`. Neue Module: `server/gastro.lua`, `server/logistik.lua`, Oberfläche `html/gastro.js`. Item `frachtkiste` (ox_inventory, Server-Export `ds_firmen.frachtkiste`).
+
+Umsetzung und **Abweichungen** vom Plan (§7/§8):
+- Branchen bleiben in `config/branchen.lua` (keine Datei je Branche, keine Branchen-Hooks) – die zwei Module reichen dafür noch nicht als Muster für Hooks.
+- **Keine Tischpunkte in der Welt:** Tischnummer frei (1–40). Gäste müssen beim Servieren/Abrechnen in 5 m Nähe sein.
+- **Gerichte aus dem Inventar des Kochs** (Koch-Minispiel bleibt am Arbeitsplatz), fehlende aus Lager/Regal; Qualitätssterne bleiben erhalten, weil die Items direkt weitergegeben werden. Keine Material-Reservierung beim Aufnehmen.
+- **Trinkgeld** geht direkt an den Kellner (privat), nicht übers Firmenkonto; nur bei Sofortzahlung.
+- **Fracht:** Kiste ist ein Item mit Metadaten (Auftrags-ID, Gewicht). Keine Versicherung/Haftung: Aufgebrochene Lieferungen sind verloren, Ausgleich per RP/Rechnung. Frachtpreis zahlt der Lieferant per Rechnung bei Zustellung. „Direkt liefern“ (Phase 5) bleibt als Alternative.
+- **Nicht gebaut:** NPC-Aufträge (Catering/Fracht) und Lieferfristen – Phase 7+.
+
+Tests: `ds_firmen/tests/run.py` – 289 Prüfungen, davon 44 neu (Speisekarte, Bon-Ablauf mit Rechten, Gerichte vom Koch/aus dem Lager, Storno mit Rückbuchung, Abrechnen mit Trinkgeld/Ablehnung/Rechnung, Fracht annehmen–abholen–zustellen mit Ortsprüfung und zwei Rechnungen, Aufbrechen). Ein dabei gefundener Fehler (nil-Lücke in einer SQL-Parameterliste beim Abrechnen) ist behoben. Nicht automatisch getestet: echtes ox_inventory-Verhalten der Kiste (Gewicht, Benutzen), Push an den Küchenmonitor im Spiel.

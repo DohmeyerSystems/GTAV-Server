@@ -4,6 +4,7 @@
 --   gruendung     kosten = Gründungsgebühr (Staatskasse), startkapital = mind. Einzahlung aufs Firmenkonto bei Gründung
 --   rollen        Rollen-Vorlage (Config.RollenVorlagen)
 --   limits        mitarbeiter (ohne Inhaber), standorte (Gewerbeflächen insgesamt inkl. Hauptsitz)
+--   module        Zusatzbereiche: 'gastro' (Speisekarte, Bons, Küche), 'logistik' (Frachtaufträge zwischen Firmen)
 Config.Branchen = {}
 
 local function B(def)
@@ -12,14 +13,16 @@ local function B(def)
     def.limits.mitarbeiter = def.limits.mitarbeiter or 25
     def.limits.standorte = def.limits.standorte or 3
     def.rollen = def.rollen or 'standard'
+    def.module = def.module or {}
     Config.Branchen[def.key] = def
 end
 
 -- Gastronomie & Handel (brauchen eine Gewerbefläche)
 B({ key = 'laden', label = 'Laden / Supermarkt', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'laden', beschreibung = 'Verkauf aus dem Regal, Großhandel, Kasse.' })
-B({ key = 'imbiss', label = 'Imbiss / Restaurant', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'imbiss', beschreibung = 'Küche mit Koch-Minispiel, Selbstbedienung, Kasse.' })
-B({ key = 'cafe', label = 'Café', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'cafe' })
-B({ key = 'bar', label = 'Bar / Club', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'bar' })
+B({ key = 'imbiss', label = 'Imbiss / Restaurant', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'imbiss', module = { 'gastro' },
+    beschreibung = 'Speisekarte, Kellner und Küche, Koch-Minispiel, Selbstbedienung, Kasse.' })
+B({ key = 'cafe', label = 'Café', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'cafe', module = { 'gastro' } })
+B({ key = 'bar', label = 'Bar / Club', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'bar', module = { 'gastro' } })
 B({ key = 'baeckerei', label = 'Bäckerei', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'baeckerei' })
 B({ key = 'elektronik', label = 'Elektronik / Handyladen', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'elektronik' })
 
@@ -30,7 +33,10 @@ B({ key = 'weingut', label = 'Weingut', gruppe = 'Industrie & Produktion', sitz 
 -- Dienstleistungen (auch ohne Gewerbefläche möglich)
 local DL = { 'standort', 'immobilie', 'keiner' }
 B({ key = 'dienstleister', label = 'Dienstleister (allgemein)', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
-B({ key = 'kurier', label = 'Kurierdienst', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'kurier', label = 'Kurierdienst', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister', module = { 'logistik' },
+    beschreibung = 'Frachtaufträge anderer Firmen: Kisten abholen und zustellen.' })
+B({ key = 'spedition', label = 'Spedition / Logistik', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister', module = { 'logistik' },
+    beschreibung = 'Warentransport zwischen Firmen mit dem eigenen Fuhrpark.' })
 B({ key = 'sicherheit', label = 'Sicherheitsunternehmen', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
 B({ key = 'event', label = 'Eventmanagement', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
 B({ key = 'werbung', label = 'Werbe- und Medienagentur', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })

@@ -29,6 +29,12 @@ function F.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 function F.typOf(f) return Config.Typen[f.typ] or {} end
 function F.branche(f) return Config.Branchen[f.branche or f.typ] or { key = f.typ, label = (Config.Typen[f.typ] or {}).label or f.typ, sitz = { 'standort' }, limits = { mitarbeiter = 25 } } end
+---Zusatzmodul der Branche aktiv? ('gastro', 'logistik' – config/branchen.lua)
+function F.hatModul(f, modul)
+    for _, m in ipairs(F.branche(f).module or {}) do if m == modul then return true end end
+    return false
+end
+
 ---Hauptsitz (Gewerbefläche aus ds_firmen.standort) oder nil
 function F.standortVon(f) return f.standort and F.standorte[f.standort] or nil end
 function F.typVonStandort(s) return Config.Typen[s and s.typ or ''] or {} end

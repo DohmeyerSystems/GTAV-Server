@@ -87,14 +87,26 @@ local qbx = {
     end,
 }
 -- ox_inventory: Stashes als Zähler INV[id][item] = n
-INV = {}
+INV, KISTEN = {}, {}
 local function inv(id) INV[id] = INV[id] or {} return INV[id] end
 local ox = setmetatable({
     GetInventoryItems = function(_, id) local l = {} for name, n in pairs(INV[id] or {}) do if n > 0 then l[#l + 1] = { name = name, count = n, metadata = {} } end end return l end,
     Items = function(_, n) if n == 'gibtsnicht' then return nil end return { label = n } end,
-    Search = function(_, id, _, item) return (INV[id] or {})[item] or 0 end,
-    AddItem = function(_, id, item, n) if KEIN_PLATZ == id then return false end inv(id)[item] = (inv(id)[item] or 0) + n return true end,
-    RemoveItem = function(_, id, item, n) local i = inv(id) if (i[item] or 0) < n then return false end i[item] = i[item] - n return true end,
+    Search = function(_, id, art, item)
+        if art == 'slots' then local l = {} for _, k in pairs(KISTEN[id] or {}) do if k.name == item then l[#l + 1] = k end end return l end
+        return (INV[id] or {})[item] or 0
+    end,
+    AddItem = function(_, id, item, n, meta)
+        if KEIN_PLATZ == id then return false end
+        if meta then KISTEN[id] = KISTEN[id] or {} local sl = #KISTEN[id] + 1 KISTEN[id][sl] = { name = item, count = n, metadata = meta, slot = sl } return true end
+        inv(id)[item] = (inv(id)[item] or 0) + n return true
+    end,
+    RemoveItem = function(_, id, item, n, _, slot)
+        if slot and KISTEN[id] and KISTEN[id][slot] then KISTEN[id][slot] = nil return true end
+        local i = inv(id) if (i[item] or 0) < n then return false end i[item] = i[item] - n return true
+    end,
+    GetSlot = function(_, id, slot) return KISTEN[id] and KISTEN[id][slot] end,
+    CustomDrop = function() return true end,
     CanCarryItem = function(_, id) return KEIN_PLATZ ~= id end,
     ClearInventory = function(_, id) INV[id] = nil end,
     GetInventory = function() return nil end,
@@ -144,13 +156,26 @@ local billing = {
     FirmaAlleStornieren = function() return 0 end,
 }
 exports = setmetatable({ ['Renewed-Banking'] = bank, qbx_core = qbx, ox_inventory = ox, ds_immobilien = immo, ds_billing = billing, qbx_vehicles = qbxv, ds_vehiclekeys = vkeys,
-    ds_logs = { Log = function() end }, ds_handy = { Mail = function() end } }, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end })
+    ds_logs = { Log = function() end }, ds_handy = { Mail = function() end } }, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end,
+    __call = function(_, name, fn) EXPORTIERT[name] = fn end })
+EXPORTIERT = {}
 
 -- MySQL: genug für Gründung/Personal (Eindeutigkeit von name_norm und standort wie in der echten Tabelle),
 -- Journal (eindeutiger Schlüssel), Kontakte und Aufträge
 DB_FIRMEN, DB_NEXT = {}, 100
 BUCHUNGEN, KONTAKTE, AUFTRAEGE = {}, {}, {}
 ARTIKEL, LAGERJOURNAL, BESTELLUNGEN, FZ = {}, {}, {}, {}
+BONS, FRACHT = {}, {}
+-- generisches UPDATE … SET a = ?, b = ? WHERE id = ? AND status = ? für Tabellen mit Statusmaschine
+local function setzeMitStatus(t, sql, p)
+    local felder = {}
+    for name in sql:match('SET (.-) WHERE'):gmatch('(%w+) = %?') do felder[#felder + 1] = name end
+    local id, von = p[#felder + 1], p[#felder + 2]
+    local r = t[id]
+    if not r or (sql:find('AND status = %?') and r.status ~= von) then return 0 end
+    for i, name in ipairs(felder) do r[name] = p[i] end
+    return 1
+end
 local function rows(t, fn) local l = {} for _, r in pairs(t) do if fn(r) then l[#l + 1] = r end end return l end
 function limitKat(k) for _, x in ipairs(Config.LimitKategorien) do if x == k then return true end end return false end
 function journalSaldo(fid)
@@ -184,6 +209,16 @@ MySQL = {
             return DB_NEXT
         end
         if sql:find('INSERT INTO ds_firmen_fahrzeuge') then FZ[p[1]] = { fahrzeug = p[1], firma = p[2] } return 1 end
+        if sql:find('INSERT INTO ds_firmen_bons') then
+            DB_NEXT = DB_NEXT + 1
+            BONS[DB_NEXT] = { id = DB_NEXT, firma = p[1], standort = p[2], tisch = p[3], gast = p[4], gast_name = p[5], positionen = p[6], summe = p[7], kellner = p[8], kellner_name = p[9], status = 'offen', erstellt = os.time() }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_fracht') then
+            DB_NEXT = DB_NEXT + 1
+            FRACHT[DB_NEXT] = { id = DB_NEXT, bestellung = p[1], lieferant = p[2], quelle = p[3], kaeufer = p[4], ziel = p[5], spedition = p[6], preis = p[7], status = 'angefragt' }
+            return DB_NEXT
+        end
         if sql:find('INSERT INTO ds_firmen_auftraege %(') then
             DB_NEXT = DB_NEXT + 1
             AUFTRAEGE[DB_NEXT] = { id = DB_NEXT, firma = p[1], kontakt = p[2], angebot = p[3], titel = p[4], positionen = p[6], summe = p[7], status = 'offen' }
@@ -217,11 +252,30 @@ MySQL = {
             local l = {} for _, b in pairs(BESTELLUNGEN) do if (sql:find('kaeufer = %?') and b.kaeufer == p[1]) or (sql:find('lieferant = %?') and b.lieferant == p[1]) then l[#l + 1] = { id = b.id, kaeufer = b.kaeufer, kaeufer_standort = b.kaeufer_standort, lieferant = b.lieferant, positionen = b.positionen, summe = b.summe, status = b.status, rechnung = b.rechnung } end end
             return l
         end
+        if sql:find("FROM ds_firmen_bons WHERE firma = %? AND standort = %? AND tisch = %? AND status = 'serviert'") then
+            local l = {} for _, b in pairs(BONS) do if b.firma == p[1] and b.standort == p[2] and b.tisch == p[3] and b.status == 'serviert' then l[#l + 1] = { id = b.id, positionen = b.positionen, summe = b.summe } end end
+            table.sort(l, function(a, b) return a.id < b.id end)
+            return l
+        end
+        if sql:find('FROM ds_firmen_bons WHERE firma = %? AND %(status') then local l = {} for _, b in pairs(BONS) do if b.firma == p[1] then local c = {} for k, v in pairs(b) do c[k] = v end l[#l + 1] = c end end return l end
+        if sql:find('FROM ds_firmen_fracht WHERE spedition') then local l = {} for _, f in pairs(FRACHT) do if f.spedition == p[1] then local c = {} for k, v in pairs(f) do c[k] = v end l[#l + 1] = c end end return l end
         if sql:find('FROM ds_firmen_auftraege a') then return rows(AUFTRAEGE, function(r) return r.firma == p[1] and (not p[2] or r.zugewiesen == p[2]) end) end
         return {}
     end },
     update = { await = function(sql, p)
         if sql:find('UPDATE ds_firmen_buchungen SET status') then BUCHUNGEN[p[2]].status = p[1] return 1 end
+        do
+            local nach, von = sql:match("UPDATE ds_firmen_bestellungen SET status = '(%w+)' WHERE id = %? AND status = '(%w+)'")
+            if nach then local b = BESTELLUNGEN[p[1]] if b and b.status == von then b.status = nach return 1 end return 0 end
+        end
+        if sql:find('UPDATE ds_firmen_bons SET status = %? WHERE id IN') then
+            local n = 0
+            for i = 2, #p - 1 do local b = BONS[p[i]] if b and b.status == p[#p] then b.status = p[1] n = n + 1 end end
+            return n
+        end
+        if sql:find('UPDATE ds_firmen_bons SET rechnung = %? WHERE id IN') then for i = 2, #p do if BONS[p[i]] then BONS[p[i]].rechnung = p[1] end end return #p - 1 end
+        if sql:find('UPDATE ds_firmen_bons SET') then return setzeMitStatus(BONS, sql, p) end
+        if sql:find('UPDATE ds_firmen_fracht SET') then return setzeMitStatus(FRACHT, sql, p) end
         if sql:find('UPDATE ds_firmen_bestellungen SET status') then
             local b = BESTELLUNGEN[p[2]]
             if b and b.status == p[3] then b.status = p[1] return 1 end
@@ -253,6 +307,7 @@ MySQL = {
             local n = 0 for _, r in ipairs(LAGERJOURNAL) do if r.firma == p[1] and r.standort == p[2] and (r.art == 'anfangsbestand' or r.art == 'inventur') then n = n + 1 end end
             return n
         end
+        if sql:find('FROM ds_firmen_bons WHERE firma = %? AND status IN') then local n = 0 for _, b in pairs(BONS) do if b.firma == p[1] and (b.status == 'offen' or b.status == 'zubereitung' or b.status == 'fertig') then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_bestellungen WHERE kaeufer') then local n = 0 for _, b in pairs(BESTELLUNGEN) do if b.kaeufer == p[1] and (b.status == 'offen' or b.status == 'angenommen') then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_auftraege WHERE firma') then return #rows(AUFTRAEGE, function(a) return a.firma == p[1] and a.status ~= 'bezahlt' and a.status ~= 'storniert' end) end
         return 0
@@ -260,6 +315,13 @@ MySQL = {
     single = { await = function(sql, p)
         if sql:find('FROM ds_firmen_kontakte WHERE id') then local k = KONTAKTE[p[1]] return k and k.firma == p[2] and k.status == 'aktiv' and k or nil end
         if sql:find('FROM ds_firmen_kontakte WHERE firma') then for _, k in pairs(KONTAKTE) do if k.firma == p[1] and k.typ == p[2] and k.ref == p[3] then return k end end return nil end
+        local function kopie(r) if not r then return nil end local c = {} for k, v in pairs(r) do c[k] = v end return c end
+        if sql:find('FROM ds_firmen_bons WHERE id') then local b = BONS[p[1]] return b and b.firma == p[2] and kopie(b) or nil end
+        if sql:find('FROM ds_firmen_fracht WHERE id') then return kopie(FRACHT[p[1]]) end
+        if sql:find('FROM ds_firmen_fracht WHERE bestellung') then
+            local best for _, f in pairs(FRACHT) do if f.bestellung == p[1] and (not sql:find('status IN') or f.status == 'angefragt' or f.status == 'angenommen') and (not best or f.id > best.id) then best = f end end
+            return kopie(best)
+        end
         if sql:find('FROM ds_firmen_bestellungen WHERE id') then local b = BESTELLUNGEN[p[1]] if not b then return nil end local c = {} for k, v in pairs(b) do c[k] = v end return c end
         if sql:find('FROM ds_firmen_auftraege WHERE id') then local a = AUFTRAEGE[p[1]] return a and a.firma == p[2] and a or nil end
         return nil

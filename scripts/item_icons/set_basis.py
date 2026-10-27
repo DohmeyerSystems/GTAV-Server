@@ -155,3 +155,15 @@ ICONS['crew_tablet'] = svg(f'''
 {c(221, 128, 4, dk[2])}
 {gloss(48, 64, 70, 6)}
 </g>''', (128, 222, 100))
+
+# Frachtkiste (ds_firmen Logistik) – Holzkiste mit Latten, rotes Siegelband und Plombe
+def frachtkiste():
+    x, y, w, h, d = 44, 112, 150, 96, 64
+    dx, dy = d * .45, d * .55
+    br = M['brown']
+    latten = ''.join(f'<rect x="{x}" y="{yy}" width="{w}" height="6" fill="{br[2]}"/>' for yy in (y + 30, y + 62))
+    band = (f'<rect x="{x+62}" y="{y}" width="20" height="{h}" fill="{rd[1]}"/>'
+            f'<path d="M{x+62} {y} L{x+62+dx} {y-dy} L{x+82+dx} {y-dy} L{x+82} {y}Z" fill="{rd[0]}"/>')
+    plombe = c(x + 72, y + 48, 13, M['yellow'][1], M['yellow'][3], 4) + c(x + 72, y + 48, 5, M['yellow'][3])
+    return box(x, y, w, h, d, 'brown') + latten + band + plombe + gloss(x + 8, y + 8, 40, 6)
+ICONS['frachtkiste'] = svg(frachtkiste(), (128, 222, 96))

@@ -15,7 +15,7 @@ const flaecheName = (fl, id) => (liste(fl).find((x) => x.id === id) || {}).name 
 const flaechenAuswahl = (id, fl, gewaehlt, mitAlle) => `<select id="${id}" style="max-width:260px">${mitAlle ? '<option value="">Alle Flächen</option>' : ''}${liste(fl).map((x) =>
     `<option value="${x.id}" ${x.id === gewaehlt ? 'selected' : ''}>${esc(x.name)}${x.hauptsitz ? ' (Hauptsitz)' : ''}</option>`).join('')}</select>`;
 const ART = { einkauf: 'Großhandel', verkauf: 'Verkauf', einlage: 'Eingelagert', entnahme: 'Entnommen', lieferung: 'Geliefert', wareneingang: 'Wareneingang',
-    inventur: 'Inventur', anfangsbestand: 'Anfangsbestand', rueckgabe: 'Rückgabe' };
+    inventur: 'Inventur', anfangsbestand: 'Anfangsbestand', rueckgabe: 'Rückgabe', versand: 'Versand (Spedition)' };
 
 // ---------------------------------------------------------------- Lager
 async function vLager() {
@@ -37,7 +37,7 @@ async function vLager() {
             <th class="r">Ladenpreis</th><th class="r">Firmenpreis</th><th class="r">EK</th><th></th></tr></thead><tbody>
         ${l.length ? l.map((a) => `<tr><td>${esc(a.label)}${a.unter ? ` ${chip('nachbestellen', 'warn')}` : ''}<div class="hint mono">${esc(a.item)}</div></td>
             <td class="r mono">${a.lager}</td><td class="r mono">${a.regal}</td><td class="r mono">${a.gesamt}</td><td class="r mono hint">${a.mindest || '–'}</td>
-            <td class="r mono">${a.vk ? geld(a.vk) : '–'}</td><td class="r mono">${a.b2b ? geld(a.b2b) : '–'}</td><td class="r mono hint">${a.ek ? geld(a.ek) : '–'}</td>
+            <td class="r mono">${a.vk ? geld(a.vk) : '–'}${a.karte ? `<div>${chip('Speisekarte', 'akzent')}</div>` : ''}</td><td class="r mono">${a.b2b ? geld(a.b2b) : '–'}</td><td class="r mono hint">${a.ek ? geld(a.ek) : '–'}</td>
             <td><div class="aktionen">${bearbeiten ? `<button class="ghost klein" data-l-artikel="${esc(a.item)}">Bearbeiten</button>` : ''}</div></td></tr>`).join('')
         : leer('Noch keine Ware und keine Artikel.', 9)}</tbody></table>
         <div class="hint">Ladenpreis = Selbstbedienung am Tresen (alle Flächen). Firmenpreis = Angebot für andere Firmen (Einkauf bei Firmen). EK = letzter Einkaufspreis je Stück.</div>
@@ -69,6 +69,8 @@ function artikelFormular(a) {
             <label class="feld"><span>Firmenpreis ($, 0 = nicht für Firmen)</span><input type="number" id="la-b2b" min="0" value="${a && a.b2b ? a.b2b : 0}" ${preise ? '' : 'disabled'}></label>
             <label class="feld"><span>Mindestbestand (Stück)</span><input type="number" id="la-mindest" min="0" value="${a ? a.mindest : 0}"></label>
         </div>
+        ${B.lager && B.lager.gastro ? `<div class="zeile"><label class="check"><input type="checkbox" id="la-karte" ${a && a.karte ? 'checked' : ''} ${preise ? '' : 'disabled'}>Auf der Speisekarte (Preis = Ladenpreis)</label>
+            <select id="la-kat" style="max-width:200px" ${preise ? '' : 'disabled'}>${liste(B.lager.gastro).map((k) => `<option value="${k.key}" ${a && a.kategorie === k.key ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></div>` : ''}
         ${preise ? '' : '<div class="hint">Preise ändern darf nur, wer „Verkaufspreise festlegen“ hat.</div>'}
         <div class="knoepfe"><button class="ghost" data-a="0">Abbrechen</button><button class="primary" id="la-speichern" data-item="${a ? esc(a.item) : ''}">Speichern</button></div>`);
 }
@@ -112,21 +114,24 @@ async function vEinkauf() {
         <div id="ek-treffer">${await lieferantenHtml()}</div>`;
     const aus = B.einkaufSicht === 'ausgehend';
     const l = liste(aus ? best.ausgehend : best.eingehend);
-    const STATUS = { offen: ['offen', 'warn'], angenommen: ['angenommen', 'akzent'], geliefert: ['geliefert', 'gut'], abgelehnt: ['abgelehnt', 'bad'], storniert: ['storniert', 'bad'] };
+    const STATUS = { offen: ['offen', 'warn'], angenommen: ['angenommen', 'akzent'], geliefert: ['geliefert', 'gut'], abgelehnt: ['abgelehnt', 'bad'], storniert: ['storniert', 'bad'],
+        versand: ['bei der Spedition', 'akzent'], verloren: ['verloren', 'bad'] };
+    const FR = { angefragt: 'Spedition angefragt', angenommen: 'Spedition hat angenommen', abgeholt: 'unterwegs', zugestellt: 'zugestellt', aufgebrochen: 'Kiste aufgebrochen' };
     return `${kopf}<table class="tabelle"><thead><tr><th>#</th><th>${aus ? 'Lieferant' : 'Käufer'}</th><th>Ware</th><th class="r">Summe</th><th>Status</th><th>Datum</th><th></th></tr></thead><tbody>
         ${l.length ? l.map((b) => {
             const st = STATUS[b.status] || [b.status, ''];
             const offen = b.status === 'offen' || b.status === 'angenommen';
             return `<tr><td class="mono hint">${b.id}</td><td>${esc(aus ? b.lieferantName : b.kaeuferName)}<div class="hint">nach ${esc(b.ziel)}</div></td>
                 <td>${liste(b.positionen).map((p) => `${p.menge}× ${esc(p.label)} <span class="hint mono">à ${geld(p.preis)}</span>`).join('<br>')}${b.notiz ? `<div class="hint">„${esc(b.notiz)}“</div>` : ''}</td>
-                <td class="r mono">${geld(b.summe)}</td><td>${chip(st[0], st[1])}${b.rechnung ? `<div class="hint">Rechnung #${b.rechnung}</div>` : ''}</td><td class="mono hint">${datum(b.erstellt)}</td>
+                <td class="r mono">${geld(b.summe)}</td><td>${chip(st[0], st[1])}${b.fracht ? `<div class="hint">${esc(b.fracht.spedition)}: ${esc(FR[b.fracht.status] || b.fracht.status)}</div>` : ''}${b.rechnung ? `<div class="hint">Rechnung #${b.rechnung}</div>` : ''}</td><td class="mono hint">${datum(b.erstellt)}</td>
                 <td><div class="aktionen">
                     ${aus && b.status === 'offen' ? `<button class="danger klein" data-ek-storno="${b.id}">Stornieren</button>` : ''}
                     ${!aus && b.status === 'offen' ? `<button class="ghost klein" data-ek-annehmen="${b.id}">Annehmen</button>` : ''}
-                    ${!aus && offen ? `<button class="danger klein" data-ek-ablehnen="${b.id}">Ablehnen</button><button class="primary klein" data-ek-liefern="${b.id}">Liefern</button>` : ''}
+                    ${!aus && offen ? `<button class="danger klein" data-ek-ablehnen="${b.id}">Ablehnen</button><button class="ghost klein" data-ek-versand="${b.id}">Per Spedition</button><button class="primary klein" data-ek-liefern="${b.id}">Direkt liefern</button>` : ''}
+                    ${!aus && b.status === 'versand' && b.fracht && (b.fracht.status === 'angefragt' || b.fracht.status === 'angenommen') ? `<button class="danger klein" data-ek-zurueck="${b.id}">Spedition zurückziehen</button>` : ''}
                 </div></td></tr>`;
         }).join('') : leer(aus ? 'Noch nichts bei anderen Firmen bestellt.' : 'Keine Bestellungen von anderen Firmen.', 7)}</tbody></table>
-        ${!aus ? '<div class="hint">Liefern bucht die Ware aus deinem Lager ins Lager des Käufers und stellt automatisch die Rechnung. Bezahlt wird beim Käufer unter Rechnungen → Eingang.</div>' : ''}`;
+        ${!aus ? '<div class="hint">„Direkt liefern“ bucht die Ware sofort ins Lager des Käufers. „Per Spedition“ beauftragt eine Logistik-Firma: Sie holt die Ware als Frachtkiste ab und bringt sie hin. Die Warenrechnung geht jeweils automatisch an den Käufer (Rechnungen → Eingang).</div>' : ''}`;
 }
 
 async function lieferantenHtml() {
@@ -213,7 +218,8 @@ document.addEventListener('click', async (e) => {
         let item = d.item;
         if (!item) item = ($('#la-item') && $('#la-item').value) || ($('#la-frei') && $('#la-frei').value.trim());
         if (!item) return toast('Artikel wählen.', 'fehler');
-        const r = await api('lager.artikel', { item, vk: Number($('#la-vk').value) || 0, b2b: Number($('#la-b2b').value) || 0, mindest: Number($('#la-mindest').value) || 0 });
+        const r = await api('lager.artikel', { item, vk: Number($('#la-vk').value) || 0, b2b: Number($('#la-b2b').value) || 0, mindest: Number($('#la-mindest').value) || 0,
+            karte: $('#la-karte') ? $('#la-karte').checked : false, kategorie: $('#la-kat') ? $('#la-kat').value : null });
         toast(r.meldung, r.ok ? 'ok' : 'fehler');
         if (r.ok) { blattZu(); await zeichnen(); }
         return;

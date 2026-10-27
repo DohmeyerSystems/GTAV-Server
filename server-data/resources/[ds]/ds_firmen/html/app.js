@@ -56,7 +56,11 @@ function tabs() {
     const gruppe = (name, eintraege) => { const l = eintraege.filter(Boolean); if (l.length) t.push(['#', name], ...l); };
     if (S.f) {
         t.push(['uebersicht', 'Übersicht']);
+        const modul = (m) => liste(S.f.module).includes(m);
         gruppe('Tagesgeschäft', [
+            modul('gastro') && recht('gastro.bedienen') && ['service', 'Service'],
+            modul('gastro') && recht('gastro.kueche') && ['kueche', 'Küche'],
+            modul('logistik') && (recht('logistik.disponieren') || recht('logistik.fahren')) && ['logistik', 'Logistik'],
             recht('kasse.kassieren') && ['kasse', 'Kasse'],
             ['auftraege', 'Aufträge'],
             recht('kunden.ansehen') && ['kunden', 'Kunden'],
@@ -115,7 +119,7 @@ async function zeichnen() {
     const v = $('#view');
     const fn = { uebersicht: vUebersicht, kasse: vKasse, personal: vPersonal, rollen: vRollen, profil: vProfil, firma: vFirma, gewerbeamt: vGewerbeamt,
         auftraege: vAuftraege, kunden: vKunden, angebote: vAngebote, rechnungen: vRechnungen, finanzen: vFinanzen,
-        lager: vLager, einkauf: vEinkauf, standorte: vStandorte, fuhrpark: vFuhrpark }[S.tab];
+        lager: vLager, einkauf: vEinkauf, standorte: vStandorte, fuhrpark: vFuhrpark, service: vService, kueche: vKueche, logistik: vLogistik }[S.tab];
     if (!S.f && S.tab !== 'gewerbeamt') {
         v.innerHTML = '<div class="lade">Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).</div>';
         return;
@@ -199,6 +203,9 @@ const AKTIONEN = {
     'bestellungen.annehmen': 'Bestellung angenommen', 'bestellungen.ablehnen': 'Bestellung abgelehnt', 'bestellungen.liefern': 'Bestellung geliefert',
     'fuhrpark.kauf': 'Fahrzeug gekauft', 'fuhrpark.einbringen': 'Fahrzeug eingebracht', 'fuhrpark.zuweisen': 'Fahrzeug zugewiesen',
     'fuhrpark.schluessel': 'Schlüssel genommen', 'fuhrpark.herausnehmen': 'Fahrzeug abgegeben',
+    'gastro.bon': 'Bon aufgenommen', 'gastro.storno': 'Bon storniert', 'gastro.abrechnen': 'Tisch abgerechnet',
+    'logistik.versenden': 'Per Spedition versendet', 'logistik.zurueckziehen': 'Fracht zurückgezogen', 'logistik.annehmen': 'Fracht angenommen',
+    'logistik.ablehnen': 'Fracht abgelehnt', 'logistik.abholen': 'Fracht abgeholt', 'logistik.zustellen': 'Fracht zugestellt', 'logistik.aufgebrochen': 'Frachtkiste aufgebrochen',
 };
 function auditText(a) {
     let d = {};
