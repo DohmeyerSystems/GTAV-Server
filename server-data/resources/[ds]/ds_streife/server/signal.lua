@@ -14,9 +14,9 @@ end
 
 local function fahrzeugVon(src, netId, auchBeifahrer)
     netId = tonumber(netId)
-    if not netId or not NetworkDoesEntityExistWithNetworkId(netId) then return nil end
+    if not netId then return nil end
     local veh = NetworkGetEntityFromNetworkId(netId)
-    if veh == 0 or GetVehicleType(veh) ~= 'automobile' and GetVehicleType(veh) ~= 'bike' then return nil end
+    if veh == 0 or not DoesEntityExist(veh) or GetVehicleType(veh) ~= 'automobile' and GetVehicleType(veh) ~= 'bike' then return nil end
     local ped = GetPlayerPed(src)
     if GetPedInVehicleSeat(veh, -1) ~= ped and not (auchBeifahrer and GetPedInVehicleSeat(veh, 0) == ped) then return nil end
     return veh

@@ -23,7 +23,7 @@ end
 ---Dienstfahrzeug zur Netz-ID (nur Fahrzeuge aus dem Fuhrpark)
 local function fahrzeug(netId)
     netId = tonumber(netId)
-    if not netId or not NetworkDoesEntityExistWithNetworkId(netId) then return nil end
+    if not netId then return nil end
     local veh = NetworkGetEntityFromNetworkId(netId)
     if veh == 0 or not DoesEntityExist(veh) or not Entity(veh).state.ds_dutyVehicle then return nil end
     return veh
