@@ -72,6 +72,10 @@ function Wartung.status()
             t.dauerMs, t.maxMs, t.fehler > 0 and (' · %d Fehler, zuletzt %s: %s'):format(t.fehler, alter(t.fehlerZeit), t.letzterFehler) or '',
             ueberfaellig and ' · ÜBERFÄLLIG' or '')
     end
+    local u = Inbetrieb.uebersicht()
+    if #u.maengel > 0 then probleme = probleme + 1 end
+    zeilen[#zeilen + 1] = ('Standorte: %d freigegeben, %d Entwürfe, %d Vorlagen noch nicht importiert%s'):format(u.bereit, u.entwurf, u.vorlagen,
+        #u.maengel > 0 and (' · Mängel: ' .. table.concat(u.maengel, '; ')) or '')
     local waisen = #(MySQL.query.await(WAISEN) or {})
     if waisen > 0 then probleme = probleme + 1 end
     zeilen[#zeilen + 1] = ('Aufgelöste Firmen mit offenen Vorgängen: %d%s'):format(waisen, waisen > 0 and ' (räumt die nächste Wartung auf)' or '')

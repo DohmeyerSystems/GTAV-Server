@@ -5,8 +5,8 @@
 -- Bezahlt wird erst nach Erledigung im Spiel. Das Geld entsteht neu – begrenzt durch Wochentopf und Tageslimit je Firma.
 ---------------------------------------------------------------------------
 Config.NPC = {
-    wochenTopf = 150000,                         -- höchstens so viel neues Geld je Kalenderwoche (alle Firmen zusammen)
-    proFirmaTag = { anzahl = 6, betrag = 8000 }, -- je Firma und Tag: angenommene Aufträge, ausgezahlter Betrag
+    wochenTopf = 300000,                         -- höchstens so viel neues Geld je Kalenderwoche (alle Firmen zusammen; reicht für ~15 aktive Firmen à 10 h)
+    proFirmaTag = { anzahl = 8, betrag = 8000 }, -- je Firma und Tag: angenommene Aufträge, ausgezahlter Betrag
     angebote = 2,                                -- offene Angebote je Firma (+1 ab Ruf 60, +2 ab Ruf 85)
     neuAlleMin = 12,                             -- neue Angebote alle X Minuten (nur Firmen mit Personal im Dienst)
     -- Auftragswert aus den eigenen Preisen der Firma, aber höchstens: Großhandelspreis je Stück × Faktor,
@@ -20,10 +20,11 @@ Config.NPC = {
 
 -- Auftragsarten. Eine Firma bekommt die Arten, deren `modul` sie hat oder deren `branchen` ihre Branche enthält.
 --   frist = Minuten nach Annahme, preis = Grundbetrag (dazu Waren/Strecke), ruf = Mindest-Ruf
+--   Phase 10 kalibriert (tests/wirtschaft.py): Waren-/Catering-Aufträge decken Fahrt und Lohn, Dienstleistungen (ohne Wareneinsatz) etwas niedriger
 Config.NPC.arten = {
-    catering = { label = 'Catering', modul = 'gastro', frist = 30, preis = 150, aufschlag = 1.25, menge = { 3, 8 }, positionen = { 1, 3 },
+    catering = { label = 'Catering', modul = 'gastro', frist = 30, preis = 500, aufschlag = 1.25, menge = { 3, 8 }, positionen = { 1, 3 },
         titel = { 'Catering für ein Büro', 'Lieferung zur Baustelle', 'Mittagessen für ein Team', 'Bestellung für eine Feier' } },
-    ware = { label = 'Warenlieferung', branchen = { 'laden', 'baeckerei', 'brauerei', 'weingut', 'elektronik', 'farm', 'muehle' }, frist = 45, preis = 200, aufschlag = 1.1,
+    ware = { label = 'Warenlieferung', branchen = { 'laden', 'baeckerei', 'brauerei', 'weingut', 'elektronik', 'farm', 'muehle' }, frist = 45, preis = 550, aufschlag = 1.1,
         menge = { 5, 15 }, positionen = { 1, 2 }, titel = { 'Lieferung an einen Kiosk', 'Bestellung eines Hotels', 'Nachschub für einen Verein' } },
     fracht = { label = 'Frachtauftrag', modul = 'logistik', frist = 35, preis = 250, proKm = 180, gewicht = { 15000, 45000 },
         titel = { 'Paletten umsetzen', 'Ersatzteile ausliefern', 'Umzugskisten transportieren', 'Eillieferung' } },
@@ -32,13 +33,13 @@ Config.NPC.arten = {
         titel = { 'Liegengeblieben am Straßenrand', 'Motor springt nicht an', 'Plattfuß auf dem Parkplatz' } },
     dienst = { label = 'Dienstleistung', branchen = { 'dienstleister', 'reinigung', 'sicherheit', 'event', 'werbung', 'foto', 'it' }, frist = 40,
         je = {
-            dienstleister = { titel = 'Auftrag eines Kunden', preis = 500, dauer = 60 },
-            reinigung = { titel = 'Büroreinigung', preis = 600, dauer = 90 },
-            sicherheit = { titel = 'Objektschutz', preis = 900, dauer = 150 },
-            event = { titel = 'Aufbau für eine Veranstaltung', preis = 800, dauer = 120 },
-            werbung = { titel = 'Plakate aufhängen', preis = 550, dauer = 60 },
-            foto = { titel = 'Fotoshooting', preis = 650, dauer = 75 },
-            it = { titel = 'Netzwerk einrichten', preis = 750, dauer = 90 },
+            dienstleister = { titel = 'Auftrag eines Kunden', preis = 380, dauer = 60 },
+            reinigung = { titel = 'Büroreinigung', preis = 450, dauer = 90 },
+            sicherheit = { titel = 'Objektschutz', preis = 680, dauer = 150 },
+            event = { titel = 'Aufbau für eine Veranstaltung', preis = 600, dauer = 120 },
+            werbung = { titel = 'Plakate aufhängen', preis = 410, dauer = 60 },
+            foto = { titel = 'Fotoshooting', preis = 490, dauer = 75 },
+            it = { titel = 'Netzwerk einrichten', preis = 560, dauer = 90 },
         } },
 }
 

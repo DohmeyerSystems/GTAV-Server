@@ -329,6 +329,21 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_bil
 - [ ] **U9** Kellner ohne Recht „Lager entnehmen“: Bon ohne Gast fertig → „servieren“ abgelehnt; mit erfasstem Gast klappt es.
 - [ ] **U10** Bankschalter: Kredit-Antrag doppelt klicken → nur ein Antrag. Person im Inkasso mit Bargeld → Pfändung nimmt auch Bargeld.
 
+## V Firmen 2.0 Phase 10 (Inbetriebnahme)
+
+Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_firmen`. Konsole: „Migration 16 ausgeführt“.
+
+- [ ] **V1** `/firmenadmin` → „Vorlagen importieren (23 neu)“ → 23 Entwürfe oben in der Liste (Stift-Symbol, „Entwurf, Punkte fehlen“). Nochmal importieren → „Alle Vorlagen sind schon angelegt“.
+- [ ] **V2** Gewerbeamt: Entwürfe erscheinen **nicht** als Gewerbefläche.
+- [ ] **V3** Entwurf „Yellow Jack Inn“ → „Zur Vorlage teleportieren“ → du stehst vor der Bar (± 30 m, auf dem Boden). Bei „grob“-Vorlagen (Hof, Mühle) das Gebäude in der Nähe suchen.
+- [ ] **V4** „Freigeben“ ist ausgegraut, Eintrag oben zeigt „Fehlt: Theke, Lager, Büro, Arbeitsplatz“. Punkte einzeln setzen → Menü neu öffnen → „Bereit zur Freigabe“ → Freigeben → Gewerbeamt zeigt die Fläche.
+- [ ] **V5** Einen Punkt absichtlich 100 m entfernt setzen → Freigabe abgelehnt („Punkte liegen … m auseinander“).
+- [ ] **V6** MLO-Vorlage (z. B. Tokyo Sushi): kein Teleport, Notiz zeigt die MLO-Resource → Lage selbst anfahren, Punkte setzen, freigeben.
+- [ ] **V7** Freie, freigegebene Fläche „Zurück auf Entwurf“ → verschwindet aus dem Gewerbeamt; belegte Fläche lässt sich nicht zurückstellen.
+- [ ] **V8** `/firmenstatus` → Zeile „Standorte: … freigegeben, … Entwürfe, 0 Vorlagen noch nicht importiert“; Mängel bei NPC-Läden? (nur, wenn Pflichtpunkte fehlen).
+- [ ] **V9** `/firmentakt` → Liste der Takte. `/firmentakt lohn` → Lohn sofort (Personal im Dienst bekommt Meldung), `/firmentakt pacht`, `/firmentakt wartung`.
+- [ ] **V10** Neue Firma gründen → Rollen „Mitarbeiter/in“ mit 180 $ je 10 Min.; Kundenauftrag „Warenlieferung“ bietet rund 550–700 $.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

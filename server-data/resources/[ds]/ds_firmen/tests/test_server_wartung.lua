@@ -136,7 +136,9 @@ local npcAlt = Config.NPC.arten.ware.menge
 Config.NPC.arten.ware.menge = { 10, 10 }
 local nid = Npc.erzeugen(M, 'ware')
 Config.NPC.arten.ware.menge = npcAlt
-pruefe(nid and NPC_DB[nid].preis < 500, 'Wasser zu 1.000 $ macht den Auftrag nicht teuer: ' .. tostring(nid and NPC_DB[nid].preis))
+-- Grundbetrag + 10 Stück zum Höchstpreis (Großhandel × 3) × Aufschlag × Ruf – mit 1.000 $ je Wasser wären es über 11.000 $
+local erwartet = (Config.NPC.arten.ware.preis + 10 * Npc.hoechstpreis('water') * Config.NPC.arten.ware.aufschlag) * Ruf.faktor(M)
+pruefe(nid and math.abs(NPC_DB[nid].preis - erwartet) <= 10, 'Wasser zu 1.000 $ macht den Auftrag nicht teuer: ' .. tostring(nid and NPC_DB[nid].preis) .. ' ≈ ' .. math.floor(erwartet))
 Anteile.cache[M.id] = { CIDA = { name = 'A', anteile = 100 }, CIDB = { name = 'B', anteile = 50 } }
 spieler(21, 'CIDA', 0) spieler(22, 'CIDB', 0)
 pruefe(Anteile.verteilen(M, 1500, 'Test') <= 1500, 'Ausschüttung nie mehr als der Betrag (auch bei zu vielen Anteilen)')

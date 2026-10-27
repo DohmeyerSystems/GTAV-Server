@@ -100,7 +100,7 @@ local _, r3 = Gruendung.gruenden(3, { branche = 'reinigung', name = 'Glanz Reini
 local G = F.liste[r3.id]
 F.dienst[3] = G.id
 id = Npc.erzeugen(G)
-pruefe(id and NPC_DB[id].art == 'dienst' and NPC_DB[id].titel == 'Büroreinigung' and NPC_DB[id].preis == 620, 'Reinigung: Büroreinigung $600 × Ruffaktor 1,025 = $620')
+pruefe(id and NPC_DB[id].art == 'dienst' and NPC_DB[id].titel == 'Büroreinigung' and NPC_DB[id].preis == 460, 'Reinigung: Büroreinigung $450 × Ruffaktor 1,025 = $460')
 rufe(3, 'npc.annehmen', G.id, { id = id })
 local s = schritte(id)[1]
 hin(3, s.ort)

@@ -29,7 +29,7 @@ function GetGameTimer() return ZEIT_MS or 100000 end
 function GetResourceState() return 'started' end
 function GetResourceKvpString() return nil end
 function SetResourceKvp() end
-function IsPlayerAceAllowed() return false end
+function IsPlayerAceAllowed(src) return ADMINS ~= nil and ADMINS[tonumber(src)] == true end
 function GetPlayerName(src) return 'Spieler' .. src end
 function GetPlayers() local l = {} for id in pairs(SPIELER) do l[#l + 1] = tostring(id) end return l end
 function GetPlayerPed(src) return src end

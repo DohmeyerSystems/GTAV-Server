@@ -574,6 +574,13 @@ local MIGRATIONEN = {
             if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
         end
     end,
+    -- 16: Inbetriebnahme – Standorte als Entwurf (aus Vorlagen oder neu angelegt), Freigabe erst nach Prüfung der Punkte
+    function()
+        spalte('ds_firmen_standorte', 'status', "varchar(10) NOT NULL DEFAULT 'bereit'")
+        spalte('ds_firmen_standorte', 'vorlage', 'varchar(40) DEFAULT NULL')
+        spalte('ds_firmen_standorte', 'notiz', 'varchar(200) DEFAULT NULL')
+        if not indexDa('ds_firmen_standorte', 'vorlage') then MySQL.query.await('ALTER TABLE `ds_firmen_standorte` ADD UNIQUE KEY `vorlage` (`vorlage`)') end
+    end,
 }
 
 function DB.start()

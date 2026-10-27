@@ -25,22 +25,38 @@ end
 ---Takt anlegen: fn alle `ms` Millisekunden (erst wenn die Firmen geladen sind)
 ---@param opts? { sofort: boolean } sofort = erster Lauf direkt nach dem Laden
 function Takt.neu(name, ms, fn, opts)
-    local t = { name = name, intervall = ms, laeufe = 0, fehler = 0, dauerMs = 0, maxMs = 0, zuletzt = 0 }
+    local t = { name = name, intervall = ms, laeufe = 0, fehler = 0, dauerMs = 0, maxMs = 0, zuletzt = 0, fn = fn }
     Takt.liste[name] = t
     CreateThread(function()
         while not F.geladen do Wait(1000) end
         if not (opts and opts.sofort) then Wait(ms) end
         while true do
-            local start = GetGameTimer()
-            local ok, err = pcall(fn)
-            local dauer = GetGameTimer() - start
-            t.laeufe, t.zuletzt, t.dauerMs = t.laeufe + 1, os.time(), dauer
-            if dauer > t.maxMs then t.maxMs = dauer end
-            if not ok then fehler(name, err) end
+            Takt.lauf(t)
             Wait(ms)
         end
     end)
     return t
+end
+
+---Ein Lauf mit Messung (auch von Hand über Takt.jetzt); läuft der Takt gerade, wird nicht doppelt gestartet
+function Takt.lauf(t)
+    if t.laeuft then return false, 'läuft gerade' end
+    t.laeuft = true
+    local start = GetGameTimer()
+    local ok, err = pcall(t.fn)
+    t.laeuft = nil
+    local dauer = GetGameTimer() - start
+    t.laeufe, t.zuletzt, t.dauerMs = t.laeufe + 1, os.time(), dauer
+    if dauer > t.maxMs then t.maxMs = dauer end
+    if not ok then fehler(t.name, err) return false, tostring(err) end
+    return true
+end
+
+---Takt sofort ausführen (Team-Befehl /firmentakt)
+function Takt.jetzt(name)
+    local t = Takt.liste[name]
+    if not t then return false, 'unbekannt' end
+    return Takt.lauf(t)
 end
 
 ---Zustand aller Takte (für /firmenstatus und Tests)

@@ -18,6 +18,9 @@ end
 
 function Standorte.amGewerbeamt(src) return #(FW.pos(src) - Standorte.gewerbeamtOrt().xyz) <= 5.0 end
 
+---Frei und freigegeben (Entwürfe aus der Inbetriebnahme sind noch nicht zu kaufen)
+function Standorte.kaufbar(s) return s ~= nil and s.status ~= 'entwurf' and Standorte.frei(s) end
+
 function Standorte.frei(s)
     if Standorte.reserviert[s.id] or (s.besitzer and F.liste[s.besitzer]) then return false end
     for _, f in pairs(F.liste) do if f.standort == s.id then return false end end
@@ -35,7 +38,7 @@ end
 function Standorte.freie(typ)
     local list = {}
     for _, s in pairs(F.standorte) do
-        if Standorte.frei(s) and (not typ or s.typ == typ) then
+        if Standorte.kaufbar(s) and (not typ or s.typ == typ) then
             list[#list + 1] = { id = s.id, name = s.name, typ = s.typ, typLabel = (Config.Typen[s.typ] or {}).label or s.typ,
                 preis = s.preis, pacht = s.pacht, coords = s.punkte.theke or s.punkte.buero }
         end
@@ -85,13 +88,19 @@ lib.callback.register('ds_firmen:server:adminListe', function(src)
     for _, s in pairs(F.standorte) do
         local o = F.oeffentlich(s)
         o.typLabel = (Config.Typen[s.typ] or {}).label or s.typ
+        o.notiz = s.notiz
+        o.pruefung = Inbetrieb.pruefen(s)
         list[#list + 1] = o
     end
-    table.sort(list, function(a, b) return a.name < b.name end)
+    -- Entwürfe zuerst (Arbeitsliste der Inbetriebnahme), dann nach Name
+    table.sort(list, function(a, b)
+        if (a.status == 'entwurf') ~= (b.status == 'entwurf') then return a.status == 'entwurf' end
+        return a.name < b.name
+    end)
     local typen = {}
     for k, t in pairs(Config.Typen) do typen[#typen + 1] = { value = k, label = t.label, preis = t.preis, pacht = t.pacht } end
     table.sort(typen, function(a, b) return a.label < b.label end)
-    return { standorte = list, typen = typen }
+    return { standorte = list, typen = typen, vorlagenNeu = #Inbetrieb.neueVorlagen() }
 end)
 
 local function gewerbeamtSetzen(src)
@@ -125,12 +134,12 @@ lib.callback.register('ds_firmen:server:adminAnlegen', function(src, d)
     local punkte = { theke = p, lager = p, buero = p }
     if Config.Typen[d.typ].station then punkte.station = p end
     local preis, pacht = math.max(0, math.floor(tonumber(d.preis) or 0)), math.max(0, math.floor(tonumber(d.pacht) or 0))
-    local id = MySQL.insert.await('INSERT INTO ds_firmen_standorte (name, typ, preis, pacht, punkte) VALUES (?, ?, ?, ?, ?)', { name, d.typ, preis, pacht, F.enc(punkte) })
-    F.standorte[id] = { id = id, name = name, typ = d.typ, preis = preis, pacht = pacht, punkte = punkte }
+    local id = MySQL.insert.await("INSERT INTO ds_firmen_standorte (name, typ, preis, pacht, punkte, status) VALUES (?, ?, ?, ?, ?, 'entwurf')", { name, d.typ, preis, pacht, F.enc(punkte) })
+    F.standorte[id] = { id = id, name = name, typ = d.typ, preis = preis, pacht = pacht, punkte = punkte, status = 'entwurf' }
     F.senden(F.standorte[id])
     Audit.log(nil, src, 'team.standort.anlegen', { id = id, name = name, typ = d.typ, preis = preis, pacht = pacht })
     FW.log(('%s legt Standort „%s“ an (%s)'):format(FW.name(src), name, d.typ), { source = src })
-    return true, 'Standort angelegt – alle Punkte stehen hier. Jetzt einzeln setzen (Theke, Lager, Büro …).', id
+    return true, 'Entwurf angelegt – alle Punkte stehen hier. Einzeln setzen (Theke, Lager, Büro …), dann „Freigeben“.', id
 end)
 
 lib.callback.register('ds_firmen:server:adminBearbeiten', function(src, id, feld, wert)
@@ -196,7 +205,7 @@ end
 function Standorte.filialeKaufen(src, f, standortId, key)
     local s = F.standorte[tonumber(standortId) or 0]
     if not s or s.typ ~= F.branche(f).standortTyp then return false, 'Diese Gewerbefläche passt nicht zur Branche.' end
-    if not Standorte.frei(s) then return false, 'Diese Gewerbefläche ist schon vergeben.' end
+    if not Standorte.kaufbar(s) then return false, 'Diese Gewerbefläche ist schon vergeben.' end
     local max = F.branche(f).limits.standorte or 3
     if #F.standorteVon(f) >= max then return false, ('Höchstens %d Gewerbeflächen für diese Branche.'):format(max) end
     Standorte.reserviert[s.id] = true

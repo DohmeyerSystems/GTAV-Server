@@ -124,26 +124,28 @@ Config.RechteErgaenzung = {
 }
 
 -- Rollen, mit denen neue Firmen starten (rang: höher = höher gestellt). Danach frei änderbar.
+-- Löhne je 10 Min. im Dienst vom Firmenkonto (Phase 10 kalibriert: Mitarbeiter/in 180 = 1.080 $/h, tests/wirtschaft.py).
+-- Gilt nur für neu gegründete Firmen – bestehende behalten ihre Rollen, die Inhaber passen Löhne selbst an.
 Config.RollenVorlagen = {
     standard = {
-        { rang = 1, name = 'Aushilfe', lohn = 60, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'gastro.bedienen', 'gastro.kueche' } },
-        { rang = 2, name = 'Mitarbeiter/in', lohn = 90, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'lager.entnehmen',
+        { rang = 1, name = 'Aushilfe', lohn = 120, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'gastro.bedienen', 'gastro.kueche' } },
+        { rang = 2, name = 'Mitarbeiter/in', lohn = 180, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'lager.entnehmen',
             'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'gastro.bedienen', 'gastro.kueche', 'logistik.fahren' } },
-        { rang = 3, name = 'Schichtleitung', lohn = 120, limit = 2000, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'einkauf.bestellen',
+        { rang = 3, name = 'Schichtleitung', lohn = 240, limit = 2000, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'einkauf.bestellen',
             'preise.setzen', 'firma.oeffnen', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen',
             'finanzen.ansehen', 'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'auftraege.ansehen', 'auftraege.erstellen',
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
             'lager.entnehmen', 'lager.inventur', 'bestellungen.bearbeiten', 'fuhrpark.nutzen', 'fuhrpark.verwalten',
             'gastro.bedienen', 'gastro.kueche', 'logistik.fahren', 'logistik.disponieren', 'npc.annehmen' } },
-        { rang = 4, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
+        { rang = 4, name = 'Geschäftsführung', lohn = 300, alles = true, rechte = {} },
     },
     dienstleister = {
-        { rang = 1, name = 'Mitarbeiter/in', lohn = 80, rechte = { 'kasse.kassieren', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'logistik.fahren' } },
-        { rang = 2, name = 'Teamleitung', lohn = 110, limit = 2000, rechte = { 'kasse.kassieren', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen',
+        { rang = 1, name = 'Mitarbeiter/in', lohn = 180, rechte = { 'kasse.kassieren', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'logistik.fahren' } },
+        { rang = 2, name = 'Teamleitung', lohn = 240, limit = 2000, rechte = { 'kasse.kassieren', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen',
             'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
             'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten', 'logistik.fahren', 'logistik.disponieren', 'npc.annehmen' } },
-        { rang = 3, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
+        { rang = 3, name = 'Geschäftsführung', lohn = 300, alles = true, rechte = {} },
     },
     -- Kfz-Werkstatt: grad = Qbox-Rang im übernommenen Betrieb (config/betriebe.lua, höchstens Meister/in)
     werkstatt = {

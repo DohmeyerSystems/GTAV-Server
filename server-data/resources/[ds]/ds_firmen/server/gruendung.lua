@@ -69,7 +69,7 @@ function Gruendung.gruenden(src, d)
     if d.sitz == 'standort' then
         s = F.standorte[tonumber(d.standort) or 0]
         if not s or s.typ ~= b.standortTyp then return false, 'Gewerbefläche wählen.' end
-        if not Standorte.frei(s) then return false, 'Diese Gewerbefläche ist schon vergeben.' end
+        if not Standorte.kaufbar(s) then return false, 'Diese Gewerbefläche ist schon vergeben.' end
     elseif d.sitz == 'immobilie' then
         local o = FW.started('ds_immobilien') and exports.ds_immobilien:Objekt(d.immobilie)
         if not o or o.besitzer ~= cid then return false, 'Wähle eine Immobilie, die dir gehört oder die du mietest.' end

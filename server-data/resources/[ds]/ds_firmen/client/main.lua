@@ -362,8 +362,37 @@ local PUNKTE = {
 
 local adminMenue
 
+-- Teleport zur Vorlage (Team): Kollision laden, dann auf den Boden stellen
+local function teleport(c)
+    local ped = cache.ped
+    DoScreenFadeOut(300)
+    while not IsScreenFadedOut() do Wait(0) end
+    RequestCollisionAtCoord(c.x, c.y, c.z)
+    SetEntityCoords(ped, c.x, c.y, c.z + 1.0, false, false, false, false)
+    local ende = GetGameTimer() + 3000
+    while not HasCollisionLoadedAroundEntity(ped) and GetGameTimer() < ende do Wait(0) end
+    local ok, boden = GetGroundZFor_3dCoord(c.x, c.y, c.z + 50.0, false)
+    if ok then SetEntityCoords(ped, c.x, c.y, boden, false, false, false, false) end
+    DoScreenFadeIn(300)
+end
+
 local function adminStandort(s, d)
     local options = {}
+    local pr = s.pruefung or {}
+    if s.status == 'entwurf' then
+        options[#options + 1] = { title = pr.ok and 'Bereit zur Freigabe' or 'Entwurf – noch nicht kaufbar', icon = pr.ok and 'circle-check' or 'pen-ruler',
+            description = #(pr.fehlt or {}) > 0 and ('Fehlt: %s'):format(table.concat(pr.fehlt, ', ')) or (pr.fehler or {})[1] or (pr.hinweise or {})[1], readOnly = true }
+    elseif not pr.ok and (#(pr.fehlt or {}) > 0 or #(pr.fehler or {}) > 0) then
+        options[#options + 1] = { title = 'Mängel', icon = 'triangle-exclamation', readOnly = true,
+            description = #(pr.fehlt or {}) > 0 and ('Fehlt: %s'):format(table.concat(pr.fehlt, ', ')) or pr.fehler[1] }
+    end
+    if s.notiz then options[#options + 1] = { title = 'Notiz', description = s.notiz, icon = 'note-sticky', readOnly = true } end
+    local anker = s.punkte.anker
+    if anker then
+        options[#options + 1] = { title = 'Zur Vorlage teleportieren', icon = 'person-walking-arrow-right',
+            description = anker.genau == 'mittel' and 'Lage bekannt (± 30 m)' or 'Lage ungefähr – Gebäude vor Ort suchen',
+            onSelect = function() teleport(anker) end }
+    end
     for _, p in ipairs(PUNKTE) do
         local gesetzt = s.punkte[p.key] ~= nil
         options[#options + 1] = { title = ('%s hierher'):format(p.label), description = gesetzt and 'gesetzt' or 'nicht gesetzt', icon = 'location-crosshairs',
@@ -386,6 +415,13 @@ local function adminStandort(s, d)
     end }
     local ziel = s.punkte.theke or s.punkte.buero
     if ziel then options[#options + 1] = { title = 'Hinfahren (Wegpunkt)', icon = 'location-dot', onSelect = function() SetNewWaypoint(ziel.x, ziel.y) end } end
+    if s.status == 'entwurf' then
+        options[#options + 1] = { title = 'Freigeben (im Gewerbeamt kaufbar)', icon = 'circle-check', disabled = not pr.ok, onSelect = function()
+            antwort(call('adminFreigeben', s.id))
+        end }
+    elseif not s.firma and not s.shop then
+        options[#options + 1] = { title = 'Zurück auf Entwurf (nicht kaufbar)', icon = 'pen-ruler', onSelect = function() antwort(call('adminZurueckstellen', s.id)) end }
+    end
     if s.firma then
         options[#options + 1] = { title = ('Firma „%s“ entziehen'):format(s.firmaName or '?'), icon = 'ban', onSelect = function()
             if lib.alertDialog({ header = 'Firma entziehen', content = 'Lager/Regal werden geräumt, Personal entlassen, Restguthaben geht an den Inhaber.', cancel = true, centered = true }) == 'confirm' then
@@ -406,7 +442,9 @@ adminMenue = function()
         { title = 'Gewerbeamt hier hinstellen', description = 'Mitarbeiter (NPC) und Blip an deine Position, Blick in deine Richtung', icon = 'file-signature', onSelect = function()
             antwort(call('adminGewerbeamt'))
         end },
-        { title = 'Neuen Standort hier anlegen', description = 'Alle Punkte werden auf deine Position gesetzt – danach einzeln verschieben', icon = 'plus', onSelect = function()
+        { title = ('Vorlagen importieren (%d neu)'):format(d.vorlagenNeu or 0), description = 'Vorgeschlagene Gewerbeflächen (Gastro-MLOs, Hof, Mühle, Weingut …) als Entwurf anlegen',
+            icon = 'file-import', disabled = (d.vorlagenNeu or 0) == 0, onSelect = function() antwort(call('adminVorlagen')) adminMenue() end },
+        { title = 'Neuen Standort hier anlegen', description = 'Entwurf – alle Punkte auf deine Position, danach einzeln verschieben und freigeben', icon = 'plus', onSelect = function()
             local typen = {}
             for _, t in ipairs(d.typen) do typen[#typen + 1] = { value = t.value, label = ('%s (%s / %s pro Woche)'):format(t.label, money(t.preis), money(t.pacht)) } end
             local i = lib.inputDialog('Neuer Standort', {
@@ -421,8 +459,13 @@ adminMenue = function()
         end },
     }
     for _, s in ipairs(d.standorte) do
-        options[#options + 1] = { title = s.name, description = ('%s · %s'):format(s.typLabel, s.firma and ('Firma: ' .. (s.firmaName or '?')) or 'frei'),
-            icon = s.firma and 'building' or 'building-circle-exclamation', arrow = true, onSelect = function() adminStandort(standorte[s.id] or s, d) end }
+        local entwurf = s.status == 'entwurf'
+        local maengel = s.pruefung and not s.pruefung.ok
+        options[#options + 1] = { title = s.name, description = ('%s · %s'):format(s.typLabel, entwurf and (maengel and 'Entwurf, Punkte fehlen' or 'Entwurf, bereit zur Freigabe')
+                or s.firma and ('Firma: ' .. (s.firmaName or '?')) or (maengel and 'frei · Mängel!' or 'frei')),
+            icon = entwurf and 'pen-ruler' or maengel and 'triangle-exclamation' or s.firma and 'building' or 'building-circle-exclamation', arrow = true,
+            -- Daten frisch vom Server (Punkte, Prüfung, Notiz, Status)
+            onSelect = function() adminStandort(s, d) end }
     end
     lib.registerContext({ id = 'ds_firma_admin', title = 'Firmen-Standorte (Team)', options = options })
     lib.showContext('ds_firma_admin')

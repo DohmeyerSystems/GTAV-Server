@@ -69,9 +69,9 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Firmen 2.0 Phase 6b: Werkstatt-Übernahme (LS Customs Burton/Sandy als Spielerfirma, Branche Kfz-Werkstatt, Betreiber-Adapter in ds_mechaniker, Job auf Zeit beim Dienst, qbx:max_jobs_per_player 2) – Ingame-Test: Testcheckliste R1–R12
 - [x] Firmen 2.0 Phase 7: Kundenaufträge aus der Stadt (NPC, Wochentopf, Ruf mit Sternen), Kredite der Staatsbank (Firmen am Büro-PC, Personen am Bankschalter, Mahnung/Pfändung/Insolvenz, Team-Freigabe `/kredite`), Anteile (Anteilsgesellschaft, Handel, Ausschüttung, Mehrheit = Inhaber, `/anteile`) – Ingame-Test: Testcheckliste S1–S14
 - [x] Firmen 2.0 Phase 8: Lieferverträge zwischen Firmen (automatische Bestellungen, Vertragsstrafe), Lieferkette (neue Branchen Landwirtschaft/Hof und Mühle/Mälzerei, Übersicht Zutaten/Bezugsquellen/Abnehmer), Bewertungen durch Spieler (`/bewerten`) – Ingame-Test: Testcheckliste T1–T12
-- [ ] Firmen: Standorte für Hof und Mühle mit `/firmenadmin` anlegen (Typ „Landwirtschaft / Hof“, „Mühle / Mälzerei“)
 - [x] Firmen 2.0 Phase 9: Stabilisierung (geschützte Hintergrundtakte, Wartung, `/firmenstatus`), Lasttest (`tests/last.py`), Sicherheitsaudit mit 11 behobenen Befunden – Ingame-Test: Testcheckliste U1–U10
-- [ ] Firmen: erste Standorte für Gastronomie/Produktion/Dienstleister mit `/firmenadmin` anlegen, Gewerbeamt per `/firmenadmin` an einen erreichbaren Ort stellen, Preise/Löhne nach Tests justieren
+- [x] Firmen 2.0 Phase 10: Inbetriebnahme – Standorte als Entwurf mit Prüfung und Freigabe, 23 Vorlagen (Gastro-MLOs, Hof, Mühle, Weingut …), `/firmentakt`, Wirtschafts-Simulation (`tests/wirtschaft.py`) und Kalibrierung (Kundenaufträge, Wochentopf 300k, Lohnvorlagen) – Ingame-Test: Testcheckliste V1–V10
+- [ ] Firmen: Vorlagen importieren, Punkte ingame setzen und freigeben (MLO-Lagen beim Hersteller nachsehen), Gewerbeamt per `/firmenadmin` an einen erreichbaren Ort stellen; nach 2–4 Wochen Echtbetrieb `tests/wirtschaft.py` mit echten Werten gegenprüfen
 - [x] Wohnungen/Immobilien mit Möbeln, Bildern, Garten, Garage, Makler und Einbruch (`ds_immobilien`)
 - [ ] Immobilien: Türen, Innenraum-Ausgänge (`/immo_ausgang`) und Möbelhaus-Koordinaten ingame prüfen, erste Objekte anlegen
 - [x] Wirtschaft: Gehälter, Startgeld, Fahrzeugpreise, Staatskasse, Kfz-Steuer (`docs/WIRTSCHAFT.md`)

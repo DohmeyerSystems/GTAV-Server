@@ -178,8 +178,8 @@ end
 ---------------------------------------------------------------------------
 
 function F.standortSpeichern(s)
-    MySQL.update.await('UPDATE ds_firmen_standorte SET name = ?, typ = ?, preis = ?, pacht = ?, punkte = ? WHERE id = ?',
-        { s.name, s.typ, s.preis, s.pacht, F.enc(s.punkte), s.id })
+    MySQL.update.await('UPDATE ds_firmen_standorte SET name = ?, typ = ?, preis = ?, pacht = ?, punkte = ?, status = ? WHERE id = ?',
+        { s.name, s.typ, s.preis, s.pacht, F.enc(s.punkte), s.status or 'bereit', s.id })
 end
 
 function F.speichern(f)
@@ -195,7 +195,7 @@ end
 
 function F.oeffentlich(s)
     local f = F.firmaVonStandort(s)
-    return { id = s.id, name = s.name, typ = s.typ, preis = s.preis, pacht = s.pacht, punkte = s.punkte, shop = s.shop,
+    return { id = s.id, name = s.name, typ = s.typ, preis = s.preis, pacht = s.pacht, punkte = s.punkte, shop = s.shop, status = s.status or 'bereit',
         firma = f and f.id or nil, firmaName = f and f.name or nil, offen = f and f.offen or false, shopTyp = f and F.shopTyp(f, s) or nil,
         filiale = f ~= nil and f.standort ~= s.id or nil }
 end
@@ -253,7 +253,8 @@ F.firmaAusZeile = firmaAusZeile
 
 function F.laden()
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_firmen_standorte') or {}) do
-        F.standorte[r.id] = { id = r.id, name = r.name, typ = r.typ, preis = r.preis, pacht = r.pacht, punkte = F.dec(r.punkte) or {}, shop = r.shop, besitzer = r.besitzer }
+        F.standorte[r.id] = { id = r.id, name = r.name, typ = r.typ, preis = r.preis, pacht = r.pacht, punkte = F.dec(r.punkte) or {}, shop = r.shop, besitzer = r.besitzer,
+            status = r.status or 'bereit', vorlage = r.vorlage, notiz = r.notiz }
     end
     -- NPC-Läden als Standorte anlegen (einmalig)
     local vorhanden = {}

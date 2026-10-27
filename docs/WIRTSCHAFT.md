@@ -175,7 +175,9 @@ Geldflüsse:
 - **Pacht:** Firmenkonto → Staatskasse.
 - **Löhne:** Firmenkonto → Mitarbeiter.
 
-- **Kundenaufträge (NPC, Phase 7):** Die Stadt bezahlt erledigte Aufträge – **das ist neues Geld**, begrenzt auf $150.000 je Kalenderwoche (alle Firmen) und $8.000 bzw. 6 Aufträge je Firma und Tag (`ds_firmen/config/wachstum.lua`). 10 % davon gehen als Umsatzsteuer an die Staatskasse.
+- **Kundenaufträge (NPC, Phase 7, kalibriert in Phase 10):** Die Stadt bezahlt erledigte Aufträge – **das ist neues Geld**, begrenzt auf $300.000 je Kalenderwoche (alle Firmen) und $8.000 bzw. 8 Aufträge je Firma und Tag (`ds_firmen/config/wachstum.lua`). 10 % davon gehen als Umsatzsteuer an die Staatskasse. Bei realistischen Ladenpreisen sind sie die Haupteinnahme der Waren- und Gastrofirmen (Spielerkunden bringen ~1 $ Deckungsbeitrag je Artikel).
+- **Löhne in Spielerfirmen (Phase 10):** Vorlage Mitarbeiter/in $180 je 10 Min. ($1.080/h) – unter dem Einstiegsjob, dafür Rollenspiel und Aufstieg. Firmenmitarbeiter arbeiten in dieser Zeit nicht im staatlichen Job, das Geld ersetzt also Gehalt statt es zu verdoppeln.
+- **Prüfen:** `python3 server-data/resources/[ds]/ds_firmen/tests/wirtschaft.py` rechnet die Woche je Branche aus der aktuellen Config; mit `--setze "Config.… = …"` lassen sich Änderungen vorher ausprobieren.
 - **Kredite (Phase 7):** Staatskasse → Firma/Person, Raten mit Zins zurück an die Staatskasse (kein neues Geld; Zinsen sind eine Geldsenke für Spieler).
 - **Ausschüttungen:** Firmenkonto → Anteilseigner.
 - **Lieferkette (Phase 8):** Hof kauft Saatgut/Tierfutter (Geldsenke, ca. 0,25–0,30 $ je erzeugtem Stück) und verkauft Rohstoffe an Mühlen, Brauereien, Weingüter, Gastronomie. Die Mühle kann Getreide notfalls teuer im Großhandel kaufen (1,50 $ je Stück) – vom Hof ist es günstiger. Vertragsstrafen fließen von Firma zu Firma (kein neues Geld).

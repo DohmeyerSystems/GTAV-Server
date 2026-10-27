@@ -447,3 +447,37 @@ Geprüft und in Ordnung (Audit): API-Dispatcher (Mitgliedschaft, Rechte, Büro-M
 **Abweichungen / offen:** Wer eine Firma auflösen lässt, während ein Kredit nur teilweise gedeckt ist, bekommt einen Ausfallvermerk – auch bei einer Auflösung durch das Team. Bleibt eine Auflösung durch einen Fehler hängen, bleibt `f.aufloesend` bis zum Neustart gesetzt (Firma gesperrt statt doppelter Auszahlung). Geld, das vor der Auflösung per Auszahlung ans Privatkonto ging, bleibt dort (wie bei einer echten GmbH ein Fall fürs Rollenspiel/Team). Mehrere Charaktere derselben Person („Alts“) erkennt der Kreditrahmen nicht.
 
 Tests: `ds_firmen/tests/run.py` – 461 Prüfungen, davon 33 neu in `test_server_wartung.lua` (Takt-Fehlerschutz, Lohn trotz Fehler, Verkauf mit Kredit gesperrt, Kreditablösung bei Auflösung, offene Vorgänge, Wartung, `/firmenstatus`, Sperre, Drossel, Preisdeckel, Ausschüttung, Bewertung).
+
+## 23. Phase 10 – Inbetriebnahme (27.10.2026)
+
+Entscheidungen (27.10.2026): Phase 10 = Inbetriebnahme (Startstandorte, Kalibrierung, Werkzeuge für den Ingame-Test); Kalibrierung „Ausgleich + mehr Topf“.
+
+Migration 16: `ds_firmen_standorte.status` (`bereit`/`entwurf`, bestehende Flächen bleiben `bereit`), `vorlage` (eindeutig), `notiz`. Neue Dateien `config/vorlagen.lua`, `server/inbetriebnahme.lua`, `tests/wirtschaft.py`.
+
+**Standorte als Entwurf:** Neu angelegte Flächen und importierte Vorlagen sind Entwürfe – im Gewerbeamt unsichtbar, Gründung/Filialkauf abgelehnt (`Standorte.kaufbar`). `/firmenadmin` zeigt Entwürfe oben mit Prüfung; „Freigeben“ klappt nur, wenn alle Pflichtpunkte gesetzt sind (Theke, Lager, Büro; Arbeitsplatz bei Produktion/Gastro; Parkplatz + Ausparkplatz bei Dienstleistern) und höchstens 80 m auseinanderliegen. Hinweise (keine Sperre): alle Punkte an derselben Stelle, > 300 m von der Vorlage. Freie Flächen lassen sich zurück auf Entwurf stellen; NPC-Läden bleiben freigegeben.
+
+**Vorlagen (23):** Gastro-MLOs aus `[forge]`/`[fmfranco]` (Burger Shot Davis, Tokyo Sushi, Salty Crabs, Kebab, Mexikanisches Bistro, Lucky Plucker, Al Dente's, Bean Machine, Beach Club, Malibu Club), Vanilla-Orte (Burger Shot Del Perro, Yellow Jack, Tequi-la-la, Bahama Mamas, Marlowe-Weingut), Lieferkette (2 Höfe, Mühle, Brauerei, Bäckerei), Digital Den, zwei Dienstleister-Büros. **Koordinaten:** Nur Vanilla-Orte haben einen Anker (`genau = 'mittel'` ± 30 m bzw. `'grob'` = Gegend). Für MLOs gibt es keine Koordinate – die Escrow-Dateien werden nicht gelesen; die Lage steht beim Hersteller. Anker sind nur zum Hinfahren („Zur Vorlage teleportieren“), nie fertige Punkte.
+
+**Werkzeuge:** `/firmentakt <Name>` führt einen Hintergrundtakt sofort aus (Lohn, Pacht, Kreditraten, Lieferverträge, Kundenaufträge, Wartung, Betriebsdienst) – für Testschritte, die sonst Stunden/Tage dauern; ein laufender Takt wird nicht doppelt gestartet. `/firmenstatus` zeigt freigegebene Standorte, Entwürfe, nicht importierte Vorlagen und Mängel (freigegebene Flächen mit fehlenden Pflichtpunkten).
+
+**Wirtschafts-Simulation (`python3 tests/wirtschaft.py`):** Woche einer Firma je Branche aus den echten Config-Werten (Großhandel, Rezepte, Richtpreise der NPC-Läden und des Handyladens, Löhne, Pacht, Kundenaufträge mit Tagesgrenzen). Annahmen per Parameter (`--stunden`, `--kunden`, `--mitarbeiter`, `--auftrag-min`), Config-Änderungen zum Ausprobieren mit `--setze "Lua"`.
+
+Befund vorher (10 h/Woche, 1 bezahlte Kraft): Spielerkunden bringen bei realistischen Ladenpreisen ~1 $ Deckungsbeitrag je Artikel; Waren- und Gastrofirmen −100 bis +50 $/h (Kaufpreis nach 200+ Wochen oder nie drin), Dienstleister +700 bis +1.800 $/h (kein Wareneinsatz); Mitarbeiterlohn 540 $/h gegenüber 2.000–3.000 $/h im Einstiegsjob.
+
+Kalibrierung:
+
+| Wert | vorher | jetzt |
+|---|---|---|
+| Kundenauftrag „Warenlieferung“ Grundbetrag | 200 $ | 550 $ |
+| Kundenauftrag „Catering“ Grundbetrag | 150 $ | 500 $ |
+| Dienstleistungen (Reinigung, Sicherheit, Event …) | 500–900 $ | 380–680 $ (× 0,75) |
+| Aufträge je Firma und Tag | 6 (8.000 $) | 8 (8.000 $) |
+| Wochentopf neues Geld (alle Firmen) | 150.000 $ | 300.000 $ |
+| Rollenvorlagen Lohn je 10 Min. (Standard, Dienstleister) | 60–150 $ | 120–300 $ (Mitarbeiter/in 180 $ = 1.080 $/h) |
+
+Ergebnis (gleiche Annahmen): alle Branchen +280 bis +1.560 $/h Gewinn für Inhaber/in bei bezahlter Kraft, Kaufpreis nach knapp 3 bis 15 Wochen drin; ohne Angestellte (Inhaber/in allein) 1.400–2.600 $/h – auf dem Niveau eines Einstiegsjobs. Werkstatt-Rollen unverändert (Einnahmen vor allem aus echten Reparaturen über ds_mechaniker, nicht simuliert).
+
+**Abweichungen / offen:** Neue Lohnvorlagen gelten nur für neue Firmen – bestehende Rollen bleiben (Inhaber passen an). Die Simulation kennt keine Spielerdichte; der Wochentopf (300.000 $) reicht für etwa 15 Firmen mit 10 Stunden je Woche – sind es mehr, gibt es für alle weniger Kundenaufträge (gewollt: Wettbewerb). Mühle mit Großhandels-Getreide verkauft Mehl unter Einstand – rentabel nur mit Getreide vom Hof (Lieferkette, gewollt). Elektronik-Kundenwert hängt stark davon ab, wie viele Handys verkauft werden.
+
+Tests: `ds_firmen/tests/run.py` – 508 Prüfungen, davon 47 neu in `test_server_inbetrieb.lua` (Vorlagen gültig und vollständig, Import ohne Doppelte, Entwurf nicht kaufbar, Prüfung fehlender und zu weit entfernter Punkte, Parkplatz bei Dienstleistern, Freigabe, Zurückstellen, Admin-Liste, `/firmenstatus`, `/firmentakt`).
+
