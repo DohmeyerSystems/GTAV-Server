@@ -484,6 +484,53 @@ end
 
 RegisterCommand('firmenadmin', function() adminMenue() end, false)
 
+---------------------------------------------------------------------------
+-- Eigene Fläche einrichten (/firmenflaeche): Punkte verschieben, Tore – Recht „Filialen kaufen und zurückgeben“
+---------------------------------------------------------------------------
+
+local function flaecheMenue(s)
+    local t = Config.Typen[s.typ] or {}
+    local hier = GetEntityCoords(cache.ped)
+    local options = {
+        { title = s.name, description = 'Stell dich an die neue Stelle und wähle den Punkt. Höchstens 30 m vom bisherigen Punkt; jede Änderung wird protokolliert.',
+          icon = 'circle-info', readOnly = true },
+    }
+    for _, p in ipairs(PUNKTE) do
+        local da = s.punkte[p.key]
+        local passt = (p.key ~= 'station' or t.station) and ((p.key ~= 'garage' and p.key ~= 'garageSpawn') or t.garage or s.punkte.garage)
+        if passt then
+            options[#options + 1] = { title = ('%s hierher'):format(p.label), icon = 'location-crosshairs',
+                description = da and ('jetzt %.0f m entfernt'):format(#(hier - vec3(da.x, da.y, da.z))) or 'noch nicht gesetzt',
+                onSelect = function()
+                    antwort(call('punktVerschieben', s.id, p.key))
+                    SetTimeout(400, function() if standorte[s.id] then flaecheMenue(standorte[s.id]) end end)
+                end }
+        end
+    end
+    options[#options + 1] = { title = ('Tore (%d)'):format(#(s.tore or {})), icon = 'warehouse', arrow = true, description = 'Rolltore und Einfahrten',
+        onSelect = function() FirmaToreMenue(s.id, 'ds_firma_flaeche') end }
+    lib.registerContext({ id = 'ds_firma_flaeche', title = 'Fläche einrichten', options = options })
+    lib.showContext('ds_firma_flaeche')
+end
+
+---Nächste eigene Fläche (Recht „Filialen kaufen und zurückgeben“) im Umkreis von 60 m
+RegisterCommand('firmenflaeche', function()
+    local c = GetEntityCoords(cache.ped)
+    local best, bestD
+    for _, s in pairs(standorte) do
+        if s.firma and not s.shop and darf(s.firma, 'standorte.verwalten') then
+            for _, p in pairs(s.punkte or {}) do
+                if type(p) == 'table' and p.x then
+                    local d = #(c - vec3(p.x, p.y, p.z))
+                    if d <= 60.0 and (not bestD or d < bestD) then best, bestD = s, d end
+                end
+            end
+        end
+    end
+    if not best then return notify('Keine eigene Fläche in der Nähe (oder dir fehlt das Recht „Filialen kaufen und zurückgeben“).', 'error') end
+    flaecheMenue(best)
+end, false)
+
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for id in pairs(punkte) do punkteEntfernen(id) end

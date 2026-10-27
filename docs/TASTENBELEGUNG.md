@@ -157,6 +157,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Pos1** (Mechaniker im Dienst) | Werkstatttor öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug) – nur Tore der eigenen Werkstatt | ds_mechaniker |
 | **Pos1** (Firmenmitglied) | Tor der eigenen Gewerbefläche öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug) | ds_firmen |
 | `/firmentore` | Tore der nächsten eigenen Gewerbefläche eintragen, umkehren, austragen (Recht „Filialen kaufen und zurückgeben“; Team auch über `/firmenadmin` → Standort → Tore) | ds_firmen |
+| `/firmenflaeche` | Eigene Gewerbefläche einrichten: Theke, Lager, Büro-PC, Arbeitsplatz, Parkplatz verschieben (höchstens 30 m, alle Punkte max. 80 m auseinander) und Tore – Recht „Filialen kaufen und zurückgeben“ | ds_firmen |
 | **E** / **Rücktaste** / **Enter** / **X** | Grenze ziehen (Makler): Ecke setzen / letzte weg / speichern / abbrechen | ds_immobilien |
 
 ## Kochen (Minigame)

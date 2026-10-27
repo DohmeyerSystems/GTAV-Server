@@ -142,6 +142,61 @@ lib.callback.register('ds_firmen:server:adminAnlegen', function(src, d)
     return true, 'Entwurf angelegt – alle Punkte stehen hier. Einzeln setzen (Theke, Lager, Büro …), dann „Freigeben“.', id
 end)
 
+---------------------------------------------------------------------------
+-- Punkte der eigenen Fläche verschieben (Recht „Filialen kaufen und zurückgeben“, /firmenflaeche)
+---------------------------------------------------------------------------
+
+local VERSCHIEBBAR = { theke = true, lager = true, buero = true, station = true, garage = true, garageSpawn = true }
+local MAX_VERSCHIEBEN = 30.0   -- vom bisherigen Punkt
+local MAX_NEU = 40.0           -- neuer Punkt (z. B. Parkplatz) vom nächsten vorhandenen Punkt
+
+function Standorte.punktVerschieben(src, s, key)
+    local f = s and F.firmaVonStandort(s)
+    if not f or not F.darf(src, f, 'standorte.verwalten') then return false, 'Punkte verschiebt, wer bei der Firma Filialen verwalten darf.' end
+    if s.shop then return false, 'Bei übernommenen Läden der Stadt bleiben die Punkte, wie sie sind.' end
+    if not VERSCHIEBBAR[key] then return false, 'Unbekannter Punkt.' end
+    local t = Config.Typen[s.typ] or {}
+    if key == 'station' and not t.station then return false, 'Diese Fläche hat keinen Arbeitsplatz.' end
+    if (key == 'garage' or key == 'garageSpawn') and not t.garage and not s.punkte.garage then return false, 'Diese Fläche hat keinen Firmenparkplatz.' end
+    if not F.drossel(src, 'punktVerschieben', 2000) then return false, 'Einen Moment …' end
+    local ped = GetPlayerPed(src)
+    local ent = ped
+    if key == 'garageSpawn' then
+        local veh = GetVehiclePedIsIn(ped, false)
+        if veh == 0 then return false, 'Für den Ausparkplatz im Fahrzeug sitzen (Blickrichtung zählt).' end
+        ent = veh
+    end
+    local c = GetEntityCoords(ent)
+    local neu = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ent) }
+    local alt = s.punkte[key]
+    if alt then
+        local d = #(F.v3(alt) - c)
+        if d > MAX_VERSCHIEBEN then return false, ('Höchstens %.0f m vom bisherigen Punkt (hier %.0f m).'):format(MAX_VERSCHIEBEN, d) end
+    else
+        local best
+        for _, p in pairs(s.punkte) do
+            if type(p) == 'table' and tonumber(p.x) then local d = #(F.v3(p) - c) if not best or d < best then best = d end end
+        end
+        if not best or best > MAX_NEU then return false, ('Höchstens %.0f m von der Fläche entfernt.'):format(MAX_NEU) end
+    end
+    s.punkte[key] = neu
+    local pr = Inbetrieb.pruefen(s)
+    if #pr.fehler > 0 then
+        s.punkte[key] = alt
+        return false, pr.fehler[1]
+    end
+    F.standortSpeichern(s)
+    Lager.einrichtenStandort(f, s) -- Shop an der Theke, Firmenparkplatz neu anmelden
+    F.senden(s)
+    Audit.log(f.id, src, 'standort.punkt', { name = s.name, punkt = key })
+    FW.log(('%s verschiebt Punkt „%s“ von „%s“ (%s)'):format(FW.name(src), key, s.name, f.name), { source = src })
+    return true, 'Punkt verschoben.'
+end
+
+lib.callback.register('ds_firmen:server:punktVerschieben', function(src, id, key)
+    return Standorte.punktVerschieben(src, F.standorte[tonumber(id) or 0], tostring(key or ''))
+end)
+
 lib.callback.register('ds_firmen:server:adminBearbeiten', function(src, id, feld, wert)
     local s = F.standorte[tonumber(id) or 0]
     if not FW.istAdmin(src) or not s then return false, 'Nicht erlaubt.' end

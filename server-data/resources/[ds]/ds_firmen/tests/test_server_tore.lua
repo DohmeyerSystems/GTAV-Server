@@ -47,4 +47,24 @@ pruefe(Tore.aendern(41, s, 1, 'umkehren') and s.tore[1].umgekehrt == true, 'Inha
 pruefe(Tore.aendern(41, s, 2, 'entfernen') and #s.tore == 1, 'Tor ausgetragen')
 pruefe(F.oeffentlich(s).tore == s.tore, 'Tore gehen an die Clients (öffentliche Daten)')
 
+-- Punkte verschieben (/firmenflaeche)
+F.drossel = function() return true end
+POS[41] = vec3(520, 5, 0)
+local v1, vm = Standorte.punktVerschieben(41, s, 'buero')
+pruefe(v1 and s.punkte.buero.x == 520, 'Inhaber verschiebt den Büro-PC: ' .. tostring(vm))
+POS[42] = vec3(510, 5, 0)
+pruefe(Standorte.punktVerschieben(42, s, 'buero') == false and s.punkte.buero.x == 520, 'Mitarbeiter ohne Recht darf nicht verschieben')
+POS[41] = vec3(560, 5, 0)
+pruefe(Standorte.punktVerschieben(41, s, 'lager') == false and s.punkte.lager.x == 505, 'mehr als 30 m vom bisherigen Punkt abgelehnt')
+pruefe(Standorte.punktVerschieben(41, s, 'garageSpawn') == false, 'Imbiss ohne Parkplatz: kein Ausparkplatz')
+-- 80-m-Regel: Büro schrittweise weit weg schieben scheitert, sobald die Punkte zu weit auseinander liegen
+POS[41] = vec3(548, 5, 0) Standorte.punktVerschieben(41, s, 'buero')
+POS[41] = vec3(577, 5, 0) Standorte.punktVerschieben(41, s, 'buero')
+POS[41] = vec3(600, 5, 0)
+local v3ok, v3m = Standorte.punktVerschieben(41, s, 'buero')
+pruefe(v3ok == false and s.punkte.buero.x == 577 and tostring(v3m):find('auseinander'), 'Punkte höchstens 80 m auseinander: ' .. tostring(v3m))
+F.standorte[953] = { id = 953, name = 'Stadtladen', typ = 'laden', preis = 0, pacht = 0, punkte = punkte(700), shop = 'General', besitzer = f.id }
+POS[41] = vec3(702, 5, 0)
+pruefe(Standorte.punktVerschieben(41, F.standorte[953], 'theke') == false, 'übernommene Stadt-Läden: Punkte bleiben')
+
 return ok, nicht, meldungen
