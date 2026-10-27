@@ -207,7 +207,18 @@ local billing = {
     end,
     FirmaAlleStornieren = function() return 0 end,
 }
-exports = setmetatable({ ['Renewed-Banking'] = bank, qbx_core = qbx, ox_inventory = ox, ds_immobilien = immo, ds_billing = billing, qbx_vehicles = qbxv, ds_vehiclekeys = vkeys,
+-- ox_doorlock (Tore an Gewerbeflächen)
+TUEREN, TUER_NEXT = {}, 0
+local doorlock = {
+    createDoor = function(_, d) TUER_NEXT = TUER_NEXT + 1 d.id = TUER_NEXT TUEREN[TUER_NEXT] = d return TUER_NEXT end,
+    getDoor = function(_, id) return TUEREN[id] end,
+    setDoorState = function(_, id, st) if TUEREN[id] then TUEREN[id].state = st return true end return false end,
+    removeDoor = function(_, id) TUEREN[id] = nil end,
+    editDoor = function(_, id, d) for k, v in pairs(d) do TUEREN[id][k] = v ~= '' and v or nil end end,
+    registerHook = function(_, ev, fn) TUER_HOOK = fn return 1 end,
+    removeResourceHook = function() end,
+}
+exports = setmetatable({ ['Renewed-Banking'] = bank, ox_doorlock = doorlock, qbx_core = qbx, ox_inventory = ox, ds_immobilien = immo, ds_billing = billing, qbx_vehicles = qbxv, ds_vehiclekeys = vkeys,
     ds_logs = { Log = function() end }, ds_handy = { Mail = function() end } }, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end,
     __call = function(_, name, fn) EXPORTIERT[name] = fn end })
 EXPORTIERT = {}

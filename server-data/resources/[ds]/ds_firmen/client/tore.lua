@@ -1,8 +1,6 @@
--- Tore an Gewerbeflächen (Client): auf das Tor zielen und eintragen, Zustand im Türsystem des Spiels durchsetzen,
--- öffnen/schließen per ox_target oder Fernbedienung [Pos1]. Wer darf, prüft der Server (server/tore.lua).
--- Zielen und Türsystem wie bei Grundstücks- und Werkstatttoren (ds_immobilien, ds_mechaniker).
+-- Tore an Gewerbeflächen (Client): auf das Tor zielen und eintragen; Tür, Animation und [E]-Bedienung übernimmt
+-- ox_doorlock. Hier nur Fernbedienung [Pos1] und das Menü. Wer darf, prüft der Server (server/tore.lua, Hook).
 
-local TOR_TEMPO = 2.0 -- Geschwindigkeit, mit der Tore selbst auf- und zufahren (ox_doorlock: 10 = sehr schnell)
 local T = Config.Tore
 local function tNotify(msg, kind) lib.notify({ title = 'Firma', description = msg, type = kind or 'inform' }) end
 
@@ -67,7 +65,7 @@ local function zielen(onWahl)
                 hilfe((' · %.1f m'):format(#(GetEntityCoords(ent) - GetEntityCoords(cache.ped))))
                 if IsControlJustPressed(0, 38) then
                     SetEntityDrawOutline(ent, false)
-                    onWahl(GetEntityModel(ent), GetEntityCoords(ent))
+                    onWahl(GetEntityModel(ent), GetEntityCoords(ent), GetEntityHeading(ent))
                     break
                 end
             else
@@ -84,48 +82,8 @@ local function zielen(onWahl)
 end
 
 ---------------------------------------------------------------------------
--- Zustand anwenden (alle Spieler)
+-- Fernbedienung (Tür und [E]-Bedienung übernimmt ox_doorlock)
 ---------------------------------------------------------------------------
-
-local tore = {}   -- [standortId] = { { i, t, hash, eigen, zone } }
-
-local function torAnmelden(sid, i, t)
-    local ok, gefunden, vorhanden = pcall(DoorSystemFindExistingDoor, t.x + 0.0, t.y + 0.0, t.z + 0.0, t.model)
-    if ok and gefunden and vorhanden and vorhanden ~= 0 then return vorhanden, false end
-    local hash = joaat(('ds_firmen_tor_%d_%d'):format(sid, i))
-    AddDoorToSystem(hash, t.model, t.x + 0.0, t.y + 0.0, t.z + 0.0, false, false, false)
-    return hash, true
-end
-
-local AUTO_ABSTAND = 20.0 -- Automatik: Tor öffnet sich (Spiel-Logik der Rolltore), wenn jemand so nah kommt
-
-local function anwenden(e)
-    local h = e.hash
-    if not e.t.halten then
-        -- Automatik (Standard): aufgeschlossen öffnet das Spiel das Rolltor bei Annäherung selbst, abgeschlossen bleibt es zu
-        DoorSystemSetHoldOpen(h, false)
-        if e.t.zu then
-            DoorSystemSetAutomaticDistance(h, 0.0, false, false)
-            DoorSystemSetOpenRatio(h, 0.0, false, true)
-            DoorSystemSetDoorState(h, 1, false, true)
-        else
-            DoorSystemSetAutomaticDistance(h, AUTO_ABSTAND, false, false)
-            DoorSystemSetDoorState(h, 0, false, true)
-        end
-        return
-    end
-    -- „Offen halten“: Tor fährt ganz auf und bleibt offen (Schiebetore u. Ä.); ohne Auto-Geschwindigkeit ließe es sich nur aufdrücken
-    DoorSystemSetAutomaticRate(h, TOR_TEMPO, false, false)
-    if e.t.zu ~= (e.t.umgekehrt == true) then
-        DoorSystemSetHoldOpen(h, false)
-        DoorSystemSetOpenRatio(h, 0.0, false, true)
-        DoorSystemSetDoorState(h, 1, false, true)
-    else
-        DoorSystemSetDoorState(h, 0, false, true)
-        DoorSystemSetHoldOpen(h, true)
-        DoorSystemSetOpenRatio(h, 1.0, false, true)
-    end
-end
 
 local function schalten(sid, i)
     local ok, msg = lib.callback.await('ds_firmen:server:torSchalten', false, sid, i)
@@ -133,68 +91,20 @@ local function schalten(sid, i)
     return ok
 end
 
-local function abbauen(sid)
-    for _, e in ipairs(tore[sid] or {}) do
-        if e.eigen then
-            if IsDoorRegisteredWithSystem(e.hash) then RemoveDoorFromSystem(e.hash) end
-        else
-            DoorSystemSetHoldOpen(e.hash, false)
-            DoorSystemSetDoorState(e.hash, 0, false, true)
-        end
-        if e.zone then exports.ox_target:removeZone(e.zone) end
-    end
-    tore[sid] = nil
-end
+---Nur für die Aufrufe von client/main.lua – die Tür selbst verwaltet ox_doorlock
+function FirmaToreAktualisieren() end
 
----Von client/main.lua bei jeder Änderung einer Fläche aufgerufen
-function FirmaToreAktualisieren(sid, liste)
-    abbauen(sid)
-    if type(liste) ~= 'table' or #liste == 0 then return end
-    tore[sid] = {}
-    for i, t in ipairs(liste) do
-        local hash, eigen = torAnmelden(sid, i, t)
-        local e = { i = i, t = t, hash = hash, eigen = eigen }
-        anwenden(e)
-        if GetResourceState('ox_target') == 'started' then
-            e.zone = exports.ox_target:addSphereZone({ coords = vec3(t.x, t.y, t.z), radius = 1.6, options = { {
-                name = ('ds_firmen_tor_%d_%d'):format(sid, i), distance = 3.0,
-                icon = t.zu and 'fa-solid fa-lock-open' or 'fa-solid fa-lock', label = t.zu and 'Tor öffnen' or 'Tor schließen',
-                canInteract = function()
-                    local s = FirmaStandorte()[sid]
-                    return s ~= nil and s.firma ~= nil and mitglied(s.firma) ~= nil
-                end,
-                onSelect = function() schalten(sid, i) end,
-            } } })
-        end
-        tore[sid][#tore[sid] + 1] = e
-    end
-end
-
--- Spiellogik überschreibt sonst den Zustand: in der Nähe regelmäßig neu setzen
-CreateThread(function()
-    while true do
-        local hier = GetEntityCoords(cache.ped)
-        for _, l in pairs(tore) do
-            for _, e in ipairs(l) do
-                if #(hier - vec3(e.t.x, e.t.y, e.t.z)) < 80.0 then anwenden(e) end
-            end
-        end
-        Wait(1500)
-    end
-end)
-
--- Fernbedienung: nächstes Tor einer eigenen Fläche in Reichweite (auch aus dem Fahrzeug)
+-- nächstes Tor einer eigenen Fläche in Reichweite (auch aus dem Fahrzeug)
 lib.addKeybind({
     name = 'ds_firmen_tor', description = 'Firmentor öffnen/schließen (Fernbedienung)', defaultKey = T.taste,
     onPressed = function()
         local c = GetEntityCoords(cache.ped)
         local best, bestD
-        for sid, l in pairs(tore) do
-            local s = FirmaStandorte()[sid]
-            if s and s.firma and mitglied(s.firma) then
-                for _, e in ipairs(l) do
-                    local d = #(c - vec3(e.t.x, e.t.y, e.t.z))
-                    if d <= T.reichweite and (not bestD or d < bestD) then best, bestD = { sid = sid, i = e.i }, d end
+        for sid, s in pairs(FirmaStandorte()) do
+            if s.firma and mitglied(s.firma) then
+                for i, t in ipairs(s.tore or {}) do
+                    local d = #(c - vec3(t.x, t.y, t.z))
+                    if d <= T.reichweite and (not bestD or d < bestD) then best, bestD = { sid = sid, i = i }, d end
                 end
             end
         end
@@ -216,8 +126,8 @@ function FirmaToreMenue(sid, zurueck)
     local opts = {
         { title = 'Tor eintragen', icon = 'crosshairs', description = ('Auf das Tor zielen und [E] drücken. Höchstens %d Tore.'):format(T.max),
           disabled = #liste >= T.max, onSelect = function()
-            zielen(function(model, c)
-                local ok, msg = lib.callback.await('ds_firmen:server:torEintragen', false, sid, { model = model, x = c.x, y = c.y, z = c.z })
+            zielen(function(model, c, h)
+                local ok, msg = lib.callback.await('ds_firmen:server:torEintragen', false, sid, { model = model, x = c.x, y = c.y, z = c.z, h = h })
                 tNotify(msg, ok and 'success' or 'error')
             end)
         end },
@@ -225,20 +135,15 @@ function FirmaToreMenue(sid, zurueck)
     local hier = GetEntityCoords(cache.ped)
     for i, t in ipairs(liste) do
         opts[#opts + 1] = { title = ('Tor %d – %s'):format(i, t.zu and 'abgeschlossen' or 'offen'), arrow = true,
-            description = ('%.0f m entfernt%s'):format(#(hier - vec3(t.x, t.y, t.z)), t.umgekehrt and ' · Richtung umgekehrt' or ''),
+            description = ('%.0f m entfernt · %s'):format(#(hier - vec3(t.x, t.y, t.z)), t.halten and 'Offen halten' or 'Automatik'),
             icon = t.zu and 'lock' or 'lock-open', onSelect = function()
                 lib.registerContext({ id = 'ds_firma_tor', title = ('Tor %d'):format(i), menu = 'ds_firma_tore', options = {
                     { title = t.zu and 'Öffnen' or 'Schließen', icon = t.zu and 'lock-open' or 'lock', onSelect = function() schalten(sid, i) end },
                     { title = t.halten and 'Modus: Offen halten' or 'Modus: Automatik', icon = t.halten and 'hand' or 'wand-magic-sparkles',
-                      description = t.halten and 'Aufgeschlossen fährt das Tor ganz auf und bleibt offen. Umschalten auf Automatik (öffnet bei Annäherung, z. B. Rolltore).'
-                          or 'Aufgeschlossen öffnet sich das Tor bei Annäherung von selbst. Umschalten auf „Offen halten“ (z. B. Schiebetore).',
+                      description = t.halten and 'Aufgeschlossen bleibt das Tor offen stehen. Umschalten auf Automatik (Rolltor fährt selbst auf und zu).'
+                          or 'Aufgeschlossen fährt das Rolltor selbst auf. Umschalten auf „Offen halten“ (z. B. Schiebetore).',
                       onSelect = function()
                         local ok, msg = lib.callback.await('ds_firmen:server:torAendern', false, sid, i, 'modus')
-                        tNotify(msg, ok and 'success' or 'error')
-                    end },
-                    { title = 'Richtung umkehren', icon = 'right-left', description = 'Nur „Offen halten“: falls das Tor offen steht, obwohl es „abgeschlossen“ meldet.',
-                      onSelect = function()
-                        local ok, msg = lib.callback.await('ds_firmen:server:torAendern', false, sid, i, 'umkehren')
                         tNotify(msg, ok and 'success' or 'error')
                     end },
                     { title = 'Austragen', icon = 'trash', description = 'Wird wieder ein normales Tor.', onSelect = function()
@@ -271,8 +176,3 @@ RegisterCommand('firmentore', function()
     if not best then return tNotify('Keine eigene Fläche in der Nähe (oder dir fehlt das Recht „Filialen kaufen und zurückgeben“).', 'error') end
     FirmaToreMenue(best)
 end, false)
-
-AddEventHandler('onResourceStop', function(res)
-    if res ~= GetCurrentResourceName() then return end
-    for sid in pairs(tore) do abbauen(sid) end
-end)

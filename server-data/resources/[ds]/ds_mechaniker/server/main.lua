@@ -780,19 +780,20 @@ lib.callback.register('ds_mechaniker:server:punktZuruecksetzen', function(src, i
 end)
 
 ---------------------------------------------------------------------------
--- Werkstatt-Tore: gespeichert im KVP, Zustand für alle Clients über GlobalState.ds_werkstatt_tore
+-- Werkstatt-Tore über ox_doorlock: wir merken uns je Werkstatt die Tür-IDs (KVP), ox_doorlock steuert Tür, Animation
+-- und [E]-Bedienung. Wer öffnen darf, entscheidet unser Hook „doorAuthorization“ (Türnamen „ds_werkstatt:<id>:<key>“).
 ---------------------------------------------------------------------------
 
 local tore = {}
 do
     local ok, t = pcall(json.decode, GetResourceKvpString('werkstatt_tore') or '')
     if ok and type(t) == 'table' then tore = t end
-    GlobalState.ds_werkstatt_tore = tore
 end
 local function toreSpeichern()
     SetResourceKvp('werkstatt_tore', json.encode(tore))
     GlobalState.ds_werkstatt_tore = tore
 end
+local function doorlock() return GetResourceState('ox_doorlock') == 'started' and exports.ox_doorlock or nil end
 
 ---Tore einrichten: Team, Werkstattleitung der Stadt (Staatswerkstatt) oder Betreiber-Firma mit „Betriebe übernehmen“
 darfTore = function(src, w)
@@ -806,6 +807,66 @@ darfTore = function(src, w)
     return p ~= nil and p.PlayerData.job.name == Config.Job and p.PlayerData.job.isboss == true and Betreiber.dienst(src) == nil
 end
 
+---Öffnen/schließen: Personal genau dieser Werkstatt im Dienst (Firmenwerkstatt: nur deren Personal) – oder wer die Tore einrichtet
+local function darfSchalten(src, w)
+    return w ~= nil and ((isMechanic(src) and Betreiber.darf(src, w)) or darfTore(src, w))
+end
+
+---Tür in ox_doorlock anlegen, falls es sie (noch) nicht gibt; Automatik = Rolltor öffnet beim Aufschließen selbst
+local function torTuer(wid, t)
+    local dl = doorlock()
+    if not dl then return end
+    if t.doorId and dl:getDoor(t.doorId) then return end
+    t.key = t.key or ('%x%x'):format(os.time(), math.random(0, 0xffff))
+    local ok, id = pcall(function()
+        return dl:createDoor({ name = ('ds_werkstatt:%s:%s'):format(wid, t.key), model = t.model, coords = vec3(t.x, t.y, t.z), heading = t.h or 0.0,
+            state = t.zu == false and 0 or 1, maxDistance = 5.0, auto = not t.halten or nil, holdOpen = t.halten or nil })
+    end)
+    if ok and id then t.doorId = id else print(('[ds_mechaniker] Tor %s konnte in ox_doorlock nicht angelegt werden: %s'):format(t.key, tostring(id))) end
+end
+
+local function alleTueren()
+    local neu = false
+    for wid, l in pairs(tore) do
+        for _, t in ipairs(l) do
+            local vorher = t.doorId
+            torTuer(wid, t)
+            if t.doorId ~= vorher then neu = true end
+        end
+    end
+    if neu then toreSpeichern() else GlobalState.ds_werkstatt_tore = tore end
+end
+
+local hookId
+local function hookSetzen()
+    local dl = doorlock()
+    if not dl then return end
+    if hookId then pcall(function() dl:removeResourceHook(hookId) end) end
+    hookId = dl:registerHook('doorAuthorization', function(payload)
+        local wid = payload.door and payload.door.name and payload.door.name:match('^ds_werkstatt:([^:]+):')
+        if not wid then return end
+        return darfSchalten(payload.source, werkstattDef(wid))
+    end, { nameFilter = '^ds_werkstatt:' })
+end
+
+AddEventHandler('ox_doorlock:loaded', function() hookSetzen() alleTueren() end)
+AddEventHandler('onResourceStart', function(res) if res == 'ox_doorlock' then SetTimeout(3000, function() hookSetzen() alleTueren() end) end end)
+CreateThread(function()
+    while GetResourceState('ox_doorlock') ~= 'started' do Wait(1000) end
+    Wait(3000)
+    hookSetzen()
+    alleTueren()
+end)
+
+-- Zustand mitschreiben (Menü/Anzeige), wenn jemand über ox_doorlock auf- oder abschließt
+AddEventHandler('ox_doorlock:stateChanged', function(_, doorId, gesperrt)
+    for _, l in pairs(tore) do
+        for _, t in ipairs(l) do
+            if t.doorId == doorId then t.zu = gesperrt == true toreSpeichern() return end
+        end
+    end
+end)
+
 local function zahl(v) v = tonumber(v) return v and v == v and v ~= math.huge and v ~= -math.huge and v or nil end
 
 lib.callback.register('ds_mechaniker:server:toreDarf', function(src, id)
@@ -816,6 +877,7 @@ lib.callback.register('ds_mechaniker:server:torEintragen', function(src, id, d)
     local w = werkstattDef(id)
     if not darfTore(src, w) then return false, 'Tore richtet die Werkstattleitung bzw. der Betreiber ein.' end
     if not Config.Bereit(w) then return false, 'Die Werkstatt ist noch nicht eingerichtet (/werkstattpunkt).' end
+    if not doorlock() then return false, 'ox_doorlock läuft nicht.' end
     if type(d) ~= 'table' then return false, 'Ungültige Auswahl.' end
     local model, x, y, z = math.floor(zahl(d.model) or 0), zahl(d.x), zahl(d.y), zahl(d.z)
     if model == 0 or not x or not y or not z then return false, 'Kein Tor erkannt.' end
@@ -832,10 +894,13 @@ lib.callback.register('ds_mechaniker:server:torEintragen', function(src, id, d)
     tore[w.id] = tore[w.id] or {}
     if #tore[w.id] >= Config.Tore.max then return false, ('Höchstens %d Tore je Werkstatt.'):format(Config.Tore.max) end
     local r = function(v) return math.floor(v * 100 + 0.5) / 100 end
-    tore[w.id][#tore[w.id] + 1] = { model = model, x = r(x), y = r(y), z = r(z), zu = true }
+    local t = { model = model, x = r(x), y = r(y), z = r(z), h = zahl(d.h) or 0.0, zu = true }
+    torTuer(w.id, t)
+    if not t.doorId then return false, 'Das Tor konnte nicht angelegt werden (ox_doorlock).' end
+    tore[w.id][#tore[w.id] + 1] = t
     toreSpeichern()
-    log(('%s trägt ein Tor bei %s ein'):format(charName(src), w.label), { source = src })
-    return true, 'Tor eingetragen und abgeschlossen. Öffnen können Mechaniker dieser Werkstatt im Dienst.'
+    log(('%s trägt ein Tor bei %s ein (ox_doorlock #%d)'):format(charName(src), w.label, t.doorId), { source = src })
+    return true, 'Tor eingetragen und abgeschlossen. Öffnen: [E] am Tor oder [Pos1] – Mechaniker dieser Werkstatt im Dienst.'
 end)
 
 lib.callback.register('ds_mechaniker:server:torAendern', function(src, id, i, aktion)
@@ -844,36 +909,38 @@ lib.callback.register('ds_mechaniker:server:torAendern', function(src, id, i, ak
     local l = tore[w.id] or {}
     local t = l[tonumber(i) or 0]
     if not t then return false, 'Tor nicht gefunden.' end
+    local dl = doorlock()
     if aktion == 'entfernen' then
+        if dl and t.doorId and dl:getDoor(t.doorId) then pcall(function() dl:removeDoor(t.doorId) end) end
         table.remove(l, tonumber(i))
         if #l == 0 then tore[w.id] = nil end
         toreSpeichern()
         return true, 'Tor ausgetragen – es ist wieder ein normales Tor.'
     elseif aktion == 'modus' then
         t.halten = not t.halten or nil
+        if dl and t.doorId then pcall(function() dl:editDoor(t.doorId, { auto = not t.halten or '', holdOpen = t.halten or '' }) end) end
         toreSpeichern()
-        return true, t.halten and 'Modus: Offen halten – aufgeschlossen fährt das Tor ganz auf.' or 'Modus: Automatik – aufgeschlossen öffnet das Tor bei Annäherung.'
-    elseif aktion == 'umkehren' then
-        t.umgekehrt = not t.umgekehrt or nil
-        toreSpeichern()
-        return true, t.umgekehrt and 'Richtung umgekehrt – prüfe: „abgeschlossen“ muss physisch zu sein.' or 'Richtung wieder normal.'
+        return true, t.halten and 'Modus: Offen halten – aufgeschlossen bleibt das Tor offen.' or 'Modus: Automatik – aufgeschlossen öffnet das Tor selbst (Rolltor).'
     end
     return false
 end)
 
+---Fernbedienung [Pos1] und Menü: auf-/abschließen über ox_doorlock
 lib.callback.register('ds_mechaniker:server:torSchalten', function(src, id, i)
     local w = werkstattDef(id)
     if not w or not Config.Bereit(w) then return false end
     local t = (tore[w.id] or {})[tonumber(i) or 0]
-    if not t then return false end
-    -- Personal genau dieser Werkstatt im Dienst (Firmenwerkstatt: nur deren Personal) – oder wer die Tore einrichtet
-    if not ((isMechanic(src) and Betreiber.darf(src, w)) or darfTore(src, w)) then
-        return false, 'Nur das Personal dieser Werkstatt im Dienst.'
-    end
+    local dl = doorlock()
+    if not t or not dl or not t.doorId then return false, 'Tor nicht verfügbar.' end
+    if not darfSchalten(src, w) then return false, 'Nur das Personal dieser Werkstatt im Dienst.' end
     if #(pedCoords(src) - vec3(t.x, t.y, t.z)) > Config.Tore.reichweite then return false, 'Zu weit entfernt.' end
-    t.zu = not t.zu
+    local tuer = dl:getDoor(t.doorId)
+    if not tuer then return false, 'Tor nicht verfügbar.' end
+    local zu = tuer.state ~= 1
+    dl:setDoorState(t.doorId, zu and 1 or 0)
+    t.zu = zu
     toreSpeichern()
-    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or (t.halten and 'Tor geöffnet.' or 'Tor aufgeschlossen – öffnet bei Annäherung.')
+    return true, zu and 'Tor geschlossen und abgeschlossen.' or 'Tor geöffnet.'
 end)
 
 ---------------------------------------------------------------------------

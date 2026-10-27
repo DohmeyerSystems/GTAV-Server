@@ -154,8 +154,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | Taste | Funktion | Quelle |
 |---|---|---|
 | **Pos1** | Grundstückstor öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug) | ds_immobilien |
-| **Pos1** (Mechaniker im Dienst) | Werkstatttor öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug) – nur Tore der eigenen Werkstatt | ds_mechaniker |
-| **Pos1** (Firmenmitglied) | Tor der eigenen Gewerbefläche öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug) | ds_firmen |
+| **Pos1** (Mechaniker im Dienst) | Werkstatttor öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug) – nur Tore der eigenen Werkstatt; am Tor selbst [E] (ox_doorlock) | ds_mechaniker |
+| **Pos1** (Firmenmitglied) | Tor der eigenen Gewerbefläche öffnen/schließen (Fernbedienung, 25 m, auch im Fahrzeug); am Tor selbst [E] (ox_doorlock) | ds_firmen |
 | `/firmentore` | Tore der nächsten eigenen Gewerbefläche eintragen, umkehren, austragen (Recht „Filialen kaufen und zurückgeben“; Team auch über `/firmenadmin` → Standort → Tore) | ds_firmen |
 | `/firmenflaeche` | In einer übernommenen Werkstatt: Werkstatt-Menü (Stempeluhr, Lager, Spind, Fahrzeuge, Tuning-Platz, Büro-PC der Firma setzen/verschieben; Stempeluhr zeigen; Leistungen; Tore). Sonst: eigene Gewerbefläche einrichten: Theke, Lager, Büro-PC, Arbeitsplatz, Parkplatz verschieben (höchstens 30 m, alle Punkte max. 80 m auseinander) und Tore – Recht „Filialen kaufen und zurückgeben“ | ds_firmen |
 | **E** / **Rücktaste** / **Enter** / **X** | Grenze ziehen (Makler): Ecke setzen / letzte weg / speichern / abbrechen | ds_immobilien |

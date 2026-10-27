@@ -26,6 +26,8 @@ pruefe(Tore.eintragen(42, s, tor) == false, 'Mitarbeiter ohne standorte.verwalte
 pruefe(Tore.eintragen(43, s, tor) == false, 'Fremder darf kein Tor eintragen')
 local a, am = Tore.eintragen(41, s, tor)
 pruefe(a and #s.tore == 1 and s.tore[1].zu == true, 'Inhaber trägt Tor ein (abgeschlossen): ' .. tostring(am))
+pruefe(s.tore[1].doorId and TUEREN[s.tore[1].doorId] and TUEREN[s.tore[1].doorId].state == 1 and TUEREN[s.tore[1].doorId].auto == true
+    and TUEREN[s.tore[1].doorId].name:find('^ds_firma:951:'), 'Tor als ox_doorlock-Tür angelegt (abgeschlossen, Automatik)')
 pruefe(Tore.eintragen(41, s, tor) == false, 'gleiches Tor nicht doppelt')
 pruefe(Tore.eintragen(41, s, { model = 1, x = 600, y = 8, z = 0 }) == false, 'Tor zu weit von der Fläche abgelehnt')
 pruefe(Tore.eintragen(41, s, { model = 1, x = 540, y = 8, z = 0 }) == false, 'Spieler zu weit vom Tor abgelehnt')
@@ -37,14 +39,21 @@ pruefe(Tore.eintragen(60, s, { model = 777, x = 503, y = 2, z = 0 }), 'Team darf
 -- Schalten
 pruefe(Tore.schalten(43, s, 1) == false and s.tore[1].zu == true, 'Fremder kann nicht öffnen')
 local sOk = Tore.schalten(42, s, 1)
-pruefe(sOk and s.tore[1].zu == false, 'Mitarbeiter öffnet das Tor')
+pruefe(sOk and s.tore[1].zu == false and TUEREN[s.tore[1].doorId].state == 0, 'Mitarbeiter öffnet das Tor (ox_doorlock)')
 POS[42] = vec3(560, 6, 0)
 pruefe(Tore.schalten(42, s, 1) == false and s.tore[1].zu == false, 'außer Reichweite nicht schaltbar')
 
 -- Ändern
-pruefe(Tore.aendern(42, s, 1, 'umkehren') == false, 'Mitarbeiter darf nicht umkehren')
-pruefe(Tore.aendern(41, s, 1, 'umkehren') and s.tore[1].umgekehrt == true, 'Inhaber kehrt Richtung um')
-pruefe(Tore.aendern(41, s, 2, 'entfernen') and #s.tore == 1, 'Tor ausgetragen')
+pruefe(Tore.aendern(42, s, 1, 'modus') == false, 'Mitarbeiter darf den Modus nicht ändern')
+pruefe(Tore.aendern(41, s, 1, 'modus') and s.tore[1].halten == true and TUEREN[s.tore[1].doorId].holdOpen == true and TUEREN[s.tore[1].doorId].auto == nil, 'Modus „Offen halten“ an ox_doorlock')
+local zweiteTuer = s.tore[2].doorId
+pruefe(Tore.aendern(41, s, 2, 'entfernen') and #s.tore == 1 and TUEREN[zweiteTuer] == nil, 'Tor ausgetragen (ox_doorlock-Tür gelöscht)')
+-- Hook: ox_doorlock fragt uns, wer öffnen darf
+Tore.bereit()
+if TUER_HOOK then
+    pruefe(TUER_HOOK({ source = 42, door = { name = TUEREN[s.tore[1].doorId].name } }) == true and TUER_HOOK({ source = 43, door = { name = TUEREN[s.tore[1].doorId].name } }) == false,
+        'Hook: Mitarbeiter darf, Fremder nicht')
+end
 pruefe(F.oeffentlich(s).tore == s.tore, 'Tore gehen an die Clients (öffentliche Daten)')
 
 -- Punkte verschieben (/firmenflaeche)
