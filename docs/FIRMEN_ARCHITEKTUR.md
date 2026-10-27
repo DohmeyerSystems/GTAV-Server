@@ -1,0 +1,301 @@
+# Firmen 2.0 – Zielarchitektur (Phase 2)
+
+Grundlage: Bestandsaufnahme Phase 1 und die Entscheidungen vom 26.10.2026. Dieses Dokument ist der verbindliche Bauplan. Abweichungen werden hier nachgetragen.
+
+## 0. Entscheidungen
+
+| # | Frage | Entscheidung | Folge |
+|---|---|---|---|
+| 1 | Jobs vs. Spielerfirmen | **Einzelne Job-Betriebe sind übernehmbar** | Betreiber-Adapter (Abschnitt 9) |
+| 2 | Gründung ohne Gewerbefläche | **Erlaubt** | Firmensitz kann Standort, Immobilie oder „ohne“ sein (Abschnitt 3) |
+| 3 | Mehrere Firmen pro Charakter | **Ja** | n:m-Mitgliedschaft, Firmenwechsler in der UI, Dienst immer nur in einer Firma |
+| 4 | NPC-Aufträge | **Ja, mit Obergrenze** | Nachfrage-Topf mit Wochenlimit (Abschnitt 8) |
+| 5 | Firmennamen | **Automatische Sperrliste** | Normalisierung + Sperrwörter + Eindeutigkeit |
+| 6 | Kredite / Anteile | **Kredite bei der Bank für Spieler und Firmen, Anteile handelbar** | Kreditmodul, Anteilsregister (Abschnitt 10) |
+| 7 | Zugang | **Büro-PC = alles, Tablet = Teilfunktionen** | Eine Oberfläche mit zwei Modi (Abschnitt 6) |
+| 8 | QBCore-Kompatibilität | **Weglassen** | Nur QBox-Aufrufe, gekapselt in `server/framework.lua` |
+| 9 | Neustart/Backup | **Erlaubt** | Migrationen beim Start, vorher `scripts/backup-db.sh` |
+| 10 | Roadmap | **Wie vorgeschlagen** | Phase 3 → 9 |
+
+## 1. Grundprinzipien
+
+1. **Eine Wahrheit je Wert.** Kontostand: Renewed-Banking. Warenbestand: ox_inventory. Mitgliedschaft und Rollen: `ds_firmen`-Tabellen. Journale (Buchungen, Lager) sind Begleitbücher für Nachvollziehbarkeit und Statistik, niemals eine zweite Bilanz.
+2. **Der Server entscheidet.** Jeder NUI-Callback geht an *einen* Server-Endpunkt `ds_firmen:server:api` mit `{ aktion, firma, daten, schluessel }`. Dort laufen Rechteprüfung, Validierung, Ausführung und Audit. Der Client bekommt nur den bestätigten Zustand zurück.
+3. **Kein Hart-Löschen.** Firmen, Mitglieder und Belege bekommen einen Status. „Aufgelöst“ bleibt als Historie erhalten.
+4. **Branchen sind Daten plus optionale Module.** Der Core kennt keine Branche beim Namen.
+5. **Rückwärtskompatibel.** `exports.ds_firmen:GetFirma(src)` liefert weiter `{ id, name, typ, inhaber, dienst }` (Hauptfirma). Die Website-View `v_web_firmen` bleibt lauffähig (Spalten `name`, `typ`, `standort`, `offen` bleiben).
+
+## 2. Modulstruktur
+
+```
+ds_firmen/
+├── fxmanifest.lua
+├── config/
+│   ├── shared.lua        Allgemeines (heute config.lua: Steuer, Lohnintervall, Lager-Größen …)
+│   ├── rechte.lua        Rechtekatalog + Rollen-Vorlagen
+│   ├── finanzen.lua      Kredite, Zinsen, Limits, NPC-Topf
+│   ├── namen.lua         Sperrliste
+│   └── branchen/*.lua    eine Datei je Branche (Abschnitt 7)
+├── shared/
+│   ├── validierung.lua   Betrag, Menge, Name, Text, Status-Übergang (auch für Tests)
+│   └── status.lua        Statusmaschinen (Auftrag, Angebot, Rechnung, Kredit)
+├── server/
+│   ├── framework.lua     QBox-Kapsel: Spieler, citizenid, Name, Geld, Jobs
+│   ├── db.lua            Migrationen, Schema-Version
+│   ├── audit.lua         Audit.log(firma, akteur, aktion, details)
+│   ├── rechte.lua        Rechte.darf(src, firma, recht) / Rechte.pruefen(...) → Fehlercode
+│   ├── kern.lua          Firma laden/anlegen/Status, Gründung, Profil, Sitz
+│   ├── personal.lua      Mitglieder, Rollen, Abteilungen, Lohn, Bewerbungen, Dienst
+│   ├── finanzen.lua      Finanzen.buchen (einziger Geldweg), Journal, Abgleich, Ausgabenlimits
+│   ├── belege.lua        Angebote, Rechnungen (über ds_billing), Zahlungseingang
+│   ├── auftraege.lua     Aufträge + Statusmaschine + Zuweisung
+│   ├── kontakte.lua      Kunden und Lieferanten (Person oder Firma)
+│   ├── lager.lua         Stashes, Artikelstamm, Lagerjournal, Mindestbestand, Reservierung
+│   ├── einkauf.lua       Großhandel (NPC) + Bestellungen bei anderen Firmen
+│   ├── produktion.lua    Rezepte, Arbeitsaufträge (heutige Herstellung)
+│   ├── standorte.lua     Standorte/Filialen, Punkte, Pacht, Business-Center
+│   ├── fuhrpark.lua      Firmenfahrzeuge (qbx_vehicles, ds_vehiclekeys)
+│   ├── kredite.lua       Kredite (Spieler + Firma), Raten, Verzug
+│   ├── anteile.lua       Anteilsregister, Handel, Ausschüttung
+│   ├── npc.lua           NPC-Nachfrage mit Obergrenze
+│   ├── betreiber.lua     Übernahme von Job-Betrieben (Abschnitt 9)
+│   ├── branchen.lua      Registry
+│   ├── branchen/*.lua    Zusatzprozesse je Branche
+│   ├── api.lua           NUI-Endpunkt, Rate-Limit, Idempotenz, Fehlercodes
+│   └── main.lua          Start, Exports, Kompatibilität
+├── client/  main.lua (Punkte, Blips), nui.lua (Büro-PC/Tablet), interaktion.lua
+├── html/    index.html, css/, js/ (Vanilla, Design System „GTAV Server UI“)
+└── tests/   lupa-Tests für shared/* und reine Server-Logik
+```
+
+**Abhängigkeitsrichtung** (keine Zyklen): `framework → db → audit → rechte → kern → (personal, finanzen, lager, kontakte, standorte) → (belege, auftraege, einkauf, produktion, fuhrpark, kredite, anteile, npc, betreiber) → branchen → api`. Die Module teilen sich eine globale Tabelle `Firmen` je Modul (`Firmen.Finanzen`, `Firmen.Lager` …). Fremdzugriff nur über diese Funktionen, nie direkt auf Tabellen anderer Module.
+
+## 3. Firma, Sitz, Mitgliedschaft
+
+- **Firma** (`ds_firmen`): Name, Branche, Rechtsform (Einzelunternehmen / GmbH-ähnlich mit Anteilen), Status (`aktiv`, `gesperrt`, `insolvent`, `aufgeloest`), Sitzart (`standort`, `immobilie`, `keiner`), Profil (Beschreibung, Farbe, Logo-Icon, Öffnungszeiten).
+- **Sitz:**
+  - `standort`: eine Gewerbefläche aus `ds_firmen_standorte` (wie heute; Läden, Gastro, Werkstätten).
+  - `immobilie`: eine eigene oder gemietete Immobilie aus `ds_immobilien`. Der Büro-PC wird dort vom Inhaber aufgestellt (Punkt in der Immobilie).
+  - `keiner`: Die Firma nutzt das **Business-Center** im Gewerbeamt: einen öffentlichen Büro-PC mit vollem Zugriff, Gebühr je Nutzung. Lager gibt es dann nur als gemietete Lagerbox (Standort-Typ `lagerhalle`).
+- **Filialen:** weitere Standorte pro Firma (`ds_firmen_standorte.firma`). Die Anzahl ist je Branche begrenzt.
+- **Mitgliedschaft:** n:m. Ein Charakter kann in mehreren Firmen sein (`Config.MaxMitgliedschaften`, z. B. 3). **Dienst immer nur in einer Firma gleichzeitig.**
+- **Eigentum:** Bei Einzelunternehmen ist der Inhaber Eigentümer. Bei Anteilsgesellschaften gibt es ein Anteilsregister; die **Geschäftsführung** ist eine Rolle (vom Mehrheitseigner ernannt). „Inhaber“ ist dann der Mehrheitseigner.
+
+### Gründung (Assistent, nur Büro-PC im Business-Center oder Gewerbeamt)
+
+1. Branche → 2. Geschäftsmodell (Variante der Branche) → 3. Name (Live-Prüfung) → 4. Beschreibung → 5. Farbe/Icon → 6. Rechtsform (Einzel / Anteile mit Startverteilung) → 7. Sitz (Standort kaufen/mieten, Immobilie wählen, oder ohne) → 8. Voraussetzungen (Lizenzen aus `ds_dokumente`, Mindestkapital) → 9. Kostenübersicht → 10. Bestätigen.
+
+**Ablauf serverseitig (Rückrollen-sicher):**
+1. Alles prüfen (Name frei und nicht gesperrt, Limits, Lizenzen, Standort frei).
+2. Standort/Name reservieren (Zeile mit Status `gruendung` anlegen; UNIQUE auf Normalname).
+3. Geld abziehen (Spieler).
+4. Firma aktivieren, Konto anlegen, Stashes registrieren, Startkapital aufs Firmenkonto.
+5. Schlägt 4 fehl, wird das Geld erstattet und die Reservierung gelöscht. Beides landet im Audit-Log.
+
+### Namensprüfung
+
+Normalisieren: Kleinbuchstaben, Umlaute → ae/oe/ue, Leetspeak (0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a, $→s), alles außer a–z0–9 entfernen. Danach:
+- Sperrwörter (`config/namen.lua`, auch als Teilwort) → abgelehnt.
+- Geschützte Namen (Behörden, `LSPD`, `Staat`, bestehende Job-Betriebe) → abgelehnt.
+- `ds_firmen.name_norm` UNIQUE → keine Doppelten, auch nicht „Burger Shot“ vs. „burgershot“.
+
+## 4. Rechte und Rollen
+
+**Rechtekatalog** (serverseitig, granular; `config/rechte.lua`):
+
+| Gruppe | Rechte |
+|---|---|
+| Firma | `firma.ansehen`, `firma.profil`, `firma.einstellungen`, `firma.oeffnen` |
+| Personal | `personal.ansehen`, `personal.einstellen`, `personal.entlassen`, `personal.rollen`, `personal.lohn`, `personal.bewerbungen`, `personal.dienstplan` |
+| Finanzen | `finanzen.ansehen`, `finanzen.einzahlen`, `finanzen.auszahlen`, `finanzen.ueberweisen`, `finanzen.freigeben`, `finanzen.kredite` |
+| Verkauf | `kasse.kassieren`, `preise.setzen`, `kunden.verwalten`, `angebote.erstellen`, `angebote.freigeben`, `rechnungen.erstellen`, `rechnungen.stornieren` |
+| Aufträge | `auftraege.ansehen`, `auftraege.erstellen`, `auftraege.zuweisen`, `auftraege.bearbeiten`, `auftraege.abschliessen` |
+| Lager | `lager.ansehen`, `lager.entnehmen`, `lager.verwalten`, `lager.inventur`, `einkauf.bestellen`, `produktion.herstellen` |
+| Betrieb | `standorte.verwalten`, `fuhrpark.nutzen`, `fuhrpark.verwalten`, `vertraege.verwalten`, `marketing.verwalten` |
+| Eigentum | `anteile.verwalten` (nur Eigentümer) |
+
+- **Rollen** gehören zur Firma (Tabelle `ds_firmen_rollen`): Name, Rang (Reihenfolge), Lohn, Rechte-Set, optional Ausgabenlimit pro Tag.
+- **Vorlagen** je Branche (Geschäftsführung, Personal, Buchhaltung, Einkauf, Lager, Verkauf, Mitarbeiter, Azubi) werden bei der Gründung kopiert und sind danach frei änderbar.
+- **Regeln:** Niemand vergibt Rechte, die er selbst nicht hat. Niemand bearbeitet Rollen mit gleichem oder höherem Rang als der eigenen. Inhaber und Geschäftsführung haben immer alles.
+- **Migration:** Die 7 heutigen Rechte werden abgebildet: `kasse` → `kasse.kassieren`, `lager` → `lager.*`, `produktion` → `produktion.herstellen`, `einkauf` → `einkauf.bestellen`, `preise` → `preise.setzen` + `firma.oeffnen`, `personal` → `personal.einstellen/entlassen/ansehen`, `finanzen` → `finanzen.*`.
+- **Prüfung:** Jede API-Aktion deklariert ihr Recht in einer Tabelle (`api.lua`). Fehlt die Deklaration, wird die Aktion abgelehnt (Default-Deny).
+
+## 5. Finanzen
+
+### Einziger Geldweg: `Finanzen.buchen`
+
+```lua
+Finanzen.buchen({
+    firma = 12, art = 'ausgabe' | 'einnahme' | 'umbuchung',
+    betrag = 1500,                         -- nur serverseitig berechnet
+    gegen = { typ = 'spieler'|'firma'|'staat'|'npc', id = ... },
+    kategorie = 'lohn'|'einkauf'|'verkauf'|'pacht'|'steuer'|'kredit'|'ueberweisung'|...,
+    zweck = 'Lohn Max Muster', beleg = 'RE-12-0042', schluessel = 'lohn:12:abc:2026-10-26T14:10'
+})
+```
+
+1. `INSERT` ins Journal mit `schluessel` (UNIQUE). Doppelt → sofort „schon gebucht“ zurück, ohne Geldbewegung.
+2. Geld in Renewed-Banking bewegen. `removeAccountMoney` prüft das Guthaben und zieht in einem Schritt ab; Lua läuft hier ohne Unterbrechung.
+3. Bei Firma↔Firma: erst abbuchen, dann gutschreiben; scheitert das Gutschreiben, wird zurückgebucht (Journal `storno`).
+4. Bei Fehler: Journal-Status `fehlgeschlagen`.
+5. Zusätzlich `handleTransaction`, damit die Bank-App den Vorgang zeigt.
+
+**Restrisiko** (dokumentiert): Renewed schreibt Kontostände verzögert in die DB. Ein Serverabsturz genau in diesem Fenster kann Journal und Konto auseinanderlaufen lassen. Gegenmittel: der Team-Befehl `/firmenabgleich <id>` (Journal-Summe vs. Kontostand) plus Audit.
+
+- **Ausgabenlimits:** pro Rolle und Tag; darüber muss jemand mit `finanzen.freigeben` freigeben (Freigabe-Queue).
+- **Kennzahlen** kommen ausschließlich aus dem Journal: Einnahmen/Ausgaben je Kategorie und Woche, GuV, Liquidität (Kontostand + offene Forderungen − offene Verbindlichkeiten). Prognosen werden als solche gekennzeichnet.
+- **Bestehende Geldflüsse** (Lohn, Pacht, Großhandel, Verkauf, Umsatzsteuer) werden auf `Finanzen.buchen` umgestellt. Die Beträge bleiben gleich.
+
+## 6. Oberfläche: Büro-PC und Tablet
+
+**Eine NUI, zwei Modi** (Design System, Rahmen wie Dienst- und Crew-Tablet; Büro-PC als Monitor-Rahmen):
+
+| Bereich | Büro-PC | Tablet |
+|---|---|---|
+| Dashboard (Kennzahlen, Aufgaben, Warnungen) | ✓ | ✓ (gekürzt) |
+| Aufträge | ✓ alles | ✓ eigene ansehen/bearbeiten, Status setzen |
+| Kasse / Rechnung an Kunden vor Ort | ✓ | ✓ |
+| Dienst an/aus, Dienstplan ansehen | ✓ | ✓ |
+| Lager ansehen | ✓ | ✓ (nur Bestand) |
+| Personal, Rollen, Abteilungen | ✓ | – |
+| Finanzen, Buchhaltung, Kredite | ✓ | – (nur Kontostand, mit Recht) |
+| Angebote, Kunden, Lieferanten, Verträge | ✓ | – |
+| Einkauf, Produktion, Standorte, Fuhrpark | ✓ | – |
+| Profil, Marketing, Anteile, Einstellungen | ✓ | – |
+
+- **Büro-PC:** Punkt `buero` am Standort, PC in der eigenen Immobilie oder Business-Center im Gewerbeamt.
+- **Tablet:** kein neues Item, sondern ein **Modul „Firma“ im vorhandenen Dienst-Tablet (F4)**. Es erscheint für alle mit Firmenmitgliedschaft. Wer mehrere Firmen hat, wählt im Kopf um.
+- **Server erzwingt den Modus:** Bereiche nur für den Büro-PC werden serverseitig abgelehnt, wenn der Spieler nicht an einem Büro-PC steht (der Modus ist an die Sitzung und die Position gebunden, nicht an ein Client-Flag).
+- **Navigation** (nach Recht und Branche gefiltert): Dashboard · Aufträge · Kunden · Angebote & Rechnungen · Lager · Einkauf · Produktion · Personal · Rollen · Finanzen · Kredite · Fuhrpark · Standorte · Verträge · Marketing · Anteile · Profil · Einstellungen.
+- **API:** Eine Anfrage hat die Form `{ aktion, firma, daten, schluessel }`, die Antwort `{ ok, daten }` oder `{ ok = false, fehler = 'KEIN_RECHT' | 'UNGUELTIG' | 'NICHT_GEFUNDEN' | 'ZU_SCHNELL' | 'KONTO_LEER' | 'KONFLIKT' | 'NUR_BUERO' }`. Listen werden immer seitenweise geladen (max. 50).
+- **Ratenlimit:** pro Spieler; Geld- und Lageraktionen strenger.
+
+## 7. Branchen-Registry
+
+```lua
+-- config/branchen/restaurant.lua
+return {
+    key = 'restaurant', label = 'Restaurant', gruppe = 'Gastronomie & Handel',
+    sitz = { 'standort' },                    -- erlaubte Sitzarten
+    standortTypen = { 'gastro' },
+    gruendung = { kosten = 2500, mindestkapital = 10000, lizenzen = { 'gaststaette' } },
+    limits = { mitarbeiter = 20, filialen = 2 },
+    rollen = 'gastro',                         -- Rollen-Vorlage
+    module = { 'verkauf', 'produktion', 'auftraege', 'lager', 'einkauf' },
+    katalog = 'gastro', rezepte = 'gastro',
+    auftragsarten = { 'bestellung', 'catering' },
+    npc = { 'catering' },                       -- erlaubte NPC-Auftragsarten
+    navigation = { 'speisekarte' },             -- Zusatzbereiche aus server/branchen/gastro.lua
+}
+```
+
+- `Branchen.registrieren(def)` prüft die Definition. Eine neue Branche = neue Datei, optional mit einem Modul `server/branchen/<key>.lua`, das Hooks registriert: `beiAuftrag(status)`, `aktionen = { ... }` mit eigenem Rechtebedarf, `npcAuftrag()`.
+- **Core-Module schalten sich über `module` ein** (z. B. Lieferung, Fuhrpark). Der Core prüft nur Flags, nie Branchen-Namen.
+- **Die heutigen 9 Typen** werden zu Branchen-Definitionen. Bestehende Firmen behalten ihren `typ` als Branche.
+
+## 8. Aufträge, Angebote, Rechnungen, NPC-Nachfrage
+
+**Auftrags-Statusmaschine** (`shared/status.lua`, serverseitig erzwungen):
+
+```
+entwurf → angebot → angenommen → offen → in_arbeit ⇄ wartet_material
+                                          ↘ wartet_freigabe
+in_arbeit → abnahme → abgeschlossen → abgerechnet → bezahlt
+jeder Zustand vor „abgerechnet“ → storniert
+```
+
+Jeder Übergang hat Bedingungen. Beispiele:
+- `abgeschlossen` setzt voraus, dass alle reservierten Materialien verbucht sind.
+- `abgerechnet` setzt eine erzeugte Rechnung voraus.
+- `bezahlt` setzt **nur der Zahlungseingang aus ds_billing**, nie ein Client.
+
+- **Angebote** haben Positionen (Artikel/Leistung, Menge, Einzelpreis, Rabatt). Die Summe rechnet der Server. Der Kunde nimmt per Zustimmungsdialog oder per Handy an.
+- **Rechnungen** laufen über **ds_billing**, erweitert um `firma`, `positionen` und `auftrag`. Bezahlen wie bisher (Handy/Tablet); das Geld geht auf `firma_<id>`. Das idempotente Zahlungsmuster von ds_billing bleibt.
+- **NPC-Nachfrage** (`npc.lua`): Branchen definieren NPC-Auftragsarten (Catering, Fracht, Reinigung, Reparatur-Abholung …). Obergrenzen:
+  - global pro Woche (`Config.NPC.wochenTopf`, z. B. 250.000 $),
+  - je Firma pro Tag (Anzahl und Betrag).
+
+  Die Bezahlung erfolgt erst nach nachweisbarer Erledigung im Spiel (Lieferpunkt erreicht, Ware übergeben). Der Topf wird wöchentlich zurückgesetzt, alles steht im Journal mit Kategorie `npc`.
+
+## 9. Übernehmbare Job-Betriebe (Betreiber-Adapter)
+
+Ziel: Einzelne bestehende Betriebe (zuerst **LS Customs Burton** und **LS Customs Sandy**, später Taxi und Abschleppdienst) können von einer Spielerfirma gekauft und betrieben werden. Die Fachlogik (ds_mechaniker) bleibt erhalten.
+
+- **Betrieb** = Paar aus Job und Standort-Kennung, z. B. `mechanic/burton`. Ohne Betreiber läuft er wie heute als Staatsbetrieb (Job-Konto `mechanic`).
+- **Mit Betreiber:**
+  1. **Geld:** ds_mechaniker fragt `exports.ds_firmen:BetriebsKonto('mechanic', werkstattId)` und bekommt `firma_<id>` statt `mechanic`. Das betrifft Teilebestellung, Großhandel und Rechnungen. Nötig ist dafür ein kleiner Umbau: Konto-Aufrufe in ds_mechaniker laufen über **eine** Hilfsfunktion statt `Config.Job`.
+  2. **Personal:** Firmenmitglieder mit Rollen-Flag `job = 'mechanic'` bekommen beim Dienstbeginn in dieser Firma den Qbox-Job `mechanic` (Grad aus der Rolle) als **Primärjob**, beim Dienstende den vorherigen zurück. Dafür wird `qbx:max_jobs_per_player` von 1 auf 3 erhöht, damit der eigene Hauptjob nicht verloren geht.
+  3. **Aufträge/Lager:** ds_mechaniker trennt bereits nach Werkstatt (`werkstatt`-Spalte, Lager je Werkstatt) – das bleibt.
+  4. **Karriere:** ds_karriere-Laufbahnen gelten weiter für den Staatsbetrieb. In übernommenen Betrieben bestimmt die Firma die Ränge.
+- **Kauf** am Gewerbeamt wie ein Standort (Preis je Betrieb in der Config). Rückgabe an die Stadt ist möglich, danach läuft der Betrieb wieder staatlich.
+- **Autohaus und Makler bleiben vorerst staatlich.** Sie sind Infrastruktur, und ihre Verkaufsprovisionen hängen an vielen Systemen. Später ist das als eigener Schritt möglich.
+
+## 10. Kredite und Anteile
+
+**Kredite** (Bank = Staatskasse als Kreditgeber, die Menge an Geld bleibt gleich):
+- Antrag am Bankschalter (ds_bank) für Spieler, für Firmen im Büro-PC. Betrag, Laufzeit (Wochen), Zweck.
+- Automatische Prüfung (Bonität aus Einkommen der letzten 4 Wochen laut Journal bzw. Bank, bestehende Kredite, Verzugshistorie). Über einem Grenzwert entscheidet ein Bankmitarbeiter bzw. das Team (Admin-Tablet).
+- Auszahlung aus der Staatskasse; Zins und Laufzeit aus `config/finanzen.lua`. Wöchentliche Rate automatisch vom Konto.
+- Bei Verzug: Mahnstufen (Mail), Verzugszins. Nach X Wochen Inkasso: Lohnpfändung bzw. Pfändung vom Firmenkonto; bei Firmen ist danach Insolvenz möglich.
+
+**Anteile:**
+- Firmen mit Rechtsform „Anteile“ haben 100 Anteile (Config). Das Register liegt in `ds_firmen_anteile`.
+- Handel per Angebot zwischen zwei Spielern (Zustimmung, Zahlung Käufer → Verkäufer, Umschreibung in **einem** Schritt, idempotent). Später ist ein Marktplatz möglich.
+- Ausschüttung (Dividende) beschließt die Geschäftsführung, verteilt anteilig, Journal-Kategorie `ausschuettung`.
+- Kontrolle: Der Mehrheitseigner ernennt die Geschäftsführung. Ein Eigentümerwechsel über 50 % wird im Audit-Log festgehalten.
+
+## 11. Datenmodell (Migrationen, nur hinzufügend)
+
+Runner: `server/db.lua` liest `ds_firmen_schema.version` und führt die fehlenden Schritte aus `server/migrationen.lua` der Reihe nach aus. Jeder Schritt ist eine Lua-Funktion mit `MySQL`-Aufrufen. DDL committet in MariaDB sofort; deshalb ist jeder Schritt einzeln wiederholbar geschrieben (`IF NOT EXISTS`, Spalte nur anlegen, wenn sie fehlt). Vor Schritt 1 erscheint in der Konsole ein Hinweis auf das Backup.
+
+| Nr. | Inhalt |
+|---|---|
+| 1 | `ds_firmen_schema`, `ds_firmen_audit` (id, firma, akteur, akteur_name, aktion, details JSON, zeit; Index firma+zeit) |
+| 2 | `ds_firmen` + `name_norm` (UNIQUE), `branche`, `rechtsform`, `status`, `sitz_art`, `sitz_ref`, `profil` JSON, `geaendert`; `typ` bleibt; `standort` wird nullable (Firma ohne Sitz), UNIQUE bleibt (mehrere NULL erlaubt) |
+| 3 | `ds_firmen_rollen` (id, firma, rang, name, lohn, rechte JSON, limit_tag, job, job_grad) + Übernahme aus `daten.raenge`; `ds_firmen_mitglieder` + `rolle_id`, `abteilung`, `lohn_individuell`, `status`, `seit` (alte Spalte `rang` bleibt) |
+| 4 | `ds_firmen_abteilungen`, `ds_firmen_bewerbungen` |
+| 5 | `ds_firmen_standorte` + `firma`, `art` (kauf/miete), `miete_bis`; Business-Center als Standort-Typ |
+| 6 | `ds_firmen_buchungen` (id, firma, art, betrag, kategorie, gegen_typ, gegen_id, zweck, beleg, schluessel UNIQUE, status, akteur, zeit; Index firma+zeit, firma+kategorie) |
+| 7 | `ds_firmen_kontakte` (Kunden/Lieferanten: typ person/firma, ref, name, notiz) |
+| 8 | `ds_firmen_angebote` + `_positionen`; `ds_firmen_auftraege` + `_verlauf` (Status, Zuweisung, Material-Reservierung JSON) |
+| 9 | `ds_rechnungen` (ds_billing) + `firma`, `positionen` JSON, `auftrag` – alles nullable |
+| 10 | `ds_firmen_artikel` (firma, item, ek, vk, mindestbestand, aktiv) + Übernahme aus `daten.preise`; `ds_firmen_lagerjournal` |
+| 11 | `ds_firmen_fahrzeuge` (vehicle_id, firma, zugewiesen_an) |
+| 12 | `ds_firmen_vertraege` (Firma↔Firma: Liefervertrag, Rahmenpreise, Laufzeit, Status) |
+| 13 | `ds_kredite` + `ds_kredit_raten` (Spieler und Firmen: schuldner_typ/-id) |
+| 14 | `ds_firmen_anteile` (firma, citizenid, anteile), `ds_firmen_anteil_handel` |
+| 15 | `ds_firmen_npc` (Topf/Woche, Vergaben) |
+| 16 | `ds_firmen_betriebe` (job, kennung, firma, preis) |
+
+`daten`-JSON und die alte Spalte `rang` bleiben bis nach Phase 9 als Sicherung erhalten. **Wiederherstellung:** DB-Backup einspielen und die alte `ds_firmen`-Version auschecken. Da nur hinzugefügt wird, läuft der alte Code auch auf dem neuen Schema.
+
+## 12. Sicherheit
+
+- Default-Deny-Rechtetabelle je API-Aktion. Firma-ID und Mitgliedschaft prüft jeder Aufruf neu, ohne Cache aus dem Client.
+- Alle Beträge, Preise und Summen berechnet der Server; vom Client kommen nur IDs und Mengen (geklemmt).
+- Idempotenz: `schluessel` bei allen Geld-, Lager- und Statusaktionen. Statuswechsel per `UPDATE … WHERE status = <erwartet>` (betroffene Zeilen = 1).
+- Lager: Entnahme nur über `ox_inventory:RemoveItem` mit Rückgabeprüfung, danach Journal. Der Bestand bleibt bei ox_inventory, es entstehen keine Schattenbestände.
+- Rate-Limits pro Spieler und Aktion, Audit für alle schreibenden Aktionen, für Team-Eingriffe zusätzlich `ds_logs`.
+- Positionsbindung: Büro-PC-Aktionen nur in der Nähe eines gültigen Büro-PCs der Firma (bzw. Business-Center).
+
+## 13. Performance
+
+- Firmen, Rollen und Mitglieder liegen im Speicher (wie heute) und werden bei Änderung gezielt aktualisiert.
+- Für die Mitgliedschaft gibt es einen Index `citizenid → {firmen}` statt einer Schleife über alle Firmen.
+- Journale und Listen werden nur seitenweise und indiziert gelesen. Dashboard-Kennzahlen werden pro Firma 60 s gecacht.
+- Hintergrundprozesse: ein Takt pro Minute für Lohn, Pacht, Kreditraten, NPC-Topf und abgelaufene Mieten (statt mehrerer Threads).
+
+## 14. Tests
+
+- **Automatisch (lupa, ohne Spiel):** Namensnormalisierung/Sperrliste, Statusmaschine (alle erlaubten und verbotenen Übergänge), Rechteprüfung (Rang, Rechtevergabe), `Finanzen.buchen` mit Bank-Attrappe (doppelter Schlüssel, leeres Konto, Firma↔Firma mit fehlschlagender Gutschrift), Kreditraten-Rechnung, Anteilsübertrag. Diese Tests liegen in `ds_firmen/tests/` und laufen mit `python3 tests/run.py`.
+- **Manuell (Testcheckliste, Abschnitt N):** Gründung (mit und ohne Sitz), Einstellen, Rechte, Angebot → Auftrag → Rechnung → Zahlung, Lagerentnahme gleichzeitig, Migration mit bestehenden Firmen, Resource-Neustart, Übernahme LS Customs.
+
+## 15. Umsetzungsreihenfolge (Phase 3 im Detail)
+
+1. `framework.lua`, `db.lua` + Migrationen 1–3, `audit.lua`, `rechte.lua` (neuer Katalog, Abbildung der alten Rechte)
+2. Aufteilen von `server/main.lua` in `kern`/`personal`/`lager`/`standorte`/`produktion`/`einkauf` **ohne Verhaltensänderung**, danach Vergleichstest der bisherigen Funktionen
+3. n:m-Mitgliedschaft + Firmenwechsler, Namensprüfung, Gründung mit Rückrollen
+4. NUI-Grundgerüst (Büro-PC + Tablet-Modul im Dienst-Tablet), Bereiche Dashboard/Personal/Rollen/Profil
+5. Gründungsassistent, Business-Center, Sitz „Immobilie“
+
+Erst danach folgt Phase 4 (Finanzen/Aufträge).
