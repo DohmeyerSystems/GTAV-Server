@@ -32,21 +32,42 @@ local function schliessen()
     animStop()
 end
 
+---Gehört der Spieler zu einer Spielerfirma (ds_firmen)? Dann gibt es das Firmen-Tablet
+local function firmenMitglied()
+    if GetResourceState('ds_firmen') ~= 'started' then return false end
+    local ok, m = pcall(function() return exports.ds_firmen:Meine() end)
+    return ok and m ~= nil and m.firmen ~= nil and #m.firmen > 0
+end
+
+local function firmaOeffnen() pcall(function() exports.ds_firmen:Oeffnen({}) end) end
+
 local function oeffnen()
-    if offen or not meinModul() or IsPauseMenuActive() or LocalPlayer.state.dead then return end
+    if offen or IsPauseMenuActive() or LocalPlayer.state.dead then return end
+    if not meinModul() then
+        -- Kein Job-Modul: Firmen-Tablet (ds_firmen, Teilfunktionen; volle Verwaltung am Büro-PC)
+        if firmenMitglied() then firmaOeffnen() end
+        return
+    end
     offen = true
     SetNuiFocus(true, true)
-    SendNUIMessage({ aktion = 'oeffnen' })
+    SendNUIMessage({ aktion = 'oeffnen', firma = firmenMitglied() })
     if not cache.vehicle then animStart() end
 end
 
 lib.addKeybind({
-    name = 'ds_diensttablet', description = 'Dienst-Tablet (Rettungsdienst, Taxi, Autohaus, Immobilien)', defaultKey = Config.Taste,
+    name = 'ds_diensttablet', description = 'Dienst-Tablet (Job-Module und Firmen-Tablet)', defaultKey = Config.Taste,
     onPressed = function() if offen then schliessen() else oeffnen() end end,
 })
 RegisterCommand('diensttablet', function() oeffnen() end, false)
 
 RegisterNUICallback('schliessen', function(_, cb) schliessen() cb(1) end)
+
+-- Wechsel zum Firmen-Tablet (Spielerfirma)
+RegisterNUICallback('firma', function(_, cb)
+    cb(1)
+    schliessen()
+    SetTimeout(150, firmaOeffnen)
+end)
 
 -- Server-Callbacks des Tablets (Whitelist)
 local ERLAUBT = {

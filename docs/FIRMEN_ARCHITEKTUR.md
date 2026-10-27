@@ -290,7 +290,9 @@ Runner: `server/db.lua` liest `ds_firmen_schema.version` und führt die fehlende
 - **Automatisch (lupa, ohne Spiel):** Namensnormalisierung/Sperrliste, Statusmaschine (alle erlaubten und verbotenen Übergänge), Rechteprüfung (Rang, Rechtevergabe), `Finanzen.buchen` mit Bank-Attrappe (doppelter Schlüssel, leeres Konto, Firma↔Firma mit fehlschlagender Gutschrift), Kreditraten-Rechnung, Anteilsübertrag. Diese Tests liegen in `ds_firmen/tests/` und laufen mit `python3 tests/run.py`.
 - **Manuell (Testcheckliste, Abschnitt N):** Gründung (mit und ohne Sitz), Einstellen, Rechte, Angebot → Auftrag → Rechnung → Zahlung, Lagerentnahme gleichzeitig, Migration mit bestehenden Firmen, Resource-Neustart, Übernahme LS Customs.
 
-## 15. Umsetzungsreihenfolge (Phase 3 im Detail)
+## 15. Umsetzungsreihenfolge (Phase 3 im Detail) – umgesetzt am 27.10.2026
+
+Stand: Schritte 1–5 umgesetzt (Migrationen 1–3, Module, n:m, Gründung mit Rückerstattung, NUI Büro-PC/Tablet, Assistent, Business-Center, Sitz Immobilie). Tests: `ds_firmen/tests/run.py` (67 Prüfungen). Abweichung: Preise/Großhandel öffnen vorerst noch die Kontextmenüs (Ablösung in Phase 4/5 mit Artikelstamm).
 
 1. `framework.lua`, `db.lua` + Migrationen 1–3, `audit.lua`, `rechte.lua` (neuer Katalog, Abbildung der alten Rechte)
 2. Aufteilen von `server/main.lua` in `kern`/`personal`/`lager`/`standorte`/`produktion`/`einkauf` **ohne Verhaltensänderung**, danach Vergleichstest der bisherigen Funktionen

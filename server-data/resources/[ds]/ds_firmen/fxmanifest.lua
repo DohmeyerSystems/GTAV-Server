@@ -3,19 +3,47 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_firmen'
-description 'Firmen in Spielerhand: Gewerbeamt, Standorte, Firmenkonto, Personal mit Rängen und Lohn, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht'
-version '1.0.0'
+description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht – Büro-PC und Tablet'
+version '2.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
+    'config/rechte.lua',
+    'config/namen.lua',
+    'config/branchen.lua',
+    'shared/validierung.lua',
+    'shared/rechte.lua',
 }
 
-client_script 'client/main.lua'
+client_scripts {
+    'client/main.lua',
+    'client/nui.lua',
+}
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
+    'server/framework.lua',
+    'server/audit.lua',
+    'server/db.lua',
+    'server/kern.lua',
+    'server/finanzen.lua',
+    'server/personal.lua',
+    'server/lager.lua',
+    'server/standorte.lua',
+    'server/einkauf.lua',
+    'server/produktion.lua',
+    'server/gruendung.lua',
+    'server/api.lua',
     'server/main.lua',
+}
+
+ui_page 'html/index.html'
+
+files {
+    'html/index.html',
+    'html/style.css',
+    'html/app.js',
 }
 
 dependencies {

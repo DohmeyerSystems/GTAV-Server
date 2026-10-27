@@ -124,9 +124,10 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **E** am Gewerbeamt (Rathaus) | Freie Standorte ansehen, Firma gründen | ds_firmen |
+| **E** am Gewerbeamt (Rathaus) | Firma gründen (Assistent) · Business-Center (Büro-PC für die eigenen Firmen) | ds_firmen |
 | **E** am Tresen | Einkaufen (Kunden) · Kassieren, Regal einräumen (Personal) | ds_firmen |
-| **E** im Büro / `/firma` | Verwaltung: Dienst, Öffnen/Schließen, Preise, Bestellen, Personal, Ränge, Verkauf | ds_firmen |
+| **E** am Büro-PC / `/firma` | Firmen-Oberfläche: am Büro-PC alles (Personal, Rollen, Profil, Verkauf …), sonst Tablet (Übersicht, Kasse, Dienst) | ds_firmen |
+| **F4** | Ohne Job-Modul: Firmen-Tablet · mit Job-Modul: Dienst-Tablet, darin „Meine Firma“ | ds_diensttablet · ds_firmen |
 | **E** am Lager / Arbeitsplatz | Lager öffnen · Rezepte herstellen (im Dienst) | ds_firmen |
 | `/firmenadmin` | Team: Standorte anlegen, Punkte setzen, Firmen entziehen | ds_firmen |
 

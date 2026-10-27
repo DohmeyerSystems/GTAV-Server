@@ -1,0 +1,50 @@
+-- Branchen (Registry). Eine neue Branche = neuer Eintrag hier (später je Datei). Der Core prüft nur die Felder.
+--   sitz          erlaubte Sitzarten: 'standort' (Gewerbefläche), 'immobilie' (ds_immobilien), 'keiner' (Business-Center)
+--   standortTyp   welche Gewerbeflächen (Config.Typen) passen, wenn sitz 'standort' erlaubt ist
+--   gruendung     kosten = Gründungsgebühr (Staatskasse), startkapital = mind. Einzahlung aufs Firmenkonto bei Gründung
+--   rollen        Rollen-Vorlage (Config.RollenVorlagen)
+--   limits        mitarbeiter (ohne Inhaber)
+Config.Branchen = {}
+
+local function B(def)
+    def.gruendung = def.gruendung or { kosten = 250, startkapital = 0 }
+    def.limits = def.limits or { mitarbeiter = 25 }
+    def.rollen = def.rollen or 'standard'
+    Config.Branchen[def.key] = def
+end
+
+-- Gastronomie & Handel (brauchen eine Gewerbefläche)
+B({ key = 'laden', label = 'Laden / Supermarkt', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'laden', beschreibung = 'Verkauf aus dem Regal, Großhandel, Kasse.' })
+B({ key = 'imbiss', label = 'Imbiss / Restaurant', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'imbiss', beschreibung = 'Küche mit Koch-Minispiel, Selbstbedienung, Kasse.' })
+B({ key = 'cafe', label = 'Café', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'cafe' })
+B({ key = 'bar', label = 'Bar / Club', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'bar' })
+B({ key = 'baeckerei', label = 'Bäckerei', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'baeckerei' })
+B({ key = 'elektronik', label = 'Elektronik / Handyladen', gruppe = 'Gastronomie & Handel', sitz = { 'standort' }, standortTyp = 'elektronik' })
+
+-- Produktion
+B({ key = 'brauerei', label = 'Brauerei', gruppe = 'Industrie & Produktion', sitz = { 'standort' }, standortTyp = 'brauerei' })
+B({ key = 'weingut', label = 'Weingut', gruppe = 'Industrie & Produktion', sitz = { 'standort' }, standortTyp = 'weingut' })
+
+-- Dienstleistungen (auch ohne Gewerbefläche möglich)
+local DL = { 'standort', 'immobilie', 'keiner' }
+B({ key = 'dienstleister', label = 'Dienstleister (allgemein)', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'kurier', label = 'Kurierdienst', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'sicherheit', label = 'Sicherheitsunternehmen', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'event', label = 'Eventmanagement', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'werbung', label = 'Werbe- und Medienagentur', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'foto', label = 'Fotograf / Fotostudio', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'reinigung', label = 'Gebäudereinigung / Hausmeisterservice', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+B({ key = 'it', label = 'IT-Dienstleister', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
+
+-- Firmen ohne Gewerbefläche nutzen den Büro-PC im Business-Center (Gewerbeamt): Tagespass vom Firmenkonto
+Config.BusinessCenter = { gebuehr = 50, stunden = 24 }
+
+-- Mitgliedschaften je Charakter (Inhaber + Mitarbeiter zusammen) und eigene Firmen je Charakter
+Config.MaxMitgliedschaften = 3
+Config.MaxFirmenProInhaber = 2
+
+-- Profil: auswählbare Farben und Symbole (Symbolnamen = Font-Awesome-Namen ohne „fa-“; die NUI zeichnet eigene SVGs dazu)
+Config.Profil = {
+    farben = { '#ff7a45', '#3ddc97', '#6aa8ff', '#ffc145', '#ff6b78', '#b48cff', '#2fd3c6', '#eef1f6' },
+    icons = { 'gebaeude', 'laden', 'essen', 'kaffee', 'werkzeug', 'lkw', 'schild', 'kamera', 'stern', 'blatt' },
+}

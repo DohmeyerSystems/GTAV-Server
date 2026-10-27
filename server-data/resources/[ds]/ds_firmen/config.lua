@@ -2,14 +2,14 @@ Config = {}
 
 -- Allgemein
 Config.AdminAce = 'ds.admin.admin'      -- Standorte anlegen/bearbeiten, Firmen entziehen
-Config.MaxFirmenProInhaber = 1
 Config.Gewerbeanmeldung = 250           -- Gebühr beim Kauf (Staatskasse)
 Config.Staatskonto = 'staat'
 Config.Umsatzsteuer = 0.10              -- Anteil jedes Verkaufs (Regal, Kasse) an die Staatskasse
 Config.PachtIntervallTage = 7           -- Wochenpacht/Gewerbesteuer vom Firmenkonto
 Config.Insolvenz = 4                    -- so viele offene Wochen → Firma geht an die Stadt zurück
 Config.RueckkaufStadt = 0.5             -- Verkauf an die Stadt: Anteil vom Kaufpreis
-Config.Lohn = { intervallMin = 10, dienstradius = 150.0 } -- Lohn je Rang alle X Min. im Dienst (vom Firmenkonto)
+Config.Lohn = { intervallMin = 10, dienstradius = 150.0 } -- Lohn je Rolle alle X Min. im Dienst (vom Firmenkonto)
+Config.MaxLohn = 1000                   -- höchster Lohn je Intervall, den eine Rolle haben kann
 Config.Lager = { slots = 80, gewicht = 1000000 }
 Config.Regal = { slots = 40, gewicht = 400000 }
 Config.GarageStellplaetze = 4
@@ -23,7 +23,7 @@ Config.Gewerbeamt = {
     blip = { sprite = 498, color = 5 },
 }
 
--- Rechte je Rang (Inhaber hat alle)
+-- Bis Version 1: Rechte je Rang. Nur noch für die Migration (alte Ränge → Rollen, config/rechte.lua: RechteAlt).
 Config.Rechte = {
     { key = 'kasse', label = 'Kassieren' },
     { key = 'lager', label = 'Lager & Regal' },
@@ -34,7 +34,7 @@ Config.Rechte = {
     { key = 'finanzen', label = 'Firmenkonto (Bank)' },
 }
 
--- Ränge, mit denen jede neue Firma startet (Inhaber kann sie ändern). lohn = je Lohnintervall
+-- Bis Version 1: Start-Ränge. Nur noch für die Migration von Firmen ohne gespeicherte Ränge (neue Firmen: Config.RollenVorlagen).
 Config.StandardRaenge = {
     { name = 'Aushilfe', lohn = 60, rechte = { kasse = true, produktion = true } },
     { name = 'Mitarbeiter/in', lohn = 90, rechte = { kasse = true, lager = true, produktion = true } },

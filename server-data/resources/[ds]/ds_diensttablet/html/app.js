@@ -69,6 +69,8 @@ function tabs() { return [['start', 'Übersicht'], ...(MODUL_TABS[S.d.modul] || 
 
 function navRendern() {
     $('#nav').innerHTML = tabs().map(([k, l]) => `<button class="nav ${S.tab === k ? 'active' : ''}" data-tab="${k}"><svg viewBox="0 0 24 24">${ICON[k] || ICON.start}</svg><span>${esc(l)}</span></button>`).join('');
+    // Spielerfirma (ds_firmen): Wechsel zum Firmen-Tablet
+    if (S.firma) $('#nav').insertAdjacentHTML('beforeend', `<button class="nav" data-firma-tablet="1"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-5h6v5"/></svg><span>Meine Firma</span></button>`);
     const i = S.d.ich;
     $('#modul').textContent = S.d.modulLabel || 'Dienst-Tablet';
     $('#firm').textContent = S.d.firma;
@@ -399,6 +401,7 @@ document.addEventListener('click', (e) => {
         if (S.d && S.d.ich.dienst) { chip.dataset.confirm = 'Dienst wirklich beenden?'; if (!zweiterKlick(chip)) return; }
         return AKT.dienst();
     }
+    if (e.target.closest('[data-firma-tablet]')) return post('firma');
     const t = e.target.closest('[data-tab]');
     if (t && !e.target.closest('[data-act]')) { S.akte = t.dataset.tab === 'patienten' ? S.akte : null; return zeigen(t.dataset.tab); }
     const a = e.target.closest('[data-act]');
@@ -428,6 +431,7 @@ function meterAnzeigen() {
 window.addEventListener('message', async (e) => {
     const d = e.data || {};
     if (d.aktion === 'oeffnen') {
+        S.firma = !!d.firma;
         if (!(await neuLaden())) return post('schliessen');
         $('#app').classList.remove('hidden');
         sheetZu();

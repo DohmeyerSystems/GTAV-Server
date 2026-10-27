@@ -8,14 +8,14 @@
 -- Erneut ausführen ist gefahrlos (CREATE OR REPLACE). Voraussetzung: Der Spielserver lief mindestens einmal mit
 -- ds_firmen, ds_gangs und ds_handy, damit die Tabellen existieren.
 -- Zuordnungen (Stadtteile, Farben, Branchen) stammen aus ds_karte/data/plz.json, ds_gangs/config.lua und
--- ds_firmen/config.lua – nach Änderungen dort dieses Skript neu erzeugen lassen.
+-- ds_firmen/config/branchen.lua – nach Änderungen dort dieses Skript neu erzeugen lassen.
 
 -- Kennzahlen der Stadt (eine Zeile)
 CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_statistik AS
 SELECT
     (SELECT COUNT(*) FROM players) AS einwohner,
     (SELECT COUNT(*) FROM player_vehicles) AS fahrzeuge,
-    (SELECT COUNT(*) FROM ds_firmen) AS firmen,
+    (SELECT COUNT(*) FROM ds_firmen WHERE status = 'aktiv') AS firmen,
     (SELECT COUNT(*) FROM ds_gangs) AS gangs,
     (SELECT COUNT(*) FROM ds_handy_news) AS artikel;
 
@@ -37,14 +37,14 @@ SELECT n.id AS artikel, m.bild
 FROM ds_handy_news n
 JOIN ds_handy_medien m ON m.id = n.medium;
 
--- Firmen der Stadt: Name, Branche, Standort, geöffnet ja/nein
+-- Firmen der Stadt: Name, Branche, Standort, geöffnet ja/nein (nur aktive; braucht ds_firmen ab Version 2)
 CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_firmen AS
 SELECT
     f.id,
     f.name,
-    f.typ,
-    CASE f.typ
-            WHEN 'laden' THEN 'Laden'
+    COALESCE(f.branche, f.typ) AS typ,
+    CASE COALESCE(f.branche, f.typ)
+            WHEN 'laden' THEN 'Laden / Supermarkt'
             WHEN 'imbiss' THEN 'Imbiss / Restaurant'
             WHEN 'cafe' THEN 'Café'
             WHEN 'bar' THEN 'Bar / Club'
@@ -53,12 +53,20 @@ SELECT
             WHEN 'weingut' THEN 'Weingut'
             WHEN 'elektronik' THEN 'Elektronik / Handyladen'
             WHEN 'dienstleister' THEN 'Dienstleister'
-            ELSE f.typ
+            WHEN 'kurier' THEN 'Kurierdienst'
+            WHEN 'sicherheit' THEN 'Sicherheitsunternehmen'
+            WHEN 'event' THEN 'Eventmanagement'
+            WHEN 'werbung' THEN 'Werbe- und Medienagentur'
+            WHEN 'foto' THEN 'Fotograf / Fotostudio'
+            WHEN 'reinigung' THEN 'Gebäudereinigung / Hausmeisterservice'
+            WHEN 'it' THEN 'IT-Dienstleister'
+            ELSE COALESCE(f.branche, f.typ)
         END AS branche,
     s.name AS standort,
     f.offen = 1 AS geoeffnet
 FROM ds_firmen f
-LEFT JOIN ds_firmen_standorte s ON s.id = f.standort;
+LEFT JOIN ds_firmen_standorte s ON s.id = f.standort
+WHERE f.status = 'aktiv';
 
 -- Gangs: Name, Kürzel, Farbe, Gründung (keine Kasse, kein Konzept, keine Mitglieder)
 CREATE OR REPLACE SQL SECURITY DEFINER VIEW v_web_gangs AS

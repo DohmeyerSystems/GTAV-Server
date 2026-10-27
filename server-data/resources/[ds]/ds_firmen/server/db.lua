@@ -1,0 +1,161 @@
+-- Datenbank: Basistabellen und versionierte Migrationen (nur hinzufügend; Version in ds_firmen_schema).
+-- Vor einem Update: scripts/backup-db.sh. Jeder Schritt ist wiederholbar geschrieben (IF NOT EXISTS / Spalte nur, wenn sie fehlt).
+DB = { bereit = false, fehler = nil }
+
+local function spalteDa(tab, spalte)
+    return (MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', { tab, spalte }) or 0) > 0
+end
+local function indexDa(tab, name)
+    return (MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?', { tab, name }) or 0) > 0
+end
+local function spalte(tab, name, def)
+    if not spalteDa(tab, name) then MySQL.query.await(('ALTER TABLE `%s` ADD COLUMN `%s` %s'):format(tab, name, def)) end
+end
+local function dec(s) if not s or s == '' then return nil end local ok, v = pcall(json.decode, s) return ok and v or nil end
+
+local function basis()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_firmen_standorte` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `name` varchar(100) NOT NULL,
+            `typ` varchar(30) NOT NULL,
+            `preis` int(11) NOT NULL DEFAULT 0,
+            `pacht` int(11) NOT NULL DEFAULT 0,
+            `punkte` longtext DEFAULT NULL,
+            `shop` varchar(40) DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `shop` (`shop`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_firmen` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `standort` int(11) NOT NULL,
+            `name` varchar(60) NOT NULL,
+            `typ` varchar(30) NOT NULL,
+            `inhaber` varchar(50) NOT NULL,
+            `inhaber_name` varchar(100) NOT NULL,
+            `offen` tinyint(1) NOT NULL DEFAULT 0,
+            `daten` longtext DEFAULT NULL,
+            `faellig` int(11) NOT NULL DEFAULT 0,
+            `rueckstand` int(11) NOT NULL DEFAULT 0,
+            `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `standort` (`standort`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `ds_firmen_mitglieder` (
+            `firma` int(11) NOT NULL,
+            `citizenid` varchar(50) NOT NULL,
+            `name` varchar(100) NOT NULL,
+            `rang` int(11) NOT NULL DEFAULT 1,
+            PRIMARY KEY (`firma`, `citizenid`),
+            KEY `citizenid` (`citizenid`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end
+
+local MIGRATIONEN = {
+    -- 1: Audit-Log
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_audit` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) DEFAULT NULL,
+                `akteur` varchar(50) NOT NULL,
+                `akteur_name` varchar(100) NOT NULL,
+                `aktion` varchar(60) NOT NULL,
+                `details` longtext DEFAULT NULL,
+                `zeit` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `firma_zeit` (`firma`, `zeit`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
+    -- 2: Firma: Branche, Status, Sitz, Profil, eindeutiger Name; Standort optional (Firmen ohne Gewerbefläche)
+    function()
+        spalte('ds_firmen', 'name_norm', 'varchar(60) DEFAULT NULL')
+        spalte('ds_firmen', 'branche', 'varchar(30) DEFAULT NULL')
+        spalte('ds_firmen', 'rechtsform', "varchar(12) NOT NULL DEFAULT 'einzel'")
+        spalte('ds_firmen', 'status', "varchar(12) NOT NULL DEFAULT 'aktiv'")
+        spalte('ds_firmen', 'sitz_art', "varchar(12) NOT NULL DEFAULT 'standort'")
+        spalte('ds_firmen', 'sitz_ref', 'varchar(30) DEFAULT NULL')
+        spalte('ds_firmen', 'profil', 'longtext DEFAULT NULL')
+        MySQL.query.await('ALTER TABLE `ds_firmen` MODIFY `standort` int(11) DEFAULT NULL')
+        -- bestehende Firmen: Branche = Typ, Vergleichsname setzen (Dubletten bekommen „#id“, damit der Index klappt)
+        local belegt = {}
+        for _, r in ipairs(MySQL.query.await('SELECT id, name, typ, branche FROM ds_firmen ORDER BY id') or {}) do
+            local norm = Validierung.normName(r.name)
+            if norm == '' or belegt[norm] then norm = ('%s#%d'):format(norm, r.id) end
+            belegt[norm] = true
+            MySQL.update.await('UPDATE ds_firmen SET name_norm = ?, branche = COALESCE(branche, ?) WHERE id = ?', { norm:sub(1, 60), r.typ, r.id })
+        end
+        if not indexDa('ds_firmen', 'name_norm') then MySQL.query.await('ALTER TABLE `ds_firmen` ADD UNIQUE KEY `name_norm` (`name_norm`)') end
+        if not indexDa('ds_firmen', 'status') then MySQL.query.await('ALTER TABLE `ds_firmen` ADD KEY `status` (`status`)') end
+    end,
+    -- 3: Rollen als Tabelle (Rechte neu und granular), Mitglieder mit Rolle und Status; Übernahme aus daten.raenge
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_rollen` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `rang` int(11) NOT NULL DEFAULT 1,
+                `name` varchar(40) NOT NULL,
+                `lohn` int(11) NOT NULL DEFAULT 0,
+                `rechte` longtext DEFAULT NULL,
+                `alles` tinyint(1) NOT NULL DEFAULT 0,
+                PRIMARY KEY (`id`),
+                KEY `firma` (`firma`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        spalte('ds_firmen_mitglieder', 'rolle_id', 'int(11) DEFAULT NULL')
+        spalte('ds_firmen_mitglieder', 'status', "varchar(12) NOT NULL DEFAULT 'aktiv'")
+        spalte('ds_firmen_mitglieder', 'seit', 'timestamp NOT NULL DEFAULT current_timestamp()')
+        local bekannt = RechteLib.bekannt(Config.RechteKatalog)
+        for _, f in ipairs(MySQL.query.await('SELECT id, daten FROM ds_firmen') or {}) do
+            local schon = MySQL.scalar.await('SELECT COUNT(*) FROM ds_firmen_rollen WHERE firma = ?', { f.id }) or 0
+            if schon == 0 then
+                local d = dec(f.daten) or {}
+                local raenge = type(d.raenge) == 'table' and #d.raenge > 0 and d.raenge or Config.StandardRaenge
+                local idVon = {}
+                for i, r in ipairs(raenge) do
+                    local rechte = RechteLib.bereinigen(RechteLib.ausAlt(r.rechte, Config.RechteAlt), bekannt)
+                    idVon[i] = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles) VALUES (?, ?, ?, ?, ?, 0)',
+                        { f.id, i, tostring(r.name or ('Rang ' .. i)):sub(1, 40), math.floor(tonumber(r.lohn) or 0), json.encode(rechte) })
+                end
+                for _, m in ipairs(MySQL.query.await('SELECT citizenid, rang FROM ds_firmen_mitglieder WHERE firma = ?', { f.id }) or {}) do
+                    local rid = idVon[m.rang] or idVon[1]
+                    MySQL.update.await('UPDATE ds_firmen_mitglieder SET rolle_id = ? WHERE firma = ? AND citizenid = ?', { rid, f.id, m.citizenid })
+                end
+            end
+        end
+    end,
+}
+
+function DB.start()
+    local ok, err = pcall(function()
+        basis()
+        MySQL.query.await('CREATE TABLE IF NOT EXISTS `ds_firmen_schema` (`id` tinyint(1) NOT NULL, `version` int(11) NOT NULL, PRIMARY KEY (`id`)) ENGINE=InnoDB')
+        local version = MySQL.scalar.await('SELECT version FROM ds_firmen_schema WHERE id = 1')
+        if not version then
+            MySQL.insert.await('INSERT INTO ds_firmen_schema (id, version) VALUES (1, 0)')
+            version = 0
+        end
+        if version < #MIGRATIONEN then
+            print(('^3[ds_firmen] Datenbank wird aktualisiert (Version %d → %d). Backup: scripts/backup-db.sh^0'):format(version, #MIGRATIONEN))
+        end
+        for i = version + 1, #MIGRATIONEN do
+            MIGRATIONEN[i]()
+            MySQL.update.await('UPDATE ds_firmen_schema SET version = ? WHERE id = 1', { i })
+            print(('^2[ds_firmen] Migration %d ausgeführt.^0'):format(i))
+        end
+    end)
+    if not ok then
+        DB.fehler = tostring(err)
+        print(('^1[ds_firmen] Datenbank-Migration fehlgeschlagen: %s – Firmen werden NICHT geladen. Bitte melden, nichts von Hand ändern.^0'):format(DB.fehler))
+        return false
+    end
+    DB.bereit = true
+    return true
+end

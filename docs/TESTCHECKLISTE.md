@@ -197,6 +197,19 @@ Vorher: `refresh`, `ensure ds_streife`, `restart ds_mdt`, `restart ds_police`, `
 - [ ] **M14** Num 4 → Radar oben mittig: eigene Geschwindigkeit, vorn/hinten Ziel + schnellstes. Hinter einem fahrenden NPC → Werte passen ungefähr zum eigenen Tacho. Num 6 → „Festgehalten“. Danach Num 9 (Kontrolle) beim selben Auto → Meldung und Protokoll enthalten „Radar: … km/h“.
 - [ ] **M15** 👥 Zweiter Spieler hört Sirene/Horn und sieht Blaulicht und Lichtkegel.
 
+## N Firmen 2.0 (ds_firmen Phase 3)
+
+Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_firmen`, `restart ds_diensttablet`, `restart ds_immobilien`. Konsole: „Migration 1/2/3 ausgeführt“, keine roten Fehler. Danach `sudo ./scripts/setup-web-db.sh` (Website-View).
+
+- [ ] **N1** Bestehende Firma: Büro-PC am Standort → Übersicht mit Konto, Personal, Pacht, Lager. Personal und Ränge sind übernommen (Rollen mit gleichen Namen und Löhnen), Mitarbeiter haben dieselben Rechte wie vorher.
+- [ ] **N2** Gewerbeamt → Firma gründen → Kurierdienst, Name „Test Kurier“ (Live-Prüfung „frei“), „LSPD Kurier“ (gesperrt), Sitz „ohne“ → Startkapital 1000 → Gründen. Geld weg, Firmenkonto 1000, Firma im Umschalter.
+- [ ] **N3** Gewerbeamt → Business-Center → Test Kurier: Tagespass $50 vom Firmenkonto, Büro-PC-Modus. Erneut öffnen: kein zweiter Abzug.
+- [ ] **N4** Unterwegs `/firma` bzw. F4 → Tablet-Modus (Übersicht, Kasse, Firma). Personal/Rollen fehlen und werden serverseitig abgelehnt.
+- [ ] **N5** Rolle bearbeiten: Rechte an/aus, speichern. Mitarbeiter mit dieser Rolle sieht sofort andere Bereiche/Tresen-Optionen.
+- [ ] **N6** Zweite Firma mit Sitz in eigener Immobilie gründen → drinnen `/firma` = Büro-PC.
+- [ ] **N7** Firma aufgeben → Name wieder frei, Firma verschwindet aus Website und Umschalter.
+- [ ] **N8** 👥 Einstellen (Person daneben stimmt zu), Rolle zuweisen, entlassen; Mitarbeiter kann nicht über sich selbst befördern. Kassieren über das Tablet.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

@@ -1,7 +1,7 @@
 -- Firmen in Spielerhand: Punkte am Standort, Büro (Verwaltung), Kasse, Herstellung, Gewerbeamt, Team-Menü
 
 local standorte = {} -- [id] = öffentliche Daten
-local meine = nil    -- { firma, name, typ, standort, inhaber, rang, rechte, dienst }
+local meine = { firmen = {}, dienst = nil } -- eigene Mitgliedschaften (mehrere Firmen möglich) und Firma im Dienst
 local punkte = {}    -- [standortId] = { points/zones }
 local blips = {}
 
@@ -18,8 +18,13 @@ local function call(name, ...)
     return ok, msg, extra
 end
 
-local function meinStandort(s) return meine ~= nil and meine.standort == s.id end
-local function darf(key) return meine ~= nil and (meine.inhaber or (meine.rechte and meine.rechte[key])) end
+---Mitgliedschaft in einer Firma (nil, wenn nicht Mitglied)
+local function mitglied(firmaId)
+    for _, m in ipairs(meine.firmen or {}) do if m.id == firmaId then return m end end
+end
+local function meinStandort(s) return s.firma ~= nil and mitglied(s.firma) ~= nil end
+local function darf(firmaId, key) local m = mitglied(firmaId) return m ~= nil and m.rechte ~= nil and m.rechte[key] == true end
+local function imDienst(firmaId) return meine.dienst == firmaId end
 
 local function naheSpieler(radius)
     local list = {}
@@ -47,7 +52,7 @@ RegisterNetEvent('ds_firmen:client:laden', function(firmaId)
     einkaufen(firmaId)
 end)
 
-local function kassieren()
+local function kassieren(firmaId)
     local leute = naheSpieler(4.0)
     if #leute == 0 then return notify('Kein Kunde vor dir.', 'error') end
     local input = lib.inputDialog('Kassieren', {
@@ -56,7 +61,7 @@ local function kassieren()
         { type = 'input', label = 'Wofür', placeholder = 'z. B. 2x Burger, 1x eCola', required = true },
     })
     if not input then return end
-    antwort(call('kassieren', meine.firma, input[1], input[2], input[3]))
+    antwort(call('kassieren', firmaId, input[1], input[2], input[3]))
 end
 
 ---------------------------------------------------------------------------
@@ -79,7 +84,7 @@ local function herstellen(s)
             onSelect = function()
                 local input = lib.inputDialog(r.label, { { type = 'slider', label = 'Wie oft?', min = 1, max = Config.MaxProDurchgang, default = 1 } })
                 if not input then return end
-                local ok, dauer, schritte = call('herstellenStart', meine.firma, i, input[1])
+                local ok, dauer, schritte = call('herstellenStart', s.firma, i, input[1])
                 if not ok then return notify(dauer or 'Nicht möglich.', 'error') end
                 if schritte then
                     -- Koch-Minigame (ds_alltag): ein Durchgang für die ganze Menge, danach anrichten
@@ -106,97 +111,28 @@ local function herstellen(s)
 end
 
 ---------------------------------------------------------------------------
--- Büro: Verwaltung
+-- Preise und Großhandel (Kontextmenüs, aus dem Büro-PC aufgerufen)
 ---------------------------------------------------------------------------
 
-local verwaltung -- forward
-
-local function rangDialog(v, index)
-    local r = index and v.raenge[index] or { name = '', lohn = 0, rechte = {} }
-    local felder = {
-        { type = 'input', label = 'Bezeichnung', default = r.name, required = true },
-        { type = 'number', label = ('Lohn je %d Min. im Dienst ($, vom Firmenkonto)'):format(Config.Lohn.intervallMin), default = r.lohn, min = 0, max = 1000 },
-    }
-    for _, re in ipairs(v.rechteDef) do felder[#felder + 1] = { type = 'checkbox', label = re.label, checked = r.rechte and r.rechte[re.key] == true } end
-    local input = lib.inputDialog(index and 'Rang bearbeiten' or 'Neuer Rang', felder)
-    if not input then return end
-    local rechte = {}
-    for i, re in ipairs(v.rechteDef) do rechte[re.key] = input[i + 2] == true end
-    antwort(call('rang', v.id, index, { name = input[1], lohn = input[2], rechte = rechte }))
-end
-
-local function raengeMenue(v)
+function FirmaPreiseMenue(firmaId)
+    local regal = lib.callback.await('ds_firmen:server:regal', false, firmaId)
+    if not regal then return notify('Dafür fehlt dir das Recht.', 'error') end
     local options = {}
-    for i, r in ipairs(v.raenge) do
-        local rechte = {}
-        for _, re in ipairs(v.rechteDef) do if r.rechte and r.rechte[re.key] then rechte[#rechte + 1] = re.label end end
-        options[#options + 1] = { title = ('%d. %s'):format(i, r.name), description = ('%s je %d Min. · %s'):format(money(r.lohn), Config.Lohn.intervallMin, #rechte > 0 and table.concat(rechte, ', ') or 'keine Rechte'),
-            icon = 'id-badge', arrow = true, onSelect = function()
-                lib.registerContext({ id = 'ds_firma_rang', title = r.name, menu = 'ds_firma_raenge', options = {
-                    { title = 'Bearbeiten', icon = 'pen', onSelect = function() rangDialog(v, i) end },
-                    { title = 'Löschen', icon = 'trash', onSelect = function() antwort(call('rang', v.id, i, { loeschen = true })) end },
-                } })
-                lib.showContext('ds_firma_rang')
-            end }
-    end
-    options[#options + 1] = { title = 'Neuer Rang', icon = 'plus', onSelect = function() rangDialog(v) end }
-    lib.registerContext({ id = 'ds_firma_raenge', title = 'Ränge & Löhne', menu = 'ds_firma_verwaltung', options = options })
-    lib.showContext('ds_firma_raenge')
-end
-
-local function personalMenue(v)
-    local options = {}
-    if v.rechte.personal then
-        options[#options + 1] = { title = 'Mitarbeiter einstellen', description = 'Person muss neben dir stehen', icon = 'user-plus', onSelect = function()
-            local leute = naheSpieler(5.0)
-            if #leute == 0 then return notify('Niemand in der Nähe.', 'error') end
-            local input = lib.inputDialog('Einstellen', { { type = 'select', label = 'Person', options = leute, required = true, default = leute[1].value } })
-            if input then antwort(call('einstellen', v.id, input[1])) end
-        end }
-    end
-    for _, m in ipairs(v.mitglieder) do
-        options[#options + 1] = {
-            title = m.name, description = ('%s%s'):format(m.rangName, m.online and (m.dienst and ' · im Dienst' or ' · online') or ''),
-            icon = m.dienst and 'user-check' or 'user', disabled = not v.rechte.personal, arrow = v.rechte.personal,
-            onSelect = function()
-                local raenge = {}
-                for i, r in ipairs(v.raenge) do raenge[#raenge + 1] = { value = i, label = r.name } end
-                lib.registerContext({ id = 'ds_firma_mitglied', title = m.name, menu = 'ds_firma_personal', options = {
-                    { title = 'Rang ändern', icon = 'arrow-up-wide-short', onSelect = function()
-                        local input = lib.inputDialog('Rang', { { type = 'select', label = 'Neuer Rang', options = raenge, default = m.rang, required = true } })
-                        if input then antwort(call('rangSetzen', v.id, m.cid, input[1])) end
-                    end },
-                    { title = 'Entlassen', icon = 'user-minus', onSelect = function()
-                        if lib.alertDialog({ header = 'Entlassen', content = ('%s wirklich entlassen?'):format(m.name), cancel = true, centered = true }) == 'confirm' then
-                            antwort(call('entlassen', v.id, m.cid))
-                        end
-                    end },
-                } })
-                lib.showContext('ds_firma_mitglied')
-            end,
-        }
-    end
-    if #options == 0 then options[1] = { title = 'Noch kein Personal', disabled = true } end
-    lib.registerContext({ id = 'ds_firma_personal', title = 'Personal', menu = 'ds_firma_verwaltung', options = options })
-    lib.showContext('ds_firma_personal')
-end
-
-local function preiseMenue(v)
-    local options = {}
-    for _, r in ipairs(v.regal) do
+    for _, r in ipairs(regal) do
         options[#options + 1] = { title = r.label, description = ('%d im Regal · %s'):format(r.anzahl, r.preis and money(r.preis) or 'kein Preis – wird nicht verkauft'),
             icon = 'tag', onSelect = function()
                 local input = lib.inputDialog(('Preis: %s'):format(r.label), { { type = 'number', label = 'Preis je Stück ($, 0 = nicht verkaufen)', default = r.preis or 0, min = 0 } })
-                if input then antwort(call('preis', v.id, r.item, input[1])) end
+                if input then antwort(call('preis', firmaId, r.item, input[1])) end
+                FirmaPreiseMenue(firmaId)
             end }
     end
     if #options == 0 then options[1] = { title = 'Das Regal ist leer', description = 'Ware aus dem Lager ins Regal am Tresen legen', disabled = true } end
-    lib.registerContext({ id = 'ds_firma_preise', title = 'Preise (Regal)', menu = 'ds_firma_verwaltung', options = options })
+    lib.registerContext({ id = 'ds_firma_preise', title = 'Preise (Regal)', options = options })
     lib.showContext('ds_firma_preise')
 end
 
-local function bestellMenue(v)
-    local k = lib.callback.await('ds_firmen:server:katalog', false, v.id)
+function FirmaGrosshandelMenue(firmaId)
+    local k = lib.callback.await('ds_firmen:server:katalog', false, firmaId)
     if not k or #k.katalog == 0 then return notify('Für diese Firma gibt es keinen Großhandel.', 'inform') end
     local options = {}
     for _, e in ipairs(k.katalog) do
@@ -208,72 +144,17 @@ local function bestellMenue(v)
                 local lieferung = math.max(k.min, math.floor(ware * k.aufschlag))
                 if lib.alertDialog({ header = 'Bestellen', centered = true, cancel = true,
                     content = ('%dx %s\n\nWare: %s\nLieferung: %s\n**Gesamt: %s** (Firmenkonto: %s)'):format(e.menge * input[1], e.label, money(ware), money(lieferung), money(ware + lieferung), money(k.konto)) }) == 'confirm' then
-                    antwort(call('bestellen', v.id, e.index, input[1]))
+                    antwort(call('bestellen', firmaId, e.index, input[1]))
                 end
             end }
     end
-    lib.registerContext({ id = 'ds_firma_bestellen', title = 'Großhandel (Lieferung ins Lager)', menu = 'ds_firma_verwaltung', options = options })
+    lib.registerContext({ id = 'ds_firma_bestellen', title = 'Großhandel (Lieferung ins Lager)', options = options })
     lib.showContext('ds_firma_bestellen')
 end
 
-local function verkaufMenue(v)
-    lib.registerContext({ id = 'ds_firma_verkauf', title = 'Firma verkaufen', menu = 'ds_firma_verwaltung', options = {
-        { title = 'An eine Person verkaufen', description = 'Mit Konto, Lager und Personal – Käufer steht neben dir', icon = 'handshake', onSelect = function()
-            local leute = naheSpieler(5.0)
-            if #leute == 0 then return notify('Niemand in der Nähe.', 'error') end
-            local input = lib.inputDialog('Verkaufen', { { type = 'select', label = 'Käufer', options = leute, required = true, default = leute[1].value },
-                { type = 'number', label = 'Preis ($)', min = 1, required = true } })
-            if input then antwort(call('verkaufenAn', v.id, input[1], input[2])) end
-        end },
-        { title = 'An die Stadt zurückgeben', description = ('%s Rückkauf + Restguthaben des Firmenkontos; Lager und Regal werden geräumt, Personal entlassen'):format(money(v.rueckkauf)),
-            icon = 'building-columns', onSelect = function()
-                if lib.alertDialog({ header = 'Wirklich aufgeben?', content = ('„%s“ an die Stadt zurückgeben? Das lässt sich nicht rückgängig machen.'):format(v.name), cancel = true, centered = true }) == 'confirm' then
-                    antwort(call('verkaufenStadt', v.id))
-                end
-            end },
-    } })
-    lib.showContext('ds_firma_verkauf')
-end
-
-verwaltung = function()
-    if not meine then return end
-    local v = lib.callback.await('ds_firmen:server:verwaltung', false, meine.firma)
-    if not v then return end
-    local naechste = v.faelligText
-    local options = {
-        { title = v.name, description = ('%s · %s\nInhaber: %s · Du: %s'):format(v.typLabel, v.standort or '?', v.inhaber, v.rang), icon = 'building', disabled = true },
-        { title = ('Firmenkonto: %s'):format(money(v.konto)), description = ('Pacht %s/Woche, nächste am %s%s\nEinzahlen/Abheben in der Bank (Konto „%s“)'):format(money(v.pacht), naechste,
-            v.rueckstand > 0 and (' · %d Wochen offen!'):format(v.rueckstand) or '', v.name), icon = 'wallet', disabled = true },
-        { title = v.dienst and 'Dienst beenden' or 'Dienst beginnen', icon = v.dienst and 'user-xmark' or 'user-clock', onSelect = function() antwort(call('dienst', v.id)) end },
-    }
-    if v.regalTyp and v.rechte.preise then
-        options[#options + 1] = { title = v.offen and 'Laden schließen' or 'Laden öffnen', description = v.offen and 'Kunden können gerade am Tresen einkaufen' or 'Geschlossen – niemand kann einkaufen',
-            icon = v.offen and 'door-closed' or 'door-open', onSelect = function() antwort(call('oeffnen', v.id, not v.offen)) end }
-        options[#options + 1] = { title = 'Preise festlegen', icon = 'tags', arrow = true, onSelect = function() preiseMenue(v) end }
-    end
-    if v.rechte.einkauf then options[#options + 1] = { title = 'Ware bestellen (Großhandel)', icon = 'truck', arrow = true, onSelect = function() bestellMenue(v) end } end
-    options[#options + 1] = { title = ('Personal (%d)'):format(#v.mitglieder), icon = 'users', arrow = true, onSelect = function() personalMenue(v) end }
-    if v.ichInhaber then
-        options[#options + 1] = { title = 'Ränge & Löhne', icon = 'id-badge', arrow = true, onSelect = function() raengeMenue(v) end }
-        options[#options + 1] = { title = 'Firma verkaufen / aufgeben', icon = 'handshake', arrow = true, onSelect = function() verkaufMenue(v) end }
-    else
-        options[#options + 1] = { title = 'Kündigen', icon = 'right-from-bracket', onSelect = function()
-            if lib.alertDialog({ header = 'Kündigen', content = ('Bei „%s“ kündigen?'):format(v.name), cancel = true, centered = true }) == 'confirm' then
-                antwort(call('entlassen', v.id, exports.qbx_core:GetPlayerData().citizenid))
-            end
-        end }
-    end
-    lib.registerContext({ id = 'ds_firma_verwaltung', title = 'Büro', options = options })
-    lib.showContext('ds_firma_verwaltung')
-end
-
 RegisterCommand('firma', function()
-    if not meine then return notify('Du gehörst zu keiner Firma. Firmen gibt es im Gewerbeamt (Rathaus).', 'inform') end
-    local s = standorte[meine.standort]
-    if s and s.punkte.buero and #(GetEntityCoords(cache.ped) - v3(s.punkte.buero)) > 30.0 then
-        return notify('Die Verwaltung ist im Büro deiner Firma.', 'inform')
-    end
-    verwaltung()
+    if #(meine.firmen or {}) == 0 then return notify('Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).', 'inform') end
+    FirmaNUI.oeffnen({})
 end, false)
 
 ---------------------------------------------------------------------------
@@ -338,8 +219,8 @@ local function punkteSetzen(s)
     if p.theke then
         punktErstellen(liste, v3(p.theke), 'Tresen (Personal)', 'cash-register', function()
             local options = {}
-            if darf('kasse') then options[#options + 1] = { title = 'Kassieren', description = meine.dienst and nil or 'Nur im Dienst', disabled = not meine.dienst, icon = 'cash-register', onSelect = kassieren } end
-            if t.regal and darf('lager') then options[#options + 1] = { title = 'Regal einräumen', icon = 'boxes-stacked', onSelect = function() antwort(call('lagerOeffnen', s.firma, 'regal')) end } end
+            if darf(s.firma, 'kasse.kassieren') then options[#options + 1] = { title = 'Kassieren', description = imDienst(s.firma) and nil or 'Nur im Dienst', disabled = not imDienst(s.firma), icon = 'cash-register', onSelect = function() kassieren(s.firma) end } end
+            if t.regal and darf(s.firma, 'lager.verwalten') then options[#options + 1] = { title = 'Regal einräumen', icon = 'boxes-stacked', onSelect = function() antwort(call('lagerOeffnen', s.firma, 'regal')) end } end
             if t.regal then options[#options + 1] = { title = 'Selbst einkaufen', icon = 'basket-shopping', onSelect = function() einkaufen(s.firma) end } end
             if #options == 0 then options[1] = { title = 'Keine Rechte am Tresen', disabled = true } end
             lib.registerContext({ id = 'ds_firma_tresen', title = s.firmaName or s.name, options = options })
@@ -348,16 +229,16 @@ local function punkteSetzen(s)
     end
     if p.lager then
         punktErstellen(liste, v3(p.lager), 'Lager', 'warehouse', function() antwort(call('lagerOeffnen', s.firma, 'lager')) end,
-            function() return meinStandort(s) and darf('lager') end, s.shop ~= nil)
+            function() return meinStandort(s) and darf(s.firma, 'lager.verwalten') end, s.shop ~= nil)
     end
     if p.buero then
-        punktErstellen(liste, v3(p.buero), 'Büro', 'briefcase', verwaltung, mitglied, s.shop ~= nil)
+        punktErstellen(liste, v3(p.buero), 'Büro-PC', 'computer', function() FirmaNUI.oeffnen({ firma = s.firma }) end, mitglied, s.shop ~= nil)
     end
     if p.station and t.station then
         punktErstellen(liste, v3(p.station), t.station, 'utensils', function()
-            if not meine.dienst then return notify('Erst den Dienst beginnen (Büro).', 'error') end
+            if not imDienst(s.firma) then return notify('Erst den Dienst beginnen (Büro-PC oder Tablet).', 'error') end
             herstellen(s)
-        end, function() return meinStandort(s) and darf('produktion') end)
+        end, function() return meinStandort(s) and darf(s.firma, 'produktion.herstellen') end)
     end
     punkte[s.id] = liste
 end
@@ -379,8 +260,12 @@ end)
 
 RegisterNetEvent('ds_firmen:client:meine', function(d)
     if GetInvokingResource() then return end
-    meine = d
+    meine = d or { firmen = {} }
+    FirmaNUI.meineGeaendert()
 end)
+
+function FirmaMeine() return meine end
+exports('Meine', function() return meine end)
 
 local function laden()
     local d = lib.callback.await('ds_firmen:server:daten', false)
@@ -388,7 +273,7 @@ local function laden()
     for id in pairs(standorte) do punkteEntfernen(id) end
     standorte = {}
     for _, s in ipairs(d.standorte) do standorte[s.id] = s end
-    meine = d.meine
+    meine = d.meine or { firmen = {} }
     alleSetzen()
 end
 
@@ -402,34 +287,8 @@ end)
 ---------------------------------------------------------------------------
 
 local function gewerbeamt()
-    local d = lib.callback.await('ds_firmen:server:gewerbeamt', false)
-    if not d then return end
-    local options = {}
-    if d.meine then
-        options[#options + 1] = { title = ('Deine Firma: %s'):format(d.meine.name), description = d.meine.inhaber and 'Verkauf/Aufgabe im Büro deiner Firma' or ('Du arbeitest dort als %s'):format(d.meine.rang or '?'), icon = 'building', disabled = true }
-    end
-    for _, s in ipairs(d.frei) do
-        options[#options + 1] = {
-            title = s.name, description = ('%s · Kaufpreis %s · Pacht %s/Woche'):format(s.typLabel, money(s.preis), money(s.pacht)), icon = 'store', arrow = true,
-            onSelect = function()
-                lib.registerContext({ id = 'ds_firma_standort', title = s.name, menu = 'ds_firma_gewerbeamt', options = {
-                    { title = 'Auf der Karte markieren', icon = 'location-dot', onSelect = function()
-                        if s.coords then SetNewWaypoint(s.coords.x, s.coords.y) notify('Wegpunkt gesetzt.', 'success') end
-                    end },
-                    { title = 'Gewerbe anmelden und kaufen', description = ('%s + %s Gewerbeanmeldung (Bank, sonst bar)'):format(money(s.preis), money(Config.Gewerbeanmeldung)),
-                        icon = 'file-signature', disabled = d.meine ~= nil, onSelect = function()
-                            local input = lib.inputDialog('Gewerbeanmeldung', { { type = 'input', label = 'Firmenname', placeholder = 'z. B. Müllers Imbiss', required = true, min = 3, max = 60 } })
-                            if not input then return end
-                            antwort(call('kaufen', s.id, input[1]))
-                        end },
-                } })
-                lib.showContext('ds_firma_standort')
-            end,
-        }
-    end
-    if #d.frei == 0 then options[#options + 1] = { title = 'Zurzeit sind alle Standorte vergeben', disabled = true } end
-    lib.registerContext({ id = 'ds_firma_gewerbeamt', title = 'Gewerbeamt – freie Standorte', options = options })
-    lib.showContext('ds_firma_gewerbeamt')
+    -- Gründungsassistent und Business-Center (Büro-PC für alle eigenen Firmen) in der Firmen-Oberfläche
+    FirmaNUI.oeffnen({ gewerbeamt = true })
 end
 
 -- Ort aus GlobalState (ingame per /firmenadmin gesetzt), sonst aus der Config
@@ -455,7 +314,7 @@ local function gewerbeamtBauen()
             SetEntityInvincible(gw.ped, true)
             SetBlockingOfNonTemporaryEvents(gw.ped, true)
             TaskStartScenarioInPlace(gw.ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
-            exports.ox_target:addLocalEntity(gw.ped, { { name = 'ds_firma_gewerbeamt', icon = 'fa-solid fa-file-signature', label = 'Gewerbeamt', distance = 3.0, onSelect = function() CreateThread(gewerbeamt) end } })
+            exports.ox_target:addLocalEntity(gw.ped, { { name = 'ds_firma_gewerbeamt', icon = 'fa-solid fa-file-signature', label = 'Gewerbeamt & Business-Center', distance = 3.0, onSelect = function() CreateThread(gewerbeamt) end } })
         end,
         onExit = function()
             if gw.ped and DoesEntityExist(gw.ped) then exports.ox_target:removeLocalEntity(gw.ped) DeleteEntity(gw.ped) end
@@ -466,7 +325,7 @@ local function gewerbeamtBauen()
         coords = c.xyz, distance = 3.0,
         nearby = function(self)
             local show = self.currentDistance < 2.2 and not cache.vehicle
-            if show and not gw.shown then lib.showTextUI('[E] Gewerbeamt', { icon = 'file-signature' }) gw.shown = true end
+            if show and not gw.shown then lib.showTextUI('[E] Gewerbeamt & Business-Center', { icon = 'file-signature' }) gw.shown = true end
             if not show and gw.shown then lib.hideTextUI() gw.shown = false end
             if show and IsControlJustReleased(0, 38) then CreateThread(gewerbeamt) end
         end,

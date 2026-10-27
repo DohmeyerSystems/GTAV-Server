@@ -20,7 +20,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_mdt` | Polizei-Computer (F7 im Streifenwagen / Laptop im Revier): Leitstelle, Personenakten, Fahrzeuge, Fahndungen, Berichte, Strafkatalog (amerikanisch, 66 Delikte: Ordnungswidrigkeit/Vergehen/Verbrechen; Quelle `config/strafkatalog.lua` aus `scripts/strafkatalog/gen.py`, Übersicht `docs/STRAFKATALOG.md`). Vergehen → Zelle im Revier (`ds_zellen` übernimmt den Eintrag), Verbrechen → Staatsgefängnis | `config/shared.lua` |
 | `ds_streife` | Arbeiten aus dem Streifenwagen: **Kennzeichen-Scanner** (Num 5, Kameras vorn/hinten, Abgleich mit Fahndungen, Diebstahl, Zulassung/Versicherung/HU, Halter gesucht – Ton und Anzeige bei Treffern), **Kennzeichen im MDT abfragen** (Num 8), **Verkehrskontrolle** per Knopf (Num 9: Meldung an Leitstelle und Kollegen mit Kartensymbol, Status 4, beim Beenden Ergebnis + Notiz → Protokoll in der Fahrzeugabfrage des MDT). Alles auch im Radialmenü (Z → Streife). **Einsatzausrüstung** am Heck (Target „Einsatzausrüstung“): Leitkegel, Absperrgitter, Straßenfackeln (brennen 15 Min. mit Licht), Nagelband (zersticht Reifen beim Überfahren) in die Hand nehmen und mit [E] abstellen (Vorschau, Mausrad dreht), Einsammeln per Target; Verband/Pflaster/9-mm-Munition; Vorrat je Fahrzeug, Auffüllen an der Wache. **Waffenhalterung** (Z → Streife): Schrotflinte/Karabiner nach Rang, geladen, nur in dieses Fahrzeug zurück – der Fuhrpark nimmt das Fahrzeug erst mit voller Halterung zurück. **Sondersignal** (Fahrer, Klasse 18): Q Blaulicht, R Sirenenton (Wail/Yelp/Priority), E Presslufthorn – GTA-Sirene stumm, Töne für alle hörbar; **Licht**: Frontflutlicht, Seitenlicht, Suchscheinwerfer (folgt dem Blick). **Radar** (Num 4/6): vorn/hinten Ziel + schnellstes Fahrzeug, eigene Geschwindigkeit, festhalten → Messung im Kontrollprotokoll | `config.lua` |
 | `ds_dokumente` | Ausweis/Führerschein/Waffenschein vorzeigen (Karte mit Foto), Fahrschule (Theorie + Praxis), Waffenbehörde (Sachkunde + Prüfung Strafregister), Bürgeramt (Ersatzdokumente) | `config/shared.lua`, `config/server.lua` |
-| `ds_firmen` | Firmen in Spielerhand: Kauf im Gewerbeamt, NPC-Läden übernehmen, Imbiss/Café/Bar, Bäckerei/Brauerei/Weingut, Dienstleister; Firmenkonto in der Bank, Personal mit eigenen Rängen/Rechten/Löhnen, Lager und Regal, Selbstbedienung am Tresen, Kasse, Großhandel, Herstellung nach Rezepten, Wochenpacht, Insolvenz, Verkauf | `config.lua` |
+| `ds_firmen` | Firmen in Spielerhand (Version 2): Gründungsassistent im Gewerbeamt (17 Branchen, Namensprüfung, Sitz Gewerbefläche/Immobilie/Business-Center), bis zu 3 Firmen je Charakter, **Büro-PC** (alles) und **Tablet** (F4/`/firma`, Teilfunktionen), Rollen mit feinen Rechten, Audit-Log; NPC-Läden übernehmen, Imbiss/Café/Bar, Bäckerei/Brauerei/Weingut, Dienstleister; Firmenkonto in der Bank, Lager und Regal, Selbstbedienung am Tresen, Kasse, Großhandel, Herstellung nach Rezepten, Wochenpacht, Insolvenz, Verkauf | `config.lua` |
 | `ds_haushalt` | Stadthaushalt: einmaliges Startkapital (Staatskasse, Firmen mit Ausgaben), Wochenbudget für Rettungsdienst, Krankenhaus und Polizei aus der Staatskasse (auffüllen bis Zielbetrag), `/haushalt` fürs Team | `config.lua` |
 | `ds_steuern` | Kfz-Steuer (0,5 % des Fahrzeugwerts alle 7 Tage, vom Bankkonto) in die Staatskasse | `config.lua` |
 | `ds_admin` | Admin-Tablet (F10 / `/admintablet`): Übersicht, Spieler (online + offline), Reports, Fahrzeuge, Welt & Server, Wirtschaft, Sanktionen, Logs, eigene Werkzeuge, Einstellungen. Rechte nach Rang (Support/Mod/Admin) | `config.lua` |
@@ -400,7 +400,25 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 
 ## Firmen in Spielerhand (`ds_firmen`)
 
-**Gründen:** Im **Gewerbeamt** (Rathaus Rockford Hills, neben dem Arbeitsamt) stehen alle freien Standorte mit Kaufpreis und Wochenpacht. Dort Wegpunkt setzen oder direkt kaufen: Kaufpreis + $250 Gewerbeanmeldung, Firmenname frei wählbar. Pro Charakter gibt es eine Firma (als Inhaber **oder** Mitarbeiter). Arbeitsamt entsprechend mit `/arbeitsamtsetzen` (Team). Den Ort des Gewerbeamts setzt das Team ingame: **`/gewerbeamtsetzen`** oder `/firmenadmin` → „Gewerbeamt hier hinstellen“ (NPC steht dann an der eigenen Position und blickt in die eigene Richtung).
+**Gründen:** Im **Gewerbeamt** (Rathaus) → „Firma gründen“. Der Assistent führt durch 6 Schritte:
+1. **Branche** (17: Gastronomie & Handel, Produktion, Dienstleistungen – `config/branchen.lua`)
+2. **Name** (Live-Prüfung: eindeutig auch in anderer Schreibweise, Sperrliste `config/namen.lua`, Behördennamen gesperrt)
+3. **Auftritt** (Farbe, Symbol, Öffnungszeiten)
+4. **Sitz:** freie Gewerbefläche (Kaufpreis + Wochenpacht), eigene/gemietete Immobilie (ds_immobilien) oder **ohne** (nur Dienstleister – Verwaltung im Business-Center)
+5. **Startkapital** aufs Firmenkonto
+6. **Prüfen** und kostenpflichtig gründen
+
+Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl (z. B. Bank nicht erreichbar), wird alles erstattet. Ein Charakter kann bis zu **3 Firmen** angehören, davon bis zu **2 eigene** (`Config.MaxMitgliedschaften`, `Config.MaxFirmenProInhaber`).
+
+**Büro-PC und Tablet:**
+- **Büro-PC** (volle Verwaltung): Punkt „Büro-PC“ am Standort, **in der Sitz-Immobilie** (`/firma` drinnen) oder im **Business-Center** im Gewerbeamt (Tagespass $50 vom Firmenkonto, 24 Std.).
+- **Tablet** (überall): **F4** (ohne Job-Modul direkt, sonst im Dienst-Tablet „Meine Firma“) oder `/firma` – Übersicht, Kasse, Dienst, Öffnen/Schließen, Kündigen.
+- Bereiche: Übersicht (Konto, Personal, Pacht, Lager, letzte Vorgänge) · Kasse · Personal (einstellen, Rolle zuweisen, entlassen) · Rollen · Profil · Firma (Verkaufen, Aufgeben, Protokoll) · Gewerbeamt.
+- Mehrere Firmen: oben links umschalten. Dienst ist immer nur in einer Firma.
+
+**Rollen und Rechte:** Jede Firma startet mit Rollen aus einer Vorlage (z. B. Aushilfe, Mitarbeiter/in, Schichtleitung, Geschäftsführung) und kann sie frei ändern: Name, Rang, Lohn, **feine Rechte** (Profil, Öffnen, Personal ansehen/einstellen/entlassen/Rollen zuweisen/Rollen bearbeiten, Kontostand, Firmenkonto, Kassieren, Preise, Lager, Einkauf, Herstellen). Regeln: Niemand bearbeitet Rollen auf oder über dem eigenen Rang und vergibt nur Rechte, die er selbst hat; „alle Rechte“ vergibt nur der Inhaber. Alles prüft der Server.
+
+**Protokoll:** Jede Änderung (Einstellen, Rollen, Preise, Kasse, Verkauf …) steht mit Person und Zeit in `ds_firmen_audit`; Inhaber und Geschäftsführung sehen es im Büro-PC. Arbeitsamt entsprechend mit `/arbeitsamtsetzen` (Team). Den Ort des Gewerbeamts setzt das Team ingame: **`/gewerbeamtsetzen`** oder `/firmenadmin` → „Gewerbeamt hier hinstellen“ (NPC steht dann an der eigenen Position und blickt in die eigene Richtung).
 
 **Firmenarten:**
 
@@ -422,19 +440,12 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - **Arbeitsplatz:** Rezepte. Die Zutaten müssen im eigenen Inventar sein. Bis zu 10 Durchgänge am Stück, nur im Dienst.
 - **Gastro-Küche** (Imbiss/Restaurant, Café, Bäckerei – Gerichte mit `schritte`): statt Fortschrittsbalken das **Koch-Minigame** aus `ds_alltag`, ein Durchgang für die ganze Menge, danach kurz anrichten. Ergebnis 1–3 Sterne (Beschreibung „★★☆ Zubereitet bei <Firma>“), angebrannt = verkohltes Essen, die Zutaten sind dann weg. Abbruch kostet nichts. Der Imbiss/Restaurant kann zusätzlich Spaghetti Bolognese, Bratkartoffeln, Hähnchen mit Reis, Steak, Rührei und Pfannkuchen kochen (Zutaten im Großhandel). Getränke, Bier/Wein und Grundzutaten (Brötchen) bleiben beim Fortschrittsbalken.
 - **Hinweis Qualität:** Die Sterne bleiben erhalten, wenn das Essen von Hand übergeben wird (Inventar → Geben). Das **Selbstbedienungsregal** verkauft Standardware ohne Sterne.
-- **Büro** (oder `/firma` in der Nähe):
-  - Dienst an/aus
-  - Laden öffnen/schließen
-  - Preise je Ware im Regal
-  - Ware bestellen
-  - Personal einstellen/entlassen/befördern
-  - Ränge & Löhne (nur Inhaber)
-  - Firma an eine Person verkaufen oder an die Stadt zurückgeben
+- **Büro-PC:** siehe oben. Preise im Regal und Großhandel öffnen dort vorerst noch das bekannte Menü.
 
 **Geld:**
 - **Umsatzsteuer:** 10 % jedes Verkaufs gehen an die Staatskasse.
-- **Lohn:** je Rang alle 10 Min. im Dienst, vom Firmenkonto. Wer sich mehr als 150 m vom Standort entfernt, wird automatisch ausgestempelt (außer bei Dienstleistern).
-- **Wochenpacht:** vom Firmenkonto. Nach 4 offenen Wochen folgt die **Insolvenz**: Die Firma geht an die Stadt zurück, Lager und Regal werden geräumt, das Restguthaben geht an die Staatskasse.
+- **Lohn:** je Rolle alle 10 Min. im Dienst, vom Firmenkonto. Wer sich mehr als 150 m vom Standort entfernt, wird automatisch ausgestempelt (außer bei Dienstleistern).
+- **Wochenpacht:** vom Firmenkonto. Nach 4 offenen Wochen folgt die **Insolvenz**: Die Firma geht an die Stadt zurück, Lager und Regal werden geräumt, das Restguthaben geht an die Staatskasse. Aufgelöste Firmen bleiben als Historie in der Datenbank (Status „aufgeloest“), der Name wird wieder frei.
 - **Rückgabe an die Stadt:** 50 % des Kaufpreises plus Restguthaben des Firmenkontos.
 
 **Team:** `/firmenadmin`
@@ -443,10 +454,12 @@ Koordinaten der Stationen/Taxistände bitte einmal ingame prüfen (`ds_mietwagen
 - Außerdem: Name, Preis und Pacht ändern, Standort löschen, Firma entziehen (Restguthaben an den Inhaber).
 - Die 17 übernehmbaren Läden werden beim ersten Start automatisch angelegt. Dort liegen alle Punkte am Verkäufer: Lager und Büro sind dort nur per Linke Alt-Taste erreichbar, weil der Verkäufer schon [E] belegt.
 
-Konfiguration in `ds_firmen/config.lua`:
-- Typen, Preise, Großhandel-Gebinde, Rezepte
-- Standard-Ränge, Rechte
-- Umsatzsteuer, Lohnintervall, Insolvenz
+Konfiguration:
+- `config.lua`: Gewerbeflächen-Typen, Preise, Großhandel-Gebinde, Rezepte, Umsatzsteuer, Lohnintervall, Insolvenz
+- `config/branchen.lua`: Branchen, Sitzarten, Gründungskosten, Business-Center, Limits, Profil-Farben/Symbole
+- `config/rechte.lua`: Rechtekatalog, Rollen-Vorlagen · `config/namen.lua`: Sperrliste
+- Datenbank: Migrationen laufen beim Start automatisch (`ds_firmen_schema`), vorher `scripts/backup-db.sh`. Tests ohne Spiel: `python3 ds_firmen/tests/run.py`.
+- Architektur und Ausbauplan: `docs/FIRMEN_ARCHITEKTUR.md`
 
 ## Handy (`ds_handy`)
 

@@ -1135,6 +1135,13 @@ CreateThread(function()
     end
 end)
 
+-- Für ds_firmen (Firmensitz in einer Immobilie): in welchem Objekt ist der Spieler, wem gehört es
+exports('Drinnen', function(src) return drinnen[src] end)
+exports('Objekt', function(id)
+    local o = objekte[tonumber(id) or 0]
+    return o and { id = o.id, name = o.name, adresse = adresseVon(o), besitzer = o.besitzer, art = o.art } or nil
+end)
+
 exports('GetObjekte', function(citizenid)
     local list = {}
     for _, o in pairs(objekte) do if o.besitzer == citizenid then list[#list + 1] = oeffentlich(o) end end
