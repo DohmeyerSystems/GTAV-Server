@@ -17,6 +17,7 @@ client_scripts {
     'client/fahrzeug.lua',
     'client/schrott.lua',
     'client/werkstatt.lua',
+    'client/tore.lua',
     'client/tablet.lua',
 }
 

@@ -106,6 +106,10 @@ local function openStempeluhr(w)
         options[#options + 1] = { title = 'Werkstatt-Tablet', description = ('Aufträge, Diagnose, Teile bestellen, Lager – auch mit [%s]'):format(Config.Tablet.taste),
             icon = 'tablet-screen-button', onSelect = function() OpenWerkstattTablet() end }
     end
+    if WerkstattToreDarf(w) then
+        options[#options + 1] = { title = 'Tore einrichten', description = 'Rolltore und Einfahrten eintragen – öffnen kann dann nur das Personal dieser Werkstatt',
+            icon = 'warehouse', onSelect = function() WerkstattToreMenue(w, 'ds_mech_stempeluhr') end }
+    end
     if j.isboss and j.name == Config.Job and not b then
         options[#options + 1] = { title = 'Verwaltung (Mitarbeiter, Ränge, Firmenkonto)', icon = 'briefcase', onSelect = function()
             exports.qbx_management:OpenBossMenu('job')
@@ -205,6 +209,10 @@ local function werkstattPunkte(w)
         end }
     if o.coords and SetNewWaypoint then
         options[#options + 1] = { title = 'Wegpunkt zur Halle', icon = 'location-dot', onSelect = function() SetNewWaypoint(w.coords.x, w.coords.y) end }
+    end
+    if Config.Bereit(w) then
+        options[#options + 1] = { title = 'Tore', icon = 'warehouse', arrow = true, description = 'Rolltore und Einfahrten dieser Werkstatt',
+            onSelect = function() WerkstattToreMenue(w, 'ds_mech_punkte_w') end }
     end
     if next(o) then
         options[#options + 1] = { title = 'Alle ingame gesetzten Punkte zurücksetzen', icon = 'eraser', onSelect = function()

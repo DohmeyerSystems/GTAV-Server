@@ -41,6 +41,15 @@ Config.Werkstaetten = {
     },
 }
 
+-- Werkstatt-Tore (Rolltore, Einfahrten): eingerichtet vom Team (/werkstattpunkt), vom Werkstattleiter der Stadt
+-- oder von der Betreiber-Firma (Recht „Betriebe übernehmen“). Öffnen nur Mechaniker genau dieser Werkstatt im Dienst.
+Config.Tore = {
+    max = 6,               -- je Werkstatt
+    umkreis = 15.0,        -- Tor höchstens so weit außerhalb des Hallenradius
+    reichweite = 25.0,     -- Fernbedienung (auch aus dem Fahrzeug)
+    taste = 'HOME',        -- gleiche Taste wie das Grundstückstor (ds_immobilien)
+}
+
 -- Werkstatt-Punkte ingame (/werkstattpunkt): überschreiben die Werte oben, gespeichert im Server-KVP, verteilt über GlobalState
 Config.PunktRecht = 'group.admin'
 Config.Punkte = {

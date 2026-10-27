@@ -350,6 +350,12 @@ exports('BetriebsBetreiber', function(job, kennung)
     return f and { id = f.id, name = f.name } or nil
 end)
 
+---Darf der Spieler den Betrieb vor Ort einrichten (z. B. Werkstatt-Tore)? Mitglied der Betreiber-Firma mit „betriebe.verwalten“
+exports('BetriebVerwalten', function(src, job, kennung)
+    local f = Betriebe.firma(('%s:%s'):format(tostring(job), tostring(kennung)))
+    return f ~= nil and F.darf(src, f, 'betriebe.verwalten') == true
+end)
+
 ---Arbeitgeber eines Spielers im Dienst: { firma, name, betrieb, kennung, job, konto } oder nil (Stadt / kein Betriebsdienst)
 exports('BetriebsDienst', function(src)
     local d = Betriebe.dienst[tonumber(src) or -1]

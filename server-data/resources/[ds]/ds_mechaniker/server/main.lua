@@ -762,6 +762,99 @@ lib.callback.register('ds_mechaniker:server:punktZuruecksetzen', function(src, i
     return true, ('%s: auf Standard zurückgesetzt.'):format(w.label)
 end)
 
+---------------------------------------------------------------------------
+-- Werkstatt-Tore: gespeichert im KVP, Zustand für alle Clients über GlobalState.ds_werkstatt_tore
+---------------------------------------------------------------------------
+
+local tore = {}
+do
+    local ok, t = pcall(json.decode, GetResourceKvpString('werkstatt_tore') or '')
+    if ok and type(t) == 'table' then tore = t end
+    GlobalState.ds_werkstatt_tore = tore
+end
+local function toreSpeichern()
+    SetResourceKvp('werkstatt_tore', json.encode(tore))
+    GlobalState.ds_werkstatt_tore = tore
+end
+
+---Tore einrichten: Team, Werkstattleitung der Stadt (Staatswerkstatt) oder Betreiber-Firma mit „Betriebe übernehmen“
+local function darfTore(src, w)
+    if not w then return false end
+    if IsPlayerAceAllowed(src, 'command.werkstattpunkt') then return true end
+    if Betreiber.von(w) then
+        local ok, darf = pcall(function() return exports.ds_firmen:BetriebVerwalten(src, Config.Job, w.id) end)
+        return ok and darf == true
+    end
+    local p = getPlayer(src)
+    return p ~= nil and p.PlayerData.job.name == Config.Job and p.PlayerData.job.isboss == true and Betreiber.dienst(src) == nil
+end
+
+local function zahl(v) v = tonumber(v) return v and v == v and v ~= math.huge and v ~= -math.huge and v or nil end
+
+lib.callback.register('ds_mechaniker:server:toreDarf', function(src, id)
+    return darfTore(src, werkstattDef(id))
+end)
+
+lib.callback.register('ds_mechaniker:server:torEintragen', function(src, id, d)
+    local w = werkstattDef(id)
+    if not darfTore(src, w) then return false, 'Tore richtet die Werkstattleitung bzw. der Betreiber ein.' end
+    if not Config.Bereit(w) then return false, 'Die Werkstatt ist noch nicht eingerichtet (/werkstattpunkt).' end
+    if type(d) ~= 'table' then return false, 'Ungültige Auswahl.' end
+    local model, x, y, z = math.floor(zahl(d.model) or 0), zahl(d.x), zahl(d.y), zahl(d.z)
+    if model == 0 or not x or not y or not z then return false, 'Kein Tor erkannt.' end
+    local pos = vec3(x, y, z)
+    if #(pedCoords(src) - pos) > 20.0 then return false, 'Zu weit weg – geh näher an das Tor.' end
+    if #(pos - w.coords) > w.radius + Config.Tore.umkreis then return false, 'Das Tor gehört nicht zu dieser Werkstatt.' end
+    for wid, l in pairs(tore) do
+        for _, t in ipairs(l) do
+            if t.model == model and #(vec3(t.x, t.y, t.z) - pos) < 0.5 then
+                return false, wid == w.id and 'Dieses Tor ist schon eingetragen.' or 'Dieses Tor gehört schon zu einer anderen Werkstatt.'
+            end
+        end
+    end
+    tore[w.id] = tore[w.id] or {}
+    if #tore[w.id] >= Config.Tore.max then return false, ('Höchstens %d Tore je Werkstatt.'):format(Config.Tore.max) end
+    local r = function(v) return math.floor(v * 100 + 0.5) / 100 end
+    tore[w.id][#tore[w.id] + 1] = { model = model, x = r(x), y = r(y), z = r(z), zu = true }
+    toreSpeichern()
+    log(('%s trägt ein Tor bei %s ein'):format(charName(src), w.label), { source = src })
+    return true, 'Tor eingetragen und abgeschlossen. Öffnen können Mechaniker dieser Werkstatt im Dienst.'
+end)
+
+lib.callback.register('ds_mechaniker:server:torAendern', function(src, id, i, aktion)
+    local w = werkstattDef(id)
+    if not darfTore(src, w) then return false, 'Nicht erlaubt.' end
+    local l = tore[w.id] or {}
+    local t = l[tonumber(i) or 0]
+    if not t then return false, 'Tor nicht gefunden.' end
+    if aktion == 'entfernen' then
+        table.remove(l, tonumber(i))
+        if #l == 0 then tore[w.id] = nil end
+        toreSpeichern()
+        return true, 'Tor ausgetragen – es ist wieder ein normales Tor.'
+    elseif aktion == 'umkehren' then
+        t.umgekehrt = not t.umgekehrt or nil
+        toreSpeichern()
+        return true, t.umgekehrt and 'Richtung umgekehrt – prüfe: „abgeschlossen“ muss physisch zu sein.' or 'Richtung wieder normal.'
+    end
+    return false
+end)
+
+lib.callback.register('ds_mechaniker:server:torSchalten', function(src, id, i)
+    local w = werkstattDef(id)
+    if not w or not Config.Bereit(w) then return false end
+    local t = (tore[w.id] or {})[tonumber(i) or 0]
+    if not t then return false end
+    -- Personal genau dieser Werkstatt im Dienst (Firmenwerkstatt: nur deren Personal) – oder wer die Tore einrichtet
+    if not ((isMechanic(src) and Betreiber.darf(src, w)) or darfTore(src, w)) then
+        return false, 'Nur das Personal dieser Werkstatt im Dienst.'
+    end
+    if #(pedCoords(src) - vec3(t.x, t.y, t.z)) > Config.Tore.reichweite then return false, 'Zu weit entfernt.' end
+    t.zu = not t.zu
+    toreSpeichern()
+    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or 'Tor geöffnet.'
+end)
+
 ---Für ds_firmen: Werkstatt in Betrieb (alle Punkte gesetzt)? Mit Hallenmitte für die Karte.
 exports('WerkstattBereit', function(id)
     local w = werkstattDef(id)
