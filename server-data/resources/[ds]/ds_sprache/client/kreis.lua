@@ -1,6 +1,7 @@
 -- Reichweiten-Kreis: zeigt beim Umschalten der Sprechlautstärke (pma-voice, Taste ^), wie weit man zu hören ist.
 -- Beim Megafon/Bühnen-Mikrofon bleibt er sichtbar, solange die Taste gehalten wird.
 
+-- pma-voice-Namen kommen schon deutsch (overrides/[voice]/pma-voice/shared.lua); die englischen nur, falls jemand ohne Override startet
 local NAMEN = { Whisper = 'Flüstern', Normal = 'Normal', Shouting = 'Rufen' }
 local MODI = { megafon = 'Megafon', mikrofon = 'Mikrofon', geknebelt = 'Geknebelt' }
 
@@ -39,6 +40,6 @@ AddStateBagChangeHandler('proximity', ('player:%s'):format(cache.serverId), func
     local modus = LocalPlayer.state.ds_sprache
     if modus == 'stumm' then return end
     zeigen(wert.distance)
-    local name = NAMEN[wert.mode] or MODI[modus] or 'Sprechen'
+    local name = MODI[modus] or NAMEN[wert.mode] or wert.mode or 'Sprechen'
     lib.notify({ id = 'ds_sprache_reichweite', title = 'Sprechlautstärke', description = ('%s · %s m'):format(name, (('%.1f'):format(wert.distance)):gsub('%.0$', ''):gsub('%.', ',')), type = 'inform', duration = 2000 })
 end)

@@ -21,7 +21,7 @@ Alle Standardtasten auf einen Blick. Bild 1 zeigt die ganze Tastatur, Bild 2–5
 > Licht bei Motor aus leert die Batterie – dann springt der Wagen nicht mehr an.
 
 **Sprechen**
-> **N** halten sprechen · **^** Lautstärke (Flüstern/Normal/Rufen) · **Feststelltaste** halten Funk
+> **N** halten sprechen · **^** Lautstärke (Flüstern/Leise/Normal/Laut/Rufen) · **Feststelltaste** halten Funk
 
 **Tasten ändern**
 Pause → Einstellungen → Tastenbelegung → FiveM.

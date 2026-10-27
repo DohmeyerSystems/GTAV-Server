@@ -46,10 +46,14 @@ Entity = Entity
 
 if GetConvar('voice_useNativeAudio', 'false') == 'true' then
 	-- native audio distance seems to be larger then regular gta units
+	-- [ds_sprache] fünf Stufen statt drei, deutsche Namen (erscheinen in der pma-voice-Anzeige und im Reichweiten-Kreis).
+	-- Reihenfolge = Umschalt-Reihenfolge (Taste ^); voice_defaultVoiceMode (voice.cfg) zeigt auf „Normal“ = 3.
 	Cfg.voiceModes = {
-		{ 1.5, "Whisper" }, -- Whisper speech distance in gta distance units
-		{ 3.0, "Normal" },  -- Normal speech distance in gta distance units
-		{ 6.0, "Shouting" } -- Shout speech distance in gta distance units
+		{ 1.5,  "Flüstern" },
+		{ 2.5,  "Leise" },
+		{ 4.0,  "Normal" },
+		{ 7.0,  "Laut" },
+		{ 12.0, "Rufen" },
 	}
 else
 	Cfg.voiceModes = {
