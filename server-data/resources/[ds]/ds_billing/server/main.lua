@@ -36,7 +36,20 @@ MySQL.ready(function()
             KEY `job_status` (`job`, `status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
+    -- Firmen (ds_firmen): ausstellende Firma, Auftrag, Positionen. Nur hinzufügen, wenn die Spalte fehlt.
+    local function spalte(name, def)
+        local da = MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', { 'ds_rechnungen', name })
+        if (da or 0) == 0 then MySQL.query.await(('ALTER TABLE `ds_rechnungen` ADD COLUMN `%s` %s'):format(name, def)) end
+    end
+    spalte('firma', 'int(11) DEFAULT NULL')
+    spalte('auftrag', 'int(11) DEFAULT NULL')
+    spalte('positionen', 'longtext DEFAULT NULL')
+    local idx = MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ds_rechnungen' AND INDEX_NAME = 'firma_status'")
+    if (idx or 0) == 0 then MySQL.query.await('ALTER TABLE `ds_rechnungen` ADD KEY `firma_status` (`firma`, `status`)') end
 end)
+
+---Empfänger ist eine Firma (ds_firmen): „firma:<id>“ – kein Charakter, keine Mail/Benachrichtigung von hier
+local function istFirma(empfaenger) return type(empfaenger) == 'string' and empfaenger:sub(1, 6) == 'firma:' end
 
 local function getPlayer(src)
     return exports.qbx_core:GetPlayer(src)
@@ -155,6 +168,16 @@ local function bezahlen(src, id)
         return false, 'Zahlung fehlgeschlagen.'
     end
 
+    -- Firmenrechnung: ds_firmen bucht ins Firmenjournal (Umsatzsteuer, Auftrag „bezahlt“). Geht das nicht, wie bisher aufs Konto.
+    if bill.firma and GetResourceState('ds_firmen') == 'started' then
+        local ok, erledigt = pcall(function() return exports.ds_firmen:RechnungBezahlt(bill, charName(player)) end)
+        if ok and erledigt == true then
+            log('rechnung', ('%s #%d über %s an %s bezahlt'):format(label, id, formatMoney(bill.betrag), bill.job_label), { source = src })
+            return true
+        end
+        log('rechnung', ('Rechnung #%d: ds_firmen hat die Zahlung nicht verbucht – Gutschrift direkt aufs Konto %s'):format(id, bill.job), { source = src })
+    end
+
     local jobConfig = Config.Jobs[bill.job]
     -- keine Provision auf die eigene Rechnung (z. B. Mechaniker repariert sein eigenes Auto)
     local commission = bill.aussteller == bill.empfaenger and 0 or math.floor(bill.betrag * (jobConfig and jobConfig.commission or 0))
@@ -235,7 +258,8 @@ end)
 
 ---Rechnung/Bußgeld ohne Nähe-Prüfung anlegen (für andere Resources, z. B. ds_mdt).
 ---Empfänger kann offline sein. Geld geht beim Bezahlen an das Firmenkonto von `job`.
----@param data { recipient: string, recipientName: string, issuer: string, issuerName: string, job: string, jobLabel: string, typ: 'rechnung'|'bussgeld', amount: integer, reason: string }
+---Firmen (ds_firmen) geben zusätzlich firma, auftrag und positionen mit; recipient kann „firma:<id>“ sein.
+---@param data { recipient: string, recipientName: string, issuer: string, issuerName: string, job: string, jobLabel: string, typ: 'rechnung'|'bussgeld', amount: integer, reason: string, firma?: integer, auftrag?: integer, positionen?: table }
 ---@return integer? id
 exports('CreateBill', function(data)
     local amount = math.floor(tonumber(data.amount) or 0)
@@ -243,9 +267,15 @@ exports('CreateBill', function(data)
     if amount < 1 or not reason or not Config.Labels[data.typ] then return nil end
 
     local id = MySQL.insert.await([[
-        INSERT INTO ds_rechnungen (typ, empfaenger, empfaenger_name, aussteller, aussteller_name, job, job_label, betrag, grund)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ]], { data.typ, data.recipient, data.recipientName, data.issuer, data.issuerName, data.job, data.jobLabel, amount, reason })
+        INSERT INTO ds_rechnungen (typ, empfaenger, empfaenger_name, aussteller, aussteller_name, job, job_label, betrag, grund, firma, auftrag, positionen)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ]], { data.typ, data.recipient, data.recipientName, data.issuer, data.issuerName, data.job, data.jobLabel, amount, reason,
+          tonumber(data.firma), tonumber(data.auftrag), type(data.positionen) == 'table' and json.encode(data.positionen) or nil })
+    if not id then return nil end
+    if istFirma(data.recipient) then
+        log('rechnung', ('%s #%d über %s an Firma %s (%s)'):format(Config.Labels[data.typ], id, formatMoney(amount), data.recipientName, data.jobLabel))
+        return id
+    end
 
     mail(data.recipient, data.jobLabel, ('%s #%d über %s'):format(Config.Labels[data.typ], id, formatMoney(amount)),
         ('%s #%d\n\nBetrag: %s\nGrund: %s\nAusgestellt von: %s\n\nBezahlen mit /%s, im Tablet oder in der Rechnungen-App.'):format(
@@ -264,4 +294,64 @@ end)
 -- Für andere Resources (z. B. späteres MDT oder Handy-App)
 exports('GetOpenBills', function(citizenid)
     return MySQL.query.await('SELECT * FROM ds_rechnungen WHERE empfaenger = ? AND status = ?', { citizenid, STATUS_OPEN })
+end)
+
+---------------------------------------------------------------------------
+-- Firmen (ds_firmen): Listen, Storno, Eingangsrechnungen
+---------------------------------------------------------------------------
+
+local FELDER = "id, typ, empfaenger, empfaenger_name, aussteller_name, job, job_label, betrag, grund, status, firma, auftrag, positionen, UNIX_TIMESTAMP(erstellt_am) AS erstellt, UNIX_TIMESTAMP(erledigt_am) AS erledigt, erledigt_von"
+
+---Ausgang (von der Firma gestellt) und Eingang (an die Firma), neueste zuerst
+exports('FirmaRechnungen', function(firmaId, limit)
+    firmaId = tonumber(firmaId)
+    if not firmaId then return { ausgang = {}, eingang = {} } end
+    limit = math.min(tonumber(limit) or 100, 200)
+    return {
+        ausgang = MySQL.query.await(('SELECT %s FROM ds_rechnungen WHERE firma = ? ORDER BY id DESC LIMIT %d'):format(FELDER, limit), { firmaId }) or {},
+        eingang = MySQL.query.await(('SELECT %s FROM ds_rechnungen WHERE empfaenger = ? ORDER BY id DESC LIMIT %d'):format(FELDER, limit), { 'firma:' .. firmaId }) or {},
+    }
+end)
+
+---Eine Rechnung lesen (für Prüfungen in ds_firmen)
+exports('Rechnung', function(id) return MySQL.single.await(('SELECT %s, aussteller FROM ds_rechnungen WHERE id = ?'):format(FELDER), { tonumber(id) }) end)
+
+---Offene Firmenrechnung stornieren (nur die ausstellende Firma). → Rechnung oder nil
+exports('FirmaStornieren', function(id, firmaId, von)
+    id, firmaId = tonumber(id), tonumber(firmaId)
+    local bill = id and MySQL.single.await('SELECT * FROM ds_rechnungen WHERE id = ? AND firma = ? AND status = ?', { id, firmaId, STATUS_OPEN })
+    if not bill then return nil end
+    local changed = MySQL.update.await('UPDATE ds_rechnungen SET status = ?, erledigt_am = NOW(), erledigt_von = ? WHERE id = ? AND status = ?',
+        { STATUS_CANCELLED, tostring(von or ''):sub(1, 100), id, STATUS_OPEN })
+    if changed ~= 1 then return nil end
+    if not istFirma(bill.empfaenger) then
+        local label = Config.Labels[bill.typ] or 'Rechnung'
+        mail(bill.empfaenger, bill.job_label, ('Storno: %s #%d'):format(label, id), ('%s #%d wurde storniert. Sie müssen nichts mehr bezahlen.'):format(label, id))
+        local p = exports.qbx_core:GetPlayerByCitizenId(bill.empfaenger)
+        if p then notify(p.PlayerData.source, ('%s #%d von %s wurde storniert.'):format(label, id, bill.job_label), 'inform') end
+    end
+    log('rechnung', ('Rechnung #%d (%s) storniert von %s'):format(id, bill.job_label, tostring(von)))
+    return bill
+end)
+
+---Eingangsrechnung einer Firma als bezahlt markieren (atomar). ds_firmen bucht danach das Geld; scheitert das → FirmaZuruecksetzen.
+exports('FirmaErledigen', function(id, firmaId, von)
+    id, firmaId = tonumber(id), tonumber(firmaId)
+    local bill = id and MySQL.single.await('SELECT * FROM ds_rechnungen WHERE id = ? AND empfaenger = ? AND status = ?', { id, 'firma:' .. tostring(firmaId), STATUS_OPEN })
+    if not bill then return nil end
+    local changed = MySQL.update.await('UPDATE ds_rechnungen SET status = ?, erledigt_am = NOW(), erledigt_von = ? WHERE id = ? AND status = ?',
+        { STATUS_PAID, tostring(von or ''):sub(1, 100), id, STATUS_OPEN })
+    return changed == 1 and bill or nil
+end)
+
+exports('FirmaZuruecksetzen', function(id)
+    return MySQL.update.await('UPDATE ds_rechnungen SET status = ?, erledigt_am = NULL, erledigt_von = NULL WHERE id = ? AND status = ?', { STATUS_OPEN, tonumber(id), STATUS_PAID }) == 1
+end)
+
+---Firma aufgelöst: alle offenen Rechnungen von ihr und an sie stornieren
+exports('FirmaAlleStornieren', function(firmaId, grund)
+    firmaId = tonumber(firmaId)
+    if not firmaId then return 0 end
+    return MySQL.update.await('UPDATE ds_rechnungen SET status = ?, erledigt_am = NOW(), erledigt_von = ? WHERE status = ? AND (firma = ? OR empfaenger = ?)',
+        { STATUS_CANCELLED, tostring(grund or 'Firma aufgelöst'):sub(1, 100), STATUS_OPEN, firmaId, 'firma:' .. firmaId }) or 0
 end)

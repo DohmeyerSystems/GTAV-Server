@@ -134,7 +134,10 @@ function Lager.kassieren(src, f, ziel, betrag, zweck)
     end
     local ok, art = Finanzen.kasseZahlt(ziel, betrag, ('%s: %s'):format(f.name, zweck))
     if not ok then return false, 'Der Kunde kann nicht bezahlen.' end
-    Finanzen.einnahme(f, betrag, zweck, FW.name(ziel))
+    if not Finanzen.einnahme(f, betrag, zweck, FW.name(ziel), src) then
+        FW.gutschreiben(ziel, art == 'bar' and 'cash' or 'bank', betrag, ('Erstattung %s'):format(f.name))
+        return false, 'Buchung fehlgeschlagen – der Kunde hat sein Geld zurück.'
+    end
     FW.notify(ziel, ('%s an %s bezahlt (%s).'):format(F.money(betrag), f.name, art), 'success')
     Audit.log(f.id, src, 'kasse.kassieren', { kunde = FW.name(ziel), betrag = betrag, zweck = zweck })
     FW.log(('Kasse „%s“: %s kassiert %s von %s (%s)'):format(f.name, FW.name(src), F.money(betrag), FW.name(ziel), zweck), { source = src, target = ziel })

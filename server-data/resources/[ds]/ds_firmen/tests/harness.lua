@@ -86,13 +86,70 @@ local ox = setmetatable({ GetInventoryItems = function() return {} end, Items = 
 IMMO = {}
 local immo = { GetObjekte = function(_, cid) local l = {} for _, o in pairs(IMMO) do if o.besitzer == cid then l[#l + 1] = o end end return l end,
     Objekt = function(_, id) return IMMO[tonumber(id)] end, Drinnen = function(_, src) return DRINNEN and DRINNEN[src] end }
-exports = setmetatable({ ['Renewed-Banking'] = bank, qbx_core = qbx, ox_inventory = ox, ds_immobilien = immo,
+-- ds_billing (Firmenrechnungen)
+RECHNUNGEN, R_NEXT = {}, 500
+local billing = {
+    CreateBill = function(_, d)
+        R_NEXT = R_NEXT + 1
+        RECHNUNGEN[R_NEXT] = { id = R_NEXT, empfaenger = d.recipient, empfaenger_name = d.recipientName, aussteller = d.issuer, job = d.job, job_label = d.jobLabel,
+            betrag = d.amount, grund = d.reason, status = 'offen', firma = d.firma, auftrag = d.auftrag }
+        return R_NEXT
+    end,
+    FirmaRechnungen = function(_, fid)
+        local a, e = {}, {}
+        for _, b in pairs(RECHNUNGEN) do
+            if b.firma == fid then a[#a + 1] = b end
+            if b.empfaenger == 'firma:' .. fid then e[#e + 1] = b end
+        end
+        return { ausgang = a, eingang = e }
+    end,
+    Rechnung = function(_, id) return RECHNUNGEN[tonumber(id)] end,
+    FirmaErledigen = function(_, id, fid)
+        local b = RECHNUNGEN[tonumber(id)]
+        if not b or b.empfaenger ~= 'firma:' .. fid or b.status ~= 'offen' then return nil end
+        b.status = 'bezahlt'
+        return b
+    end,
+    FirmaZuruecksetzen = function(_, id) local b = RECHNUNGEN[tonumber(id)] if b and b.status == 'bezahlt' then b.status = 'offen' return true end return false end,
+    FirmaStornieren = function(_, id, fid)
+        local b = RECHNUNGEN[tonumber(id)]
+        if not b or b.firma ~= fid or b.status ~= 'offen' then return nil end
+        b.status = 'storniert'
+        return b
+    end,
+    FirmaAlleStornieren = function() return 0 end,
+}
+exports = setmetatable({ ['Renewed-Banking'] = bank, qbx_core = qbx, ox_inventory = ox, ds_immobilien = immo, ds_billing = billing,
     ds_logs = { Log = function() end }, ds_handy = { Mail = function() end } }, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end })
 
--- MySQL: genug für Gründung/Personal (Eindeutigkeit von name_norm und standort wie in der echten Tabelle)
+-- MySQL: genug für Gründung/Personal (Eindeutigkeit von name_norm und standort wie in der echten Tabelle),
+-- Journal (eindeutiger Schlüssel), Kontakte und Aufträge
 DB_FIRMEN, DB_NEXT = {}, 100
+BUCHUNGEN, KONTAKTE, AUFTRAEGE = {}, {}, {}
+local function rows(t, fn) local l = {} for _, r in pairs(t) do if fn(r) then l[#l + 1] = r end end return l end
+function journalSaldo(fid)
+    local s = 0
+    for _, b in pairs(BUCHUNGEN) do if b.firma == fid and b.status == 'ok' then s = s + (b.richtung == 'ein' and (b.betrag - b.steuer) or -b.betrag) end end
+    return s
+end
 MySQL = {
     insert = { await = function(sql, p)
+        if sql:find('INSERT INTO ds_firmen_buchungen') then
+            if p[10] then for _, b in pairs(BUCHUNGEN) do if b.schluessel == p[10] then error('Duplicate entry schluessel') end end end
+            DB_NEXT = DB_NEXT + 1
+            BUCHUNGEN[DB_NEXT] = { id = DB_NEXT, firma = p[1], richtung = p[2], betrag = p[3], steuer = p[4], kategorie = p[5], gegen_id = p[7], schluessel = p[10], status = p[11], akteur = p[12] }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_kontakte') then
+            DB_NEXT = DB_NEXT + 1
+            KONTAKTE[DB_NEXT] = { id = DB_NEXT, firma = p[1], typ = p[2], ref = p[3], name = p[4], telefon = p[5], status = 'aktiv' }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_auftraege %(') then
+            DB_NEXT = DB_NEXT + 1
+            AUFTRAEGE[DB_NEXT] = { id = DB_NEXT, firma = p[1], kontakt = p[2], angebot = p[3], titel = p[4], positionen = p[6], summe = p[7], status = 'offen' }
+            return DB_NEXT
+        end
         DB_NEXT = DB_NEXT + 1
         if sql:find('INSERT INTO ds_firmen %(') then
             for _, r in pairs(DB_FIRMEN) do
@@ -105,16 +162,45 @@ MySQL = {
     end },
     query = { await = function(sql, p)
         if sql:find('DELETE FROM ds_firmen WHERE id') then DB_FIRMEN[p[1]] = nil end
+        if sql:find('SELECT DISTINCT firma FROM ds_firmen_buchungen') then
+            local set, l = {}, {}
+            for _, b in pairs(BUCHUNGEN) do if not set[b.firma] then set[b.firma] = true l[#l + 1] = { firma = b.firma } end end
+            return l
+        end
+        if sql:find('FROM ds_firmen_auftraege a') then return rows(AUFTRAEGE, function(r) return r.firma == p[1] and (not p[2] or r.zugewiesen == p[2]) end) end
         return {}
     end },
     update = { await = function(sql, p)
+        if sql:find('UPDATE ds_firmen_buchungen SET status') then BUCHUNGEN[p[2]].status = p[1] return 1 end
+        if sql:find('UPDATE ds_firmen_auftraege SET status = %? WHERE id = %? AND status = %?') then
+            local a = AUFTRAEGE[p[2]]
+            if a and a.status == p[3] then a.status = p[1] return 1 end
+            return 0
+        end
+        if sql:find('UPDATE ds_firmen_auftraege SET zugewiesen') then AUFTRAEGE[p[3]].zugewiesen = p[1] AUFTRAEGE[p[3]].zugewiesen_name = p[2] return 1 end
+        if sql:find('UPDATE ds_firmen_auftraege SET rechnung') then AUFTRAEGE[p[2]].rechnung = p[1] return 1 end
         if sql:find("status = 'fehlgeschlagen'") or sql:find("status = 'aufgeloest'") then DB_FIRMEN[p[1]].name_norm = nil DB_FIRMEN[p[1]].standort = nil end
         return 1
     end },
     scalar = { await = function(sql, p)
         if sql:find('name_norm = %?') then for _, r in pairs(DB_FIRMEN) do if r.name_norm == p[1] then return 1 end end return 0 end
+        if sql:find('FROM ds_firmen_buchungen WHERE schluessel') then return #rows(BUCHUNGEN, function(b) return b.schluessel == p[1] end) end
+        if sql:find('SUM%(CASE WHEN richtung') then return journalSaldo(p[1]) end
+        if sql:find('FROM ds_firmen_buchungen WHERE firma = %? AND akteur = %?') then
+            local s = 0
+            for _, b in pairs(BUCHUNGEN) do
+                if b.firma == p[1] and b.akteur == p[2] and b.richtung == 'aus' and b.status == 'ok' and (b.kategorie == 'auszahlung' or b.kategorie == 'ueberweisung' or b.kategorie == 'eingangsrechnung') then s = s + b.betrag end
+            end
+            return s
+        end
+        if sql:find('FROM ds_firmen_auftraege WHERE firma') then return #rows(AUFTRAEGE, function(a) return a.firma == p[1] and a.status ~= 'bezahlt' and a.status ~= 'storniert' end) end
         return 0
     end },
-    single = { await = function() return nil end },
+    single = { await = function(sql, p)
+        if sql:find('FROM ds_firmen_kontakte WHERE id') then local k = KONTAKTE[p[1]] return k and k.firma == p[2] and k.status == 'aktiv' and k or nil end
+        if sql:find('FROM ds_firmen_kontakte WHERE firma') then for _, k in pairs(KONTAKTE) do if k.firma == p[1] and k.typ == p[2] and k.ref == p[3] then return k end end return nil end
+        if sql:find('FROM ds_firmen_auftraege WHERE id') then local a = AUFTRAEGE[p[1]] return a and a.firma == p[2] and a or nil end
+        return nil
+    end },
 }
 setmetatable(MySQL.insert, { __call = function(_, ...) return MySQL.insert.await(...) end })

@@ -131,6 +131,120 @@ local MIGRATIONEN = {
             end
         end
     end,
+    -- 4: Finanzjournal, Tageslimit je Rolle, neue Rechte für bestehende Rollen (Config.RechteErgaenzung)
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_buchungen` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `richtung` varchar(3) NOT NULL,
+                `betrag` int(11) NOT NULL,
+                `steuer` int(11) NOT NULL DEFAULT 0,
+                `kategorie` varchar(20) NOT NULL,
+                `gegen_typ` varchar(10) DEFAULT NULL,
+                `gegen_id` varchar(50) DEFAULT NULL,
+                `gegen_name` varchar(100) DEFAULT NULL,
+                `zweck` varchar(160) DEFAULT NULL,
+                `schluessel` varchar(80) DEFAULT NULL,
+                `status` varchar(14) NOT NULL DEFAULT 'offen',
+                `akteur` varchar(50) DEFAULT NULL,
+                `akteur_name` varchar(100) DEFAULT NULL,
+                `zeit` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `schluessel` (`schluessel`),
+                KEY `firma_zeit` (`firma`, `zeit`),
+                KEY `firma_kategorie` (`firma`, `kategorie`),
+                KEY `firma_akteur` (`firma`, `akteur`, `zeit`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        spalte('ds_firmen_rollen', 'limit_tag', ('int(11) NOT NULL DEFAULT %d'):format(Config.LimitStandard))
+        local bekannt = RechteLib.bekannt(Config.RechteKatalog)
+        for _, r in ipairs(MySQL.query.await('SELECT id, rechte FROM ds_firmen_rollen') or {}) do
+            local alt = dec(r.rechte) or {}
+            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung, bekannt)
+            if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
+        end
+    end,
+    -- 5: Kunden und Lieferanten
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_kontakte` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `typ` varchar(10) NOT NULL,
+                `ref` varchar(50) NOT NULL,
+                `name` varchar(100) NOT NULL,
+                `telefon` varchar(20) DEFAULT NULL,
+                `notiz` varchar(300) DEFAULT NULL,
+                `kunde` tinyint(1) NOT NULL DEFAULT 1,
+                `lieferant` tinyint(1) NOT NULL DEFAULT 0,
+                `status` varchar(12) NOT NULL DEFAULT 'aktiv',
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `firma_ref` (`firma`, `typ`, `ref`),
+                KEY `firma` (`firma`, `status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
+    -- 6: Angebote (Positionen als JSON, Summe rechnet der Server)
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_angebote` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `kontakt` int(11) NOT NULL,
+                `titel` varchar(80) NOT NULL,
+                `positionen` longtext NOT NULL,
+                `summe` int(11) NOT NULL,
+                `status` varchar(12) NOT NULL DEFAULT 'entwurf',
+                `gueltig_bis` int(11) NOT NULL DEFAULT 0,
+                `auftrag` int(11) DEFAULT NULL,
+                `erstellt_von` varchar(100) NOT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `firma_status` (`firma`, `status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
+    -- 7: Aufträge mit Verlauf
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_auftraege` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `kontakt` int(11) DEFAULT NULL,
+                `angebot` int(11) DEFAULT NULL,
+                `titel` varchar(80) NOT NULL,
+                `beschreibung` varchar(500) DEFAULT NULL,
+                `positionen` longtext DEFAULT NULL,
+                `summe` int(11) NOT NULL DEFAULT 0,
+                `status` varchar(16) NOT NULL DEFAULT 'offen',
+                `zugewiesen` varchar(50) DEFAULT NULL,
+                `zugewiesen_name` varchar(100) DEFAULT NULL,
+                `faellig` int(11) DEFAULT NULL,
+                `rechnung` int(11) DEFAULT NULL,
+                `erstellt_von` varchar(100) NOT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                `geaendert` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `firma_status` (`firma`, `status`),
+                KEY `firma_zugewiesen` (`firma`, `zugewiesen`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_auftraege_verlauf` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `auftrag` int(11) NOT NULL,
+                `von` varchar(16) DEFAULT NULL,
+                `nach` varchar(16) NOT NULL,
+                `akteur_name` varchar(100) NOT NULL,
+                `notiz` varchar(300) DEFAULT NULL,
+                `zeit` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `auftrag` (`auftrag`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
 }
 
 function DB.start()

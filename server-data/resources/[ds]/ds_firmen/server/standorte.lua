@@ -50,7 +50,7 @@ CreateThread(function()
                 local s = F.standortVon(f)
                 local pacht = s and s.pacht or 0
                 f.faellig = f.faellig + Config.PachtIntervallTage * 86400
-                if Finanzen.abbuchen(f, pacht, 'Pacht & Gewerbesteuer', ('Woche bis %s'):format(os.date('%d.%m.', f.faellig)), 'Staatskasse') then
+                if Finanzen.abbuchen(f, pacht, 'Pacht & Gewerbesteuer', ('Woche bis %s'):format(os.date('%d.%m.', f.faellig)), 'Staatskasse', 'pacht') then
                     Finanzen.anStaat(pacht, 'Pacht & Gewerbesteuer', f.name, f.name)
                     f.rueckstand = 0
                 else

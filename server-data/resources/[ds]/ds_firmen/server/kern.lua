@@ -191,6 +191,8 @@ function F.laden()
     end
     Personal.laden()
     for _, f in pairs(F.liste) do F.einrichten(f) end
+    local mitJournal = Finanzen.mitJournal()
+    for _, f in pairs(F.liste) do Finanzen.eroeffnen(f, mitJournal) end
     F.geladen = true
 end
 
@@ -201,11 +203,12 @@ end
 function F.aufloesen(f, grund, restAnInhaber, src)
     local s = F.standortVon(f)
     local rest = Finanzen.kontostand(f)
-    if rest > 0 and Finanzen.abbuchen(f, rest, 'Auflösung', grund, restAnInhaber and f.inhaberName or 'Staatskasse') then
+    if rest > 0 and Finanzen.abbuchen(f, rest, 'Auflösung', grund, restAnInhaber and f.inhaberName or 'Staatskasse', 'aufloesung') then
         if restAnInhaber then FW.gutschreiben(f.inhaber, 'bank', rest, ('Auflösung %s'):format(f.name))
         else Finanzen.anStaat(rest, 'Insolvenzmasse', f.name, f.name) end
     end
     for p, id in pairs(F.dienst) do if id == f.id then F.dienst[p] = nil end end
+    if FW.started('ds_billing') then pcall(function() exports.ds_billing:FirmaAlleStornieren(f.id, ('Firma aufgelöst: %s'):format(grund)) end) end
     ox:ClearInventory(F.lagerId(f))
     if F.typOf(f).regal then ox:ClearInventory(F.regalId(f)) end
     if s and s.shop then F.uebernommen[s.shop] = nil end

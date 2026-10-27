@@ -14,7 +14,27 @@ Config.RechteKatalog = {
     } },
     { gruppe = 'Finanzen', rechte = {
         { key = 'finanzen.ansehen', label = 'Kontostand und Kennzahlen sehen' },
-        { key = 'finanzen.konto', label = 'Firmenkonto in der Bank (ein-/auszahlen, überweisen)' },
+        { key = 'finanzen.konto', label = 'Firmenkonto in der Bank (Zugang in Renewed-Banking)' },
+        { key = 'finanzen.einzahlen', label = 'Privatgeld aufs Firmenkonto einzahlen' },
+        { key = 'finanzen.auszahlen', label = 'Vom Firmenkonto auszahlen (Tageslimit der Rolle)' },
+        { key = 'finanzen.ueberweisen', label = 'Überweisen an Personen/Firmen (Tageslimit der Rolle)' },
+    } },
+    { gruppe = 'Kunden & Aufträge', rechte = {
+        { key = 'kunden.ansehen', label = 'Kunden und Lieferanten sehen' },
+        { key = 'kunden.verwalten', label = 'Kunden und Lieferanten anlegen/bearbeiten' },
+        { key = 'angebote.erstellen', label = 'Angebote erstellen und senden' },
+        { key = 'angebote.freigeben', label = 'Annahme/Ablehnung von Angeboten erfassen' },
+        { key = 'auftraege.ansehen', label = 'Alle Aufträge sehen (sonst nur eigene)' },
+        { key = 'auftraege.erstellen', label = 'Aufträge anlegen und stornieren' },
+        { key = 'auftraege.zuweisen', label = 'Aufträge zuweisen und fremde bearbeiten' },
+        { key = 'auftraege.bearbeiten', label = 'Eigene Aufträge bearbeiten (Status, Notiz)' },
+        { key = 'auftraege.abschliessen', label = 'Aufträge abnehmen und abschließen' },
+    } },
+    { gruppe = 'Rechnungen', rechte = {
+        { key = 'rechnungen.ansehen', label = 'Rechnungen sehen (Ausgang und Eingang)' },
+        { key = 'rechnungen.erstellen', label = 'Rechnungen stellen' },
+        { key = 'rechnungen.stornieren', label = 'Offene Rechnungen stornieren' },
+        { key = 'rechnungen.bezahlen', label = 'Eingangsrechnungen vom Firmenkonto bezahlen (Tageslimit)' },
     } },
     { gruppe = 'Verkauf', rechte = {
         { key = 'kasse.kassieren', label = 'Kassieren' },
@@ -39,20 +59,37 @@ Config.RechteAlt = {
     finanzen = { 'finanzen.ansehen', 'finanzen.konto' },
 }
 
+-- Phase 4: bestehende Rollen bekommen die neuen Rechte nach diesen Regeln (wer links hat, bekommt rechts dazu).
+-- Einmalig in Migration 4; danach im Büro-PC frei änderbar.
+Config.RechteErgaenzung = {
+    ['finanzen.ansehen'] = { 'rechnungen.ansehen' },
+    ['finanzen.konto'] = { 'finanzen.einzahlen', 'finanzen.auszahlen', 'finanzen.ueberweisen', 'rechnungen.bezahlen', 'rechnungen.stornieren' },
+    ['kasse.kassieren'] = { 'finanzen.einzahlen', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen' },
+    ['personal.einstellen'] = { 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
+        'auftraege.zuweisen', 'auftraege.abschliessen', 'rechnungen.ansehen' },
+}
+
 -- Rollen, mit denen neue Firmen starten (rang: höher = höher gestellt). Danach frei änderbar.
 Config.RollenVorlagen = {
     standard = {
         { rang = 1, name = 'Aushilfe', lohn = 60, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen' } },
-        { rang = 2, name = 'Mitarbeiter/in', lohn = 90, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten' } },
-        { rang = 3, name = 'Schichtleitung', lohn = 120, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'einkauf.bestellen',
-            'preise.setzen', 'firma.oeffnen', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen' } },
+        { rang = 2, name = 'Mitarbeiter/in', lohn = 90, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten',
+            'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen' } },
+        { rang = 3, name = 'Schichtleitung', lohn = 120, limit = 2000, rechte = { 'kasse.kassieren', 'produktion.herstellen', 'lager.ansehen', 'lager.verwalten', 'einkauf.bestellen',
+            'preise.setzen', 'firma.oeffnen', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen',
+            'finanzen.ansehen', 'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'auftraege.ansehen', 'auftraege.erstellen',
+            'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen' } },
         { rang = 4, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
     dienstleister = {
-        { rang = 1, name = 'Mitarbeiter/in', lohn = 80, rechte = { 'kasse.kassieren' } },
-        { rang = 2, name = 'Teamleitung', lohn = 110, rechte = { 'kasse.kassieren', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen' } },
+        { rang = 1, name = 'Mitarbeiter/in', lohn = 80, rechte = { 'kasse.kassieren', 'kunden.ansehen', 'auftraege.bearbeiten', 'rechnungen.erstellen' } },
+        { rang = 2, name = 'Teamleitung', lohn = 110, limit = 2000, rechte = { 'kasse.kassieren', 'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen', 'finanzen.ansehen',
+            'finanzen.einzahlen', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben', 'auftraege.ansehen', 'auftraege.erstellen',
+            'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen' } },
         { rang = 3, name = 'Geschäftsführung', lohn = 150, alles = true, rechte = {} },
     },
 }
 
 Config.MaxRollen = 10
+Config.LimitStandard = 5000   -- Tageslimit für Auszahlung/Überweisung/Eingangsrechnungen je Rolle (Inhaber: unbegrenzt)
+Config.LimitMax = 1000000

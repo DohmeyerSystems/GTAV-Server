@@ -7,7 +7,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_whitelist` | Account-Whitelist (DB). Abgelehnte Spieler sehen ihre Discord-ID zum Bewerben. | `config.lua` |
 | `ds_multichar` | Charakterauswahl, -erstellung und -löschung im „Glass & Motion“-Design (NUI). Löschen mit Namensbestätigung, alles wird archiviert (`/chararchiv`, `/charwiederherstellen`) | `config/shared.lua`, `config/server.lua` |
 | `ds_einreise` | Einreise neuer Charaktere: Aussehen → Regelwerk-Befragung → (Team-Freigabe) → Ausweis + Handy | `config/shared.lua`, `config/server.lua` |
-| `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren | `config/shared.lua` |
+| `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren; Firmenrechnungen von `ds_firmen` (Positionen, Auftrag, Rechnungen an Firmen) | `config/shared.lua` |
 | `ds_tablet` | Spieler-Tablet (OOC, Taste F6): Charakter, Rechnungen bezahlen, Server-Status, Support-Anfragen, Einstellungen. Team: `/reports` | `config/shared.lua` |
 | `ds_logs` | Zentrale Logs: Konsole + **ein** Discord-Kanal (Webhook in `secrets.cfg`), gebündelt und mit Rate-Limit-Schutz | `config.lua` |
 | `ds_vehiclekeys` | Fahrzeugschlüssel als Item, [L] auf/ab, Motor nur mit Schlüssel, [J] kurzschließen, Aufbrechen mit Dietrich, NPC-Autos abgeschlossen, Carjacking nur bewaffnet | `config/shared.lua` |
@@ -147,6 +147,7 @@ Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin
 - **Geld:** geht auf das Firmenkonto des Jobs (Renewed-Banking, sichtbar im Kontoauszug). Optional erhält der Aussteller eine Provision (`commission`, z. B. Rettungsdienst 10 %, Polizei 0 %), auch wenn er offline ist.
 - **Stornieren:** unter `/rechnungen` → „Rechnungen von <Firma> verwalten“ – der Aussteller selbst oder der Chef.
 - Alles steht in der Tabelle `ds_rechnungen` (inkl. bezahlt/storniert, von wem, wann).
+- **Firmen (`ds_firmen`):** Firmen stellen Rechnungen im Büro-PC/Tablet (Spalten `firma`, `auftrag`, `positionen`). Zahlt eine Person, bucht `ds_firmen` die Zahlung ins Firmenjournal (Umsatzsteuer, Auftrag „bezahlt“); ist `ds_firmen` nicht gestartet, geht das Geld wie bisher direkt aufs Firmenkonto. Rechnungen an Firmen (`firma:<id>`) bezahlt die Firma im Büro-PC unter „Rechnungen → Eingang“.
 
 ## Spieler-Tablet (`ds_tablet`)
 
@@ -413,10 +414,11 @@ Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl 
 **Büro-PC und Tablet:**
 - **Büro-PC** (volle Verwaltung): Punkt „Büro-PC“ am Standort, **in der Sitz-Immobilie** (`/firma` drinnen) oder im **Business-Center** im Gewerbeamt (Tagespass $50 vom Firmenkonto, 24 Std.).
 - **Tablet** (überall): **F4** (ohne Job-Modul direkt, sonst im Dienst-Tablet „Meine Firma“) oder `/firma` – Übersicht, Kasse, Dienst, Öffnen/Schließen, Kündigen.
-- Bereiche: Übersicht (Konto, Personal, Pacht, Lager, letzte Vorgänge) · Kasse · Personal (einstellen, Rolle zuweisen, entlassen) · Rollen · Profil · Firma (Verkaufen, Aufgeben, Protokoll) · Gewerbeamt.
+- Bereiche: Übersicht (Konto, Personal, Pacht, Lager, letzte Vorgänge) · Kasse · Aufträge · Kunden · Angebote · Rechnungen · Finanzen · Personal (einstellen, Rolle zuweisen, entlassen) · Rollen · Profil · Firma (Verkaufen, Aufgeben, Protokoll) · Gewerbeamt.
+- Am **Tablet** gibt es zusätzlich: eigene Aufträge (Status setzen, Notiz), Kunden ansehen/vor Ort anlegen, Rechnung vor Ort stellen.
 - Mehrere Firmen: oben links umschalten. Dienst ist immer nur in einer Firma.
 
-**Rollen und Rechte:** Jede Firma startet mit Rollen aus einer Vorlage (z. B. Aushilfe, Mitarbeiter/in, Schichtleitung, Geschäftsführung) und kann sie frei ändern: Name, Rang, Lohn, **feine Rechte** (Profil, Öffnen, Personal ansehen/einstellen/entlassen/Rollen zuweisen/Rollen bearbeiten, Kontostand, Firmenkonto, Kassieren, Preise, Lager, Einkauf, Herstellen). Regeln: Niemand bearbeitet Rollen auf oder über dem eigenen Rang und vergibt nur Rechte, die er selbst hat; „alle Rechte“ vergibt nur der Inhaber. Alles prüft der Server.
+**Rollen und Rechte:** Jede Firma startet mit Rollen aus einer Vorlage (z. B. Aushilfe, Mitarbeiter/in, Schichtleitung, Geschäftsführung) und kann sie frei ändern: Name, Rang, Lohn, Tageslimit, **feine Rechte** (Profil, Öffnen, Personal, Finanzen ansehen/einzahlen/auszahlen/überweisen, Firmenkonto in der Bank, Kunden, Angebote, Aufträge, Rechnungen, Kassieren, Preise, Lager, Einkauf, Herstellen). Regeln: Niemand bearbeitet Rollen auf oder über dem eigenen Rang und vergibt nur Rechte, die er selbst hat; „alle Rechte“ vergibt nur der Inhaber. Alles prüft der Server.
 
 **Protokoll:** Jede Änderung (Einstellen, Rollen, Preise, Kasse, Verkauf …) steht mit Person und Zeit in `ds_firmen_audit`; Inhaber und Geschäftsführung sehen es im Büro-PC. Arbeitsamt entsprechend mit `/arbeitsamtsetzen` (Team). Den Ort des Gewerbeamts setzt das Team ingame: **`/gewerbeamtsetzen`** oder `/firmenadmin` → „Gewerbeamt hier hinstellen“ (NPC steht dann an der eigenen Position und blickt in die eigene Richtung).
 
@@ -430,9 +432,19 @@ Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl 
 | Elektronik / Handyladen | Geräte (iFruit 18), Ladekabel und Powerbanks im Großhandel bestellen und verkaufen. SIM-Karten und Tarife gibt es nur beim Netzbetreiber. |
 | Dienstleister | Taxi, Abschleppdienst, Security, Kanzlei …: Kasse, Lager, Firmenparkplatz; Dienst auch unterwegs |
 
-**Firmenkonto:**
-- Eigenes Konto in der Bank (Renewed-Banking), sichtbar für den Inhaber und Ränge mit dem Recht „Firmenkonto“.
-- Dort ein- und auszahlen. Von dort laufen Großhandel, Löhne und Pacht.
+**Firmenkonto und Finanzen** (Büro-PC → Finanzen):
+- Eigenes Konto in der Bank (Renewed-Banking). Jede Bewegung, die über die Firma läuft (Verkauf, Rechnung, Lohn, Pacht, Großhandel, Gebühren, Ein-/Auszahlung, Überweisung), steht im **Journal** (`ds_firmen_buchungen`) mit Kategorie, Gegenseite, Zweck und Person.
+- **Einzahlen** (von Bank oder bar), **Auszahlen** aufs eigene Konto, **Überweisen** an Kunden/Lieferanten (Personen oder Firmen). Jede Zahlung braucht eine Bestätigung und wird nie doppelt ausgeführt (Schlüssel je Formular).
+- **Tageslimit je Rolle** für Auszahlung, Überweisung und Eingangsrechnungen (Standard $5.000, im Rollen-Editor; Inhaber unbegrenzt).
+- **Gewinn und Verlust** je Woche (8 Wochen) und je Kategorie, **Liquidität** (offene Forderungen, Verbindlichkeiten, Lohnkosten) – nur aus echten Buchungen. Ein-/Auszahlungen und Startkapital zählen nicht zum Ergebnis.
+- **Abgleich:** Wer direkt in der Bank-App am Firmenkonto bucht, umgeht das Journal; der Büro-PC zeigt den Unterschied an. Team: `/firmenabgleich` prüft alle Firmen.
+- Firmen aus der Zeit vor dem Journal bekommen beim ersten Start eine **Eröffnungsbuchung** über den damaligen Kontostand.
+
+**Kunden, Angebote, Aufträge, Rechnungen:**
+- **Kunden/Lieferanten:** Person neben dir (stimmt der Speicherung von Name und Handynummer zu) oder andere Firma (Suche). Notiz, Telefon, Kunde/Lieferant.
+- **Angebote:** Positionen (Text, Menge, Einzelpreis), Summe rechnet der Server. Senden → Mail an den Kunden, gültig 7 Tage. Zu- oder Absage trägt das Personal ein; bei Annahme optional gleich ein Auftrag.
+- **Aufträge:** Offen → In Arbeit (⇄ wartet auf Material/Freigabe) → Zur Abnahme → Abgeschlossen → Abgerechnet → Bezahlt; Stornieren vor der Abrechnung. Zuweisen an Mitarbeiter, Verlauf mit Notizen. Ohne „alle Aufträge sehen“ sieht man nur die eigenen.
+- **Rechnungen** (über `ds_billing`): frei oder zum abgeschlossenen Auftrag. Personen zahlen wie gewohnt (`/rechnungen`, Tablet, Handy), danach steht der Auftrag automatisch auf „Bezahlt“. Rechnungen an Firmen bezahlt die Firma im Büro-PC (Eingang). Stornieren setzt den Auftrag zurück auf „Abgeschlossen“. Bei Auflösung einer Firma werden ihre offenen Rechnungen storniert.
 
 **Am Standort** (Punkte setzt das Team):
 - **Tresen:** Kunden kaufen selbst ein, solange der Laden geöffnet ist und Ware im Regal liegt. Für Personal: Kassieren (Kunde bestätigt, zahlt bar oder mit Karte), Regal einräumen.
@@ -457,7 +469,8 @@ Bezahlt wird komplett von der Bank oder komplett bar. Schlägt das Anlegen fehl 
 Konfiguration:
 - `config.lua`: Gewerbeflächen-Typen, Preise, Großhandel-Gebinde, Rezepte, Umsatzsteuer, Lohnintervall, Insolvenz
 - `config/branchen.lua`: Branchen, Sitzarten, Gründungskosten, Business-Center, Limits, Profil-Farben/Symbole
-- `config/rechte.lua`: Rechtekatalog, Rollen-Vorlagen · `config/namen.lua`: Sperrliste
+- `config/rechte.lua`: Rechtekatalog, Rollen-Vorlagen, Tageslimit · `config/namen.lua`: Sperrliste
+- `config/finanzen.lua`: Buchungskategorien, Journal/GuV, Angebote (Gültigkeit), Obergrenzen für Aufträge und offene Rechnungen
 - Datenbank: Migrationen laufen beim Start automatisch (`ds_firmen_schema`), vorher `scripts/backup-db.sh`. Tests ohne Spiel: `python3 ds_firmen/tests/run.py`.
 - Architektur und Ausbauplan: `docs/FIRMEN_ARCHITEKTUR.md`
 

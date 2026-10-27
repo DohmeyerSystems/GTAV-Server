@@ -3,6 +3,7 @@
 --   Antwort:  { ok = true, daten = … } | { ok = false, fehler = CODE, meldung = Text }
 local F = Firmen
 local API = {}
+F.API = API -- weitere Module (Buchhaltung, Kunden, Aufträge) tragen ihre Aktionen hier ein
 local zaehler = {}
 
 local MELDUNG = {
@@ -130,11 +131,11 @@ API['rollen.liste'] = { modus = 'buero', fn = function(src, f)
     for _, r in ipairs(Personal.rollenListe(f)) do
         local n = 0
         for _, m in pairs(F.mitglieder[f.id] or {}) do if m.rolle == r.id then n = n + 1 end end
-        l[#l + 1] = { id = r.id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = r.rechte, alles = r.alles, personen = n,
+        l[#l + 1] = { id = r.id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = r.rechte, alles = r.alles, limit = r.limit, personen = n,
             bearbeitbar = F.darf(src, f, 'personal.rollenbearbeiten') and Personal.unterMir(src, f, r.rang) }
     end
     return true, { rollen = l, eigeneRechte = F.rechteSet(src, f), ichInhaber = ich and ich.inhaber == true, eigenerRang = ich and ich.inhaber and 999 or (ich and ich.rang or 0),
-        lohnIntervall = Config.Lohn.intervallMin }
+        lohnIntervall = Config.Lohn.intervallMin, eigenesLimit = ich and ich.inhaber and Config.LimitMax or (ich and ich.limit or 0), limitMax = Config.LimitMax }
 end }
 API['rollen.speichern'] = { recht = 'personal.rollenbearbeiten', modus = 'buero', fn = function(src, f, d) return Personal.rolleSpeichern(src, f, d) end }
 API['rollen.loeschen'] = { recht = 'personal.rollenbearbeiten', modus = 'buero', fn = function(src, f, d) return Personal.rolleLoeschen(src, f, d.id) end }

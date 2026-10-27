@@ -44,4 +44,11 @@ function FW.log(message, opts)
     if FW.started('ds_logs') then exports.ds_logs:Log('wirtschaft', message, opts) else print('[ds_firmen] ' .. message) end
 end
 
+---Handynummer (ds_handy: aktive SIM im Handy, das die Person dabeihat)
+function FW.telefon(src)
+    if not FW.started('ds_handy') then return nil end
+    local ok, nr = pcall(function() return exports.ds_handy:NummerVon(src) end)
+    return ok and type(nr) == 'string' and nr or nil
+end
+
 function FW.istAdmin(src) return IsPlayerAceAllowed(src, Config.AdminAce) end

@@ -210,6 +210,23 @@ Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_firmen`, `restar
 - [ ] **N7** Firma aufgeben → Name wieder frei, Firma verschwindet aus Website und Umschalter.
 - [ ] **N8** 👥 Einstellen (Person daneben stimmt zu), Rolle zuweisen, entlassen; Mitarbeiter kann nicht über sich selbst befördern. Kassieren über das Tablet.
 
+## O Firmen 2.0 Phase 4 (Finanzen, Kunden, Angebote, Aufträge, Rechnungen)
+
+Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_billing`, `restart ds_firmen`. Konsole: „Migration 4/5/6/7 ausgeführt“, keine roten Fehler. Bestehende Rollen haben neue Rechte nach `Config.RechteErgaenzung` bekommen (im Rollen-Editor prüfen).
+
+- [ ] **O1** Büro-PC → Finanzen: Kontostand stimmt mit der Bank-App überein, Journal zeigt „Eröffnungssaldo“ (bestehende Firma) bzw. „Startkapital“ (neue Firma), Abgleich-Hinweis fehlt.
+- [ ] **O2** Einzahlen $500 von der Bank → Bestätigen → Bank −500, Firmenkonto +500, Journal-Eintrag. Doppelklick auf „Jetzt ausführen“ → nur eine Buchung.
+- [ ] **O3** Am Tresen etwas verkaufen (Selbstbedienung oder Kasse) → Journal „Verkauf“ mit „davon USt.“, GuV der aktuellen Woche steigt.
+- [ ] **O4** In der Bank-App direkt $100 vom Firmenkonto abheben → Büro-PC zeigt „Abgleich: $100 abgebucht …“. `/firmenabgleich` (Team) nennt die Firma.
+- [ ] **O5** Kunden → Firma suchen und hinzufügen. Überweisen an diese Firma $200 → beide Firmenkonten und beide Journale stimmen.
+- [ ] **O6** Angebot mit zwei Positionen anlegen, Summe passt, Senden → Mail im Handy des Kunden (bzw. Inhabers). „Angenommen“ + Auftrag anlegen → Auftrag erscheint unter Aufträge.
+- [ ] **O7** Auftrag: In Arbeit nehmen → Zur Abnahme → Abnehmen & abschließen → Rechnung stellen. Status „Abgerechnet“, Rechnung unter Rechnungen → Ausgang.
+- [ ] **O8** Rechnung an eine Firma (eigene Zweitfirma) → in der Zweitfirma Rechnungen → Eingang → Bezahlen → Ausstellerfirma +90 % (10 % USt. an den Staat).
+- [ ] **O9** Rechnung stornieren → Auftrag wieder „Abgeschlossen“, Kunde bekommt Storno-Mail.
+- [ ] **O10** Rolle mit Tageslimit $100 und Recht „Auszahlen“: $150 → abgelehnt, $80 → ok, weitere $30 → abgelehnt.
+- [ ] **O11** 👥 Kunde (Person) zahlt die Rechnung per `/rechnungen` → Firmenkonto +Betrag−USt., Journal „Rechnung bezahlt (Kunde)“, Auftrag „Bezahlt“.
+- [ ] **O12** 👥 Mitarbeiter am Tablet: sieht nur eigene Aufträge, kann Status setzen, fremde nicht. Person als Kunde anlegen (sie stimmt zu, Handynummer wird übernommen).
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

@@ -301,3 +301,19 @@ Stand: Schritte 1–5 umgesetzt (Migrationen 1–3, Module, n:m, Gründung mit R
 5. Gründungsassistent, Business-Center, Sitz „Immobilie“
 
 Erst danach folgt Phase 4 (Finanzen/Aufträge).
+
+## 16. Phase 4 – umgesetzt am 27.10.2026
+
+Migrationen 4–7: `ds_firmen_buchungen` (Journal, `schluessel` UNIQUE), `ds_firmen_rollen.limit_tag`, `ds_firmen_kontakte`, `ds_firmen_angebote`, `ds_firmen_auftraege` + `_verlauf`. ds_billing ergänzt `firma`, `auftrag`, `positionen` in `ds_rechnungen` (nur hinzufügend). Neue Server-Module: `buchhaltung.lua`, `kunden.lua`, `auftraege.lua`; Statusmaschine in `shared/status.lua`; Oberfläche in `html/kontor.js`.
+
+Umgesetzt wie in §5/§8, mit diesen **Abweichungen** (bewusst, für später vorgemerkt):
+- **Kein Freigabe-Workflow** über dem Tageslimit (`finanzen.freigeben`): Zahlungen über dem Limit werden abgelehnt. Inhaber ist unbegrenzt.
+- **Angebote haben eine eigene Statusmaschine** (Entwurf → Gesendet → Angenommen/Abgelehnt/Abgelaufen); der Auftrag startet bei „Offen“. Die Annahme trägt das Personal ein (kein Zustimmungsdialog/Handy-Annahme durch den Kunden). Keine Rabatt-Spalte in den Positionen.
+- **Keine Materialbindung** beim Abschluss eines Auftrags (kommt mit Lager/Artikelstamm in Phase 5).
+- **Rückbuchung** setzt die ursprüngliche Buchung auf `rueckgebucht` (statt eines separaten Storno-Eintrags); Saldo-Rechnung zählt nur `ok`.
+- **Umsatzsteuer:** wie bisher 10 % vom Bruttobetrag (`Config.Umsatzsteuer`), steht in der Spalte `steuer` der Einnahme; keine Vorsteuer bei Eingangsrechnungen.
+- **`/firmenabgleich`** prüft alle aktiven Firmen auf einmal (ohne ID-Parameter).
+- **Zahlung durch Personen:** ds_billing ruft `exports.ds_firmen:RechnungBezahlt(bill, zahler)`; nur wenn das `false` liefert (z. B. ds_firmen gestoppt), schreibt ds_billing wie bisher selbst aufs Konto `firma_<id>` gut (fehlt dann im Journal → Abgleich zeigt es).
+- **Direktzugriff in der Bank-App** (Recht „Firmenkonto“) bleibt erhalten; solche Bewegungen erscheinen nur als Abgleich-Differenz.
+
+Tests: `ds_firmen/tests/run.py` – 155 Prüfungen (Statusmaschine, Positionen, Rechte-Ergänzung, Journal-Idempotenz, leeres Konto, Firma↔Firma mit fehlschlagender Gutschrift, Ein-/Auszahlung, Tageslimit, Überweisung, Auftrag → Rechnung → Zahlung, Storno, Eingangsrechnung, Abgleich). Nicht automatisch getestet: Angebote (SQL-lastig, nur Playwright-Klicktest der Oberfläche), echte oxmysql-/Renewed-Banking-Antworten, Migrationen gegen eine echte MariaDB.

@@ -2,14 +2,15 @@
 Personal = {}
 local F = Firmen
 local BEKANNT = RechteLib.bekannt(Config.RechteKatalog)
-local INHABER = { name = 'Inhaber/in', rang = math.huge, alles = true, rechte = {}, lohn = 0, inhaber = true }
+local INHABER = { name = 'Inhaber/in', rang = math.huge, alles = true, rechte = {}, lohn = 0, inhaber = true, limit = math.huge }
 
 ---------------------------------------------------------------------------
 -- Laden
 ---------------------------------------------------------------------------
 
 local function rolleAusZeile(r)
-    return { id = r.id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = RechteLib.bereinigen(F.dec(r.rechte) or {}, BEKANNT), alles = r.alles == 1 or r.alles == true }
+    return { id = r.id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = RechteLib.bereinigen(F.dec(r.rechte) or {}, BEKANNT), alles = r.alles == 1 or r.alles == true,
+        limit = tonumber(r.limit_tag) or Config.LimitStandard }
 end
 
 function Personal.laden()
@@ -73,9 +74,10 @@ function Personal.rollenAnlegen(f, vorlage)
     F.rollen[f.id] = F.rollen[f.id] or {}
     for _, r in ipairs(Config.RollenVorlagen[vorlage] or Config.RollenVorlagen.standard) do
         local rechte = RechteLib.bereinigen(r.rechte, BEKANNT)
-        local id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles) VALUES (?, ?, ?, ?, ?, ?)',
-            { f.id, r.rang, r.name, r.lohn, json.encode(rechte), r.alles and 1 or 0 })
-        F.rollen[f.id][id] = { id = id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = rechte, alles = r.alles == true }
+        local limit = r.limit or Config.LimitStandard
+        local id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles, limit_tag) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            { f.id, r.rang, r.name, r.lohn, json.encode(rechte), r.alles and 1 or 0, limit })
+        F.rollen[f.id][id] = { id = id, rang = r.rang, name = r.name, lohn = r.lohn, rechte = rechte, alles = r.alles == true, limit = limit }
     end
 end
 
@@ -93,7 +95,10 @@ function Personal.rolleSpeichern(src, f, d)
     local name = Validierung.text(d.name, 2, 40)
     local rang = Validierung.zahl(d.rang, 1, 99)
     local lohn = Validierung.zahl(d.lohn, 0, Config.MaxLohn or 1000)
+    local limit = Validierung.zahl(d.limit == nil and math.min(Config.LimitStandard, ich.limit or 0) or d.limit, 0, Config.LimitMax)
     if not name or not rang or not lohn then return false, 'Name (2–40 Zeichen), Rang (1–99) und Lohn (0–1.000) angeben.' end
+    if not limit then return false, 'Tageslimit 0 bis 1.000.000.' end
+    if not ich.inhaber and limit > (ich.limit or 0) then return false, 'Das Tageslimit darf nicht über deinem eigenen liegen.' end
     if not unterMir(src, f, rang) then return false, 'Nur Rollen unterhalb deiner eigenen.' end
     local rechte = RechteLib.bereinigen(d.rechte, BEKANNT)
     if not RechteLib.teilmenge(rechte, ich) then return false, 'Du kannst nur Rechte vergeben, die du selbst hast.' end
@@ -104,19 +109,19 @@ function Personal.rolleSpeichern(src, f, d)
     if id and not alt then return false, 'NICHT_GEFUNDEN' end
     if alt and not unterMir(src, f, alt.rang) then return false, 'Nur Rollen unterhalb deiner eigenen.' end
     if alt then
-        MySQL.update.await('UPDATE ds_firmen_rollen SET name = ?, rang = ?, lohn = ?, rechte = ?, alles = ? WHERE id = ? AND firma = ?',
-            { name, rang, lohn, json.encode(rechte), alles and 1 or 0, id, f.id })
-        alt.name, alt.rang, alt.lohn, alt.rechte, alt.alles = name, rang, lohn, rechte, alles
+        MySQL.update.await('UPDATE ds_firmen_rollen SET name = ?, rang = ?, lohn = ?, rechte = ?, alles = ?, limit_tag = ? WHERE id = ? AND firma = ?',
+            { name, rang, lohn, json.encode(rechte), alles and 1 or 0, limit, id, f.id })
+        alt.name, alt.rang, alt.lohn, alt.rechte, alt.alles, alt.limit = name, rang, lohn, rechte, alles, limit
     else
         local n = 0
         for _ in pairs(F.rollen[f.id] or {}) do n = n + 1 end
         if n >= Config.MaxRollen then return false, ('Höchstens %d Rollen.'):format(Config.MaxRollen) end
-        id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles) VALUES (?, ?, ?, ?, ?, ?)',
-            { f.id, rang, name, lohn, json.encode(rechte), alles and 1 or 0 })
+        id = MySQL.insert.await('INSERT INTO ds_firmen_rollen (firma, rang, name, lohn, rechte, alles, limit_tag) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            { f.id, rang, name, lohn, json.encode(rechte), alles and 1 or 0, limit })
         F.rollen[f.id] = F.rollen[f.id] or {}
-        F.rollen[f.id][id] = { id = id, rang = rang, name = name, lohn = lohn, rechte = rechte, alles = alles }
+        F.rollen[f.id][id] = { id = id, rang = rang, name = name, lohn = lohn, rechte = rechte, alles = alles, limit = limit }
     end
-    Audit.log(f.id, src, alt and 'rolle.bearbeiten' or 'rolle.anlegen', { id = id, name = name, rang = rang, lohn = lohn, rechte = rechte, alles = alles })
+    Audit.log(f.id, src, alt and 'rolle.bearbeiten' or 'rolle.anlegen', { id = id, name = name, rang = rang, lohn = lohn, rechte = rechte, alles = alles, limit = limit })
     Finanzen.kontoZugriff(f)
     F.mitgliederSenden(f)
     return true, 'Rolle gespeichert.'
@@ -260,9 +265,14 @@ CreateThread(function()
                 F.meineSenden(src)
                 FW.notify(src, ('Dienst bei „%s“ beendet – du warst nicht am Arbeitsplatz.'):format(f.name), 'warning')
             elseif (r.lohn or 0) > 0 then
-                if Finanzen.abbuchen(f, r.lohn, 'Lohn', ('Lohn %s'):format(FW.name(src)), FW.name(src)) then
-                    FW.gutschreiben(src, 'bank', r.lohn, ('Lohn %s'):format(f.name))
-                    FW.notify(src, ('Lohn von „%s“: %s'):format(f.name, F.money(r.lohn)), 'success')
+                local ok, _, buchung = Finanzen.abbuchen(f, r.lohn, 'Lohn', ('Lohn %s'):format(FW.name(src)), FW.name(src), 'lohn',
+                    { gegen = { typ = 'person', id = FW.cid(src), name = FW.name(src) } })
+                if ok then
+                    if FW.gutschreiben(src, 'bank', r.lohn, ('Lohn %s'):format(f.name)) then
+                        FW.notify(src, ('Lohn von „%s“: %s'):format(f.name, F.money(r.lohn)), 'success')
+                    elseif buchung then
+                        Finanzen.zurueck(f, buchung, r.lohn)
+                    end
                 else
                     FW.notify(src, ('„%s“ konnte deinen Lohn nicht zahlen (Firmenkonto leer).'):format(f.name), 'error')
                     local inh = FW.srcVonCid(f.inhaber)

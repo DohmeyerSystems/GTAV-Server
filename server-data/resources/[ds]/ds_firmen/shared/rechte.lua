@@ -47,4 +47,16 @@ function RechteLib.teilmenge(liste, rolle)
     return true
 end
 
+---Rechte nach Regeln ergänzen (Migration 4): wer „links“ hat, bekommt „rechts“ dazu. Ergebnis bereinigt.
+function RechteLib.ergaenzen(liste, regeln, bekannt)
+    local l = {}
+    for _, k in ipairs(type(liste) == 'table' and liste or {}) do l[#l + 1] = k end
+    local vorher = {}
+    for _, k in ipairs(l) do vorher[k] = true end
+    for quelle, dazu in pairs(regeln) do
+        if vorher[quelle] then for _, k in ipairs(dazu) do l[#l + 1] = k end end
+    end
+    return RechteLib.bereinigen(l, bekannt)
+end
+
 return RechteLib

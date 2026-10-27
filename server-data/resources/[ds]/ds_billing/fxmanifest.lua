@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'ds_billing'
 description 'Rechnungen und Bußgelder: ausstellen, bezahlen, stornieren; Zahlung aufs Firmenkonto'
-version '1.0.0'
+version '1.1.0'
 
 shared_scripts {
     '@ox_lib/init.lua',

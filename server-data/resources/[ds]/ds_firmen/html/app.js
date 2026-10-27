@@ -55,6 +55,11 @@ function tabs() {
     if (S.f) {
         t.push(['uebersicht', 'Übersicht']);
         if (recht('kasse.kassieren')) t.push(['kasse', 'Kasse']);
+        t.push(['auftraege', 'Aufträge']);
+        if (recht('kunden.ansehen')) t.push(['kunden', 'Kunden']);
+        if (buero() && (recht('angebote.erstellen') || recht('angebote.freigeben'))) t.push(['angebote', 'Angebote']);
+        if ((buero() && recht('rechnungen.ansehen')) || recht('rechnungen.erstellen')) t.push(['rechnungen', 'Rechnungen']);
+        if (buero() && (recht('finanzen.ansehen') || recht('finanzen.einzahlen'))) t.push(['finanzen', 'Finanzen']);
         if (buero()) {
             if (recht('personal.ansehen')) t.push(['personal', 'Personal']);
             if (recht('personal.ansehen') || recht('personal.rollenbearbeiten')) t.push(['rollen', 'Rollen']);
@@ -92,7 +97,8 @@ function rahmen() {
 async function zeichnen() {
     rahmen();
     const v = $('#view');
-    const fn = { uebersicht: vUebersicht, kasse: vKasse, personal: vPersonal, rollen: vRollen, profil: vProfil, firma: vFirma, gewerbeamt: vGewerbeamt }[S.tab];
+    const fn = { uebersicht: vUebersicht, kasse: vKasse, personal: vPersonal, rollen: vRollen, profil: vProfil, firma: vFirma, gewerbeamt: vGewerbeamt,
+        auftraege: vAuftraege, kunden: vKunden, angebote: vAngebote, rechnungen: vRechnungen, finanzen: vFinanzen }[S.tab];
     if (!S.f && S.tab !== 'gewerbeamt') {
         v.innerHTML = '<div class="lade">Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).</div>';
         return;
@@ -130,7 +136,7 @@ async function vUebersicht() {
     if (buero() && f.regalTyp && recht('preise.setzen')) schnell.push('<button class="ghost" data-menue="preise">Preise im Regal</button>');
     if (buero() && f.katalog && recht('einkauf.bestellen')) schnell.push('<button class="ghost" data-menue="grosshandel">Großhandel bestellen</button>');
     return `<div class="grid g4">
-            ${f.konto != null ? `<div class="card stat"><span class="k">Firmenkonto</span><span class="v mono">${geld(f.konto)}</span><span class="s">Ein-/Auszahlen in der Bank (Konto „${esc(f.name)}“)</span></div>` : ''}
+            ${f.konto != null ? `<div class="card stat"><span class="k">Firmenkonto</span><span class="v mono">${geld(f.konto)}</span><span class="s">${buero() ? 'Buchungen und Zahlungen unter „Finanzen“' : 'Zahlungen am Büro-PC'}</span></div>` : ''}
             <div class="card stat"><span class="k">Personal</span><span class="v">${f.personal.gesamt}<small> / ${f.personal.max + 1}</small></span><span class="s">${f.personal.online} online · ${f.personal.dienst} im Dienst</span></div>
             ${f.pacht > 0 ? `<div class="card stat ${f.rueckstand > 0 ? 'bad' : tage !== null && tage <= 1 ? 'warn' : ''}"><span class="k">Wochenpacht</span><span class="v mono">${geld(f.pacht)}</span>
                 <span class="s">${f.rueckstand > 0 ? `${f.rueckstand} von ${f.insolvenzAb} Wochen offen!` : `nächste am ${datum(f.faellig)}`}</span></div>` : ''}
@@ -165,11 +171,17 @@ const AKTIONEN = {
     'personal.einstellen': 'Eingestellt', 'personal.entlassen': 'Entlassen', 'personal.kuendigen': 'Gekündigt', 'personal.rolle': 'Rolle geändert',
     'rolle.anlegen': 'Rolle angelegt', 'rolle.bearbeiten': 'Rolle bearbeitet', 'rolle.loeschen': 'Rolle gelöscht', 'preise.setzen': 'Preis gesetzt',
     'kasse.kassieren': 'Kassiert', 'einkauf.bestellen': 'Ware bestellt', 'firma.aufloesen': 'Aufgelöst',
+    'finanzen.einzahlen': 'Eingezahlt', 'finanzen.auszahlen': 'Ausgezahlt', 'finanzen.ueberweisen': 'Überwiesen',
+    'kunden.anlegen': 'Kontakt angelegt', 'kunden.bearbeiten': 'Kontakt bearbeitet', 'kunden.archivieren': 'Kontakt entfernt',
+    'angebote.speichern': 'Angebot gespeichert', 'angebote.senden': 'Angebot gesendet', 'angebote.angenommen': 'Angebot angenommen',
+    'angebote.abgelehnt': 'Angebot abgelehnt', 'angebote.loeschen': 'Angebot gelöscht',
+    'auftraege.anlegen': 'Auftrag angelegt', 'auftraege.bearbeiten': 'Auftrag bearbeitet', 'auftraege.zuweisen': 'Auftrag zugewiesen', 'auftraege.status': 'Auftragsstatus',
+    'rechnungen.erstellen': 'Rechnung gestellt', 'rechnungen.stornieren': 'Rechnung storniert', 'rechnungen.bezahlen': 'Rechnung bezahlt', 'rechnungen.eingang': 'Zahlung eingegangen',
 };
 function auditText(a) {
     let d = {};
     try { d = JSON.parse(a.details || '{}') || {}; } catch { d = {}; }
-    const teile = [d.name, d.zu, d.kunde, d.item, d.betrag != null ? geld(d.betrag) : null, d.preis != null ? geld(d.preis) : null].filter(Boolean);
+    const teile = [d.id != null ? `#${d.id}` : null, d.name, d.zu, d.kunde, d.item, d.betrag != null ? geld(d.betrag) : null, d.preis != null ? geld(d.preis) : null].filter(Boolean);
     return `${AKTIONEN[a.aktion] || a.aktion}${teile.length ? ` – ${teile.join(' · ')}` : ''}`;
 }
 function audittabelle(l) {
@@ -229,7 +241,7 @@ async function vRollen() {
             ${darf ? '<button class="primary" data-rolle-neu="1">Neue Rolle</button>' : ''}</div>
         <div class="grid g2">${l.map((ro) => `<div class="card">
             <div class="card-kopf"><h2>${esc(ro.name)} <span class="chip">Rang ${ro.rang}</span></h2><span class="chip">${ro.personen} Person${ro.personen === 1 ? '' : 'en'}</span></div>
-            <div class="hint">${geld(ro.lohn)} je ${rollenDaten.lohnIntervall} Min. im Dienst · ${ro.alles ? 'alle Rechte' : `${liste(ro.rechte).length} Rechte`}</div>
+            <div class="hint">${geld(ro.lohn)} je ${rollenDaten.lohnIntervall} Min. im Dienst · Tageslimit ${geld(ro.limit)} · ${ro.alles ? 'alle Rechte' : `${liste(ro.rechte).length} Rechte`}</div>
             <div class="hint">${ro.alles ? 'Darf alles (wie der Inhaber).' : esc(liste(ro.rechte).map(rechtLabel).join(', ') || 'keine Rechte')}</div>
             ${ro.bearbeitbar ? `<div class="zeile"><button class="ghost klein" data-rolle-bearbeiten="${ro.id}">Bearbeiten</button><button class="danger klein" data-rolle-loeschen="${ro.id}" data-name="${esc(ro.name)}">Löschen</button></div>` : ''}
         </div>`).join('')}</div>`;
@@ -252,6 +264,8 @@ function rolleFormular(ro) {
             <label class="feld"><span>Rang (1–${maxRang})</span><input type="number" id="r-rang" min="1" max="${maxRang}" value="${ro ? ro.rang : 1}"></label>
             <label class="feld"><span>Lohn je ${rollenDaten.lohnIntervall} Min. ($)</span><input type="number" id="r-lohn" min="0" max="1000" value="${ro ? ro.lohn : 0}"></label>
         </div>
+        <label class="feld"><span>Tageslimit für Auszahlung, Überweisung und Eingangsrechnungen ($, höchstens ${geld(rollenDaten.eigenesLimit)})</span>
+            <input type="number" id="r-limit" min="0" max="${rollenDaten.eigenesLimit}" value="${ro ? ro.limit : Math.min(5000, rollenDaten.eigenesLimit)}"></label>
         ${rollenDaten.ichInhaber ? `<label class="check"><input type="checkbox" id="r-alles" ${ro && ro.alles ? 'checked' : ''}>Alle Rechte (Geschäftsführung)</label>` : ''}
         <div class="grid g2" style="max-height:44vh;overflow:auto">${gruppen}</div>
         <div class="knoepfe"><button class="ghost" data-a="0">Abbrechen</button><button class="primary" id="r-speichern" data-id="${ro ? ro.id : ''}">Speichern</button></div>`, 'breit');
@@ -466,7 +480,7 @@ document.addEventListener('click', async (e) => {
     if (t.id === 'r-speichern') {
         const rechte = [...document.querySelectorAll('[data-recht]')].filter((c) => c.checked && !c.disabled).map((c) => c.dataset.recht);
         const alles = $('#r-alles') ? $('#r-alles').checked : false;
-        const r = await api('rollen.speichern', { id: d.id ? Number(d.id) : null, name: $('#r-name').value, rang: Number($('#r-rang').value), lohn: Number($('#r-lohn').value), rechte, alles });
+        const r = await api('rollen.speichern', { id: d.id ? Number(d.id) : null, name: $('#r-name').value, rang: Number($('#r-rang').value), lohn: Number($('#r-lohn').value), limit: Number($('#r-limit').value), rechte, alles });
         toast(r.meldung, r.ok ? 'ok' : 'fehler');
         if (r.ok) { blattZu(); await zeichnen(); }
         return;

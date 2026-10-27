@@ -24,7 +24,7 @@ lib.callback.register('ds_firmen:server:bestellen', function(src, firmaId, index
     local ware = k.preis * gebinde
     local lieferung = math.max(Config.LieferungMin, math.floor(ware * Config.LieferungAufschlag))
     local label = ox:Items(k.item).label
-    if not Finanzen.abbuchen(f, ware + lieferung, 'Großhandel', ('%dx %s + Lieferung'):format(anzahl, label), 'Großhandel Los Santos') then
+    if not Finanzen.abbuchen(f, ware + lieferung, 'Großhandel', ('%dx %s + Lieferung'):format(anzahl, label), 'Großhandel Los Santos', 'einkauf', { akteur = src }) then
         return false, ('Das Firmenkonto reicht nicht (%s).'):format(F.money(ware + lieferung))
     end
     ox:AddItem(F.lagerId(f), k.item, anzahl)

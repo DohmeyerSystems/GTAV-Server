@@ -10,12 +10,13 @@ fehler = 0
 for datei in sorted(os.path.join(HIER, n) for n in os.listdir(HIER) if n.startswith('test_') and n.endswith('.lua')):
     lua = LuaRuntime(unpack_returned_tuples=True)
     lua.execute('Config = {}')
-    teile = ['config/rechte.lua', 'config/namen.lua', 'shared/validierung.lua', 'shared/rechte.lua']
+    teile = ['config/rechte.lua', 'config/namen.lua', 'config/finanzen.lua', 'shared/validierung.lua', 'shared/rechte.lua', 'shared/status.lua']
     if 'server' in datei:
         # Server-Module mit Attrappen (tests/harness.lua) laden
-        teile = ['tests/harness.lua', 'config.lua', 'config/rechte.lua', 'config/namen.lua', 'config/branchen.lua', 'shared/validierung.lua', 'shared/rechte.lua',
+        teile = ['tests/harness.lua', 'config.lua', 'config/rechte.lua', 'config/namen.lua', 'config/branchen.lua', 'config/finanzen.lua', 'shared/validierung.lua', 'shared/rechte.lua', 'shared/status.lua',
                  'server/framework.lua', 'server/audit.lua', 'server/db.lua', 'server/kern.lua', 'server/finanzen.lua', 'server/personal.lua',
-                 'server/lager.lua', 'server/standorte.lua', 'server/einkauf.lua', 'server/produktion.lua', 'server/gruendung.lua', 'server/api.lua']
+                 'server/lager.lua', 'server/standorte.lua', 'server/einkauf.lua', 'server/produktion.lua', 'server/gruendung.lua', 'server/api.lua',
+                 'server/kunden.lua', 'server/buchhaltung.lua', 'server/auftraege.lua']
     for teil in teile:
         with open(os.path.join(WURZEL, teil), encoding='utf-8') as f:
             # FiveM-Lua kennt „?.“ (sichere Navigation), Standard-Lua nicht – für den Test genügt „.“

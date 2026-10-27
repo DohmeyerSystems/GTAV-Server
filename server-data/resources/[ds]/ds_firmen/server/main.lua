@@ -11,7 +11,10 @@ AddEventHandler('onResourceStart', function(res)
     if not F.geladen then return end
     if res == 'qbx_garages' then SetTimeout(2000, function() for _, f in pairs(F.liste) do Lager.garageRegistrieren(f) end end) end
     if res == 'ox_inventory' then SetTimeout(3000, function() for _, f in pairs(F.liste) do F.einrichten(f) end end) end
-    if res == 'Renewed-Banking' then SetTimeout(3000, function() for _, f in pairs(F.liste) do Finanzen.kontoAnlegen(f) end end) end
+    if res == 'Renewed-Banking' then SetTimeout(3000, function()
+        local mit = Finanzen.mitJournal()
+        for _, f in pairs(F.liste) do Finanzen.kontoAnlegen(f) Finanzen.eroeffnen(f, mit) end
+    end) end
 end)
 
 AddEventHandler('QBCore:Server:PlayerLoaded', function(p)
@@ -65,6 +68,9 @@ exports('GetFirmen', function(src)
     end
     return out
 end)
+
+---ds_billing: Person hat eine Firmenrechnung bezahlt → Journal, Umsatzsteuer, Auftrag (true = verbucht)
+exports('RechnungBezahlt', function(bill, zahler) return Rechnungen.bezahlt(bill, zahler) end)
 
 ---Hat der Spieler in dieser Firma das Recht? (Rechtekatalog config/rechte.lua)
 exports('Darf', function(src, firmaId, recht)

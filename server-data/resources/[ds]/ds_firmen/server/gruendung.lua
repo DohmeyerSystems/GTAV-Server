@@ -113,7 +113,7 @@ function Gruendung.gruenden(src, d)
         Personal.rollenAnlegen(f, b.rollen)
         if not Finanzen.kontoAnlegen(f) then error('Firmenkonto konnte nicht angelegt werden') end
         F.einrichten(f)
-        if startkapital > 0 and not Finanzen.gutschreiben(f, startkapital, 'Startkapital', 'Einlage bei Gründung', FW.name(src)) then error('Startkapital konnte nicht gebucht werden') end
+        if startkapital > 0 and not Finanzen.gutschreiben(f, startkapital, 'Startkapital', 'Einlage bei Gründung', FW.name(src), 'startkapital', { akteur = src }) then error('Startkapital konnte nicht gebucht werden') end
         Finanzen.anStaat(b.gruendung.kosten + preis, 'Gewerbe', ('Gründung %s%s'):format(name, s and (' + ' .. s.name) or ''), FW.name(src))
         Finanzen.kontoZugriff(f)
     end)
