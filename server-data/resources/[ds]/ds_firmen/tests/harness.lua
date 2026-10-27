@@ -325,11 +325,12 @@ MySQL = {
                 if r.name_norm and r.name_norm == p[8] then error('Duplicate entry name_norm') end
                 if r.standort and p[1] and r.standort == p[1] then error('Duplicate entry standort') end
             end
-            DB_FIRMEN[DB_NEXT] = { name_norm = p[8], standort = p[1], status = 'gruendung' }
+            DB_FIRMEN[DB_NEXT] = { name_norm = p[8], standort = p[1], status = 'gruendung', inhaber = p[4] }
         end
         return DB_NEXT
     end },
     query = { await = function(sql, p)
+        if sql:find('SELECT id FROM ds_firmen WHERE inhaber = %?') then local l = {} for id, r in pairs(DB_FIRMEN) do if r.inhaber == p[1] then l[#l + 1] = { id = id } end end return l end
         if sql:find('FROM ds_firmen_testprotokoll') and sql:find('DELETE') then PROTOKOLL[p[1]] = nil return {} end
         if sql:find('FROM ds_firmen_testprotokoll') then local l = {} for _, r in pairs(PROTOKOLL) do l[#l + 1] = kopie(r) end return l end
         if sql:find("DELETE FROM ds_firmen_bewerbungen WHERE citizenid LIKE") then for id, b in pairs(BEWERB_DB) do if b.citizenid:sub(1, 5) == 'TEST-' then BEWERB_DB[id] = nil end end return {} end
@@ -505,6 +506,13 @@ MySQL = {
         if sql:find("FROM ds_firmen_npc WHERE firma = %? AND status = 'angeboten'") then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and r.status == 'angeboten' then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_npc WHERE firma = %? AND angenommen >=') then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and (r.angenommen or 0) >= p[2] then n = n + 1 end end return n end
         if sql:find('SUM%(bezahlt%)') then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and (r.erledigt or 0) >= p[2] then n = n + (r.bezahlt or 0) end end return n end
+        if sql:find("schuldner_typ = 'person' AND schuldner = %? AND status = 'abgeschrieben'") then
+            local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == 'person' and r.schuldner == p[1] and r.status == 'abgeschrieben' then n = n + 1 end end return n
+        end
+        if sql:find("schuldner_typ = 'firma' AND status = 'abgeschrieben' AND schuldner IN") then
+            local ids = {} for _, v in ipairs(p) do ids[v] = true end
+            local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == 'firma' and ids[r.schuldner] and r.status == 'abgeschrieben' then n = n + 1 end end return n
+        end
         if sql:find("FROM ds_kredite WHERE schuldner_typ = %? AND schuldner = %? AND status = 'abgeschrieben'") then
             local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == p[1] and r.schuldner == p[2] and r.status == 'abgeschrieben' then n = n + 1 end end return n
         end

@@ -163,6 +163,12 @@ end
 kr.faellig = os.time() - 1
 Kredite.faellige()
 pruefe(kr.status == 'abgeschrieben' and F.liste[K.id] == nil, 'Mahnstufe 5: Insolvenz, Restschuld abgeschrieben')
+-- Zahlungsausfall der eigenen Firma sperrt auch den Privatkredit des Inhabers
+local ortB = Config.Kredite.banken[1]
+POS[1] = vec3(ortB.x, ortB.y, ortB.z)
+ZEIT_MS = (ZEIT_MS or 100000) + 1500
+local pkI = CALLBACKS['ds_firmen:server:privatkredit'](1, 'daten', {})
+pruefe(pkI.ok and pkI.rahmen == 0 and tostring(pkI.grund):find('Zahlungsausfall'), 'Inhaber nach Firmenausfall: kein Privatkredit – ' .. tostring(pkI.grund))
 
 ---------------------------------------------------------------------------
 -- Kredite: Person (Bankschalter)

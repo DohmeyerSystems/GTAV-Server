@@ -38,9 +38,15 @@ local function ausgefallen(typ, id)
         if not f then return false end
         cid = f.inhaber
     end
-    return (tonumber(MySQL.scalar.await([[SELECT (SELECT COUNT(*) FROM ds_kredite WHERE schuldner_typ = 'person' AND schuldner = ? AND status = 'abgeschrieben')
-        + (SELECT COUNT(*) FROM ds_kredite k JOIN ds_firmen f ON k.schuldner_typ = 'firma' AND k.schuldner = CAST(f.id AS CHAR) WHERE f.inhaber = ? AND k.status = 'abgeschrieben')]],
-        { cid, cid })) or 0) > 0
+    if (tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM ds_kredite WHERE schuldner_typ = 'person' AND schuldner = ? AND status = 'abgeschrieben'", { cid })) or 0) > 0 then
+        return true
+    end
+    -- Firmen der Person getrennt holen: ein JOIN über CAST(id AS CHAR) scheitert an unterschiedlichen Collations der Tabellen
+    local ids = {}
+    for _, r in ipairs(MySQL.query.await('SELECT id FROM ds_firmen WHERE inhaber = ?', { cid }) or {}) do ids[#ids + 1] = tostring(r.id) end
+    if #ids == 0 then return false end
+    return (tonumber(MySQL.scalar.await(("SELECT COUNT(*) FROM ds_kredite WHERE schuldner_typ = 'firma' AND status = 'abgeschrieben' AND schuldner IN (%s)")
+        :format(('?, '):rep(#ids):sub(1, -3)), ids)) or 0) > 0
 end
 
 ---Kreditrahmen → betrag, grund (wenn 0)
