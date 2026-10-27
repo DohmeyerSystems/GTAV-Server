@@ -16,6 +16,7 @@ client_scripts {
     'client/ausruestung.lua',
     'client/signal.lua',
     'client/radar.lua',
+    'client/diagnose.lua',
 }
 
 server_scripts {

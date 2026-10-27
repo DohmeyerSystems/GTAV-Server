@@ -19,6 +19,20 @@ local function imStreifenwagen()
     return veh and Config.Fahrzeugklassen[GetVehicleClass(veh)] and (cache.seat == -1 or cache.seat == 0) and imDienst() or false
 end
 
+---Warum geht eine Streifen-Funktion gerade nicht? nil = alles in Ordnung (für Fehlermeldungen und /streifecheck)
+function StreifeGrund(nurFahrer, ohneDienst)
+    local veh = cache.vehicle
+    if not veh then return 'Du sitzt in keinem Fahrzeug.' end
+    local klasse = GetVehicleClass(veh)
+    if not Config.Fahrzeugklassen[klasse] then return ('Kein Einsatzfahrzeug (Fahrzeugklasse %d statt 18).'):format(klasse) end
+    if nurFahrer and cache.seat ~= -1 then return 'Das geht nur vom Fahrersitz.' end
+    if cache.seat ~= -1 and cache.seat ~= 0 then return 'Das geht nur vom Fahrer- oder Beifahrersitz.' end
+    if ohneDienst then return nil end
+    local job = exports.qbx_core:GetPlayerData()?.job
+    if not job or job.type ~= 'leo' then return 'Nur für Polizei im Dienst.' end
+    if not job.onduty then return 'Du bist nicht im Dienst – an der Wache „Dienst an/aus“.' end
+end
+
 local function kennzeichen(veh)
     return ((GetVehicleNumberPlateText(veh) or ''):gsub('^%s+', ''):gsub('%s+$', '')):upper()
 end
@@ -138,7 +152,7 @@ CreateThread(function()
 end)
 
 local function scannerUmschalten()
-    if not imStreifenwagen() then return notify('Der Kennzeichen-Scanner ist im Streifenwagen eingebaut (Fahrer/Beifahrer, im Dienst).', 'error') end
+    if not imStreifenwagen() then return notify('Kennzeichen-Scanner: ' .. (StreifeGrund() or 'nicht verfügbar.'), 'error') end
     an = not an
     notify(an and 'Kennzeichen-Scanner an.' or 'Kennzeichen-Scanner aus.', an and 'success' or 'inform')
     senden()
@@ -163,7 +177,7 @@ end
 ---------------------------------------------------------------------------
 
 local function kontrolleStarten()
-    if not imStreifenwagen() then return notify('Eine Kontrolle startest du aus dem Streifenwagen (Fahrer/Beifahrer, im Dienst).', 'error') end
+    if not imStreifenwagen() then return notify('Verkehrskontrolle: ' .. (StreifeGrund() or 'nicht verfügbar.'), 'error') end
     local veh = suchen(cache.vehicle, Config.Kontrolle.abstand)
     if not veh then
         local v = lib.getClosestVehicle(GetEntityCoords(cache.ped), 12.0, false)
@@ -216,8 +230,16 @@ end)
 ---------------------------------------------------------------------------
 
 lib.addKeybind({ name = 'ds_streife_scanner', description = 'Streife: Kennzeichen-Scanner an/aus', defaultKey = Config.Tasten.scanner, onPressed = scannerUmschalten })
-lib.addKeybind({ name = 'ds_streife_abfrage', description = 'Streife: Kennzeichen im MDT abfragen', defaultKey = Config.Tasten.abfrage, onPressed = function() if imDienst() then abfragen() end end })
-lib.addKeybind({ name = 'ds_streife_kontrolle', description = 'Streife: Verkehrskontrolle starten/beenden', defaultKey = Config.Tasten.kontrolle, onPressed = function() if imDienst() then CreateThread(kontrolleTaste) end end })
+-- außerhalb eines Einsatzfahrzeugs still bleiben (Numpad-Tasten sind dort frei), im Einsatzfahrzeug den Grund nennen
+local function dienstOderHinweis()
+    if imDienst() then return true end
+    local veh = cache.vehicle
+    if veh and Config.Fahrzeugklassen[GetVehicleClass(veh)] then notify(StreifeGrund() or 'Nur für Polizei im Dienst.', 'error') end
+    return false
+end
+
+lib.addKeybind({ name = 'ds_streife_abfrage', description = 'Streife: Kennzeichen im MDT abfragen', defaultKey = Config.Tasten.abfrage, onPressed = function() if dienstOderHinweis() then abfragen() end end })
+lib.addKeybind({ name = 'ds_streife_kontrolle', description = 'Streife: Verkehrskontrolle starten/beenden', defaultKey = Config.Tasten.kontrolle, onPressed = function() if dienstOderHinweis() then CreateThread(kontrolleTaste) end end })
 
 local radialDa = false
 local function radial()

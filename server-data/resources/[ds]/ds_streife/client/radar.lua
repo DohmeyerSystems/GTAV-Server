@@ -63,7 +63,7 @@ end)
 local function notify(msg, kind) lib.notify({ title = 'Radar', description = msg, type = kind or 'inform' }) end
 
 local function umschalten()
-    if not bereit() then return notify('Das Radar ist im Streifenwagen eingebaut (Fahrer/Beifahrer, im Dienst).', 'error') end
+    if not bereit() then return notify('Radar: ' .. (StreifeGrund() or 'nicht verfügbar.'), 'error') end
     an = not an
     if not an then sperre = nil end
     notify(an and 'Radar an.' or 'Radar aus.', an and 'success' or 'inform')

@@ -28,9 +28,31 @@ lib.onCache('vehicle', function(veh)
     end
 end)
 
+-- Kommt der Zustand nicht beim Server an (Prüfung dort abgelehnt), das sagen statt still nichts zu tun
+local pruefung = 0
+local function bestaetigt(veh)
+    pruefung = pruefung + 1
+    local nr, soll = pruefung, zustand.l
+    SetTimeout(1500, function()
+        if nr ~= pruefung or cache.vehicle ~= veh then return end
+        local s = Entity(veh).state.ds_signal
+        if not s or s.l ~= soll then
+            lib.notify({ title = 'Sondersignal', description = 'Der Server hat das Signal nicht übernommen. Bitte /streifecheck ausführen.', type = 'error' })
+            print(('[ds_streife] Signal nicht übernommen: netId %s, Sitz %s, Klasse %s'):format(VehToNet(veh), cache.seat, GetVehicleClass(veh)))
+        end
+    end)
+end
+
 local function schalten(feld, wert)
     local veh = einsatzfahrer()
-    if not veh then return end
+    if not veh then
+        -- im Einsatzfahrzeug, aber nicht am Steuer: sagen, warum nichts passiert (sonst still – Q ist in normalen Autos das Radiorad)
+        local v = cache.vehicle
+        if v and Config.Fahrzeugklassen[GetVehicleClass(v)] and feld ~= 'h' then
+            lib.notify({ title = 'Sondersignal', description = 'Blaulicht, Sirene und Scheinwerfer schaltet der Fahrer.', type = 'error' })
+        end
+        return
+    end
     if feld == 't' then
         if not zustand.l then return lib.notify({ title = 'Sondersignal', description = 'Erst Blaulicht einschalten (Q).', type = 'error' }) end
         zustand.t = (zustand.t + 1) % (#S.toene + 1)
@@ -38,6 +60,7 @@ local function schalten(feld, wert)
     else zustand[feld] = not zustand[feld] end
     if feld == 'l' and not zustand.l then zustand.t = 0 end
     senden(veh)
+    if feld == 'l' then bestaetigt(veh) end
 end
 
 lib.addKeybind({ name = 'ds_streife_blaulicht', description = 'Einsatzfahrzeug: Blaulicht an/aus', defaultKey = S.tasten.licht, onPressed = function() schalten('l') end })

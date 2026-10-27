@@ -131,6 +131,17 @@ exports.ox_target:addGlobalVehicle({
     { name = 'ds_streife_ausruestung', icon = 'fa-solid fa-toolbox', label = 'Einsatzausrüstung', bones = { 'boot' }, distance = 1.6,
       canInteract = function(veh) return not tragen and imDienst() and dienstfahrzeug(veh) and GetVehicleClass(veh) == 18 end,
       onSelect = function(d) menue(d.entity) end },
+    -- sonst wäre die Option einfach unsichtbar: Polizei sieht am Einsatzfahrzeug, warum keine Ausrüstung da ist
+    { name = 'ds_streife_ausruestung_fehlt', icon = 'fa-solid fa-toolbox', label = 'Einsatzausrüstung', bones = { 'boot' }, distance = 1.6,
+      canInteract = function(veh)
+          if tragen or GetVehicleClass(veh) ~= 18 or (imDienst() and dienstfahrzeug(veh)) then return false end
+          local job = exports.qbx_core:GetPlayerData()?.job
+          return job ~= nil and job.type == 'leo'
+      end,
+      onSelect = function(d)
+          if not imDienst() then return notify('Du bist nicht im Dienst – an der Wache „Dienst an/aus“.', 'error') end
+          notify('Ausrüstung haben nur Dienstfahrzeuge aus dem Fuhrpark der Wache. Dieses Fahrzeug wurde anders erzeugt.', 'error')
+      end },
     { name = 'ds_streife_zuruecklegen', icon = 'fa-solid fa-box', label = 'Zurücklegen', bones = { 'boot' }, distance = 1.8,
       canInteract = function(veh) return tragen ~= nil and dienstfahrzeug(veh) end,
       onSelect = function(d)

@@ -98,6 +98,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Num 1 / 2 / 3** (Fahrer, Einsatzfahrzeug) | Frontflutlicht / Suchscheinwerfer (folgt dem Blick, auch Beifahrer) / Seitenlicht | ds_streife |
 | **Num 4 / Num 6** (Streife, im Dienst) | Radar an/aus / Messung festhalten–lösen (festgehaltene Messung kommt ins Kontrollprotokoll) | ds_streife |
 | **E** / **Mausrad** (Ausrüstung in der Hand) | Kegel, Absperrung, Fackel oder Nagelband abstellen / drehen; zurück am Heck per Target „Zurücklegen“ | ds_streife |
+| `/streifecheck` | Streife: zeigt, warum Blaulicht, Numpad-Tasten oder Ausrüstung gerade nicht gehen (Dienst, Fahrzeugklasse, Sitz, Fuhrpark-Fahrzeug, aktuelle Tasten). Numpad-Tasten nur mit **NumLock an** – sonst kommen Pfeil-/Bildtasten an | ds_streife |
 | **F9** | Notfallknopf | ds_police |
 | **Linke Alt-Taste** an Person | Untersuchen / Erste Hilfe (alle), Tragen (alle), Fesseln, Durchsuchen, Eskortieren, Ausweis prüfen, Rechnung/Bußgeld, Wiederbeleben … | ds_police / ds_medical / ds_billing |
 | **G** | Beim Tragen: absetzen · getragen/auf der Trage (wach): losreißen/aufstehen · Trage schieben: abstellen | ds_medical |
