@@ -220,6 +220,7 @@ ARTIKEL, LAGERJOURNAL, BESTELLUNGEN, FZ = {}, {}, {}, {}
 BONS, FRACHT = {}, {}
 BETRIEBE_DB, BDIENST_DB = {}, {}
 NPC_DB, TOPF, KREDITE_DB, ANTEILE_DB, HANDEL = {}, {}, {}, {}, {}
+ZUSCHUSS_DB = {}
 VERTRAEGE_DB, BEWERTUNGEN_DB, ANLASS_DB = {}, {}, {}
 STELLEN_DB, BEWERB_DB, PROTOKOLL = {}, {}, {}
 FIRMA_ALTER = os.time() - 30 * 86400
@@ -279,6 +280,16 @@ MySQL = {
             DB_NEXT = DB_NEXT + 1
             NPC_DB[DB_NEXT] = { id = DB_NEXT, firma = p[1], art = p[2], titel = p[3], schritte = p[4], preis = p[5], frist = p[6], status = p[7], bis = p[8], bezahlt = 0 }
             return DB_NEXT
+        end
+        if sql:find("INSERT INTO ds_kredite") and sql:find("'gruendung', %?, %?%)") then
+            DB_NEXT = DB_NEXT + 1
+            KREDITE_DB[DB_NEXT] = { id = DB_NEXT, schuldner_typ = 'firma', schuldner = p[1], name = p[2], antragsteller = p[3], betrag = p[4], wochen = p[5], zins = p[6],
+                rate = p[7], rest = p[8], gezahlt = 0, faellig = p[10], mahnstufe = 0, status = 'aktiv', zweck = p[9], art = 'gruendung', entschieden_von = p[11] }
+            return DB_NEXT
+        end
+        if sql:find('INSERT INTO ds_firmen_zuschuss') then
+            if ZUSCHUSS_DB[p[1]] then error('Duplicate entry') end
+            ZUSCHUSS_DB[p[1]] = { firma = p[2], betrag = p[3] } return 1
         end
         if sql:find('INSERT INTO ds_kredite') then
             DB_NEXT = DB_NEXT + 1
@@ -458,6 +469,8 @@ MySQL = {
         if sql:find("UPDATE ds_firmen_npc SET schritte") then local r = NPC_DB[p[2]] if r and r.status == 'angenommen' then r.schritte = p[1] return 1 end return 0 end
         if sql:find('UPDATE ds_firmen_npc SET') then return setzeMitStatus(NPC_DB, sql, p) end
         if sql:find("UPDATE ds_kredite SET status = 'aktiv'") then local r = KREDITE_DB[p[3]] if r and r.status == 'pruefung' then r.status, r.faellig, r.entschieden_von = 'aktiv', p[1], p[2] return 1 end return 0 end
+        if sql:find("UPDATE ds_kredite SET status = 'storniert', rest = 0 WHERE id") then local r = KREDITE_DB[p[1]] if r then r.status, r.rest = 'storniert', 0 return 1 end return 0 end
+        if sql:find('DELETE FROM ds_firmen_zuschuss') then ZUSCHUSS_DB[p[1]] = nil return 1 end
         if sql:find("UPDATE ds_kredite SET status = 'abgelehnt'") then local r = KREDITE_DB[p[2]] if r then r.status = 'abgelehnt' return 1 end return 0 end
         if sql:find('UPDATE ds_kredite SET rest = %?, gezahlt = %?, mahnstufe = %?, status = %?, faellig') then
             local r = KREDITE_DB[p[6]] if r and r.faellig == p[7] then r.rest, r.gezahlt, r.mahnstufe, r.status, r.faellig = p[1], p[2], p[3], p[4], p[5] return 1 end return 0
@@ -506,6 +519,10 @@ MySQL = {
         if sql:find("FROM ds_firmen_npc WHERE firma = %? AND status = 'angeboten'") then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and r.status == 'angeboten' then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_npc WHERE firma = %? AND angenommen >=') then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and (r.angenommen or 0) >= p[2] then n = n + 1 end end return n end
         if sql:find('SUM%(bezahlt%)') then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and (r.erledigt or 0) >= p[2] then n = n + (r.bezahlt or 0) end end return n end
+        if sql:find("art = 'gruendung' AND status IN") then
+            local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == 'firma' and r.schuldner == p[1] and r.art == 'gruendung' and (r.status == 'pruefung' or r.status == 'aktiv' or r.status == 'inkasso') then n = n + 1 end end return n
+        end
+        if sql:find('SELECT firma FROM ds_firmen_zuschuss') then return ZUSCHUSS_DB[p[1]] and ZUSCHUSS_DB[p[1]].firma or nil end
         if sql:find("schuldner_typ = 'person' AND schuldner = %? AND status = 'abgeschrieben'") then
             local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner_typ == 'person' and r.schuldner == p[1] and r.status == 'abgeschrieben' then n = n + 1 end end return n
         end

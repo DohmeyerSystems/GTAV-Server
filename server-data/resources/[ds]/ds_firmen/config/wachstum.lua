@@ -80,6 +80,10 @@ Config.Kredite = {
     firma = { max = 500000, faktor = 3, mindestAlterTage = 3,    -- höchstens 3 × durchschnittliche Wocheneinnahmen der letzten 4 Wochen
         basis = { 'verkauf', 'rechnung', 'npc' } },              -- zählen als Einnahmen (ohne Geld vom Inhaber und von seinen eigenen Firmen)
     person = { max = 50000, grund = 5000, faktorBank = 2 },      -- 5.000 + 2 × Bankguthaben, nur mit Job oder Firma
+    -- Gründungskredit: nur im Gründungsassistenten, Geld aufs Firmenkonto, auch für Arbeitslose. Eigenanteil = Anteil des
+    -- eigenen Startkapitals am gesamten Startkapital (eigen + Kredit). Solange er läuft: keine Auszahlung an den Inhaber,
+    -- keine Überweisung an ihn oder seine eigenen Firmen, keine Ausschüttung. Fällt er aus, ist auch der Inhaber gesperrt.
+    gruendung = { max = 150000, eigenanteil = 0.20, laufzeit = { 4, 24 }, zinsProWoche = 0.01, tilgungsfreiWochen = 2 },
     freigabeAb = 50000,          -- darüber entscheidet das Team (/kredite)
     verzugszins = 0.02,          -- je verpasster Rate auf die Restschuld
     inkassoAb = 3,               -- ab dieser Mahnstufe wird gepfändet (Firmenkonto bzw. Bankkonto)
@@ -89,6 +93,10 @@ Config.Kredite = {
         vec3(-1211.9, -331.9, 37.78), vec3(-2961.14, 483.09, 15.7), vec3(1174.8, 2708.2, 38.09), vec3(-112.22, 6471.01, 31.63) },
     bankRadius = 8.0,
 }
+
+-- Gründungszuschuss (Arbeitsamt): einmalig je Charakter, nicht rückzahlbar, nur arbeitslos (Job „unemployed“),
+-- aus der Staatskasse aufs Firmenkonto bei der Gründung
+Config.Gruendungszuschuss = { betrag = 3000, job = 'unemployed' }
 
 ---------------------------------------------------------------------------
 -- Anteile: Umwandlung in eine Anteilsgesellschaft (100 Anteile). Wer mehr als 50 hält, ist Inhaber.

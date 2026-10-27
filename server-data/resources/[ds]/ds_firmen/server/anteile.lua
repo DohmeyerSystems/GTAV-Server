@@ -150,6 +150,7 @@ end
 function Anteile.ausschuetten(src, f, betrag)
     if f.inhaber ~= FW.cid(src) then return false, 'Ausschüttungen beschließt der Inhaber (Mehrheit der Anteile).' end
     if not Anteile.istAG(f) then return false, 'Die Firma hat keine Anteile.' end
+    if Kredite.gruendungOffen(f) then return false, 'Solange der Gründungskredit läuft, gibt es keine Ausschüttung.' end
     betrag = Validierung.zahl(betrag, A.anzahl, Config.Finanzen.maxBetrag)
     if not betrag then return false, ('Mindestens %s.'):format(F.money(A.anzahl)) end
     -- auf ganze Dollar je Anteil abrunden, damit Journal und Auszahlungen übereinstimmen

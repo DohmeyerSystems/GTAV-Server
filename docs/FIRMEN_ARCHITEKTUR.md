@@ -513,3 +513,11 @@ Migration 18: `ds_firmen_testprotokoll` (Punkt, Status, Notiz, Tester, Zeit). Ne
 
 Tests: `ds_firmen/tests/run.py` – 571 Prüfungen, davon 30 neu in `test_server_testmodus.lua` (Convar-Sperre, nur Team, Testfirma mit Fläche/Ware/Preisen ohne Kosten für Tester und Staat, Dienstleister ohne Fläche, Szenarien, Aufräumen ohne Insolvenzmasse und ohne Ausfallvermerk, Protokoll, Bericht).
 
+## 26. Gründungskredit und Gründungszuschuss (27.10.2026)
+
+- **Gründungskredit** (`server/kredite.lua`: `Kredite.gruendungPruefen`, `gruendungBuchen`, `gruendungOffen`): im Assistenten (Schritt Kapital), Config `Config.Kredite.gruendung` (max 150.000, Eigenanteil 20 %, 4–24 Wochen, 1 % Zins je Woche, 2 Wochen tilgungsfrei). Läuft in der Rückroll-Klammer der Gründung: Kredit `art = 'gruendung'` direkt `aktiv`, Auszahlung aus der Staatskasse aufs Firmenkonto, eine gewählte Gewerbefläche wird davon an die Stadt bezahlt (privat zahlt der Gründer nur Gebühr + eigenes Startkapital). Scheitert danach etwas, wird der Kredit storniert und das Geld vom Firmenkonto an die Staatskasse zurückgebucht.
+- **Sperren** solange ein Gründungskredit offen ist: `finanzen.auszahlen`, `finanzen.ueberweisen` an den Inhaber oder seine eigenen Firmen, `Anteile.ausschuetten`. Ausfall → Inhaber privat gesperrt (vorhandene Ausfallprüfung).
+- **Gründungszuschuss** (`Config.Gruendungszuschuss`, 3.000): nur Job `unemployed`, einmalig je Charakter (Tabelle `ds_firmen_zuschuss`, Migration 21), Kategorie `zuschuss`.
+- **Bewusst offen:** keine Team-Prüfung vor der Gründung (synchroner Ablauf); Rechnungen/Bestellungen an eigene andere Firmen sind nicht gesperrt.
+- Tests: `tests/test_server_foerderung.lua` (18 Prüfungen).
+

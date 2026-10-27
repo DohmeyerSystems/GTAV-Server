@@ -365,6 +365,7 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_fir
 - [ ] **V9** `/firmentakt` → Liste der Takte. `/firmentakt lohn` → Lohn sofort (Personal im Dienst bekommt Meldung), `/firmentakt pacht`, `/firmentakt wartung`.
 - [ ] **V10** Neue Firma gründen → Rollen „Mitarbeiter/in“ mit 180 $ je 10 Min.; Kundenauftrag „Warenlieferung“ bietet rund 550–700 $.
 - [ ] **V11** Tore an Gewerbeflächen: Als Inhaber an der eigenen Fläche `/firmentore` → „Tor eintragen“, auf das Rolltor zielen, [E] → Tor schließt. Ein Mitarbeiter öffnet per Target und [Pos1]; ein Fremder sieht keine Option. Tor weiter als 40 m von der Fläche → abgelehnt. Nach Serverneustart ist der Zustand gleich.
+- [ ] **V12** Gründungskredit: Arbeitsloser Charakter mit $40.000 → Imbiss auf einer Fläche für $90.000, Startkapital 30.000, Kredit 120.000, Zuschuss an → Prüfen zeigt „Du zahlst $30.250“, Firmenkonto zum Start $63.000. Gründen → Bank −30.250; Büro-PC → Auszahlen wird abgelehnt („Gründungskredit“). Zweite Gründung: Zuschuss ausgegraut („nur einmal“).
 
 ## W Firmen 2.0 Phase 11 (Handy-App „Firmen“, Stellen, Website)
 

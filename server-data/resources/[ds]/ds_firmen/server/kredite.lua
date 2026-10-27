@@ -18,8 +18,8 @@ local function ausStaat(betrag, text)
 end
 
 ---Zins, Gesamtbetrag und Wochenrate
-function Kredite.berechnen(betrag, wochen)
-    local zins = math.floor(betrag * K.zinsProWoche * wochen + 0.5)
+function Kredite.berechnen(betrag, wochen, zinsProWoche)
+    local zins = math.floor(betrag * (zinsProWoche or K.zinsProWoche) * wochen + 0.5)
     return { zins = zins, gesamt = betrag + zins, rate = math.ceil((betrag + zins) / wochen) }
 end
 
@@ -123,8 +123,10 @@ end
 function Kredite.auszahlen(id, entscheider)
     local r = zeile(id)
     if not r or r.status ~= 'pruefung' then return false, 'Antrag nicht mehr offen.' end
+    -- Gründungskredit: tilgungsfreie Wochen vor der ersten Rate
+    local frei = r.art == 'gruendung' and K.gruendung.tilgungsfreiWochen or 0
     if MySQL.update.await("UPDATE ds_kredite SET status = 'aktiv', faellig = ?, entschieden_von = ? WHERE id = ? AND status = 'pruefung'",
-        { os.time() + WOCHE, entscheider, r.id }) ~= 1 then return false, 'Antrag nicht mehr offen.' end
+        { os.time() + (1 + frei) * WOCHE, entscheider, r.id }) ~= 1 then return false, 'Antrag nicht mehr offen.' end
     local function abbruch(text)
         MySQL.update.await("UPDATE ds_kredite SET status = 'abgelehnt', entschieden_von = ? WHERE id = ?", { text, r.id })
         mail(r, ('Kreditantrag #%d abgelehnt'):format(r.id), text)
@@ -143,10 +145,12 @@ function Kredite.auszahlen(id, entscheider)
         Finanzen.anStaat(r.betrag, 'Kredit', ('Rückbuchung Kredit #%d'):format(r.id), 'Staatsbank')
         return abbruch('Die Auszahlung ist fehlgeschlagen.')
     end
-    mail(r, ('Kredit #%d bewilligt'):format(r.id), ('%s wurden ausgezahlt. Rückzahlung: %d Wochenraten zu %s (gesamt %s inkl. %s Zinsen). Die erste Rate ist in 7 Tagen fällig.')
-        :format(F.money(r.betrag), r.wochen, F.money(r.rate), F.money(r.betrag + r.zins), F.money(r.zins)))
+    local tage = (1 + frei) * 7
+    mail(r, ('Kredit #%d bewilligt'):format(r.id), ('%s wurden ausgezahlt. Rückzahlung: %d Wochenraten zu %s (gesamt %s inkl. %s Zinsen). Die erste Rate ist in %d Tagen fällig.%s')
+        :format(F.money(r.betrag), r.wochen, F.money(r.rate), F.money(r.betrag + r.zins), F.money(r.zins), tage,
+            r.art == 'gruendung' and ' Bis zur Tilgung sind Auszahlungen an den Inhaber, Überweisungen an ihn oder seine eigenen Firmen und Ausschüttungen gesperrt.' or ''))
     FW.log(('Kredit #%d an %s ausgezahlt: %s (%s)'):format(r.id, r.name, F.money(r.betrag), entscheider))
-    return true, ('Kredit #%d über %s ausgezahlt. Wochenrate %s, erste Rate in 7 Tagen.'):format(r.id, F.money(r.betrag), F.money(r.rate))
+    return true, ('Kredit #%d über %s ausgezahlt. Wochenrate %s, erste Rate in %d Tagen.'):format(r.id, F.money(r.betrag), F.money(r.rate), tage)
 end
 
 function Kredite.ablehnen(id, entscheider, grund)
@@ -155,6 +159,115 @@ function Kredite.ablehnen(id, entscheider, grund)
     MySQL.update.await("UPDATE ds_kredite SET status = 'abgelehnt', entschieden_von = ? WHERE id = ? AND status = 'pruefung'", { entscheider, r.id })
     mail(r, ('Kreditantrag #%d abgelehnt'):format(r.id), grund and grund ~= '' and grund or 'Die Bank hat den Antrag abgelehnt.')
     return true, 'Abgelehnt.'
+end
+
+---------------------------------------------------------------------------
+-- Gründungskredit und Gründungszuschuss (Gründungsassistent)
+---------------------------------------------------------------------------
+
+local G = K.gruendung
+
+---Läuft für die Firma ein Gründungskredit (Antrag, aktiv, Inkasso)? Dann sind Entnahmen gesperrt.
+function Kredite.gruendungOffen(f)
+    return f ~= nil and (tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM ds_kredite WHERE schuldner_typ = 'firma' AND schuldner = ? AND art = 'gruendung' AND status IN ('pruefung', 'aktiv', 'inkasso')",
+        { tostring(f.id) })) or 0) > 0
+end
+
+---Gründungskredit vor der Gründung prüfen → ok, meldung, Kreditdaten { betrag, wochen, zins, rate, gesamt }
+function Kredite.gruendungPruefen(cid, eigen, betrag, wochen)
+    betrag, wochen = Validierung.zahl(betrag, K.minBetrag, G.max), Validierung.zahl(wochen, G.laufzeit[1], G.laufzeit[2])
+    if not betrag then return false, ('Gründungskredit: %s bis %s.'):format(F.money(K.minBetrag), F.money(G.max)) end
+    if not wochen then return false, ('Gründungskredit: Laufzeit %d–%d Wochen.'):format(G.laufzeit[1], G.laufzeit[2]) end
+    if ausgefallen('person', cid) then return false, 'Nach einem Zahlungsausfall vergibt die Staatsbank keinen Kredit mehr.' end
+    local mindest = math.ceil(betrag * G.eigenanteil / (1 - G.eigenanteil))
+    if (tonumber(eigen) or 0) < mindest then
+        return false, ('Eigenanteil %d %%: Für %s Kredit mindestens %s eigenes Startkapital.'):format(math.floor(G.eigenanteil * 100), F.money(betrag), F.money(mindest))
+    end
+    local c = Kredite.berechnen(betrag, wochen, G.zinsProWoche)
+    return true, nil, { betrag = betrag, wochen = wochen, zins = c.zins, rate = c.rate, gesamt = c.gesamt }
+end
+
+---Bei der Gründung (in der Rückroll-Klammer): Kredit anlegen und auszahlen, eine gekaufte Gewerbefläche davon bezahlen.
+---Ohne Team-Prüfung – die Gründung läuft in einem Schritt; Schutz: Eigenanteil, Entnahmesperre, persönliche Haftung.
+---@return integer|nil kreditId, string|nil fehler
+function Kredite.gruendungBuchen(src, f, k, flaeche)
+    local id = MySQL.insert.await([[INSERT INTO ds_kredite (schuldner_typ, schuldner, name, antragsteller, betrag, wochen, zins, rate, rest, status, zweck, art, faellig, entschieden_von)
+        VALUES ('firma', ?, ?, ?, ?, ?, ?, ?, ?, 'aktiv', ?, 'gruendung', ?, ?)]],
+        { tostring(f.id), f.name, FW.cid(src), k.betrag, k.wochen, k.zins, k.rate, k.gesamt, 'Gründungskredit',
+          os.time() + (1 + G.tilgungsfreiWochen) * WOCHE, 'Gründung' })
+    if not id then return nil, 'Gründungskredit konnte nicht gespeichert werden' end
+    local function storno(text)
+        MySQL.update.await("UPDATE ds_kredite SET status = 'storniert', rest = 0 WHERE id = ?", { id })
+        return nil, text
+    end
+    if not ausStaat(k.betrag, ('Gründungskredit #%d an %s'):format(id, f.name)) then return storno('Die Staatsbank kann gerade keine Kredite vergeben (Staatskasse).') end
+    if not Finanzen.buchen({ firma = f, richtung = 'ein', betrag = k.betrag, kategorie = 'kredit', zweck = ('Gründungskredit #%d ausgezahlt'):format(id),
+        bankTitel = 'Kredit', gegen = { typ = 'staat', name = 'Staatsbank' }, schluessel = ('kredit:%d'):format(id), akteurName = 'Staatsbank' }) then
+        Finanzen.anStaat(k.betrag, 'Kredit', ('Rückbuchung Gründungskredit #%d'):format(id), 'Staatsbank')
+        return storno('Auszahlung des Gründungskredits fehlgeschlagen.')
+    end
+    if flaeche and flaeche.preis > 0 then
+        if not Finanzen.buchen({ firma = f, richtung = 'aus', betrag = flaeche.preis, kategorie = 'standort', zweck = ('Kauf %s (Gründungskredit)'):format(flaeche.name),
+            bankTitel = 'Gewerbefläche', gegen = { typ = 'staat', name = 'Stadt Los Santos' }, akteur = src }) then
+            Kredite.gruendungStornieren(f, id, k.betrag)
+            return nil, 'Die Gewerbefläche konnte nicht vom Firmenkonto bezahlt werden.'
+        end
+        Finanzen.anStaat(flaeche.preis, 'Gewerbe', ('Gewerbefläche %s (Gründung %s)'):format(flaeche.name, f.name), f.name)
+    end
+    FW.log(('Gründungskredit #%d für „%s“: %s über %d Wochen%s (%s)'):format(id, f.name, F.money(k.betrag), k.wochen,
+        flaeche and (', davon Fläche ' .. F.money(flaeche.preis)) or '', FW.name(src)), { source = src })
+    return id
+end
+
+---Gründung gescheitert, nachdem der Kredit gebucht war: Geld vom Firmenkonto zurück an die Staatskasse, Kredit storniert
+function Kredite.gruendungStornieren(f, id, betrag)
+    if FW.started('Renewed-Banking') and bank:removeAccountMoney(F.konto(f), betrag) then
+        Finanzen.anStaat(betrag, 'Kredit', ('Storno Gründungskredit #%d'):format(id), 'Staatsbank')
+    end
+    MySQL.update.await("UPDATE ds_kredite SET status = 'storniert', rest = 0 WHERE id = ?", { id })
+end
+
+---Gründungszuschuss möglich? → ok, grund
+function Kredite.zuschussMoeglich(src)
+    local Z = Config.Gruendungszuschuss
+    if not Z or (Z.betrag or 0) <= 0 then return false, 'Zurzeit gibt es keinen Gründungszuschuss.' end
+    local p = FW.spieler(src)
+    local job = p and p.PlayerData.job and p.PlayerData.job.name
+    if job ~= Z.job then return false, 'Den Gründungszuschuss bekommen nur Arbeitslose (beim Arbeitsamt gemeldet).' end
+    if MySQL.scalar.await('SELECT firma FROM ds_firmen_zuschuss WHERE citizenid = ?', { FW.cid(src) }) then return false, 'Den Gründungszuschuss gibt es nur einmal.' end
+    return true
+end
+
+---Nach der Gründung: Zuschuss aus der Staatskasse aufs Firmenkonto → ok, meldung
+function Kredite.zuschussAuszahlen(src, f)
+    local ok, grund = Kredite.zuschussMoeglich(src)
+    if not ok then return false, grund end
+    local betrag = Config.Gruendungszuschuss.betrag
+    -- erst eintragen (Primärschlüssel = einmal je Charakter), dann zahlen
+    local okIns = pcall(MySQL.insert.await, 'INSERT INTO ds_firmen_zuschuss (citizenid, firma, betrag, zeit) VALUES (?, ?, ?, ?)', { FW.cid(src), f.id, betrag, os.time() })
+    if not okIns then return false, 'Den Gründungszuschuss gibt es nur einmal.' end
+    if not ausStaat(betrag, ('Gründungszuschuss %s'):format(f.name)) then
+        MySQL.query.await('DELETE FROM ds_firmen_zuschuss WHERE citizenid = ?', { FW.cid(src) })
+        return false, 'Das Arbeitsamt kann den Zuschuss gerade nicht zahlen (Staatskasse).'
+    end
+    if not Finanzen.buchen({ firma = f, richtung = 'ein', betrag = betrag, kategorie = 'zuschuss', zweck = 'Gründungszuschuss', bankTitel = 'Gründungszuschuss',
+        gegen = { typ = 'staat', name = 'Arbeitsamt' }, schluessel = ('zuschuss:%s'):format(FW.cid(src)), akteurName = 'Arbeitsamt' }) then
+        Finanzen.anStaat(betrag, 'Zuschuss', ('Rückbuchung Gründungszuschuss %s'):format(f.name), 'Arbeitsamt')
+        MySQL.query.await('DELETE FROM ds_firmen_zuschuss WHERE citizenid = ?', { FW.cid(src) })
+        return false, 'Der Gründungszuschuss konnte nicht gebucht werden.'
+    end
+    FW.log(('Gründungszuschuss %s an „%s“ (%s)'):format(F.money(betrag), f.name, FW.name(src)), { source = src })
+    return true, ('Gründungszuschuss %s aufs Firmenkonto.'):format(F.money(betrag))
+end
+
+---Bedingungen für den Gründungsassistenten
+function Kredite.gruendungInfo(src)
+    local zOk, zGrund = Kredite.zuschussMoeglich(src)
+    return {
+        kredit = { max = G.max, min = K.minBetrag, eigenanteil = G.eigenanteil, laufzeit = G.laufzeit, zinsProWoche = G.zinsProWoche,
+            tilgungsfrei = G.tilgungsfreiWochen, gesperrt = ausgefallen('person', FW.cid(src)) or nil },
+        zuschuss = { betrag = Config.Gruendungszuschuss.betrag, moeglich = zOk, grund = zGrund },
+    }
 end
 
 ---------------------------------------------------------------------------

@@ -429,19 +429,26 @@ function wizardHtml() {
         if (b.sitz.keiner) opt.push(`<h2>Ohne Gewerbefläche</h2><button class="card klickbar ${w.sitz === 'keiner' ? 'gewaehlt' : ''}" data-keiner="1"><b>Business-Center</b><span class="hint">Verwaltung hier im Gewerbeamt (Tagespass vom Firmenkonto), unterwegs per Tablet. Kein Lager, keine Pacht.</span></button>`);
         inhalt = opt.join('');
     } else if (w.schritt === 4) {
-        inhalt = `<label class="feld"><span>Startkapital aufs Firmenkonto ($)${b.startkapital ? ` – mindestens ${geld(b.startkapital)}` : ''}</span><input type="number" id="w-kapital" min="${b.startkapital || 0}" value="${w.startkapital ?? b.startkapital ?? 0}"></label>
-            <div class="hint">Mit dem Startkapital zahlt die Firma Löhne, Pacht und Einkauf. Ohne Guthaben bleiben Löhne aus; nach ${4} offenen Pachtwochen ist die Firma insolvent.</div>`;
+        inhalt = `<label class="feld"><span>Eigenes Startkapital aufs Firmenkonto ($)${b.startkapital ? ` – mindestens ${geld(b.startkapital)}` : ''}</span><input type="number" id="w-kapital" min="${b.startkapital || 0}" value="${w.startkapital ?? b.startkapital ?? 0}"></label>
+            <div class="hint">Mit dem Startkapital zahlt die Firma Löhne, Pacht und Einkauf. Ohne Guthaben bleiben Löhne aus; nach ${4} offenen Pachtwochen ist die Firma insolvent.</div>
+            ${foerderungHtml(b)}`;
     } else {
         const s = w.sitz === 'standort' ? liste(b.standorte).find((x) => x.id === w.standort) : null;
         const o = w.sitz === 'immobilie' ? liste(d.immobilien).find((x) => x.id === w.immobilie) : null;
-        const gesamt = b.kosten + (s ? s.preis : 0) + (Number(w.startkapital) || 0);
+        const k = kreditRechnung();
+        const gesamt = b.kosten + (s && !k ? s.preis : 0) + (Number(w.startkapital) || 0);
         inhalt = `<div class="grid g2"><div class="card"><h2>${esc(w.name)}</h2><div class="hint">${esc(b.label)} · ${s ? esc(s.name) : o ? esc(o.name) : 'Business-Center'}</div>
                 <div class="hint">${esc(w.beschreibung || '')}</div></div>
             <div class="card"><h2>Kosten</h2><div class="summe">
                 <span>Gründung (Gewerbeanmeldung)</span><span class="mono">${geld(b.kosten)}</span>
-                ${s ? `<span>Gewerbefläche ${esc(s.name)}</span><span class="mono">${geld(s.preis)}</span>` : ''}
+                ${s && !k ? `<span>Gewerbefläche ${esc(s.name)}</span><span class="mono">${geld(s.preis)}</span>` : ''}
                 <span>Startkapital (aufs Firmenkonto)</span><span class="mono">${geld(w.startkapital)}</span>
-                <span class="gesamt">Gesamt</span><span class="gesamt mono">${geld(gesamt)}</span></div>
+                <span class="gesamt">Du zahlst</span><span class="gesamt mono">${geld(gesamt)}</span></div>
+                ${k ? `<div class="summe"><span>Gründungskredit (Staatsbank)</span><span class="mono">${geld(k.betrag)}</span>
+                    ${s ? `<span>davon Gewerbefläche ${esc(s.name)}</span><span class="mono">−${geld(s.preis)}</span>` : ''}
+                    <span>Rückzahlung</span><span class="mono">${k.wochen} × ${geld(k.rate)}</span></div>` : ''}
+                ${w.zuschuss ? `<div class="hint">Gründungszuschuss ${geld(d.foerderung.zuschuss.betrag)} vom Arbeitsamt kommt dazu (nicht rückzahlbar).</div>` : ''}
+                ${k ? `<div class="hint">Firmenkonto zum Start: ${geld((Number(w.startkapital) || 0) + k.betrag - (s ? s.preis : 0) + (w.zuschuss ? d.foerderung.zuschuss.betrag : 0))}. Bis zur Tilgung keine Auszahlungen an dich, keine Überweisungen an dich oder deine Firmen, keine Ausschüttung. Fällt der Kredit aus, bekommst du auch privat keinen mehr.</div>` : ''}
                 ${liste(b.betriebe).length ? '<div class="hint">Die Werkstatt selbst übernimmst du danach am Büro-PC → Betriebe (Kaufpreis vom Firmenkonto).</div>' : ''}
                 <div class="hint">Du hast ${geld(d.geld.bank)} auf der Bank und ${geld(d.geld.bar)} bar. Bezahlt wird komplett von der Bank, sonst komplett bar.${s ? ` Danach ${geld(s.pacht)} Pacht pro Woche vom Firmenkonto.` : ''}</div></div></div>`;
     }
@@ -451,8 +458,57 @@ function wizardHtml() {
             ${w.schritt < SCHRITTE.length - 1 ? `<button class="primary" id="w-weiter" ${weiterOk ? '' : 'disabled'}>Weiter</button>` : '<button class="primary" id="w-gruenden">Kostenpflichtig gründen</button>'}</div></div>`;
 }
 
+// Gründungskredit / Gründungszuschuss (Schritt Kapital)
+function kreditRechnung() {
+    const w = S.wizard;
+    const k = w.daten.foerderung && w.daten.foerderung.kredit;
+    const betrag = Number(w.kreditBetrag) || 0;
+    if (!k || betrag <= 0) return null;
+    const wochen = Number(w.kreditWochen) || k.laufzeit[1];
+    const zins = Math.floor(betrag * k.zinsProWoche * wochen + 0.5);
+    return { betrag, wochen, zins, rate: Math.ceil((betrag + zins) / wochen), mindestEigen: Math.ceil(betrag * k.eigenanteil / (1 - k.eigenanteil)) };
+}
+
+function foerderungHtml(b) {
+    const w = S.wizard;
+    const fo = w.daten.foerderung;
+    if (!fo) return '';
+    const k = fo.kredit, z = fo.zuschuss;
+    const r = kreditRechnung();
+    const s = w.sitz === 'standort' ? liste(b.standorte).find((x) => x.id === w.standort) : null;
+    const eigen = Number(w.startkapital) || 0;
+    let status = '';
+    if (r) {
+        if (eigen < r.mindestEigen) status = `<span class="status fehler">Eigenanteil ${Math.round(k.eigenanteil * 100)} %: mindestens ${geld(r.mindestEigen)} eigenes Startkapital.</span>`;
+        else if (s && eigen + r.betrag < s.preis) status = `<span class="status fehler">Kredit + Startkapital reichen nicht für die Fläche (${geld(s.preis)}).</span>`;
+        else status = `<span class="status ok">${r.wochen} Wochenraten zu ${geld(r.rate)} (Zins ${geld(r.zins)}), erste Rate nach ${(1 + k.tilgungsfrei) * 7} Tagen.${s ? ` Die Fläche (${geld(s.preis)}) wird vom Kredit bezahlt.` : ''}</span>`;
+    }
+    const wochenOpt = [];
+    for (let i = k.laufzeit[0]; i <= k.laufzeit[1]; i += 1) wochenOpt.push(`<option value="${i}" ${Number(w.kreditWochen || k.laufzeit[1]) === i ? 'selected' : ''}>${i} Wochen</option>`);
+    return `<div class="grid g2">
+        <div class="card"><h2>Gründungskredit (Staatsbank)</h2>
+            ${k.gesperrt ? '<div class="hint">Nach einem Zahlungsausfall vergibt die Staatsbank keinen Kredit mehr.</div>' : `
+            <div class="hint">Bis ${geld(k.max)} aufs Firmenkonto – auch ohne Job. Eigenanteil ${Math.round(k.eigenanteil * 100)} % (eigenes Startkapital am Gesamtkapital),
+                Zins ${(k.zinsProWoche * 100).toLocaleString('de-DE')} % je Woche, ${k.tilgungsfrei} Wochen tilgungsfrei. Eine Gewerbefläche wird davon bezahlt.</div>
+            <label class="feld"><span>Kreditbetrag ($, 0 = kein Kredit)</span><input type="number" id="w-kredit" min="0" max="${k.max}" step="1000" value="${w.kreditBetrag || 0}"></label>
+            <label class="feld"><span>Laufzeit</span><select id="w-kredit-wochen">${wochenOpt.join('')}</select></label>
+            ${status}`}</div>
+        <div class="card"><h2>Gründungszuschuss (Arbeitsamt)</h2>
+            <div class="hint">Einmalig ${geld(z.betrag)} aufs Firmenkonto, nicht rückzahlbar – für Arbeitslose.</div>
+            <label class="check ${z.moeglich ? '' : 'aus'}"><input type="checkbox" id="w-zuschuss" ${w.zuschuss ? 'checked' : ''} ${z.moeglich ? '' : 'disabled'}>Zuschuss beantragen</label>
+            ${z.moeglich ? '' : `<div class="hint">${esc(z.grund || '')}</div>`}</div></div>`;
+}
+
 function wizardWeiterOk() {
     const w = S.wizard;
+    if (w.schritt === 4) {
+        const r = kreditRechnung();
+        if (!r) return true;
+        const b = liste(w.daten.branchen).find((x) => x.key === w.branche);
+        const s = w.sitz === 'standort' ? liste(b.standorte).find((x) => x.id === w.standort) : null;
+        const eigen = Number(w.startkapital) || 0;
+        return eigen >= r.mindestEigen && (!s || eigen + r.betrag >= s.preis);
+    }
     if (w.schritt === 0) return !!w.branche;
     if (w.schritt === 1) return !!w.nameOk;
     if (w.schritt === 3) return w.sitz === 'keiner' || (w.sitz === 'standort' && w.standort) || (w.sitz === 'immobilie' && w.immobilie);
@@ -608,6 +664,8 @@ document.addEventListener('click', async (e) => {
             t.disabled = true;
             const r = await api('gruendung.gruenden', {
                 branche: w.branche, name: w.name, sitz: w.sitz, standort: w.standort, immobilie: w.immobilie, startkapital: Number(w.startkapital) || 0,
+                kredit: kreditRechnung() ? { betrag: Number(w.kreditBetrag), wochen: Number(w.kreditWochen) || w.daten.foerderung.kredit.laufzeit[1] } : null,
+                zuschuss: w.zuschuss === true,
                 profil: { beschreibung: w.beschreibung, zeiten: w.zeiten, farbe: profilWahl.farbe, icon: profilWahl.icon },
             }, null);
             if (!r.ok) { t.disabled = false; return toast(r.meldung, 'fehler'); }
@@ -624,12 +682,17 @@ function wizardMerken() {
     if ($('#w-text')) w.beschreibung = $('#w-text').value;
     if ($('#w-zeiten')) w.zeiten = $('#w-zeiten').value;
     if ($('#w-kapital')) w.startkapital = Number($('#w-kapital').value) || 0;
+    if ($('#w-kredit')) w.kreditBetrag = Number($('#w-kredit').value) || 0;
+    if ($('#w-kredit-wochen')) w.kreditWochen = Number($('#w-kredit-wochen').value) || 0;
+    if ($('#w-zuschuss')) w.zuschuss = $('#w-zuschuss').checked;
     if (w.schritt === 4 && w.startkapital === undefined) w.startkapital = 0;
 }
 
 document.addEventListener('change', async (e) => {
     const t = e.target;
     if (t.id === 'wechsler') { S.wizard = null; return laden(Number(t.value)); }
+    // Gründungsassistent, Schritt Kapital: Rechnung und „Weiter“ neu (beim Verlassen des Felds, damit die Eingabe nicht springt)
+    if (S.wizard && ['w-kapital', 'w-kredit', 'w-kredit-wochen', 'w-zuschuss'].includes(t.id)) { wizardMerken(); return zeichnen(); }
     if (t.dataset.rolle) {
         const r = await api('personal.rolle', { cid: t.dataset.rolle, rolle: Number(t.value) });
         toast(r.meldung, r.ok ? 'ok' : 'fehler');

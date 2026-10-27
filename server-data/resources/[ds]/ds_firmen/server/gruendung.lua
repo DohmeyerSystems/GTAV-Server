@@ -60,6 +60,7 @@ function Gruendung.daten(src)
         limits = { eigene = F.eigeneFirmen(cid), maxEigene = Config.MaxFirmenProInhaber, mitgliedschaften = F.anzahlMitgliedschaften(cid), maxMitgliedschaften = Config.MaxMitgliedschaften },
         geld = { bank = FW.geld(src, 'bank'), bar = FW.geld(src, 'cash') },
         farben = Config.Profil.farben, icons = Config.Profil.icons,
+        foerderung = Kredite.gruendungInfo(src),
     }
 end
 
@@ -96,7 +97,23 @@ function Gruendung.gruenden(src, d, opts)
     end
 
     local preis = s and s.preis or 0
-    local gesamt = test and 0 or b.gruendung.kosten + preis + startkapital
+    -- Gründungskredit (optional): Geld aufs Firmenkonto, eine Gewerbefläche wird davon bezahlt statt privat
+    local kd
+    if type(d.kredit) == 'table' and (tonumber(d.kredit.betrag) or 0) > 0 then
+        local kOk, kMsg
+        kOk, kMsg, kd = Kredite.gruendungPruefen(cid, startkapital, d.kredit.betrag, d.kredit.wochen)
+        if not kOk then return false, kMsg end
+        if startkapital + kd.betrag < preis then
+            return false, ('Kredit und Startkapital (%s) reichen nicht für die Gewerbefläche (%s).'):format(F.money(startkapital + kd.betrag), F.money(preis))
+        end
+    end
+    local zuschuss = d.zuschuss == true
+    if zuschuss then
+        local zOk, zGrund = Kredite.zuschussMoeglich(src)
+        if not zOk then return false, zGrund end
+    end
+    local privatPreis = kd and 0 or preis
+    local gesamt = test and 0 or b.gruendung.kosten + privatPreis + startkapital
     if not test and FW.geld(src, 'bank') < gesamt and FW.geld(src, 'cash') < gesamt then return false, ('Nicht genug Geld (%s auf Bank oder bar).'):format(F.money(gesamt)) end
 
     -- 1. reservieren (Name/Standort eindeutig, auch bei gleichzeitigen Gründungen)
@@ -120,7 +137,7 @@ function Gruendung.gruenden(src, d, opts)
     end
 
     -- 3. aktivieren
-    local f
+    local f, kreditId
     local ok, err = pcall(function()
         MySQL.update.await("UPDATE ds_firmen SET status = 'aktiv' WHERE id = ?", { id })
         f = { id = id, standort = s and s.id or nil, name = name, typ = typ, branche = b.key, inhaber = cid, inhaberName = FW.name(src), offen = false,
@@ -134,8 +151,13 @@ function Gruendung.gruenden(src, d, opts)
         if not Finanzen.kontoAnlegen(f) then error('Firmenkonto konnte nicht angelegt werden') end
         F.einrichten(f)
         if startkapital > 0 and not Finanzen.gutschreiben(f, startkapital, 'Startkapital', test and 'Testgeld (Testmodus)' or 'Einlage bei Gründung', FW.name(src), 'startkapital', { akteur = src }) then error('Startkapital konnte nicht gebucht werden') end
-        if not test then Finanzen.anStaat(b.gruendung.kosten + preis, 'Gewerbe', ('Gründung %s%s'):format(name, s and (' + ' .. s.name) or ''), FW.name(src)) end
+        if not test then Finanzen.anStaat(b.gruendung.kosten + privatPreis, 'Gewerbe', ('Gründung %s%s'):format(name, s and not kd and (' + ' .. s.name) or ''), FW.name(src)) end
         Finanzen.kontoZugriff(f)
+        if kd then
+            local kFehler
+            kreditId, kFehler = Kredite.gruendungBuchen(src, f, kd, s and { name = s.name, preis = test and 0 or preis } or nil)
+            if not kreditId then error(kFehler) end
+        end
     end)
     if s then Standorte.reserviert[s.id] = nil end
     if not ok then
@@ -149,11 +171,20 @@ function Gruendung.gruenden(src, d, opts)
         FW.log(('Gründung „%s“ fehlgeschlagen, %s erstattet: %s'):format(name, F.money(gesamt), tostring(err)), { source = src })
         return false, ('Die Gründung hat nicht geklappt – %s wurden erstattet. Bitte beim Team melden.'):format(F.money(gesamt))
     end
+    local extra = ''
+    if kd then
+        extra = (' Gründungskredit #%d: %s, %d Wochenraten zu %s, erste Rate in %d Tagen.%s'):format(kreditId, F.money(kd.betrag), kd.wochen, F.money(kd.rate),
+            (1 + Config.Kredite.gruendung.tilgungsfreiWochen) * 7, s and (' Die Fläche wurde davon bezahlt.') or '')
+    end
+    if zuschuss then
+        local zOk, zMsg = Kredite.zuschussAuszahlen(src, f)
+        extra = extra .. ' ' .. (zOk and zMsg or ('Zuschuss: ' .. tostring(zMsg)))
+    end
     if s then F.senden(s) end
     F.meineSenden(src)
     Audit.log(id, src, 'firma.gruendung', { branche = b.key, sitz = d.sitz, standort = s and s.name, gesamt = gesamt, startkapital = startkapital })
     FW.log(('%s gründet „%s“ (%s, %s)'):format(FW.name(src), name, b.label, F.money(gesamt)), { source = src })
-    return true, { id = id, meldung = ('„%s“ ist gegründet.%s'):format(name, s and (' Wochenpacht %s vom Firmenkonto.'):format(F.money(s.pacht)) or '') }
+    return true, { id = id, meldung = ('„%s“ ist gegründet.%s%s'):format(name, s and (' Wochenpacht %s vom Firmenkonto.'):format(F.money(s.pacht)) or '', extra) }
 end
 
 ---------------------------------------------------------------------------

@@ -155,6 +155,7 @@ end }
 API['finanzen.auszahlen'] = { recht = 'finanzen.auszahlen', modus = 'buero', schwer = true, fn = function(src, f, d)
     local betrag, key = betragAus(d.betrag), Buchhaltung.schluessel(src, d.key)
     if not betrag or not key then return false, 'UNGUELTIG' end
+    if Kredite.gruendungOffen(f) then return false, 'Solange der Gründungskredit läuft, sind Auszahlungen gesperrt (das Geld ist für den Betrieb).' end
     local zweck = zweckAus(d.zweck, 'Auszahlung')
     return Buchhaltung.zahlung(src, f, betrag, function()
         local ok, err, id = Finanzen.buchen({ firma = f, richtung = 'aus', betrag = betrag, kategorie = 'auszahlung', zweck = zweck, akteur = src,
@@ -175,6 +176,13 @@ API['finanzen.ueberweisen'] = { recht = 'finanzen.ueberweisen', modus = 'buero',
     local k = Kunden.kontakt(f, d.kontakt)
     if not betrag or not key then return false, 'UNGUELTIG' end
     if not k then return false, 'Empfänger nicht gefunden (nur Kunden/Lieferanten aus der Liste).' end
+    -- Gründungskredit: kein Geld an den Inhaber oder seine eigenen Firmen (sonst wäre die Auszahlungssperre umgangen)
+    if Kredite.gruendungOffen(f) then
+        local zielFirma = k.typ == 'firma' and F.liste[tonumber(k.ref) or 0]
+        if (k.typ ~= 'firma' and k.ref == f.inhaber) or (zielFirma and zielFirma.inhaber == f.inhaber) then
+            return false, 'Solange der Gründungskredit läuft, gehen keine Überweisungen an den Inhaber oder seine eigenen Firmen.'
+        end
+    end
     local zweck = zweckAus(d.zweck, 'Überweisung')
     return Buchhaltung.zahlung(src, f, betrag, function()
         if k.typ == 'firma' then

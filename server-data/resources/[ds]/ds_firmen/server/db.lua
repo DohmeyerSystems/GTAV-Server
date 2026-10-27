@@ -643,6 +643,19 @@ local MIGRATIONEN = {
     function()
         spalte('ds_firmen_standorte', 'tore', 'longtext DEFAULT NULL')
     end,
+    -- 21: Gründungskredit (Kreditart) und Gründungszuschuss (einmalig je Charakter)
+    function()
+        spalte('ds_kredite', 'art', 'varchar(12) DEFAULT NULL')
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_zuschuss` (
+                `citizenid` varchar(50) NOT NULL,
+                `firma` int(11) NOT NULL,
+                `betrag` int(11) NOT NULL,
+                `zeit` int(11) NOT NULL,
+                PRIMARY KEY (`citizenid`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
 }
 
 function DB.start()

@@ -26,6 +26,7 @@ Config.Kategorien = {
     kredit = { label = 'Kredit (Auszahlung/Tilgung)', guv = false },
     zinsen = { label = 'Kreditzinsen', guv = true },
     ausschuettung = { label = 'Ausschüttung an Anteilseigner', guv = false },
+    zuschuss = { label = 'Gründungszuschuss (Arbeitsamt)', guv = false },
     -- Phase 8
     vertragsstrafe = { label = 'Vertragsstrafen', guv = true },
 }
