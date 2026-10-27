@@ -110,6 +110,16 @@ lib.callback.register('ds_immo:server:torUmkehren', function(src, id, i)
     return true, t.umgekehrt and 'Richtung umgekehrt – prüfe jetzt: „abgeschlossen“ muss physisch zu sein.' or 'Richtung wieder normal.'
 end)
 
+lib.callback.register('ds_immo:server:torModus', function(src, id, i)
+    local o = objekt(id)
+    if not o or not darfGrundstueck(src, o) then return false, 'Nicht erlaubt.' end
+    local t = gs(o).tore[tonumber(i) or 0]
+    if not t then return false, 'Tor nicht gefunden.' end
+    t.automatik = not t.automatik or nil
+    aendern(o)
+    return true, t.automatik and 'Modus: Automatik – aufgeschlossen öffnet das Tor bei Annäherung.' or 'Modus: Offen halten – aufgeschlossen fährt das Tor ganz auf.'
+end)
+
 lib.callback.register('ds_immo:server:torSchalten', function(src, id, i)
     local o = objekt(id)
     if not o or not I.hatSchluessel(src, o) then return false, 'Du hast keinen Schlüssel.' end

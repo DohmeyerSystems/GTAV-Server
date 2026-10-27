@@ -239,7 +239,15 @@ end
 ---Bei „umgekehrt“ (spiegelverkehrt reagierende Spiel-Tore) werden die Befehle getauscht
 local function torAnwenden(e)
     local h = e.hash
-    -- Ohne Auto-Geschwindigkeit fährt ein Rolltor nicht selbst, sondern lässt sich nur aufdrücken (wie bei ox_doorlock)
+    if e.t.automatik then
+        -- Automatik (z. B. Rolltore): aufgeschlossen öffnet das Spiel das Tor bei Annäherung selbst
+        DoorSystemSetHoldOpen(h, false)
+        DoorSystemSetAutomaticDistance(h, e.t.zu and 0.0 or 20.0, false, false)
+        if e.t.zu then DoorSystemSetOpenRatio(h, 0.0, false, true) end
+        DoorSystemSetDoorState(h, e.t.zu and 1 or 0, false, true)
+        return
+    end
+    -- Ohne Auto-Geschwindigkeit fährt ein Tor nicht selbst, sondern lässt sich nur aufdrücken (wie bei ox_doorlock)
     DoorSystemSetAutomaticRate(h, TOR_TEMPO, false, false)
     if e.t.zu ~= (e.t.umgekehrt == true) then
         DoorSystemSetHoldOpen(h, false)
@@ -317,7 +325,7 @@ CreateThread(function()
         if #nahe > 0 then
             for _, e in ipairs(nahe) do
                 local zu = e.t.zu ~= (e.t.umgekehrt == true)
-                if IsDoorRegisteredWithSystem(e.hash) then DoorSystemSetDoorState(e.hash, zu and 4 or 5, false, false) end
+                if not e.t.automatik and IsDoorRegisteredWithSystem(e.hash) then DoorSystemSetDoorState(e.hash, zu and 4 or 5, false, false) end
             end
             Wait(0)
         else
@@ -366,6 +374,13 @@ torMenue = function(id)
             description = ('%.0f m entfernt%s'):format(d, t.umgekehrt and ' · Richtung umgekehrt' or ''),
             icon = t.zu and 'lock' or 'lock-open', arrow = true, onSelect = function()
                 lib.registerContext({ id = 'ds_immo_tor', title = ('Tor %d'):format(i), menu = 'ds_immo_tore', options = {
+                    { title = t.automatik and 'Modus: Automatik' or 'Modus: Offen halten', icon = t.automatik and 'wand-magic-sparkles' or 'hand',
+                        description = t.automatik and 'Aufgeschlossen öffnet sich das Tor bei Annäherung. Umschalten auf „Offen halten“ (Schiebetore).'
+                            or 'Aufgeschlossen fährt das Tor ganz auf und bleibt offen. Umschalten auf Automatik (Rolltore, die sich bei Annäherung öffnen).',
+                        onSelect = function()
+                            local ok, msg = lib.callback.await('ds_immo:server:torModus', false, id, i)
+                            notify(msg, ok and 'success' or 'error')
+                        end },
                     { title = 'Richtung umkehren', icon = 'right-left',
                         description = 'Falls das Tor offen steht, obwohl es „abgeschlossen“ meldet (manche Schiebetore reagieren spiegelverkehrt).',
                         onSelect = function()

@@ -72,6 +72,10 @@ function Tore.aendern(src, s, i, aktion)
         table.remove(s.tore, tonumber(i))
         Tore.speichern(s)
         return true, 'Tor ausgetragen – es ist wieder ein normales Tor.'
+    elseif aktion == 'modus' then
+        t.halten = not t.halten or nil
+        Tore.speichern(s)
+        return true, t.halten and 'Modus: Offen halten – aufgeschlossen fährt das Tor ganz auf.' or 'Modus: Automatik – aufgeschlossen öffnet das Tor bei Annäherung.'
     elseif aktion == 'umkehren' then
         t.umgekehrt = not t.umgekehrt or nil
         Tore.speichern(s)
@@ -87,7 +91,7 @@ function Tore.schalten(src, s, i)
     if #(FW.pos(src) - vec3(t.x, t.y, t.z)) > T.reichweite then return false, 'Zu weit entfernt.' end
     t.zu = not t.zu
     Tore.speichern(s)
-    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or 'Tor geöffnet.'
+    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or (t.halten and 'Tor geöffnet.' or 'Tor aufgeschlossen – öffnet bei Annäherung.')
 end
 
 local function standort(id) return F.standorte[tonumber(id) or 0] end

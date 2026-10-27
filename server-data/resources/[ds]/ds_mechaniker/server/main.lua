@@ -849,6 +849,10 @@ lib.callback.register('ds_mechaniker:server:torAendern', function(src, id, i, ak
         if #l == 0 then tore[w.id] = nil end
         toreSpeichern()
         return true, 'Tor ausgetragen – es ist wieder ein normales Tor.'
+    elseif aktion == 'modus' then
+        t.halten = not t.halten or nil
+        toreSpeichern()
+        return true, t.halten and 'Modus: Offen halten – aufgeschlossen fährt das Tor ganz auf.' or 'Modus: Automatik – aufgeschlossen öffnet das Tor bei Annäherung.'
     elseif aktion == 'umkehren' then
         t.umgekehrt = not t.umgekehrt or nil
         toreSpeichern()
@@ -869,7 +873,7 @@ lib.callback.register('ds_mechaniker:server:torSchalten', function(src, id, i)
     if #(pedCoords(src) - vec3(t.x, t.y, t.z)) > Config.Tore.reichweite then return false, 'Zu weit entfernt.' end
     t.zu = not t.zu
     toreSpeichern()
-    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or 'Tor geöffnet.'
+    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or (t.halten and 'Tor geöffnet.' or 'Tor aufgeschlossen – öffnet bei Annäherung.')
 end)
 
 ---------------------------------------------------------------------------
