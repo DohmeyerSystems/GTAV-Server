@@ -70,7 +70,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Firmen 2.0 Phase 7: Kundenaufträge aus der Stadt (NPC, Wochentopf, Ruf mit Sternen), Kredite der Staatsbank (Firmen am Büro-PC, Personen am Bankschalter, Mahnung/Pfändung/Insolvenz, Team-Freigabe `/kredite`), Anteile (Anteilsgesellschaft, Handel, Ausschüttung, Mehrheit = Inhaber, `/anteile`) – Ingame-Test: Testcheckliste S1–S14
 - [x] Firmen 2.0 Phase 8: Lieferverträge zwischen Firmen (automatische Bestellungen, Vertragsstrafe), Lieferkette (neue Branchen Landwirtschaft/Hof und Mühle/Mälzerei, Übersicht Zutaten/Bezugsquellen/Abnehmer), Bewertungen durch Spieler (`/bewerten`) – Ingame-Test: Testcheckliste T1–T12
 - [ ] Firmen: Standorte für Hof und Mühle mit `/firmenadmin` anlegen (Typ „Landwirtschaft / Hof“, „Mühle / Mälzerei“)
-- [ ] Firmen 2.0 Phase 9: Stabilisierung, Last- und Sicherheitstests
+- [x] Firmen 2.0 Phase 9: Stabilisierung (geschützte Hintergrundtakte, Wartung, `/firmenstatus`), Lasttest (`tests/last.py`), Sicherheitsaudit mit 11 behobenen Befunden – Ingame-Test: Testcheckliste U1–U10
 - [ ] Firmen: erste Standorte für Gastronomie/Produktion/Dienstleister mit `/firmenadmin` anlegen, Gewerbeamt per `/firmenadmin` an einen erreichbaren Ort stellen, Preise/Löhne nach Tests justieren
 - [x] Wohnungen/Immobilien mit Möbeln, Bildern, Garten, Garage, Makler und Einbruch (`ds_immobilien`)
 - [ ] Immobilien: Türen, Innenraum-Ausgänge (`/immo_ausgang`) und Möbelhaus-Koordinaten ingame prüfen, erste Objekte anlegen

@@ -170,7 +170,9 @@ pruefe(kr.status == 'abgeschrieben' and F.liste[K.id] == nil, 'Mahnstufe 5: Inso
 local kunde = spieler(4, 'CID4', 1000)
 local bankOrt = Config.Kredite.banken[1]
 POS[4] = vec3(bankOrt.x, bankOrt.y, bankOrt.z)
-local pk = CALLBACKS['ds_firmen:server:privatkredit']
+local pkRoh = CALLBACKS['ds_firmen:server:privatkredit']
+-- Bankschalter ist gedrosselt (1 Aufruf je Sekunde): Zeit weiterdrehen
+local function pk(...) ZEIT_MS = (ZEIT_MS or 100000) + 1500 return pkRoh(...) end
 local d = pk(4, 'daten', {})
 pruefe(d.ok and d.rahmen == 0, 'arbeitslos: kein Kredit')
 kunde.PlayerData.job = { name = 'police', onduty = false, grade = { level = 0 } }

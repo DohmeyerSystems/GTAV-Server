@@ -48,33 +48,32 @@ end
 -- Wochenpacht / Gewerbesteuer (nur Firmen mit Gewerbefläche)
 ---------------------------------------------------------------------------
 
-CreateThread(function()
-    while not F.geladen do Wait(1000) end
-    while true do
-        local jetzt = os.time()
-        for _, f in pairs(F.liste) do
-            if f.faellig <= jetzt then
-                local pacht = Standorte.pacht(f)
-                f.faellig = f.faellig + Config.PachtIntervallTage * 86400
-                if Finanzen.abbuchen(f, pacht, 'Pacht & Gewerbesteuer', ('Woche bis %s'):format(os.date('%d.%m.', f.faellig)), 'Staatskasse', 'pacht') then
-                    Finanzen.anStaat(pacht, 'Pacht & Gewerbesteuer', f.name, f.name)
-                    f.rueckstand = 0
-                else
-                    f.rueckstand = f.rueckstand + 1
-                    local inh = FW.srcVonCid(f.inhaber)
-                    if inh then FW.notify(inh, ('Pacht für „%s“ nicht bezahlt (%d/%d Wochen offen)!'):format(f.name, f.rueckstand, Config.Insolvenz), 'error') end
-                    FW.log(('„%s“: Pacht %s nicht bezahlt (%d/%d)'):format(f.name, F.money(pacht), f.rueckstand, Config.Insolvenz))
-                end
-                if f.rueckstand >= Config.Insolvenz then
-                    F.aufloesen(f, ('Insolvenz – %d Wochen Pacht offen'):format(f.rueckstand), false)
-                else
-                    F.speichern(f)
-                end
+---Pachtrunde: jede Firma einzeln geschützt
+function Standorte.pachtRunde()
+    local jetzt = os.time()
+    Takt.jeweils('Pacht', F.liste, function(f)
+        if f.faellig <= jetzt then
+            local pacht = Standorte.pacht(f)
+            f.faellig = f.faellig + Config.PachtIntervallTage * 86400
+            if Finanzen.abbuchen(f, pacht, 'Pacht & Gewerbesteuer', ('Woche bis %s'):format(os.date('%d.%m.', f.faellig)), 'Staatskasse', 'pacht') then
+                Finanzen.anStaat(pacht, 'Pacht & Gewerbesteuer', f.name, f.name)
+                f.rueckstand = 0
+            else
+                f.rueckstand = f.rueckstand + 1
+                local inh = FW.srcVonCid(f.inhaber)
+                if inh then FW.notify(inh, ('Pacht für „%s“ nicht bezahlt (%d/%d Wochen offen)!'):format(f.name, f.rueckstand, Config.Insolvenz), 'error') end
+                FW.log(('„%s“: Pacht %s nicht bezahlt (%d/%d)'):format(f.name, F.money(pacht), f.rueckstand, Config.Insolvenz))
+            end
+            if f.rueckstand >= Config.Insolvenz then
+                F.aufloesen(f, ('Insolvenz – %d Wochen Pacht offen'):format(f.rueckstand), false)
+            else
+                F.speichern(f)
             end
         end
-        Wait(30 * 60000)
-    end
-end)
+    end)
+end
+
+Takt.neu('Pacht', 30 * 60000, Standorte.pachtRunde, { sofort = true })
 
 ---------------------------------------------------------------------------
 -- Team: Standorte anlegen/bearbeiten, Firmen entziehen

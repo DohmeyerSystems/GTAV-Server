@@ -42,9 +42,12 @@ function Bewertungen.abgeben(src, firmaId, sterne, text)
     if not r or r.bis < os.time() then return false, 'Bewerten kannst du nur nach einem Einkauf, Besuch oder einer bezahlten Rechnung.' end
     if Bewertungen.gesperrt(cid, f) then return false, ('Du hast „%s“ diese Woche schon bewertet.'):format(f.name) end
     text = Validierung.text(text, 0, B.textMax) or ''
+    -- Anlass zuerst verbrauchen (genau einmal): gleichzeitige Aufrufe ergeben sonst mehrere Bewertungen aus einem Anlass
+    if MySQL.update.await('DELETE FROM ds_firmen_bewertung_anlass WHERE firma = ? AND citizenid = ? AND bis >= ?', { f.id, cid, os.time() }) ~= 1 then
+        return false, 'Bewerten kannst du nur nach einem Einkauf, Besuch oder einer bezahlten Rechnung.'
+    end
     MySQL.insert.await('INSERT INTO ds_firmen_bewertungen (firma, citizenid, name, sterne, text, anlass, zeit) VALUES (?, ?, ?, ?, ?, ?, ?)',
         { f.id, cid, FW.name(src), sterne, text, r.anlass, os.time() })
-    MySQL.query.await('DELETE FROM ds_firmen_bewertung_anlass WHERE firma = ? AND citizenid = ?', { f.id, cid })
     Ruf.aendern(f, (sterne - 3) * B.rufJeStern, ('Bewertung %d Sterne'):format(sterne))
     for p, id in pairs(F.dienst) do
         if id == f.id then FW.notify(p, ('Neue Bewertung: %d von 5 Sternen%s'):format(sterne, text ~= '' and (' – „' .. text:sub(1, 60) .. '“') or ''), sterne >= 3 and 'success' or 'warning') end
@@ -58,8 +61,14 @@ function Bewertungen.schnitt(f)
     return math.floor((tonumber(r.schnitt) or 0) * 10 + 0.5) / 10, tonumber(r.n) or 0
 end
 
-lib.callback.register('ds_firmen:server:bewertenOffen', function(src) return Bewertungen.offen(FW.cid(src)) end)
-lib.callback.register('ds_firmen:server:bewerten', function(src, firmaId, sterne, text) return Bewertungen.abgeben(src, firmaId, sterne, text) end)
+lib.callback.register('ds_firmen:server:bewertenOffen', function(src)
+    if not F.drossel(src, 'bewertenOffen', 1000) then return {} end
+    return Bewertungen.offen(FW.cid(src))
+end)
+lib.callback.register('ds_firmen:server:bewerten', function(src, firmaId, sterne, text)
+    if not F.drossel(src, 'bewerten', 3000) then return false, 'Einen Moment …' end
+    return Bewertungen.abgeben(src, firmaId, sterne, text)
+end)
 
 ---Für andere Resources (Handy-Branchenbuch, Website): { schnitt, anzahl, neueste = { … } }
 exports('Bewertungen', function(firmaId)

@@ -32,6 +32,7 @@ server_scripts {
     'server/audit.lua',
     'server/db.lua',
     'server/kern.lua',
+    'server/takt.lua',
     'server/finanzen.lua',
     'server/personal.lua',
     'server/lager.lua',
@@ -54,6 +55,7 @@ server_scripts {
     'server/vertraege.lua',
     'server/kette.lua',
     'server/bewertungen.lua',
+    'server/wartung.lua',
     'server/main.lua',
 }
 

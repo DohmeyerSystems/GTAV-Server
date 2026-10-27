@@ -314,6 +314,21 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ox_inv
 - [ ] **T11** 👥 Restaurant (Kasse) und bezahlte Rechnung lösen ebenfalls „bewerten“ aus; Mitarbeiter können die eigene Firma nicht bewerten.
 - [ ] **T12** Firmen-Oberfläche → Bewertungen: Schnitt, Verteilung, Kommentare. Übersicht zeigt „Kunden 4,5 (n)“ neben dem Ruf.
 
+## U Firmen 2.0 Phase 9 (Stabilität und Sicherheit)
+
+Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_billing`, `restart ds_firmen`.
+
+- [ ] **U1** `/firmenstatus` (Team) → Meldung „alles in Ordnung“; Serverkonsole zeigt Schema 15/15 und alle Takte (Lohn, Pacht, Kreditraten, Lieferverträge, Kundenaufträge, Betriebsdienst, Wartung). Nach ~1 Min.: „Kundenaufträge: Ablauf“ mit Läufen > 0.
+- [ ] **U2** Firma mit laufendem Kredit → Verkauf an die Stadt → abgelehnt („erst tilgen“). Kredit tilgen → Verkauf klappt.
+- [ ] **U3** Team entzieht eine Firma mit Kredit (`/firmenadmin`) → Mail „Kredit … Firma aufgelöst“, Kredit getilgt bzw. abgeschrieben; Inhaber bekommt nur den Rest.
+- [ ] **U4** Firma mit offenem Kundenauftrag, Liefervertrag und Bestellung auflösen → Fahrer verliert die Kiste mit Meldung, Partnerfirma bekommt Mail „Vertrag beendet ohne Strafe“, Bestellung „storniert“.
+- [ ] **U5** Verkaufen-Knopf (Stadt) schnell mehrfach drücken → nur eine Gutschrift (Bank-Verlauf prüfen).
+- [ ] **U6** 👥 Anteile verkaufen, Knopf doppelt → nur ein Handel; Depot beider Personen zusammen 100 Anteile.
+- [ ] **U7** Regal-Firma verkauft einen Rucksack an jemanden, der schon einen trägt → Kauf scheitert, Ware wieder im Regal, **kein** Umsatz im Journal.
+- [ ] **U8** Wasser-Firmenpreis auf 1.000 $ → neue Warenlieferung (Kundenauftrag) bleibt im üblichen Rahmen (wenige Hundert $).
+- [ ] **U9** Kellner ohne Recht „Lager entnehmen“: Bon ohne Gast fertig → „servieren“ abgelehnt; mit erfasstem Gast klappt es.
+- [ ] **U10** Bankschalter: Kredit-Antrag doppelt klicken → nur ein Antrag. Person im Inkasso mit Bargeld → Pfändung nimmt auch Bargeld.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

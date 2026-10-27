@@ -9,6 +9,11 @@ Config.PachtIntervallTage = 7           -- Wochenpacht/Gewerbesteuer vom Firmenk
 Config.Insolvenz = 4                    -- so viele offene Wochen → Firma geht an die Stadt zurück
 Config.RueckkaufStadt = 0.5             -- Verkauf an die Stadt: Anteil vom Kaufpreis
 Config.Lohn = { intervallMin = 10, dienstradius = 150.0 } -- Lohn je Rolle alle X Min. im Dienst (vom Firmenkonto)
+Config.Wartung = {                      -- Aufräumen (Phase 9), läuft alle X Stunden und beim Start
+    intervallStunden = 6,
+    npcTage = 30,                       -- erledigte/abgelaufene Kundenaufträge so lange behalten (Verlauf im Tablet: 3 Tage)
+    topfWochen = 8,                     -- Wochen-Topf der Kundenaufträge (Obergrenze neues Geld) so lange behalten
+}
 Config.MaxLohn = 1000                   -- höchster Lohn je Intervall, den eine Rolle haben kann
 Config.Lager = { slots = 80, gewicht = 1000000 }
 Config.Regal = { slots = 40, gewicht = 400000 }

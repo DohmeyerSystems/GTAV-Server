@@ -133,10 +133,35 @@ function F.anzahlMitgliedschaften(cid) local n = 0 for _ in pairs(F.proCid[cid] 
 function F.eigeneFirmen(cid) local n = 0 for _, f in pairs(F.liste) do if f.inhaber == cid then n = n + 1 end end return n end
 function F.anzahlMitarbeiter(f) local n = 0 for _ in pairs(F.mitglieder[f.id] or {}) do n = n + 1 end return n end
 
----Firma per ID, nur wenn der Spieler dazugehört
+F.sperren = {}
+
+---Synchrone Sperre (Phase 9): Zwischen zwei MySQL-…await kann ein zweiter, gleichzeitiger Aufruf dazwischenkommen und mit
+---veraltetem Zustand prüfen. Alles, was Geld oder Eigentum bewegt, läuft je Schlüssel (z. B. 'firma:12') nur einmal gleichzeitig.
+function F.exklusiv(schluessel, fn, ...)
+    if F.sperren[schluessel] then return false, 'Der Vorgang läuft bereits – einen Moment.' end
+    F.sperren[schluessel] = true
+    local erg = table.pack(pcall(fn, ...))
+    F.sperren[schluessel] = nil
+    if not erg[1] then error(erg[2], 0) end
+    return table.unpack(erg, 2, erg.n)
+end
+
+---Drossel für Callbacks außerhalb der API (die API hat ihr eigenes Ratenlimit): je Spieler und Art höchstens ein Aufruf je `ms`
+local gedrosselt = {}
+function F.drossel(src, art, ms)
+    local t = GetGameTimer()
+    local d = gedrosselt[src] or {}
+    gedrosselt[src] = d
+    if d[art] and t - d[art] < ms then return false end
+    d[art] = t
+    return true
+end
+AddEventHandler('playerDropped', function() gedrosselt[source] = nil end)
+
+---Firma per ID, nur wenn der Spieler dazugehört (nicht während der Auflösung)
 function F.firmaFuer(src, firmaId)
     local f = F.liste[tonumber(firmaId) or 0]
-    if not f or not F.istMitglied(FW.cid(src), f) then return nil end
+    if not f or f.aufloesend or not F.istMitglied(FW.cid(src), f) then return nil end
     return f
 end
 
@@ -271,6 +296,12 @@ end
 ---------------------------------------------------------------------------
 
 function F.aufloesen(f, grund, restAnInhaber, src)
+    -- nur einmal: ein zweiter Aufruf während der ersten Auflösung (await) würde Restguthaben und Rückkauf doppelt auszahlen
+    if f.aufloesend then return false end
+    f.aufloesend = true
+    -- Erst die Staatsbank bedienen, dann das Restguthaben verteilen
+    local okK, errK = pcall(Kredite.firmaAufgeloest, f)
+    if not okK then FW.log(('Auflösung „%s“: Kreditabwicklung fehlgeschlagen: %s'):format(f.name, tostring(errK))) end
     local flaechen = F.standorteVon(f)
     local rest = Finanzen.kontostand(f)
     if rest > 0 and Finanzen.abbuchen(f, rest, 'Auflösung', grund, restAnInhaber and f.inhaberName or 'Staatskasse', 'aufloesung') then
@@ -307,6 +338,8 @@ function F.aufloesen(f, grund, restAnInhaber, src)
         end
     end
     for _, s in ipairs(flaechen) do F.senden(s) end
+    Wartung.firmaAufgeloest(f.id)
     Audit.log(f.id, src, 'firma.aufloesen', { grund = grund, rest = rest, restAnInhaber = restAnInhaber })
     FW.log(('Firma „%s“ aufgelöst: %s (Restguthaben %s %s)'):format(f.name, grund, F.money(rest), restAnInhaber and 'an Inhaber' or 'an Staatskasse'))
+    return true
 end

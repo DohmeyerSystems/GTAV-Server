@@ -28,8 +28,19 @@ local function offene(typ, id)
         { typ, tostring(id) }) or {}
 end
 
+---Zahlungsausfall gespeichert? Gilt für die Person und alle Firmen, die ihr gehören oder gehört haben
+---(sonst: Kredit mit Firma A nicht bedienen, Firma B gründen, neuer Kredit)
 local function ausgefallen(typ, id)
-    return (tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM ds_kredite WHERE schuldner_typ = ? AND schuldner = ? AND status = 'abgeschrieben'", { typ, tostring(id) })) or 0) > 0
+    local cid = id
+    if typ == 'firma' then
+        local f = F.liste[tonumber(id)]
+        if (tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM ds_kredite WHERE schuldner_typ = 'firma' AND schuldner = ? AND status = 'abgeschrieben'", { tostring(id) })) or 0) > 0 then return true end
+        if not f then return false end
+        cid = f.inhaber
+    end
+    return (tonumber(MySQL.scalar.await([[SELECT (SELECT COUNT(*) FROM ds_kredite WHERE schuldner_typ = 'person' AND schuldner = ? AND status = 'abgeschrieben')
+        + (SELECT COUNT(*) FROM ds_kredite k JOIN ds_firmen f ON k.schuldner_typ = 'firma' AND k.schuldner = CAST(f.id AS CHAR) WHERE f.inhaber = ? AND k.status = 'abgeschrieben')]],
+        { cid, cid })) or 0) > 0
 end
 
 ---Kreditrahmen → betrag, grund (wenn 0)
@@ -41,13 +52,17 @@ function Kredite.rahmen(typ, id)
         if not f then return 0, 'Firma nicht gefunden.' end
         local seit = tonumber(MySQL.scalar.await('SELECT UNIX_TIMESTAMP(erstellt) FROM ds_firmen WHERE id = ?', { f.id })) or os.time()
         if os.time() - seit < K.firma.mindestAlterTage * 86400 then return 0, ('Die Firma muss mindestens %d Tage bestehen.'):format(K.firma.mindestAlterTage) end
-        local kat = {}
-        for k, v in pairs(Config.Kategorien) do if v.guv then kat[#kat + 1] = k end end
-        table.sort(kat)
+        local kat = K.firma.basis
         local p = { f.id }
         for _, k in ipairs(kat) do p[#p + 1] = k end
+        -- Geld vom Inhaber selbst und von seinen eigenen Firmen (Überweisung: Firmen-ID, Rechnung: „firma:ID“) ist kein Umsatz
+        local fremd = { f.inhaber }
+        for _, g in pairs(F.liste) do
+            if g.inhaber == f.inhaber then fremd[#fremd + 1] = tostring(g.id) fremd[#fremd + 1] = 'firma:' .. g.id end
+        end
+        for _, x in ipairs(fremd) do p[#p + 1] = x end
         local einnahmen = tonumber(MySQL.scalar.await(([[SELECT COALESCE(SUM(betrag - steuer), 0) FROM ds_firmen_buchungen WHERE firma = ? AND richtung = 'ein' AND status = 'ok'
-            AND kategorie IN (%s) AND zeit >= NOW() - INTERVAL 28 DAY]]):format(('?, '):rep(#kat):sub(1, -3)), p)) or 0
+            AND kategorie IN (%s) AND (gegen_id IS NULL OR gegen_id NOT IN (%s)) AND zeit >= NOW() - INTERVAL 28 DAY]]):format(('?, '):rep(#kat):sub(1, -3), ('?, '):rep(#fremd):sub(1, -3)), p)) or 0
         local r = math.min(K.firma.max, math.floor(einnahmen / 4 * K.firma.faktor / 100) * 100)
         if r < K.minBetrag then return 0, 'Zu wenig Einnahmen in den letzten vier Wochen (Kundenaufträge, Verkäufe, Rechnungen).' end
         return r
@@ -75,8 +90,7 @@ local function zeile(id) return MySQL.single.await('SELECT * FROM ds_kredite WHE
 -- Antrag, Auszahlung, Entscheidung
 ---------------------------------------------------------------------------
 
----@return boolean ok, string meldung
-function Kredite.beantragen(src, typ, schuldner, name, betrag, wochen, zweck)
+local function beantragen(src, typ, schuldner, name, betrag, wochen, zweck)
     betrag, wochen = Validierung.zahl(betrag, K.minBetrag, 10000000), Validierung.zahl(wochen, K.laufzeit[1], K.laufzeit[2])
     if not betrag or not wochen then return false, ('Betrag ab %s, Laufzeit %d–%d Wochen.'):format(F.money(K.minBetrag), K.laufzeit[1], K.laufzeit[2]) end
     local rahmen, grund = Kredite.rahmen(typ, schuldner)
@@ -92,6 +106,12 @@ function Kredite.beantragen(src, typ, schuldner, name, betrag, wochen, zweck)
         return true, ('Antrag #%d eingereicht – Kredite über %s prüft die Bank persönlich (Team). Du bekommst eine Mail.'):format(id, F.money(K.freigabeAb))
     end
     return Kredite.auszahlen(id, 'Automatische Prüfung')
+end
+
+---Je Schuldner ein Antrag gleichzeitig (sonst bestehen mehrere parallele Anträge die Rahmenprüfung, bevor einer gespeichert ist)
+---@return boolean ok, string meldung
+function Kredite.beantragen(src, typ, schuldner, name, betrag, wochen, zweck)
+    return F.exklusiv(('kredit:%s:%s'):format(typ, schuldner), beantragen, src, typ, schuldner, name, betrag, wochen, zweck)
 end
 
 function Kredite.auszahlen(id, entscheider)
@@ -164,8 +184,16 @@ local function pfaenden(r)
         verfuegbar = FW.geldCid(r.schuldner, 'bank')
     end
     local betrag = math.max(0, math.min(math.floor(verfuegbar), r.rest))
-    if betrag > 0 and zahlen(r, betrag, 'Pfändung') then return betrag end
-    return 0
+    local weg = betrag > 0 and zahlen(r, betrag, 'Pfändung') and betrag or 0
+    -- Person: auch das Bargeld (Gerichtsvollzieher) – sonst entzieht man sich durch Abheben
+    if r.schuldner_typ ~= 'firma' and weg < r.rest then
+        local bar = math.max(0, math.min(math.floor(FW.geldCid(r.schuldner, 'cash')), r.rest - weg))
+        if bar > 0 and FW.abziehenCid(r.schuldner, 'cash', bar, ('Pfändung Kredit #%d'):format(r.id)) then
+            Finanzen.anStaat(bar, 'Kredit', ('Pfändung Kredit #%d (%s, Bargeld)'):format(r.id, r.name), r.name)
+            weg = weg + bar
+        end
+    end
+    return weg
 end
 
 ---Eine fällige Rate verarbeiten (Kredit-Zeile)
@@ -205,17 +233,36 @@ function Kredite.rate(r)
 end
 
 function Kredite.faellige()
-    for _, r in ipairs(MySQL.query.await("SELECT * FROM ds_kredite WHERE status IN ('aktiv', 'inkasso') AND faellig <= ? ORDER BY faellig", { os.time() }) or {}) do
-        Kredite.rate(r)
-    end
+    Takt.jeweils('Kreditraten', MySQL.query.await("SELECT * FROM ds_kredite WHERE status IN ('aktiv', 'inkasso') AND faellig <= ? ORDER BY faellig", { os.time() }) or {}, Kredite.rate)
 end
 
-CreateThread(function()
-    while true do
-        Wait(5 * 60000)
-        if F.geladen then Kredite.faellige() end
-    end
-end)
+Takt.neu('Kreditraten', 5 * 60000, Kredite.faellige)
+
+---Firma wird aufgelöst (vor der Verteilung des Restguthabens): Anträge verfallen, laufende Kredite werden aus dem Firmenkonto
+---abgelöst, soweit es reicht; der Rest wird abgeschrieben. So kann niemand Kreditgeld über die Auflösung auszahlen.
+function Kredite.firmaAufgeloest(f)
+    Takt.jeweils('Kredite bei Auflösung', offene('firma', f.id), function(r)
+        if r.status == 'pruefung' then
+            MySQL.update.await("UPDATE ds_kredite SET status = 'abgelehnt', entschieden_von = ? WHERE id = ? AND status = 'pruefung'", { 'Auflösung', r.id })
+            return
+        end
+        local betrag = math.max(0, math.min(math.floor(Finanzen.kontostand(f)), r.rest))
+        if betrag > 0 and not zahlen(r, betrag, 'Ablösung') then betrag = 0 end
+        local rest = r.rest - betrag
+        MySQL.update.await('UPDATE ds_kredite SET rest = ?, gezahlt = ?, mahnstufe = ?, status = ? WHERE id = ?', { rest, r.gezahlt + betrag, r.mahnstufe, rest > 0 and 'abgeschrieben' or 'getilgt', r.id })
+        mail(r, ('Kredit #%d: Firma aufgelöst'):format(r.id), rest > 0
+            and ('Aus dem Firmenkonto wurden %s abgelöst, %s sind ausgefallen. Die Staatsbank vergibt an diese Firma keine Kredite mehr.'):format(F.money(betrag), F.money(rest))
+            or ('Der Kredit wurde mit %s aus dem Firmenkonto vollständig abgelöst.'):format(F.money(betrag)))
+        FW.log(('Kredit #%d bei Auflösung von „%s“: %s abgelöst, %s ausgefallen'):format(r.id, f.name, F.money(betrag), F.money(rest)))
+    end)
+end
+
+---Offene Kredite (Antrag, laufend, Inkasso) eines Schuldners → Restschuld gesamt, Anzahl
+function Kredite.offenSumme(typ, id)
+    local n, s = 0, 0
+    for _, r in ipairs(offene(typ, id)) do n, s = n + 1, s + (r.status == 'pruefung' and 0 or r.rest) end
+    return s, n
+end
 
 ---Restschuld auf einmal zahlen
 function Kredite.tilgen(src, r)
@@ -273,6 +320,7 @@ end
 lib.callback.register('ds_firmen:server:privatkredit', function(src, aktion, d)
     if not F.geladen then return { ok = false, meldung = 'Die Bank startet noch.' } end
     if not amSchalter(src) then return { ok = false, meldung = 'Kredite gibt es nur am Bankschalter.' } end
+    if not F.drossel(src, 'privatkredit', 1000) then return { ok = false, meldung = 'Einen Moment …' } end
     local cid = FW.cid(src)
     d = type(d) == 'table' and d or {}
     if aktion == 'daten' then

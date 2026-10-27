@@ -222,6 +222,7 @@ function Lager.preisSetzen(src, f, item, preis)
 end
 
 lib.callback.register('ds_firmen:server:preis', function(src, firmaId, item, preis)
+    if not F.drossel(src, 'preis', 500) then return false, 'Einen Moment …' end
     local f = F.firmaFuer(src, firmaId)
     if not f then return false end
     return Lager.preisSetzen(src, f, item, preis)
@@ -342,8 +343,9 @@ CreateThread(function()
     end, {})
 
     -- Nur Käufe, bei denen wir schon Ware aus dem Regal genommen haben, dürfen bei Abbruch zurückgelegt werden
-    -- (das Nachher-Ereignis meldet „fehlgeschlagen“ auch, wenn unser eigener Hook vorher abgelehnt hat)
-    local entnommen = {}
+    -- (das Nachher-Ereignis meldet „fehlgeschlagen“ auch, wenn unser eigener Hook vorher abgelehnt hat).
+    -- Die Einnahme wird erst nach erfolgreichem Kauf gebucht: ein späterer Hook (z. B. ds_rucksack) kann noch ablehnen.
+    local entnommen = {} -- [kaufKey] = { { einnahme }, … } in Reihenfolge
     local function kaufKey(p) return ('%s:%s:%s:%s'):format(p.source, p.shopType, p.itemName, p.count) end
     local kaufHook = ox:registerHook('buyItem', function(p)
         local f, s = firmaVonShop(p.shopType)
@@ -352,20 +354,25 @@ CreateThread(function()
         if (ox:Search(F.regalId(f, s), 'count', p.itemName) or 0) < p.count then return false end
         if not ox:RemoveItem(F.regalId(f, s), p.itemName, p.count) then return false end
         local k = kaufKey(p)
-        entnommen[k] = (entnommen[k] or 0) + 1
-        Lager.journal(f, s, p.itemName, -p.count, 'verkauf', 'Selbstbedienung', FW.name(p.source))
         local label = ox:Items(p.itemName)?.label or p.itemName
-        local kaeufer = FW.name(p.source)
-        SetTimeout(0, function() Finanzen.einnahme(f, p.totalPrice, ('%dx %s (Selbstbedienung)'):format(p.count, label), kaeufer) end)
+        entnommen[k] = entnommen[k] or {}
+        table.insert(entnommen[k], { firma = f.id, preis = p.totalPrice, text = ('%dx %s (Selbstbedienung)'):format(p.count, label), kaeufer = FW.name(p.source) })
+        Lager.journal(f, s, p.itemName, -p.count, 'verkauf', 'Selbstbedienung', FW.name(p.source))
     end, { inventoryFilter = { '^firma_%d+' } })
     -- Kauf scheitert nach dem Hook (z. B. Kunde kann nicht zahlen): Ware zurück ins Regal
     AddEventHandler(kaufHook, function(erfolg, p)
         local k = kaufKey(p)
-        if not entnommen[k] then return end
-        entnommen[k] = entnommen[k] > 1 and entnommen[k] - 1 or nil
+        local kauf = entnommen[k] and table.remove(entnommen[k], 1)
+        if not kauf then return end
+        if #entnommen[k] == 0 then entnommen[k] = nil end
         if erfolg then
-            local fk = firmaVonShop(p.shopType)
-            if fk then Bewertungen.anlass(FW.cid(p.source), fk, 'Einkauf') end
+            local fk = F.liste[kauf.firma]
+            local cid = FW.cid(p.source)
+            -- eigener Thread wie bisher: Buchen wartet auf die Datenbank, das Ereignis läuft im Aufruf von ox_inventory
+            if fk then SetTimeout(0, function()
+                Finanzen.einnahme(fk, kauf.preis, kauf.text, kauf.kaeufer)
+                Bewertungen.anlass(cid, fk, 'Einkauf')
+            end) end
             return
         end
         local f, s = firmaVonShop(p.shopType)

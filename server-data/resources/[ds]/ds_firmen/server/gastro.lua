@@ -189,12 +189,17 @@ function Gastro.status(src, f, d)
         local ziel = src
         local g = b.gast and FW.srcVonCid(b.gast)
         if g and #(FW.pos(src) - FW.pos(g)) <= G.radiusGast then ziel = g end
+        -- Ohne erfassten Gast landet die Ware beim Kellner: das ist eine Lagerentnahme und braucht dieses Recht
+        if ziel == src and not b.gast and not F.darf(src, f, 'lager.entnehmen') then
+            return false, 'Ohne erfassten Gast nur mit dem Recht „Lager entnehmen“ – den Gast am Bon erfassen.'
+        end
         for _, x in ipairs(b.bereit or {}) do
             if not ox:CanCarryItem(ziel, x.item, x.menge) then return false, ziel == src and 'Du kannst das nicht alles tragen.' or 'Der Gast kann nicht mehr tragen.' end
         end
         if not wechsel(b, 'fertig', 'serviert') then return false, 'Der Bon wurde inzwischen geändert.' end
         for _, x in ipairs(b.bereit or {}) do ox:AddItem(ziel, x.item, x.menge) end
         if ziel ~= src then FW.notify(ziel, ('Guten Appetit! (Tisch %d, %s)'):format(b.tisch, f.name), 'success') end
+        if ziel == src then Audit.log(f.id, src, 'gastro.selbstGetragen', { bon = b.id, tisch = b.tisch, summe = b.summe }) end
         Gastro.melden(f)
         return true, ziel == src and ('Bon #%d: Gerichte bei dir – an Tisch %d bringen.'):format(b.id, b.tisch) or ('Bon #%d an Tisch %d serviert.'):format(b.id, b.tisch)
     end

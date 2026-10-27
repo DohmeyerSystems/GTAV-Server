@@ -25,6 +25,7 @@ function Einkauf.katalog(f)
 end
 
 lib.callback.register('ds_firmen:server:katalog', function(src, firmaId)
+    if not F.drossel(src, 'katalog', 1000) then return end
     local f = F.firmaFuer(src, firmaId)
     if not f then return end
     return { katalog = Einkauf.katalog(f), konto = Finanzen.kontostand(f), aufschlag = Config.LieferungAufschlag, min = Config.LieferungMin }
@@ -61,6 +62,7 @@ end
 
 -- Kontextmenü (alter Weg): Lieferung an die erste Fläche
 lib.callback.register('ds_firmen:server:bestellen', function(src, firmaId, index, gebinde)
+    if not F.drossel(src, 'bestellen', 1500) then return false, 'Einen Moment …' end
     local f = F.firmaFuer(src, firmaId)
     if not f then return false end
     return Einkauf.grosshandel(src, f, index, gebinde)
@@ -215,6 +217,21 @@ function Einkauf.rechnungStellen(f, k, b, ausstellerCid, ausstellerName)
         job = F.konto(f), jobLabel = f.name, typ = 'rechnung', amount = b.summe, reason = ('Lieferung zu Bestellung #%d'):format(b.id), firma = f.id, positionen = pos })
     if rechnung then MySQL.update.await('UPDATE ds_firmen_bestellungen SET rechnung = ? WHERE id = ?', { rechnung, b.id }) end
     return rechnung
+end
+
+---Firma aufgelöst: offene und angenommene Bestellungen (noch nicht unterwegs) stornieren → Anzahl.
+---Bezahlt wird erst bei Lieferung (Rechnung), daher fließt hier kein Geld zurück; Ware „versand“ regelt die Spedition.
+function Einkauf.firmaAufgeloest(id)
+    local n = 0
+    Takt.jeweils('Wartung', MySQL.query.await("SELECT id, kaeufer, lieferant, status FROM ds_firmen_bestellungen WHERE status IN ('offen', 'angenommen') AND (kaeufer = ? OR lieferant = ?)", { id, id }), function(b)
+        if not statusWechsel(b, b.status, 'storniert') then return end
+        n = n + 1
+        local partner = F.liste[b.kaeufer == id and b.lieferant or b.kaeufer]
+        if partner then
+            benachrichtigen(partner, b.kaeufer == id and 'bestellungen.bearbeiten' or 'einkauf.bestellen', ('Bestellung #%d entfällt – die andere Firma wurde aufgelöst.'):format(b.id))
+        end
+    end)
+    return n
 end
 
 Einkauf.bestellung = bestellung

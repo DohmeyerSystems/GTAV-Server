@@ -55,10 +55,11 @@ local stateMeta = { __index = { set = function(st, k, v) rawset(st, k, v) end } 
 function Player(src) PSTATE[src] = PSTATE[src] or { state = setmetatable({}, stateMeta) } return PSTATE[src] end
 EVENTS = {}
 CALLBACKS = {}
+BEFEHLE = {}
 ZUSTIMMUNG = true
 lib = {
     callback = { register = function(n, fn) CALLBACKS[n] = fn end, await = function(name) if name == 'ds_firmen:client:zustimmung' then return ZUSTIMMUNG end end },
-    addCommand = function() end, notify = function() end,
+    addCommand = function(n, _, fn) BEFEHLE[n] = fn end, notify = function() end,
     math = { groupdigits = function(v) return tostring(v) end },
 }
 
@@ -332,6 +333,22 @@ MySQL = {
         end
         if sql:find('FROM ds_firmen_vertraege WHERE %(kaeufer') then local l = {} for _, v in pairs(VERTRAEGE_DB) do if v.kaeufer == p[1] or v.lieferant == p[1] then l[#l + 1] = kopie(v) end end return l end
         if sql:find("FROM ds_firmen_npc WHERE fahrer = %?") then local l = {} for _, r in pairs(NPC_DB) do if r.fahrer == p[1] and r.status == 'angenommen' then l[#l + 1] = kopie(r) end end table.sort(l, function(a, b) return a.id < b.id end) return l end
+        if sql:find("FROM ds_firmen_npc WHERE status IN %('angeboten', 'angenommen'%) AND firma") then local l = {} for _, r in pairs(NPC_DB) do if (r.status == 'angeboten' or r.status == 'angenommen') and r.firma == p[1] then l[#l + 1] = kopie(r) end end return l end
+        if sql:find("FROM ds_firmen_vertraege WHERE status IN") then local l = {} for _, v in pairs(VERTRAEGE_DB) do if (v.status == 'angeboten' or v.status == 'aktiv' or v.status == 'gekuendigt') and (v.kaeufer == p[1] or v.lieferant == p[2]) then l[#l + 1] = kopie(v) end end return l end
+        if sql:find("FROM ds_firmen_bestellungen WHERE status IN") then local l = {} for _, b in pairs(BESTELLUNGEN) do if (b.status == 'offen' or b.status == 'angenommen') and (b.kaeufer == p[1] or b.lieferant == p[2]) then l[#l + 1] = kopie(b) end end return l end
+        if sql:find("FROM ds_firmen f WHERE f.status = 'aufgeloest'") then
+            local l = {}
+            for id, r in pairs(DB_FIRMEN) do
+                if r.status == 'aufgeloest' then
+                    local offen = false
+                    for _, n in pairs(NPC_DB) do if n.firma == id and (n.status == 'angeboten' or n.status == 'angenommen') then offen = true end end
+                    for _, v in pairs(VERTRAEGE_DB) do if (v.kaeufer == id or v.lieferant == id) and (v.status == 'angeboten' or v.status == 'aktiv' or v.status == 'gekuendigt') then offen = true end end
+                    for _, b in pairs(BESTELLUNGEN) do if (b.kaeufer == id or b.lieferant == id) and (b.status == 'offen' or b.status == 'angenommen') then offen = true end end
+                    if offen then l[#l + 1] = { id = id } end
+                end
+            end
+            return l
+        end
         if sql:find("FROM ds_firmen_npc WHERE status IN") then local l = {} for _, r in pairs(NPC_DB) do if (r.status == 'angeboten' or r.status == 'angenommen') and r.bis < p[1] then l[#l + 1] = kopie(r) end end return l end
         if sql:find('FROM ds_firmen_npc') then local l = {} for _, r in pairs(NPC_DB) do if r.firma == p[1] then l[#l + 1] = kopie(r) end end table.sort(l, function(a, b) return a.id > b.id end) return l end
         if sql:find('FROM ds_kredite WHERE schuldner_typ = %? AND schuldner = %? AND status IN') then
@@ -375,9 +392,15 @@ MySQL = {
         return {}
     end },
     update = { await = function(sql, p)
+        if sql:find('DELETE FROM ds_firmen_npc ') then local n = 0 for id, r in pairs(NPC_DB) do if r.status ~= 'angeboten' and r.status ~= 'angenommen' and r.bis < p[1] then NPC_DB[id] = nil n = n + 1 end end return n end
+        if sql:find('DELETE FROM ds_firmen_bewertung_anlass WHERE firma') then
+            local k = p[1] .. ':' .. p[2] local r = ANLASS_DB[k] if r and r.bis >= p[3] then ANLASS_DB[k] = nil return 1 end return 0
+        end
+        if sql:find('DELETE FROM ds_firmen_bewertung_anlass WHERE bis') then local n = 0 for k, r in pairs(ANLASS_DB) do if r.bis < p[1] then ANLASS_DB[k] = nil n = n + 1 end end return n end
+        if sql:find('DELETE FROM ds_firmen_npc_topf') then local n = 0 for w in pairs(TOPF) do if w < p[1] then TOPF[w] = nil n = n + 1 end end return n end
         if sql:find('UPDATE ds_firmen_buchungen SET status') then BUCHUNGEN[p[2]].status = p[1] return 1 end
         if sql:find('INSERT INTO ds_firmen_bewertung_anlass') then ANLASS_DB[p[1] .. ':' .. p[2]] = { firma = p[1], citizenid = p[2], anlass = p[3], bis = p[4] } return 1 end
-        if sql:find('UPDATE ds_firmen_vertraege SET frist = 0') then VERTRAEGE_DB[p[1]].frist = 0 return 1 end
+        if sql:find('UPDATE ds_firmen_vertraege SET frist = 0') then local v = VERTRAEGE_DB[p[1]] if v.frist > 0 then v.frist = 0 return 1 end return 0 end
         if sql:find('UPDATE ds_firmen_vertraege SET ausfaelle') then VERTRAEGE_DB[p[1]].ausfaelle = VERTRAEGE_DB[p[1]].ausfaelle + 1 return 1 end
         if sql:find('UPDATE ds_firmen_vertraege SET naechste = %?, bestellung') then
             local v = VERTRAEGE_DB[p[4]] if v and v.status == 'aktiv' then v.naechste, v.bestellung, v.frist, v.lieferungen = p[1], p[2], p[3], v.lieferungen + 1 return 1 end return 0
@@ -419,11 +442,13 @@ MySQL = {
         if sql:find('UPDATE ds_firmen_auftraege SET zugewiesen') then AUFTRAEGE[p[3]].zugewiesen = p[1] AUFTRAEGE[p[3]].zugewiesen_name = p[2] return 1 end
         if sql:find('UPDATE ds_firmen_auftraege SET rechnung') then AUFTRAEGE[p[2]].rechnung = p[1] return 1 end
         if sql:find("status = 'fehlgeschlagen'") or sql:find("status = 'aufgeloest'") then DB_FIRMEN[p[1]].name_norm = nil DB_FIRMEN[p[1]].standort = nil end
+        if sql:find("SET status = 'aufgeloest'") then DB_FIRMEN[p[1]].status = 'aufgeloest' end
         return 1
     end },
     scalar = { await = function(sql, p)
         if sql:find('FROM ds_firmen_vertraege WHERE %(kaeufer') then local n = 0 for _, v in pairs(VERTRAEGE_DB) do if (v.kaeufer == p[1] or v.lieferant == p[2]) and (v.status == 'angeboten' or v.status == 'aktiv') then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_bewertungen WHERE citizenid') then local n = 0 for _, b in pairs(BEWERTUNGEN_DB) do if b.citizenid == p[1] and b.firma == p[2] and b.zeit >= p[3] then n = n + 1 end end return n end
+        if sql:find('SELECT version FROM ds_firmen_schema') then return DB.zielVersion end
         if sql:find('SELECT summe FROM ds_firmen_npc_topf') then return TOPF[p[1]] end
         if sql:find("FROM ds_firmen_npc WHERE firma = %? AND status = 'angeboten'") then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and r.status == 'angeboten' then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_npc WHERE firma = %? AND angenommen >=') then local n = 0 for _, r in pairs(NPC_DB) do if r.firma == p[1] and (r.angenommen or 0) >= p[2] then n = n + 1 end end return n end

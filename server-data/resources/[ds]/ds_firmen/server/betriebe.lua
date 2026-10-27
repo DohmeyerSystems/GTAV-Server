@@ -188,12 +188,7 @@ function Betriebe.rolleGeaendert(f)
     F.mitgliederSenden(f)
 end
 
-CreateThread(function()
-    while true do
-        Wait(20000)
-        if F.geladen then Betriebe.pruefen() end
-    end
-end)
+Takt.neu('Betriebsdienst', 20000, Betriebe.pruefen)
 
 ---------------------------------------------------------------------------
 -- Laden, Spieler-Ereignisse
@@ -294,21 +289,23 @@ end
 ---Betrieb an die Stadt zurück (ohne Erstattung bei Auflösung/Team)
 function Betriebe.freigeben(key, grund)
     local e = Betriebe.betreiber[key]
-    if not e then return end
+    if not e then return false end
+    -- sofort (vor dem ersten await) freigeben: ein zweiter, gleichzeitiger Aufruf darf den Rückkauf nicht noch einmal auslösen
+    Betriebe.betreiber[key] = nil
     for src, d in pairs(Betriebe.dienst) do
         if d.key == key then Betriebe.dienstBeenden(src, ('Dienst beendet – %s'):format(grund)) end
     end
-    Betriebe.betreiber[key] = nil
     MySQL.query.await('DELETE FROM ds_firmen_betriebe WHERE betrieb = ?', { key })
     Betriebe.senden()
     TriggerEvent('ds_firmen:betriebGeaendert', key, nil)
+    return true
 end
 
 function Betriebe.zurueckgeben(src, f, key, schluessel)
     local b, e = DEF[key], Betriebe.betreiber[key]
     if not b or not e or e.firma ~= f.id then return false, 'NICHT_GEFUNDEN' end
     local erloes = math.floor((e.preis or 0) * Config.RueckkaufStadt)
-    Betriebe.freigeben(key, ('„%s“ hat %s an die Stadt zurückgegeben.'):format(f.name, b.label))
+    if not Betriebe.freigeben(key, ('„%s“ hat %s an die Stadt zurückgegeben.'):format(f.name, b.label)) then return false, 'NICHT_GEFUNDEN' end
     if erloes > 0 then
         Finanzen.buchen({ firma = f, richtung = 'ein', betrag = erloes, kategorie = 'betrieb', zweck = ('Rückgabe %s'):format(b.label),
             gegen = { typ = 'staat', name = 'Stadt Los Santos' }, akteur = src, schluessel = schluessel })

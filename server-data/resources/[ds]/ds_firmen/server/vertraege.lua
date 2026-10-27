@@ -135,12 +135,12 @@ end
 function Vertraege.takt()
     local jetzt = os.time()
     -- Ausfälle: Frist der laufenden Lieferung vorbei
-    for _, v in ipairs(MySQL.query.await("SELECT * FROM ds_firmen_vertraege WHERE bestellung IS NOT NULL AND frist > 0 AND frist <= ? AND status IN ('aktiv', 'gekuendigt', 'beendet')", { jetzt }) or {}) do
-        ausfall(v)
-        MySQL.update.await('UPDATE ds_firmen_vertraege SET frist = 0 WHERE id = ?', { v.id })
-    end
+    Takt.jeweils('Lieferverträge', MySQL.query.await("SELECT * FROM ds_firmen_vertraege WHERE bestellung IS NOT NULL AND frist > 0 AND frist <= ? AND status IN ('aktiv', 'gekuendigt', 'beendet')", { jetzt }), function(v)
+        -- Frist zuerst zurücksetzen: Ein Fehler in ausfall() darf die Strafe nicht alle 5 Minuten erneut auslösen
+        if MySQL.update.await('UPDATE ds_firmen_vertraege SET frist = 0 WHERE id = ? AND frist > 0', { v.id }) == 1 then ausfall(v) end
+    end)
     -- Neue Lieferungen
-    for _, v in ipairs(MySQL.query.await("SELECT * FROM ds_firmen_vertraege WHERE status = 'aktiv' AND naechste <= ?", { jetzt }) or {}) do
+    Takt.jeweils('Lieferverträge', MySQL.query.await("SELECT * FROM ds_firmen_vertraege WHERE status = 'aktiv' AND naechste <= ?", { jetzt }), function(v)
         if jetzt >= v.bis then
             setzen(v.id, 'aktiv', { { 'status', 'beendet' } })
             local k, l = F.liste[v.kaeufer], F.liste[v.lieferant]
@@ -159,15 +159,24 @@ function Vertraege.takt()
                 if k then FW.mail(k.inhaber, 'Liefervertrag', ('Liefervertrag #%d beendet'):format(v.id), 'Die Lieferfläche oder eine der Firmen gibt es nicht mehr.') end
             end
         end
-    end
+    end)
 end
 
-CreateThread(function()
-    while true do
-        Wait(5 * 60000)
-        if F.geladen then Vertraege.takt() end
-    end
-end)
+---Firma aufgelöst: alle offenen Verträge enden ohne Vertragsstrafe (laufende Lieferung storniert Einkauf.firmaAufgeloest) → Anzahl
+function Vertraege.firmaAufgeloest(id)
+    local n = 0
+    Takt.jeweils('Wartung', MySQL.query.await("SELECT * FROM ds_firmen_vertraege WHERE status IN ('angeboten', 'aktiv', 'gekuendigt') AND (kaeufer = ? OR lieferant = ?)", { id, id }), function(v)
+        if not setzen(v.id, v.status, { { 'status', 'beendet' }, { 'frist', 0 } }) then return end
+        n = n + 1
+        local partner = F.liste[v.kaeufer == id and v.lieferant or v.kaeufer]
+        if partner then
+            FW.mail(partner.inhaber, 'Liefervertrag', ('Liefervertrag #%d beendet'):format(v.id), ('Die Partnerfirma wurde aufgelöst. Der Vertrag (%s) endet ohne Vertragsstrafe.'):format(text(v)))
+        end
+    end)
+    return n
+end
+
+Takt.neu('Lieferverträge', 5 * 60000, Vertraege.takt)
 
 ---------------------------------------------------------------------------
 -- API

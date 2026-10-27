@@ -161,16 +161,20 @@ function Gruendung.rueckkauf(f)
     return math.floor(n * Config.RueckkaufStadt)
 end
 
-function Gruendung.verkaufenStadt(src, f)
-    if f.inhaber ~= FW.cid(src) then return false, 'Nur der Inhaber.' end
+local function verkaufenStadt(src, f)
+    if f.inhaber ~= FW.cid(src) or f.aufloesend then return false, 'Nur der Inhaber.' end
+    local schuld = Kredite.offenSumme('firma', f.id)
+    if schuld > 0 then return false, ('Die Firma hat noch einen laufenden Kredit (%s offen) – erst tilgen (Finanzen → Kredit).'):format(F.money(schuld)) end
     local erloes = Gruendung.rueckkauf(f)
-    F.aufloesen(f, 'an die Stadt verkauft / aufgegeben', true, src)
+    if not F.aufloesen(f, 'an die Stadt verkauft / aufgegeben', true, src) then return false, 'Die Firma wird bereits aufgelöst.' end
     if erloes > 0 then FW.gutschreiben(src, 'bank', erloes, ('Rückkauf Gewerbeflächen %s'):format(f.name)) end
     FW.log(('%s gibt „%s“ auf (Rückkauf %s)'):format(FW.name(src), f.name, F.money(erloes)), { source = src })
     return true, erloes > 0 and ('Verkauft. %s Rückkaufpreis + Restguthaben auf dein Bankkonto.'):format(F.money(erloes)) or 'Aufgelöst. Das Restguthaben ging auf dein Bankkonto.'
 end
 
-function Gruendung.verkaufenAn(src, f, ziel, preis)
+function Gruendung.verkaufenStadt(src, f) return F.exklusiv('firma:' .. f.id, verkaufenStadt, src, f) end
+
+local function verkaufenAn(src, f, ziel, preis)
     ziel, preis = tonumber(ziel), Validierung.zahl(preis, 1, 100000000)
     if f.inhaber ~= FW.cid(src) then return false, 'Nur der Inhaber.' end
     if Anteile.istAG(f) then return false, 'Eine Anteilsgesellschaft wechselt den Besitzer über ihre Anteile (Reiter „Anteile“).' end
@@ -203,3 +207,5 @@ function Gruendung.verkaufenAn(src, f, ziel, preis)
     FW.log(('%s verkauft „%s“ an %s für %s'):format(FW.name(src), f.name, f.inhaberName, F.money(preis)), { source = src, target = ziel })
     return true, ('„%s“ für %s verkauft.'):format(f.name, F.money(preis))
 end
+
+function Gruendung.verkaufenAn(src, f, ziel, preis) return F.exklusiv('firma:' .. f.id, verkaufenAn, src, f, ziel, preis) end

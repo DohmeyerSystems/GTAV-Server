@@ -262,33 +262,33 @@ function Personal.dienst(src, f)
     return true, vorher and ('Dienst bei „%s“ beendet, bei „%s“ begonnen.'):format(vorher.name, f.name) or 'Dienst begonnen.'
 end
 
-CreateThread(function()
-    while true do
-        Wait(Config.Lohn.intervallMin * 60000)
-        for src, id in pairs(F.dienst) do
-            local f = F.liste[id]
-            local r = f and F.rolle(src, f)
-            if not r then
-                F.dienst[src] = nil
-            elseif not Betriebe.dienst[src] and F.typOf(f).garage ~= true and F.anFirmenstandort(src, f, Config.Lohn.dienstradius) == false then
-                F.dienst[src] = nil
-                F.meineSenden(src)
-                FW.notify(src, ('Dienst bei „%s“ beendet – du warst nicht am Arbeitsplatz.'):format(f.name), 'warning')
-            elseif (r.lohn or 0) > 0 then
-                local ok, _, buchung = Finanzen.abbuchen(f, r.lohn, 'Lohn', ('Lohn %s'):format(FW.name(src)), FW.name(src), 'lohn',
-                    { gegen = { typ = 'person', id = FW.cid(src), name = FW.name(src) } })
-                if ok then
-                    if FW.gutschreiben(src, 'bank', r.lohn, ('Lohn %s'):format(f.name)) then
-                        FW.notify(src, ('Lohn von „%s“: %s'):format(f.name, F.money(r.lohn)), 'success')
-                    elseif buchung then
-                        Finanzen.zurueck(f, buchung, r.lohn)
-                    end
-                else
-                    FW.notify(src, ('„%s“ konnte deinen Lohn nicht zahlen (Firmenkonto leer).'):format(f.name), 'error')
-                    local inh = FW.srcVonCid(f.inhaber)
-                    if inh then FW.notify(inh, ('Lohn für %s konnte nicht gezahlt werden – Firmenkonto leer!'):format(FW.name(src)), 'error') end
+---Lohnrunde: jede Person im Dienst einzeln geschützt (ein Fehler betrifft nur sie)
+function Personal.lohnRunde()
+    Takt.jeweils('Lohn', F.dienst, function(id, src)
+        local f = F.liste[id]
+        local r = f and F.rolle(src, f)
+        if not r then
+            F.dienst[src] = nil
+        elseif not Betriebe.dienst[src] and F.typOf(f).garage ~= true and F.anFirmenstandort(src, f, Config.Lohn.dienstradius) == false then
+            F.dienst[src] = nil
+            F.meineSenden(src)
+            FW.notify(src, ('Dienst bei „%s“ beendet – du warst nicht am Arbeitsplatz.'):format(f.name), 'warning')
+        elseif (r.lohn or 0) > 0 then
+            local ok, _, buchung = Finanzen.abbuchen(f, r.lohn, 'Lohn', ('Lohn %s'):format(FW.name(src)), FW.name(src), 'lohn',
+                { gegen = { typ = 'person', id = FW.cid(src), name = FW.name(src) } })
+            if ok then
+                if FW.gutschreiben(src, 'bank', r.lohn, ('Lohn %s'):format(f.name)) then
+                    FW.notify(src, ('Lohn von „%s“: %s'):format(f.name, F.money(r.lohn)), 'success')
+                elseif buchung then
+                    Finanzen.zurueck(f, buchung, r.lohn)
                 end
+            else
+                FW.notify(src, ('„%s“ konnte deinen Lohn nicht zahlen (Firmenkonto leer).'):format(f.name), 'error')
+                local inh = FW.srcVonCid(f.inhaber)
+                if inh then FW.notify(inh, ('Lohn für %s konnte nicht gezahlt werden – Firmenkonto leer!'):format(FW.name(src)), 'error') end
             end
         end
-    end
-end)
+    end)
+end
+
+Takt.neu('Lohn', Config.Lohn.intervallMin * 60000, Personal.lohnRunde)

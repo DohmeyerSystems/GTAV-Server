@@ -276,6 +276,8 @@ exports('CreateBill', function(data)
     local amount = math.floor(tonumber(data.amount) or 0)
     local reason = trimText(data.reason, 255)
     if amount < 1 or not reason or not Config.Labels[data.typ] then return nil end
+    -- Firmenrechnungen höchstens so groß, wie ds_firmen buchen kann (Config.Finanzen.maxBetrag), sonst ginge die Zahlung ohne Journal und Umsatzsteuer aufs Konto
+    if tonumber(data.firma) and amount > 10000000 then return nil end
 
     local id = MySQL.insert.await([[
         INSERT INTO ds_rechnungen (typ, empfaenger, empfaenger_name, aussteller, aussteller_name, job, job_label, betrag, grund, firma, auftrag, positionen)

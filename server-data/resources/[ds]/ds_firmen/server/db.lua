@@ -602,3 +602,5 @@ function DB.start()
     DB.bereit = true
     return true
 end
+
+DB.zielVersion = #MIGRATIONEN

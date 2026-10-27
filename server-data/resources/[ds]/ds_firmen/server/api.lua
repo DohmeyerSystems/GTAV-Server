@@ -163,8 +163,8 @@ API['profil.speichern'] = { recht = 'firma.profil', modus = 'buero', fn = functi
     return true, 'Profil gespeichert.'
 end }
 
-API['verkauf.stadt'] = { modus = 'buero', fn = function(src, f) return Gruendung.verkaufenStadt(src, f) end }
-API['verkauf.person'] = { modus = 'buero', fn = function(src, f, d) return Gruendung.verkaufenAn(src, f, d.ziel, d.preis) end }
+API['verkauf.stadt'] = { modus = 'buero', schwer = true, fn = function(src, f) return Gruendung.verkaufenStadt(src, f) end }
+API['verkauf.person'] = { modus = 'buero', schwer = true, fn = function(src, f, d) return Gruendung.verkaufenAn(src, f, d.ziel, d.preis) end }
 API['audit.liste'] = { modus = 'buero', fn = function(src, f)
     local r = F.rolle(src, f)
     if not (r and r.alles) then return false, 'KEIN_RECHT' end

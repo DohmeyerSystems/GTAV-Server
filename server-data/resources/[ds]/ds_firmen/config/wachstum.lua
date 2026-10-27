@@ -9,6 +9,9 @@ Config.NPC = {
     proFirmaTag = { anzahl = 6, betrag = 8000 }, -- je Firma und Tag: angenommene Aufträge, ausgezahlter Betrag
     angebote = 2,                                -- offene Angebote je Firma (+1 ab Ruf 60, +2 ab Ruf 85)
     neuAlleMin = 12,                             -- neue Angebote alle X Minuten (nur Firmen mit Personal im Dienst)
+    -- Auftragswert aus den eigenen Preisen der Firma, aber höchstens: Großhandelspreis je Stück × Faktor,
+    -- ohne Großhandel (selbst hergestellt) bzw. Gerichte ein fester Betrag je Stück – sonst setzt man den Preis hoch und leert den Topf
+    preisDeckel = { faktorGrosshandel = 3, sonstStueck = 40, cateringStueck = 80 },
     angebotGueltigMin = 45,                      -- nicht angenommene Angebote verfallen
     radius = 6.0,                                -- Abstand zum Zielpunkt
     spaetFaktor = 0.6,                           -- Bezahlung nach Fristablauf (bis zur doppelten Frist, danach gescheitert)
@@ -73,7 +76,8 @@ Config.Kredite = {
     zinsProWoche = 0.015,        -- einfacher Zins je Woche Laufzeit (8 Wochen = 12 %)
     laufzeit = { 2, 12 },        -- Wochen
     minBetrag = 2000,
-    firma = { max = 500000, faktor = 3, mindestAlterTage = 3 },  -- höchstens 3 × durchschnittliche Wocheneinnahmen der letzten 4 Wochen
+    firma = { max = 500000, faktor = 3, mindestAlterTage = 3,    -- höchstens 3 × durchschnittliche Wocheneinnahmen der letzten 4 Wochen
+        basis = { 'verkauf', 'rechnung', 'npc' } },              -- zählen als Einnahmen (ohne Geld vom Inhaber und von seinen eigenen Firmen)
     person = { max = 50000, grund = 5000, faktorBank = 2 },      -- 5.000 + 2 × Bankguthaben, nur mit Job oder Firma
     freigabeAb = 50000,          -- darüber entscheidet das Team (/kredite)
     verzugszins = 0.02,          -- je verpasster Rate auf die Restschuld

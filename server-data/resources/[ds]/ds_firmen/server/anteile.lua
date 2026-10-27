@@ -25,15 +25,16 @@ function Anteile.liste(f)
     return l
 end
 
+-- Cache zuerst (synchron), dann die Datenbank: Prüfungen gleichzeitiger Aufrufe sehen sofort den neuen Stand
 local function setzen(f, cid, name, anzahl)
     Anteile.cache[f.id] = Anteile.cache[f.id] or {}
     if anzahl <= 0 then
-        MySQL.query.await('DELETE FROM ds_firmen_anteile WHERE firma = ? AND citizenid = ?', { f.id, cid })
         Anteile.cache[f.id][cid] = nil
+        MySQL.query.await('DELETE FROM ds_firmen_anteile WHERE firma = ? AND citizenid = ?', { f.id, cid })
     else
+        Anteile.cache[f.id][cid] = { name = name, anteile = anzahl }
         MySQL.insert.await('INSERT INTO ds_firmen_anteile (firma, citizenid, name, anteile) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), anteile = VALUES(anteile)',
             { f.id, cid, name, anzahl })
-        Anteile.cache[f.id][cid] = { name = name, anteile = anzahl }
     end
 end
 
@@ -98,7 +99,7 @@ end
 -- Handel und Ausschüttung
 ---------------------------------------------------------------------------
 
-function Anteile.verkaufen(src, f, ziel, anzahl, preis)
+local function verkaufen(src, f, ziel, anzahl, preis)
     if not Anteile.istAG(f) then return false, 'Die Firma hat keine Anteile.' end
     ziel, anzahl, preis = tonumber(ziel), Validierung.zahl(anzahl, 1, A.anzahl), Validierung.zahl(preis, 0, A.maxPreis)
     if not ziel or ziel == src or not FW.spieler(ziel) or not anzahl or not preis then return false, 'Käufer, Anzahl und Preis angeben.' end
@@ -117,8 +118,9 @@ function Anteile.verkaufen(src, f, ziel, anzahl, preis)
         if FW.geld(ziel, 'bank') < preis or not FW.abziehen(ziel, 'bank', preis, ('Anteile %s'):format(f.name)) then return false, 'Der Käufer kann nicht bezahlen.' end
         FW.gutschreiben(src, 'bank', preis, ('Verkauf Anteile %s'):format(f.name))
     end
-    setzen(f, von, FW.name(src), Anteile.von(f, von) - anzahl)
-    setzen(f, an, FW.name(ziel), Anteile.von(f, an) + anzahl)
+    local vonNeu, anNeu = Anteile.von(f, von) - anzahl, Anteile.von(f, an) + anzahl
+    setzen(f, von, FW.name(src), vonNeu)
+    setzen(f, an, FW.name(ziel), anNeu)
     MySQL.insert.await('INSERT INTO ds_firmen_anteil_handel (firma, von, an, anteile, preis) VALUES (?, ?, ?, ?, ?)', { f.id, von, an, anzahl, preis })
     Audit.log(f.id, src, 'anteile.verkauf', { an = FW.name(ziel), anteile = anzahl, preis = preis })
     FW.log(('%s verkauft %d Anteile an „%s“ an %s für %s'):format(FW.name(src), anzahl, f.name, FW.name(ziel), F.money(preis)), { source = src, target = ziel })
@@ -126,11 +128,17 @@ function Anteile.verkaufen(src, f, ziel, anzahl, preis)
     return true, ('%d Anteile an %s verkauft (%s).'):format(anzahl, FW.name(ziel), F.money(preis))
 end
 
+---Ein Handel je Firma gleichzeitig (Zustimmung und Umschreibung warten auf den Client bzw. die Datenbank)
+function Anteile.verkaufen(src, f, ziel, anzahl, preis) return F.exklusiv('anteile:' .. f.id, verkaufen, src, f, ziel, anzahl, preis) end
+
 ---Betrag anteilig an alle Anteilseigner (Bank, auch offline) → ausgezahlte Summe
 function Anteile.verteilen(f, betrag, zweck)
-    local summe = 0
+    local summe, gehalten = 0, 0
+    for _, h in ipairs(Anteile.liste(f)) do gehalten = gehalten + h.anteile end
+    -- nie mehr als den Betrag verteilen, selbst wenn die Anteile (Datenfehler) mehr als A.anzahl ergeben
+    local teiler = math.max(A.anzahl, gehalten)
     for _, h in ipairs(Anteile.liste(f)) do
-        local teil = math.floor(betrag * h.anteile / A.anzahl)
+        local teil = math.floor(betrag * h.anteile / teiler)
         if teil > 0 and FW.gutschreiben(h.cid, 'bank', teil, zweck) then
             summe = summe + teil
             FW.mail(h.cid, f.name, zweck, ('Für deine %d Anteile an „%s“ wurden %s überwiesen.'):format(h.anteile, f.name, F.money(teil)))
@@ -173,8 +181,12 @@ function Anteile.depot(cid)
     return l
 end
 
-lib.callback.register('ds_firmen:server:depot', function(src) return Anteile.depot(FW.cid(src)) end)
+lib.callback.register('ds_firmen:server:depot', function(src)
+    if not F.drossel(src, 'depot', 1000) then return {} end
+    return Anteile.depot(FW.cid(src))
+end)
 lib.callback.register('ds_firmen:server:anteilVerkaufen', function(src, firmaId, ziel, anzahl, preis)
+    if not F.drossel(src, 'anteilVerkaufen', 3000) then return false, 'Einen Moment …' end
     local f = F.liste[tonumber(firmaId) or 0]
     if not f then return false, 'Firma nicht gefunden.' end
     return Anteile.verkaufen(src, f, ziel, anzahl, preis)

@@ -409,3 +409,41 @@ Migration 15: `ds_firmen_vertraege`, `ds_firmen_bestellungen.vertrag`, `ds_firme
 **Abweichungen / offen:** Die Lieferkette zeigt nur Rezepte der eigenen Branche (keine firmenübergreifende Planung); Verträge haben einen festen Preis (keine Indexierung); Bewertungen sind öffentlich mit Charaktername, eine Moderation gibt es noch nicht (Team kann Einträge in `ds_firmen_bewertungen` löschen). Hof- und Mühlen-Standorte müssen mit `/firmenadmin` angelegt werden.
 
 Tests: `ds_firmen/tests/run.py` – 424 Prüfungen, davon 31 neu (Rezepte und Großhandel der neuen Branchen, Lieferkette mit Quellen/Abnehmern/Durchgängen, Vertrag anbieten–annehmen–liefern, Ausfall mit Strafe und Ruf, Kündigung, Laufzeitende, Bewertung mit Anlass, Wochensperre, eigene Firma, Schnitt/Verteilung, Export). Playwright: Reiter Lieferkette, Verträge (mit Formular), Bewertungen.
+
+## 22. Phase 9 – Stabilisierung, Last- und Sicherheitstests (27.10.2026)
+
+Keine Migration. Neue Module `server/takt.lua`, `server/wartung.lua`, Lasttest `tests/last.py`.
+
+**Hintergrundtakte (`Takt.neu`, `Takt.jeweils`):** Lohn, Pacht, Kreditraten, Lieferverträge, Kundenaufträge (Angebote/Ablauf), Betriebsdienst und Wartung laufen geschützt. Bisher beendete ein einziger Lua-Fehler (z. B. eine kaputte Firma) die Schleife bis zum nächsten Neustart – jetzt wird der Fehler gezählt, geloggt und nur das betroffene Element übersprungen. Laufzeit, Anzahl Läufe und letzter Fehler je Takt zeigt `/firmenstatus`.
+
+**Wartung (alle 6 Stunden und beim Start, `Config.Wartung`):** Bei jeder Auflösung (Verkauf an die Stadt, Insolvenz, Team) werden offene Kundenaufträge abgebrochen (Kiste weg), Lieferverträge ohne Strafe beendet und offene/angenommene Bestellungen storniert (unterwegs befindliche Ware „versand“ regelt weiter die Spedition). Die Wartung räumt Altfälle aufgelöster Firmen nach und löscht erledigte Kundenaufträge nach 30 Tagen, abgelaufene Bewertungsanlässe und Wochen-Töpfe älter als 8 Wochen. Audit und Journal bleiben vollständig.
+
+**`/firmenstatus` (Team, auch Serverkonsole):** Schema-Version, geladene Firmen, Personen im Dienst, je Takt Läufe/Dauer/Fehler/„überfällig“, aufgelöste Firmen mit offenen Vorgängen, Ergebnis der letzten Wartung.
+
+**Sicherheitsaudit – behoben:**
+
+| # | Befund | Lösung |
+|---|---|---|
+| 1 | Verkauf an die Stadt mehrfach gleichzeitig → Rückkaufpreis mehrfach | `F.exklusiv('firma:ID')`, `f.aufloesend` (Auflösung nur einmal, API sperrt die Firma), `schwer` |
+| 2 | Anteile doppelt verkaufen (Cache erst nach dem DB-Await) → Ausschüttung aus dem Nichts | Handel je Firma exklusiv, Cache vor der DB, Verteilung teilt durch max(100, gehaltene Anteile) |
+| 3a | Firmenkredit aufnehmen, Firma auflösen → Kreditgeld beim Inhaber | Verkauf an die Stadt nur ohne offenen Kredit; jede Auflösung löst Kredite zuerst aus dem Firmenkonto ab, Rest „abgeschrieben“ |
+| 3b | Neue Firma nach Ausfall bekommt wieder Kredit | Ausfall gilt für die Person und alle ihre (früheren) Firmen |
+| 3c | Kreditrahmen durch Kreisüberweisungen eigener Firmen aufblähen | Rahmen nur aus Verkauf, Rechnungen, Kundenaufträgen – ohne Geld vom Inhaber und seinen Firmen |
+| 3d | Privatkredit: Geld abheben entzieht der Pfändung | Pfändung nimmt auch Bargeld |
+| 3e | Mehrere Anträge gleichzeitig | Antrag je Schuldner exklusiv |
+| 4 | Selbstbedienung bucht Umsatz, auch wenn ein späterer Hook den Kauf ablehnt | Einnahme erst im Nachher-Ereignis bei Erfolg |
+| 5 | Betrieb zurückgeben doppelt → Rückkauf doppelt | Betreiber vor dem ersten Await freigeben |
+| 6 | Kundenauftrag-Wert aus frei gesetzten Firmenpreisen → Wochentopf leeren | Stückpreis höchstens Großhandel × 3 (sonst 40 $, Gerichte 80 $) |
+| 7 | Kellner „serviert“ Bon ohne Gast an sich selbst → Ware ohne Recht | ohne erfassten Gast nur mit Recht `lager.entnehmen`, Audit-Eintrag |
+| 8 | Mehrere Bewertungen aus einem Anlass | Anlass wird atomar zuerst verbraucht |
+| 9 | Firma gleichzeitig an zwei Käufer | wie 1 (`firma:ID` exklusiv) |
+| 10 | Callbacks ohne Ratenlimit | `F.drossel` für Preis, Großhandel, Katalog, Bewerten, Kundenaufträge, Depot, Anteilsverkauf, Bankschalter |
+| 11 | Firmenrechnung > 10 Mio. ohne Journal/Umsatzsteuer | ds_billing lehnt Firmenrechnungen über 10 Mio. ab |
+
+Geprüft und in Ordnung (Audit): API-Dispatcher (Mitgliedschaft, Rechte, Büro-Modus), Rollen nur unter dem eigenen Rang, Zahlenprüfung (NaN/inf/Brüche), Zahlungen mit Sperre und Idempotenz-Schlüssel, bedingte Statuswechsel bei Bestellungen/Fracht/Bons/Verträgen, Inventar-Hooks, keine SQL-Injektion, Team-Callbacks prüfen `FW.istAdmin`.
+
+**Lasttest (`python3 tests/last.py 300`, Attrappen-DB):** 300 Firmen mit je einer Person im Dienst, 100 Lieferverträgen, 150 fälligen Krediten. DB-Aufrufe je Lauf: Lohn 0, Pacht 3/Firma (nur wenn fällig, wöchentlich), Kundenaufträge-Angebote 3,7/Firma im Dienst (alle 12 Min.), Kreditraten 2,5/Kredit (wöchentlich), Verträge 16, Wartung 4, Lieferkette/Lieferanten 0 (alles aus dem Speicher). Lua-Zeit je Takt < 25 ms mit linear suchenden Attrappen (echte Last geringer). Die Awaits blockieren den Server-Thread nicht. Kein N+1 in Oberflächen-Pfaden.
+
+**Abweichungen / offen:** Wer eine Firma auflösen lässt, während ein Kredit nur teilweise gedeckt ist, bekommt einen Ausfallvermerk – auch bei einer Auflösung durch das Team. Bleibt eine Auflösung durch einen Fehler hängen, bleibt `f.aufloesend` bis zum Neustart gesetzt (Firma gesperrt statt doppelter Auszahlung). Geld, das vor der Auflösung per Auszahlung ans Privatkonto ging, bleibt dort (wie bei einer echten GmbH ein Fall fürs Rollenspiel/Team). Mehrere Charaktere derselben Person („Alts“) erkennt der Kreditrahmen nicht.
+
+Tests: `ds_firmen/tests/run.py` – 461 Prüfungen, davon 33 neu in `test_server_wartung.lua` (Takt-Fehlerschutz, Lohn trotz Fehler, Verkauf mit Kredit gesperrt, Kreditablösung bei Auflösung, offene Vorgänge, Wartung, `/firmenstatus`, Sperre, Drossel, Preisdeckel, Ausschüttung, Bewertung).

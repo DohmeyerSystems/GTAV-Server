@@ -97,10 +97,27 @@ local function positionenZiehen(liste, a)
     return items, summe
 end
 
+-- Höchstpreis je Stück für den Auftragswert (günstigster Großhandelspreis × Faktor)
+local deckel
+local function hoechstpreis(item)
+    if not deckel then
+        deckel = {}
+        for _, liste in pairs(Config.Grosshandel) do
+            for _, g in ipairs(liste) do
+                local stueck = (tonumber(g.preis) or 0) / math.max(1, tonumber(g.menge) or 1)
+                if stueck > 0 and (not deckel[g.item] or stueck < deckel[g.item]) then deckel[g.item] = stueck end
+            end
+        end
+    end
+    local g = deckel[item]
+    return g and g * N.preisDeckel.faktorGrosshandel or N.preisDeckel.sonstStueck
+end
+Npc.hoechstpreis = hoechstpreis
+
 local BAU = {}
 function BAU.catering(f, a)
     local liste = {}
-    for _, k in ipairs(Gastro.karte(f)) do liste[#liste + 1] = { item = k.item, preis = k.preis } end
+    for _, k in ipairs(Gastro.karte(f)) do liste[#liste + 1] = { item = k.item, preis = math.min(tonumber(k.preis) or 0, N.preisDeckel.cateringStueck) } end
     if #liste == 0 then return nil end
     local items, summe = positionenZiehen(liste, a)
     return { titel = zufall(a.titel), preis = summe * a.aufschlag + a.preis, schritte = { { typ = 'liefern', ort = ortDaten(ortWaehlen()), items = items } } }
@@ -109,7 +126,7 @@ end
 function BAU.ware(f, a)
     local liste = {}
     for item, x in pairs(f.artikel or {}) do
-        local preis = tonumber(x.b2b) or tonumber(x.vk) or 0
+        local preis = math.min(tonumber(x.b2b) or tonumber(x.vk) or 0, hoechstpreis(item))
         if preis > 0 then liste[#liste + 1] = { item = item, preis = preis } end
     end
     if #liste == 0 then return nil end
@@ -165,7 +182,7 @@ end
 function Npc.runde()
     local mitDienst = {}
     for _, id in pairs(F.dienst) do mitDienst[id] = true end
-    for id in pairs(mitDienst) do
+    Takt.jeweils('Kundenaufträge: Angebote', mitDienst, function(_, id)
         local f = F.liste[id]
         if f and #Npc.artenFuer(f) > 0 then
             local offen = tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM ds_firmen_npc WHERE firma = ? AND status = 'angeboten'", { f.id })) or 0
@@ -175,7 +192,7 @@ function Npc.runde()
                 if neu then benachrichtigen(f, 'npc.annehmen', 'Neue Kundenanfrage – siehe Firmen-Tablet unter „NPC-Aufträge“.') end
             end
         end
-    end
+    end)
 end
 
 ---------------------------------------------------------------------------
@@ -403,7 +420,7 @@ end
 ---Abgelaufene Angebote und gescheiterte Aufträge (doppelte Frist überschritten)
 function Npc.ablauf()
     local jetzt = os.time()
-    for _, r in ipairs(MySQL.query.await("SELECT id, firma, status, bis, frist, fahrer, titel FROM ds_firmen_npc WHERE status IN ('angeboten', 'angenommen') AND bis < ?", { jetzt }) or {}) do
+    Takt.jeweils('Kundenaufträge: Ablauf', MySQL.query.await("SELECT id, firma, status, bis, frist, fahrer, titel FROM ds_firmen_npc WHERE status IN ('angeboten', 'angenommen') AND bis < ?", { jetzt }), function(r)
         if r.status == 'angeboten' then
             setzen(r.id, 'angeboten', { { 'status', 'abgelaufen' } })
         elseif jetzt > r.bis + r.frist * 60 and setzen(r.id, 'angenommen', { { 'status', 'gescheitert' } }) then
@@ -415,26 +432,43 @@ function Npc.ablauf()
                 Npc.senden(p.PlayerData.source)
             end
         end
-    end
+    end)
 end
 
-CreateThread(function()
-    local minuten = 0
-    while true do
-        Wait(60000)
-        if F.geladen then
-            minuten = minuten + 1
-            Npc.ablauf()
-            if minuten % N.neuAlleMin == 0 then Npc.runde() end
+---Firma aufgelöst: Angebote verfallen, laufende Aufträge enden (Kiste weg, keine Ruf-Folgen – die Firma gibt es nicht mehr) → Anzahl
+function Npc.firmaAufgeloest(id)
+    local n = 0
+    Takt.jeweils('Wartung', MySQL.query.await("SELECT id, status, fahrer FROM ds_firmen_npc WHERE status IN ('angeboten', 'angenommen') AND firma = ?", { id }), function(r)
+        if not setzen(r.id, r.status, { { 'status', 'abgebrochen' } }) then return end
+        n = n + 1
+        if r.status ~= 'angenommen' or not r.fahrer then return end
+        kisteEntfernen(r.fahrer, r.id)
+        local p = FW.vonCid(r.fahrer)
+        if p then
+            FW.notify(p.PlayerData.source, ('Kundenauftrag #%d entfällt – die Firma wurde aufgelöst.'):format(r.id), 'warning')
+            Npc.senden(p.PlayerData.source)
         end
-    end
-end)
+    end)
+    return n
+end
+
+Takt.neu('Kundenaufträge: Ablauf', 60000, Npc.ablauf)
+Takt.neu('Kundenaufträge: Angebote', N.neuAlleMin * 60000, Npc.runde)
 
 AddEventHandler('playerDropped', function() Npc.laufend[source] = nil end)
 
-lib.callback.register('ds_firmen:server:npcMeine', function(src) return Npc.meine(src) end)
-lib.callback.register('ds_firmen:server:npcArbeit', function(src, id) return Npc.arbeitStart(src, tonumber(id)) end)
-lib.callback.register('ds_firmen:server:npcSchritt', function(src, id) return Npc.schritt(src, tonumber(id)) end)
+lib.callback.register('ds_firmen:server:npcMeine', function(src)
+    if not F.drossel(src, 'npcMeine', 1000) then return {} end
+    return Npc.meine(src)
+end)
+lib.callback.register('ds_firmen:server:npcArbeit', function(src, id)
+    if not F.drossel(src, 'npcArbeit', 1000) then return false, 'Einen Moment …' end
+    return Npc.arbeitStart(src, tonumber(id))
+end)
+lib.callback.register('ds_firmen:server:npcSchritt', function(src, id)
+    if not F.drossel(src, 'npcSchritt', 1000) then return false, 'Einen Moment …' end
+    return Npc.schritt(src, tonumber(id))
+end)
 
 ---------------------------------------------------------------------------
 -- API (Büro-PC und Tablet)
