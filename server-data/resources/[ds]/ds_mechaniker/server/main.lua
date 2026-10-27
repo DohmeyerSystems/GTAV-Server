@@ -925,6 +925,13 @@ lib.callback.register('ds_mechaniker:server:leistungSetzen', function(src, id, a
     return true, ('%s: %s %s.'):format(w.label, art == 'tuning' and 'Tuning' or 'Abschleppen', an and 'wird angeboten' or 'wird nicht angeboten')
 end)
 
+---Für ds_firmen (Büro-Modus): Büro-PC-Punkt der Werkstatt oder nil
+exports('BueroPunkt', function(id)
+    local w = werkstattDef(id)
+    if not Config.Bereit(w) or not w.buero then return nil end
+    return { x = w.buero.x, y = w.buero.y, z = w.buero.z }
+end)
+
 ---Für ds_firmen: Werkstatt in Betrieb (alle Punkte gesetzt)? Mit Hallenmitte für die Karte.
 exports('WerkstattBereit', function(id)
     local w = werkstattDef(id)

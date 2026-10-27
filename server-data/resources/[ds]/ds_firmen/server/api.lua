@@ -18,6 +18,13 @@ local MELDUNG = {
 
 local function imEigenenBuero(src, f)
     if F.standortAmPunkt(src, f, 'buero', 3.5) then return true end
+    -- Büro-PC in einer übernommenen Werkstatt (Punkt in ds_mechaniker, /firmenflaeche)
+    for _, b in ipairs(Betriebe.von(f)) do
+        if b.job == 'mechanic' and FW.started('ds_mechaniker') then
+            local ok, p = pcall(function() return exports.ds_mechaniker:BueroPunkt(b.kennung) end)
+            if ok and p and #(FW.pos(src) - vec3(p.x, p.y, p.z)) <= 3.5 then return true end
+        end
+    end
     if f.sitzArt == 'immobilie' and FW.started('ds_immobilien') then
         local ok, drin = pcall(function() return exports.ds_immobilien:Drinnen(src) end)
         if ok and drin and tostring(drin) == tostring(f.sitzRef) then return true end

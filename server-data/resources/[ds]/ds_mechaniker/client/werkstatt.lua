@@ -197,6 +197,13 @@ local function werkstaettenAufbauen()
         end)
         P[#P + 1] = interactionPoint(w.fahrzeuge.point, 'Firmenfahrzeuge', 'truck-pickup', imDienstHier, openFahrzeuge)
         P[#P + 1] = interactionPoint(w.spind, 'Umkleide & Spind', 'shirt', function() return darfStempeln(w) or imDienstHier() end, function() openSpind(w) end)
+        if w.buero then
+            -- Büro-PC der Betreiber-Firma (nur in Firmenwerkstätten)
+            P[#P + 1] = interactionPoint(w.buero, 'Büro-PC', 'computer', function() return betreiber(w) ~= nil and darfStempeln(w) end, function()
+                local b = betreiber(w)
+                if b and GetResourceState('ds_firmen') == 'started' then exports.ds_firmen:Oeffnen({ firma = b.firma }) end
+            end)
+        end
     end
 end
 

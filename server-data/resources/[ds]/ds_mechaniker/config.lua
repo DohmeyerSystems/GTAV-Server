@@ -61,12 +61,14 @@ Config.Punkte = {
     { key = 'spawn', label = 'Firmenfahrzeuge: Ausparkplatz (im Fahrzeug, Blickrichtung zählt)', icon = 'car' },
     -- optional: Tuning-Zone für qbx_customs (10 × 10 m um den Punkt) – für Werkstätten ohne eigene Customs-Zone
     { key = 'tuning', label = 'Tuning-Platz (optional, im Fahrzeug auf der Bühne)', icon = 'screwdriver-wrench' },
+    -- optional: Büro-PC der Betreiber-Firma (voller Büro-Modus von ds_firmen, wie an einer eigenen Gewerbefläche)
+    { key = 'buero', label = 'Büro-PC der Firma (optional)', icon = 'computer' },
 }
 
 local STANDARD = {}
 for _, w in ipairs(Config.Werkstaetten) do
     STANDARD[w.id] = { coords = w.coords, stempeluhr = w.stempeluhr, lager = w.lager, spind = w.spind,
-        point = w.fahrzeuge.point, spawn = w.fahrzeuge.spawn, radius = w.radius, tuning = w.tuning }
+        point = w.fahrzeuge.point, spawn = w.fahrzeuge.spawn, radius = w.radius, tuning = w.tuning, buero = w.buero }
 end
 
 ---Gespeicherte Punkte anwenden – beginnt immer bei den Standardwerten (zurückgesetzte Punkte gelten wieder)
@@ -79,6 +81,7 @@ function Config.PunkteAnwenden(over)
         w.fahrzeuge = { point = v3(o.fahrzeuge, s.point), spawn = o.spawn and vec4(o.spawn.x, o.spawn.y, o.spawn.z, o.spawn.w or 0.0) or s.spawn }
         w.radius = tonumber(o.radius) or s.radius
         w.tuning = v3(o.tuning, s.tuning)
+        w.buero = v3(o.buero, s.buero)
     end
 end
 
