@@ -56,6 +56,33 @@ function Inbetrieb.neueVorlagen()
     return l
 end
 
+---Entwürfe aus Vorlagen, die es in Config.StandortVorlagen nicht mehr gibt (z. B. MLO nicht mehr gestartet)
+function Inbetrieb.veralteteVorlagen()
+    local gibt = {}
+    for _, v in ipairs(Config.StandortVorlagen or {}) do gibt[v.key] = true end
+    local l = {}
+    for _, s in pairs(F.standorte) do
+        if s.status == 'entwurf' and s.vorlage and not gibt[s.vorlage] and Standorte.frei(s) and not s.shop then l[#l + 1] = s end
+    end
+    return l
+end
+
+---Veraltete Entwürfe löschen → Anzahl (nur unverkaufte Entwürfe; freigegebene Flächen bleiben)
+function Inbetrieb.aufraeumen(src)
+    local n = 0
+    for _, s in ipairs(Inbetrieb.veralteteVorlagen()) do
+        MySQL.query.await('DELETE FROM ds_firmen_standorte WHERE id = ?', { s.id })
+        F.standorte[s.id] = nil
+        TriggerClientEvent('ds_firmen:client:standortWeg', -1, s.id)
+        n = n + 1
+    end
+    if n > 0 then
+        Audit.log(nil, src, 'team.vorlagen.aufraeumen', { anzahl = n })
+        FW.log(('%s entfernt %d veraltete Standort-Entwürfe'):format(src and FW.name(src) or 'Konsole', n), src and { source = src } or nil)
+    end
+    return n
+end
+
 ---Fehlende Vorlagen als Entwurf anlegen → Anzahl
 function Inbetrieb.importieren(src)
     local n = 0
@@ -122,6 +149,11 @@ lib.callback.register('ds_firmen:server:adminVorlagen', function(src)
     if not FW.istAdmin(src) then return false, 'Nicht erlaubt.' end
     local n = Inbetrieb.importieren(src)
     return true, n > 0 and ('%d Vorlagen als Entwurf angelegt – jetzt hinfahren, Punkte setzen, freigeben.'):format(n) or 'Alle Vorlagen sind schon angelegt.'
+end)
+lib.callback.register('ds_firmen:server:adminVorlagenAufraeumen', function(src)
+    if not FW.istAdmin(src) then return false, 'Nicht erlaubt.' end
+    local n = Inbetrieb.aufraeumen(src)
+    return true, n > 0 and ('%d veraltete Entwürfe entfernt.'):format(n) or 'Keine veralteten Entwürfe.'
 end)
 lib.callback.register('ds_firmen:server:adminFreigeben', function(src, id)
     if not FW.istAdmin(src) then return false, 'Nicht erlaubt.' end

@@ -100,7 +100,7 @@ lib.callback.register('ds_firmen:server:adminListe', function(src)
     local typen = {}
     for k, t in pairs(Config.Typen) do typen[#typen + 1] = { value = k, label = t.label, preis = t.preis, pacht = t.pacht } end
     table.sort(typen, function(a, b) return a.label < b.label end)
-    return { standorte = list, typen = typen, vorlagenNeu = #Inbetrieb.neueVorlagen() }
+    return { standorte = list, typen = typen, vorlagenNeu = #Inbetrieb.neueVorlagen(), vorlagenAlt = #Inbetrieb.veralteteVorlagen() }
 end)
 
 local function gewerbeamtSetzen(src)

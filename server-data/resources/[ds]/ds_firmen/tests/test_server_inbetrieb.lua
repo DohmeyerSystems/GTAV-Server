@@ -10,7 +10,8 @@ local amt = Standorte.gewerbeamtOrt()
 
 -- Vorlagen
 local n = #Config.StandortVorlagen
-pruefe(n >= 20, 'mindestens 20 Vorlagen: ' .. n)
+pruefe(n >= 15, 'mindestens 15 Vorlagen: ' .. n)
+for _, v in ipairs(Config.StandortVorlagen) do pruefe(not (v.notiz or ''):find('%[forge%]'), 'keine Vorlage für [forge] (nicht gestartet): ' .. v.key) end
 local typen = {}
 for _, v in ipairs(Config.StandortVorlagen) do typen[v.typ] = true pruefe(Config.Typen[v.typ] ~= nil, 'Vorlage mit gültiger Art: ' .. v.key) end
 pruefe(typen.farm and typen.muehle and typen.imbiss and typen.bar and typen.weingut and typen.dienstleister, 'Vorlagen decken Lieferkette, Gastro und Dienstleister ab')
@@ -22,6 +23,13 @@ local anzahl = 0
 for _ in pairs(entwuerfe) do anzahl = anzahl + 1 end
 pruefe(okI and anzahl == n, 'alle Vorlagen als Entwurf angelegt: ' .. tostring(mI))
 pruefe(Inbetrieb.importieren(50) == 0 and #Inbetrieb.neueVorlagen() == 0, 'zweiter Import legt nichts doppelt an')
+-- Veraltete Vorlage (aus der Config entfernt) → Aufräumen löscht nur diesen Entwurf
+local alt = MySQL.insert.await("INSERT INTO ds_firmen_standorte (name, typ, preis, pacht, punkte, status, vorlage) VALUES (?, ?, ?, ?, ?, 'entwurf', ?)", { 'Alt-MLO', 'imbiss', 1, 1, '{}', 'imbiss_entfernt' })
+F.standorte[alt] = { id = alt, name = 'Alt-MLO', typ = 'imbiss', preis = 1, pacht = 1, punkte = {}, status = 'entwurf', vorlage = 'imbiss_entfernt' }
+pruefe(#Inbetrieb.veralteteVorlagen() == 1, 'veralteter Entwurf erkannt')
+pruefe(CALLBACKS['ds_firmen:server:adminVorlagenAufraeumen'](51) == false, 'Aufräumen nur fürs Team')
+local okA = CALLBACKS['ds_firmen:server:adminVorlagenAufraeumen'](50)
+pruefe(okA and F.standorte[alt] == nil and entwuerfe.farm_oneil and F.standorte[entwuerfe.farm_oneil.id] ~= nil, 'Aufräumen löscht nur den veralteten Entwurf')
 local hof = entwuerfe.farm_oneil
 pruefe(hof and hof.punkte.anker and hof.punkte.anker.genau == 'grob' and hof.preis == Config.Typen.farm.preis, 'Hof: Anker und Standardpreis')
 
@@ -68,8 +76,8 @@ pruefe(okF == false, 'belegter Standort bleibt freigegeben')
 local liste = CALLBACKS['ds_firmen:server:adminListe'](50)
 pruefe(liste.standorte[1].status == 'entwurf' and liste.standorte[1].pruefung and liste.vorlagenNeu == 0, 'Admin-Liste: Entwürfe oben, Prüfung dabei')
 local mitNotiz = false
-for _, s in ipairs(liste.standorte) do if s.notiz and s.notiz:find('MLO') then mitNotiz = true end end
-pruefe(mitNotiz, 'Notiz (MLO) in der Admin-Liste')
+for _, s in ipairs(liste.standorte) do if s.notiz and s.notiz:find('fmfranco') then mitNotiz = true end end
+pruefe(mitNotiz, 'Notiz (Interior) in der Admin-Liste')
 
 -- /firmenstatus zeigt Standorte, /firmentakt führt aus
 local st = Wartung.status()

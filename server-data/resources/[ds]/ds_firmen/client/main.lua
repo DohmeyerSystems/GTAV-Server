@@ -458,6 +458,11 @@ adminMenue = function()
             antwort(call('adminAnlegen', { typ = i[1], name = i[2], preis = i[3] or t.preis, pacht = i[4] or t.pacht }))
         end },
     }
+    if (d.vorlagenAlt or 0) > 0 then
+        table.insert(options, 3, { title = ('Veraltete Entwürfe entfernen (%d)'):format(d.vorlagenAlt),
+            description = 'Entwürfe aus Vorlagen, die es nicht mehr gibt (z. B. MLO nicht gestartet). Freigegebene Flächen bleiben.', icon = 'broom',
+            onSelect = function() antwort(call('adminVorlagenAufraeumen')) adminMenue() end })
+    end
     for _, s in ipairs(d.standorte) do
         local entwurf = s.status == 'entwurf'
         local maengel = s.pruefung and not s.pruefung.ok

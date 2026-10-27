@@ -96,7 +96,7 @@ Config.Testpunkte = {
     { id = 'U8', abschnitt = 'U', text = 'Wasser-Firmenpreis auf 1.000 $ → neue Warenlieferung (Kundenauftrag) bleibt im üblichen Rahmen (wenige Hundert $).' },
     { id = 'U9', abschnitt = 'U', text = 'Kellner ohne Recht „Lager entnehmen“: Bon ohne Gast fertig → „servieren“ abgelehnt; mit erfasstem Gast klappt es.' },
     { id = 'U10', abschnitt = 'U', text = 'Bankschalter: Kredit-Antrag doppelt klicken → nur ein Antrag. Person im Inkasso mit Bargeld → Pfändung nimmt auch Bargeld.' },
-    { id = 'V1', abschnitt = 'V', text = '/firmenadmin → „Vorlagen importieren (23 neu)“ → 23 Entwürfe oben in der Liste (Stift-Symbol, „Entwurf, Punkte fehlen“). Nochmal importieren → „Alle Vorlagen sind schon angelegt“.' },
+    { id = 'V1', abschnitt = 'V', text = '/firmenadmin → „Vorlagen importieren (19 neu)“ → 19 Entwürfe oben in der Liste (Stift-Symbol, „Entwurf, Punkte fehlen“). Nochmal importieren → „Alle Vorlagen sind schon angelegt“.' },
     { id = 'V2', abschnitt = 'V', text = 'Gewerbeamt: Entwürfe erscheinen nicht als Gewerbefläche.' },
     { id = 'V3', abschnitt = 'V', text = 'Entwurf „Yellow Jack Inn“ → „Zur Vorlage teleportieren“ → du stehst vor der Bar (± 30 m, auf dem Boden). Bei „grob“-Vorlagen (Hof, Mühle) das Gebäude in der Nähe suchen.' },
     { id = 'V4', abschnitt = 'V', text = '„Freigeben“ ist ausgegraut, Eintrag oben zeigt „Fehlt: Theke, Lager, Büro, Arbeitsplatz“. Punkte einzeln setzen → Menü neu öffnen → „Bereit zur Freigabe“ → Freigeben → Gewerbeamt zeigt die Fläche.' },
