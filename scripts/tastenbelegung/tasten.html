@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Tastenbelegung</title>
+<style>
+@font-face { font-family: Outfit; font-weight: 400; src: url(outfit-latin-400-normal.woff2); }
+@font-face { font-family: Outfit; font-weight: 500; src: url(outfit-latin-500-normal.woff2); }
+@font-face { font-family: Outfit; font-weight: 600; src: url(outfit-latin-600-normal.woff2); }
+@font-face { font-family: Outfit; font-weight: 700; src: url(outfit-latin-700-normal.woff2); }
+@font-face { font-family: Outfit; font-weight: 800; src: url(outfit-latin-800-normal.woff2); }
+:root {
+  --bg: #0d0f13; --card: #161920; --card2: #1d2129; --line: #2a2f3a; --ink: #eef1f6; --muted: #8d95a5; --accent: #ff7a45;
+  --allg: #ff7a45; --fz: #4c9dff; --kom: #3ed17a; --dienst: #ff5a6a;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: #050608; font-family: Outfit, sans-serif; color: var(--ink); padding: 0; }
+.bild { width: 1600px; background: radial-gradient(1200px 500px at 0% 0%, rgba(255,122,69,.10), transparent 60%), var(--bg); padding: 56px 64px 44px; margin-bottom: 40px; }
+.kopf { display: flex; align-items: center; gap: 22px; margin-bottom: 34px; }
+.logo { width: 64px; height: 64px; border-radius: 16px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(255,122,69,.35); }
+.logo svg { width: 36px; height: 36px; color: #1a0d07; }
+.kopf h1 { font-size: 44px; font-weight: 800; letter-spacing: -.5px; line-height: 1; }
+.kopf .unter { color: var(--muted); font-size: 19px; margin-top: 8px; font-weight: 500; }
+.kopf .seite { margin-left: auto; font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 16px; border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; }
+.fuss { margin-top: 30px; display: flex; justify-content: space-between; color: var(--muted); font-size: 16px; border-top: 1px solid var(--line); padding-top: 18px; }
+.fuss b { color: var(--ink); font-weight: 600; }
+/* Tastenkappen */
+.kap { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 10px;
+  background: linear-gradient(180deg, #2b303b, #20242d); border: 1px solid #3a404d; border-bottom: 4px solid #12151b;
+  font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 18px; color: var(--ink); white-space: nowrap; }
+.kap.klein { min-width: 36px; height: 36px; font-size: 15px; padding: 0 9px; }
+.kap.halten::after { content: 'halten'; font-family: Outfit; font-weight: 600; font-size: 11px; color: var(--muted); margin-left: 7px; text-transform: uppercase; letter-spacing: .5px; }
+.plus { color: var(--muted); font-weight: 700; margin: 0 6px; }
+/* Tastatur */
+.tastatur { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; display: flex; gap: 20px; justify-content: center; }
+.block { display: flex; flex-direction: column; gap: 7px; }
+.reihe { display: flex; gap: 7px; height: 60px; }
+.reihe.f { margin-bottom: 14px; }
+.t { --u: 54px; width: calc(var(--u) * var(--w, 1) + 7px * (var(--w, 1) - 1)); height: 60px; border-radius: 10px; background: #1f232b; border: 1px solid #2b303a;
+  border-bottom: 4px solid #101318; display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px 4px; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700; color: #5d6576; position: relative; overflow: hidden; }
+.t.luecke { visibility: hidden; }
+.t .zw { font-family: Outfit; font-size: 10.5px; font-weight: 600; line-height: 1.02; hyphens: manual; overflow-wrap: normal; color: rgba(255,255,255,.92); text-align: left; }
+.t.an { color: #fff; border-color: transparent; border-bottom-color: rgba(0,0,0,.45); }
+.t.an .lbl { font-size: 15px; line-height: 1; }
+.leg { display: flex; gap: 26px; margin-top: 26px; flex-wrap: wrap; }
+.leg span { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
+.leg i { width: 22px; height: 22px; border-radius: 6px; display: inline-block; }
+.hinweise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
+.hinweis { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; font-size: 17px; color: var(--muted); line-height: 1.4; }
+.hinweis b { color: var(--ink); display: block; font-size: 18px; margin-bottom: 4px; }
+/* Karten */
+.raster { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.raster.drei { grid-template-columns: repeat(3, 1fr); }
+.karte { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px; border-top: 4px solid var(--farbe, var(--accent)); }
+.karte h2 { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; margin-bottom: 16px; }
+.karte h2 svg { width: 26px; height: 26px; color: var(--farbe, var(--accent)); }
+.zeile { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 18px; padding: 11px 0; border-top: 1px solid #222631; }
+.zeile:first-of-type { border-top: 0; }
+.zeile .tasten { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.zeile .was { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.zeile .was small { display: block; color: var(--muted); font-weight: 500; font-size: 15px; margin-top: 3px; }
+.befehl { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 17px; color: var(--accent); background: rgba(255,122,69,.10); border: 1px solid rgba(255,122,69,.35); padding: 7px 11px; border-radius: 9px; white-space: nowrap; }
+</style></head>
+<body>
+<script>
+const SVG = {
+  tastatur: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10"/></svg>',
+  person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6m0 0-3 7m3-7 3 7M7 11l5-2 5 2"/></svg>',
+  kiste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-1V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6.5 6.5 0 0 1-5.6-3.2L3 14.5a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg>',
+  handy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg>',
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16v-4l2-5h12l2 5v4M3 16h18v3H3zM6.5 19v1.5M17.5 19v1.5"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg>',
+  mikro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  stern: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 9.5 8.5 3.5 9l4.5 4-1.4 6L12 16l5.4 3-1.4-6 4.5-4-6-.5z"/></svg>',
+  schild: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.5 3.2 8 7.5 9 4.3-1 7.5-4.5 7.5-9V6z"/></svg>',
+  kreuz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+  schluessel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 6.5a4 4 0 1 0 2.6 6.4L21 17l-2 2-1.5-1.5L16 19l-1.5-1.5 1-1-1.6-1.6"/></svg>',
+  gebaeude: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V9l6-4v4l6-4v4l6-4v16z"/><path d="M7 14h2M11 14h2M15 14h2M7 17.5h2M11 17.5h2M15 17.5h2"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
+  werkzeug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3.5 17.5 6.5 20.5l5.9-5.9a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.6-.4-.4-2.6z"/></svg>',
+  notfall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9.5v5M12 17.5h.01"/></svg>',
+  logo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10"/></svg>',
+};
+const kap = (t, extra = '') => `<span class="kap ${extra}">${t}</span>`;
+const halten = (t) => kap(t, 'halten');
+const plus = '<span class="plus">+</span>';
+const oder = '<span class="plus">/</span>';
+function kopf(titel, unter, seite) {
+  return `<div class="kopf"><div class="logo">${SVG.logo}</div><div><h1>${titel}</h1><div class="unter">${unter}</div></div><div class="seite">${seite}</div></div>`;
+}
+const fuss = `<div class="fuss"><span><b>Aurelia-Life</b> · Roleplay-Server</span><span>Alle Tasten änderbar: <b>Pause → Einstellungen → Tastenbelegung → FiveM</b></span></div>`;
+function karte(titel, icon, farbe, zeilen) {
+  return `<div class="karte" style="--farbe:var(--${farbe})"><h2>${SVG[icon]}${titel}</h2>${zeilen.map(([t, w, s]) => `<div class="zeile"><div class="tasten">${t}</div><div class="was">${w}${s ? `<small>${s}</small>` : ''}</div></div>`).join('')}</div>`;
+}
+
+// ---------------------------------------------------------------- Bild 1: Tastatur
+const BELEGT = {
+  'F2': ['allg', 'Inventar'], 'F3': ['allg', 'Körper'], 'F4': ['dienst', 'Dienst-Tablet'], 'F5': ['allg', 'Emotes'], 'F6': ['allg', 'Tablet'], 'F7': ['dienst', 'MDT'], 'F9': ['dienst', 'Notfall'],
+  '^': ['kom', 'Laut&shy;stärke'], '1': ['allg', 'Hotbar'], '2': ['allg', 'Hotbar'], '3': ['allg', 'Hotbar'], '4': ['allg', 'Hotbar'], '5': ['allg', 'Hotbar'],
+  'Tab': ['allg', 'Hotbar'], 'Q': ['dienst', 'Blau&shy;licht'], 'E': ['allg', 'Aktion'], 'R': ['allg', 'Nach&shy;laden'], 'Z': ['allg', 'Radial'], 'U': ['allg', 'Hin&shy;fallen'], 'I': ['allg', 'HUD'], 'O': ['fz', 'Sitz'],
+  'Caps': ['kom', 'Funk'], 'F': ['fz', 'Ein&shy;steigen'], 'G': ['fz', 'Motor'], 'H': ['allg', 'Hände/ Licht'], 'J': ['fz', 'Kurz&shy;schluss'], 'K': ['allg', 'Koffer&shy;raum'], 'L': ['fz', 'Ab&shy;schließen'],
+  'Y': ['fz', 'Tempo&shy;mat'], 'X': ['allg', 'Ab&shy;brechen'], 'B': ['fz', 'Gurt/ Zeigen'], 'N': ['kom', 'Sprechen'], 'M': ['allg', 'Handy'],
+  'Strg': ['allg', 'Ducken'], 'Alt': ['allg', 'Inter&shy;agieren'],
+  'Pos1': ['allg', 'Tor'], 'Bild↑': ['kom', 'Funk&shy;gerät'], 'Ende': ['dienst', 'Poller'], 'Bild↓': ['kom', 'Megafon'],
+  '↑': ['fz', 'Fenster'], '←': ['fz', 'Blin&shy;ker'], '↓': ['fz', 'Warn&shy;blinker'], '→': ['fz', 'Blin&shy;ker'],
+  'N1': ['dienst', 'Flut&shy;licht'], 'N2': ['dienst', 'Such&shy;licht'], 'N3': ['dienst', 'Seitenl.'], 'N4': ['dienst', 'Radar'], 'N5': ['dienst', 'Scanner'], 'N6': ['dienst', 'Messung'],
+  'N8': ['dienst', 'Abfrage'], 'N9': ['dienst', 'Kon&shy;trolle'],
+};
+const FARBE = { allg: '#ff7a45', fz: '#4c9dff', kom: '#3ed17a', dienst: '#ff5a6a' };
+function taste(id, w = 1, anzeige) {
+  if (id === '_') return `<div class="t luecke" style="--w:${w}"></div>`;
+  const b = BELEGT[id];
+  const lbl = anzeige || id.replace(/^N(\d)$/, '$1');
+  if (!b) return `<div class="t" style="--w:${w}"><span class="lbl">${lbl}</span></div>`;
+  return `<div class="t an" style="--w:${w};background:${FARBE[b[0]]}"><span class="lbl">${lbl}</span><span class="zw">${b[1]}</span></div>`;
+}
+const R = (...k) => `<div class="reihe">${k.join('')}</div>`;
+function tastatur() {
+  const haupt = `<div class="block">
+    <div class="reihe f">${taste('Esc')}${taste('_', .6)}${['F1','F2','F3','F4'].map((x) => taste(x)).join('')}${taste('_', .5)}${['F5','F6','F7','F8'].map((x) => taste(x)).join('')}${taste('_', .5)}${['F9','F10','F11','F12'].map((x) => taste(x)).join('')}</div>
+    ${R(taste('^'), ...'1234567890'.split('').map((x) => taste(x)), taste('ß'), taste('´'), taste('⟵', 2))}
+    ${R(taste('Tab', 1.5), ...'QWERTZUIOP'.split('').map((x) => taste(x)), taste('Ü'), taste('+'), taste('Enter', 1.5))}
+    ${R(taste('Caps', 1.75, 'Feststell'), ...'ASDFGHJKL'.split('').map((x) => taste(x)), taste('Ö'), taste('Ä'), taste('#'), taste('_', 1.25))}
+    ${R(taste('Shift', 1.25), taste('<'), ...'YXCVBNM'.split('').map((x) => taste(x)), taste(','), taste('.'), taste('-'), taste('Shift ', 2.75, 'Shift'))}
+    ${R(taste('Strg', 1.25), taste('Win', 1.25), taste('Alt', 1.25), taste('Leertaste', 6.25), taste('AltGr', 1.25), taste('Win ', 1.25, 'Win'), taste('Menü', 1.25), taste('Strg ', 1.25, 'Strg'))}
+  </div>`;
+  const mitte = `<div class="block">
+    <div class="reihe f">${taste('Druck')}${taste('Rollen')}${taste('Pause')}</div>
+    ${R(taste('Einfg'), taste('Pos1'), taste('Bild↑'))}
+    ${R(taste('Entf'), taste('Ende'), taste('Bild↓'))}
+    ${R(taste('_'))}${R(taste('_'), taste('↑'), taste('_'))}${R(taste('←'), taste('↓'), taste('→'))}
+  </div>`;
+  const num = `<div class="block">
+    <div class="reihe f">${taste('_')}</div>
+    ${R(taste('Num'), taste('/'), taste('*'), taste('- '))}
+    ${R(taste('N7'), taste('N8'), taste('N9'), taste('+ '))}
+    ${R(taste('N4'), taste('N5'), taste('N6'), taste('_'))}
+    ${R(taste('N1'), taste('N2'), taste('N3'), taste('Ent'))}
+    ${R(taste('N0', 2, '0'), taste(', '), taste('_'))}
+  </div>`;
+  return `<div class="tastatur">${haupt}${mitte}${num}</div>`;
+}
+const bild1 = `<section class="bild" id="b1">${kopf('Tastenbelegung', 'Alle Standardtasten auf einen Blick', '1 / 5')}${tastatur()}
+  <div class="leg"><span><i style="background:${FARBE.allg}"></i>Allgemein</span><span><i style="background:${FARBE.fz}"></i>Fahrzeug</span><span><i style="background:${FARBE.kom}"></i>Sprechen &amp; Funk</span><span><i style="background:${FARBE.dienst}"></i>Im Dienst (Polizei, Rettung, Werkstatt, Firma)</span></div>
+  <div class="hinweise">
+    <div class="hinweis"><b>Doppelt belegt – je nach Lage</b>G: Motor (am Steuer) · Notruf (bewusstlos)<br>H: Hände hoch · Licht (im Auto)<br>B: Zeigen · Gurt (im Auto)</div>
+    <div class="hinweis"><b>Die zwei wichtigsten</b>Linke Alt-Taste halten: mit Personen, Fahrzeugen und Dingen interagieren.<br>E: an Markierungen und NPCs benutzen.</div>
+    <div class="hinweis"><b>Schon mal selbst belegt?</b>FiveM merkt sich eigene Belegungen. Weicht etwas ab, unter Tastenbelegung → FiveM nachsehen.</div>
+  </div>${fuss}</section>`;
+
+// ---------------------------------------------------------------- Bild 2: Allgemein
+const bild2 = `<section class="bild" id="b2">${kopf('Allgemein', 'Zu Fuß, Inventar, Menüs und Bewegung', '2 / 5')}<div class="raster">
+  ${karte('Inventar &amp; Körper', 'kiste', 'allg', [
+    [kap('F2'), 'Inventar mit Körper', 'Kleidung anklicken = ausziehen · Medizin auf eine Körperzone ziehen = behandeln'],
+    [kap('F3'), 'Körper-Ansicht', 'Werte und Verletzungen im Detail'],
+    [kap('K'), 'Zweites Inventar', 'Kofferraum (am Heck) · Handschuhfach · Kisten'],
+    [kap('Tab'), 'Hotbar einblenden', ''],
+    [kap('1 – 5'), 'Hotbar-Platz benutzen', ''],
+    [kap('R'), 'Nachladen', ''],
+  ])}
+  ${karte('Interaktion', 'hand', 'allg', [
+    [halten('Alt'), 'Interagieren', 'linke Alt-Taste: Personen, Fahrzeuge, NPCs, Schalter, Möbel'],
+    [kap('E'), 'Benutzen', 'Markierungen und NPCs: Läden, Bank, Ämter, Aufzug, Sitzplätze'],
+    [kap('Z'), 'Radialmenü', 'Kleidung, Emotes · im Auto: Fahrzeug · Taxi, Pannenhilfe'],
+    [kap('X'), 'Abbrechen', 'laufende Aktion oder Emote'],
+  ])}
+  ${karte('Handy &amp; Tablet', 'handy', 'allg', [
+    [kap('M'), 'Handy iFruit 18', 'Anrufe, Nachrichten, Apps · Enter wählt, Esc schließt'],
+    [kap('F6'), 'Spieler-Tablet', 'Charakter, Rechnungen, Jobs &amp; Karriere, Support'],
+    [kap('I'), 'HUD-Einstellungen', ''],
+  ])}
+  ${karte('Bewegung &amp; Emotes', 'person', 'allg', [
+    [kap('F5'), 'Emote-Menü', 'oder /e name'],
+    [kap('Strg'), 'Ducken / Schleichen', ''],
+    [kap('H'), 'Hände hoch', 'im Auto: Licht'],
+    [kap('B'), 'Zeigen', 'im Auto: Gurt'],
+    [kap('U'), 'Hinfallen', ''],
+    [kap('Shift') + plus + kap('E'), 'Umrennen', 'beim Sprinten auf eine Person'],
+  ])}
+  </div>
+  <div class="raster" style="margin-top:24px">
+  ${karte('Notfall', 'notfall', 'allg', [
+    [kap('G'), 'Notruf an den Rettungsdienst', 'nur wenn du bewusstlos bist'],
+  ])}
+  ${karte('Zuhause', 'schluessel', 'allg', [
+    [kap('Pos1'), 'Grundstückstor', 'Fernbedienung, 25 m, auch im Fahrzeug'],
+  ])}
+  </div>${fuss}</section>`;
+
+// ---------------------------------------------------------------- Bild 3: Fahrzeug + Sprechen
+const bild3 = `<section class="bild" id="b3">${kopf('Fahrzeug, Sprechen &amp; Funk', 'Fahren wie im echten Leben – der Motor startet nie von selbst', '3 / 5')}<div class="raster">
+  ${karte('Fahrzeug', 'auto', 'fz', [
+    [kap('F'), 'Ein- / Aussteigen', ''],
+    [kap('L'), 'Auf- / Abschließen', 'Schlüssel nötig'],
+    [kap('G'), 'Motor an / aus', 'läuft beim Aussteigen weiter und verbraucht Sprit'],
+    [kap('H'), 'Licht', 'aus → Abblendlicht → Fernlicht · leert bei Motor aus die Batterie'],
+    [kap('B'), 'Anschnallen', 'ohne Gurt fliegst du bei Unfällen raus'],
+    [kap('←') + kap('→'), 'Blinker links / rechts', 'nochmal = aus'],
+    [kap('↓') + oder + kap('↑'), 'Warnblinker · eigenes Fenster', ''],
+    [kap('Y') + oder + kap('O'), 'Tempomat · Sitz wechseln', ''],
+    [kap('J'), 'Kurzschließen', 'am Steuer, ohne Schlüssel'],
+  ])}
+  <div style="display:flex;flex-direction:column;gap:24px">
+  ${karte('Am und im Fahrzeug', 'schluessel', 'fz', [
+    [kap('Z'), 'Radialmenü → Fahrzeug', 'jede Tür, Motorhaube, Kofferraum, Fenster, Innenlicht'],
+    [kap('K'), 'Kofferraum / Handschuhfach', 'am Heck bzw. im Auto'],
+    [halten('Alt'), 'Außen am Fahrzeug', 'Türen öffnen, Tankklappe, Reifen, Öl, Starthilfe, Waschen'],
+  ])}
+  ${karte('Sprechen &amp; Funk', 'mikro', 'kom', [
+    [halten('N'), 'Sprechen', ''],
+    [kap('^'), 'Lautstärke', 'Flüstern 1,5 m · Normal 3 m · Rufen 6 m'],
+    [halten('Feststell'), 'Über Funk sprechen', ''],
+    [kap('Bild↑'), 'Funkgerät öffnen', 'Kanal, Lautstärke, Notruftaste'],
+    [halten('Bild↓'), 'Megafon / Bühnen-Mikro', 'im Einsatzfahrzeug bzw. am Mikrofon'],
+  ])}
+  </div></div>${fuss}</section>`;
+
+// ---------------------------------------------------------------- Bild 4: Dienst
+const bild4 = `<section class="bild" id="b4">${kopf('Im Dienst', 'Polizei, Rettungsdienst, Werkstatt und Firmen', '4 / 5')}<div class="raster">
+  ${karte('Polizei', 'schild', 'dienst', [
+    [kap('F7'), 'Polizei-Computer (MDT)', 'im Streifenwagen oder am Laptop im Revier'],
+    [kap('F9'), 'Notfallknopf', ''],
+    [kap('Q') + oder + kap('R'), 'Blaulicht · Sirenenton', 'Fahrer im Einsatzfahrzeug'],
+    [halten('E'), 'Presslufthorn', ''],
+    [kap('Num 1', 'klein') + kap('2', 'klein') + kap('3', 'klein'), 'Flutlicht · Suchscheinwerfer · Seitenlicht', ''],
+    [kap('Num 4', 'klein') + kap('6', 'klein'), 'Radar an · Messung festhalten', ''],
+    [kap('Num 5', 'klein') + kap('8', 'klein') + kap('9', 'klein'), 'Scanner · Kennzeichen abfragen · Kontrolle', 'ohne Nummernblock: Z → Streife'],
+    [kap('Ende'), 'Poller hoch / runter', 'nur Berechtigte im Dienst'],
+  ])}
+  <div style="display:flex;flex-direction:column;gap:24px">
+  ${karte('Rettungsdienst', 'kreuz', 'dienst', [
+    [kap('F4'), 'Dienst-Tablet', 'Einsätze, Patienten, Fuhrpark'],
+    [halten('Alt'), 'An der Person', 'Untersuchen, Behandeln, Tragen, Wiederbeleben'],
+    [kap('G'), 'Tragen: absetzen', 'Trage per Alt-Taste am RTW'],
+  ])}
+  ${karte('Werkstatt', 'werkzeug', 'dienst', [
+    [kap('F4'), 'Werkstatt-Tablet', 'Diagnose, Aufträge, Teile, Rechnung'],
+    [kap('E'), 'Stempeluhr · Spind · Lager', ''],
+    [halten('Alt'), 'Am Fahrzeug', 'Diagnosegerät, Abschleppen'],
+  ])}
+  ${karte('Firma', 'gebaeude', 'dienst', [
+    [kap('E'), 'Büro-PC · Tresen · Arbeitsplatz', 'Verwalten · Kassieren · Herstellen'],
+    [kap('F4'), 'Firmen-Tablet', 'unterwegs: Aufträge, Kasse, Dienst'],
+  ])}
+  </div></div>${fuss}</section>`;
+
+// ---------------------------------------------------------------- Bild 5: Befehle
+const B = (b, w, s) => [`<span class="befehl">${b}</span>`, w, s];
+const bild5 = `<section class="bild" id="b5">${kopf('Chat-Befehle', 'Mit T den Chat öffnen und eintippen', '5 / 5')}<div class="raster">
+  ${karte('Unterwegs', 'chat', 'allg', [
+    B('/taxi', 'Taxi rufen', 'an der Straße winken · nochmal = stornieren'),
+    B('/pannenhilfe', 'Mechaniker rufen', 'sonst kommt der Pannendienst'),
+    B('/plz 12345', 'Wegpunkt zur Postleitzahl', ''),
+    B('/adresse', 'Wo bin ich?', 'Straße, Hausnummer, PLZ'),
+    B('/funk', 'Funkgerät öffnen', ''),
+    B('/e name', 'Emote abspielen', ''),
+  ])}
+  ${karte('Geld &amp; Arbeit', 'stern', 'allg', [
+    B('/rechnungen', 'Offene Rechnungen', 'bezahlen'),
+    B('/karriere', 'Stellenmarkt &amp; Laufbahn', 'Bewerbungen, Prüfungen'),
+    B('/firma', 'Firmen-Oberfläche', 'für Inhaber und Personal'),
+    B('/bewerten', 'Firma bewerten', 'nach Einkauf, Besuch oder Rechnung'),
+    B('/anteile', 'Depot', 'Anteile an Firmen'),
+    B('/koerper', 'Körper-Ansicht', 'wie F3'),
+  ])}
+  </div>
+  <div class="raster" style="margin-top:24px">
+  ${karte('Zuhause', 'schluessel', 'allg', [
+    B('/einrichten', 'Einrichtungsmodus', 'Möbel in der eigenen Wohnung und im Garten'),
+  ])}
+  ${karte('Hilfe', 'handy', 'allg', [
+    [kap('F6'), 'Tablet → Support', 'Frage oder Problem ans Team schicken'],
+  ])}
+  </div>${fuss}</section>`;
+
+document.body.innerHTML = bild1 + bild2 + bild3 + bild4 + bild5;
+</script>
+</body></html>
