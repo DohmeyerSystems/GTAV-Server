@@ -189,7 +189,10 @@ function normalizeDash(d) {
     d.dispatches = asArray(d.dispatches);
     d.warrants = asArray(d.warrants);
     d.penalCode = asArray(d.penalCode);
-    d.statusList = Object.entries(d.statuses || {}).map(([k, v]) => ({ n: Number(k), label: v })).sort((a, b) => a.n - b.n);
+    // Lua schickt die Funkstatus 1–6 als JSON-Liste (Index 0 = Status 1) – sonst wäre jeder Knopf um eins verschoben
+    d.statusList = Array.isArray(d.statuses)
+        ? d.statuses.map((label, i) => ({ n: i + 1, label })).filter((s) => s.label)
+        : Object.entries(d.statuses || {}).map(([k, v]) => ({ n: Number(k), label: v })).sort((a, b) => a.n - b.n);
     return d;
 }
 
