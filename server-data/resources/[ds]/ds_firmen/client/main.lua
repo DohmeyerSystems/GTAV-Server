@@ -251,6 +251,7 @@ RegisterNetEvent('ds_firmen:client:standort', function(s)
     if GetInvokingResource() then return end
     standorte[s.id] = s
     punkteSetzen(s)
+    FirmaToreAktualisieren(s.id, s.tore)
 end)
 
 RegisterNetEvent('ds_firmen:client:standortWeg', function(id)
@@ -258,6 +259,7 @@ RegisterNetEvent('ds_firmen:client:standortWeg', function(id)
     punkteEntfernen(id)
     if blips[id] then RemoveBlip(blips[id]) blips[id] = nil end
     standorte[id] = nil
+    FirmaToreAktualisieren(id, nil)
 end)
 
 RegisterNetEvent('ds_firmen:client:meine', function(d)
@@ -267,6 +269,7 @@ RegisterNetEvent('ds_firmen:client:meine', function(d)
 end)
 
 function FirmaMeine() return meine end
+function FirmaStandorte() return standorte end
 exports('Meine', function() return meine end)
 
 local function laden()
@@ -277,6 +280,7 @@ local function laden()
     for _, s in ipairs(d.standorte) do standorte[s.id] = s end
     meine = d.meine or { firmen = {} }
     alleSetzen()
+    for id, st in pairs(standorte) do FirmaToreAktualisieren(id, st.tore) end
 end
 
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() CreateThread(laden) end)
@@ -413,6 +417,8 @@ local function adminStandort(s, d)
         local i = lib.inputDialog('Wochenpacht', { { type = 'number', label = '$', default = s.pacht, min = 0 } })
         if i then antwort(call('adminBearbeiten', s.id, 'pacht', i[1])) end
     end }
+    options[#options + 1] = { title = ('Tore (%d)'):format(#(s.tore or {})), icon = 'warehouse', arrow = true, description = 'Rolltore und Einfahrten eintragen (vor Ort)',
+        onSelect = function() FirmaToreMenue(s.id, 'ds_firma_admin_standort') end }
     local ziel = s.punkte.theke or s.punkte.buero
     if ziel then options[#options + 1] = { title = 'Hinfahren (Wegpunkt)', icon = 'location-dot', onSelect = function() SetNewWaypoint(ziel.x, ziel.y) end } end
     if s.status == 'entwurf' then

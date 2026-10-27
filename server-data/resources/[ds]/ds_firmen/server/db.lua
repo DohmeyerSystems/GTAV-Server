@@ -639,6 +639,10 @@ local MIGRATIONEN = {
         MySQL.query.await("ALTER TABLE `ds_firmen` MODIFY `status` varchar(16) NOT NULL DEFAULT 'aktiv'")
         MySQL.update.await("UPDATE ds_firmen SET status = 'fehlgeschlagen', name_norm = NULL, standort = NULL WHERE status = 'gruendung'")
     end,
+    -- 20: Tore an Gewerbeflächen (Rolltore, Einfahrten) – eigene Spalte, weil punkte nur Koordinaten enthält
+    function()
+        spalte('ds_firmen_standorte', 'tore', 'longtext DEFAULT NULL')
+    end,
 }
 
 function DB.start()

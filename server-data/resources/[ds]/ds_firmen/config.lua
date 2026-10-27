@@ -225,3 +225,12 @@ Config.Rezepte = {
     },
 }
 Config.MaxProDurchgang = 10 -- so oft hintereinander herstellen
+
+-- Tore an Gewerbeflächen (Rolltore, Einfahrten): einrichten mit „Filialen kaufen und zurückgeben“ (standorte.verwalten)
+-- oder vom Team (/firmentore bzw. /firmenadmin); öffnen und schließen alle Mitglieder der Firma, der die Fläche gehört.
+Config.Tore = {
+    max = 6,               -- je Fläche
+    abstand = 40.0,        -- Tor höchstens so weit vom nächsten Punkt der Fläche (Theke, Lager, Büro …)
+    reichweite = 25.0,     -- Fernbedienung (auch aus dem Fahrzeug)
+    taste = 'HOME',        -- gleiche Taste wie Grundstücks- und Werkstatttor
+}

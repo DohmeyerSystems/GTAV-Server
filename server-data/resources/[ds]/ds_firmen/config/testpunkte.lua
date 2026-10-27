@@ -106,6 +106,7 @@ Config.Testpunkte = {
     { id = 'V8', abschnitt = 'V', text = '/firmenstatus → Zeile „Standorte: … freigegeben, … Entwürfe, 0 Vorlagen noch nicht importiert“; Mängel bei NPC-Läden? (nur, wenn Pflichtpunkte fehlen).' },
     { id = 'V9', abschnitt = 'V', text = '/firmentakt → Liste der Takte. /firmentakt lohn → Lohn sofort (Personal im Dienst bekommt Meldung), /firmentakt pacht, /firmentakt wartung.' },
     { id = 'V10', abschnitt = 'V', text = 'Neue Firma gründen → Rollen „Mitarbeiter/in“ mit 180 $ je 10 Min.; Kundenauftrag „Warenlieferung“ bietet rund 550–700 $.' },
+    { id = 'V11', abschnitt = 'V', text = 'Tore an Gewerbeflächen: Als Inhaber an der eigenen Fläche /firmentore → „Tor eintragen“, auf das Rolltor zielen, [E] → Tor schließt. Ein Mitarbeiter öffnet per Target und [Pos1]; ein Fremder sieht keine Option. Tor weiter als 40 m von der Fläche → abgelehnt. Nach Serverneustart ist der Zustand gleich.' },
     { id = 'W1', abschnitt = 'W', text = 'Handy → App Store → „Firmen“ laden. Branchenbuch zeigt alle Firmen mit geöffnet/geschlossen und Bewertung; Suche „caf“ filtert.' },
     { id = 'W2', abschnitt = 'W', text = 'Firma antippen → Profil mit Beschreibung, Öffnungszeiten (Profil im Büro-PC gepflegt), Ruf, „Navi hierher“ setzt den Wegpunkt.' },
     { id = 'W3', abschnitt = 'W', text = 'Büro-PC oder Tablet → Reiter „Stellen“ → „Stelle ausschreiben“ mit Rolle → erscheint im Handy unter „Jobs“ mit Lohn je Stunde.' },

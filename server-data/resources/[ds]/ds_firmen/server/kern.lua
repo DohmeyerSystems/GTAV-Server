@@ -195,7 +195,7 @@ end
 
 function F.oeffentlich(s)
     local f = F.firmaVonStandort(s)
-    return { id = s.id, name = s.name, typ = s.typ, preis = s.preis, pacht = s.pacht, punkte = s.punkte, shop = s.shop, status = s.status or 'bereit',
+    return { id = s.id, name = s.name, typ = s.typ, preis = s.preis, pacht = s.pacht, punkte = s.punkte, shop = s.shop, status = s.status or 'bereit', tore = s.tore,
         firma = f and f.id or nil, firmaName = f and f.name or nil, offen = f and f.offen or false, shopTyp = f and F.shopTyp(f, s) or nil,
         filiale = f ~= nil and f.standort ~= s.id or nil }
 end
@@ -254,7 +254,7 @@ F.firmaAusZeile = firmaAusZeile
 function F.laden()
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_firmen_standorte') or {}) do
         F.standorte[r.id] = { id = r.id, name = r.name, typ = r.typ, preis = r.preis, pacht = r.pacht, punkte = F.dec(r.punkte) or {}, shop = r.shop, besitzer = r.besitzer,
-            status = r.status or 'bereit', vorlage = r.vorlage, notiz = r.notiz }
+            status = r.status or 'bereit', vorlage = r.vorlage, notiz = r.notiz, tore = F.dec(r.tore) or {} }
     end
     -- NPC-Läden als Standorte anlegen (einmalig)
     local vorhanden = {}

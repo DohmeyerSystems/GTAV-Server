@@ -21,6 +21,7 @@ shared_scripts {
 }
 
 client_scripts {
+    'client/tore.lua',
     'client/main.lua',
     'client/nui.lua',
     'client/npc.lua',
@@ -62,6 +63,7 @@ server_scripts {
     'server/wartung.lua',
     'server/inbetriebnahme.lua',
     'server/testmodus.lua',
+    'server/tore.lua',
     'server/main.lua',
 }
 
