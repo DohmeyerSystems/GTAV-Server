@@ -527,7 +527,14 @@ RegisterCommand('firmenflaeche', function()
             end
         end
     end
-    if not best then return notify('Keine eigene Fläche in der Nähe (oder dir fehlt das Recht „Filialen kaufen und zurückgeben“).', 'error') end
+    if not best then
+        -- übernommene Werkstatt (Betrieb in ds_mechaniker) statt Gewerbefläche
+        if GetResourceState('ds_mechaniker') == 'started' then
+            local ok, offen = pcall(function() return exports.ds_mechaniker:InhaberMenue() end)
+            if ok and offen then return end
+        end
+        return notify('Keine eigene Fläche oder Werkstatt in der Nähe (oder dir fehlt das Recht „Filialen kaufen und zurückgeben“ bzw. „Betriebe übernehmen“).', 'error')
+    end
     flaecheMenue(best)
 end, false)
 

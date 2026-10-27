@@ -91,6 +91,29 @@ CreateThread(function() Wait(2000) updateRadial() end)
 -- Stempeluhr, Lager, Fahrzeuge
 ---------------------------------------------------------------------------
 
+---Menüeintrag „Leistungen“ (Tuning, Abschleppen an/aus) – Stempeluhr und Inhaber-Menü
+function leistungenEintrag(w, zurueck)
+    local l = (GlobalState.ds_werkstatt_leistungen or {})[w.id] or {}
+    local function an(art) return l[art] ~= false end
+    return { title = 'Leistungen', icon = 'list-check', arrow = true,
+        description = ('Tuning: %s · Abschleppen: %s'):format(an('tuning') and 'ja' or 'nein', an('abschleppen') and 'ja' or 'nein'),
+        onSelect = function()
+            local function schalter(art, label, text)
+                return { title = ('%s: %s'):format(label, an(art) and 'angeboten' or 'nicht angeboten'), description = text,
+                    icon = an(art) and 'toggle-on' or 'toggle-off', onSelect = function()
+                        local ok, msg = lib.callback.await('ds_mechaniker:server:leistungSetzen', false, w.id, art, not an(art))
+                        wNotify(msg, ok and 'success' or 'error')
+                    end }
+            end
+            lib.registerContext({ id = 'ds_mech_leistungen', title = ('Leistungen · %s'):format(w.label), menu = zurueck, options = {
+                schalter('tuning', 'Tuning', 'Aus: kein Tuning in dieser Halle, und eure Mechaniker tunen auch unterwegs nicht.'),
+                schalter('abschleppen', 'Abschleppen', 'Aus: keine Abschlepp-Rufe an euch, kein Abschleppwagen aus dem Fuhrpark.'),
+                { title = 'Reparatur und Pannenhilfe bietet jede Werkstatt an.', icon = 'circle-info', readOnly = true },
+            } })
+            lib.showContext('ds_mech_leistungen')
+        end }
+end
+
 local function openStempeluhr(w)
     local j = job()
     local b = betreiber(w)
@@ -107,25 +130,7 @@ local function openStempeluhr(w)
             icon = 'tablet-screen-button', onSelect = function() OpenWerkstattTablet() end }
     end
     if WerkstattToreDarf(w) then
-        local l = (GlobalState.ds_werkstatt_leistungen or {})[w.id] or {}
-        local function an(art) return l[art] ~= false end
-        options[#options + 1] = { title = 'Leistungen', icon = 'list-check', arrow = true,
-            description = ('Tuning: %s · Abschleppen: %s'):format(an('tuning') and 'ja' or 'nein', an('abschleppen') and 'ja' or 'nein'),
-            onSelect = function()
-                local function schalter(art, label, text)
-                    return { title = ('%s: %s'):format(label, an(art) and 'angeboten' or 'nicht angeboten'), description = text,
-                        icon = an(art) and 'toggle-on' or 'toggle-off', onSelect = function()
-                            local ok, msg = lib.callback.await('ds_mechaniker:server:leistungSetzen', false, w.id, art, not an(art))
-                            wNotify(msg, ok and 'success' or 'error')
-                        end }
-                end
-                lib.registerContext({ id = 'ds_mech_leistungen', title = ('Leistungen · %s'):format(w.label), menu = 'ds_mech_stempeluhr', options = {
-                    schalter('tuning', 'Tuning', 'Aus: kein Tuning in dieser Halle, und eure Mechaniker tunen auch unterwegs nicht.'),
-                    schalter('abschleppen', 'Abschleppen', 'Aus: keine Abschlepp-Rufe an euch, kein Abschleppwagen aus dem Fuhrpark.'),
-                    { title = 'Reparatur und Pannenhilfe bietet jede Werkstatt an.', icon = 'circle-info', readOnly = true },
-                } })
-                lib.showContext('ds_mech_leistungen')
-            end }
+        options[#options + 1] = leistungenEintrag(w, 'ds_mech_stempeluhr')
         options[#options + 1] = { title = 'Tore einrichten', description = 'Rolltore und Einfahrten eintragen – öffnen kann dann nur das Personal dieser Werkstatt',
             icon = 'warehouse', onSelect = function() WerkstattToreMenue(w, 'ds_mech_stempeluhr') end }
     end
@@ -254,6 +259,52 @@ punktMenue = function()
     lib.showContext('ds_mech_punkte')
 end
 RegisterNetEvent('ds_mechaniker:client:punktMenue', function() punktMenue() end)
+
+---------------------------------------------------------------------------
+-- Inhaber / Werkstattleitung: eigene Werkstatt einrichten (über /firmenflaeche aus ds_firmen)
+---------------------------------------------------------------------------
+
+local function inhaberMenue(w)
+    local hier = GetEntityCoords(cache.ped)
+    local options = {
+        { title = w.label, icon = 'circle-info', readOnly = true,
+          description = 'An die neue Stelle stellen und den Punkt wählen (höchstens 30 m, in der Halle). Einstempeln an der Stempeluhr.' },
+    }
+    for _, p in ipairs(Config.Punkte) do
+        if p.key ~= 'coords' then
+            local da = p.key == 'fahrzeuge' and w.fahrzeuge.point or p.key == 'spawn' and w.fahrzeuge.spawn or w[p.key]
+            options[#options + 1] = { title = ('%s hierher'):format(p.label), icon = p.icon,
+                description = da and ('jetzt %.0f m entfernt'):format(#(hier - vec3(da.x, da.y, da.z))) or 'noch nicht gesetzt',
+                onSelect = function()
+                    local ok, msg = lib.callback.await('ds_mechaniker:server:punktSetzen', false, w.id, p.key)
+                    wNotify(msg, ok and 'success' or 'error')
+                    SetTimeout(400, function() inhaberMenue(w) end)
+                end }
+        end
+    end
+    options[#options + 1] = { title = 'Stempeluhr zeigen', icon = 'clock', description = 'Markiert die Stempeluhr 10 Sekunden lang', onSelect = function()
+        local p, bis = w.stempeluhr, GetGameTimer() + 10000
+        CreateThread(function()
+            while GetGameTimer() < bis do
+                DrawMarker(2, p.x, p.y, p.z + 0.4, 0, 0, 0, 0, 180.0, 0, 0.4, 0.4, 0.4, 255, 122, 69, 200, true, true, 2, false, nil, nil, false)
+                Wait(0)
+            end
+        end)
+    end }
+    options[#options + 1] = leistungenEintrag(w, 'ds_mech_inhaber')
+    options[#options + 1] = { title = 'Tore', icon = 'warehouse', arrow = true, description = 'Rolltore und Einfahrten', onSelect = function() WerkstattToreMenue(w, 'ds_mech_inhaber') end }
+    lib.registerContext({ id = 'ds_mech_inhaber', title = 'Werkstatt einrichten', options = options })
+    lib.showContext('ds_mech_inhaber')
+end
+
+---Für ds_firmen (/firmenflaeche): nächste eigene Werkstatt in der Nähe → Menü geöffnet (true) oder nicht gefunden (false)
+exports('InhaberMenue', function()
+    local c = GetEntityCoords(cache.ped)
+    for _, w in ipairs(Config.Aktive()) do
+        if #(c - w.coords) <= w.radius + 20.0 and WerkstattToreDarf(w) then inhaberMenue(w) return true end
+    end
+    return false
+end)
 
 ---------------------------------------------------------------------------
 -- Großhandel

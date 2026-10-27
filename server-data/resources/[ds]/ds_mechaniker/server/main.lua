@@ -710,6 +710,7 @@ do
 end
 
 local tuningZonenSenden -- (Leistungen, weiter unten)
+local darfTore          -- (Tore, weiter unten): Werkstattleitung, Betreiber-Firma oder Team
 
 local function punkteSpeichern()
     SetResourceKvp('werkstatt_punkte', json.encode(punkte))
@@ -730,10 +731,23 @@ lib.addCommand('werkstattpunkt', {
     TriggerClientEvent('ds_mechaniker:client:punktMenue', src)
 end)
 
+local INHABER_MAX = 30.0 -- Inhaber: Punkt höchstens so weit verschieben (die Halle selbst und ihren Radius legt das Team fest)
+
 lib.callback.register('ds_mechaniker:server:punktSetzen', function(src, id, key, wert)
-    if not IsPlayerAceAllowed(src, 'command.werkstattpunkt') then return false, 'Nicht erlaubt.' end
     local w = werkstattDef(id)
     if not w then return false, 'Werkstatt nicht gefunden.' end
+    local team = IsPlayerAceAllowed(src, 'command.werkstattpunkt')
+    if not team then
+        if not darfTore(src, w) then return false, 'Nicht erlaubt.' end
+        if key == 'coords' or key == 'radius' then return false, 'Halle und Radius legt das Team fest.' end
+        if not Config.Bereit(w) then return false, 'Die Werkstatt ist noch nicht eingerichtet.' end
+        local ped = GetPlayerPed(src)
+        local veh = GetVehiclePedIsIn(ped, false)
+        local c = GetEntityCoords((key == 'spawn' or (key == 'tuning' and veh ~= 0)) and veh ~= 0 and veh or ped)
+        local alt = key == 'fahrzeuge' and w.fahrzeuge.point or key == 'spawn' and w.fahrzeuge.spawn or w[key]
+        if alt and #(vec3(alt.x, alt.y, alt.z) - c) > INHABER_MAX then return false, ('Höchstens %.0f m vom bisherigen Punkt.'):format(INHABER_MAX) end
+        if #(c - w.coords) > w.radius + 15.0 then return false, 'Der Punkt muss in der Werkstatt liegen.' end
+    end
     punkte[w.id] = punkte[w.id] or {}
     if key == 'radius' then
         local r = tonumber(wert)
@@ -781,7 +795,7 @@ local function toreSpeichern()
 end
 
 ---Tore einrichten: Team, Werkstattleitung der Stadt (Staatswerkstatt) oder Betreiber-Firma mit „Betriebe übernehmen“
-local function darfTore(src, w)
+darfTore = function(src, w)
     if not w then return false end
     if IsPlayerAceAllowed(src, 'command.werkstattpunkt') then return true end
     if Betreiber.von(w) then
