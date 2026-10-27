@@ -229,17 +229,26 @@ end)
 -- Tasten und Radialmenü
 ---------------------------------------------------------------------------
 
-lib.addKeybind({ name = 'ds_streife_scanner', description = 'Streife: Kennzeichen-Scanner an/aus', defaultKey = Config.Tasten.scanner, onPressed = scannerUmschalten })
--- außerhalb eines Einsatzfahrzeugs still bleiben (Numpad-Tasten sind dort frei), im Einsatzfahrzeug den Grund nennen
+-- Die Tasten wirken nur im Einsatzfahrzeug – außerhalb bleiben sie still (Numpad ist dort frei).
+-- Im Einsatzfahrzeug nennt die Funktion selbst den Grund, falls etwas fehlt (Sitz, Dienst).
+function StreifeImEinsatzfahrzeug()
+    local veh = cache.vehicle
+    return veh ~= nil and veh ~= false and Config.Fahrzeugklassen[GetVehicleClass(veh)] == true
+end
+
 local function dienstOderHinweis()
     if imDienst() then return true end
-    local veh = cache.vehicle
-    if veh and Config.Fahrzeugklassen[GetVehicleClass(veh)] then notify(StreifeGrund() or 'Nur für Polizei im Dienst.', 'error') end
+    notify(StreifeGrund() or 'Nur für Polizei im Dienst.', 'error')
     return false
 end
 
-lib.addKeybind({ name = 'ds_streife_abfrage', description = 'Streife: Kennzeichen im MDT abfragen', defaultKey = Config.Tasten.abfrage, onPressed = function() if dienstOderHinweis() then abfragen() end end })
-lib.addKeybind({ name = 'ds_streife_kontrolle', description = 'Streife: Verkehrskontrolle starten/beenden', defaultKey = Config.Tasten.kontrolle, onPressed = function() if dienstOderHinweis() then CreateThread(kontrolleTaste) end end })
+lib.addKeybind({ name = 'ds_streife_scanner', description = 'Streife: Kennzeichen-Scanner an/aus', defaultKey = Config.Tasten.scanner,
+    onPressed = function() if StreifeImEinsatzfahrzeug() then scannerUmschalten() end end })
+lib.addKeybind({ name = 'ds_streife_abfrage', description = 'Streife: Kennzeichen im MDT abfragen', defaultKey = Config.Tasten.abfrage,
+    onPressed = function() if StreifeImEinsatzfahrzeug() and dienstOderHinweis() then abfragen() end end })
+-- eine laufende Kontrolle lässt sich auch zu Fuß beenden
+lib.addKeybind({ name = 'ds_streife_kontrolle', description = 'Streife: Verkehrskontrolle starten/beenden', defaultKey = Config.Tasten.kontrolle,
+    onPressed = function() if (StreifeImEinsatzfahrzeug() or kontrolle ~= nil) and dienstOderHinweis() then CreateThread(kontrolleTaste) end end })
 
 local radialDa = false
 local function radial()

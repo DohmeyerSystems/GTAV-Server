@@ -79,8 +79,10 @@ local function festhalten()
     notify(('Messung festgehalten: %s – %d km/h (%s).'):format(s.plate, s.ziel, sperre.seite), 'success')
 end
 
-lib.addKeybind({ name = 'ds_streife_radar', description = 'Streife: Radar an/aus', defaultKey = R.tasten.an, onPressed = umschalten })
-lib.addKeybind({ name = 'ds_streife_radar_fest', description = 'Streife: Radar-Messung festhalten/lösen', defaultKey = R.tasten.festhalten, onPressed = festhalten })
+lib.addKeybind({ name = 'ds_streife_radar', description = 'Streife: Radar an/aus', defaultKey = R.tasten.an,
+    onPressed = function() if StreifeImEinsatzfahrzeug() then umschalten() end end })
+lib.addKeybind({ name = 'ds_streife_radar_fest', description = 'Streife: Radar-Messung festhalten/lösen', defaultKey = R.tasten.festhalten,
+    onPressed = function() if StreifeImEinsatzfahrzeug() then festhalten() end end })
 
 function StreifeRadar(aktion) if aktion == 'fest' then festhalten() else umschalten() end end
 
