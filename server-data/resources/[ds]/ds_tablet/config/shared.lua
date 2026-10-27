@@ -20,14 +20,15 @@ Config.Report = {
     staffAce = 'ds.support',
 }
 
--- Übersicht im Tab "Einstellungen" (nur Anzeige)
+-- Übersicht im Tab "Einstellungen" (nur Anzeige). Tasten wie auf der deutschen Tastatur beschriftet:
+-- FiveM speichert nach US-Position, dort sind Y und Z vertauscht (Radialmenü „z“ = Taste Y, Tempomat „Y“ = Taste Z).
 Config.Keybinds = {
     { key = 'F6', label = 'Spieler-Tablet' },
     { key = 'F2', label = 'Inventar' },
     { key = 'K', label = 'Kofferraum (am Heck) / Handschuhfach (im Auto)' },
     { key = 'TAB', label = 'Hotbar einblenden (1–5 benutzen)' },
     { key = 'L-ALT', label = 'Interagieren (ox_target) – Personen, Türen, Kofferraum' },
-    { key = 'Z', label = 'Radialmenü (im Auto: Fahrzeug)' },
+    { key = 'Y', label = 'Radialmenü (im Auto: Fahrzeug)' },
     { key = 'M', label = 'Handy' },
     { key = 'N', label = 'Sprechen (Push-to-Talk)' },
     { key = 'CAPS', label = 'Über Funk sprechen' },
@@ -45,6 +46,6 @@ Config.Keybinds = {
     { key = '↓', label = 'Warnblinker' },
     { key = '↑', label = 'Eigenes Fenster hoch/runter' },
     { key = 'O', label = 'Sitz wechseln' },
-    { key = 'Y', label = 'Tempomat' },
+    { key = 'Z', label = 'Tempomat' },
     { key = '/taxi', label = 'NPC-Taxi rufen (E = Fahrt überspringen)' },
 }

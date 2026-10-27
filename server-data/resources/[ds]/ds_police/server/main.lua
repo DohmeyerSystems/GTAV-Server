@@ -380,7 +380,7 @@ lib.callback.register('ds_police:server:returnVehicle', function(src, stationInd
     if #(GetEntityCoords(vehicle) - station.garage.menu.xyz) > 30.0 then return false end
     -- ds_streife: Waffen aus der Halterung müssen zurück ins Fahrzeug
     local fehlt = GetResourceState('ds_streife') == 'started' and exports.ds_streife:HalterungFehlt(vehicle) or nil
-    if fehlt then return false, ('Die %s fehlt noch in der Halterung – erst zurücklegen (im Fahrzeug: Z → Streife → Waffenhalterung).'):format(fehlt) end
+    if fehlt then return false, ('Die %s fehlt noch in der Halterung – erst zurücklegen (im Fahrzeug: Y → Streife → Waffenhalterung).'):format(fehlt) end
     DeleteEntity(vehicle)
     dutyVehicles[src] = nil
     return true

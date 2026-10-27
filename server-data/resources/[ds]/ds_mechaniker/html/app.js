@@ -488,7 +488,7 @@ async function loadAuftraege() {
     const list = $('au-list');
     list.replaceChildren();
     const a = (r && r.liste) || [];
-    if (!a.length) list.append(el('div', 'empty', 'Keine offenen Rufe. Kunden rufen mit /pannenhilfe oder über das Radialmenü (Z).'));
+    if (!a.length) list.append(el('div', 'empty', 'Keine offenen Rufe. Kunden rufen mit /pannenhilfe oder über das Radialmenü (Y).'));
     a.forEach((x) => {
         const acts = el('div', 'acts');
         const take = el('button', 'ghost', x.mechaniker ? 'Route setzen' : 'Annehmen');

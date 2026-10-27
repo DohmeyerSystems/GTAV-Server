@@ -262,7 +262,7 @@ CreateThread(function()
 end)
 
 ---------------------------------------------------------------------------
--- Waffenhalterung (Radialmenü: Z → Streife → Waffenhalterung)
+-- Waffenhalterung (Radialmenü: Y → Streife → Waffenhalterung)
 ---------------------------------------------------------------------------
 
 function StreifeHalterung()

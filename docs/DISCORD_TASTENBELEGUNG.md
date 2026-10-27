@@ -13,7 +13,7 @@ Alle Standardtasten auf einen Blick. Bild 1 zeigt die ganze Tastatur, Bild 2–5
 **Die wichtigsten zuerst**
 > **Linke Alt-Taste halten** – mit Personen, Fahrzeugen und Dingen interagieren
 > **E** – an Markierungen und NPCs benutzen
-> **Z** – Radialmenü (Kleidung, Emotes, im Auto: Fahrzeug)
+> **Y** – Radialmenü (Kleidung, Emotes, im Auto: Fahrzeug)
 > **F2** Inventar · **M** Handy · **F6** Tablet · **F5** Emotes
 
 **Im Auto**
@@ -25,7 +25,7 @@ Alle Standardtasten auf einen Blick. Bild 1 zeigt die ganze Tastatur, Bild 2–5
 
 **Tasten ändern**
 Pause → Einstellungen → Tastenbelegung → FiveM.
-Hast du eine Taste schon mal selbst belegt, behält FiveM deine Belegung.
+Dort heißen Radialmenü und Tempomat vertauscht (Z/Y) – FiveM zählt nach US-Tastatur. Auf der deutschen Tastatur gilt: **Y** Radialmenü, **Z** Tempomat.
 
 Fragen? **F6** → Support oder hier im Discord.
 ```

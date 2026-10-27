@@ -3,7 +3,7 @@ Config = {}
 -- Einsatzfahrzeuge (Fahrzeugklasse). Scanner und Kontrolle nur hier, nur Polizei im Dienst, Fahrer oder Beifahrer.
 Config.Fahrzeugklassen = { [18] = true }
 
--- Tasten (änderbar in den FiveM-Tastenbelegungen). Zusätzlich im Radialmenü (Z) unter „Streife“.
+-- Tasten (änderbar in den FiveM-Tastenbelegungen). Zusätzlich im Radialmenü (Taste Y) unter „Streife“.
 Config.Tasten = {
     scanner = 'NUMPAD5',     -- Kennzeichen-Scanner an/aus
     abfrage = 'NUMPAD8',     -- Kennzeichen (letzter Treffer, sonst vorn) im MDT abfragen

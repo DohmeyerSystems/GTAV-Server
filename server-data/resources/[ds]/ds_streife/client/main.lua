@@ -1,5 +1,5 @@
 -- Streife (Client): Kennzeichen-Scanner vorn/hinten, Verkehrskontrolle per Knopf, Kennzeichen direkt im MDT abfragen.
--- Bedienung: Tasten (Config.Tasten) oder Radialmenü (Z) → „Streife“. Alle Prüfungen und Daten liegen auf dem Server.
+-- Bedienung: Tasten (Config.Tasten) oder Radialmenü (Taste Y) → „Streife“. Alle Prüfungen und Daten liegen auf dem Server.
 
 local an = false            -- Scanner eingeschaltet
 local vorn, hinten          -- { plate, modell, netId, res }

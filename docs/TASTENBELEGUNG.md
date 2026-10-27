@@ -1,6 +1,8 @@
 # Tastenbelegung
 
 Standardtasten des Servers. **Jeder Spieler kann sie ändern:** Pause → Einstellungen → Tastenbelegung → FiveM.
+**Deutsche Tastatur (QWERTZ):** FiveM speichert Tasten nach ihrer Position auf einer US-Tastatur, dort sind **Y und Z vertauscht**. Im Code heißt das Radialmenü deshalb „Z“, auf deutschen Tastaturen ist es die Taste **Y** – beim Tempomat umgekehrt (Code „Y“ = Taste **Z**). Diese Liste nennt die Tasten so, wie sie auf einer deutschen Tastatur beschriftet sind. Alle anderen Buchstaben sind gleich.
+
 Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM seine Belegung – Änderungen am Server-Standard greifen dann nicht automatisch.
 
 ## Allgemein
@@ -15,9 +17,9 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **R** | Nachladen | ox_inventory |
 | **Linke Alt-Taste** (halten) | Interagieren (ox_target): Personen, Fahrzeuge, NPCs, Schalter | ox_target |
 | **E** | Interaktion an Markierungen, NPCs und Objekten: Autohaus, Zulassungsstelle, Fahrschule, Bürgeramt, Waffenschein, Arbeitsamt, Mietwagen, Polizeirevier (Dienst, Umkleide, Fuhrpark, MDT), Werkstatt, Taxistand, Bushaltestelle, Geldautomat, Bank, Getränkeautomat, Hinsetzen/Aufstehen, Taxi überspringen, Aufzug (Etage wählen) … | verschiedene |
-| **Z** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
+| **Y** | Radialmenü (Kleidung, Emotes; im Auto zusätzlich „Fahrzeug“) | ox_lib |
 | **M** | Handy „iFruit 18“ öffnen/schließen (auch per Item im Inventar). Im Handy: Ziffern tippen, **Enter** wählt, **Esc** schließt | ds_handy |
-| **Ende** | Versenkbare Poller in der Nähe hoch/runter (auch im Fahrzeug, nur Berechtigte im Dienst); alternativ Radialmenü (Z) → „Poller“ | ds_poller |
+| **Ende** | Versenkbare Poller in der Nähe hoch/runter (auch im Fahrzeug, nur Berechtigte im Dienst); alternativ Radialmenü (Y) → „Poller“ | ds_poller |
 | `/poller` (Team) | Poller einrichten: Gruppen, Poller setzen oder vorhandene Karten-Poller übernehmen, Berechtigungen | ds_poller |
 | `/pdpunkt` (Team) | Revier-Punkte setzen: Dienst, Umkleide, Waffenkammer, Spinde, Asservaten, MDT, Empfang, Waffenbehörde, Fuhrpark | ds_police |
 | `/aufzug` (Team) | Aufzüge anlegen: Haltepunkt je Etage vor der Aufzugstür, Zugang je Etage (Job, Rang, Dienst) | ds_aufzug |
@@ -34,7 +36,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Bild↓** halten | Megafon (Einsatzfahrzeug, Fahrer/Beifahrer) bzw. Bühnen-Mikrofon (wenn man an einem steht) | ds_sprache |
 | **^** (links neben 1) | Sprechlautstärke umschalten: Flüstern 1,5 m / Normal 3 m / Rufen 6 m – ein Kreis am Boden zeigt kurz die Reichweite (ds_sprache). Wer schon früher gespielt hat, hat evtl. noch F11 (FiveM merkt sich die erste Belegung) | pma-voice + ds_sprache |
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
-| `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
+| `/taxi` oder **Y** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
 | `/bewerten` | Firma nach Einkauf, Restaurantbesuch oder bezahlter Rechnung mit 1–5 Sternen bewerten | ds_firmen |
 | `/anteile` | Depot: Anteile an Firmen ansehen und an Personen neben dir verkaufen | ds_firmen |
@@ -46,7 +48,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Linke Alt-Taste** am Fahrzeug → Fahrzeug waschen | Mit Autoshampoo (24/7) rund ums Auto waschen | ds_mechaniker |
 | **Linke Alt-Taste** am Platzwart (Schrottplatz) | Eigenes Fahrzeug verschrotten (Schrottprämie, wird abgemeldet) | ds_mechaniker |
 | **Linke Alt-Taste** am Fahrzeug → Tankklappe ansehen | Zeigt, welcher Kraftstoff rein darf (Benzin/Diesel/Strom) und die Tankgröße | ds_tankstelle |
-| `/pannenhilfe` oder **Z** → Pannenhilfe rufen | Mechaniker rufen (Panne/Abschleppen); ist keiner im Dienst, kommt der NPC-Pannendienst | ds_mechaniker |
+| `/pannenhilfe` oder **Y** → Pannenhilfe rufen | Mechaniker rufen (Panne/Abschleppen); ist keiner im Dienst, kommt der NPC-Pannendienst | ds_mechaniker |
 | Item **Pannen-Notfallset** benutzen | Notreparatur am Fahrzeug (fahrbereit bis zur Werkstatt), gibt es im 24/7 | ds_mechaniker |
 | **E** in einer LS-Customs-Halle (am Steuer) | Werkstatt-Notdienst (NPC), nur wenn kein Mechaniker im Dienst | ds_mechaniker |
 
@@ -76,8 +78,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **↓** | Warnblinker | ds_fahrzeug |
 | **↑** | Eigenes Fenster hoch/runter | ds_fahrzeug |
 | **O** | Sitz wechseln | qbx_noshuff |
-| **Y** | Tempomat | qbx_cruise |
-| **Z** → Fahrzeug | Motor, jede Tür, Motorhaube, Kofferraum, Fenster, Sitzplatz, Blinker, Innenlicht, Gurt | ds_fahrzeug |
+| **Z** | Tempomat | qbx_cruise |
+| **Y** → Fahrzeug | Motor, jede Tür, Motorhaube, Kofferraum, Fenster, Sitzplatz, Blinker, Innenlicht, Gurt | ds_fahrzeug |
 | **K** | Im Auto: Handschuhfach. Am Heck: Kofferraum-Inventar | ox_inventory |
 | **Linke Alt-Taste** außen | Tür/Motorhaube/Kofferraum öffnen (aufgeschlossen) · Aufbrechen (abgeschlossen, mit Dietrich) | ds_fahrzeug / ds_vehiclekeys |
 
@@ -89,7 +91,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Num 5** | Streife: Kennzeichen-Scanner an/aus (Streifenwagen, Fahrer/Beifahrer, im Dienst) | ds_streife |
 | **Num 8** | Streife: Kennzeichen im MDT abfragen (letzter Treffer, sonst Fahrzeug vorn) | ds_streife |
 | **Num 9** | Streife: Verkehrskontrolle starten (Fahrzeug vor dir) / beenden (Ergebnis + Notiz) | ds_streife |
-| **Z** im Streifenwagen | Radialmenü → „Streife“: Scanner, Kennzeichen abfragen, Verkehrskontrolle (für Laptops ohne Nummernblock), Waffenhalterung, Radar, Licht | ds_streife |
+| **Y** im Streifenwagen | Radialmenü → „Streife“: Scanner, Kennzeichen abfragen, Verkehrskontrolle (für Laptops ohne Nummernblock), Waffenhalterung, Radar, Licht | ds_streife |
 | **Q** (Fahrer, Einsatzfahrzeug) | Blaulicht an/aus (ersetzt dort das Radiorad) | ds_streife |
 | **R** (Fahrer, Einsatzfahrzeug) | Sirenenton: aus → Wail → Yelp → Priority → aus (nur mit Blaulicht) | ds_streife |
 | **E** halten (Fahrer, Einsatzfahrzeug) | Presslufthorn (ersetzt dort die normale Hupe, die sonst die GTA-Sirene schaltet) | ds_streife |
@@ -117,7 +119,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Linke Alt-Taste** am Großhändler (Hafen) | Teile sofort kaufen · Bestellung abholen | ds_mechaniker |
 | **E** an der Markierung (Arbeitsschritte) | Nächsten Arbeitsschritt ausführen; **X** bricht die Arbeit ab | ds_mechaniker |
 | **1–5** / Klick · **Leertaste** halten · **Enter** | Minispiele: Radmuttern über Kreuz · Öl/Kühlmittel einfüllen · Messstab prüfen | ds_mechaniker |
-| **Z** → Werkstatt-Aufträge | Öffnet das Tablet bei den Aufträgen | ds_mechaniker |
+| **Y** → Werkstatt-Aufträge | Öffnet das Tablet bei den Aufträgen | ds_mechaniker |
 | Tablet → Diagnose → **Probefahrt** | 1 km fahren + Bremstest aus über 50 km/h, danach Protokoll mit Bremsweg und Befunden | ds_mechaniker |
 | **Linke Alt-Taste** am Fahrzeug auf dem Schrottplatz → Gebrauchtteile ausbauen | Teile aus Wracks ausbauen (Gebrauchtteil mit Zustand) | ds_mechaniker |
 | Tablet → Aufträge → **+ Auftrag anlegen** | Werkstatt-Auftrag für Kunden in der Halle, am Telefon oder das eigene Auto (Kunde, Kennzeichen, Arbeiten, Termin); Status Offen → In Arbeit → Fertig (Kunde wird benachrichtigt) → Abgeschlossen | ds_mechaniker |
@@ -172,7 +174,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **Leertaste** · **G** · **Tab** · **Enter** · **Rücktaste** | Maus folgen an/aus · auf den Boden · Zahlen-Editor X/Y/Z · speichern · abbrechen | ds_immobilien |
 | **E** am Bild | Bild-Link ändern, verschieben, abnehmen | ds_immobilien |
 | **Linke Alt-Taste** an einem Möbelstück | Lager öffnen, Umziehen (Kleiderschrank), Verschieben, Einlagern | ds_immobilien |
-| **Z** → „Immobilien“ / `/immo` | Makler im Dienst: Objekt anlegen, Objekte verwalten | ds_immobilien |
+| **Y** → „Immobilien“ / `/immo` | Makler im Dienst: Objekt anlegen, Objekte verwalten | ds_immobilien |
 | `/immo_ausgang` | Admin: Ein-/Ausgang eines Innenraums setzen | ds_immobilien |
 | `/ausstattung` | Makler/Admin: im Innenraum Kleiderschrank, Schrank oder Kühlschrank auf vorhandene Möbel setzen (gilt für alle Objekte dieses Innenraums) | ds_immobilien |
 | `/moebelhaus` | Admin: Möbelhaus-Verkäufer an die eigene Position stellen | ds_immobilien |

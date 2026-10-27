@@ -95,9 +95,9 @@ function karte(titel, icon, farbe, zeilen) {
 const BELEGT = {
   'F2': ['allg', 'Inventar'], 'F3': ['allg', 'Körper'], 'F4': ['dienst', 'Dienst-Tablet'], 'F5': ['allg', 'Emotes'], 'F6': ['allg', 'Tablet'], 'F7': ['dienst', 'MDT'], 'F9': ['dienst', 'Notfall'],
   '^': ['kom', 'Laut&shy;stärke'], '1': ['allg', 'Hotbar'], '2': ['allg', 'Hotbar'], '3': ['allg', 'Hotbar'], '4': ['allg', 'Hotbar'], '5': ['allg', 'Hotbar'],
-  'Tab': ['allg', 'Hotbar'], 'Q': ['dienst', 'Blau&shy;licht'], 'E': ['allg', 'Aktion'], 'R': ['allg', 'Nach&shy;laden'], 'Z': ['allg', 'Radial'], 'U': ['allg', 'Hin&shy;fallen'], 'I': ['allg', 'HUD'], 'O': ['fz', 'Sitz'],
+  'Tab': ['allg', 'Hotbar'], 'Q': ['dienst', 'Blau&shy;licht'], 'E': ['allg', 'Aktion'], 'R': ['allg', 'Nach&shy;laden'], 'Z': ['fz', 'Tempo&shy;mat'], 'U': ['allg', 'Hin&shy;fallen'], 'I': ['allg', 'HUD'], 'O': ['fz', 'Sitz'],
   'Caps': ['kom', 'Funk'], 'F': ['fz', 'Ein&shy;steigen'], 'G': ['fz', 'Motor'], 'H': ['allg', 'Hände/ Licht'], 'J': ['fz', 'Kurz&shy;schluss'], 'K': ['allg', 'Koffer&shy;raum'], 'L': ['fz', 'Ab&shy;schließen'],
-  'Y': ['fz', 'Tempo&shy;mat'], 'X': ['allg', 'Ab&shy;brechen'], 'B': ['fz', 'Gurt/ Zeigen'], 'N': ['kom', 'Sprechen'], 'M': ['allg', 'Handy'],
+  'Y': ['allg', 'Radial'], 'X': ['allg', 'Ab&shy;brechen'], 'B': ['fz', 'Gurt/ Zeigen'], 'N': ['kom', 'Sprechen'], 'M': ['allg', 'Handy'],
   'Strg': ['allg', 'Ducken'], 'Alt': ['allg', 'Inter&shy;agieren'],
   'Pos1': ['allg', 'Tor'], 'Bild↑': ['kom', 'Funk&shy;gerät'], 'Ende': ['dienst', 'Poller'], 'Bild↓': ['kom', 'Megafon'],
   '↑': ['fz', 'Fenster'], '←': ['fz', 'Blin&shy;ker'], '↓': ['fz', 'Warn&shy;blinker'], '→': ['fz', 'Blin&shy;ker'],
@@ -143,7 +143,7 @@ const bild1 = `<section class="bild" id="b1">${kopf('Tastenbelegung', 'Alle Stan
   <div class="hinweise">
     <div class="hinweis"><b>Doppelt belegt – je nach Lage</b>G: Motor (am Steuer) · Notruf (bewusstlos)<br>H: Hände hoch · Licht (im Auto)<br>B: Zeigen · Gurt (im Auto)</div>
     <div class="hinweis"><b>Die zwei wichtigsten</b>Linke Alt-Taste halten: mit Personen, Fahrzeugen und Dingen interagieren.<br>E: an Markierungen und NPCs benutzen.</div>
-    <div class="hinweis"><b>Schon mal selbst belegt?</b>FiveM merkt sich eigene Belegungen. Weicht etwas ab, unter Tastenbelegung → FiveM nachsehen.</div>
+    <div class="hinweis"><b>Deutsche Tastatur</b>Radialmenü liegt auf Y, Tempomat auf Z. In den FiveM-Einstellungen heißen sie vertauscht – FiveM zählt nach US-Tastatur.</div>
   </div>${fuss}</section>`;
 
 // ---------------------------------------------------------------- Bild 2: Allgemein
@@ -159,7 +159,7 @@ const bild2 = `<section class="bild" id="b2">${kopf('Allgemein', 'Zu Fuß, Inven
   ${karte('Interaktion', 'hand', 'allg', [
     [halten('Alt'), 'Interagieren', 'linke Alt-Taste: Personen, Fahrzeuge, NPCs, Schalter, Möbel'],
     [kap('E'), 'Benutzen', 'Markierungen und NPCs: Läden, Bank, Ämter, Aufzug, Sitzplätze'],
-    [kap('Z'), 'Radialmenü', 'Kleidung, Emotes · im Auto: Fahrzeug · Taxi, Pannenhilfe'],
+    [kap('Y'), 'Radialmenü', 'Kleidung, Emotes · im Auto: Fahrzeug · Taxi, Pannenhilfe'],
     [kap('X'), 'Abbrechen', 'laufende Aktion oder Emote'],
   ])}
   ${karte('Handy &amp; Tablet', 'handy', 'allg', [
@@ -195,12 +195,12 @@ const bild3 = `<section class="bild" id="b3">${kopf('Fahrzeug, Sprechen &amp; Fu
     [kap('B'), 'Anschnallen', 'ohne Gurt fliegst du bei Unfällen raus'],
     [kap('←') + kap('→'), 'Blinker links / rechts', 'nochmal = aus'],
     [kap('↓') + oder + kap('↑'), 'Warnblinker · eigenes Fenster', ''],
-    [kap('Y') + oder + kap('O'), 'Tempomat · Sitz wechseln', ''],
+    [kap('Z') + oder + kap('O'), 'Tempomat · Sitz wechseln', ''],
     [kap('J'), 'Kurzschließen', 'am Steuer, ohne Schlüssel'],
   ])}
   <div style="display:flex;flex-direction:column;gap:24px">
   ${karte('Am und im Fahrzeug', 'schluessel', 'fz', [
-    [kap('Z'), 'Radialmenü → Fahrzeug', 'jede Tür, Motorhaube, Kofferraum, Fenster, Innenlicht'],
+    [kap('Y'), 'Radialmenü → Fahrzeug', 'jede Tür, Motorhaube, Kofferraum, Fenster, Innenlicht'],
     [kap('K'), 'Kofferraum / Handschuhfach', 'am Heck bzw. im Auto'],
     [halten('Alt'), 'Außen am Fahrzeug', 'Türen öffnen, Tankklappe, Reifen, Öl, Starthilfe, Waschen'],
   ])}
@@ -222,7 +222,7 @@ const bild4 = `<section class="bild" id="b4">${kopf('Im Dienst', 'Polizei, Rettu
     [halten('E'), 'Presslufthorn', ''],
     [kap('Num 1', 'klein') + kap('2', 'klein') + kap('3', 'klein'), 'Flutlicht · Suchscheinwerfer · Seitenlicht', ''],
     [kap('Num 4', 'klein') + kap('6', 'klein'), 'Radar an · Messung festhalten', ''],
-    [kap('Num 5', 'klein') + kap('8', 'klein') + kap('9', 'klein'), 'Scanner · Kennzeichen abfragen · Kontrolle', 'ohne Nummernblock: Z → Streife'],
+    [kap('Num 5', 'klein') + kap('8', 'klein') + kap('9', 'klein'), 'Scanner · Kennzeichen abfragen · Kontrolle', 'ohne Nummernblock: Y → Streife'],
     [kap('Ende'), 'Poller hoch / runter', 'nur Berechtigte im Dienst'],
   ])}
   <div style="display:flex;flex-direction:column;gap:24px">

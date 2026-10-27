@@ -246,7 +246,7 @@ lib.addKeybind({
     end,
 })
 
--- Objekte nachladen und Radialmenü-Eintrag (Z) in Reichweite
+-- Objekte nachladen und Radialmenü-Eintrag (Taste Y) in Reichweite
 CreateThread(function()
     local radial = false
     while true do

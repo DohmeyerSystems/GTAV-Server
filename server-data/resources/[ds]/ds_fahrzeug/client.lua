@@ -1,4 +1,4 @@
--- Fahrzeug-Interaktion. Tasten siehe config.lua, alles zusätzlich im Radialmenü [Z] → "Fahrzeug"
+-- Fahrzeug-Interaktion. Tasten siehe config.lua, alles zusätzlich im Radialmenü [Y] → "Fahrzeug"
 -- und von außen per ox_target [L-ALT] an Türen, Motorhaube und Kofferraum.
 
 local SEAT_DOOR = { [-1] = 0, [0] = 1, [1] = 2, [2] = 3 }
@@ -266,7 +266,7 @@ lib.addKeybind({ name = 'ds_fz_licht', description = 'Fahrzeug: Licht (aus/Abble
 lib.addKeybind({ name = 'ds_fz_fenster', description = 'Fahrzeug: eigenes Fenster hoch/runter', defaultKey = Config.Keys.window, onPressed = ownWindow })
 
 ---------------------------------------------------------------------------
--- Radialmenü [Z] → Fahrzeug
+-- Radialmenü [Y] → Fahrzeug
 ---------------------------------------------------------------------------
 
 local doorItems = {}

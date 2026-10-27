@@ -182,7 +182,7 @@ Allein prüfbar: Oberfläche, Kanalwahl, Akku. Empfang, Rauschen und Sprecher-An
 Vorher: `refresh`, `ensure ds_streife`, `restart ds_mdt`, `restart ds_police`, `restart ds_vehiclekeys`. Polizei im Dienst, Streifenwagen aus dem Fuhrpark.
 
 - [ ] **M1** F7 zu Fuß draußen → Meldung „gibt es im Streifenwagen und am Laptop im Revier“. Im Streifenwagen und am Laptop im Revier öffnet sich das MDT.
-- [ ] **M2** Num 5 (oder Z → Streife → Scanner) → Panel rechts. Hinter ein NPC-Auto fahren → Kennzeichen vorn mit „Kein Eintrag“, eigenes Privatauto davor parken → „Keine Auffälligkeit“.
+- [ ] **M2** Num 5 (oder Y → Streife → Scanner) → Panel rechts. Hinter ein NPC-Auto fahren → Kennzeichen vorn mit „Kein Eintrag“, eigenes Privatauto davor parken → „Keine Auffälligkeit“.
 - [ ] **M3** Im MDT eine Fahrzeug-Fahndung auf das eigene Privatauto anlegen, nach 90 s wieder ranfahren → roter Treffer, Doppelton, Meldung, Eintrag unter „Letzte Treffer“. Num 8 → MDT öffnet direkt die Fahrzeugabfrage.
 - [ ] **M4** Privatauto ohne Versicherung bzw. mit abgelaufener HU → oranger/gelber Treffer.
 - [ ] **M5** NPC-Auto kurzschließen, 10 Min. warten (Carjacking: 1 Min.), mit dem Streifenwagen dahinter → „Als gestohlen gemeldet“.
@@ -191,7 +191,7 @@ Vorher: `refresh`, `ensure ds_streife`, `restart ds_mdt`, `restart ds_police`, `
 - [ ] **M8** Fackel aufstellen → Flamme und rotes Flackerlicht (nachts testen). Einsammeln = löschen (kommt nicht zurück). Nach 15 Min. verschwindet sie von selbst.
 - [ ] **M9** Nagelband auslegen (quer zur Straße drehen) und mit einem Auto drüberfahren → Reifen platt (Reifen prüfen über ds_mechaniker zeigt „platt“).
 - [ ] **M10** Verband / Munition aus dem Kofferraum nehmen → Items im Inventar, Vorrat sinkt. „Auffüllen“ weg von der Wache → Fehlermeldung, am Fuhrpark → alles voll.
-- [ ] **M11** Im Streifenwagen Z → Streife → Waffenhalterung → Schrotflinte entnehmen (geladen, Seriennummer POL-Kennzeichen). Karabiner mit Rang 0 gesperrt. Fahrzeug im Fuhrpark zurückgeben → abgelehnt („fehlt noch in der Halterung“). Zurücklegen → Rückgabe klappt.
+- [ ] **M11** Im Streifenwagen Y → Streife → Waffenhalterung → Schrotflinte entnehmen (geladen, Seriennummer POL-Kennzeichen). Karabiner mit Rang 0 gesperrt. Fahrzeug im Fuhrpark zurückgeben → abgelehnt („fehlt noch in der Halterung“). Zurücklegen → Rückgabe klappt.
 - [ ] **M12** Im Streifenwagen (Fahrer): Q → Blaulicht ohne Ton. R mehrfach → Wail, Yelp, Priority, aus. E halten → Presslufthorn (keine normale Hupe, GTA-Sirene springt nicht an). Q aus → Ton aus. Aussteigen → Blaulicht läuft weiter.
 - [ ] **M13** Nachts: Num 1 Flutlicht nach vorn, Num 3 Seitenlicht links/rechts, Num 2 Suchscheinwerfer → Kamera drehen, Lichtkegel folgt (Fahrer und Beifahrer).
 - [ ] **M14** Num 4 → Radar oben mittig: eigene Geschwindigkeit, vorn/hinten Ziel + schnellstes. Hinter einem fahrenden NPC → Werte passen ungefähr zum eigenen Tacho. Num 6 → „Festgehalten“. Danach Num 9 (Kontrolle) beim selben Auto → Meldung und Protokoll enthalten „Radar: … km/h“.
