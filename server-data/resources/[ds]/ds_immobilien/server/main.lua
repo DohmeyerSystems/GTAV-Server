@@ -883,6 +883,7 @@ lib.callback.register('ds_immo:server:bearbeiten', function(src, id, feld, wert)
         if not g then return false, fehler end
         o.garten = g
     elseif feld == 'gartenEntfernen' then
+        if ImmoToreEntfernen then ImmoToreEntfernen(o) end -- Tore gehören zum Grundstück (ox_doorlock-Türen löschen)
         o.garten = nil
     else
         return false, 'Unbekanntes Feld.'
@@ -897,6 +898,7 @@ lib.callback.register('ds_immo:server:loeschen', function(src, id)
     local o = objekte[tonumber(id) or 0]
     if not o or not darfVerwalten(src) then return false, 'Nicht erlaubt.' end
     if o.besitzer then return false, 'Nur freie Objekte können gelöscht werden.' end
+    if ImmoToreEntfernen then ImmoToreEntfernen(o) end
     objekte[o.id] = nil
     garageRegistrieren(o)
     MySQL.query.await('DELETE FROM ds_immobilien WHERE id = ?', { o.id })

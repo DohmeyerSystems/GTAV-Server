@@ -150,7 +150,13 @@ end }
 API['standorte.liste'] = { modus = 'buero', fn = function(src, f)
     if not (F.darf(src, f, 'standorte.verwalten') or F.darf(src, f, 'lager.ansehen')) then return false, 'KEIN_RECHT' end
     local frei = F.darf(src, f, 'standorte.verwalten') and Standorte.freieFuer(f) or {}
-    return true, { eigene = flaechen(f), frei = frei, max = F.branche(f).limits.standorte or 3, rueckkauf = Config.RueckkaufStadt,
+    -- übernommene Betriebe (z. B. Werkstätten) sind auch Standorte der Firma – Rückgabe im Reiter „Betriebe“
+    local betriebe = {}
+    for _, b in ipairs(Betriebe.von(f)) do
+        local _, c = Betriebe.verfuegbar(b)
+        betriebe[#betriebe + 1] = { key = b.key, label = b.label, pacht = b.pacht, coords = c and { x = c.x, y = c.y } or nil }
+    end
+    return true, { eigene = flaechen(f), betriebe = betriebe, frei = frei, max = F.branche(f).limits.standorte or 3, rueckkauf = Config.RueckkaufStadt,
         pacht = Standorte.pacht(f), faellig = f.faellig, konto = Finanzen.kontostand(f) }
 end }
 

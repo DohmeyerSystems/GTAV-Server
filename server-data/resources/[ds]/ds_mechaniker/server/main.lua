@@ -1126,7 +1126,13 @@ end)
 lib.callback.register('ds_mechaniker:server:fahrzeugZurueck', function(src)
     local veh = firmenwagen[src]
     if not veh or not DoesEntityExist(veh) then firmenwagen[src] = nil return false, 'Du hast kein Firmenfahrzeug draußen.' end
-    if not Config.WerkstattAm(GetEntityCoords(veh), 'fahrzeuge', 25.0) then return false, 'Stell das Fahrzeug erst an einer Werkstatt ab.' end
+    -- irgendwo an/in einer Werkstatt: Ausgabe, Ausparkplatz oder in der Halle (nicht nur 25 m um den Ausgabe-Punkt)
+    local vc = GetEntityCoords(veh)
+    local an = Config.WerkstattAm(vc, 'fahrzeuge', 25.0) or Config.WerkstattIn(vc)
+    if not an then
+        for _, w in ipairs(Config.Aktive()) do if #(vc - w.fahrzeuge.spawn.xyz) <= 25.0 then an = w end end
+    end
+    if not an then return false, 'Stell das Fahrzeug erst an einer Werkstatt ab (Halle, Ausgabe oder Ausparkplatz).' end
     deleteFirmenwagen(src)
     return true, 'Fahrzeug zurückgegeben.'
 end)

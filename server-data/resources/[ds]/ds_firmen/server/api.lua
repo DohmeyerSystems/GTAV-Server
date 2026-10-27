@@ -63,6 +63,8 @@ local function sitzText(f)
         local ok, o = pcall(function() return exports.ds_immobilien:Objekt(f.sitzRef) end)
         return ok and o and (o.adresse or o.name) or 'Immobilie'
     end
+    local b = Betriebe.von(f)[1]
+    if b then return b.label end -- Sitz in der übernommenen Werkstatt
     return 'ohne Gewerbefläche (Business-Center)'
 end
 

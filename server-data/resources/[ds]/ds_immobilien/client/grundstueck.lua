@@ -1,6 +1,5 @@
--- Grundstück (Client): Grenze ziehen (Makler/Admin) und anzeigen, Tore (Türsystem, Fernbedienung), Welt-Objekte ausblenden
+-- Grundstück (Client): Grenze ziehen (Makler/Admin) und anzeigen, Tore (ox_doorlock, Fernbedienung), Welt-Objekte ausblenden
 
-local TOR_TEMPO = 2.0 -- Geschwindigkeit, mit der Tore selbst auf- und zufahren (ox_doorlock: 10 = sehr schnell)
 local G = Config.Grundstueck
 local function notify(msg, kind) lib.notify({ title = 'Grundstück', description = msg, type = kind or 'inform', duration = 7000 }) end
 
@@ -198,7 +197,7 @@ local function zielen(text, mehrfach, onWahl)
                     local model, c = GetEntityModel(ent), GetEntityCoords(ent)
                     SetEntityDrawOutline(ent, false)
                     print(('[ds_immobilien] gewähltes Objekt: Modell %d (0x%X) bei %.2f, %.2f, %.2f'):format(model, model & 0xFFFFFFFF, c.x, c.y, c.z))
-                    onWahl(ent, model, c)
+                    onWahl(ent, model, c, GetEntityHeading(ent))
                     if not mehrfach then break end
                 end
             else
@@ -219,46 +218,7 @@ end
 ---------------------------------------------------------------------------
 
 local versteckt = {} -- [immoId] = { {model, x, y, z} }
-local tore = {}      -- [immoId] = { { hash, t } }
-local nahe = {}      -- Tore im Umkreis von 60 m (werden jeden Frame durchgesetzt)
-local torZonen = {}  -- [immoId] = { zoneId }
-
-local function torHash(id, i) return joaat(('ds_immo_tor_%d_%d'):format(id, i)) end
-
----Kennung des Tors im Türsystem: vorhandene Tür des Spiels übernehmen (z. B. Einfahrtstore von NPC-Häusern,
----die das Spiel nachts selbst verriegelt), sonst eigene anlegen. eigen = von uns angelegt (beim Aufräumen entfernen)
-local function torAnmelden(id, i, t)
-    local ok, gefunden, vorhanden = pcall(DoorSystemFindExistingDoor, t.x + 0.0, t.y + 0.0, t.z + 0.0, t.model)
-    if ok and gefunden and vorhanden and vorhanden ~= 0 then return vorhanden, false end
-    local hash = torHash(id, i)
-    AddDoorToSystem(hash, t.model, t.x + 0.0, t.y + 0.0, t.z + 0.0, false, false, false)
-    return hash, true
-end
-
----Zustand durchsetzen: zu = verriegelt und geschlossen, offen = entriegelt und aufgehalten (Schiebetore fahren auf)
----Bei „umgekehrt“ (spiegelverkehrt reagierende Spiel-Tore) werden die Befehle getauscht
-local function torAnwenden(e)
-    local h = e.hash
-    if e.t.automatik then
-        -- Automatik (z. B. Rolltore): aufgeschlossen öffnet das Spiel das Tor bei Annäherung selbst
-        DoorSystemSetHoldOpen(h, false)
-        DoorSystemSetAutomaticDistance(h, e.t.zu and 0.0 or 20.0, false, false)
-        if e.t.zu then DoorSystemSetOpenRatio(h, 0.0, false, true) end
-        DoorSystemSetDoorState(h, e.t.zu and 1 or 0, false, true)
-        return
-    end
-    -- Ohne Auto-Geschwindigkeit fährt ein Tor nicht selbst, sondern lässt sich nur aufdrücken (wie bei ox_doorlock)
-    DoorSystemSetAutomaticRate(h, TOR_TEMPO, false, false)
-    if e.t.zu ~= (e.t.umgekehrt == true) then
-        DoorSystemSetHoldOpen(h, false)
-        DoorSystemSetOpenRatio(h, 0.0, false, true)
-        DoorSystemSetDoorState(h, 1, false, true)
-    else
-        DoorSystemSetDoorState(h, 0, false, true)
-        DoorSystemSetHoldOpen(h, true)
-        DoorSystemSetOpenRatio(h, 1.0, false, true)
-    end
-end
+local tore = {}      -- [immoId] = { { t } } – nur für die Fernbedienung; Tür und [E]-Bedienung macht ox_doorlock
 
 local torMenue -- forward
 
@@ -270,69 +230,9 @@ function GrundstueckAktualisieren(o)
         CreateModelHideExcludingScriptObjects(e.x, e.y, e.z, 0.75, e.model, true)
         versteckt[o.id][#versteckt[o.id] + 1] = e
     end
-    -- Tore im Türsystem des Spiels
-    for _, t in ipairs(tore[o.id] or {}) do
-        if t.eigen then
-            if IsDoorRegisteredWithSystem(t.hash) then RemoveDoorFromSystem(t.hash) end
-        else
-            -- Tür des Spiels: wieder der Spiellogik überlassen
-            DoorSystemSetHoldOpen(t.hash, false)
-            DoorSystemSetDoorState(t.hash, 0, false, true)
-        end
-    end
-    for _, z in ipairs(torZonen[o.id] or {}) do exports.ox_target:removeZone(z) end
-    tore[o.id], torZonen[o.id] = {}, {}
-    nahe = {} -- alte Einträge (alter Zustand) nicht weiter durchsetzen; die Schleife baut die Liste neu
-    for i, t in ipairs(o.tore or {}) do
-        local hash, eigen = torAnmelden(o.id, i, t)
-        local e = { hash = hash, t = t, eigen = eigen }
-        torAnwenden(e)
-        tore[o.id][#tore[o.id] + 1] = e
-        if #(GetEntityCoords(cache.ped) - vec3(t.x, t.y, t.z)) < 60.0 then nahe[#nahe + 1] = e end
-        torZonen[o.id][#torZonen[o.id] + 1] = exports.ox_target:addSphereZone({ coords = vec3(t.x, t.y, t.z), radius = 1.6, options = { {
-            name = ('ds_immo_tor_%d_%d'):format(o.id, i), icon = t.zu and 'fa-solid fa-lock-open' or 'fa-solid fa-lock', distance = 3.0,
-            label = t.zu and 'Tor öffnen (aufschließen)' or 'Tor schließen und abschließen',
-            canInteract = function() return ImmoRolle(o.id) ~= nil end,
-            onSelect = function()
-                local ok, msg = lib.callback.await('ds_immo:server:torSchalten', false, o.id, i)
-                if msg then notify(msg, ok and 'success' or 'error') end
-            end,
-        } } })
-    end
+    tore[o.id] = {}
+    for _, t in ipairs(o.tore or {}) do tore[o.id][#tore[o.id] + 1] = { t = t } end
 end
-
--- Spiellogik (z. B. Nachtverriegelung an NPC-Häusern) überschreibt sonst den Zustand: in der Nähe regelmäßig neu setzen
-CreateThread(function()
-    while true do
-        local hier = GetEntityCoords(cache.ped)
-        local l = {}
-        for _, liste in pairs(tore) do
-            for _, e in ipairs(liste) do
-                local d = #(hier - vec3(e.t.x, e.t.y, e.t.z))
-                if d < 80.0 then torAnwenden(e) end
-                if d < 60.0 then l[#l + 1] = e end
-            end
-        end
-        nahe = l
-        Wait(2000)
-    end
-end)
-
--- Nachts verriegelt das Spiel die Einfahrtstore der NPC-Villen fortlaufend selbst – das „gilt nur in diesem Frame“-
--- Kommando des Türsystems hat Vorrang: 5 = offen halten, 4 = verriegeln (Richtung „umgekehrt“ beachtet)
-CreateThread(function()
-    while true do
-        if #nahe > 0 then
-            for _, e in ipairs(nahe) do
-                local zu = e.t.zu ~= (e.t.umgekehrt == true)
-                if not e.t.automatik and IsDoorRegisteredWithSystem(e.hash) then DoorSystemSetDoorState(e.hash, zu and 4 or 5, false, false) end
-            end
-            Wait(0)
-        else
-            Wait(500)
-        end
-    end
-end)
 
 function GrundstueckEntfernt(id)
     GrundstueckAktualisieren({ id = id })
@@ -371,7 +271,7 @@ torMenue = function(id)
     for i, t in ipairs(o.tore or {}) do
         local d = #(GetEntityCoords(cache.ped) - vec3(t.x, t.y, t.z))
         opts[#opts + 1] = { title = ('Tor %d – %s'):format(i, t.zu and 'abgeschlossen' or 'offen'),
-            description = ('%.0f m entfernt%s'):format(d, t.umgekehrt and ' · Richtung umgekehrt' or ''),
+            description = ('%.0f m entfernt · %s'):format(d, t.automatik and 'Automatik' or 'Offen halten'),
             icon = t.zu and 'lock' or 'lock-open', arrow = true, onSelect = function()
                 lib.registerContext({ id = 'ds_immo_tor', title = ('Tor %d'):format(i), menu = 'ds_immo_tore', options = {
                     { title = t.automatik and 'Modus: Automatik' or 'Modus: Offen halten', icon = t.automatik and 'wand-magic-sparkles' or 'hand',
@@ -379,12 +279,6 @@ torMenue = function(id)
                             or 'Aufgeschlossen fährt das Tor ganz auf und bleibt offen. Umschalten auf Automatik (Rolltore, die sich bei Annäherung öffnen).',
                         onSelect = function()
                             local ok, msg = lib.callback.await('ds_immo:server:torModus', false, id, i)
-                            notify(msg, ok and 'success' or 'error')
-                        end },
-                    { title = 'Richtung umkehren', icon = 'right-left',
-                        description = 'Falls das Tor offen steht, obwohl es „abgeschlossen“ meldet (manche Schiebetore reagieren spiegelverkehrt).',
-                        onSelect = function()
-                            local ok, msg = lib.callback.await('ds_immo:server:torUmkehren', false, id, i)
                             notify(msg, ok and 'success' or 'error')
                         end },
                     { title = 'Austragen', icon = 'trash', description = 'Wird wieder ein normales Tor, das jeder öffnen kann.', onSelect = function()
@@ -438,7 +332,7 @@ function GrundstueckMenue(id, makler)
     if g then
         opts[#opts + 1] = { title = 'Tor einrichten', description = 'Auf ein Tor zielen – oder mit dem Mausrad durch die Objekte in der Nähe blättern', icon = 'dungeon', onSelect = function()
             GrenzeZeigen(id, 60)
-            zielen('Auf das Tor zielen', false, function(_, model, c)
+            zielen('Auf das Tor zielen', false, function(_, model, c, h)
                 -- Probe: ist das Objekt im Spiel eine bewegliche Tür/ein Tor? (sonst wirkt Abschließen nicht)
                 local probe = joaat('ds_immo_torprobe')
                 local tuer = true
@@ -452,7 +346,7 @@ function GrundstueckMenue(id, makler)
                 end)
                 if not tuer and lib.alertDialog({ header = 'Kein bewegliches Tor?', centered = true, cancel = true,
                     content = ('Das gewählte Objekt (Modell %d) ist im Spiel vermutlich **keine bewegliche Tür**. Abschließen hat dann keine Wirkung.\n\nTrotzdem einrichten?'):format(model) }) ~= 'confirm' then return end
-                local ok, msg = lib.callback.await('ds_immo:server:torRegistrieren', false, id, { model = model, x = c.x, y = c.y, z = c.z })
+                local ok, msg = lib.callback.await('ds_immo:server:torRegistrieren', false, id, { model = model, x = c.x, y = c.y, z = c.z, h = h })
                 notify(msg, ok and 'success' or 'error')
             end)
         end }

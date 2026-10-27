@@ -163,15 +163,18 @@ async function vStandorte() {
     const r = await api('standorte.liste');
     if (!r.ok) return `<div class="lade">${esc(r.meldung)}</div>`;
     const d = B.standorte = r.daten;
-    const eigene = liste(d.eigene), frei = liste(d.frei);
-    return `<div class="zeile"><span class="hint" style="flex:1">${eigene.length} von ${d.max} Gewerbeflächen · Pacht zusammen ${geld(d.pacht)} pro Woche${d.faellig ? `, nächste am ${datum(d.faellig)}` : ''}.</span>
+    const eigene = liste(d.eigene), frei = liste(d.frei), betriebe = liste(d.betriebe);
+    return `<div class="zeile"><span class="hint" style="flex:1">${eigene.length} von ${d.max} Gewerbeflächen${betriebe.length ? ` + ${betriebe.length} Betrieb${betriebe.length === 1 ? '' : 'e'}` : ''} · Pacht zusammen ${geld(d.pacht)} pro Woche${d.faellig ? `, nächste am ${datum(d.faellig)}` : ''}.</span>
             <span class="hint">Firmenkonto <b class="mono">${geld(d.konto)}</b></span></div>
         <h2>Eigene Flächen</h2>
-        <div class="grid g3">${eigene.length ? eigene.map((s) => `<div class="card"><div class="card-kopf"><h2>${esc(s.name)}</h2>${s.hauptsitz ? chip('Hauptsitz', 'akzent') : chip('Filiale')}</div>
+        <div class="grid g3">${betriebe.map((b) => `<div class="card"><div class="card-kopf"><h2>${esc(b.label)}</h2>${chip('Betrieb', 'akzent')}</div>
+            <div class="hint">Übernommene Werkstatt · Pacht ${geld(b.pacht)}/Woche · Stempeluhr, Lager, Spind und Firmenfahrzeuge vor Ort. Zurückgeben im Reiter „Betriebe“.</div>
+            <div class="zeile">${b.coords ? `<button class="ghost klein" data-wegpunkt="${b.coords.x}|${b.coords.y}">Auf der Karte</button>` : ''}</div></div>`).join('')}
+            ${eigene.length ? eigene.map((s) => `<div class="card"><div class="card-kopf"><h2>${esc(s.name)}</h2>${s.hauptsitz ? chip('Hauptsitz', 'akzent') : chip('Filiale')}</div>
             <div class="hint">Pacht ${geld(s.pacht)}/Woche · Kaufpreis ${geld(s.preis)}${s.regal ? ' · mit Verkaufsregal' : ''}</div>
             <div class="zeile">${s.coords ? `<button class="ghost klein" data-wegpunkt="${s.coords.x}|${s.coords.y}">Auf der Karte</button>` : ''}
                 ${!s.hauptsitz ? `<button class="danger klein" data-st-rueckgabe="${s.id}" data-name="${esc(s.name)}" data-preis="${Math.floor(s.preis * d.rueckkauf)}">Zurückgeben</button>` : ''}</div></div>`).join('')
-        : '<div class="card"><div class="hint">Noch keine Gewerbefläche.</div></div>'}</div>
+        : betriebe.length ? '' : '<div class="card"><div class="hint">Noch keine Gewerbefläche.</div></div>'}</div>
         <h2>Freie Flächen für eure Branche</h2>
         ${eigene.length >= d.max ? `<div class="hint">Das Limit von ${d.max} Flächen ist erreicht.</div>` : ''}
         <div class="grid g3">${frei.length ? frei.map((s) => `<div class="card"><h2>${esc(s.name)}</h2><div class="hint">${esc(s.typLabel)} · Kaufpreis ${geld(s.preis)} · Pacht ${geld(s.pacht)}/Woche</div>

@@ -63,13 +63,81 @@ local function aendern(o)
 end
 
 ---------------------------------------------------------------------------
--- Tore
+-- Tore über ox_doorlock: Tür, Animation und [E]-Bedienung macht ox_doorlock (Türnamen „ds_immo:<id>:<key>“),
+-- wer öffnen darf, entscheidet unser Hook (Schlüssel der Immobilie bzw. Eigentümer/Makler)
 ---------------------------------------------------------------------------
+
+local function doorlock() return GetResourceState('ox_doorlock') == 'started' and exports.ox_doorlock or nil end
+
+---Tür in ox_doorlock anlegen, falls es sie (noch) nicht gibt. Standard „Offen halten“ (Einfahrtstore), Automatik für Rolltore
+local function tuer(o, t)
+    local dl = doorlock()
+    if not dl then return end
+    if t.doorId and dl:getDoor(t.doorId) then return end
+    t.key = t.key or ('%x%x'):format(os.time(), math.random(0, 0xffff))
+    local ok, id = pcall(function()
+        return dl:createDoor({ name = ('ds_immo:%d:%s'):format(o.id, t.key), model = t.model, coords = vec3(t.x, t.y, t.z), heading = t.h or 0.0,
+            state = t.zu == false and 0 or 1, maxDistance = 5.0, auto = t.automatik or nil, holdOpen = not t.automatik or nil })
+    end)
+    if ok and id then t.doorId = id else print(('[ds_immobilien] Tor %s konnte in ox_doorlock nicht angelegt werden: %s'):format(t.key, tostring(id))) end
+end
+
+---Alle Tore einer Immobilie aus ox_doorlock entfernen (Löschen der Immobilie oder der Grundstücksgrenze)
+function ImmoToreEntfernen(o)
+    local dl = doorlock()
+    for _, t in ipairs(o.grundstueck and o.grundstueck.tore or {}) do
+        if dl and t.doorId and dl:getDoor(t.doorId) then pcall(function() dl:removeDoor(t.doorId) end) end
+    end
+    if o.grundstueck then o.grundstueck.tore = {} end
+end
+
+local function alleTueren()
+    for _, o in pairs(I.objekte) do
+        local neu = false
+        for _, t in ipairs(o.grundstueck and o.grundstueck.tore or {}) do
+            local vorher = t.doorId
+            tuer(o, t)
+            if t.doorId ~= vorher then neu = true end
+        end
+        if neu then I.speichern(o) I.senden(o) end
+    end
+end
+
+local hookId
+local function hookSetzen()
+    local dl = doorlock()
+    if not dl then return end
+    if hookId then pcall(function() dl:removeResourceHook(hookId) end) end
+    hookId = dl:registerHook('doorAuthorization', function(payload)
+        local id = payload.door and payload.door.name and tonumber(payload.door.name:match('^ds_immo:(%d+):'))
+        if not id then return end
+        local o = objekt(id)
+        return o ~= nil and (I.hatSchluessel(payload.source, o) or darfGrundstueck(payload.source, o))
+    end, { nameFilter = '^ds_immo:' })
+end
+
+local function bereit() hookSetzen() alleTueren() end
+AddEventHandler('ox_doorlock:loaded', bereit)
+AddEventHandler('onResourceStart', function(res) if res == 'ox_doorlock' then SetTimeout(3000, bereit) end end)
+CreateThread(function()
+    while GetResourceState('ox_doorlock') ~= 'started' do Wait(1000) end
+    Wait(5000) -- Immobilien laden zuerst
+    bereit()
+end)
+
+AddEventHandler('ox_doorlock:stateChanged', function(_, doorId, gesperrt)
+    for _, o in pairs(I.objekte) do
+        for _, t in ipairs(o.grundstueck and o.grundstueck.tore or {}) do
+            if t.doorId == doorId then t.zu = gesperrt == true aendern(o) return end
+        end
+    end
+end)
 
 lib.callback.register('ds_immo:server:torRegistrieren', function(src, id, d)
     local o = objekt(id)
     if not o or not darfGrundstueck(src, o) then return false, 'Nur der Eigentümer (oder Makler) kann Tore einrichten.' end
     if not o.garten then return false, 'Diese Immobilie hat kein Grundstück.' end
+    if not doorlock() then return false, 'ox_doorlock läuft nicht.' end
     local t, pos, grund = weltObjekt(src, d, 20.0)
     if not t then return false, grund or 'Kein Tor erkannt.' end
     if not Grenze.enthaelt(o.garten, pos, G.torToleranz) then return false, 'Das Tor gehört nicht zu diesem Grundstück.' end
@@ -83,52 +151,56 @@ lib.callback.register('ds_immo:server:torRegistrieren', function(src, id, d)
     local g = gs(o)
     if #g.tore >= G.maxTore then return false, ('Höchstens %d Tore je Grundstück.'):format(G.maxTore) end
     t.zu = true
+    t.h = type(d) == 'table' and zahl(d.h) or 0.0
+    tuer(o, t)
+    if not t.doorId then return false, 'Das Tor konnte nicht angelegt werden (ox_doorlock).' end
     g.tore[#g.tore + 1] = t
     aendern(o)
-    I.log(('%s richtet an Immobilie #%d ein Tor ein'):format(I.charName(src), o.id), { source = src })
-    return true, 'Tor eingerichtet und abgeschlossen. Aufschließen können alle mit Schlüssel.'
+    I.log(('%s richtet an Immobilie #%d ein Tor ein (ox_doorlock #%d)'):format(I.charName(src), o.id, t.doorId), { source = src })
+    return true, 'Tor eingerichtet und abgeschlossen. Öffnen: [E] am Tor oder [Pos1] – alle mit Schlüssel.'
 end)
 
 lib.callback.register('ds_immo:server:torEntfernen', function(src, id, i)
     local o = objekt(id)
     if not o or not darfGrundstueck(src, o) then return false, 'Nicht erlaubt.' end
     local g = gs(o)
-    if not g.tore[tonumber(i) or 0] then return false, 'Tor nicht gefunden.' end
+    local t = g.tore[tonumber(i) or 0]
+    if not t then return false, 'Tor nicht gefunden.' end
+    local dl = doorlock()
+    if dl and t.doorId and dl:getDoor(t.doorId) then pcall(function() dl:removeDoor(t.doorId) end) end
     table.remove(g.tore, tonumber(i))
     aendern(o)
     return true, 'Tor ist wieder ein normales Tor (immer offen).'
 end)
 
--- Manche Spiel-Tore (z. B. Schiebetore an NPC-Häusern) reagieren spiegelverkehrt – je Tor umschaltbar
-lib.callback.register('ds_immo:server:torUmkehren', function(src, id, i)
-    local o = objekt(id)
-    if not o or not darfGrundstueck(src, o) then return false, 'Nicht erlaubt.' end
-    local t = gs(o).tore[tonumber(i) or 0]
-    if not t then return false, 'Tor nicht gefunden.' end
-    t.umgekehrt = not t.umgekehrt or nil
-    aendern(o)
-    return true, t.umgekehrt and 'Richtung umgekehrt – prüfe jetzt: „abgeschlossen“ muss physisch zu sein.' or 'Richtung wieder normal.'
-end)
-
+-- Automatik (Rolltore öffnen beim Aufschließen selbst) oder „Offen halten“ (Einfahrts-/Schiebetore)
 lib.callback.register('ds_immo:server:torModus', function(src, id, i)
     local o = objekt(id)
     if not o or not darfGrundstueck(src, o) then return false, 'Nicht erlaubt.' end
     local t = gs(o).tore[tonumber(i) or 0]
     if not t then return false, 'Tor nicht gefunden.' end
     t.automatik = not t.automatik or nil
+    local dl = doorlock()
+    if dl and t.doorId then pcall(function() dl:editDoor(t.doorId, { auto = t.automatik or '', holdOpen = not t.automatik or '' }) end) end
     aendern(o)
-    return true, t.automatik and 'Modus: Automatik – aufgeschlossen öffnet das Tor bei Annäherung.' or 'Modus: Offen halten – aufgeschlossen fährt das Tor ganz auf.'
+    return true, t.automatik and 'Modus: Automatik – aufgeschlossen öffnet das Tor selbst (Rolltor).' or 'Modus: Offen halten – aufgeschlossen bleibt das Tor offen.'
 end)
 
+---Fernbedienung [Pos1] und Menü
 lib.callback.register('ds_immo:server:torSchalten', function(src, id, i)
     local o = objekt(id)
     if not o or not I.hatSchluessel(src, o) then return false, 'Du hast keinen Schlüssel.' end
     local t = gs(o).tore[tonumber(i) or 0]
     if not t then return false end
     if #(I.pedPos(src) - vec3(t.x, t.y, t.z)) > G.torReichweite then return false, 'Zu weit entfernt.' end
-    t.zu = not t.zu
+    local dl = doorlock()
+    local tr = dl and t.doorId and dl:getDoor(t.doorId)
+    if not tr then return false, 'Tor nicht verfügbar.' end
+    local zu = tr.state ~= 1
+    dl:setDoorState(t.doorId, zu and 1 or 0)
+    t.zu = zu
     aendern(o)
-    return true, t.zu and 'Tor geschlossen und abgeschlossen.' or 'Tor aufgeschlossen – es öffnet sich.', t.zu
+    return true, zu and 'Tor geschlossen und abgeschlossen.' or 'Tor aufgeschlossen.', zu
 end)
 
 ---------------------------------------------------------------------------
