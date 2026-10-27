@@ -30,6 +30,18 @@ local function removeMoney(source, amount)
     return false
 end
 
+---[ds_mechaniker] Tuning-Plätze der Werkstätten (GlobalState.ds_tuningzonen) wie im Client hinter die festen Zonen hängen –
+---gleiche Reihenfolge, damit der Zonen-Index des Clients stimmt
+local STATISCH = #sharedConfig.zones
+local function werkstattZonen()
+    for i = #sharedConfig.zones, STATISCH + 1, -1 do sharedConfig.zones[i] = nil end
+    for _, t in ipairs(GlobalState.ds_tuningzonen or {}) do
+        sharedConfig.zones[#sharedConfig.zones + 1] = { job = { 'mechanic' }, hideBlip = true, werkstatt = t.id, points = {} }
+    end
+end
+AddStateBagChangeHandler('ds_tuningzonen', 'global', function() SetTimeout(0, werkstattZonen) end)
+CreateThread(werkstattZonen)
+
 ---[ds_mechaniker] Job-Beschränkung der Zone auch serverseitig prüfen (nur im Dienst)
 local function allowedInZone(source, zone)
     local cfg = sharedConfig.zones[zone]

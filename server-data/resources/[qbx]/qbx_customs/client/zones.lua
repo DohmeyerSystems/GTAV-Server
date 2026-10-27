@@ -48,12 +48,16 @@ local function calculatePolyzoneCenter(vertices)
     return center
 end
 
-CreateThread(function()
-    for _, v in ipairs(sharedConfig.zones) do
-        lib.zones.poly({
+-- [ds_mechaniker] Zonen-Index in der Config merken (lib.zones-IDs zählen weiter, wenn Werkstatt-Zonen neu gebaut werden)
+local STATISCH = #sharedConfig.zones
+local dynamisch = {}
+
+local function zoneAnlegen(index, v)
+    return lib.zones.poly({
             points = v.points,
+            konfigIndex = index,
             onEnter = function(s)
-                zoneId = s.id
+                zoneId = s.konfigIndex
                 if not cache.vehicle then return end
                 checkAccess()
 
@@ -86,6 +90,30 @@ CreateThread(function()
                 end
             end,
         })
+end
+
+---[ds_mechaniker] Tuning-Plätze der Werkstätten (GlobalState.ds_tuningzonen) als Zonen hinter den festen anhängen.
+---Server (server/main.lua) baut dieselbe Liste in derselben Reihenfolge – der Index stimmt überein.
+local function werkstattZonen()
+    for _, z in ipairs(dynamisch) do z:remove() end
+    dynamisch = {}
+    for i = #sharedConfig.zones, STATISCH + 1, -1 do sharedConfig.zones[i] = nil end
+    if zoneId and zoneId > STATISCH then zoneId = nil lib.hideTextUI() end
+    for _, t in ipairs(GlobalState.ds_tuningzonen or {}) do
+        local z, h = t.z + 0.0, 5.0
+        local v = { job = { 'mechanic' }, hideBlip = true, werkstatt = t.id,
+            points = { vec3(t.x - h, t.y - h, z), vec3(t.x + h, t.y - h, z), vec3(t.x + h, t.y + h, z), vec3(t.x - h, t.y + h, z) } }
+        sharedConfig.zones[#sharedConfig.zones + 1] = v
+        dynamisch[#dynamisch + 1] = zoneAnlegen(#sharedConfig.zones, v)
+    end
+end
+
+AddStateBagChangeHandler('ds_tuningzonen', 'global', function() SetTimeout(0, werkstattZonen) end)
+
+CreateThread(function()
+    for index = 1, STATISCH do
+        local v = sharedConfig.zones[index]
+        zoneAnlegen(index, v)
 
         if not v.hideBlip and v.blip then
             local center = calculatePolyzoneCenter(v.points)
@@ -99,6 +127,7 @@ CreateThread(function()
             EndTextCommandSetBlipName(blip)
         end
     end
+    werkstattZonen()
 end)
 
 lib.callback.register('qbx_customs:client:zone', function()

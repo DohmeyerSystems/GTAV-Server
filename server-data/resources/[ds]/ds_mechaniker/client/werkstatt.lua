@@ -107,6 +107,25 @@ local function openStempeluhr(w)
             icon = 'tablet-screen-button', onSelect = function() OpenWerkstattTablet() end }
     end
     if WerkstattToreDarf(w) then
+        local l = (GlobalState.ds_werkstatt_leistungen or {})[w.id] or {}
+        local function an(art) return l[art] ~= false end
+        options[#options + 1] = { title = 'Leistungen', icon = 'list-check', arrow = true,
+            description = ('Tuning: %s · Abschleppen: %s'):format(an('tuning') and 'ja' or 'nein', an('abschleppen') and 'ja' or 'nein'),
+            onSelect = function()
+                local function schalter(art, label, text)
+                    return { title = ('%s: %s'):format(label, an(art) and 'angeboten' or 'nicht angeboten'), description = text,
+                        icon = an(art) and 'toggle-on' or 'toggle-off', onSelect = function()
+                            local ok, msg = lib.callback.await('ds_mechaniker:server:leistungSetzen', false, w.id, art, not an(art))
+                            wNotify(msg, ok and 'success' or 'error')
+                        end }
+                end
+                lib.registerContext({ id = 'ds_mech_leistungen', title = ('Leistungen · %s'):format(w.label), menu = 'ds_mech_stempeluhr', options = {
+                    schalter('tuning', 'Tuning', 'Aus: kein Tuning in dieser Halle, und eure Mechaniker tunen auch unterwegs nicht.'),
+                    schalter('abschleppen', 'Abschleppen', 'Aus: keine Abschlepp-Rufe an euch, kein Abschleppwagen aus dem Fuhrpark.'),
+                    { title = 'Reparatur und Pannenhilfe bietet jede Werkstatt an.', icon = 'circle-info', readOnly = true },
+                } })
+                lib.showContext('ds_mech_leistungen')
+            end }
         options[#options + 1] = { title = 'Tore einrichten', description = 'Rolltore und Einfahrten eintragen – öffnen kann dann nur das Personal dieser Werkstatt',
             icon = 'warehouse', onSelect = function() WerkstattToreMenue(w, 'ds_mech_stempeluhr') end }
     end

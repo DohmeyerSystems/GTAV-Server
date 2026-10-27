@@ -709,10 +709,13 @@ do
     GlobalState.ds_werkstatt_punkte = punkte
 end
 
+local tuningZonenSenden -- (Leistungen, weiter unten)
+
 local function punkteSpeichern()
     SetResourceKvp('werkstatt_punkte', json.encode(punkte))
     Config.PunkteAnwenden(punkte)
     GlobalState.ds_werkstatt_punkte = punkte
+    tuningZonenSenden()
 end
 
 local function werkstattDef(id)
@@ -743,7 +746,7 @@ lib.callback.register('ds_mechaniker:server:punktSetzen', function(src, id, key,
         local ped = GetPlayerPed(src)
         local veh = GetVehiclePedIsIn(ped, false)
         if key == 'spawn' and veh == 0 then return false, 'Für den Ausparkplatz im Fahrzeug sitzen (Blickrichtung zählt).' end
-        local ent = key == 'spawn' and veh or ped
+        local ent = (key == 'spawn' or (key == 'tuning' and veh ~= 0)) and veh or ped
         local c = GetEntityCoords(ent)
         punkte[w.id][key] = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(ent) }
     end
@@ -855,6 +858,55 @@ lib.callback.register('ds_mechaniker:server:torSchalten', function(src, id, i)
     return true, t.zu and 'Tor geschlossen und abgeschlossen.' or 'Tor geöffnet.'
 end)
 
+---------------------------------------------------------------------------
+-- Leistungen je Werkstatt (Tuning, Abschleppen): Werkstattleitung bzw. Betreiber-Firma entscheidet, Standard = alles
+---------------------------------------------------------------------------
+
+local leistungen = {}
+do
+    local ok, t = pcall(json.decode, GetResourceKvpString('werkstatt_leistungen') or '')
+    if ok and type(t) == 'table' then leistungen = t end
+    GlobalState.ds_werkstatt_leistungen = leistungen
+end
+
+---Bietet die Werkstatt diese Leistung an? (art: 'tuning' | 'abschleppen')
+local function bietetWerkstatt(wid, art)
+    local l = leistungen[wid]
+    return not l or l[art] ~= false
+end
+
+---Bietet der Arbeitgeber dieses Mechanikers die Leistung an? Firmenpersonal: seine Werkstatt; Stadt: alle Stadtwerkstätten wie bisher
+local function bietet(src, art)
+    local d = Betreiber.dienst(src)
+    if d and d.kennung then return bietetWerkstatt(d.kennung, art) end
+    return true
+end
+
+---Tuning-Plätze für qbx_customs (Override): nur Werkstätten in Betrieb, mit Tuning-Platz und Leistung „Tuning“
+tuningZonenSenden = function()
+    local l = {}
+    for _, w in ipairs(Config.Werkstaetten) do
+        if Config.Bereit(w) and w.tuning and bietetWerkstatt(w.id, 'tuning') then
+            l[#l + 1] = { id = w.id, label = w.label, x = w.tuning.x, y = w.tuning.y, z = w.tuning.z }
+        end
+    end
+    GlobalState.ds_tuningzonen = l
+end
+tuningZonenSenden()
+
+lib.callback.register('ds_mechaniker:server:leistungSetzen', function(src, id, art, an)
+    local w = werkstattDef(id)
+    if not darfTore(src, w) then return false, 'Leistungen legt die Werkstattleitung bzw. der Betreiber fest.' end
+    if art ~= 'tuning' and art ~= 'abschleppen' then return false end
+    leistungen[w.id] = leistungen[w.id] or {}
+    leistungen[w.id][art] = an == true
+    SetResourceKvp('werkstatt_leistungen', json.encode(leistungen))
+    GlobalState.ds_werkstatt_leistungen = leistungen
+    tuningZonenSenden()
+    log(('%s: %s bei %s %s'):format(charName(src), art == 'tuning' and 'Tuning' or 'Abschleppen', w.label, an and 'angeboten' or 'nicht mehr angeboten'), { source = src })
+    return true, ('%s: %s %s.'):format(w.label, art == 'tuning' and 'Tuning' or 'Abschleppen', an and 'wird angeboten' or 'wird nicht angeboten')
+end)
+
 ---Für ds_firmen: Werkstatt in Betrieb (alle Punkte gesetzt)? Mit Hallenmitte für die Karte.
 exports('WerkstattBereit', function(id)
     local w = werkstattDef(id)
@@ -960,6 +1012,7 @@ lib.callback.register('ds_mechaniker:server:fahrzeug', function(src, index)
     local w = Config.WerkstattAm(pedCoords(src), 'fahrzeuge', 8.0)
     if not w then return false, 'Zu weit entfernt.' end
     if not Betreiber.darf(src, w) then return false, 'Die Fahrzeuge gehören einem anderen Betrieb.' end
+    if Config.Abschleppen.modelle[cfg.model] and not bietetWerkstatt(w.id, 'abschleppen') then return false, 'Diese Werkstatt bietet kein Abschleppen an.' end
     if firmenwagen[src] and DoesEntityExist(firmenwagen[src]) then return false, 'Du hast schon ein Firmenfahrzeug draußen.' end
     local spawn = w.fahrzeuge.spawn
     if not spawnFrei(spawn) then return false, 'Der Stellplatz ist belegt.' end
@@ -1280,7 +1333,10 @@ lib.callback.register('ds_mechaniker:server:ruf', function(src, art, text, stree
     if not p then return end
     local now = os.time()
     if letzterRuf[src] and now - letzterRuf[src] < Config.Ruf.cooldown then return { fehler = 'Du hast gerade erst angerufen.' } end
-    local mechaniker = mechanicsOnDuty()
+    local mechaniker = {}
+    for _, m in ipairs(mechanicsOnDuty()) do
+        if art ~= 'abschleppen' or bietet(m, 'abschleppen') then mechaniker[#mechaniker + 1] = m end
+    end
     if #mechaniker == 0 then return { keiner = true } end
     letzterRuf[src] = now
     aufraeumen()
@@ -1320,9 +1376,10 @@ local function annehmen(src, id)
     local a = auftraege[tonumber(id) or 0]
     if not a then return false, 'Auftrag nicht mehr offen.' end
     if a.mechaniker and a.mechaniker ~= src then return false, ('Schon übernommen von %s.'):format(a.mechanikerName) end
+    if a.art == 'abschleppen' and not bietet(src, 'abschleppen') then return false, 'Deine Werkstatt bietet kein Abschleppen an.' end
     a.mechaniker, a.mechanikerName = src, charName(src)
     if GetPlayerPed(a.src) ~= 0 then
-        notify(a.src, ('%s von %s ist auf dem Weg zu dir.'):format(a.mechanikerName, Config.Firma), 'success', 'Pannenhilfe')
+        notify(a.src, ('%s von %s ist auf dem Weg zu dir.'):format(a.mechanikerName, Betreiber.name(src)), 'success', 'Pannenhilfe')
         a.coords = GetEntityCoords(GetPlayerPed(a.src))
     end
     return true, a.coords
@@ -1949,7 +2006,8 @@ end)
 ---qbx_customs: in einer Werkstatt eines anderen Arbeitgebers nicht arbeiten (außerhalb konfigurierter Werkstätten: ja)
 exports('DarfHierArbeiten', function(src)
     local w = Config.WerkstattIn(pedCoords(src))
-    return not w or Betreiber.darf(src, w)
+    if w then return Betreiber.darf(src, w) and bietetWerkstatt(w.id, 'tuning') end
+    return bietet(src, 'tuning') -- außerhalb der Hallen: nur wenn der eigene Arbeitgeber Tuning anbietet
 end)
 
 exports('GetZustand', function(veh)
