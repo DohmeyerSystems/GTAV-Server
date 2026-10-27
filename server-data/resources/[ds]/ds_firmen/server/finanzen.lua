@@ -209,11 +209,11 @@ function Finanzen.kontoZugriff(f)
         local cid = FW.cid(src)
         if cid then
             if berechtigt[cid] and not f.daten.bank[cid] then
-                bank:addAccountMember(F.konto(f), src)
+                bank:addAccountMember(F.konto(f), cid) -- Renewed-Banking erwartet die citizenid, nicht die Server-ID
                 f.daten.bank[cid] = true
                 geaendert = true
             elseif not berechtigt[cid] and f.daten.bank[cid] then
-                bank:removeAccountMember(F.konto(f), src)
+                bank:removeAccountMember(F.konto(f), cid)
                 f.daten.bank[cid] = nil
                 geaendert = true
             end
@@ -228,6 +228,6 @@ function Finanzen.kontoZugriffEntziehen(f)
     for _, id in ipairs(GetPlayers()) do
         local src = tonumber(id)
         local cid = FW.cid(src)
-        if cid and f.daten.bank[cid] then bank:removeAccountMember(F.konto(f), src) end
+        if cid and f.daten.bank[cid] then bank:removeAccountMember(F.konto(f), cid) end
     end
 end

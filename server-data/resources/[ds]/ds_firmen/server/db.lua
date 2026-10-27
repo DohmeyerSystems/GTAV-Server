@@ -633,6 +633,12 @@ local MIGRATIONEN = {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ]])
     end,
+    -- 19: Status „fehlgeschlagen“ (14 Zeichen) passte nicht in varchar(12) – abgebrochene Gründungen blieben auf „gruendung“
+    --     hängen und sperrten ihren Namen. Spalte verbreitern, hängende Gründungen freigeben (beim Start läuft keine).
+    function()
+        MySQL.query.await("ALTER TABLE `ds_firmen` MODIFY `status` varchar(16) NOT NULL DEFAULT 'aktiv'")
+        MySQL.update.await("UPDATE ds_firmen SET status = 'fehlgeschlagen', name_norm = NULL, standort = NULL WHERE status = 'gruendung'")
+    end,
 }
 
 function DB.start()
