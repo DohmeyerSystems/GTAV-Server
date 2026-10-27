@@ -5,10 +5,10 @@ from lupa import LuaRuntime
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.dirname(HIER)
-SERVER_TEILE = ['tests/harness.lua', 'config.lua', 'config/rechte.lua', 'config/namen.lua', 'config/branchen.lua', 'config/finanzen.lua', 'config/betriebe.lua', 'config/wachstum.lua', 'config/vorlagen.lua', 'shared/validierung.lua', 'shared/rechte.lua', 'shared/status.lua',
+SERVER_TEILE = ['tests/harness.lua', 'config.lua', 'config/rechte.lua', 'config/namen.lua', 'config/branchen.lua', 'config/finanzen.lua', 'config/betriebe.lua', 'config/wachstum.lua', 'config/vorlagen.lua', 'config/testpunkte.lua', 'shared/validierung.lua', 'shared/rechte.lua', 'shared/status.lua',
                 'server/framework.lua', 'server/audit.lua', 'server/db.lua', 'server/kern.lua', 'server/takt.lua', 'server/finanzen.lua', 'server/personal.lua',
                 'server/lager.lua', 'server/standorte.lua', 'server/einkauf.lua', 'server/produktion.lua', 'server/gruendung.lua', 'server/api.lua',
-                'server/kunden.lua', 'server/buchhaltung.lua', 'server/auftraege.lua', 'server/betrieb.lua', 'server/fuhrpark.lua', 'server/gastro.lua', 'server/logistik.lua', 'server/betriebe.lua', 'server/npc.lua', 'server/kredite.lua', 'server/anteile.lua', 'server/vertraege.lua', 'server/kette.lua', 'server/bewertungen.lua', 'server/stellen.lua', 'server/wartung.lua', 'server/inbetriebnahme.lua']
+                'server/kunden.lua', 'server/buchhaltung.lua', 'server/auftraege.lua', 'server/betrieb.lua', 'server/fuhrpark.lua', 'server/gastro.lua', 'server/logistik.lua', 'server/betriebe.lua', 'server/npc.lua', 'server/kredite.lua', 'server/anteile.lua', 'server/vertraege.lua', 'server/kette.lua', 'server/bewertungen.lua', 'server/stellen.lua', 'server/wartung.lua', 'server/inbetriebnahme.lua', 'server/testmodus.lua']
 
 
 def laden(server=True):

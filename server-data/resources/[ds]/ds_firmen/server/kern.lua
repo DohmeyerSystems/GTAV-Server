@@ -296,7 +296,8 @@ end
 -- Auflösen (Verkauf an die Stadt, Insolvenz, Team): Status statt Löschen
 ---------------------------------------------------------------------------
 
-function F.aufloesen(f, grund, restAnInhaber, src)
+---@param opts? { verwerfen: boolean } Restguthaben verschwindet (Testfirmen: Testgeld darf nicht in die Staatskasse)
+function F.aufloesen(f, grund, restAnInhaber, src, opts)
     -- nur einmal: ein zweiter Aufruf während der ersten Auflösung (await) würde Restguthaben und Rückkauf doppelt auszahlen
     if f.aufloesend then return false end
     f.aufloesend = true
@@ -306,8 +307,9 @@ function F.aufloesen(f, grund, restAnInhaber, src)
     local flaechen = F.standorteVon(f)
     local rest = Finanzen.kontostand(f)
     if rest > 0 and Finanzen.abbuchen(f, rest, 'Auflösung', grund, restAnInhaber and f.inhaberName or 'Staatskasse', 'aufloesung') then
-        -- Anteilsgesellschaft: Restguthaben anteilig an alle Anteilseigner
-        if restAnInhaber and Anteile.istAG(f) then Anteile.verteilen(f, rest, ('Auflösung %s'):format(f.name))
+        -- Testfirma: das Testgeld verschwindet. Anteilsgesellschaft: Restguthaben anteilig an alle Anteilseigner
+        if opts and opts.verwerfen then rest = 0
+        elseif restAnInhaber and Anteile.istAG(f) then Anteile.verteilen(f, rest, ('Auflösung %s'):format(f.name))
         elseif restAnInhaber then FW.gutschreiben(f.inhaber, 'bank', rest, ('Auflösung %s'):format(f.name))
         else Finanzen.anStaat(rest, 'Insolvenzmasse', f.name, f.name) end
     end

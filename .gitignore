@@ -82,3 +82,6 @@ server-data/resources/**/*.fxap
 !server-data/resources/\[standalone\]/**/*.ypt
 !server-data/resources/\[standalone\]/**/*.awc
 !server-data/resources/\[standalone\]/**/*.rpf
+
+# Ingame-Testbericht (/testbericht) – wird auf dem Server erzeugt, Inhalt an die Entwicklung schicken
+server-data/resources/[[]ds]/ds_firmen/testbericht.md

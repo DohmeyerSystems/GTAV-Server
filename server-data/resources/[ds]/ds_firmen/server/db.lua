@@ -620,6 +620,19 @@ local MIGRATIONEN = {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ]])
     end,
+    -- 18: Ingame-Testprotokoll (/testprotokoll, Phase 12)
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_testprotokoll` (
+                `punkt` varchar(8) NOT NULL,
+                `status` varchar(10) NOT NULL,
+                `notiz` varchar(300) DEFAULT NULL,
+                `tester` varchar(100) NOT NULL,
+                `zeit` int(11) NOT NULL,
+                PRIMARY KEY (`punkt`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+    end,
 }
 
 function DB.start()

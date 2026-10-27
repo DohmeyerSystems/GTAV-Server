@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'ds_firmen'
 description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht, Finanzjournal, Kunden, Angebote, Aufträge, Rechnungen (ds_billing), Artikel/Lagerjournal/Inventur, Filialen, Einkauf bei Firmen, Fuhrpark, Gastronomie (Kellner/Küche), Logistik (Frachtkisten), Übernahme von Job-Betrieben (LS Customs), Kundenaufträge (NPC) mit Ruf, Kredite, Anteile, Lieferverträge, Lieferkette (Hof, Mühle), Bewertungen, Inbetriebnahme (Vorlagen, Freigabe), Stellenanzeigen und Bewerbungen, Firmenverzeichnis (Handy, Website) – Büro-PC und Tablet'
-version '2.8.0'
+version '2.9.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -24,11 +24,13 @@ client_scripts {
     'client/main.lua',
     'client/nui.lua',
     'client/npc.lua',
+    'client/test.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'config/vorlagen.lua',
+    'config/testpunkte.lua',
     'server/framework.lua',
     'server/audit.lua',
     'server/db.lua',
@@ -59,6 +61,7 @@ server_scripts {
     'server/stellen.lua',
     'server/wartung.lua',
     'server/inbetriebnahme.lua',
+    'server/testmodus.lua',
     'server/main.lua',
 }
 

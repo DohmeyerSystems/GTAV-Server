@@ -499,3 +499,17 @@ Migration 17: `ds_firmen_stellen` (Anzeigen), `ds_firmen_bewerbungen` (mit Titel
 
 Tests: `ds_firmen/tests/run.py` – 541 Prüfungen, davon 33 neu in `test_server_stellen.lua` (Anzeigen und Grenzen, Verzeichnis/Profil/Jobbörse, Bewerben mit Nummer, Mitteilung und Mail, doppelt/Mitglied/Höchstzahl, Einladen/Zusage/Absage mit Mail, keine Einstellung durch Zusage, Zurückziehen, Schließen mit Absagen, Handy-Freigabeliste, Auflösung, Wartung). Playwright: Reiter „Stellen“ (Büro/Tablet) und alle Ansichten der Handy-App.
 
+## 25. Phase 12 – Testvorbereitung (27.10.2026)
+
+Entscheidung (27.10.2026): Phase 12 = Testvorbereitung statt neuer Funktionen (Phasen 4–11 sind nur automatisch getestet).
+
+Migration 18: `ds_firmen_testprotokoll` (Punkt, Status, Notiz, Tester, Zeit). Neue Dateien `server/testmodus.lua`, `client/test.lua`, `config/testpunkte.lua` (erzeugt von `scripts/testpunkte.py` aus `docs/TESTCHECKLISTE.md`, Abschnitte O–W, 105 Punkte).
+
+**Testmodus (`setr ds_firmen_testmodus 1`, Standard 0 in `server.cfg`):** `/firmentest` (Team) mit Szenarien `firma`, `npc`, `bewerbung`, `anlass`, `faellig`, `ruf`, `aufraeumen` (Tabelle in der Testcheckliste). Testfirmen laufen durch die echte Gründung (`Gruendung.gruenden(src, d, { test = true })`): ohne Gewerbeamt und Zahlung, Startkapital 50.000 $ als „Testgeld“, keine Gebühr an die Staatskasse, `daten.test = true`. Aufräumen löst mit `F.aufloesen(…, { verwerfen = true })` auf – das Restguthaben verschwindet, statt als Insolvenzmasse in die Staatskasse zu fließen; offene Kredite werden wie bei jeder Auflösung zuerst aus dem Konto zurückgezahlt, ein ungedeckter Rest bekommt Status `storniert` (kein Ausfallvermerk für den Tester).
+
+**Testprotokoll:** `/testprotokoll` (ox_lib-Menü: Abschnitte mit Fortschritt, Punkt → Bestanden/Fehler mit Notiz/Übersprungen/Zurücksetzen), gemeinsam für das Team. `/testbericht` schreibt `ds_firmen/testbericht.md` (Zusammenfassung, Fehler zuerst, Tabelle je Abschnitt; per `.gitignore` nicht im Repo).
+
+**Abweichungen / offen:** Testgeld und Testware entstehen aus dem Nichts – deshalb nur per Convar und nur fürs Team. Die Testpunkte werden aus der Checkliste erzeugt; neue Abschnitte müssen in `scripts/testpunkte.py` (`ABSCHNITTE`) ergänzt werden.
+
+Tests: `ds_firmen/tests/run.py` – 571 Prüfungen, davon 30 neu in `test_server_testmodus.lua` (Convar-Sperre, nur Team, Testfirma mit Fläche/Ware/Preisen ohne Kosten für Tester und Staat, Dienstleister ohne Fläche, Szenarien, Aufräumen ohne Insolvenzmasse und ohne Ausfallvermerk, Protokoll, Bericht).
+

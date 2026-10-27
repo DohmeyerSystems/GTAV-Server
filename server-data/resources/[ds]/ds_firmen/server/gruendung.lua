@@ -48,9 +48,11 @@ function Gruendung.daten(src)
 end
 
 ---Gründen: prüfen → reservieren (UNIQUE Name/Standort) → bezahlen → aktivieren; Fehler beim Aktivieren = volle Erstattung
-function Gruendung.gruenden(src, d)
+---@param opts? { test: boolean } Testfirma (nur /firmentest im Testmodus): ohne Gewerbeamt, ohne Zahlung, Startkapital ist Testgeld
+function Gruendung.gruenden(src, d, opts)
     if type(d) ~= 'table' then return false, 'UNGUELTIG' end
-    if not Standorte.amGewerbeamt(src) then return false, 'Gründen geht nur im Gewerbeamt.' end
+    local test = opts ~= nil and opts.test == true
+    if not test and not Standorte.amGewerbeamt(src) then return false, 'Gründen geht nur im Gewerbeamt.' end
     local cid = FW.cid(src)
     local b = Config.Branchen[d.branche]
     if not b then return false, 'Branche wählen.' end
@@ -78,14 +80,14 @@ function Gruendung.gruenden(src, d)
     end
 
     local preis = s and s.preis or 0
-    local gesamt = b.gruendung.kosten + preis + startkapital
-    if FW.geld(src, 'bank') < gesamt and FW.geld(src, 'cash') < gesamt then return false, ('Nicht genug Geld (%s auf Bank oder bar).'):format(F.money(gesamt)) end
+    local gesamt = test and 0 or b.gruendung.kosten + preis + startkapital
+    if not test and FW.geld(src, 'bank') < gesamt and FW.geld(src, 'cash') < gesamt then return false, ('Nicht genug Geld (%s auf Bank oder bar).'):format(F.money(gesamt)) end
 
     -- 1. reservieren (Name/Standort eindeutig, auch bei gleichzeitigen Gründungen)
     if s then Standorte.reserviert[s.id] = true end
     local typ = s and s.typ or b.key
     local faellig = os.time() + Config.PachtIntervallTage * 86400
-    local daten = { preise = {}, bank = {} }
+    local daten = { preise = {}, bank = {}, test = test or nil }
     local okIns, id = pcall(MySQL.insert.await, [[INSERT INTO ds_firmen (standort, name, typ, inhaber, inhaber_name, offen, daten, faellig, rueckstand,
         name_norm, branche, status, sitz_art, sitz_ref, profil) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, 'gruendung', ?, ?, ?)]],
         { s and s.id or nil, name, typ, cid, FW.name(src), json.encode(daten), faellig, norm, b.key, d.sitz, sitzRef, json.encode(profil) })
@@ -95,7 +97,7 @@ function Gruendung.gruenden(src, d)
     end
 
     -- 2. bezahlen
-    if not Finanzen.spielerZahlt(src, gesamt, ('Gründung %s'):format(name)) then
+    if not test and not Finanzen.spielerZahlt(src, gesamt, ('Gründung %s'):format(name)) then
         MySQL.query.await('DELETE FROM ds_firmen WHERE id = ? AND status = ?', { id, 'gruendung' })
         if s then Standorte.reserviert[s.id] = nil end
         return false, ('Nicht genug Geld (%s).'):format(F.money(gesamt))
@@ -115,13 +117,13 @@ function Gruendung.gruenden(src, d)
         Personal.rollenAnlegen(f, b.rollen)
         if not Finanzen.kontoAnlegen(f) then error('Firmenkonto konnte nicht angelegt werden') end
         F.einrichten(f)
-        if startkapital > 0 and not Finanzen.gutschreiben(f, startkapital, 'Startkapital', 'Einlage bei Gründung', FW.name(src), 'startkapital', { akteur = src }) then error('Startkapital konnte nicht gebucht werden') end
-        Finanzen.anStaat(b.gruendung.kosten + preis, 'Gewerbe', ('Gründung %s%s'):format(name, s and (' + ' .. s.name) or ''), FW.name(src))
+        if startkapital > 0 and not Finanzen.gutschreiben(f, startkapital, 'Startkapital', test and 'Testgeld (Testmodus)' or 'Einlage bei Gründung', FW.name(src), 'startkapital', { akteur = src }) then error('Startkapital konnte nicht gebucht werden') end
+        if not test then Finanzen.anStaat(b.gruendung.kosten + preis, 'Gewerbe', ('Gründung %s%s'):format(name, s and (' + ' .. s.name) or ''), FW.name(src)) end
         Finanzen.kontoZugriff(f)
     end)
     if s then Standorte.reserviert[s.id] = nil end
     if not ok then
-        FW.gutschreiben(src, 'bank', gesamt, ('Erstattung Gründung %s'):format(name))
+        if gesamt > 0 then FW.gutschreiben(src, 'bank', gesamt, ('Erstattung Gründung %s'):format(name)) end
         F.liste[id], F.mitglieder[id], F.rollen[id] = nil, nil, nil
         if s and s.besitzer == id then F.besitzerSetzen(s, nil) end
         F.indexSetzen(cid, id, false)

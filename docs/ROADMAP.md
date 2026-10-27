@@ -72,6 +72,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Firmen 2.0 Phase 9: Stabilisierung (geschützte Hintergrundtakte, Wartung, `/firmenstatus`), Lasttest (`tests/last.py`), Sicherheitsaudit mit 11 behobenen Befunden – Ingame-Test: Testcheckliste U1–U10
 - [x] Firmen 2.0 Phase 10: Inbetriebnahme – Standorte als Entwurf mit Prüfung und Freigabe, 23 Vorlagen (Gastro-MLOs, Hof, Mühle, Weingut …), `/firmentakt`, Wirtschafts-Simulation (`tests/wirtschaft.py`) und Kalibrierung (Kundenaufträge, Wochentopf 300k, Lohnvorlagen) – Ingame-Test: Testcheckliste V1–V10
 - [x] Firmen 2.0 Phase 11: Handy-App „Firmen“ (Branchenbuch mit Bewertungen und Navi, Jobbörse mit Bewerbung, Mein Betrieb: Kundenaufträge, Bons, Bewerbungen), Stellenanzeigen im Büro-PC, Website-Views für Firmenprofile, Stellen und Bewertungen – Ingame-Test: Testcheckliste W1–W11
+- [x] Firmen 2.0 Phase 12: Testvorbereitung – Testmodus `/firmentest` (Testfirmen, Szenarien, Aufräumen), Ingame-Testprotokoll `/testprotokoll` mit Bericht (`/testbericht`)
+- [ ] **Ingame-Testrunde Firmen O–W** auf einem Testserver (`setr ds_firmen_testmodus 1`), Ergebnisse mit `/testprotokoll`, `testbericht.md` an die Entwicklung
 - [ ] Website: Firmenprofile, Jobbörse und Bewertungen aus `v_web_firmen`/`v_web_stellen`/`v_web_bewertungen` einbauen (`docs/WEBSITE.md`, Abschnitt für den Design-Prompt)
 - [ ] Firmen: Vorlagen importieren, Punkte ingame setzen und freigeben (MLO-Lagen beim Hersteller nachsehen), Gewerbeamt per `/firmenadmin` an einen erreichbaren Ort stellen; nach 2–4 Wochen Echtbetrieb `tests/wirtschaft.py` mit echten Werten gegenprüfen
 - [x] Wohnungen/Immobilien mit Möbeln, Bildern, Garten, Garage, Makler und Einbruch (`ds_immobilien`)

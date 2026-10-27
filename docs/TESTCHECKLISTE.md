@@ -210,6 +210,26 @@ Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_firmen`, `restar
 - [ ] **N7** Firma aufgeben → Name wieder frei, Firma verschwindet aus Website und Umschalter.
 - [ ] **N8** 👥 Einstellen (Person daneben stimmt zu), Rolle zuweisen, entlassen; Mitarbeiter kann nicht über sich selbst befördern. Kassieren über das Tablet.
 
+## Firmen 2.0 – so testet ihr O bis W (Phase 12)
+
+**Testserver:** In `server.cfg` `setr ds_firmen_testmodus 1` setzen und neu starten – **nur auf einem Testserver**, der Testmodus erzeugt Testgeld und Waren aus dem Nichts. Auf dem Live-Server bleibt der Wert `0`. Das Protokoll funktioniert auch ohne Testmodus.
+
+**Ergebnisse festhalten:** `/testprotokoll` zeigt alle Punkte O–W mit Fortschritt je Abschnitt. Punkt antippen → Bestanden, Fehler melden (mit Beobachtung), Übersprungen. Die Ergebnisse gelten für das ganze Team. Zum Schluss „Bericht speichern“ (oder `/testbericht`) → `resources/[ds]/ds_firmen/testbericht.md` an die Entwicklung schicken (Fehler stehen oben).
+
+**Abkürzungen (`/firmentest …`, Team, nur im Testmodus):**
+
+| Befehl | Wozu | Hilft bei |
+|---|---|---|
+| `firma <branche>` | Testfirma mit 50.000 $ Testgeld; Fläche an deiner Position (falls die Branche eine braucht), Großhandelsware im Lager, Verkaufspreise, Speisekarte (Gastro) | alle Abschnitte – keine Gründung, kein Gewerbeamt nötig |
+| `npc` | Kundenanfrage sofort statt alle 12 Minuten | S1–S6, W9 |
+| `bewerbung` | Teststelle + Bewerbung einer Testperson | W4–W8 (alleine) |
+| `anlass <firmaId>` | du darfst eine fremde Firma sofort bewerten | T9–T12 |
+| `faellig pacht\|kredit\|vertrag\|frist\|auftrag` | Termin der eigenen Firma auf jetzt, danach `/firmentakt …` | S (Kredite), T5–T8, U, Pacht |
+| `ruf <0–100>` | Ruf setzen (Preise der Kundenaufträge, Sterne) | S |
+| `aufraeumen` | alle Testfirmen auflösen (Testgeld verschwindet), Testflächen und Testbewerbungen löschen | nach dem Test |
+
+Branchen-Schlüssel: `/firmentest firma` ohne Branche zeigt die Liste. Echte Abläufe (Gründung im Gewerbeamt, Verkauf an die Stadt) trotzdem einmal ohne Abkürzung testen – dafür sind die Punkte selbst da.
+
 ## O Firmen 2.0 Phase 4 (Finanzen, Kunden, Angebote, Aufträge, Rechnungen)
 
 Vorher: Backup (`scripts/backup-db.sh`), `refresh`, `restart ds_billing`, `restart ds_firmen`. Konsole: „Migration 4/5/6/7 ausgeführt“, keine roten Fehler. Bestehende Rollen haben neue Rechte nach `Config.RechteErgaenzung` bekommen (im Rollen-Editor prüfen).

@@ -27,6 +27,10 @@ function Wait() end
 function SetTimeout(_, fn) fn() end
 function GetGameTimer() return ZEIT_MS or 100000 end
 function GetResourceState() return 'started' end
+KONVARS, DATEIEN = {}, {}
+function GetConvar(n, d) return KONVARS[n] or d end
+function SaveResourceFile(_, name, text) DATEIEN[name] = text return true end
+function GetCurrentResourceName() return 'ds_firmen' end
 function GetResourceKvpString() return nil end
 function SetResourceKvp() end
 function IsPlayerAceAllowed(src) return ADMINS ~= nil and ADMINS[tonumber(src)] == true end
@@ -217,7 +221,7 @@ BONS, FRACHT = {}, {}
 BETRIEBE_DB, BDIENST_DB = {}, {}
 NPC_DB, TOPF, KREDITE_DB, ANTEILE_DB, HANDEL = {}, {}, {}, {}, {}
 VERTRAEGE_DB, BEWERTUNGEN_DB, ANLASS_DB = {}, {}, {}
-STELLEN_DB, BEWERB_DB = {}, {}
+STELLEN_DB, BEWERB_DB, PROTOKOLL = {}, {}, {}
 FIRMA_ALTER = os.time() - 30 * 86400
 local function kopie(r) if not r then return nil end local c = {} for k, v in pairs(r) do c[k] = v end return c end
 -- generisches UPDATE … SET a = ?, b = ? WHERE id = ? AND status = ? für Tabellen mit Statusmaschine
@@ -326,6 +330,10 @@ MySQL = {
         return DB_NEXT
     end },
     query = { await = function(sql, p)
+        if sql:find('FROM ds_firmen_testprotokoll') and sql:find('DELETE') then PROTOKOLL[p[1]] = nil return {} end
+        if sql:find('FROM ds_firmen_testprotokoll') then local l = {} for _, r in pairs(PROTOKOLL) do l[#l + 1] = kopie(r) end return l end
+        if sql:find("DELETE FROM ds_firmen_bewerbungen WHERE citizenid LIKE") then for id, b in pairs(BEWERB_DB) do if b.citizenid:sub(1, 5) == 'TEST-' then BEWERB_DB[id] = nil end end return {} end
+        if sql:find('DELETE FROM ds_firmen_standorte') then return {} end
         if sql:find('FROM ds_firmen_bewertungen GROUP BY firma') then
             local n = {} for _, b in pairs(BEWERTUNGEN_DB) do n[b.firma] = n[b.firma] or { firma = b.firma, n = 0, s = 0 } n[b.firma].n = n[b.firma].n + 1 n[b.firma].s = n[b.firma].s + b.sterne end
             local l = {} for _, x in pairs(n) do l[#l + 1] = { firma = x.firma, n = x.n, schnitt = x.s / x.n } end return l
@@ -433,6 +441,10 @@ MySQL = {
         if sql:find("UPDATE ds_firmen_stellen SET status = 'geschlossen' WHERE id") then local x = STELLEN_DB[p[1]] if x and x.firma == p[2] and x.status == 'offen' then x.status = 'geschlossen' return 1 end return 0 end
         if sql:find("UPDATE ds_firmen_stellen SET status = 'geschlossen' WHERE firma") then local n = 0 for _, x in pairs(STELLEN_DB) do if x.firma == p[1] and x.status == 'offen' then x.status = 'geschlossen' n = n + 1 end end return n end
         if sql:find('UPDATE ds_firmen_stellen SET titel') then local x = STELLEN_DB[p[4]] if x and x.firma == p[5] and x.status == 'offen' then x.titel, x.text, x.rolle = p[1], p[2], p[3] ~= 0 and p[3] or nil return 1 end return 0 end
+        if sql:find('INSERT INTO ds_firmen_testprotokoll') then PROTOKOLL[p[1]] = { punkt = p[1], status = p[2], notiz = p[3], tester = p[4], zeit = p[5] } return 1 end
+        if sql:find('UPDATE ds_kredite SET faellig') then local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner == p[2] and (r.status == 'aktiv' or r.status == 'inkasso') then r.faellig = p[1] n = n + 1 end end return n end
+        if sql:find("UPDATE ds_kredite SET status = 'storniert'") then local n = 0 for _, r in pairs(KREDITE_DB) do if r.schuldner == p[1] and r.status == 'abgeschrieben' then r.status = 'storniert' n = n + 1 end end return n end
+        if sql:find('UPDATE ds_firmen_vertraege SET naechste = %? WHERE %(kaeufer') then local n = 0 for _, v in pairs(VERTRAEGE_DB) do if (v.kaeufer == p[2] or v.lieferant == p[3]) and v.status == 'aktiv' then v.naechste = p[1] n = n + 1 end end return n end
         if sql:find('UPDATE ds_firmen_buchungen SET status') then BUCHUNGEN[p[2]].status = p[1] return 1 end
         if sql:find('INSERT INTO ds_firmen_bewertung_anlass') then ANLASS_DB[p[1] .. ':' .. p[2]] = { firma = p[1], citizenid = p[2], anlass = p[3], bis = p[4] } return 1 end
         if sql:find('UPDATE ds_firmen_vertraege SET frist = 0') then local v = VERTRAEGE_DB[p[1]] if v.frist > 0 then v.frist = 0 return 1 end return 0 end
@@ -481,6 +493,7 @@ MySQL = {
         return 1
     end },
     scalar = { await = function(sql, p)
+        if sql:find("SELECT id FROM ds_firmen_stellen WHERE firma = %? AND status = 'offen'") then local best for _, x in pairs(STELLEN_DB) do if x.firma == p[1] and x.status == 'offen' and (not best or x.id > best) then best = x.id end end return best end
         if sql:find('FROM ds_firmen_bewerbungen WHERE stelle = %? AND citizenid') then local n = 0 for _, b in pairs(BEWERB_DB) do if b.stelle == p[1] and b.citizenid == p[2] and (b.status == 'offen' or b.status == 'gespraech') then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_bewerbungen WHERE citizenid') then local n = 0 for _, b in pairs(BEWERB_DB) do if b.citizenid == p[1] and (b.status == 'offen' or b.status == 'gespraech') then n = n + 1 end end return n end
         if sql:find('FROM ds_firmen_bewerbungen WHERE firma') then local n = 0 for _, b in pairs(BEWERB_DB) do if b.firma == p[1] and (b.status == 'offen' or b.status == 'gespraech') then n = n + 1 end end return n end
