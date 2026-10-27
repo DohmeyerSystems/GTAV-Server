@@ -151,8 +151,9 @@ API['rollen.liste'] = { modus = 'buero', fn = function(src, f)
     end
     return true, { rollen = l, eigeneRechte = F.rechteSet(src, f), ichInhaber = ich and ich.inhaber == true, eigenerRang = ich and ich.inhaber and 999 or (ich and ich.rang or 0),
         lohnIntervall = Config.Lohn.intervallMin, eigenesLimit = ich and ich.inhaber and Config.LimitMax or (ich and ich.limit or 0), limitMax = Config.LimitMax,
-        betriebsRaenge = betriebsRaenge(f) }
+        betriebsRaenge = betriebsRaenge(f), inhaberLohn = Personal.lohnVon(f, { inhaber = true }), inhaberLohnMax = Config.Lohn.inhaberMax }
 end }
+API['rollen.inhaberLohn'] = { modus = 'buero', fn = function(src, f, d) return Personal.inhaberLohnSetzen(src, f, d.betrag) end }
 API['rollen.speichern'] = { recht = 'personal.rollenbearbeiten', modus = 'buero', fn = function(src, f, d) return Personal.rolleSpeichern(src, f, d) end }
 API['rollen.loeschen'] = { recht = 'personal.rollenbearbeiten', modus = 'buero', fn = function(src, f, d) return Personal.rolleLoeschen(src, f, d.id) end }
 

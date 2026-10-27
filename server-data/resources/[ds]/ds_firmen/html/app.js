@@ -283,6 +283,11 @@ async function vRollen() {
     const darf = recht('personal.rollenbearbeiten');
     return `<div class="zeile"><span class="hint" style="flex:1">Höherer Rang = höher gestellt. Du kannst nur Rollen unterhalb deiner eigenen bearbeiten und nur Rechte vergeben, die du selbst hast.</span>
             ${darf ? '<button class="primary" data-rolle-neu="1">Neue Rolle</button>' : ''}</div>
+        ${rollenDaten.ichInhaber ? `<div class="card"><div class="card-kopf"><h2>Geschäftsführergehalt (Inhaber)</h2><span class="chip">${geld(rollenDaten.inhaberLohn)} je ${rollenDaten.lohnIntervall} Min.</span></div>
+            <div class="hint">Dein eigenes Gehalt vom Firmenkonto – nur im Dienst, höchstens ${geld(rollenDaten.inhaberLohnMax)} je ${rollenDaten.lohnIntervall} Min. Gilt auch, solange ein Gründungskredit läuft (Auszahlungen sind dann gesperrt).
+                Mit einer Firma gibt es kein Arbeitslosengeld vom Staat.</div>
+            <div class="zeile"><label class="feld" style="flex:1"><span>Betrag ($ je ${rollenDaten.lohnIntervall} Min.)</span><input type="number" id="inhaber-lohn" min="0" max="${rollenDaten.inhaberLohnMax}" value="${rollenDaten.inhaberLohn}"></label>
+                <button class="primary" id="inhaber-lohn-speichern">Speichern</button></div></div>` : ''}
         <div class="grid g2">${l.map((ro) => `<div class="card">
             <div class="card-kopf"><h2>${esc(ro.name)} <span class="chip">Rang ${ro.rang}</span></h2><span class="chip">${ro.personen} Person${ro.personen === 1 ? '' : 'en'}</span></div>
             <div class="hint">${geld(ro.lohn)} je ${rollenDaten.lohnIntervall} Min. im Dienst · Tageslimit ${geld(ro.limit)} · ${ro.alles ? 'alle Rechte' : `${liste(ro.rechte).length} Rechte`}${rangImBetrieb(ro)}</div>
@@ -600,6 +605,12 @@ document.addEventListener('click', async (e) => {
     if (d.rolleLoeschen) {
         if (!(await frage(`Rolle „${d.name}“ löschen?`, 'Nur möglich, wenn niemand diese Rolle hat.', 'Löschen', true))) return;
         return ausfuehren('rollen.loeschen', { id: Number(d.rolleLoeschen) });
+    }
+    if (t.id === 'inhaber-lohn-speichern') {
+        const r = await api('rollen.inhaberLohn', { betrag: Number($('#inhaber-lohn').value) || 0 });
+        toast(r.meldung, r.ok ? 'ok' : 'fehler');
+        if (r.ok) await zeichnen();
+        return;
     }
     if (t.id === 'r-speichern') {
         const rechte = [...document.querySelectorAll('[data-recht]')].filter((c) => c.checked && !c.disabled).map((c) => c.dataset.recht);

@@ -262,6 +262,23 @@ function Personal.dienst(src, f)
     return true, vorher and ('Dienst bei „%s“ beendet, bei „%s“ begonnen.'):format(vorher.name, f.name) or 'Dienst begonnen.'
 end
 
+---Lohn einer Rolle je Intervall; der Inhaber bekommt sein selbst festgelegtes Geschäftsführergehalt (höchstens Config.Lohn.inhaberMax)
+function Personal.lohnVon(f, r)
+    if r and r.inhaber then return math.max(0, math.min(math.floor(tonumber(f.daten and f.daten.inhaberLohn) or 0), Config.Lohn.inhaberMax)) end
+    return r and r.lohn or 0
+end
+
+---Geschäftsführergehalt festlegen (nur der Inhaber selbst)
+function Personal.inhaberLohnSetzen(src, f, betrag)
+    if f.inhaber ~= FW.cid(src) then return false, 'Das Geschäftsführergehalt legt der Inhaber fest.' end
+    betrag = Validierung.zahl(betrag, 0, Config.Lohn.inhaberMax)
+    if not betrag then return false, ('Zwischen %s und %s je %d Min.'):format(F.money(0), F.money(Config.Lohn.inhaberMax), Config.Lohn.intervallMin) end
+    f.daten.inhaberLohn = betrag
+    F.speichern(f)
+    Audit.log(f.id, src, 'personal.inhaberlohn', { betrag = betrag })
+    return true, ('Geschäftsführergehalt: %s je %d Min. im Dienst.'):format(F.money(betrag), Config.Lohn.intervallMin)
+end
+
 ---Lohnrunde: jede Person im Dienst einzeln geschützt (ein Fehler betrifft nur sie)
 function Personal.lohnRunde()
     Takt.jeweils('Lohn', F.dienst, function(id, src)
@@ -273,14 +290,15 @@ function Personal.lohnRunde()
             F.dienst[src] = nil
             F.meineSenden(src)
             FW.notify(src, ('Dienst bei „%s“ beendet – du warst nicht am Arbeitsplatz.'):format(f.name), 'warning')
-        elseif (r.lohn or 0) > 0 then
-            local ok, _, buchung = Finanzen.abbuchen(f, r.lohn, 'Lohn', ('Lohn %s'):format(FW.name(src)), FW.name(src), 'lohn',
+        elseif Personal.lohnVon(f, r) > 0 then
+            local lohn = Personal.lohnVon(f, r)
+            local ok, _, buchung = Finanzen.abbuchen(f, lohn, 'Lohn', ('%s %s'):format(r.inhaber and 'Geschäftsführergehalt' or 'Lohn', FW.name(src)), FW.name(src), 'lohn',
                 { gegen = { typ = 'person', id = FW.cid(src), name = FW.name(src) } })
             if ok then
-                if FW.gutschreiben(src, 'bank', r.lohn, ('Lohn %s'):format(f.name)) then
-                    FW.notify(src, ('Lohn von „%s“: %s'):format(f.name, F.money(r.lohn)), 'success')
+                if FW.gutschreiben(src, 'bank', lohn, ('Lohn %s'):format(f.name)) then
+                    FW.notify(src, ('Lohn von „%s“: %s'):format(f.name, F.money(lohn)), 'success')
                 elseif buchung then
-                    Finanzen.zurueck(f, buchung, r.lohn)
+                    Finanzen.zurueck(f, buchung, lohn)
                 end
             else
                 FW.notify(src, ('„%s“ konnte deinen Lohn nicht zahlen (Firmenkonto leer).'):format(f.name), 'error')

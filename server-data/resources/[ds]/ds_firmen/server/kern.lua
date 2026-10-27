@@ -346,3 +346,9 @@ function F.aufloesen(f, grund, restAnInhaber, src, opts)
     FW.log(('Firma „%s“ aufgelöst: %s (Restguthaben %s %s)'):format(f.name, grund, F.money(rest), restAnInhaber and 'an Inhaber' or 'an Staatskasse'))
     return true
 end
+
+---Für qbx_core (Paycheck): Inhaber oder Mitglied einer aktiven Firma? Dann gibt es als „unemployed“ kein Arbeitslosengeld.
+exports('HatFirma', function(src)
+    local cid = FW.cid(tonumber(src))
+    return cid ~= nil and #F.firmenVon(cid) > 0
+end)

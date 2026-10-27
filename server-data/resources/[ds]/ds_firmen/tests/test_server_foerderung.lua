@@ -47,6 +47,16 @@ kr.status = 'getilgt'
 pruefe(not Kredite.gruendungOffen(f), 'nach Tilgung frei')
 kr.status = 'aktiv'
 
+-- Geschäftsführergehalt: Inhaber legt es selbst fest (max. 650), wird im Dienst gezahlt – auch während des Gründungskredits
+pruefe(Personal.inhaberLohnSetzen(71, f, 700) == false, 'über 650 abgelehnt')
+pruefe(Personal.inhaberLohnSetzen(71, f, 650) and f.daten.inhaberLohn == 650, 'Geschäftsführergehalt 650 gesetzt')
+pruefe(EXPORTIERT.HatFirma(71) == true and EXPORTIERT.HatFirma(72) == false, 'HatFirma: Inhaber ja, ohne Firma nein (kein Arbeitslosengeld)')
+F.dienst[71] = f.id
+POS[71] = vec3(2, 5, 0)
+local bankVor, kontoVor = a.PlayerData.money.bank, KONTEN['firma_' .. f.id]
+Personal.lohnRunde()
+pruefe(a.PlayerData.money.bank == bankVor + 650 and KONTEN['firma_' .. f.id] == kontoVor - 650, 'Geschäftsführergehalt im Dienst vom Firmenkonto')
+
 -- Zuschuss nur einmal je Charakter
 pruefe(Kredite.zuschussMoeglich(71) == false, 'Zuschuss nur einmal')
 -- mit Job kein Zuschuss

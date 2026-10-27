@@ -105,7 +105,7 @@ function Buchhaltung.liquiditaet(f)
         lohn = lohn + (r and r.lohn or 0)
     end
     return { forderungen = forderungen, verbindlichkeiten = verbindlichkeiten, pacht = Standorte.pacht(f), faellig = f.faellig,
-        lohnStunde = math.floor(lohn * 60 / Config.Lohn.intervallMin) }
+        lohnStunde = math.floor((lohn + Personal.lohnVon(f, { inhaber = true })) * 60 / Config.Lohn.intervallMin) }
 end
 
 ---------------------------------------------------------------------------

@@ -181,6 +181,8 @@ Geldflüsse:
 - **Kredite (Phase 7):** Staatskasse → Firma/Person, Raten mit Zins zurück an die Staatskasse (kein neues Geld; Zinsen sind eine Geldsenke für Spieler).
 - **Gründungskredit:** im Gründungsassistenten, auch für Arbeitslose: bis $150.000 aufs Firmenkonto, Eigenanteil 20 % (eigenes Startkapital am Gesamtkapital), 1 % Zins je Woche, 4–24 Wochen, 2 Wochen tilgungsfrei; eine Gewerbefläche wird davon bezahlt. Bis zur Tilgung keine Auszahlung an den Inhaber, keine Überweisung an ihn oder seine Firmen, keine Ausschüttung. Ohne Team-Prüfung (Gründung in einem Schritt).
 - **Gründungszuschuss (Arbeitsamt):** einmalig je Charakter $3.000, nicht rückzahlbar, nur arbeitslos – aus der Staatskasse aufs Firmenkonto.
+- **Geschäftsführergehalt:** Der Inhaber legt sein Gehalt selbst fest (Büro-PC → Rollen, höchstens $650 je 10 Min.), gezahlt nur im Firmendienst vom Firmenkonto – auch während des Gründungskredits.
+- **Kein Arbeitslosengeld mit Firma:** Inhaber und Mitglieder einer aktiven Firma bekommen als „unemployed“ kein Staatsgehalt (qbx_core `sendPaycheck`, Export `ds_firmen:HatFirma`).
 - **Ausschüttungen:** Firmenkonto → Anteilseigner.
 - **Lieferkette (Phase 8):** Hof kauft Saatgut/Tierfutter (Geldsenke, ca. 0,25–0,30 $ je erzeugtem Stück) und verkauft Rohstoffe an Mühlen, Brauereien, Weingüter, Gastronomie. Die Mühle kann Getreide notfalls teuer im Großhandel kaufen (1,50 $ je Stück) – vom Hof ist es günstiger. Vertragsstrafen fließen von Firma zu Firma (kein neues Geld).
 
