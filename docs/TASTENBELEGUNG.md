@@ -36,6 +36,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **G** | Notruf an den Rettungsdienst (nur wenn bewusstlos) | ds_medical |
 | `/taxi` oder **Z** → Taxi heranwinken | An der Straße winken, sonst rufen (nochmal = stornieren) | ds_nahverkehr |
 | `/rechnungen` | Offene Rechnungen | ds_billing |
+| `/bewerten` | Firma nach Einkauf, Restaurantbesuch oder bezahlter Rechnung mit 1–5 Sternen bewerten | ds_firmen |
 | `/anteile` | Depot: Anteile an Firmen ansehen und an Personen neben dir verkaufen | ds_firmen |
 | `/kredite` (Team) | Kreditanträge über $50.000 bewilligen oder ablehnen | ds_firmen |
 | **E** / Alt-Taste am Verkäufer (24/7, Getränkemarkt, YouTool, Ammu-Nation) | Laden öffnen (Essen, Getränke, Erste Hilfe, Pannen-Notfallset …) | ox_inventory |

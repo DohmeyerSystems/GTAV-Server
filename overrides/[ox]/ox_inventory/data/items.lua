@@ -736,6 +736,10 @@ return {
     ['hopfen'] = { label = 'Hopfen', weight = 500, description = 'Rohstoff zum Bierbrauen' },
     ['malz'] = { label = 'Malz', weight = 1000, description = 'Rohstoff zum Bierbrauen' },
     ['trauben'] = { label = 'Weintrauben', weight = 500, description = 'Rohstoff für Wein und Traubensaft' },
+    -- [ds_firmen Phase 8] Lieferkette: Hof und Mühle
+    ['getreide'] = { label = 'Getreide', weight = 500, description = 'Rohstoff: wird in der Mühle zu Mehl und Malz' },
+    ['saatgut'] = { label = 'Saatgut', weight = 1000, description = 'Für den Hof: Getreide, Hopfen, Reben, Gemüse anbauen' },
+    ['tierfutter'] = { label = 'Tierfutter', weight = 2000, description = 'Für den Hof: Kühe und Hühner füttern' },
     ['bierfass'] = { label = 'Bierfass (30 L)', weight = 35000, stack = false, description = 'Zum Zapfen bzw. Abfüllen (20 Flaschen)' },
 
     -- [ds_alltag] Kochen: Zutaten (24/7) und selbst gekochte Gerichte (Qualität 1–3 Sterne in den Metadaten)

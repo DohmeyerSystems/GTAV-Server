@@ -116,7 +116,7 @@ async function vEinkauf() {
     const aus = B.einkaufSicht === 'ausgehend';
     const l = liste(aus ? best.ausgehend : best.eingehend);
     const STATUS = { offen: ['offen', 'warn'], angenommen: ['angenommen', 'akzent'], geliefert: ['geliefert', 'gut'], abgelehnt: ['abgelehnt', 'bad'], storniert: ['storniert', 'bad'],
-        versand: ['bei der Spedition', 'akzent'], verloren: ['verloren', 'bad'] };
+        versand: ['bei der Spedition', 'akzent'], verloren: ['verloren', 'bad'], ausgefallen: ['ausgefallen (Vertrag)', 'bad'] };
     const FR = { angefragt: 'Spedition angefragt', angenommen: 'Spedition hat angenommen', abgeholt: 'unterwegs', zugestellt: 'zugestellt', aufgebrochen: 'Kiste aufgebrochen' };
     return `${kopf}<table class="tabelle"><thead><tr><th>#</th><th>${aus ? 'Lieferant' : 'Käufer'}</th><th>Ware</th><th class="r">Summe</th><th>Status</th><th>Datum</th><th></th></tr></thead><tbody>
         ${l.length ? l.map((b) => {

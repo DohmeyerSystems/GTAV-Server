@@ -54,6 +54,9 @@ Config.Typen = {
     baeckerei = { label = 'Bäckerei', regal = true, station = 'Backstube', rezepte = 'baeckerei', katalog = 'baeckerei', preis = 80000, pacht = 1000, blip = { sprite = 106, color = 44 } },
     brauerei = { label = 'Brauerei', regal = true, station = 'Sudhaus', rezepte = 'brauerei', katalog = 'brauerei', preis = 110000, pacht = 1300, blip = { sprite = 93, color = 46 } },
     weingut = { label = 'Weingut', regal = true, station = 'Kelterei', rezepte = 'weingut', katalog = 'weingut', preis = 100000, pacht = 1100, blip = { sprite = 85, color = 27 } },
+    -- Phase 8: Rohstoffe für die Lieferkette (Hof → Mühle → Bäckerei/Brauerei; Hof → Weingut, Gastro)
+    farm = { label = 'Landwirtschaft / Hof', regal = true, station = 'Hof', rezepte = 'farm', katalog = 'farm', preis = 70000, pacht = 800, blip = { sprite = 85, color = 2 } },
+    muehle = { label = 'Mühle / Mälzerei', regal = true, station = 'Mahlwerk', rezepte = 'muehle', katalog = 'muehle', preis = 65000, pacht = 750, blip = { sprite = 478, color = 5 } },
     elektronik = { label = 'Elektronik / Handyladen', regal = true, katalog = 'elektronik', preis = 75000, pacht = 950, blip = { sprite = 521, color = 3 } },
     dienstleister = { label = 'Dienstleister', regal = false, garage = true, preis = 40000, pacht = 600, blip = { sprite = 475, color = 3 } },
 }
@@ -125,6 +128,9 @@ Config.Grosshandel = {
     baeckerei = { { item = 'mehl', menge = 10, preis = 8 }, { item = 'zucker', menge = 10, preis = 5 }, { item = 'kaese', menge = 10, preis = 4 }, { item = 'milch', menge = 10, preis = 6 } },
     brauerei = { { item = 'hopfen', menge = 10, preis = 15 }, { item = 'malz', menge = 10, preis = 10 } },
     weingut = { { item = 'trauben', menge = 20, preis = 16 } },
+    -- Phase 8: Hof kauft Saatgut und Futter, Mühle notfalls Getreide (teurer als vom Hof)
+    farm = { { item = 'saatgut', menge = 10, preis = 30 }, { item = 'tierfutter', menge = 10, preis = 25 } },
+    muehle = { { item = 'getreide', menge = 20, preis = 30 } },
     -- Geräte und Zubehör (ds_handy). SIM-Karten und Tarife gibt es nur beim Netzbetreiber (iFruit Store)
     elektronik = { { item = 'phone', menge = 1, preis = 520 }, { item = 'ladekabel', menge = 10, preis = 95 }, { item = 'powerbank', menge = 5, preis = 130 } },
 }
@@ -191,6 +197,22 @@ Config.Rezepte = {
     brauerei = {
         { item = 'bierfass', menge = 1, zutaten = { hopfen = 2, malz = 3 }, dauer = 15000, label = 'Bier brauen (1 Fass)', anim = ARBEIT },
         { item = 'beer', menge = 20, zutaten = { bierfass = 1 }, dauer = 10000, label = 'In Flaschen abfüllen', anim = ARBEIT },
+    },
+    -- Phase 8: Hof (aus Saatgut bzw. Tierfutter) und Mühle (aus Getreide)
+    farm = {
+        { item = 'getreide', menge = 12, zutaten = { saatgut = 1 }, dauer = 12000, label = 'Getreide säen und ernten', anim = ARBEIT },
+        { item = 'hopfen', menge = 6, zutaten = { saatgut = 1 }, dauer = 12000, label = 'Hopfen anbauen und pflücken', anim = ARBEIT },
+        { item = 'trauben', menge = 12, zutaten = { saatgut = 1 }, dauer = 12000, label = 'Reben pflegen und Trauben lesen', anim = ARBEIT },
+        { item = 'kartoffeln', menge = 12, zutaten = { saatgut = 1 }, dauer = 10000, label = 'Kartoffeln setzen und ernten', anim = ARBEIT },
+        { item = 'tomate', menge = 10, zutaten = { saatgut = 1 }, dauer = 10000, label = 'Tomaten ernten', anim = ARBEIT },
+        { item = 'salat', menge = 10, zutaten = { saatgut = 1 }, dauer = 10000, label = 'Salat ernten', anim = ARBEIT },
+        { item = 'zwiebel', menge = 10, zutaten = { saatgut = 1 }, dauer = 10000, label = 'Zwiebeln ernten', anim = ARBEIT },
+        { item = 'milch', menge = 4, zutaten = { tierfutter = 1 }, dauer = 10000, label = 'Kühe füttern und melken', anim = ARBEIT },
+        { item = 'ei', menge = 12, zutaten = { tierfutter = 1 }, dauer = 8000, label = 'Hühner füttern, Eier sammeln', anim = ARBEIT },
+    },
+    muehle = {
+        { item = 'mehl', menge = 3, zutaten = { getreide = 6 }, dauer = 9000, label = 'Getreide mahlen (Mehl)', anim = ARBEIT },
+        { item = 'malz', menge = 2, zutaten = { getreide = 4 }, dauer = 10000, label = 'Gerste mälzen (Malz)', anim = ARBEIT },
     },
     weingut = {
         { item = 'wine', menge = 1, zutaten = { trauben = 4 }, dauer = 9000, label = 'Wein keltern und abfüllen', anim = ARBEIT },

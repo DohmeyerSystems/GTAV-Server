@@ -297,6 +297,23 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_fir
 - [ ] **S13** 👥 30 Anteile an eine Person neben dir verkaufen → sie bestätigt, Geld wechselt, `/anteile` zeigt ihr Depot. Weitere 25 verkaufen → sie ist Inhaber/in, du bleibst mit der höchsten Rolle.
 - [ ] **S14** 👥 Neuer Inhaber schüttet $1.000 aus → 550/450 auf die Bankkonten, Mails. Der frühere Inhaber kann nicht ausschütten.
 
+## T Firmen 2.0 Phase 8 (Lieferverträge, Lieferkette, Bewertungen)
+
+Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ox_inventory` (neue Items Getreide, Saatgut, Tierfutter), `restart ds_firmen`. Konsole: „Migration 15 ausgeführt“. Mit `/firmenadmin` je einen Standort vom Typ „Landwirtschaft / Hof“ und „Mühle / Mälzerei“ anlegen (Punkte: Tresen, Lager, Büro-PC, Arbeitsplatz).
+
+- [ ] **T1** Gewerbeamt: Branche „Landwirtschaft / Hof“ gründen. Einkauf → Großhandel: Saatgut und Tierfutter (Icons sichtbar).
+- [ ] **T2** Am Arbeitsplatz „Hof“: Getreide säen und ernten (1 Saatgut → 12 Getreide), Milch, Eier, Trauben, Hopfen, Gemüse.
+- [ ] **T3** Zweite Firma „Mühle / Mälzerei“: Mahlwerk → Mehl (6 Getreide → 3 Mehl), Malz (4 → 2).
+- [ ] **T4** Mühle → Lieferkette: Mehl/Malz mit „Zutaten fehlen“, Getreide-Karte zeigt Großhandel 1,50 $ und „Stellt her: Hof …“. Hof setzt Getreide-Firmenpreis 1 $ → erscheint bei der Mühle unter „Firmen mit Firmenpreis“; beim Hof steht die Mühle unter „Wer eure Waren braucht“.
+- [ ] **T5** Mühle → Lieferkette → „Liefervertrag“ (oder Verträge → „Vertrag anbieten“): 30 Getreide alle 1 Tag à 1 $, 2 Wochen, 20 % Strafe → Hof bekommt Mail und Meldung.
+- [ ] **T6** Hof → Verträge → Annehmen → sofort Bestellung unter Einkauf → Eingehende Bestellungen (Status „angenommen“, Notiz „Liefervertrag #…“). Direkt liefern → Rechnung an die Mühle.
+- [ ] **T7** Ausfall testen (DB: `UPDATE ds_firmen_vertraege SET naechste = 0 WHERE id = …`, nach ≤ 5 Min. neue Bestellung; dann `UPDATE … SET frist = 1 WHERE id = …`) → Bestellung „ausgefallen“, 6 $ Vertragsstrafe vom Hof an die Mühle (Journal „Vertragsstrafen“), Ruf des Hofs −3, Mails an beide.
+- [ ] **T8** Vertrag kündigen → keine neuen Bestellungen, Partner bekommt Mail. Angebot ablehnen/zurückziehen funktioniert.
+- [ ] **T9** 👥 Kunde kauft im Regal einer Firma ein → Meldung „Bewerte uns mit /bewerten“. `/bewerten` → Firma, 5 Sterne, Kommentar → Ruf +2, Personal im Dienst sieht die Bewertung.
+- [ ] **T10** 👥 Gleiche Person bewertet dieselbe Firma in derselben Woche noch einmal → abgelehnt bzw. die Firma steht nicht mehr in der Liste.
+- [ ] **T11** 👥 Restaurant (Kasse) und bezahlte Rechnung lösen ebenfalls „bewerten“ aus; Mitarbeiter können die eigene Firma nicht bewerten.
+- [ ] **T12** Firmen-Oberfläche → Bewertungen: Schnitt, Verteilung, Kommentare. Übersicht zeigt „Kunden 4,5 (n)“ neben dem Ruf.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

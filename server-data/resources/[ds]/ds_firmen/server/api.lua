@@ -82,6 +82,8 @@ local function uebersicht(src, f, modus)
         profil = f.profil, rueckkauf = Gruendung.rueckkauf(f),
         vorgaenge = (r and r.alles) and Audit.liste(f.id, 8) or nil,
         ruf = Ruf.wert(f), sterne = Ruf.sterne(f), npc = #Npc.artenFuer(f) > 0, ag = Anteile.istAG(f),
+        bewertung = (function() local sc, n = Bewertungen.schnitt(f) return { schnitt = sc, anzahl = n } end)(),
+        rezepte = Config.Rezepte[F.typOf(f).rezepte or ''] ~= nil,
     }
 end
 

@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_firmen'
-description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht, Finanzjournal, Kunden, Angebote, Aufträge, Rechnungen (ds_billing), Artikel/Lagerjournal/Inventur, Filialen, Einkauf bei Firmen, Fuhrpark, Gastronomie (Kellner/Küche), Logistik (Frachtkisten), Übernahme von Job-Betrieben (LS Customs), Kundenaufträge (NPC) mit Ruf, Kredite, Anteile – Büro-PC und Tablet'
-version '2.5.0'
+description 'Firmen in Spielerhand: Gründung (Assistent, Branchen, Sitz Gewerbefläche/Immobilie/Business-Center), Rollen mit feinen Rechten, Personal, Firmenkonto, Lager/Regal, Selbstbedienung, Kasse, Großhandel, Herstellung, Pacht, Finanzjournal, Kunden, Angebote, Aufträge, Rechnungen (ds_billing), Artikel/Lagerjournal/Inventur, Filialen, Einkauf bei Firmen, Fuhrpark, Gastronomie (Kellner/Küche), Logistik (Frachtkisten), Übernahme von Job-Betrieben (LS Customs), Kundenaufträge (NPC) mit Ruf, Kredite, Anteile, Lieferverträge, Lieferkette (Hof, Mühle), Bewertungen – Büro-PC und Tablet'
+version '2.6.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -51,6 +51,9 @@ server_scripts {
     'server/npc.lua',
     'server/kredite.lua',
     'server/anteile.lua',
+    'server/vertraege.lua',
+    'server/kette.lua',
+    'server/bewertungen.lua',
     'server/main.lua',
 }
 
@@ -64,6 +67,7 @@ files {
     'html/betrieb.js',
     'html/gastro.js',
     'html/wachstum.js',
+    'html/kette.js',
 }
 
 dependencies {

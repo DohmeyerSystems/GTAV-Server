@@ -513,6 +513,67 @@ local MIGRATIONEN = {
             if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
         end
     end,
+    -- 15: Lieferverträge (Bestellungen kennen ihren Vertrag), Bewertungen durch Spieler; neue Rechte
+    function()
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_vertraege` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `kaeufer` int(11) NOT NULL,
+                `kaeufer_standort` int(11) NOT NULL,
+                `lieferant` int(11) NOT NULL,
+                `item` varchar(60) NOT NULL,
+                `menge` int(11) NOT NULL,
+                `preis` int(11) NOT NULL,
+                `rhythmus` int(11) NOT NULL,
+                `wochen` int(11) NOT NULL,
+                `strafe` int(11) NOT NULL DEFAULT 0,
+                `status` varchar(12) NOT NULL DEFAULT 'angeboten',
+                `naechste` int(11) NOT NULL DEFAULT 0,
+                `bis` int(11) NOT NULL DEFAULT 0,
+                `bestellung` int(11) DEFAULT NULL,
+                `frist` int(11) NOT NULL DEFAULT 0,
+                `lieferungen` int(11) NOT NULL DEFAULT 0,
+                `ausfaelle` int(11) NOT NULL DEFAULT 0,
+                `erstellt_von` varchar(100) NOT NULL,
+                `erstellt` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `kaeufer` (`kaeufer`, `status`),
+                KEY `lieferant` (`lieferant`, `status`),
+                KEY `status_naechste` (`status`, `naechste`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        spalte('ds_firmen_bestellungen', 'vertrag', 'int(11) DEFAULT NULL')
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_bewertungen` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `firma` int(11) NOT NULL,
+                `citizenid` varchar(50) NOT NULL,
+                `name` varchar(100) NOT NULL,
+                `sterne` tinyint(1) NOT NULL,
+                `text` varchar(300) DEFAULT NULL,
+                `anlass` varchar(60) DEFAULT NULL,
+                `zeit` int(11) NOT NULL,
+                PRIMARY KEY (`id`),
+                KEY `firma_zeit` (`firma`, `zeit`),
+                KEY `citizen_firma` (`citizenid`, `firma`, `zeit`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        MySQL.query.await([[
+            CREATE TABLE IF NOT EXISTS `ds_firmen_bewertung_anlass` (
+                `firma` int(11) NOT NULL,
+                `citizenid` varchar(50) NOT NULL,
+                `anlass` varchar(60) NOT NULL,
+                `bis` int(11) NOT NULL,
+                PRIMARY KEY (`firma`, `citizenid`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ]])
+        local bekannt = RechteLib.bekannt(Config.RechteKatalog)
+        for _, r in ipairs(MySQL.query.await('SELECT id, rechte FROM ds_firmen_rollen') or {}) do
+            local alt = dec(r.rechte) or {}
+            local neu = RechteLib.ergaenzen(alt, Config.RechteErgaenzung[15], bekannt)
+            if table.concat(neu, ',') ~= table.concat(RechteLib.bereinigen(alt, bekannt), ',') then MySQL.update.await('UPDATE ds_firmen_rollen SET rechte = ? WHERE id = ?', { json.encode(neu), r.id }) end
+        end
+    end,
 }
 
 function DB.start()

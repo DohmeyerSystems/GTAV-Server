@@ -89,3 +89,4 @@ Regeln:
 | `[ox]/ox_inventory/data/items.lua` | Item `frachtkiste` (versiegelte Kiste, Server-Export `ds_firmen.frachtkiste` zum Aufbrechen) | Logistik zwischen Firmen (`ds_firmen`) |
 | `[qbx]/qbx_core/config/server.lua` (`sendPaycheck`) | Kein Staats-Gehalt für Personal im übernommenen Betrieb (`exports.ds_firmen:BetriebsDienst`) – den Lohn zahlt die Firma | Firmen 2.0 Phase 6b (LS Customs als Spielerfirma), sonst doppelter Lohn |
 | `[qbx]/qbx_customs/server/main.lua` | Tuningteile bezahlt `exports.ds_mechaniker:TeileBezahlen` (Konto des Arbeitgebers: Stadt oder Firma); Tunen in einer Werkstatt eines anderen Betreibers gesperrt (`DarfHierArbeiten`) | Firmen 2.0 Phase 6b |
+| `[ox]/ox_inventory/data/items.lua`, `web/images/getreide.png`, `saatgut.png`, `tierfutter.png` | Items Getreide, Saatgut, Tierfutter (Icons aus `scripts/item_icons/set_landwirtschaft.py`) | Lieferkette Hof → Mühle (`ds_firmen` Phase 8) |

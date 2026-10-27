@@ -178,6 +178,7 @@ Geldflüsse:
 - **Kundenaufträge (NPC, Phase 7):** Die Stadt bezahlt erledigte Aufträge – **das ist neues Geld**, begrenzt auf $150.000 je Kalenderwoche (alle Firmen) und $8.000 bzw. 6 Aufträge je Firma und Tag (`ds_firmen/config/wachstum.lua`). 10 % davon gehen als Umsatzsteuer an die Staatskasse.
 - **Kredite (Phase 7):** Staatskasse → Firma/Person, Raten mit Zins zurück an die Staatskasse (kein neues Geld; Zinsen sind eine Geldsenke für Spieler).
 - **Ausschüttungen:** Firmenkonto → Anteilseigner.
+- **Lieferkette (Phase 8):** Hof kauft Saatgut/Tierfutter (Geldsenke, ca. 0,25–0,30 $ je erzeugtem Stück) und verkauft Rohstoffe an Mühlen, Brauereien, Weingüter, Gastronomie. Die Mühle kann Getreide notfalls teuer im Großhandel kaufen (1,50 $ je Stück) – vom Hof ist es günstiger. Vertragsstrafen fließen von Firma zu Firma (kein neues Geld).
 
 Bis auf die Kundenaufträge erzeugen die Firmen kein Geld aus dem Nichts, sondern verteilen das vorhandene Geld zwischen Spielern um. Den Wochentopf der Kundenaufträge im Blick behalten: Steigen Preise und Kontostände zu schnell, `Config.NPC.wochenTopf` senken. Die Großhandelspreise liegen bei etwa 50–60 % der Ladenpreise. Produktionsbetriebe sind günstiger als der Großhandel und sollten deshalb Abnehmer unter den anderen Firmen finden.
 

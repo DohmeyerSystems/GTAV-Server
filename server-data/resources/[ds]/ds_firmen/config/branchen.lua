@@ -30,6 +30,11 @@ B({ key = 'elektronik', label = 'Elektronik / Handyladen', gruppe = 'Gastronomie
 -- Produktion
 B({ key = 'brauerei', label = 'Brauerei', gruppe = 'Industrie & Produktion', sitz = { 'standort' }, standortTyp = 'brauerei' })
 B({ key = 'weingut', label = 'Weingut', gruppe = 'Industrie & Produktion', sitz = { 'standort' }, standortTyp = 'weingut' })
+-- Phase 8: Rohstoffe (Anfang der Lieferkette)
+B({ key = 'farm', label = 'Landwirtschaft / Hof', gruppe = 'Industrie & Produktion', sitz = { 'standort' }, standortTyp = 'farm',
+    beschreibung = 'Baut Getreide, Hopfen, Trauben, Gemüse an und hält Kühe und Hühner – Rohstoffe für Mühlen, Brauereien, Weingüter und Gastronomie.' })
+B({ key = 'muehle', label = 'Mühle / Mälzerei', gruppe = 'Industrie & Produktion', sitz = { 'standort' }, standortTyp = 'muehle',
+    beschreibung = 'Macht aus Getreide Mehl und Malz für Bäckereien und Brauereien.' })
 
 -- Dienstleistungen (auch ohne Gewerbefläche möglich)
 local DL = { 'standort', 'immobilie', 'keiner' }

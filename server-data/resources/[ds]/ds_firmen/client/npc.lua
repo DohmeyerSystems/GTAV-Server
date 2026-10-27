@@ -145,3 +145,25 @@ RegisterCommand('kredite', function()
     lib.registerContext({ id = 'ds_firmen_kredite', title = 'Kreditanträge (Team)', options = options })
     lib.showContext('ds_firmen_kredite')
 end, false)
+
+---------------------------------------------------------------------------
+-- Bewertungen (Phase 8): nach Einkauf, Restaurantbesuch oder bezahlter Rechnung
+---------------------------------------------------------------------------
+
+RegisterCommand('bewerten', function()
+    local offen = lib.callback.await('ds_firmen:server:bewertenOffen', false) or {}
+    if #offen == 0 then return lib.notify({ title = 'Bewerten', description = 'Gerade gibt es nichts zu bewerten – das geht nach einem Einkauf, Besuch oder einer bezahlten Rechnung.', type = 'inform' }) end
+    local optionen = {}
+    for _, o in ipairs(offen) do optionen[#optionen + 1] = { value = o.firma, label = ('%s (%s)'):format(o.name, o.anlass) } end
+    local input = lib.inputDialog('Firma bewerten', {
+        { type = 'select', label = 'Firma', options = optionen, required = true, default = optionen[1].value },
+        { type = 'select', label = 'Sterne', required = true, default = 5, options = {
+            { value = 5, label = '5 – ausgezeichnet' }, { value = 4, label = '4 – gut' }, { value = 3, label = '3 – in Ordnung' },
+            { value = 2, label = '2 – mäßig' }, { value = 1, label = '1 – schlecht' } } },
+        { type = 'textarea', label = 'Kommentar (optional, öffentlich mit deinem Namen)', max = 300, autosize = true },
+    })
+    if not input then return end
+    local ok, msg = lib.callback.await('ds_firmen:server:bewerten', false, input[1], input[2], input[3])
+    lib.notify({ title = 'Bewerten', description = msg or 'Nicht möglich.', type = ok and 'success' or 'error' })
+end, false)
+TriggerEvent('chat:addSuggestion', '/bewerten', 'Eine Firma nach Einkauf, Besuch oder Rechnung bewerten')

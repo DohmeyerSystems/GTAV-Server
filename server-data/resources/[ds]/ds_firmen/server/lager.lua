@@ -258,6 +258,7 @@ function Lager.kassieren(src, f, ziel, betrag, zweck)
     end
     FW.notify(ziel, ('%s an %s bezahlt (%s).'):format(F.money(betrag), f.name, art), 'success')
     Audit.log(f.id, src, 'kasse.kassieren', { kunde = FW.name(ziel), betrag = betrag, zweck = zweck })
+    Bewertungen.anlass(FW.cid(ziel), f, 'Einkauf an der Kasse')
     FW.log(('Kasse „%s“: %s kassiert %s von %s (%s)'):format(f.name, FW.name(src), F.money(betrag), FW.name(ziel), zweck), { source = src, target = ziel })
     return true, ('%s kassiert (%s).'):format(F.money(betrag), art)
 end
@@ -362,7 +363,11 @@ CreateThread(function()
         local k = kaufKey(p)
         if not entnommen[k] then return end
         entnommen[k] = entnommen[k] > 1 and entnommen[k] - 1 or nil
-        if erfolg then return end
+        if erfolg then
+            local fk = firmaVonShop(p.shopType)
+            if fk then Bewertungen.anlass(FW.cid(p.source), fk, 'Einkauf') end
+            return
+        end
         local f, s = firmaVonShop(p.shopType)
         if not f then return end
         ox:AddItem(F.regalId(f, s), p.itemName, p.count)

@@ -171,3 +171,4 @@ textarea { height: auto; min-height: 84px; padding: 10px; resize: vertical; line
 .npc-schritte li.erledigt { text-decoration: line-through; }
 .balken { height: 8px; border-radius: 999px; background: var(--surface-4); overflow: hidden; }
 .balken > span { display: block; height: 100%; background: var(--firma); border-radius: 999px; }
+.bad-text { color: var(--danger); }

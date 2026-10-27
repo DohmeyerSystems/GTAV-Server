@@ -259,6 +259,7 @@ function Rechnungen.bezahlt(bill, zahler)
         gegen = { typ = 'person', id = bill.empfaenger, name = zahler or bill.empfaenger_name }, schluessel = ('rechnung:%d'):format(bill.id), akteurName = 'Zahlungseingang' })
     if not ok and err ~= 'DOPPELT' then return false end
     if bill.auftrag then Auftraege.system(f.id, bill.auftrag, 'bezahlt', ('Rechnung #%d bezahlt'):format(bill.id)) end
+    if type(bill.empfaenger) == 'string' and bill.empfaenger:sub(1, 6) ~= 'firma:' then Bewertungen.anlass(bill.empfaenger, f, 'Rechnung bezahlt') end
     Audit.log(f.id, nil, 'rechnungen.eingang', { id = bill.id, kunde = zahler or bill.empfaenger_name, betrag = bill.betrag })
     return true
 end

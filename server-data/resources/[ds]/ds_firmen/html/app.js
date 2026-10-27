@@ -69,6 +69,8 @@ function tabs() {
         gruppe('Waren', [
             recht('lager.ansehen') && ['lager', 'Lager'],
             buero() && (recht('einkauf.bestellen') || recht('bestellungen.bearbeiten')) && ['einkauf', 'Einkauf'],
+            buero() && (recht('vertraege.verwalten') || recht('einkauf.bestellen') || recht('bestellungen.bearbeiten')) && ['vertraege', 'Verträge'],
+            S.f.rezepte && (recht('lager.ansehen') || recht('einkauf.bestellen')) && ['kette', 'Lieferkette'],
         ]);
         gruppe('Geld', [
             buero() && (recht('angebote.erstellen') || recht('angebote.freigeben')) && ['angebote', 'Angebote'],
@@ -82,6 +84,7 @@ function tabs() {
             buero() && recht('standorte.verwalten') && ['standorte', 'Standorte'],
             buero() && modul('werkstatt') && ['betriebe', 'Betriebe'],
             ['anteile', 'Anteile'],
+            ['bewertungen', 'Bewertungen'],
             buero() && (recht('fuhrpark.nutzen') || recht('fuhrpark.verwalten')) && ['fuhrpark', 'Fuhrpark'],
             buero() && recht('firma.profil') && ['profil', 'Profil'],
             ['firma', 'Firma'],
@@ -124,7 +127,7 @@ async function zeichnen() {
     const fn = { uebersicht: vUebersicht, kasse: vKasse, personal: vPersonal, rollen: vRollen, profil: vProfil, firma: vFirma, gewerbeamt: vGewerbeamt,
         auftraege: vAuftraege, kunden: vKunden, angebote: vAngebote, rechnungen: vRechnungen, finanzen: vFinanzen,
         lager: vLager, einkauf: vEinkauf, standorte: vStandorte, betriebe: vBetriebe, fuhrpark: vFuhrpark, service: vService, kueche: vKueche, logistik: vLogistik,
-        npc: vNpc, kredite: vKredite, anteile: vAnteile }[S.tab];
+        npc: vNpc, kredite: vKredite, anteile: vAnteile, kette: vKette, vertraege: vVertraege, bewertungen: vBewertungen }[S.tab];
     if (!S.f && S.tab !== 'gewerbeamt') {
         v.innerHTML = '<div class="lade">Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).</div>';
         return;
@@ -163,7 +166,7 @@ async function vUebersicht() {
     if (buero() && recht('einkauf.bestellen')) schnell.push('<button class="ghost" data-tab="einkauf">Ware bestellen</button>');
     return `<div class="grid g4">
             ${f.konto != null ? `<div class="card stat"><span class="k">Firmenkonto</span><span class="v mono">${geld(f.konto)}</span><span class="s">${buero() ? 'Buchungen und Zahlungen unter „Finanzen“' : 'Zahlungen am Büro-PC'}</span></div>` : ''}
-            <div class="card stat"><span class="k">Ruf</span><span class="v">${sterneHtml(f.sterne || 0)}</span><span class="s">${f.ruf} von 100${f.ag ? ' · Anteilsgesellschaft' : ''}</span></div>
+            <div class="card stat"><span class="k">Ruf</span><span class="v">${sterneHtml(f.sterne || 0)}</span><span class="s">${f.ruf} von 100${f.bewertung && f.bewertung.anzahl ? ` · Kunden ${String(f.bewertung.schnitt).replace('.', ',')} (${f.bewertung.anzahl})` : ''}${f.ag ? ' · Anteilsgesellschaft' : ''}</span></div>
             <div class="card stat"><span class="k">Personal</span><span class="v">${f.personal.gesamt}<small> / ${f.personal.max + 1}</small></span><span class="s">${f.personal.online} online · ${f.personal.dienst} im Dienst</span></div>
             ${f.pacht > 0 ? `<div class="card stat ${f.rueckstand > 0 ? 'bad' : tage !== null && tage <= 1 ? 'warn' : ''}"><span class="k">Wochenpacht</span><span class="v mono">${geld(f.pacht)}</span>
                 <span class="s">${f.rueckstand > 0 ? `${f.rueckstand} von ${f.insolvenzAb} Wochen offen!` : `nächste am ${datum(f.faellig)}`}</span></div>` : ''}
@@ -207,6 +210,8 @@ const AKTIONEN = {
     'lager.artikel': 'Artikel geändert', 'lager.inventur': 'Inventur', 'standorte.kaufen': 'Fläche gekauft', 'standorte.entfernen': 'Fläche abgegeben',
     'npc.annehmen': 'Kundenauftrag angenommen', 'npc.erledigt': 'Kundenauftrag erledigt', 'npc.abbrechen': 'Kundenauftrag abgebrochen', ruf: 'Ruf geändert',
     'anteile.umwandeln': 'Anteilsgesellschaft', 'anteile.verkauf': 'Anteile verkauft', 'anteile.ausschuettung': 'Ausschüttung', 'firma.eigentuemerwechsel': 'Eigentümerwechsel',
+    'vertrag.anbieten': 'Vertrag angeboten', 'vertrag.annehmen': 'Vertrag angenommen', 'vertrag.gekuendigt': 'Vertrag gekündigt', 'vertrag.abgelehnt': 'Vertrag abgelehnt',
+    'vertrag.zurueckgezogen': 'Vertrag zurückgezogen', 'vertrag.ausfall': 'Lieferung ausgefallen',
     'betrieb.kaufen': 'Betrieb übernommen', 'betrieb.rueckgabe': 'Betrieb zurückgegeben', 'betrieb.dienst': 'Dienst im Betrieb',
     'einkauf.firma': 'Bei Firma bestellt', 'einkauf.stornieren': 'Bestellung storniert', 'einkauf.wareneingang': 'Ware geliefert',
     'bestellungen.annehmen': 'Bestellung angenommen', 'bestellungen.ablehnen': 'Bestellung abgelehnt', 'bestellungen.liefern': 'Bestellung geliefert',

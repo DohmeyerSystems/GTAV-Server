@@ -391,3 +391,21 @@ Migration 14: `ds_firmen.ruf`, `ds_firmen_npc` (Angebote/Aufträge mit Schritten
 - NPC-Treffpunkte sind feste Orte aus der Konfiguration (ingame prüfen), keine NPC-Figuren an den Zielen.
 
 Tests: `ds_firmen/tests/run.py` – 393 Prüfungen, davon 55 neu (Fracht mit Kiste Schritt für Schritt, Ort/Dienst/Zuteilung, Bezahlung mit Steuer, Ruf, Verspätung, Abbruch, Ablauf, Tageslimit, Wochentopf, Arbeit mit Mindestdauer, Catering-Waren; Kreditrahmen, Auszahlung aus der Staatskasse, Rate mit Zins-Aufteilung, Mahnung, Inkasso, Insolvenz, Privatkredit am Schalter mit Team-Freigabe und Sondertilgung; Umwandlung, Verkauf, Depot, Mehrheitswechsel, Ausschüttung, Auflösung). Playwright: Reiter Kundenaufträge, Kredite, Anteile, Übersicht mit Ruf, Bankschalter „Kredit“. Nicht automatisch getestet: Markierungen/Fortschrittsbalken im Spiel, Kistengewicht, echte Renewed-Banking-Antworten, Qbox-Geld offline.
+
+## 21. Phase 8 – umgesetzt am 27.10.2026
+
+Entscheidungen (27.10.2026): Lieferverträge, Produktion als Lieferkette, neue Branchen und Bewertungen durch Spieler in einem Schritt.
+
+Migration 15: `ds_firmen_vertraege`, `ds_firmen_bestellungen.vertrag`, `ds_firmen_bewertungen`, `ds_firmen_bewertung_anlass`, Recht `vertraege.verwalten` (`Config.RechteErgaenzung[15]`). Neue Module `server/vertraege.lua`, `server/kette.lua`, `server/bewertungen.lua`, Oberfläche `html/kette.js` (Reiter Verträge, Lieferkette, Bewertungen), `/bewerten`. Neue Items `getreide`, `saatgut`, `tierfutter` mit Icons.
+
+**Neue Branchen (Anfang der Lieferkette):** „Landwirtschaft / Hof“ (Typ `farm`: aus Saatgut Getreide, Hopfen, Trauben, Kartoffeln, Tomaten, Salat, Zwiebeln; aus Tierfutter Milch und Eier) und „Mühle / Mälzerei“ (Typ `muehle`: Getreide → Mehl bzw. Malz). Beide bekommen auch Kundenaufträge (Warenlieferung). Kette: Hof → Mühle → Bäckerei/Brauerei; Hof → Weingut, Gastronomie.
+
+**Lieferkette (Übersicht):** je Rezept Bestand und mögliche Durchgänge; je Zutat Großhandelspreis, günstigste Firmenangebote und Firmen, die sie herstellen; umgekehrt mögliche Abnehmer der eigenen Waren (Firmen, deren Rezepte sie brauchen). Nur Anzeige – bestellt wird über Einkauf oder einen Vertrag.
+
+**Lieferverträge:** Käufer bietet an (Ware, Menge, Stückpreis, alle 1–7 Tage, 1–8 Wochen, Strafe 0–50 %), Lieferant nimmt an. Zu jedem Termin entsteht eine angenommene Bestellung (Notiz „Liefervertrag #…“), geliefert wird wie bisher direkt oder per Spedition, bezahlt per Rechnung. Ist die Bestellung nach 24 Stunden (höchstens bis zum nächsten Termin) noch offen: Status „ausgefallen“, Vertragsstrafe Lieferant → Käufer (Journal `vertragsstrafe`), Ruf des Lieferanten −3. Kündigung beendet ohne neue Bestellungen; nach der Laufzeit „beendet“.
+
+**Bewertungen:** Anlass nach Kasse, Selbstbedienung, Restaurant (Kasse) und bezahlter Rechnung, 3 Tage gültig; eine Bewertung je Person und Firma pro Woche; Mitglieder bewerten die eigene Firma nicht. 1–5 Sterne + Kommentar, Ruf (Sterne − 3). Export `Bewertungen(firmaId)` für Handy/Website.
+
+**Abweichungen / offen:** Die Lieferkette zeigt nur Rezepte der eigenen Branche (keine firmenübergreifende Planung); Verträge haben einen festen Preis (keine Indexierung); Bewertungen sind öffentlich mit Charaktername, eine Moderation gibt es noch nicht (Team kann Einträge in `ds_firmen_bewertungen` löschen). Hof- und Mühlen-Standorte müssen mit `/firmenadmin` angelegt werden.
+
+Tests: `ds_firmen/tests/run.py` – 424 Prüfungen, davon 31 neu (Rezepte und Großhandel der neuen Branchen, Lieferkette mit Quellen/Abnehmern/Durchgängen, Vertrag anbieten–annehmen–liefern, Ausfall mit Strafe und Ruf, Kündigung, Laufzeitende, Bewertung mit Anlass, Wochensperre, eigene Firma, Schnitt/Verteilung, Export). Playwright: Reiter Lieferkette, Verträge (mit Formular), Bewertungen.

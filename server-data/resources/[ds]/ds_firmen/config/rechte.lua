@@ -49,6 +49,7 @@ Config.RechteKatalog = {
         { key = 'lager.inventur', label = 'Inventur durchführen' },
         { key = 'einkauf.bestellen', label = 'Ware bestellen (Großhandel und andere Firmen, Firmenkonto)' },
         { key = 'bestellungen.bearbeiten', label = 'Bestellungen anderer Firmen annehmen und liefern' },
+        { key = 'vertraege.verwalten', label = 'Lieferverträge anbieten, annehmen und kündigen' },
         { key = 'produktion.herstellen', label = 'Herstellen / Kochen' },
     } },
     { gruppe = 'Gastronomie', rechte = {
@@ -104,6 +105,11 @@ Config.RechteErgaenzung = {
         ['produktion.herstellen'] = { 'gastro.kueche' },
         ['fuhrpark.nutzen'] = { 'logistik.fahren' },
         ['personal.einstellen'] = { 'logistik.disponieren' },
+    },
+    -- Migration 15 (Phase 8): Lieferverträge
+    [15] = {
+        ['einkauf.bestellen'] = { 'vertraege.verwalten' },
+        ['bestellungen.bearbeiten'] = { 'vertraege.verwalten' },
     },
     -- Migration 14 (Phase 7): Kundenanfragen (NPC)
     [14] = {

@@ -265,6 +265,7 @@ function Gastro.abrechnen(src, f, d)
     end
     if trinkgeld > 0 then FW.gutschreiben(src, art == 'bar' and 'cash' or 'bank', trinkgeld, ('Trinkgeld %s'):format(f.name)) end
     FW.notify(gast, ('%s bezahlt (%s). Danke für Ihren Besuch!'):format(F.money(gesamt), art), 'success')
+    Bewertungen.anlass(FW.cid(gast), f, 'Restaurantbesuch')
     Audit.log(f.id, src, 'gastro.abrechnen', { name = ('Tisch %d'):format(tisch), kunde = FW.name(gast), betrag = summe, preis = trinkgeld })
     Gastro.melden(f)
     return true, ('Tisch %d bezahlt: %s%s.'):format(tisch, F.money(summe), trinkgeld > 0 and (' + %s Trinkgeld für dich'):format(F.money(trinkgeld)) or '')

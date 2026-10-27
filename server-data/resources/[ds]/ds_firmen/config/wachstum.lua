@@ -20,7 +20,7 @@ Config.NPC = {
 Config.NPC.arten = {
     catering = { label = 'Catering', modul = 'gastro', frist = 30, preis = 150, aufschlag = 1.25, menge = { 3, 8 }, positionen = { 1, 3 },
         titel = { 'Catering für ein Büro', 'Lieferung zur Baustelle', 'Mittagessen für ein Team', 'Bestellung für eine Feier' } },
-    ware = { label = 'Warenlieferung', branchen = { 'laden', 'baeckerei', 'brauerei', 'weingut', 'elektronik' }, frist = 45, preis = 200, aufschlag = 1.1,
+    ware = { label = 'Warenlieferung', branchen = { 'laden', 'baeckerei', 'brauerei', 'weingut', 'elektronik', 'farm', 'muehle' }, frist = 45, preis = 200, aufschlag = 1.1,
         menge = { 5, 15 }, positionen = { 1, 2 }, titel = { 'Lieferung an einen Kiosk', 'Bestellung eines Hotels', 'Nachschub für einen Verein' } },
     fracht = { label = 'Frachtauftrag', modul = 'logistik', frist = 35, preis = 250, proKm = 180, gewicht = { 15000, 45000 },
         titel = { 'Paletten umsetzen', 'Ersatzteile ausliefern', 'Umzugskisten transportieren', 'Eillieferung' } },
@@ -89,3 +89,27 @@ Config.Kredite = {
 -- Anteile: Umwandlung in eine Anteilsgesellschaft (100 Anteile). Wer mehr als 50 hält, ist Inhaber.
 ---------------------------------------------------------------------------
 Config.Anteile = { anzahl = 100, umwandlung = 2500, maxHalter = 20, maxPreis = 10000000 }
+
+---------------------------------------------------------------------------
+-- Lieferverträge (Phase 8): feste Ware, Menge, Preis und Rhythmus zwischen zwei Firmen. Jede Lieferung ist eine
+-- normale Bestellung (direkt oder per Spedition), die automatisch entsteht. Nicht geliefert bis zur Frist → Vertragsstrafe.
+---------------------------------------------------------------------------
+Config.Vertraege = {
+    maxProFirma = 10,          -- laufende Verträge je Firma (als Käufer und Lieferant zusammen)
+    rhythmus = { 1, 7 },       -- alle X Tage eine Lieferung
+    wochen = { 1, 8 },         -- Laufzeit
+    maxMenge = 500,            -- je Lieferung
+    strafeMax = 50,            -- Vertragsstrafe höchstens 50 % des Lieferwerts
+    lieferfristStunden = 24,   -- so lange hat der Lieferant für jede Lieferung (höchstens bis zur nächsten)
+    rufAusfall = -3,           -- Ruf des Lieferanten je ausgefallener Lieferung
+}
+
+---------------------------------------------------------------------------
+-- Bewertungen (Phase 8): Kunden bewerten nach Einkauf, Restaurantbesuch oder bezahlter Rechnung (/bewerten).
+---------------------------------------------------------------------------
+Config.Bewertungen = {
+    anlassTage = 3,            -- so lange nach dem Kauf darf man bewerten
+    sperreTage = 7,            -- eine Bewertung je Person und Firma in diesem Zeitraum
+    rufJeStern = 1,            -- Ruf-Änderung: (Sterne − 3) × diesen Wert
+    textMax = 300,
+}
