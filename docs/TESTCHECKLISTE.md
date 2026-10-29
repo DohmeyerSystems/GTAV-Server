@@ -384,22 +384,35 @@ Vorher: Backup, `sudo ./scripts/sync.sh --nur-holen`, `refresh`, `restart ds_fir
 - [ ] **W10** Handy ohne Datenvolumen und ohne WLAN → „Kein Datenvolumen“; im WLAN (zu Hause) kostenlos.
 - [ ] **W11** Website (nach `setup-web-db.sh`): `SELECT * FROM v_web_stellen`, `v_web_bewertungen`, `v_web_firmen` als Nutzer `aurelia_web` – Daten da, `SELECT * FROM ds_firmen` verweigert.
 
-## T. Handy – Telefonate (`ds_handy`)
+## Handy – Telefonate (`ds_handy`)
 
-Vorher: `restart ds_handy`. Für alles außer T1 braucht man 2–4 Personen mit Handy und SIM.
+Vorher: `restart ds_handy`. Für alles außer TEL1 braucht man 2–4 Personen mit Handy und SIM.
 
-- [ ] **T1** Konsole: keine roten Fehler bei `ds_handy`.
-- [ ] **T2** 👥 A ruft B an, B nimmt an: beide hören sich. Stumm bei A → B hört A nicht mehr, Stumm aus → wieder hörbar (auch auf Entfernung).
-- [ ] **T3** 👥 Lautsprecher bei A: C steht neben A (ohne eigenes Telefonat) und hört B; B hört C. C geht 5 m weg → hört nichts mehr. A hält das Handy vor sich statt ans Ohr.
-- [ ] **T4** 👥 Tasten: A drückt 1-2-3 → B hört die Töne.
-- [ ] **T5** 👥 Halten bei A → B hört Wartemusik, Status „Du wirst gehalten“. Fortsetzen → beide hören sich.
-- [ ] **T6** 👥 C ruft A während A–B an → A hört Anklopfen, „Halten & annehmen“ → A spricht mit C, B wartet. „Wechseln“ → zurück zu B. „Zusammenführen“ → alle drei hören sich.
-- [ ] **T7** 👥 Konferenz: B legt auf → A und C reden weiter. Neue Konferenz, A (Gastgeber) legt auf → für alle vorbei.
-- [ ] **T8** 👥 „Hinzufügen“, Angerufener lehnt ab → erstes Gespräch geht automatisch weiter.
-- [ ] **T9** 👥 Minimieren: Balken unten rechts mit Name/Dauer/„stumm“. Handy-Taste → Anrufbildschirm, Notiz und Kontakt speichern gehen sofort (Face ID).
-- [ ] **T10** 👥 Verpasster Anruf → Mitteilung „Zurückrufen“ → antippen ruft zurück.
-- [ ] **T11** 👥 Video: A tippt Video, B nimmt an → beide sehen das Gesicht des anderen im Display, der Rest des Bildschirms ist dunkel. Einmal nah (gleiche Straße), einmal weit weg (Paleto–Stadt). Als Fahrer → „Nicht während der Fahrt“. Handy wegstecken → Bild aus, Gespräch läuft.
-- [ ] **T12** 👥 Funkloch (Tunnel) während des Gesprächs → nach ca. 5 s „Verbindung abgebrochen“.
+- [ ] **TEL1** Konsole: keine roten Fehler bei `ds_handy`.
+- [ ] **TEL2** 👥 A ruft B an, B nimmt an: beide hören sich. Stumm bei A → B hört A nicht mehr, Stumm aus → wieder hörbar (auch auf Entfernung).
+- [ ] **TEL3** 👥 Lautsprecher bei A: C steht neben A (ohne eigenes Telefonat) und hört B; B hört C. C geht 5 m weg → hört nichts mehr. A hält das Handy vor sich statt ans Ohr.
+- [ ] **TEL4** 👥 Tasten: A drückt 1-2-3 → B hört die Töne.
+- [ ] **TEL5** 👥 Halten bei A → B hört Wartemusik, Status „Du wirst gehalten“. Fortsetzen → beide hören sich.
+- [ ] **TEL6** 👥 C ruft A während A–B an → A hört Anklopfen, „Halten & annehmen“ → A spricht mit C, B wartet. „Wechseln“ → zurück zu B. „Zusammenführen“ → alle drei hören sich.
+- [ ] **TEL7** 👥 Konferenz: B legt auf → A und C reden weiter. Neue Konferenz, A (Gastgeber) legt auf → für alle vorbei.
+- [ ] **TEL8** 👥 „Hinzufügen“, Angerufener lehnt ab → erstes Gespräch geht automatisch weiter.
+- [ ] **TEL9** 👥 Minimieren: Balken unten rechts mit Name/Dauer/„stumm“. Handy-Taste → Anrufbildschirm, Notiz und Kontakt speichern gehen sofort (Face ID).
+- [ ] **TEL10** 👥 Verpasster Anruf → Mitteilung „Zurückrufen“ → antippen ruft zurück.
+- [ ] **TEL11** 👥 Video: A tippt Video, B nimmt an → beide sehen das Gesicht des anderen im Display, der Rest des Bildschirms ist dunkel. Einmal nah (gleiche Straße), einmal weit weg (Paleto–Stadt). Als Fahrer → „Nicht während der Fahrt“. Handy wegstecken → Bild aus, Gespräch läuft.
+- [ ] **TEL12** 👥 Funkloch (Tunnel) während des Gesprächs → nach ca. 5 s „Verbindung abgebrochen“.
+
+## Aufzüge (`ds_aufzug`)
+
+Vorher: `restart ox_inventory` (neues Item), `restart ds_immobilien`, `restart ds_aufzug`. Einen Aufzug mit `/aufzug` anlegen (mind. 3 Etagen).
+
+- [ ] **AUF1** An einer Etage [E]: Bedienfeld mit Etagenanzeige. Ruftaste → Anzeige zählt Etage für Etage herunter, Pfeil blinkt, bei Ankunft Gong, „Türen offen – einsteigen“.
+- [ ] **AUF2** E bzw. „Einsteigen“ → Bildschirm schwarz, Kabinen-Tasten. Etage wählen → Türen schließen, Fahrt, an der Etage aussteigen. Nach ca. 7 s ohne Einstieg schließen die Türen.
+- [ ] **AUF3** 👥 Zwei Personen steigen zusammen ein, hören sich in der Kabine, wählen verschiedene Etagen → Zwischenhalt, jeder steigt an seiner Etage aus. Umstehende hören den Gong.
+- [ ] **AUF4** 👥 Person A ruft im EG, während B oben einsteigt und nach unten fährt → Kabine holt A auf dem Weg ab.
+- [ ] **AUF5** Team: Etage → „Schlüsselkarte nötig“ an, „Karten ausstellen“ → Item im Inventar. Ohne Karte: Etage mit Schloss, Wahl abgelehnt. Mit Karte: geht. „Alle Karten sperren“ → alte Karte geht nicht mehr.
+- [ ] **AUF6** Team: Etage einer Firma zuordnen (ID). Firmenmitglied darf hin, Fremder nicht. Inhaber am Bedienfeld „Etage verwalten“: „Für alle offen“, Karten ausstellen, Person in der Nähe freigeben, Freigabe entfernen.
+- [ ] **AUF7** Wie AUF6 mit einer Immobilie: Schlüsselinhaber dürfen hin, Besitzer verwaltet.
+- [ ] **AUF8** In der Kabine ohne Wahl ca. 40 s warten → steigt automatisch an der aktuellen Etage aus. `restart ds_aufzug` während der Fahrt → man steht wieder sichtbar am Einstiegspunkt.
 
 ## Bekannte offene Punkte aus früheren Runden
 

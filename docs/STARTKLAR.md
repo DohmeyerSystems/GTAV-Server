@@ -17,7 +17,7 @@ Alles, was vor dem ersten Spieler ingame geprüft oder eingestellt werden muss, 
 | Automatische Prüfungen | Laufen bei jedem Öffnen: Resources gestartet, Testmodus aus, OneSync, Webhook gesetzt (nur ja/nein), Polizei-Ränge, Revier und Zellen, Kartenscan, Gewerbeamt und freigegebene Flächen, Arbeitsamt, Werkstätten, Mobilfunkladen, Möbelhaus und Immobilien, Toiletten/Duschen, Krimi-Orte, doppelte Orte in `/orte`, lesbare Configs. |
 | A Pflicht vor dem ersten Spieler | 11 Aufgaben (Spawn, Krankenhaus, Polizei, Autohaus, Preise, Teamränge, Erreichbarkeit). |
 | B Stadt einrichten | 11 Aufgaben (Kartenscan, Firmen, Arbeitsamt, Fahrschule, Nahverkehr, Werkstätten, Banken, Handy, Immobilien, Alltag, Krimi). |
-| C Große Testrunde | Testcheckliste, Firmen O–W, Telefon T1–T12, Bericht. |
+| C Große Testrunde | Testcheckliste, Firmen O–W, Telefon TEL1–TEL12, Aufzüge AUF1–AUF8, Bericht. |
 | Rundgang: alle Punkte | Jede Koordinate aus den Configs (ca. 260) und alle ingame gesetzten Punkte, nach Bereich. |
 | Bericht speichern | Schreibt `ds_startklar/data/bericht.md`. |
 

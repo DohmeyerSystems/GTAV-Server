@@ -229,6 +229,14 @@ return {
         server = { export = 'ds_firmen.frachtkiste' }, -- [ds_firmen] Aufbrechen = Inhalt entnehmen
     },
 
+    ['aufzugkarte'] = {
+        label = 'Schlüsselkarte',
+        weight = 10,
+        stack = false,
+        close = true,
+        description = 'Karte für eine Etage im Aufzug (ds_aufzug). Aufdruck zeigt Gebäude und Etage.',
+    },
+
     ['crew_tablet'] = {
         label = 'Tablet',
         weight = 600,

@@ -1144,6 +1144,13 @@ exports('Objekt', function(id)
     return o and { id = o.id, name = o.name, adresse = adresseVon(o), besitzer = o.besitzer, art = o.art } or nil
 end)
 
+-- Für ds_aufzug (Etage gehört zu einer Immobilie): Schlüssel/Besitzer des Spielers
+exports('Zugang', function(src, id)
+    local o = objekte[tonumber(id) or 0]
+    if not o then return nil end
+    return { name = o.name, schluessel = hatSchluessel(src, o), besitzer = istBesitzer(src, o) }
+end)
+
 exports('GetObjekte', function(citizenid)
     local list = {}
     for _, o in pairs(objekte) do if o.besitzer == citizenid then list[#list + 1] = oeffentlich(o) end end

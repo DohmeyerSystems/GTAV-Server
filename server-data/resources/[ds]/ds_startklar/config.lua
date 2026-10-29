@@ -118,8 +118,10 @@ Config.Aufgaben = {
         text = 'docs/TESTCHECKLISTE.md Abschnitt für Abschnitt. Gefundene Fehler hier oder dort als Notiz.' },
     { id = 'C2', block = 'C', titel = 'Firmen O–W mit /testprotokoll', befehl = 'testprotokoll',
         text = 'Am besten auf einem Testserver (setr ds_firmen_testmodus 1). Ergebnis mit /testbericht speichern.' },
-    { id = 'C3', block = 'C', titel = 'Telefon T1–T12',
+    { id = 'C3', block = 'C', titel = 'Telefon TEL1–TEL12',
         text = 'Mit 2–4 Personen: Anruf, Stumm, Lautsprecher, Halten, Anklopfen, Konferenz, Video, Funkloch.' },
+    { id = 'C5', block = 'C', titel = 'Aufzüge AUF1–AUF8', befehl = 'aufzug', rundgang = { 'gs:ds_aufzuege' },
+        text = 'Erst die Aufzüge der wichtigen Gebäude mit /aufzug anlegen (Rathaus, Krankenhaus, Revier, Hotels). Dann rufen, einsteigen, zu zweit fahren, Karte und Firmen-Etage testen.' },
     { id = 'C4', block = 'C', titel = 'Bericht hochladen', befehl = 'startbericht',
         text = '/startbericht schreibt ds_startklar/data/bericht.md. Dann auf dem Server: sudo ./scripts/sync.sh "Startklar-Bericht" – ich lese ihn und behebe die Fehler.' },
 }

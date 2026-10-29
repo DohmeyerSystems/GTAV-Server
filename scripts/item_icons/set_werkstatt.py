@@ -290,3 +290,16 @@ ICONS['lawyerpass'] = svg(card('dark', f'''
 {p(f'M{_ex-40} {_ey+4} h28 a14 11 0 0 1 -28 0z', gd[1])}
 {p(f'M{_ex+12} {_ey+4} h28 a14 11 0 0 1 -28 0z', gd[1])}
 {c(_ex, _ey-24, 6, gd[1])}''', badge='octagon'))
+
+
+# Schlüsselkarte (Aufzug/Hotel) – dunkle Karte, Akzentband, Aufzugpfeile, kontaktlos-Wellen
+_dk, _ak, _mt = M['dark'], ('#ffb08f', '#ff7a45', '#c4501f', '#5a2108'), M['metal']
+ICONS['aufzugkarte'] = svg(f'''<g transform="rotate(-12 128 128)">
+{r(40, 60, 176, 116, 16, _dk[1], _dk[3])}
+<path d="M40 76 a16 16 0 0 1 16 -16 h144 a16 16 0 0 1 16 16 v14 h-176z" fill="{_ak[1]}"/>
+<rect x="40" y="88" width="176" height="6" fill="{_ak[2]}"/>
+{r(60, 112, 46, 46, 10, _dk[2], _dk[0], 4)}
+<path d="M83 120 l10 12 h-20z M83 150 l10 -12 h-20z" fill="{_mt[0]}"/>
+<path d="M150 118 a22 22 0 0 1 0 34 M164 108 a36 36 0 0 1 0 54 M178 98 a50 50 0 0 1 0 74" fill="none" stroke="{_mt[1]}" stroke-width="7" stroke-linecap="round"/>
+{gloss(52, 66, 70, 7)}
+</g>''', (124, 222, 92))
