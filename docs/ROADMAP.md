@@ -4,6 +4,8 @@ Ziel: seriöser, realistischer RP-Server. Reihenfolge = Priorität. Abhaken mit 
 Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 
 ## Grundlage
+
+> Inbetriebnahme: Stufe 1 und 2 lassen sich ingame mit **`/startklar`** abarbeiten (`docs/STARTKLAR.md`), der Bericht kommt mit `/startbericht` und `sync.sh` ins Repo.
 - [x] Server-Setup (Qbox, ox, Linux-Scripts, Overrides)
 - [x] Whitelist (`ds_whitelist`)
 - [x] Charakterauswahl und -erstellung (`ds_multichar`), neues Design, Löschen mit Archiv/Wiederherstellung

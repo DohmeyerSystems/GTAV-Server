@@ -1288,6 +1288,7 @@ do
     local s = GetResourceKvpString('laden_ort')
     local ok, t = pcall(json.decode, s or '')
     if ok and type(t) == 'table' and t.x then ladenOrt = vec4(t.x, t.y, t.z, t.w or 0.0) end
+    GlobalState.ds_handy_laden = { x = ladenOrt.x, y = ladenOrt.y, z = ladenOrt.z, w = ladenOrt.w } -- für ds_startklar
 end
 
 local function amLaden(src) return #(pos(src) - ladenOrt.xyz) <= 5.0 end
@@ -1302,6 +1303,7 @@ lib.addCommand('handyladen', {
     local c = pos(src)
     ladenOrt = vec4(c.x, c.y, c.z, GetEntityHeading(GetPlayerPed(src)))
     SetResourceKvp('laden_ort', json.encode({ x = ladenOrt.x, y = ladenOrt.y, z = ladenOrt.z, w = ladenOrt.w }))
+    GlobalState.ds_handy_laden = { x = ladenOrt.x, y = ladenOrt.y, z = ladenOrt.z, w = ladenOrt.w }
     TriggerClientEvent('ds_handy:client:ladenOrt', -1, ladenOrt)
     log(('%s setzt den iFruit-Verkaufsstand auf %.1f, %.1f, %.1f'):format(charName(src), c.x, c.y, c.z), { source = src })
     notify(src, 'Verkaufsstand gesetzt. Gilt sofort für alle.', 'success')
