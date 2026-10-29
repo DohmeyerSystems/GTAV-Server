@@ -8,8 +8,7 @@ local geraete = {}  -- [imei] = { imei, konto, code, einstellungen }
 local sims = {}     -- [iccid] = SIM-Datensatz
 local nachNummer = {} -- [nummer] = iccid (nur aktive SIMs)
 local sitzung = {}  -- [src] = { slot, imei } (entsperrtes Gerät)
-local anrufe = {}   -- [id] = { von, an, status, start, kanal, anonym }
-local imAnruf = {}  -- [src] = anrufId
+local anrufe = {}   -- [id] = klingelnder Anruf { von, an, anonym, zeit } (Gespräche: Abschnitt Telefonate)
 local anrufZaehler = 0
 
 ---------------------------------------------------------------------------
@@ -646,39 +645,200 @@ lib.callback.register('ds_handy:server:senden', function(src, an, text)
 end)
 
 ---------------------------------------------------------------------------
--- Anrufe (pma-voice Gesprächskanal)
+-- Telefonate (pma-voice Gesprächskanäle)
+-- Anruf    = Verbindung, die klingelt (anrufe[aid]). Angenommen wird daraus eine Leitung (leg) in einem Gespräch.
+-- Gespräch = Teilnehmer mit eigenem Sprachkanal (gespraeche[gid]); Konferenz entsteht durch Zusammenführen.
+-- Je Spieler: höchstens ein aktives und ein gehaltenes Gespräch, ein abgehender und ein eingehender Anruf.
+-- Wer keine Leitung mehr im Gespräch hat, fliegt raus (wie bei echten Konferenzen: legt der Gastgeber auf, ist sie vorbei).
 ---------------------------------------------------------------------------
+
+local T_CFG = Config.Telefon or {}
+local KONFERENZ_MAX = T_CFG.konferenzMax or 5
+local RADIUS = T_CFG.lautsprecherRadius or 3.0
+local KLINGELN = (T_CFG.klingelnSekunden or 30) * 1000
+local VIDEO_MB = (Config.Daten or {}).videoProMinute or 8
+
+local gespraeche = {}   -- [gid] = { id, kanal, mitglieder = { [src] = m }, legs = { [aid] = a }, video, videoAnfrage }
+local tel = {}          -- [src] = { aktiv = gid, gehalten = gid, rein = aid, raus = aid, autoGehalten = gid }
+local kanalVon = {}     -- [src] = gesetzter pma-voice-Kanal
+local zuhoerer = {}     -- [src] = gid (Umstehende beim Lautsprecher)
+local getrennt = {}     -- [src] = true während playerDropped (keine Sprach-/Client-Aufrufe mehr)
+local gespraechZaehler = 0
+
+local function T(src) local t = tel[src] if not t then t = {} tel[src] = t end return t end
+local function frei(src) local t = tel[src] return not t or not (t.aktiv or t.gehalten or t.rein or t.raus) end
 
 local function anrufEintrag(a, status, dauer)
     MySQL.insert('INSERT INTO ds_handy_anrufe (von, an, status, dauer, anonym, zeit) VALUES (?, ?, ?, ?, ?, ?)',
         { a.von.nummer, a.an.nummer, status, dauer or 0, a.anonym and 1 or 0, a.zeit })
 end
 
-local function anrufEnde(id, grund)
-    local a = anrufe[id]
-    if not a then return end
-    anrufe[id] = nil
+---Sprachkanal setzen: aktives Gespräch, sonst als Zuhörer am Lautsprecher, sonst keiner
+local function stimme(src)
+    if getrennt[src] then return end
+    local t = tel[src]
+    local g = t and gespraeche[t.aktiv or 0]
+    local z = not g and gespraeche[zuhoerer[src] or 0]
+    local k = (g and g.kanal) or (z and z.kanal) or 0
+    if (kanalVon[src] or 0) == k then return end
+    kanalVon[src] = k ~= 0 and k or nil
+    exports['pma-voice']:setPlayerCall(src, k)
+end
+
+local function anzeige(m) return m.anonym and 'Unbekannt' or m.nummer end
+
+local function gespraechInfo(g, src)
+    if not g or not g.mitglieder[src] then return nil end
+    local l = {}
+    for s, m in pairs(g.mitglieder) do
+        if s ~= src then l[#l + 1] = { src = s, nummer = anzeige(m), gehalten = m.gehalten == true, stumm = m.stumm == true, lautsprecher = m.lautsprecher == true } end
+    end
+    table.sort(l, function(a, b) return a.src < b.src end)
+    local ich = g.mitglieder[src]
+    return { id = g.id, seit = os.time() - ich.start, teilnehmer = l, stumm = ich.stumm == true, lautsprecher = ich.lautsprecher == true,
+        gehalten = ich.gehalten == true, video = g.video == true, videoAnfrage = g.videoAnfrage ~= nil and g.videoAnfrage ~= src, videoWartet = g.videoAnfrage == src }
+end
+
+---Telefonstatus an den Spieler (vorbei = was gerade endete: { art, nummer, grund, verpasst })
+local function sync(src, vorbei)
+    if getrennt[src] then return end
+    local t = tel[src] or {}
+    local rein, raus = anrufe[t.rein or 0], anrufe[t.raus or 0]
+    TriggerClientEvent('ds_handy:client:telefon', src, {
+        aktiv = gespraechInfo(gespraeche[t.aktiv or 0], src),
+        gehalten = gespraechInfo(gespraeche[t.gehalten or 0], src),
+        rein = rein and { id = rein.id, nummer = rein.anonym and 'Unbekannt' or rein.von.nummer, anklopfen = (t.aktiv or t.gehalten) ~= nil,
+            lautlos = rein.lautlos, klingelton = rein.klingelton } or nil,
+        raus = raus and { id = raus.id, nummer = raus.an.nummer } or nil,
+        vorbei = vorbei,
+    })
+    if frei(src) then tel[src] = nil end
+end
+
+local function syncAlle(g) for s in pairs(g.mitglieder) do sync(s) end end
+
+---Videoanruf: Figur für das Gegenüber auf der ganzen Karte laden (sonst nur im Umkreis von ~400 m)
+local function videoSichtbar(src, an)
+    if getrennt[src] then return end
+    local ped = GetPlayerPed(src)
+    if ped and ped ~= 0 then SetEntityDistanceCullingRadius(ped, an and (T_CFG.videoSichtweite or 20000.0) or 0.0) end
+end
+
+local function videoAus(g)
+    if not g.video and not g.videoAnfrage then return end
+    g.video, g.videoAnfrage = nil, nil
+    for s in pairs(g.mitglieder) do videoSichtbar(s, false) end
+end
+
+---Leitung beendet: Anrufliste + Prepaid-Minuten für den Anrufer
+local function legEnde(a)
+    local dauer = os.time() - (a.start or os.time())
+    anrufEintrag(a, 'angenommen', dauer)
+    local s = sims[a.von.iccid]
+    local kosten = s and preis(s, 'minute') or 0
+    if s and kosten > 0 and dauer > 0 then
+        s.guthaben = math.max(0, s.guthaben - math.ceil(dauer / 60) * kosten)
+        simSpeichern(s)
+    end
+end
+
+local function verbunden(g, src)
+    for _, a in pairs(g.legs) do if a.von.src == src or a.an.src == src then return true end end
+    return false
+end
+
+local function zuhoererLoesen(gid)
+    for p, z in pairs(zuhoerer) do if z == gid then zuhoerer[p] = nil stimme(p) end end
+end
+
+---Spieler verlässt ein Gespräch; wer danach keine Leitung mehr hat, ist auch getrennt
+local function verlassen(src, gid, grund)
+    local g = gespraeche[gid]
+    if not g or not g.mitglieder[src] then return end
+    videoAus(g)
+    g.mitglieder[src] = nil
+    local t = tel[src]
+    if t then
+        if t.aktiv == gid then t.aktiv = nil end
+        if t.gehalten == gid then t.gehalten = nil end
+        if t.autoGehalten == gid then t.autoGehalten = nil end
+    end
+    for aid, a in pairs(g.legs) do
+        if a.von.src == src or a.an.src == src then legEnde(a) g.legs[aid] = nil end
+    end
+    stimme(src)
+    sync(src, { art = 'gespraech', grund = grund })
+    local rest = {}
+    for s in pairs(g.mitglieder) do if not verbunden(g, s) then rest[#rest + 1] = s end end
+    for _, s in ipairs(rest) do verlassen(s, gid, grund) end
+    if next(g.mitglieder) == nil then
+        gespraeche[gid] = nil
+        zuhoererLoesen(gid)
+    elseif #rest == 0 then
+        syncAlle(g)
+    end
+end
+
+---Halten (an) oder Fortsetzen (aus; mit zwei Gesprächen = Wechseln)
+local function halten(src, an)
+    local t = tel[src]
+    if not t then return false end
+    if an then
+        local g = gespraeche[t.aktiv or 0]
+        if not g or t.gehalten then return false end
+        videoAus(g)
+        g.mitglieder[src].gehalten = true
+        t.gehalten, t.aktiv = t.aktiv, nil
+        stimme(src)
+        syncAlle(g)
+        return true
+    end
+    local g = gespraeche[t.gehalten or 0]
+    if not g then return false end
+    local alt = gespraeche[t.aktiv or 0]
+    g.mitglieder[src].gehalten = false
+    t.aktiv, t.gehalten, t.autoGehalten = g.id, nil, nil
+    if alt then
+        videoAus(alt)
+        alt.mitglieder[src].gehalten = true
+        t.gehalten = alt.id
+    end
+    stimme(src)
+    syncAlle(g)
+    if alt then syncAlle(alt) end
+    return true
+end
+
+---Klingelnden Anruf verwerfen (abgelehnt, abgebrochen, keine Antwort, getrennt)
+local function anrufVerwerfen(a, grund, status)
+    if anrufe[a.id] ~= a then return end
+    anrufe[a.id] = nil
+    local tv, ta = tel[a.von.src or 0], tel[a.an.src or 0]
+    if tv and tv.raus == a.id then tv.raus = nil end
+    if ta and ta.rein == a.id then ta.rein = nil end
     if a.an.src then TriggerEvent('ds_handy:server:klingelnAus', a.an.src) end
-    local dauer = a.start and (os.time() - a.start) or 0
-    for _, seite in ipairs({ a.von, a.an }) do
-        if seite.src then
-            imAnruf[seite.src] = nil
-            if a.status == 'aktiv' then exports['pma-voice']:setPlayerCall(seite.src, 0) end
-            TriggerClientEvent('ds_handy:client:anrufEnde', seite.src, id, grund)
-        end
+    anrufEintrag(a, status, 0)
+    if a.von.src then
+        -- automatisch gehaltenes Gespräch („Anruf hinzufügen“) wieder aufnehmen
+        if tv and tv.autoGehalten and tv.gehalten == tv.autoGehalten and not tv.aktiv then halten(a.von.src, false) end
+        sync(a.von.src, { art = 'raus', nummer = a.an.nummer, grund = grund })
     end
-    if a.status == 'aktiv' then
-        anrufEintrag(a, 'angenommen', dauer)
-        -- Prepaid: Minutenpreis für den Anrufer
-        local s = sims[a.von.iccid]
-        local kosten = s and preis(s, 'minute') or 0
-        if s and kosten > 0 and dauer > 0 then
-            s.guthaben = math.max(0, s.guthaben - math.ceil(dauer / 60) * kosten)
-            simSpeichern(s)
-        end
-    else
-        anrufEintrag(a, a.an.src and 'verpasst' or 'nicht_erreichbar', 0)
+    if a.an.src then
+        sync(a.an.src, { art = 'rein', nummer = a.anonym and 'Unbekannt' or a.von.nummer, grund = grund, verpasst = status == 'verpasst' and grund ~= 'Abgelehnt' })
     end
+end
+
+local function allesBeenden(src, grund)
+    local t = tel[src]
+    if not t then return end
+    if t.raus and anrufe[t.raus] then anrufVerwerfen(anrufe[t.raus], grund, 'verpasst') end
+    if t.rein and anrufe[t.rein] then anrufVerwerfen(anrufe[t.rein], grund, 'verpasst') end
+    if t.aktiv then verlassen(src, t.aktiv, grund) end
+    if t.gehalten then verlassen(src, t.gehalten, grund) end
+end
+
+local function mitglied(g, src, nummer, iccid, anonym)
+    g.mitglieder[src] = { nummer = nummer, iccid = iccid, anonym = anonym == true, start = os.time() }
 end
 
 lib.callback.register('ds_handy:server:anrufen', function(src, nummer)
@@ -689,86 +849,285 @@ lib.callback.register('ds_handy:server:anrufen', function(src, nummer)
     if g.einstellungen.flugmodus then return false, 'Flugmodus ist an.' end
     local s, fehler = simVon(meta)
     if not s then return false, fehler end
-    if imAnruf[src] then return false, 'Du telefonierst bereits.' end
+    local t = tel[src] or {}
+    if t.raus then return false, 'Du rufst bereits an.' end
+    if t.rein then return false, 'Nimm zuerst den eingehenden Anruf an oder lehne ihn ab.' end
+    if t.aktiv and t.gehalten then return false, 'Du hast schon zwei Gespräche – beende zuerst eines.' end
     if netz(src) == 0 then return false, 'Kein Netz.' end
     if nummer == s.nummer then return false, 'Das ist deine eigene Nummer.' end
+    for _, gid in ipairs({ t.aktiv or 0, t.gehalten or 0 }) do
+        for _, m in pairs(gespraeche[gid] and gespraeche[gid].mitglieder or {}) do
+            if m.nummer == nummer then return false, 'Mit diesem Teilnehmer telefonierst du bereits.' end
+        end
+    end
     local kosten = preis(s, 'minute')
     if kosten > 0 and s.guthaben < kosten then return false, ('Nicht genug Guthaben (%s/Min.).'):format(cent(kosten)) end
 
     anrufZaehler = anrufZaehler + 1
     local id = anrufZaehler
-    local a = { id = id, von = { src = src, nummer = s.nummer, iccid = s.iccid }, an = { nummer = nummer }, status = 'klingelt',
+    local a = { id = id, von = { src = src, nummer = s.nummer, iccid = s.iccid }, an = { nummer = nummer },
         anonym = g.einstellungen.anonym == true, zeit = os.time() }
     local zielSrc, _, zg, aktiv = erreichbar(nummer)
     if not zielSrc or not aktiv or blockiert(nummer, s.nummer) then
         anrufEintrag(a, 'nicht_erreichbar', 0)
         return false, 'Der Teilnehmer ist zurzeit nicht erreichbar.', 'nicht_erreichbar'
     end
-    if imAnruf[zielSrc] then
+    local tz = tel[zielSrc] or {}
+    local anklopfen = (tz.aktiv or tz.gehalten) ~= nil
+    if zielSrc == src or tz.rein or tz.raus or (tz.aktiv and tz.gehalten) or (anklopfen and zg.einstellungen.anklopfen == false) then
         anrufEintrag(a, 'besetzt', 0)
         return false, 'Besetzt.', 'besetzt'
     end
-    a.an.src = zielSrc
+    a.an.src, a.an.iccid = zielSrc, nachNummer[nummer]
+    a.lautlos = zg.einstellungen.lautlos or zg.einstellungen.nichtStoeren
+    a.klingelton = zg.einstellungen.klingelton
     anrufe[id] = a
-    imAnruf[src], imAnruf[zielSrc] = id, id
-    TriggerClientEvent('ds_handy:client:eingehend', zielSrc, { id = id, von = a.anonym and 'Unbekannt' or s.nummer,
-        lautlos = zg.einstellungen.lautlos or zg.einstellungen.nichtStoeren, klingelton = zg.einstellungen.klingelton })
-    -- nach 30 s ohne Annahme: verpasst
-    SetTimeout(30000, function()
-        local x = anrufe[id]
-        if x and x.status == 'klingelt' then anrufEnde(id, 'Keine Antwort') end
+    if t.aktiv then
+        halten(src, true) -- „Anruf hinzufügen“: laufendes Gespräch wartet
+        T(src).autoGehalten = tel[src].gehalten
+    end
+    T(src).raus = id
+    T(zielSrc).rein = id
+    sync(src)
+    sync(zielSrc)
+    SetTimeout(KLINGELN, function()
+        if anrufe[id] == a then anrufVerwerfen(a, 'Keine Antwort', 'verpasst') end
     end)
     return true, { id = id, an = nummer }
 end)
 
-lib.callback.register('ds_handy:server:annehmen', function(src, id)
+---Annehmen; beim Anklopfen: modus 'halten' (laufendes Gespräch halten) oder 'beenden'
+lib.callback.register('ds_handy:server:annehmen', function(src, id, modus)
     local a = anrufe[tonumber(id) or 0]
-    if not a or a.an.src ~= src or a.status ~= 'klingelt' then return false end
-    a.status, a.start, a.kanal = 'aktiv', os.time(), 2000 + a.id
-    exports['pma-voice']:setPlayerCall(a.von.src, a.kanal)
-    exports['pma-voice']:setPlayerCall(a.an.src, a.kanal)
-    TriggerEvent('ds_handy:server:klingelnAus', a.an.src)
-    TriggerClientEvent('ds_handy:client:verbunden', a.von.src, a.id, a.kanal)
-    TriggerClientEvent('ds_handy:client:verbunden', a.an.src, a.id, a.kanal)
+    if not a or a.an.src ~= src or not a.von.src then return false end
+    local t = T(src)
+    if t.aktiv then
+        if modus == 'beenden' then verlassen(src, t.aktiv, 'Beendet')
+        elseif t.gehalten or not halten(src, true) then return false, 'Beende zuerst eines deiner Gespräche.' end
+    end
+    anrufe[a.id] = nil
+    t = T(src)
+    local tv = T(a.von.src)
+    t.rein, tv.raus, tv.autoGehalten = nil, nil, nil
+    TriggerEvent('ds_handy:server:klingelnAus', src)
+    gespraechZaehler = gespraechZaehler + 1
+    local g = { id = gespraechZaehler, kanal = 2000 + gespraechZaehler, mitglieder = {}, legs = {} }
+    gespraeche[g.id] = g
+    a.start = os.time()
+    g.legs[a.id] = a
+    mitglied(g, a.von.src, a.von.nummer, a.von.iccid, a.anonym)
+    mitglied(g, src, a.an.nummer, a.an.iccid, false)
+    tv.aktiv, t.aktiv = g.id, g.id
+    stimme(a.von.src)
+    stimme(src)
+    syncAlle(g)
     return true
 end)
 
-lib.callback.register('ds_handy:server:auflegen', function(src, id)
-    local a = anrufe[tonumber(id) or 0]
-    if not a or (a.von.src ~= src and a.an.src ~= src) then return false end
-    anrufEnde(a.id, a.status == 'klingelt' and (a.an.src == src and 'Abgelehnt' or 'Abgebrochen') or 'Beendet')
+---Auflegen: 'alles' | 'raus' (abbrechen) | 'rein' (ablehnen) | Gesprächs-ID
+lib.callback.register('ds_handy:server:auflegen', function(src, was)
+    local t = tel[src]
+    if not t then return false end
+    if was == 'alles' then allesBeenden(src, 'Beendet') return true end
+    if was == 'raus' then
+        local a = anrufe[t.raus or 0]
+        if a then anrufVerwerfen(a, 'Abgebrochen', 'verpasst') end
+        return true
+    end
+    if was == 'rein' then
+        local a = anrufe[t.rein or 0]
+        if a then anrufVerwerfen(a, 'Abgelehnt', 'verpasst') end
+        return true
+    end
+    local gid = tonumber(was)
+    if gid and (t.aktiv == gid or t.gehalten == gid) then verlassen(src, gid, 'Beendet') return true end
+    return false
+end)
+
+-- Halten / Fortsetzen / Wechseln (ein Knopf, Server entscheidet nach Lage)
+lib.callback.register('ds_handy:server:halten', function(src)
+    local t = tel[src]
+    if not t then return false end
+    if t.aktiv and not t.gehalten then return halten(src, true) end
+    return halten(src, false)
+end)
+
+---Gehaltenes Gespräch in das aktive holen (Konferenz)
+lib.callback.register('ds_handy:server:zusammenfuehren', function(src)
+    local t = tel[src]
+    local g, h = t and gespraeche[t.aktiv or 0], t and gespraeche[t.gehalten or 0]
+    if not g or not h then return false end
+    local n = 0
+    for s in pairs(g.mitglieder) do n = n + 1 end
+    for s in pairs(h.mitglieder) do if s ~= src then n = n + 1 end end
+    if n > KONFERENZ_MAX then return false, ('Konferenzen sind auf %d Teilnehmer begrenzt.'):format(KONFERENZ_MAX) end
+    videoAus(g)
+    videoAus(h)
+    for s, m in pairs(h.mitglieder) do
+        if s ~= src then
+            g.mitglieder[s] = m
+            local ts = tel[s]
+            if ts then
+                if ts.aktiv == h.id then ts.aktiv = g.id end
+                if ts.gehalten == h.id then ts.gehalten = g.id end
+            end
+        end
+    end
+    for aid, a in pairs(h.legs) do g.legs[aid] = a end
+    gespraeche[h.id] = nil
+    zuhoererLoesen(h.id)
+    t.gehalten, t.autoGehalten = nil, nil
+    for s in pairs(g.mitglieder) do stimme(s) end
+    syncAlle(g)
     return true
 end)
 
--- laufende Gespräche: Guthaben prüfen (Prepaid)
+lib.callback.register('ds_handy:server:stumm', function(src)
+    local t = tel[src]
+    local g = t and gespraeche[t.aktiv or 0]
+    if not g then return false end
+    local m = g.mitglieder[src]
+    m.stumm = not m.stumm
+    syncAlle(g)
+    return true, m.stumm
+end)
+
+lib.callback.register('ds_handy:server:lautsprecher', function(src)
+    local t = tel[src]
+    local g = t and (gespraeche[t.aktiv or 0] or gespraeche[t.gehalten or 0])
+    if not g then return false end
+    local m = g.mitglieder[src]
+    m.lautsprecher = not m.lautsprecher
+    syncAlle(g)
+    return true, m.lautsprecher
+end)
+
+-- Tastentöne (z. B. Menü einer Hotline) an alle anderen im Gespräch
+local letzterTon = {}
+lib.callback.register('ds_handy:server:ton', function(src, z)
+    z = tostring(z or ''):match('^[%d%*#]$')
+    local t = tel[src]
+    local g = z and t and gespraeche[t.aktiv or 0]
+    if not g then return false end
+    local jetzt = GetGameTimer()
+    if letzterTon[src] and jetzt - letzterTon[src] < 120 then return false end
+    letzterTon[src] = jetzt
+    for s, m in pairs(g.mitglieder) do
+        if s ~= src and not m.gehalten then TriggerClientEvent('ds_handy:client:ton', s, z) end
+    end
+    return true
+end)
+
+---Videoanruf: Daten der SIM prüfen (über WLAN frei), nicht als Fahrer
+local function videoMoeglich(src, m)
+    local ped = GetPlayerPed(src)
+    local veh = GetVehiclePedIsIn(ped, false)
+    if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then return false, 'Nicht während der Fahrt.' end
+    local _, wlan = netz(src)
+    if wlan then return true end
+    local s = sims[m.iccid or '']
+    if not s or not datenVerfuegbar(s, VIDEO_MB) then return false, 'Kein Datenvolumen für Videoanrufe (ca. ' .. VIDEO_MB .. ' MB je Minute).' end
+    return true
+end
+
+---Video an (anfragen bzw. Anfrage annehmen) oder aus
+lib.callback.register('ds_handy:server:video', function(src, an)
+    local t = tel[src]
+    local g = t and gespraeche[t.aktiv or 0]
+    if not g then return false end
+    if not an then videoAus(g) syncAlle(g) return true end
+    local partner, n = nil, 0
+    for s in pairs(g.mitglieder) do
+        n = n + 1
+        if s ~= src then partner = s end
+    end
+    if n ~= 2 then return false, 'Videoanrufe gehen nur zu zweit.' end
+    if g.mitglieder[partner].gehalten then return false, 'Das Gespräch wird gerade gehalten.' end
+    local ok, msg = videoMoeglich(src, g.mitglieder[src])
+    if not ok then return false, msg end
+    if g.videoAnfrage == partner then
+        g.videoAnfrage, g.video = nil, true
+        videoSichtbar(src, true)
+        videoSichtbar(partner, true)
+    elseif not g.video then
+        g.videoAnfrage = src
+    end
+    syncAlle(g)
+    return true
+end)
+
+-- Laufende Gespräche: Netz, Guthaben (Prepaid), Videodaten
 CreateThread(function()
     while true do
         Wait(15000)
-        for id, a in pairs(anrufe) do
-            local abbruch = false
-            for _, seite in ipairs({ a.von, a.an }) do
-                if seite.src and netz(seite.src) == 0 then abbruch = true end
-            end
-            if abbruch then
-                anrufEnde(id, 'Verbindung abgebrochen (kein Netz)')
-            elseif a.status == 'aktiv' then
+        local ohneNetz = {}
+        for s in pairs(tel) do if netz(s) == 0 then ohneNetz[#ohneNetz + 1] = s end end
+        for _, s in ipairs(ohneNetz) do allesBeenden(s, 'Verbindung abgebrochen (kein Netz)') end
+        local pleite = {}
+        for gid, g in pairs(gespraeche) do
+            for _, a in pairs(g.legs) do
                 local s = sims[a.von.iccid]
                 local kosten = s and preis(s, 'minute') or 0
-                if kosten > 0 and s.guthaben < math.ceil((os.time() - a.start + 15) / 60) * kosten then anrufEnde(id, 'Guthaben aufgebraucht') end
+                if kosten > 0 and s.guthaben < math.ceil((os.time() - a.start + 15) / 60) * kosten then pleite[#pleite + 1] = { a.von.src, gid } end
             end
+            if g.video then
+                for s, m in pairs(g.mitglieder) do
+                    local ok, msg = videoMoeglich(s, m)
+                    if not ok then
+                        videoAus(g)
+                        for x in pairs(g.mitglieder) do notify(x, 'Videoanruf beendet: ' .. msg, 'error') end
+                        syncAlle(g)
+                        break
+                    end
+                    local _, wlan = netz(s)
+                    if not wlan and sims[m.iccid or ''] then datenVerbrauchen(sims[m.iccid], VIDEO_MB / 4, 'Videoanrufe') end
+                    videoSichtbar(s, true) -- neue Figur nach Tod/Kleidung
+                end
+            end
+        end
+        for _, p in ipairs(pleite) do verlassen(p[1], p[2], 'Guthaben aufgebraucht') end
+    end
+end)
+
+-- Lautsprecher: Umstehende hören mit und werden gehört (nur wer selbst nicht telefoniert)
+CreateThread(function()
+    while true do
+        Wait(1000)
+        local quellen = {}
+        for gid, g in pairs(gespraeche) do
+            for s, m in pairs(g.mitglieder) do
+                if m.lautsprecher and not m.gehalten then quellen[#quellen + 1] = { gid = gid, pos = pos(s), bucket = GetPlayerRoutingBucket(s) } end
+            end
+        end
+        local neu = {}
+        if #quellen > 0 then
+            for _, id in ipairs(GetPlayers()) do
+                local p = tonumber(id)
+                if frei(p) then
+                    local pp, b = pos(p), GetPlayerRoutingBucket(p)
+                    for _, q in ipairs(quellen) do
+                        local r = zuhoerer[p] == q.gid and RADIUS + 1.0 or RADIUS
+                        if b == q.bucket and #(pp - q.pos) <= r then neu[p] = q.gid break end
+                    end
+                end
+            end
+        end
+        for p in pairs(zuhoerer) do if not neu[p] then zuhoerer[p] = nil stimme(p) end end
+        for p, gid in pairs(neu) do
+            if zuhoerer[p] ~= gid then zuhoerer[p] = gid stimme(p) end
         end
     end
 end)
 
 AddEventHandler('playerDropped', function()
-    local id = imAnruf[source]
-    if id then
-        local a = anrufe[id]
-        if a then
-            if a.von.src == source then a.von.src = nil else a.an.src = nil end
-            anrufEnde(id, 'Verbindung getrennt')
-        end
+    local src = source
+    getrennt[src] = true
+    allesBeenden(src, 'Verbindung getrennt')
+    for _, a in pairs(anrufe) do
+        if a.von.src == src then anrufVerwerfen(a, 'Verbindung getrennt', 'verpasst') end
     end
+    tel[src], zuhoerer[src], kanalVon[src], letzterTon[src] = nil, nil, nil, nil
+    getrennt[src] = nil
 end)
 
 -- Klingelton für Umstehende (3D über die Oberfläche der Spieler in der Nähe)
@@ -790,8 +1149,9 @@ end
 
 RegisterNetEvent('ds_handy:server:klingeln', function(ton)
     local src = source
-    local a = anrufe[imAnruf[src] or 0]
-    if not a or a.an.src ~= src or a.status ~= 'klingelt' then return end
+    local t = tel[src]
+    local a = t and anrufe[t.rein or 0]
+    if not a or a.an.src ~= src or t.aktiv or t.gehalten then return end
     klingelnAn(src, ton)
 end)
 

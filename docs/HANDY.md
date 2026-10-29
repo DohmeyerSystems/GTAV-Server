@@ -101,7 +101,7 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 
 | App | Inhalt |
 |---|---|
-| Telefon | Anrufen über pma-voice, Anrufliste, Favoriten, Mailbox (Sprachnachricht als Text), Nummer unterdrücken, Konferenz (3 Personen), Sperrliste |
+| Telefon | Anrufen über pma-voice, Anrufliste, Favoriten, Mailbox (Sprachnachricht als Text), Nummer unterdrücken, Konferenz (bis 5 Personen), Halten, Anklopfen, Lautsprecher, Videoanruf, Sperrliste |
 | Nachrichten | SMS (kein Datenvolumen) und „iMessage“ (Daten, mit Fotos und Standort), Gruppen, Lesebestätigung |
 | Kontakte | Name, Nummer, Foto, Notiz; Kontakt per AirDrop-Ersatz an Person neben dir senden |
 | Einstellungen | siehe oben, inkl. SIM-Infos und Datenverbrauch |
@@ -243,6 +243,29 @@ Ein Foto hat ca. 100–250 KB (WebP). Bei 200 Fotos je Konto sind das bis zu ~50
 | Mailbox | Wird ein Anruf nicht angenommen oder ist der Teilnehmer nicht erreichbar, kann man nach dem Signalton eine Nachricht hinterlassen (als Text/Transkript, max. 500 Zeichen, kostet im Prepaid eine Gesprächsminute). Empfänger: Telefon → Mailbox, rotes Abzeichen, Mitteilung. Tabelle `ds_handy_mailbox` |
 | Sperrliste | Kontakt → „Anrufer blockieren“ oder Einstellungen → Telefon → Blockierte Kontakte. Wie beim iPhone: Anrufe ergeben „nicht erreichbar“, Nachrichten erscheinen beim Absender als gesendet, kommen aber nicht an, Mailbox-Nachrichten verschwinden. Je iFruit-Konto (`ds_handy_sperrliste`) |
 | Gruppen | Nachrichten → Stift → „Gruppe“: Name und mindestens zwei weitere Nummern (max. 12). Nur iMessage (mobile Daten oder WLAN). Umbenennen, Mitglied hinzufügen, verlassen; Systemmeldungen im Verlauf. Tabelle `ds_handy_gruppen`, Nachrichten mit `an = 'g:<id>'` |
+
+### Im Gespräch
+
+Gesprächsmodell (`server/main.lua`, Abschnitt Telefonate): Ein **Anruf** klingelt; angenommen wird er zu einer **Leitung** in einem **Gespräch** (eigener pma-voice-Kanal 2000 + Gesprächs-ID). Je Person höchstens ein aktives und ein gehaltenes Gespräch. Wer im Gespräch keine Leitung mehr hat, ist getrennt; legt der Gastgeber einer Konferenz auf, ist sie für alle vorbei.
+
+| Knopf | Was |
+|---|---|
+| Stumm | Die anderen hören dich nicht mehr (lokal über pma-voice `toggleMutePlayer`). |
+| Tasten | Tastentöne (DTMF), die alle anderen im Gespräch hören. |
+| Lautsprecher | Wer im Umkreis von 3 m steht und nicht selbst telefoniert, hört mit und wird gehört (`Config.Telefon.lautsprecherRadius`). Die Figur hält das Handy vor sich statt ans Ohr. |
+| Hinzufügen | Das laufende Gespräch wird gehalten, du rufst jemanden an. Nimmt er nicht an, geht es automatisch weiter. |
+| Zusammenführen | Gehaltenes und aktives Gespräch werden eine Konferenz (bis 5 Personen, `Config.Telefon.konferenzMax`). |
+| Halten / Wechseln | Halten: Die anderen hören Wartemusik. Mit zwei Gesprächen wechselt der Knopf zwischen beiden; oben steht das gehaltene mit „Beenden“. |
+| Video | Nur zu zweit. Der Partner muss annehmen. Die Kamera zeigt das Gesicht des Partners im Display, auch über die ganze Karte (der Server lädt seine Figur kartenweit, `SetEntityDistanceCullingRadius`). Grenzen: kein Eigenbild (nur eine Spielkamera), die eigene Figur steht still, nicht als Fahrer, ca. 8 MB je Minute (WLAN frei). Handy wegstecken beendet das Bild, nicht das Gespräch. |
+| Speichern / Kontakt | Nummer als Kontakt anlegen oder Kontakt öffnen. |
+| Notiz | Neue Notiz mit „Telefonat mit … · Uhrzeit“ (App Notizen nötig). |
+| Minimieren | Handy weg, Gespräch läuft. Unten rechts zeigt ein Balken Name, Dauer und Zustand. Die Handy-Taste holt den Anrufbildschirm zurück (mit Face ID gleich entsperrt). |
+
+**Anklopfen:** Ruft jemand während eines Gesprächs an, klopft es (leiser Doppelton statt Klingelton): „Halten & annehmen“, „Beenden & annehmen“ oder „Ablehnen“. Mit zwei Gesprächen ist man besetzt.
+
+**Verpasster Anruf:** Mitteilung mit „Zurückrufen“ (antippen ruft zurück).
+
+**Kosten:** Jede Leitung zahlt der Anrufer im Prepaid je angefangene Minute, auch in Konferenzen.
 
 ## 9. Phase 3: Stadtleben
 

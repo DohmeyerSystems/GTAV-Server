@@ -12,7 +12,7 @@ const S = {
     geraet: null, cfg: { notruf: {}, datenpakete: [], vorwahlen: [] },
     inhalte: { kontakte: [], chats: [], anrufe: [] },
     entsperrt: false, status: { signal: 0, wlan: false, akku: 100, laden: false, uhr: { h: 12, m: 0, tag: 1, monat: 1, wochentag: 1 } },
-    anruf: null, offen: false, stapel: [], mitteilungen: [], lampe: false, verpasst: 0, letzterStapel: null,
+    anruf: null, tel: { aktiv: null, gehalten: null, rein: null, raus: null }, offen: false, stapel: [], mitteilungen: [], lampe: false, verpasst: 0, letzterStapel: null,
     downloads: {}, // [key] = { start, dauer }
 };
 
@@ -325,7 +325,7 @@ function entsperrt(inhalte) {
     S.mitteilungen = [];
     const zurueckZu = S.letzterStapel && S.letzterStapel.imei === S.geraet.imei ? S.letzterStapel.stapel : null;
     S.stapel = zurueckZu && zurueckZu.length ? zurueckZu : [{ name: 'home' }];
-    if (S.anruf) S.stapel.push({ name: 'anruf' });
+    if (S.anruf) S.stapel.push({ name: 'anruf', p: {} });
     rendern('auf');
 }
 
@@ -438,28 +438,7 @@ function kontaktListe(suche, act) {
         ${l.length ? `<div class="leer" style="padding:1.2em">${l.length} Kontakt${l.length === 1 ? '' : 'e'}</div>` : '<div class="leer"><b>Keine Kontakte</b>Tippe auf +, um einen Kontakt hinzuzufügen.</div>'}</div>`;
 }
 
-// Anrufbildschirm
-ANSICHTEN.anruf = () => {
-    const a = S.anruf;
-    if (!a) return { klasse: 'anruf', html: `<div class="a-name">${esc(S.anrufEndeName || '')}</div><div class="a-status">${esc(S.anrufEndeGrund || 'Anruf beendet')}</div>`, weiss: true };
-    const name = a.notruf ? a.name : nameVon(a.nummer);
-    let st = '';
-    if (a.status === 'raus') st = a.info || 'wird angerufen …';
-    else if (a.status === 'rein') st = 'Mobil';
-    else st = a.notruf ? (a.info || 'Leitstelle') : dauerText(Math.floor((Date.now() - a.start) / 1000));
-    const knoepfe = a.status === 'rein'
-        ? `<div class="a-knopf"><div class="anruf-knopf rot" data-act="ablehnen">${I.telefon}</div>Ablehnen</div><div class="a-knopf"><div class="anruf-knopf" data-act="annehmen">${I.telefon}</div>Annehmen</div>`
-        : `<div class="a-knopf"><div class="anruf-knopf rot" data-act="auflegen">${I.telefon}</div>Beenden</div>`;
-    return {
-        klasse: `anruf ${a.notruf ? 'notruf' : ''}`, weiss: true,
-        html: `<div class="avatar gross">${a.notruf ? '!' : initialen(kontaktVon(a.nummer) ? name : '')}</div><div class="a-name">${esc(name)}</div><div class="a-status" id="a-status">${esc(st)}</div>
-            <div class="a-knoepfe">${knoepfe}</div>`,
-        nachher(el) {
-            if (a.status !== 'aktiv' || a.notruf) return;
-            const t = setInterval(() => { const s = el.querySelector('#a-status'); if (!s || !S.anruf || S.anruf.status !== 'aktiv') return clearInterval(t); s.textContent = dauerText(Math.floor((Date.now() - S.anruf.start) / 1000)); }, 1000);
-        },
-    };
-};
+// Anrufbildschirm: apps/gespraech.js
 
 // Notruf (auch ohne Entsperren / ohne SIM)
 ANSICHTEN.notruf = (p) => {
@@ -764,19 +743,26 @@ async function anrufStarten(nummer) {
     nummer = String(nummer || '').replace(/[^\d+*#]/g, '');
     if (!nummer || nummer === 'Unbekannt') return;
     if (S.cfg.notruf[nummer]) return notrufBeginnen(nummer);
-    if (S.anruf) return hinweis('Anruf läuft', 'Beende zuerst das laufende Gespräch.');
+    const t = S.tel;
+    if (t.raus || (S.anruf && S.anruf.id === -1)) return hinweis('Anruf läuft', 'Du rufst bereits an.');
+    if (t.rein) return hinweis('Eingehender Anruf', 'Nimm zuerst den Anruf an oder lehne ihn ab.');
+    if (t.aktiv && t.gehalten) return hinweis('Zwei Gespräche', 'Beende zuerst eines der Gespräche.');
     const [ok, res, art] = await server('anrufen', nummer);
-    if (ok && res && res.id) {
-        S.anruf = { id: res.id, nummer, status: 'raus' };
-        freizeichen('frei');
-        oeffne('anruf', {}, 'auf');
+    if (ok && res && res.id) { // Freizeichen und Anzeige kommen mit dem Status vom Server
+        if (aktuelleAnsicht !== 'anruf') anrufZeigen('auf');
         return;
     }
     if (art === 'besetzt' || art === 'nicht_erreichbar') {
         S.anruf = { id: -1, nummer, status: 'raus', info: art === 'besetzt' ? 'Besetzt' : 'Nicht erreichbar' };
-        oeffne('anruf', {}, 'auf');
+        anrufZeigen('auf');
         if (art === 'besetzt') freizeichen('besetzt');
-        setTimeout(() => { if (S.anruf && S.anruf.id === -1) { freizeichen(null); anrufVorbei(res); } }, art === 'besetzt' ? 4000 : 3200);
+        setTimeout(() => {
+            if (!S.anruf || S.anruf.id !== -1) return;
+            freizeichen(null);
+            if (!telEtwas()) return anrufVorbei(res);
+            S.anruf = anrufAbleiten(); // laufendes Gespräch bleibt
+            if (aktuelleAnsicht === 'anruf') neuZeichnen(); else island();
+        }, art === 'besetzt' ? 4000 : 3200);
         return;
     }
     hinweis('Anruf nicht möglich', res || 'Fehler.');
@@ -828,7 +814,7 @@ const aktionen = {
     kontrollzentrum() { kontrollzentrum(!$('#kontrollzentrum').classList.contains('offen')); },
     kzSchliessen() { kontrollzentrum(false); },
     kzHell() { const h = E().helligkeit >= 100 ? 50 : E().helligkeit >= 50 ? 20 : 100; einstellung('helligkeit', h); kontrollzentrum(true); },
-    islandTipp() { if (S.anruf && aktuelleAnsicht !== 'anruf') oeffne('anruf', {}, 'auf'); },
+    islandTipp() { if (S.anruf && aktuelleAnsicht !== 'anruf') anrufZeigen('auf'); },
     lampe() { S.lampe = !S.lampe; post('lampe', { an: S.lampe }); if ($('#kontrollzentrum').classList.contains('offen')) kontrollzentrum(true); if (aktuelleAnsicht === 'sperre') neuZeichnen(); },
     sperreZurueck() { ersetze('sperre', {}, 'zurueck'); },
     ziffer(z) { codeEingabe(z); },
@@ -848,7 +834,7 @@ const aktionen = {
         const [ok, msg] = await server('notruf', p.art, text);
         if (!ok) return hinweis('Notruf', msg || 'Nicht möglich.');
         S.anrufEndeName = `Notruf ${p.nummer}`; S.anrufEndeGrund = msg;
-        S.stapel.pop(); S.stapel.push({ name: 'anruf' }); rendern('');
+        S.stapel.pop(); S.stapel.push({ name: 'anruf', p: {} }); rendern('');
         setTimeout(() => { if (aktuelleAnsicht === 'anruf' && !S.anruf) { S.stapel.pop(); if (!S.stapel.length) S.stapel = [{ name: 'sperre' }]; rendern('zurueck'); } }, 5000);
     },
     einrichtenWeiter() { ersetze('einrichten', { schritt: 2, eingabe: '', laenge: 6 }); },
@@ -869,16 +855,7 @@ const aktionen = {
     waehlen(z) { const p = aktuell().p; p.nummer = ((p.nummer || '') + z).slice(0, 20); neuZeichnen(); },
     waehlenLoeschen() { const p = aktuell().p; p.nummer = (p.nummer || '').slice(0, -1); neuZeichnen(); },
     anrufen(n) { anrufStarten(n || aktuell().p.nummer); },
-    async annehmen() {
-        const a = S.anruf; if (!a) return;
-        const [ok] = await server('annehmen', a.id);
-        if (ok) { a.status = 'aktiv'; a.start = Date.now(); neuZeichnen(); }
-    },
-    async ablehnen() { if (S.anruf) await server('auflegen', S.anruf.id); anrufVorbei('Abgelehnt'); },
-    async auflegen() {
-        if (S.anruf && S.anruf.id > 0) await server('auflegen', S.anruf.id);
-        anrufVorbei('Anruf beendet');
-    },
+    // annehmen, ablehnen, auflegen usw.: apps/gespraech.js
     chat(partner) { chatOeffnen(partner); },
     chatNeu() { oeffne('chat', {}); },
     async kontaktWaehlen() {
@@ -1023,7 +1000,7 @@ const handler = {
         S.entsperrt = false;
         hintergrund(); statusleiste();
         S.stapel = [{ name: 'sperre', p: {} }];
-        if (S.anruf) { S.stapel.push({ name: 'anruf' }); rendern('auf'); return; }
+        if (S.anruf) { S.stapel.push({ name: 'anruf', p: {} }); rendern('auf'); return; }
         rendern('auf');
         if (S.geraet.faceId) setTimeout(() => { if (aktuelleAnsicht === 'sperre' && !aktuell().p.offen) entsperrenStart(); }, 350);
     },
@@ -1060,29 +1037,7 @@ const handler = {
         }
         if (!d.stumm) nachrichtenTon();
     },
-    eingehend(d) {
-        S.anruf = { id: d.anruf.id, nummer: d.anruf.nummer, status: 'rein' };
-        if (S.offen) { if (aktuelleAnsicht !== 'anruf') oeffne('anruf', {}, 'auf'); else neuZeichnen(); return; }
-        const m = mitteilung({ app: 'telefon', titel: 'Eingehender Anruf', text: `${esc(nameVon(d.anruf.nummer))}<br><span class="taste-hinweis">M</span>Handy nehmen`, dauer: 0, anruf: true, stumm: d.lautlos });
-        S.anrufBanner = m;
-    },
-    verbunden() {
-        if (!S.anruf) return;
-        freizeichen(null);
-        S.anruf.status = 'aktiv'; S.anruf.start = Date.now();
-        if (S.anrufBanner) { S.anrufBanner.weg(); S.anrufBanner = null; }
-        if (aktuelleAnsicht === 'anruf') neuZeichnen(); else island();
-    },
-    anrufEnde(d) {
-        if (S.anrufBanner) { S.anrufBanner.weg(); S.anrufBanner = null; }
-        const war = S.anruf;
-        if (war && war.status === 'rein' && d.grund !== 'Abgelehnt') {
-            S.verpasst++;
-            S.mitteilungen.push({ app: 'telefon', titel: 'Verpasster Anruf', text: nameVon(war.nummer), zeit: 'jetzt' });
-            if (!S.offen && !E().nichtStoeren) mitteilung({ app: 'telefon', titel: 'Verpasster Anruf', text: esc(nameVon(war.nummer)), dauer: 8000 });
-        }
-        if (war) anrufVorbei(d.grund);
-    },
+    // telefon, ton, video: apps/gespraech.js
     klingeln(d) { klingelnStart(d.id, d.ton || 1, d.lautstaerke); },
     klingelnAus(d) { klingelnStop(d.id); },
     karte(d) {

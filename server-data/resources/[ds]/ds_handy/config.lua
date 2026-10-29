@@ -42,7 +42,15 @@ Config.Datenpakete = {
 }
 
 -- Datenverbrauch in MB
-Config.Daten = { imessage = 0.1, imessageMitStandort = 0.3 }
+Config.Daten = { imessage = 0.1, imessageMitStandort = 0.3, videoProMinute = 8 } -- Videoanruf: ca. 8 MB je Minute (über WLAN frei)
+
+-- Telefonate
+Config.Telefon = {
+    konferenzMax = 5,          -- Teilnehmer je Gespräch (Zusammenführen)
+    lautsprecherRadius = 3.0,  -- Umstehende in diesem Umkreis hören beim Lautsprecher mit (und werden gehört)
+    klingelnSekunden = 30,     -- danach „Keine Antwort“
+    videoSichtweite = 20000.0, -- Videoanruf: Figur des Partners für das Gegenüber auf der ganzen Karte laden
+}
 
 ---------------------------------------------------------------------------
 -- Mobilfunkladen: Verkaufsstand mit Tresen (die Elektronikläden in GTA sind nicht begehbar).
@@ -71,6 +79,7 @@ Config.Akku = {
     standby = 0.2,   -- ~8 Stunden Standby
     bildschirm = 1.5,
     anruf = 1.0,     -- zusätzlich während eines Gesprächs
+    video = 2.5,     -- zusätzlich während eines Videoanrufs (statt anruf)
     ladenAuto = 4,   -- Ladekabel im Fahrzeug (Motor an)
     ladenZuhause = 6, -- Ladekabel in der eigenen Wohnung
     powerbank = 3,   -- je Minute, solange Powerbank-Ladung da ist

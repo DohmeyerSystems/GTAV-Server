@@ -31,8 +31,8 @@ ANSICHTEN.notiz = (p) => {
         html: `<div class="kopf"><div class="zeile"><button class="link" data-act="notizZurueck"><span class="chev"></span>Notizen</button><span></span>
                 <span style="display:flex;gap:1.2em">${n ? `<button class="link rot" data-act="notizLoeschen">Löschen</button>` : ''}<button class="link" data-act="notizZurueck" style="font-weight:600">Fertig</button></span></div></div>
             <div class="inhalt" style="display:flex;flex-direction:column"><div class="notiz-datum">${n ? esc(new Date(n.geaendert * 1000).toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })) : ''}</div>
-                <textarea id="notiz-text" class="notiz-text" maxlength="5000" placeholder="Notiz">${esc(n ? n.text : '')}</textarea></div>`,
-        nachher(el) { const t = el.querySelector('textarea'); if (!n) setTimeout(() => t.focus(), 80); },
+                <textarea id="notiz-text" class="notiz-text" maxlength="5000" placeholder="Notiz">${esc(n ? n.text : (p.vorlage || ''))}</textarea></div>`,
+        nachher(el) { const t = el.querySelector('textarea'); if (!n) setTimeout(() => { t.focus(); t.selectionStart = t.selectionEnd = t.value.length; }, 80); },
     };
 };
 
@@ -50,7 +50,7 @@ APP_OEFFNEN.notizen = async () => {
 async function notizSichern() {
     const p = aktuell().p; const t = $('#notiz-text'); if (!t) return;
     const text = t.value; const alt = NOTIZEN.liste.find((x) => String(x.id) === String(p.id));
-    if (alt ? alt.text === text : !text.trim()) return;
+    if (alt ? alt.text === text : (!text.trim() || text === p.vorlage)) return; // Vorlage (z. B. „Telefonat mit …“) allein nicht speichern
     const [ok, id, zeit] = await server('notiz', { id: p.id, text });
     if (!ok) return hinweis('Notiz', id || 'Speichern nicht möglich.');
     if (!text.trim()) NOTIZEN.liste = NOTIZEN.liste.filter((x) => String(x.id) !== String(p.id));

@@ -262,6 +262,62 @@ button { font-family: inherit; border: 0; background: none; color: inherit; curs
 .anruf .a-knopf .anruf-knopf { width: 5em; height: 5em; }
 .anruf.notruf { background: linear-gradient(180deg, #6b0d0d 0%, #1a0505 100%); }
 
+/* Gespräch: Knöpfe, zweites Gespräch, Konferenz, Anklopfen, Tastentöne */
+.anruf.gespraech { padding-top: 4.2em; }
+.anruf.gespraech.mit-zweit { padding-top: 7.4em; }
+.anruf.gespraech .avatar.gross { width: 3.4em; height: 3.4em; font-size: 1.9em; }
+.anruf.gespraech .a-name { font-size: 1.9em; margin-top: 0.35em; }
+.anruf.gespraech .a-knoepfe { margin-top: 1.6em; margin-bottom: 3em; }
+.g-raster { display: grid; grid-template-columns: repeat(3, 4.4em); gap: 0.9em 1.9em; margin-top: auto; }
+.g-knopf { display: flex; flex-direction: column; align-items: center; gap: 0.35em; cursor: pointer; }
+.g-knopf span { width: 4.4em; height: 4.4em; border-radius: 50%; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; transition: background 0.12s, color 0.12s; }
+.g-knopf span svg { width: 1.9em; height: 1.9em; }
+.g-knopf small { font-size: 0.78em; opacity: 0.9; white-space: nowrap; }
+.g-knopf.an span { background: #fff; color: #17171c; }
+.g-knopf.aus { opacity: 0.35; cursor: default; }
+.g-knopf:not(.aus):active span { background: rgba(255,255,255,0.4); }
+.g-zweit { position: absolute; top: 3.4em; left: 1em; right: 1em; display: flex; align-items: center; justify-content: space-between; gap: 0.6em; padding: 0.55em 0.9em; border-radius: 0.9em; background: rgba(255,255,255,0.1); }
+.g-zweit > div { display: flex; flex-direction: column; cursor: pointer; min-width: 0; }
+.g-zweit b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-zweit small { font-size: 0.75em; opacity: 0.7; }
+.g-zweit-x { color: var(--rot); font-size: 0.85em; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+.g-liste { margin-top: 0.7em; width: 80%; max-height: 6.4em; overflow-y: auto; font-size: 0.85em; display: flex; flex-direction: column; gap: 0.25em; }
+.g-liste div { display: flex; justify-content: space-between; gap: 0.6em; padding: 0.3em 0.7em; border-radius: 0.6em; background: rgba(255,255,255,0.07); }
+.g-liste small { opacity: 0.6; }
+.g-frage, .g-klopfen { position: absolute; left: 0.8em; right: 0.8em; top: 3.4em; z-index: 5; background: rgba(28,28,32,0.97); border-radius: 1.2em; padding: 0.9em; box-shadow: 0 0.6em 1.6em rgba(0,0,0,0.5); }
+.g-frage b { display: block; text-align: center; margin-bottom: 0.7em; font-weight: 600; }
+.g-frage div, .g-klopfen-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5em; }
+.g-frage button, .g-klopfen-knoepfe button { flex: 1 1 40%; padding: 0.65em 0.4em; border-radius: 0.8em; background: rgba(255,255,255,0.14); font-weight: 600; font-size: 0.85em; }
+.g-frage button.gruen { background: var(--gruen); }
+.g-klopfen-knoepfe button.rot { background: var(--rot); }
+.g-klopfen { display: grid; grid-template-columns: auto 1fr; gap: 0.7em; align-items: center; }
+.g-klopfen-text { display: flex; flex-direction: column; min-width: 0; }
+.g-klopfen-text b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-klopfen-text small { opacity: 0.7; font-size: 0.8em; }
+.g-klopfen-knoepfe { grid-column: 1 / -1; }
+.g-dtmf { margin-top: auto; min-height: 1.4em; font-size: 1.7em; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; }
+.g-tasten { margin-top: 0.5em; grid-template-columns: repeat(3, 4.3em); gap: 0.7em 1.45em; }
+.g-tasten .taste-z { width: 4.3em; height: 4.3em; }
+.g-ausblenden { margin-top: 0.6em; color: #fff; opacity: 0.85; }
+
+/* Videoanruf: Display durchsichtig (Spielkamera dahinter), Rest des Bildschirms abgedunkelt */
+#handy.video { background: transparent; }
+#handy.video .taste { visibility: hidden; }
+#handy.video #bildschirm { background: transparent; box-shadow: 0 0 0 0.62em #050506, 0 0 0 0.94em var(--rahmen), 0 0 0 1.02em rgba(255,255,255,0.18), 0 0 0 300vmax rgba(6,7,10,0.9); }
+#handy.video #wallpaper { visibility: hidden; }
+.anruf.video { background: #000; padding-top: 3.6em; }
+#handy.video .anruf.video { background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 20%, transparent 68%, rgba(0,0,0,0.6) 100%); }
+.v-oben { display: flex; flex-direction: column; align-items: center; text-shadow: 0 0.1em 0.4em rgba(0,0,0,0.6); }
+.v-oben b { font-size: 1.35em; font-weight: 600; }
+.v-oben span { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; opacity: 0.85; }
+.v-ich { position: absolute; top: 3.6em; right: 1em; width: 5.4em; height: 7.4em; border-radius: 1em; background: linear-gradient(180deg, #3b3b46, #17171c); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4em; box-shadow: 0 0.4em 1.2em rgba(0,0,0,0.5); }
+.v-ich small { font-size: 0.75em; opacity: 0.7; }
+.v-hinweis { margin-top: 45%; opacity: 0.8; }
+.v-knoepfe { margin-top: auto; display: flex; gap: 1.6em; }
+.anruf.video .g-knopf span { background: rgba(0,0,0,0.5); }
+.anruf.video .g-knopf.an span { background: #fff; }
+.anruf.video .v-ende { margin-top: 1.2em; margin-bottom: 2.6em; }
+
 /* Notruf-Dialog */
 .notruf-box { padding: 4.2em 1.4em 2em; display: flex; flex-direction: column; gap: 0.8em; flex: 1; }
 .notruf-box h2 { font-size: 1.5em; }
@@ -351,6 +407,17 @@ button { font-family: inherit; border: 0; background: none; color: inherit; curs
 #aussen .mitteilung.anruf-m { border: 1px solid rgba(48,209,88,0.5); }
 #aussen .vibriert { animation: aussenRein 0.4s, vibrieren 0.35s 0.4s 6; }
 .taste-hinweis { display: inline-block; padding: 0.05em 0.45em; border-radius: 0.35em; background: rgba(255,255,255,0.18); font-weight: 600; font-size: 0.85em; margin-right: 0.25em; }
+#anrufbalken { position: fixed; right: 3.2vw; bottom: 3vh; font-size: 1.52vh; width: 23.6em; display: none; align-items: center; gap: 0.8em; padding: 0.8em 1.1em; border-radius: 1.6em; background: rgba(28,28,32,0.95); color: #fff; box-shadow: 0 0.6em 1.8em rgba(0,0,0,0.45); border: 1px solid rgba(48,209,88,0.35); }
+#anrufbalken.an { display: flex; animation: aussenRein 0.4s cubic-bezier(0.2, 1.1, 0.4, 1); }
+.ab-punkt { width: 0.7em; height: 0.7em; border-radius: 50%; background: #30d158; box-shadow: 0 0 0 0.25em rgba(48,209,88,0.25); animation: abPuls 1.6s ease-in-out infinite; flex-shrink: 0; }
+.ab-punkt.wartet { background: #ff9f0a; box-shadow: 0 0 0 0.25em rgba(255,159,10,0.25); }
+.ab-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ab-text b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-text small { font-size: 0.78em; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-zeit { font-family: 'JetBrains Mono', monospace; font-size: 0.9em; }
+body.mit-balken #aussen { bottom: calc(3vh + 4.6em); }
+.m-aktion { color: #30d158; font-weight: 600; }
+@keyframes abPuls { 50% { opacity: 0.45; } }
 @keyframes aussenRein { from { transform: translateX(120%); } to { transform: none; } }
 @keyframes aussenRaus { to { transform: translateX(120%); opacity: 0; } }
 @keyframes vibrieren { 25% { transform: translateX(-0.25em); } 75% { transform: translateX(0.25em); } }

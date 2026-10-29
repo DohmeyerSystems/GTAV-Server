@@ -4,7 +4,8 @@ local GERAET = Config.GeraetItem
 local offen = false
 local imei        -- aktives Gerät (zuletzt geöffnet)
 local akku        -- Akkustand des aktiven Geräts (Kommazahl)
-local anruf       -- { id, nummer, status = 'raus'|'rein'|'aktiv' }
+local tel = {}    -- Telefonstatus vom Server: { aktiv, gehalten, rein, raus } (Gespräche mit Teilnehmerliste)
+local video       -- { partner, cam, fokus, eingefroren } solange ein Videoanruf läuft
 local prop
 local tippt = false
 local taschenlampe = false
@@ -94,20 +95,30 @@ local function anim(clip, loop)
     RemoveAnimDict(dict)
 end
 
-local function amOhr() return anruf and (anruf.status == 'aktiv' or anruf.status == 'raus') end
+local function telefoniert() return (tel.aktiv or tel.gehalten or tel.raus) ~= nil end
+-- Am Ohr nur ohne Lautsprecher und ohne Video; sonst hält die Figur das Handy vor sich
+local function amOhr()
+    if tel.raus then return true end
+    local g = tel.aktiv
+    return g ~= nil and not g.lautsprecher and not g.video
+end
+local function haltungsModus() return amOhr() and 'ohr' or ((offen or telefoniert()) and 'hand') or 'weg' end
+local letzteHaltung = 'weg'
 
 local function haltung()
-    if amOhr() then
+    local modus = haltungsModus()
+    letzteHaltung = modus
+    if modus == 'ohr' then
         propAn()
         anim('cellphone_call_listen_base', true)
-    elseif offen then
+    elseif modus == 'hand' then
         propAn()
         anim('cellphone_text_in', false)
-        SetTimeout(300, function() if offen and not amOhr() then anim('cellphone_text_read_base', true) end end)
+        SetTimeout(300, function() if haltungsModus() == 'hand' then anim('cellphone_text_read_base', true) end end)
     else
         anim('cellphone_text_out', false)
         SetTimeout(500, function()
-            if offen or amOhr() or taschenlampe then return end
+            if haltungsModus() ~= 'weg' or taschenlampe then return end
             StopAnimTask(cache.ped, animDict(), 'cellphone_text_out', 1.0)
             propAus()
         end)
@@ -133,9 +144,14 @@ local function fokus(an)
 end
 
 local geschlossenAm = 0
+local videoEnde -- (unten definiert)
 
 local function schliessen()
     if kamera then kameraEnde() end
+    if video then -- Handy weggesteckt: Kamera aus, das Gespräch läuft weiter
+        lib.callback('ds_handy:server:video', false, function() end, false)
+        videoEnde()
+    end
     if not offen then return end
     offen, tippt, geschlossenAm = false, false, GetGameTimer()
     fokus(false)
@@ -187,7 +203,7 @@ local function oeffnen(slot)
     if (akku or 0) <= 0 then return notify('Der Akku ist leer – das Handy lässt sich nicht einschalten.', 'error') end
     offen = true
     daten.akku = akku
-    SendNUIMessage({ aktion = 'oeffnen', geraet = daten, anruf = anruf, config = {
+    SendNUIMessage({ aktion = 'oeffnen', geraet = daten, config = {
         modell = Config.Modell, notruf = Config.Notruf, datenpakete = Config.Datenpakete, vorwahlen = Config.Vorwahlen, apps = Config.Apps,
         markt = Config.Markt.kategorien, fms = Config.FMS,
     } })
@@ -225,7 +241,7 @@ end)
 ---------------------------------------------------------------------------
 
 local function akkuLeer()
-    if anruf then lib.callback.await('ds_handy:server:auflegen', false, anruf.id) end
+    if telefoniert() or tel.rein then lib.callback.await('ds_handy:server:auflegen', false, 'alles') end
     schliessen()
     notify('Akku leer – das Handy hat sich ausgeschaltet.', 'error')
 end
@@ -237,7 +253,7 @@ CreateThread(function()
         if h then
             if akku == nil or h.metadata.imei ~= imei then akku = h.metadata.akku or 100 end
             local A = Config.Akku
-            local verbrauch = A.standby + (offen and A.bildschirm or 0) + (anruf and anruf.status == 'aktiv' and A.anruf or 0) + (taschenlampe and 1.0 or 0)
+            local verbrauch = A.standby + (offen and A.bildschirm or 0) + (tel.aktiv and (video and (A.video or A.anruf) or A.anruf) or 0) + (taschenlampe and 1.0 or 0)
             local laden, pbVerbrauch = 0, nil
             if hat('ladekabel') then
                 if zuHause() then laden = A.ladenZuhause
@@ -298,7 +314,7 @@ local function lampe(an)
             if gesperrt() or (akku or 0) <= 0 then taschenlampe = false end
             Wait(0)
         end
-        if not offen and not anruf then propAus() end
+        if haltungsModus() == 'weg' then propAus() end
         SendNUIMessage({ aktion = 'lampe', an = false })
     end)
 end
@@ -307,41 +323,167 @@ end
 -- Anrufe
 ---------------------------------------------------------------------------
 
-local function anrufBeenden(grund)
-    anruf = nil
-    SendNUIMessage({ aktion = 'anrufEnde', grund = grund })
-    haltung()
+-- Stummgeschaltete Gesprächspartner lokal über pma-voice ausblenden
+local gemutet = {} -- [serverId] = true (von uns stummgeschaltet)
+local function stummAbgleich()
+    local soll, imGespraech = {}, {}
+    for _, p in ipairs(tel.aktiv and tel.aktiv.teilnehmer or {}) do
+        if p.stumm then soll[p.src] = true end
+        if not p.gehalten then imGespraech[p.src] = true end
+    end
+    local pv = exports['pma-voice']
+    for s in pairs(gemutet) do
+        if not soll[s] then
+            gemutet[s] = nil
+            if pv:isPlayerMuted(s) then
+                pv:toggleMutePlayer(s)
+                -- toggleMutePlayer setzt die Lautstärke zurück: im Gespräch wieder auf Telefonlautstärke (nah dran hört man ihn direkt)
+                local ply = GetPlayerFromServerId(s)
+                local nah = ply ~= -1 and #(GetEntityCoords(GetPlayerPed(ply)) - GetEntityCoords(cache.ped)) <= 4.0
+                if imGespraech[s] and not nah then MumbleSetVolumeOverrideByServerId(s, (pv:getCallVolume() or 60) / 100) end
+            end
+        end
+    end
+    for s in pairs(soll) do
+        if not gemutet[s] and not pv:isPlayerMuted(s) then
+            gemutet[s] = true
+            pv:toggleMutePlayer(s)
+        end
+    end
 end
 
-RegisterNetEvent('ds_handy:client:eingehend', function(a)
-    anruf = { id = a.id, nummer = a.von, status = 'rein' }
-    SendNUIMessage({ aktion = 'eingehend', anruf = anruf, lautlos = a.lautlos, offen = offen })
-    if not a.lautlos then TriggerServerEvent('ds_handy:server:klingeln', a.klingelton) end
-end)
-
-RegisterNetEvent('ds_handy:client:verbunden', function(id)
-    if not anruf or anruf.id ~= id then anruf = { id = id, nummer = '?', status = 'aktiv' } end
-    anruf.status = 'aktiv'
-    SendNUIMessage({ aktion = 'verbunden', id = id })
-    haltung()
-    -- Funkloch (Tunnel, Tiefgarage): nach 5 s ohne Netz bricht das Gespräch ab
+-- Funkloch (Tunnel, Tiefgarage): nach 5 s ohne Netz bricht alles ab
+local funkloch = false
+local function funklochPruefen()
+    if funkloch then return end
+    funkloch = true
     CreateThread(function()
         local ohne = 0
-        while anruf and anruf.id == id do
+        while telefoniert() do
             ohne = signal() == 0 and ohne + 1 or 0
             if ohne >= 5 then
-                lib.callback.await('ds_handy:server:auflegen', false, id)
-                break
+                lib.callback.await('ds_handy:server:auflegen', false, 'alles')
+                ohne = 0
             end
             Wait(1000)
         end
+        funkloch = false
     end)
+end
+
+---------------------------------------------------------------------------
+-- Videoanruf: Kamera auf das Gesicht des Partners (der Server lädt seine Figur kartenweit).
+-- Nur eine Kamera kann rendern: kein Eigenbild, die eigene Figur steht still.
+---------------------------------------------------------------------------
+
+local function videoAusSenden() lib.callback('ds_handy:server:video', false, function() end, false) end
+local VIDEO_FOV, VIDEO_ABSTAND = 45.0, 0.85
+local videoFenster = { x = 0.85, y = 0.6 } -- Mitte des Handy-Displays auf dem Bildschirm (0–1), meldet die Oberfläche
+
+RegisterNUICallback('videoFenster', function(d, cb)
+    cb(1)
+    local x, y = tonumber(d.x), tonumber(d.y)
+    if x and y then videoFenster = { x = math.min(0.98, math.max(0.02, x)), y = math.min(0.98, math.max(0.02, y)) } end
 end)
 
-RegisterNetEvent('ds_handy:client:anrufEnde', function(id, grund)
-    if anruf and anruf.id ~= id then return end
-    anrufBeenden(grund)
+videoEnde = function()
+    if not video then return end
+    local v = video
+    video = nil
+    if v.cam then
+        RenderScriptCams(false, false, 0, true, true)
+        DestroyCam(v.cam, false)
+    end
+    if v.fokus then ClearFocus() end
+    if v.eingefroren then FreezeEntityPosition(cache.ped, false) end
+    LocalPlayer.state:set('ds_hudAus', false, false)
+    SendNUIMessage({ aktion = 'video', status = 'aus' })
+end
+
+local function videoStart(partner)
+    if video and video.partner == partner then return end
+    videoEnde()
+    local v = { partner = partner }
+    video = v
+    LocalPlayer.state:set('ds_hudAus', true, false)
+    if not cache.vehicle then FreezeEntityPosition(cache.ped, true) v.eingefroren = true end
+    SendNUIMessage({ aktion = 'video', status = 'verbinde' })
+    CreateThread(function()
+        local cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+        SetCamFov(cam, VIDEO_FOV)
+        v.cam = cam
+        local bild, ohne = false, 0
+        while video == v do
+            local ply = GetPlayerFromServerId(partner)
+            local ped = ply ~= -1 and GetPlayerPed(ply) or 0
+            if ped ~= 0 and DoesEntityExist(ped) then
+                ohne = 0
+                local kopf = GetPedBoneCoords(ped, 31086, 0.0, 0.0, 0.0) -- SKEL_Head
+                if #(kopf - GetEntityCoords(cache.ped)) > 300.0 then
+                    SetFocusPosAndVel(kopf.x, kopf.y, kopf.z, 0.0, 0.0, 0.0) -- Umgebung des Partners laden
+                    v.fokus = true
+                elseif v.fokus then
+                    ClearFocus()
+                    v.fokus = false
+                end
+                -- Kamera vor dem Gesicht; Blickpunkt so versetzt, dass das Gesicht im Handy-Display liegt (das Handy sitzt nicht in der Bildmitte)
+                local vor = GetEntityForwardVector(ped)
+                local d = VIDEO_ABSTAND
+                local tanV = math.tan(math.rad(VIDEO_FOV / 2))
+                local tanH = tanV * GetAspectRatio(false)
+                local ox, oy = videoFenster.x * 2 - 1, 1 - videoFenster.y * 2
+                local rx, ry = -vor.y, vor.x -- rechts aus Sicht der Kamera (sie blickt entgegen vor)
+                local s, h = -ox * d * tanH, -oy * d * tanV
+                SetCamCoord(cam, kopf.x + vor.x * d, kopf.y + vor.y * d, kopf.z + 0.03)
+                PointCamAtCoord(cam, kopf.x + rx * s, kopf.y + ry * s, kopf.z + 0.03 + h)
+                if not bild then
+                    SetCamActive(cam, true)
+                    RenderScriptCams(true, false, 0, true, true)
+                    bild = true
+                    SendNUIMessage({ aktion = 'video', status = 'bild' })
+                end
+            else
+                ohne = ohne + 1
+                if ohne > 600 then -- ~10 s ohne Bild
+                    notify('Videoanruf: Kein Bild vom Gesprächspartner.', 'error')
+                    videoAusSenden()
+                    videoEnde()
+                    break
+                end
+            end
+            HideHudAndRadarThisFrame()
+            if gesperrt() or (akku or 0) <= 0 then
+                videoAusSenden()
+                videoEnde()
+                break
+            end
+            Wait(0)
+        end
+    end)
+end
+
+RegisterNetEvent('ds_handy:client:telefon', function(d)
+    local alt = tel
+    tel = { aktiv = d.aktiv, gehalten = d.gehalten, rein = d.rein, raus = d.raus }
+    if tel.rein and (not alt.rein or alt.rein.id ~= tel.rein.id) and not tel.rein.anklopfen and not tel.rein.lautlos then
+        TriggerServerEvent('ds_handy:server:klingeln', tel.rein.klingelton)
+    end
+    stummAbgleich()
+    local partner = tel.aktiv and tel.aktiv.video and (tel.aktiv.teilnehmer or {})[1]
+    if partner and offen then
+        videoStart(partner.src)
+    elseif partner then
+        videoAusSenden()
+    else
+        videoEnde()
+    end
+    if telefoniert() then funklochPruefen() end
+    if haltungsModus() ~= letzteHaltung then haltung() end
+    SendNUIMessage({ aktion = 'telefon', tel = d })
 end)
+
+-- Tastentöne der anderen im Gespräch
+RegisterNetEvent('ds_handy:client:ton', function(z) SendNUIMessage({ aktion = 'ton', z = z }) end)
 
 RegisterNetEvent('ds_handy:client:nachricht', function(n, stumm)
     SendNUIMessage({ aktion = 'nachricht', nachricht = n, stumm = stumm, offen = offen })
@@ -381,6 +523,7 @@ RegisterNetEvent('ds_handy:client:klingelnAus', function(von) klingelnde[von] = 
 local ERLAUBT = {
     einrichten = true, entsperren = true, aktualisieren = true, einstellung = true, codeAendern = true, simEntnehmen = true,
     kontakt = true, verlauf = true, senden = true, anrufen = true, annehmen = true, auflegen = true, notruf = true,
+    halten = true, zusammenfuehren = true, stumm = true, lautsprecher = true, ton = true, video = true,
     datenpaket = true, aufladen = true, karteDaten = true,
     appLaden = true, appFertig = true, appLoeschen = true, appDaten = true, notizen = true, notiz = true, termine = true, termin = true, wecker = true,
     bankEmpfaenger = true, rechnungen = true, rechnungZahlen = true,
@@ -413,15 +556,7 @@ RegisterNUICallback('server', function(d, cb)
         args[2] = strasse()
     end
     local res = table.pack(lib.callback.await('ds_handy:server:' .. name, false, table.unpack(args, 1, #args)))
-    if name == 'anrufen' and res[1] and type(res[2]) == 'table' and res[2].id then
-        anruf = { id = res[2].id, nummer = res[2].an, status = 'raus' }
-        haltung()
-    elseif name == 'auflegen' and res[1] then
-        anruf = nil -- die Oberfläche beendet die Anzeige selbst
-        haltung()
-    elseif name == 'annehmen' and res[1] and anruf then
-        anruf.status = 'aktiv'
-    elseif name == 'simEntnehmen' and res[1] then
+    if name == 'simEntnehmen' and res[1] then
         SetTimeout(100, schliessen)
     elseif name == 'wecker' and res[1] then
         TriggerEvent('ds_handy:client:weckerSetzen', res[2], imei)
@@ -591,11 +726,18 @@ RegisterNUICallback('kamera', function(_, cb) cb(1) kameraStart() end)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     if kamera then kameraEnde() end
+    if video then videoEnde() end
+    tel = {}
+    stummAbgleich()
     if offen then SetNuiFocus(false, false) end
     propAus()
 end)
 
 RegisterNetEvent('qbx_core:client:playerLoggedOut', function()
     schliessen()
-    imei, akku, anruf, powerbankSlot, taschenlampe = nil, nil, nil, nil, false
+    if video then videoEnde() end
+    tel = {}
+    stummAbgleich()
+    SendNUIMessage({ aktion = 'telefon', tel = {} })
+    imei, akku, powerbankSlot, taschenlampe = nil, nil, nil, false
 end)
