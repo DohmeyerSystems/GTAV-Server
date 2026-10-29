@@ -1018,11 +1018,8 @@ lib.callback.register('ds_handy:server:ton', function(src, z)
     return true
 end)
 
----Videoanruf: Daten der SIM prüfen (über WLAN frei), nicht als Fahrer
+---Videoanruf: Daten der SIM prüfen (über WLAN frei)
 local function videoMoeglich(src, m)
-    local ped = GetPlayerPed(src)
-    local veh = GetVehiclePedIsIn(ped, false)
-    if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then return false, 'Nicht während der Fahrt.' end
     local _, wlan = netz(src)
     if wlan then return true end
     local s = sims[m.iccid or '']

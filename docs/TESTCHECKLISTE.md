@@ -398,7 +398,7 @@ Vorher: `restart ds_handy`. Für alles außer TEL1 braucht man 2–4 Personen mi
 - [ ] **TEL8** 👥 „Hinzufügen“, Angerufener lehnt ab → erstes Gespräch geht automatisch weiter.
 - [ ] **TEL9** 👥 Minimieren: Balken unten rechts mit Name/Dauer/„stumm“. Handy-Taste → Anrufbildschirm, Notiz und Kontakt speichern gehen sofort (Face ID).
 - [ ] **TEL10** 👥 Verpasster Anruf → Mitteilung „Zurückrufen“ → antippen ruft zurück.
-- [ ] **TEL11** 👥 Video: A tippt Video, B nimmt an → beide sehen im Handy-Display das Gesicht des anderen (ruckelt leicht, ca. 4 Bilder/s), oben rechts das eigene Bild; man kann dabei normal laufen und sich umsehen. Einmal nah, einmal weit weg (Paleto–Stadt). Als Fahrer → „Nicht während der Fahrt“. Handy wegstecken → Bild pausiert, Gespräch läuft; wieder öffnen → Bild läuft weiter.
+- [ ] **TEL11** 👥 Video: A tippt Video, B nimmt an → beide sehen im Handy-Display das Gesicht des anderen (ruckelt leicht, ca. 4 Bilder/s), oben rechts das eigene Bild; man kann dabei normal laufen und sich umsehen. Einmal nah, einmal weit weg (Paleto–Stadt). Auch als Fahrer möglich. Handy wegstecken → Bild pausiert, Gespräch läuft; wieder öffnen → Bild läuft weiter.
 - [ ] **TEL12** 👥 Funkloch (Tunnel) während des Gesprächs → nach ca. 5 s „Verbindung abgebrochen“.
 
 ## Aufzüge (`ds_aufzug`)
