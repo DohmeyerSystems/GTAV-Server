@@ -256,7 +256,7 @@ Gesprächsmodell (`server/main.lua`, Abschnitt Telefonate): Ein **Anruf** klinge
 | Hinzufügen | Das laufende Gespräch wird gehalten, du rufst jemanden an. Nimmt er nicht an, geht es automatisch weiter. |
 | Zusammenführen | Gehaltenes und aktives Gespräch werden eine Konferenz (bis 5 Personen, `Config.Telefon.konferenzMax`). |
 | Halten / Wechseln | Halten: Die anderen hören Wartemusik. Mit zwei Gesprächen wechselt der Knopf zwischen beiden; oben steht das gehaltene mit „Beenden“. |
-| Video | Nur zu zweit. Der Partner muss annehmen. Die Kamera zeigt das Gesicht des Partners im Display, auch über die ganze Karte (der Server lädt seine Figur kartenweit, `SetEntityDistanceCullingRadius`). Grenzen: kein Eigenbild (nur eine Spielkamera), die eigene Figur steht still, nicht als Fahrer, ca. 8 MB je Minute (WLAN frei). Handy wegstecken beendet das Bild, nicht das Gespräch. |
+| Video | Nur zu zweit, der Partner muss annehmen. Das Bild läuft **im Handy-Display**: laufend erneuerte Porträtaufnahmen (Ped-Headshots, ca. 4 Bilder je Sekunde) des Partners, oben rechts klein dein eigenes Bild; grüner Schimmer, wenn er spricht. Die Spielkamera bleibt, du spielst normal weiter. Auch über die ganze Karte (der Server lädt die Figur des Partners kartenweit, `SetEntityDistanceCullingRadius`). Nicht als Fahrer, ca. 8 MB je Minute (WLAN frei). Handy wegstecken pausiert das Bild, das Gespräch läuft. |
 | Speichern / Kontakt | Nummer als Kontakt anlegen oder Kontakt öffnen. |
 | Notiz | Neue Notiz mit „Telefonat mit … · Uhrzeit“ (App Notizen nötig). |
 | Minimieren | Handy weg, Gespräch läuft. Unten rechts zeigt ein Balken Name, Dauer und Zustand. Die Handy-Taste holt den Anrufbildschirm zurück (mit Face ID gleich entsperrt). |

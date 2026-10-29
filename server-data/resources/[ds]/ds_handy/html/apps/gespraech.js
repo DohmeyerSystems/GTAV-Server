@@ -80,21 +80,21 @@ function anklopfenHtml(t) {
 
 function videoAnsicht(g) {
     const name = gespraechName(g);
-    const bild = S.videoStatus === 'bild';
+    const vb = S.videoBilder || {};
+    const bild = S.videoStatus === 'bild' && vb.partner;
     return {
         klasse: 'anruf video', weiss: true, ohneHomebar: true,
-        html: `<div class="v-oben"><b>${esc(name)}</b><span id="a-status">${esc(dauerSeit(g))}</span></div>
-            <div class="v-ich"><div class="avatar">${initialen(S.geraet && S.geraet.name)}</div><small>Du</small></div>
-            ${bild ? '' : '<div class="v-hinweis">Video wird verbunden …</div>'}
+        html: `<div class="v-bild">
+                <div class="v-hg" id="v-hg" style="${bild ? `background-image:url('${vb.partner}')` : ''}"></div>
+                <img id="v-partner" class="v-partner ${vb.spricht ? 'spricht' : ''}" src="${bild ? vb.partner : ''}" style="${bild ? '' : 'display:none'}" alt="">
+                ${bild ? '' : `<div class="v-hinweis"><div class="avatar gross">${initialen(name)}</div>Video wird verbunden …</div>`}
+            </div>
+            <div class="v-oben"><b>${esc(name)}</b><span id="a-status">${esc(dauerSeit(g))}</span></div>
+            <div class="v-ich"><img id="v-ich" src="${vb.ich || ''}" style="${vb.ich ? '' : 'display:none'}" alt="">${vb.ich ? '' : `<div class="avatar">${initialen(S.geraet && S.geraet.name)}</div>`}<small>Du</small></div>
             ${anklopfenHtml(S.tel)}
             <div class="v-knoepfe">${aKnopf('stumm', I.mikroAus, 'Stumm', { an: g.stumm })}${aKnopf('videoAus', I.video, 'Kamera aus', { an: true })}${aKnopf('minimieren', I.runter, 'Minimieren')}</div>
             <div class="a-knoepfe v-ende">${endeKnopf()}</div>`,
-        nachher(el) {
-            // Lage des Displays an Lua: die Kamera rückt das Gesicht des Partners genau dorthin
-            const r = $('#bildschirm').getBoundingClientRect();
-            post('videoFenster', { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height * 0.42) / innerHeight });
-            laufendeZeit(el, g);
-        },
+        nachher(el) { laufendeZeit(el, g); },
     };
 }
 
@@ -269,12 +269,10 @@ function balken() {
     upd(); balkenTimer = setInterval(upd, 1000);
 }
 
-// Dynamic Island + Video-Durchsicht + Balken nach jedem Zeichnen
-const islandOhneVideo = island;
+// Dynamic Island + Balken nach jedem Zeichnen
+const islandOhneBalken = island;
 island = function () { // eslint-disable-line no-func-assign
-    islandOhneVideo();
-    const video = S.videoStatus === 'bild' && aktuelleAnsicht === 'anruf' && S.tel.aktiv && S.tel.aktiv.video;
-    $('#handy').classList.toggle('video', !!video);
+    islandOhneBalken();
     balken();
 };
 
@@ -324,8 +322,25 @@ Object.assign(handler, {
         else island();
     },
     ton(d) { dtmfTon(d.z, 0.05); },
+    // Neues Videobild: nur die Bilder tauschen, nicht neu zeichnen (sonst flackert es)
+    videoBild(d) {
+        S.videoBilder = S.videoBilder || {};
+        S.videoBilder[d.wer] = d.bild;
+        if (d.wer === 'partner') S.videoBilder.spricht = !!d.spricht;
+        if (aktuelleAnsicht !== 'anruf') return;
+        const img = $(d.wer === 'partner' ? '#v-partner' : '#v-ich');
+        if (!img) return;
+        if (img.style.display === 'none') return neuZeichnen();
+        const neu = new Image();
+        neu.onload = () => {
+            img.src = d.bild;
+            if (d.wer === 'partner') { const hg = $('#v-hg'); if (hg) hg.style.backgroundImage = `url('${d.bild}')`; img.classList.toggle('spricht', !!d.spricht); }
+        };
+        neu.src = d.bild;
+    },
     video(d) {
         S.videoStatus = d.status === 'aus' ? null : d.status;
+        if (d.status === 'aus' || d.status === 'verbinde') S.videoBilder = {};
         if (aktuelleAnsicht === 'anruf') neuZeichnen(); else island();
     },
 });

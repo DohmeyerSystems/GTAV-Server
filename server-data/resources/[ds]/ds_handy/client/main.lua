@@ -5,7 +5,7 @@ local offen = false
 local imei        -- aktives Gerät (zuletzt geöffnet)
 local akku        -- Akkustand des aktiven Geräts (Kommazahl)
 local tel = {}    -- Telefonstatus vom Server: { aktiv, gehalten, rein, raus } (Gespräche mit Teilnehmerliste)
-local video       -- { partner, cam, fokus, eingefroren } solange ein Videoanruf läuft
+local video       -- { partner, handles } solange ein Videoanruf läuft
 local prop
 local tippt = false
 local taschenlampe = false
@@ -148,10 +148,6 @@ local videoEnde -- (unten definiert)
 
 local function schliessen()
     if kamera then kameraEnde() end
-    if video then -- Handy weggesteckt: Kamera aus, das Gespräch läuft weiter
-        lib.callback('ds_handy:server:video', false, function() end, false)
-        videoEnde()
-    end
     if not offen then return end
     offen, tippt, geschlossenAm = false, false, GetGameTimer()
     fokus(false)
@@ -372,92 +368,88 @@ local function funklochPruefen()
 end
 
 ---------------------------------------------------------------------------
--- Videoanruf: Kamera auf das Gesicht des Partners (der Server lädt seine Figur kartenweit).
--- Nur eine Kamera kann rendern: kein Eigenbild, die eigene Figur steht still.
+-- Videoanruf: Bild im Handy-Display. Laufend erneuerte Porträtaufnahmen (Ped-Headshots) des Partners und von dir,
+-- angezeigt über nui-img. Die Spielkamera bleibt, man spielt ganz normal weiter. Der Server lädt die Figur des
+-- Partners kartenweit (SetEntityDistanceCullingRadius), sonst gäbe es auf Entfernung kein Bild.
 ---------------------------------------------------------------------------
 
 local function videoAusSenden() lib.callback('ds_handy:server:video', false, function() end, false) end
-local VIDEO_FOV, VIDEO_ABSTAND = 45.0, 0.85
-local videoFenster = { x = 0.85, y = 0.6 } -- Mitte des Handy-Displays auf dem Bildschirm (0–1), meldet die Oberfläche
+local BILD_TAKT = 220       -- ms zwischen zwei Bildern des Partners
+local EIGEN_TAKT = 900      -- ms für das eigene Vorschaubild
 
-RegisterNUICallback('videoFenster', function(d, cb)
-    cb(1)
-    local x, y = tonumber(d.x), tonumber(d.y)
-    if x and y then videoFenster = { x = math.min(0.98, math.max(0.02, x)), y = math.min(0.98, math.max(0.02, y)) } end
-end)
+---Neue Porträtaufnahme einer Figur → Handle (oder nil). Höhere Auflösung, wenn verfügbar.
+local function aufnahme(ped)
+    local h = RegisterPedheadshot_3 and RegisterPedheadshot_3(ped) or RegisterPedheadshot(ped)
+    local bis = GetGameTimer() + 1500
+    while not IsPedheadshotReady(h) and GetGameTimer() < bis do Wait(0) end
+    if not (IsPedheadshotReady(h) and IsPedheadshotValid(h)) then
+        UnregisterPedheadshot(h)
+        return nil
+    end
+    return h
+end
 
 videoEnde = function()
     if not video then return end
     local v = video
     video = nil
-    if v.cam then
-        RenderScriptCams(false, false, 0, true, true)
-        DestroyCam(v.cam, false)
-    end
-    if v.fokus then ClearFocus() end
-    if v.eingefroren then FreezeEntityPosition(cache.ped, false) end
-    LocalPlayer.state:set('ds_hudAus', false, false)
+    for _, h in ipairs(v.handles) do UnregisterPedheadshot(h) end
     SendNUIMessage({ aktion = 'video', status = 'aus' })
 end
 
 local function videoStart(partner)
     if video and video.partner == partner then return end
     videoEnde()
-    local v = { partner = partner }
+    local v = { partner = partner, handles = {} }
     video = v
-    LocalPlayer.state:set('ds_hudAus', true, false)
-    if not cache.vehicle then FreezeEntityPosition(cache.ped, true) v.eingefroren = true end
     SendNUIMessage({ aktion = 'video', status = 'verbinde' })
+    local function merken(h)
+        v.handles[#v.handles + 1] = h
+        while #v.handles > 4 do UnregisterPedheadshot(table.remove(v.handles, 1)) end -- das GTA-Limit für Aufnahmen ist klein
+    end
     CreateThread(function()
-        local cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
-        SetCamFov(cam, VIDEO_FOV)
-        v.cam = cam
-        local bild, ohne = false, 0
+        local ohne, eigenAm, bild = 0, 0, false
         while video == v do
-            local ply = GetPlayerFromServerId(partner)
-            local ped = ply ~= -1 and GetPlayerPed(ply) or 0
-            if ped ~= 0 and DoesEntityExist(ped) then
-                ohne = 0
-                local kopf = GetPedBoneCoords(ped, 31086, 0.0, 0.0, 0.0) -- SKEL_Head
-                if #(kopf - GetEntityCoords(cache.ped)) > 300.0 then
-                    SetFocusPosAndVel(kopf.x, kopf.y, kopf.z, 0.0, 0.0, 0.0) -- Umgebung des Partners laden
-                    v.fokus = true
-                elseif v.fokus then
-                    ClearFocus()
-                    v.fokus = false
+            if offen and not kamera then
+                local ply = GetPlayerFromServerId(partner)
+                local ped = ply ~= -1 and GetPlayerPed(ply) or 0
+                if ped ~= 0 and DoesEntityExist(ped) then
+                    ohne = 0
+                    local h = aufnahme(ped)
+                    if h and video == v then
+                        merken(h)
+                        local txd = GetPedheadshotTxdString(h)
+                        SendNUIMessage({ aktion = 'videoBild', wer = 'partner', bild = ('https://nui-img/%s/%s?t=%d'):format(txd, txd, GetGameTimer()),
+                            spricht = NetworkIsPlayerTalking(ply) })
+                        if not bild then bild = true SendNUIMessage({ aktion = 'video', status = 'bild' }) end
+                    end
+                    if GetGameTimer() - eigenAm > EIGEN_TAKT and video == v then
+                        eigenAm = GetGameTimer()
+                        local e = aufnahme(cache.ped)
+                        if e and video == v then
+                            merken(e)
+                            local txd = GetPedheadshotTxdString(e)
+                            SendNUIMessage({ aktion = 'videoBild', wer = 'ich', bild = ('https://nui-img/%s/%s?t=%d'):format(txd, txd, GetGameTimer()) })
+                        end
+                    end
+                else
+                    ohne = ohne + 1
+                    if ohne > 40 then -- ~10 s ohne Figur des Partners
+                        notify('Videoanruf: Kein Bild vom Gesprächspartner.', 'error')
+                        videoAusSenden()
+                        videoEnde()
+                        break
+                    end
                 end
-                -- Kamera vor dem Gesicht; Blickpunkt so versetzt, dass das Gesicht im Handy-Display liegt (das Handy sitzt nicht in der Bildmitte)
-                local vor = GetEntityForwardVector(ped)
-                local d = VIDEO_ABSTAND
-                local tanV = math.tan(math.rad(VIDEO_FOV / 2))
-                local tanH = tanV * GetAspectRatio(false)
-                local ox, oy = videoFenster.x * 2 - 1, 1 - videoFenster.y * 2
-                local rx, ry = -vor.y, vor.x -- rechts aus Sicht der Kamera (sie blickt entgegen vor)
-                local s, h = -ox * d * tanH, -oy * d * tanV
-                SetCamCoord(cam, kopf.x + vor.x * d, kopf.y + vor.y * d, kopf.z + 0.03)
-                PointCamAtCoord(cam, kopf.x + rx * s, kopf.y + ry * s, kopf.z + 0.03 + h)
-                if not bild then
-                    SetCamActive(cam, true)
-                    RenderScriptCams(true, false, 0, true, true)
-                    bild = true
-                    SendNUIMessage({ aktion = 'video', status = 'bild' })
-                end
+                Wait(BILD_TAKT)
             else
-                ohne = ohne + 1
-                if ohne > 600 then -- ~10 s ohne Bild
-                    notify('Videoanruf: Kein Bild vom Gesprächspartner.', 'error')
-                    videoAusSenden()
-                    videoEnde()
-                    break
-                end
+                Wait(400) -- Handy weggesteckt: Bild pausiert, Gespräch läuft
             end
-            HideHudAndRadarThisFrame()
-            if gesperrt() or (akku or 0) <= 0 then
+            if (akku or 0) <= 0 or LocalPlayer.state.dead then
                 videoAusSenden()
                 videoEnde()
                 break
             end
-            Wait(0)
         end
     end)
 end
@@ -470,13 +462,7 @@ RegisterNetEvent('ds_handy:client:telefon', function(d)
     end
     stummAbgleich()
     local partner = tel.aktiv and tel.aktiv.video and (tel.aktiv.teilnehmer or {})[1]
-    if partner and offen then
-        videoStart(partner.src)
-    elseif partner then
-        videoAusSenden()
-    else
-        videoEnde()
-    end
+    if partner then videoStart(partner.src) else videoEnde() end
     if telefoniert() then funklochPruefen() end
     if haltungsModus() ~= letzteHaltung then haltung() end
     SendNUIMessage({ aktion = 'telefon', tel = d })

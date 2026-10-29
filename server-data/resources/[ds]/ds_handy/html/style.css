@@ -300,19 +300,23 @@ button { font-family: inherit; border: 0; background: none; color: inherit; curs
 .g-tasten .taste-z { width: 4.3em; height: 4.3em; }
 .g-ausblenden { margin-top: 0.6em; color: #fff; opacity: 0.85; }
 
-/* Videoanruf: Display durchsichtig (Spielkamera dahinter), Rest des Bildschirms abgedunkelt */
-#handy.video { background: transparent; }
-#handy.video .taste { visibility: hidden; }
-#handy.video #bildschirm { background: transparent; box-shadow: 0 0 0 0.62em #050506, 0 0 0 0.94em var(--rahmen), 0 0 0 1.02em rgba(255,255,255,0.18), 0 0 0 300vmax rgba(6,7,10,0.9); }
-#handy.video #wallpaper { visibility: hidden; }
-.anruf.video { background: #000; padding-top: 3.6em; }
-#handy.video .anruf.video { background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 20%, transparent 68%, rgba(0,0,0,0.6) 100%); }
+/* Videoanruf: Bild des Partners füllt das Display (Porträtaufnahmen, laufend erneuert), eigenes Bild klein oben rechts */
+.anruf.video { background: #0b0d12; padding-top: 3.6em; }
+.v-bild { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.v-hg { position: absolute; inset: -10%; background-size: cover; background-position: center; filter: blur(2.2em) brightness(0.55) saturate(1.2); transition: background-image 0.2s; }
+.v-partner { position: relative; width: 108%; max-width: none; aspect-ratio: 1; object-fit: cover; margin-top: -8%;
+    -webkit-mask-image: radial-gradient(ellipse 62% 66% at 50% 46%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 62% 66% at 50% 46%, #000 62%, transparent 100%); }
+.v-partner.spricht { filter: drop-shadow(0 0 0.6em rgba(48, 209, 88, 0.45)); }
+.v-bild::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 22%, transparent 64%, rgba(0,0,0,0.7) 100%); pointer-events: none; }
+.v-oben, .v-ich, .v-knoepfe, .v-ende, .anruf.video .g-klopfen { position: relative; z-index: 2; }
+.v-ich img { width: 100%; height: 100%; object-fit: cover; border-radius: 1em; position: absolute; inset: 0; }
+.v-ich small { position: relative; z-index: 1; margin-top: auto; margin-bottom: 0.4em; text-shadow: 0 0.1em 0.3em #000; }
 .v-oben { display: flex; flex-direction: column; align-items: center; text-shadow: 0 0.1em 0.4em rgba(0,0,0,0.6); }
 .v-oben b { font-size: 1.35em; font-weight: 600; }
 .v-oben span { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; opacity: 0.85; }
-.v-ich { position: absolute; top: 3.6em; right: 1em; width: 5.4em; height: 7.4em; border-radius: 1em; background: linear-gradient(180deg, #3b3b46, #17171c); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4em; box-shadow: 0 0.4em 1.2em rgba(0,0,0,0.5); }
+.v-ich { position: absolute !important; top: 3.6em; right: 1em; width: 5.4em; height: 7.4em; border-radius: 1em; background: linear-gradient(180deg, #3b3b46, #17171c); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4em; box-shadow: 0 0.4em 1.2em rgba(0,0,0,0.5); overflow: hidden; }
 .v-ich small { font-size: 0.75em; opacity: 0.7; }
-.v-hinweis { margin-top: 45%; opacity: 0.8; }
+.v-hinweis { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.8em; opacity: 0.85; }
 .v-knoepfe { margin-top: auto; display: flex; gap: 1.6em; }
 .anruf.video .g-knopf span { background: rgba(0,0,0,0.5); }
 .anruf.video .g-knopf.an span { background: #fff; }
