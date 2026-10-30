@@ -45,11 +45,13 @@ function menuZeichnen() {
     const el = $('#menu');
     el.innerHTML = `<div class="kopf"><span class="taste">E</span></div><div><div class="titel">${esc(MENU.name)}</div><ul>${MENU.eintraege.map((e, i) =>
         `<li class="${i === MENU.an ? 'an' : ''} ${e.aus ? 'gesperrt' : ''}" data-i="${i}">${ICON[e.icon] || ''}<span>${esc(e.label)}</span>${e.hinweis ? `<small>${esc(e.hinweis)}</small>` : ''}</li>`).join('')}</ul></div>`;
+    // Hover nur markieren, nicht neu zeichnen: neue Elemente zwischen Drücken und Loslassen schlucken den Klick
     el.querySelectorAll('li').forEach((li) => {
-        li.addEventListener('mouseenter', () => { MENU.an = Number(li.dataset.i); menuZeichnen(); });
+        li.addEventListener('mouseenter', () => { MENU.an = Number(li.dataset.i); menuMarkieren(); });
         li.addEventListener('click', () => menuWaehlen(Number(li.dataset.i)));
     });
 }
+function menuMarkieren() { $('#menu').querySelectorAll('li').forEach((li) => li.classList.toggle('an', Number(li.dataset.i) === MENU.an)); }
 function menuWaehlen(i) {
     const e = MENU.eintraege[i]; if (!e || e.aus) return;
     post('menuWahl', { id: e.id });
@@ -485,8 +487,8 @@ async function defiSchock() {
 document.addEventListener('keydown', (e) => {
     if (e.repeat && e.key !== ' ') return;
     if (MODUS === 'menu') {
-        if (e.key === 'ArrowDown') { MENU.an = (MENU.an + 1) % MENU.eintraege.length; menuZeichnen(); }
-        else if (e.key === 'ArrowUp') { MENU.an = (MENU.an - 1 + MENU.eintraege.length) % MENU.eintraege.length; menuZeichnen(); }
+        if (e.key === 'ArrowDown') { MENU.an = (MENU.an + 1) % MENU.eintraege.length; menuMarkieren(); }
+        else if (e.key === 'ArrowUp') { MENU.an = (MENU.an - 1 + MENU.eintraege.length) % MENU.eintraege.length; menuMarkieren(); }
         else if (e.key === 'Enter' || e.key === 'e' || e.key === 'E') menuWaehlen(MENU.an);
         else if (e.key === 'Escape' || e.key === 'Backspace') post('schliessen');
         return;
@@ -522,11 +524,28 @@ const handler = {
         MENU.eintraege = d.eintraege || []; MENU.name = d.name || 'Patient';
         MENU.an = Math.max(0, MENU.eintraege.findIndex((x) => !x.aus));
         const el = $('#menu'); el.style.left = `${(d.x ?? 0.55) * 100}%`; el.style.top = `${(d.y ?? 0.5) * 100}%`;
+        el.dataset.x = d.x ?? 0.55; el.dataset.y = d.y ?? 0.5;
         el.classList.remove('aus'); menuZeichnen();
     },
-    menuPos(d) { const el = $('#menu'); el.style.left = `${d.x * 100}%`; el.style.top = `${d.y * 100}%`; },
-    ansicht(d) { alleZu(); MODUS = 'ansicht'; A.info = d.info; $('#ansicht').classList.remove('aus'); ansichtZeichnen(); },
-    ansichtDaten(d) { A.info = d.info; if (MODUS === 'ansicht') ansichtZeichnen(); },
+    // Menü folgt dem Patienten – aber nicht, solange die Maus darauf ist, und ohne Zittern bei kleinen Bewegungen
+    menuPos(d) {
+        const el = $('#menu');
+        if (MAUS.ueberMenu || MAUS.unten) return;
+        const x = Number(el.dataset.x || 0); const y = Number(el.dataset.y || 0);
+        if (Math.abs(d.x - x) < 0.006 && Math.abs(d.y - y) < 0.006) return;
+        el.dataset.x = d.x; el.dataset.y = d.y;
+        el.style.left = `${d.x * 100}%`; el.style.top = `${d.y * 100}%`;
+    },
+    ansicht(d) { alleZu(); MODUS = 'ansicht'; A.info = d.info; A.json = JSON.stringify(d.info); $('#ansicht').classList.remove('aus'); ansichtZeichnen(); },
+    // Neue Daten alle 2,5 s: nur neu zeichnen, wenn sich etwas geändert hat und gerade nicht geklickt wird
+    ansichtDaten(d) {
+        const json = JSON.stringify(d.info);
+        if (json === A.json) return;
+        A.info = d.info;
+        if (MODUS !== 'ansicht') return;
+        if (MAUS.unten) { MAUS.nachher = () => { A.json = JSON.stringify(A.info); ansichtZeichnen(); }; return; }
+        A.json = json; ansichtZeichnen();
+    },
     marken(d) { A.pos = d.pos || {}; if (MODUS === 'ansicht') markenZeichnen(); },
     spiel(d) {
         alleZu(); MODUS = 'spiel';
@@ -540,3 +559,10 @@ const handler = {
     zu() { alleZu(); MODUS = null; },
 };
 window.addEventListener('message', (e) => { const d = e.data || {}; if (handler[d.aktion]) handler[d.aktion](d); });
+
+// Maus gedrückt / über dem Menü: währenddessen nichts unter dem Zeiger austauschen
+const MAUS = { unten: false, ueberMenu: false, nachher: null };
+document.addEventListener('pointerdown', () => { MAUS.unten = true; }, true);
+document.addEventListener('pointerup', () => { MAUS.unten = false; if (MAUS.nachher) { const f = MAUS.nachher; MAUS.nachher = null; setTimeout(f, 0); } }, true);
+$('#menu').addEventListener('mouseenter', () => { MAUS.ueberMenu = true; });
+$('#menu').addEventListener('mouseleave', () => { MAUS.ueberMenu = false; });
