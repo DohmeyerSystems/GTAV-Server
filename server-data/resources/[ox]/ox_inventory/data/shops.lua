@@ -207,6 +207,18 @@ local shops = {
 			{ name = 'defibrillator', price = 1450 },
 			{ name = 'notfallrucksack', price = 320 },
 			{ name = 'rollstuhl', price = 240 },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'O-', label = 'Blutkonserve 0 negativ', description = 'Erythrozytenkonzentrat, Blutgruppe 0 negativ' } },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'O+', label = 'Blutkonserve 0 positiv', description = 'Erythrozytenkonzentrat, Blutgruppe 0 positiv' } },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'A-', label = 'Blutkonserve A negativ', description = 'Erythrozytenkonzentrat, Blutgruppe A negativ' } },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'A+', label = 'Blutkonserve A positiv', description = 'Erythrozytenkonzentrat, Blutgruppe A positiv' } },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'B-', label = 'Blutkonserve B negativ', description = 'Erythrozytenkonzentrat, Blutgruppe B negativ' } },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'B+', label = 'Blutkonserve B positiv', description = 'Erythrozytenkonzentrat, Blutgruppe B positiv' } },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'AB-', label = 'Blutkonserve AB negativ', description = 'Erythrozytenkonzentrat, Blutgruppe AB negativ' } },
+			{ name = 'blutkonserve', price = 90, metadata = { gruppe = 'AB+', label = 'Blutkonserve AB positiv', description = 'Erythrozytenkonzentrat, Blutgruppe AB positiv' } },
+			{ name = 'bedsidetest', price = 6 },
+			{ name = 'narkosemittel', price = 35 },
+			{ name = 'ultraschallgeraet', price = 3800 },
+			{ name = 'trage', price = 900 },
 		}, locations = {
 			vec3(306.3687, -601.5139, 43.28406),
 			vec3(1833.82, 3677.39, 34.28), -- [ds_medical] Sandy Shores (Reihenfolge = Config.Wachen)

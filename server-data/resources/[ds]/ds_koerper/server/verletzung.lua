@@ -1,6 +1,7 @@
 -- Verletzungen je Körperzone (server-autoritativ). Zustand im Player-Statebag 'ds_koerper' (für Arzt-Ansicht)
 -- und in den Charakter-Metadaten (bleibt über Relog erhalten).
--- Zustand: { z = { [zone] = { { a = art, s = stufe, b = blutet, v = versorgt, g = 'gips'|'schiene', t = zeit } } }, blut = 0–100, sm = Schmerzmittel bis }
+-- Zustand: { z = { [zone] = { { a = art, s = stufe, b = blutet, v = versorgt, g = 'gips'|'schiene', t = zeit,
+--   p = Projektil steckt (Schuss), r = geröntgt } } }, blut = 0–100, sm = Schmerzmittel bis }
 
 local ZONEN, BEHANDLUNG = {}, {}
 for _, z in ipairs(Config.Zonen) do ZONEN[z.key] = z end
@@ -41,6 +42,11 @@ local function sync(src, persist)
     if persist and getPlayer(src) then exports.qbx_core:SetMetadata(src, 'ds_koerper', z) end
 end
 
+local function neueVerletzung(art, stufe)
+    local a = Config.Arten[art]
+    return { a = art, s = stufe, b = a.blutung, v = false, t = now(), p = a.steckschuss and math.random() < a.steckschuss or nil }
+end
+
 local function stufeFuer(schaden)
     local s = 1
     for i, grenze in ipairs(Config.Stufen) do
@@ -78,7 +84,7 @@ RegisterNetEvent('ds_koerper:server:schaden', function(zone, art, schaden)
         end
     end
     if #liste >= 4 then table.remove(liste, 1) end
-    liste[#liste + 1] = { a = art, s = stufe, b = Config.Arten[art].blutung, v = false, t = now() }
+    liste[#liste + 1] = neueVerletzung(art, stufe)
     z.z[zone] = liste
     sync(src, true)
 end)
@@ -379,10 +385,34 @@ exports('Verletzen', function(src, zone, art, stufe)
     local z = laden(src)
     local liste = z.z[zone] or {}
     if #liste >= 4 then table.remove(liste, 1) end
-    liste[#liste + 1] = { a = art, s = stufe, b = Config.Arten[art].blutung, v = false, t = now() }
+    liste[#liste + 1] = neueVerletzung(art, stufe)
     z.z[zone] = liste
     sync(src, true)
     return true
+end)
+
+---Felder einer Verletzung ändern (Klinik: geröntgt, Projektil entfernt, operiert, Gips) → true | false, Grund
+---werte: { v?, b?, g?, p?, r?, s? } – s <= 0 entfernt die Verletzung
+exports('VerletzungSetzen', function(src, zone, index, werte)
+    local z = laden(src)
+    local v = z.z[zone] and z.z[zone][tonumber(index) or 0]
+    if not v or type(werte) ~= 'table' then return false, 'Diese Verletzung gibt es nicht mehr.' end
+    for _, k in ipairs({ 'v', 'b', 'g', 'p', 'r', 's' }) do
+        if werte[k] ~= nil then v[k] = werte[k] end
+    end
+    if werte.v then v.t = now() end
+    if v.s and v.s <= 0 then table.remove(z.z[zone], tonumber(index)) end
+    if #z.z[zone] == 0 then z.z[zone] = nil end
+    sync(src, true)
+    return true
+end)
+
+---Blutvolumen senken (Blutverlust bei einer Operation)
+exports('BlutVerlust', function(src, menge)
+    local z = laden(src)
+    z.blut = math.max(0, z.blut - (tonumber(menge) or 0))
+    sync(src, true)
+    return z.blut
 end)
 
 -- Admin: /heilen [id]

@@ -24,7 +24,7 @@ local function naechsterPatient()
         local ped = GetPlayerPed(pid)
         if ped ~= eigen and DoesEntityExist(ped) then
             local sid = GetPlayerServerId(pid)
-            if Player(sid).state.dead then
+            if Player(sid).state.dead or Player(sid).state.ds_aufPlatz then -- bewusstlos oder wach auf einem Behandlungsplatz
                 local d = #(c - GetEntityCoords(ped))
                 if d <= N.reichweite and (not bestD or d < bestD) then best, bestD = { key = 'p:' .. sid, ped = ped, sid = sid }, d end
             end
@@ -103,7 +103,7 @@ local function eintraege(i)
     local function neu(id, label, icon, ok, aus, hinweis)
         if ok then l[#l + 1] = { id = id, label = label, icon = icon, aus = aus or nil, hinweis = aus and hinweis or nil } end
     end
-    if i.ansprechbar then neu('aufhelfen', 'Aufhelfen', 'aufhelfen', r.aufhelfen) end
+    if i.ansprechbar and not i.wach then neu('aufhelfen', 'Aufhelfen', 'aufhelfen', r.aufhelfen) end
     neu('puls', 'Puls fühlen', 'puls', r.puls)
     neu('atmung', 'Atmung prüfen', 'atmung', r.atmung)
     if i.blutet then neu('blutung', 'Blutung stillen', 'blutung', r.blutung, (m.verband or 0) < 1, 'Kein Verband') end
@@ -112,7 +112,8 @@ local function eintraege(i)
     neu('defi', 'Defibrillator', 'defi', r.defi, (m.defi or 0) < 1, 'Kein Gerät')
     neu('adrenalin', 'Adrenalin 1 mg', 'adrenalin', r.adrenalin, (m.adrenalin or 0) < 1, 'Fehlt')
     neu('infusion', 'Infusion', 'infusion', r.infusion, (m.infusion or 0) < 1, 'Fehlt')
-    if A.sid then neu('tragen', 'Tragen', 'tragen', true) end
+    if Klinik then Klinik.eintraege(i, neu) end
+    if A.sid and not i.wach and not i.platz then neu('tragen', 'Tragen', 'tragen', true) end
     if i.tot then neu('leichensack', 'Tod feststellen', 'sack', r.leichensack, (m.leichensack or 0) < 1, 'Kein Leichensack') end
     return l
 end
@@ -169,7 +170,7 @@ CreateThread(function()
             Wait(500)
         else
             local weg = not DoesEntityExist(A.ped) or #(GetEntityCoords(cache.ped) - GetEntityCoords(A.ped)) > N.reichweite + 1.5
-                or LocalPlayer.state.dead or (A.sid and not Player(A.sid).state.dead)
+                or LocalPlayer.state.dead or (A.sid and not Player(A.sid).state.dead and not Player(A.sid).state.ds_aufPlatz)
             if weg then
                 beenden()
             elseif A.modus == 'menu' then
@@ -288,9 +289,22 @@ function AKTION.leichensack()
 end
 
 local function ausfuehren(id, d)
-    if not A or not AKTION[id] then return end
-    CreateThread(function() AKTION[id](d or {}) end)
+    local f = AKTION[id] or (Klinik and Klinik.aktion[id])
+    if not A or not f then return end
+    CreateThread(function() f(d or {}) end)
 end
+
+-- Schnittstelle für client/klinik.lua (gleiche Oberfläche, gleicher Patient)
+Notfall = {
+    aktiv = function() return A end,
+    nui = nui, notify = notify, zurueck = function() zurueck() end, beenden = function() beenden() end,
+    haltung = function(a) haltung(a) end, fortschritt = function(l, ms) return fortschritt(l, ms) end, KNIEN = KNIEN,
+    oeffnen = function(key, ped, sid)
+        if A then return end
+        A = { key = key, ped = ped, sid = sid, modus = 'menu', zurueck = 'menu' }
+        menuZeigen()
+    end,
+}
 
 ---------------------------------------------------------------------------
 -- NUI-Rückrufe
@@ -373,7 +387,8 @@ CreateThread(function()
     local gezeigt = false
     while true do
         local p
-        if not A and not LocalPlayer.state.dead and not cache.vehicle and not LocalPlayer.state.ds_traegt and not LocalPlayer.state.ds_getragen then
+        if not A and not LocalPlayer.state.dead and not cache.vehicle and not LocalPlayer.state.ds_traegt and not LocalPlayer.state.ds_getragen
+            and not TrageGeschoben and not LocalPlayer.state.ds_aufPlatz then
             p = naechsterPatient()
         end
         if p and not gezeigt then

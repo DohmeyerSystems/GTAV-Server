@@ -302,6 +302,62 @@ ICONS['rollstuhl'] = svg(f'''
 {gloss(84, 70, 8, 70)}''', (128, 232, 84))
 
 
+# Blutkonserve – roter Beutel mit Etikett (Blutgruppe), Schlauch
+ICONS['blutkonserve'] = svg(f'''
+{r(114, 18, 28, 20, 6, mt[1], mt[3], 4)}
+<path d="M70 38 h116 a14 14 0 0 1 14 14 v110 q0 26 -26 30 h-92 q-26 -4 -26 -30 v-110 a14 14 0 0 1 14 -14z" fill="{rd[1]}" stroke="{rd[3]}" stroke-width="{K}" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M178 38 h8 a14 14 0 0 1 14 14 v110 q0 24 -22 30z" fill="{rd[2]}"/>
+{r(84, 66, 88, 70, 10, pa[0], pa[3], 4)}
+<path d="M96 84 h42 M96 100 h64 M96 116 h52" stroke="{dk[1]}" stroke-width="7" stroke-linecap="round"/>
+{r(116, 190, 24, 18, 5, pa[1], pa[3], 4)}
+<path d="M128 208 v6 q0 16 -20 16 h-46" stroke="{rd[3]}" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M128 208 v6 q0 16 -20 16 h-46" stroke="{rd[1]}" stroke-width="4" fill="none" stroke-linecap="round"/>
+{gloss(72, 54, 10, 100)}''', (128, 228, 70))
+
+# Bedside-Test – weiße Testkarte mit vier Feldern (Anti-A, Anti-B, Anti-D, Kontrolle), Agglutination
+ICONS['bedsidetest'] = svg(f'''<g transform="rotate(-10 128 128)">
+{r(30, 64, 196, 128, 14, pa[1], pa[3])}
+<path d="M30 160 h196 v18 a14 14 0 0 1 -14 14 h-168 a14 14 0 0 1 -14 -14z" fill="{pa[2]}"/>
+{c(72, 112, 22, b[0], b[3], 4)}{c(120, 112, 22, y[0], y[3], 4)}{c(168, 112, 22, pa[0], mt[3], 4)}{c(206, 112, 14, pa[0], mt[3], 3)}
+{c(66, 106, 5, rd[1])}{c(78, 116, 6, rd[1])}{c(70, 120, 4, rd[1])}
+<path d="M110 112 h20 M158 112 h20" stroke="{rd[1]}" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+<path d="M50 172 h80" stroke="{mt[2]}" stroke-width="5" stroke-linecap="round"/>
+{gloss(42, 72, 70, 7)}
+</g>''', (128, 214, 96))
+
+# Narkosemittel – Durchstechflasche mit weißer Emulsion, gelbe Kappe, Spritze
+ICONS['narkosemittel'] = svg(f'''
+{r(88, 34, 64, 26, 6, y[1], y[3])}
+<path d="M96 60 h48 v14 q30 8 30 38 v84 a16 16 0 0 1 -16 16 h-76 a16 16 0 0 1 -16 -16 v-84 q0 -30 30 -38z" fill="{pa[0]}" stroke="{gl[3]}" stroke-width="{K}" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M160 84 q14 10 14 28 v84 a16 16 0 0 1 -16 16 h-8z" fill="{pa[2]}"/>
+{r(90, 120, 70, 56, 8, b[1], b[3], 4)}
+<path d="M102 138 h46 M102 156 h30" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<g transform="rotate(35 196 150)">{r(186, 100, 20, 92, 5, gl[1], gl[3], 4)}<path d="M196 192 v26" stroke="{mt[3]}" stroke-width="4"/>{r(182, 92, 28, 10, 3, mt[1], mt[3], 3)}</g>
+{gloss(92, 84, 9, 90)}''', (128, 226, 80))
+
+# Ultraschallgerät (tragbar) – Tablet-Gerät mit Sektorbild und Schallkopf am Kabel
+ICONS['ultraschallgeraet'] = svg(f'''
+{r(30, 46, 168, 130, 16, dk[1], dk[3])}
+{r(44, 60, 140, 92, 8, '#05070a', dk[3], 3)}
+<path d="M114 66 l-46 74 a72 72 0 0 0 92 0z" fill="#3a3f47"/>
+<path d="M90 110 q24 14 48 0" stroke="#8a9099" stroke-width="5" fill="none"/>
+{c(150, 164, 5, g[1])}
+<path d="M198 112 q36 0 30 50 q-4 30 -26 36" stroke="{dk[2]}" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g transform="rotate(-25 196 206)">{r(182, 186, 30, 52, 10, pa[1], pa[3], 4)}{r(178, 228, 38, 12, 5, dk[1], dk[3], 3)}</g>
+{gloss(42, 54, 60, 7)}''', (128, 230, 92))
+
+# Trage (zusammengeklappt) – gelber Rahmen, schwarze Liegefläche, Räder
+ICONS['trage'] = svg(f'''<g transform="rotate(-12 128 128)">
+{r(22, 92, 212, 46, 10, dk[1], dk[3])}
+<path d="M30 102 h196" stroke="{dk[2]}" stroke-width="5" stroke-linecap="round"/>
+<path d="M18 86 h220 M18 146 h220" stroke="{y[1]}" stroke-width="14" stroke-linecap="round"/>
+<path d="M18 86 h220 M18 146 h220" stroke="{y[3]}" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+<path d="M70 146 l30 40 M186 146 l-30 40" stroke="{mt[2]}" stroke-width="10" stroke-linecap="round"/>
+{c(104, 192, 13, dk[1], dk[3], 4)}{c(152, 192, 13, dk[1], dk[3], 4)}
+{gloss(40, 90, 80, 6)}
+</g>''', (128, 214, 100))
+
+
 # Rucksack groß – brauner Trekkingrucksack, Deckel, Schlafsackrolle oben, Riemen
 ICONS['rucksack_gross'] = svg(f'''
 <path d="M56 100 a32 32 0 0 1 32 -32 h80 a32 32 0 0 1 32 32 v110 a14 14 0 0 1 -14 14 h-116 a14 14 0 0 1 -14 -14z" fill="{br[1]}" stroke="{br[3]}" stroke-width="{K}" stroke-linejoin="round" paint-order="stroke"/>

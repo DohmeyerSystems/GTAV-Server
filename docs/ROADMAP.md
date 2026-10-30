@@ -22,6 +22,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Rettungsdienst: Wachen-Koordinaten und Trage-Offsets ingame prüfen; danach ggf. Krankenhausbetten, Einsatzannahme per Tablet
 - [x] Notfallversorgung Teil 1: Kreislauf-Modell, Puls/Atmung/Blutung/Herzdruckmassage (alle), Untersuchung, Defibrillator, Adrenalin, Infusion, Leichensack, Notfallrucksack, Rollstuhl (`ds_medical`)
 - [ ] Notfallversorgung ingame testen (`docs/TESTCHECKLISTE.md` EMS1–13), Prop-Modelle und Rollstuhl-Offsets justieren
+- [x] Notfallversorgung Teil 2 (Klinik): Behandlungsplätze per Befehl, Blutgruppen und Konserven, Ultraschall (eFAST) mit Behandlungsplan, Röntgen, OP- und Gips-Minispiel, Trage überarbeitet (`ds_medical`)
+- [ ] Klinik ingame einrichten (`/klinikpunkt`) und testen (`docs/TESTCHECKLISTE.md` KLI1–13)
 - [x] Rechnungen und Bußgelder (`ds_billing`)
 - [ ] Rettungsdienst-/Krankenhaus-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`); Bußgelder kommen jetzt aus dem Strafkatalog
 - [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)

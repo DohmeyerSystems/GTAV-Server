@@ -40,7 +40,7 @@ end
 
 local function playDownedAnim(ped)
     -- getragen oder auf der Trage: Animation kommt aus client/rettung.lua
-    if LocalPlayer.state.ds_getragen or LocalPlayer.state.ds_aufTrage then return end
+    if LocalPlayer.state.ds_getragen or LocalPlayer.state.ds_aufTrage or LocalPlayer.state.ds_aufPlatz then return end
     local inVehicle = IsPedInAnyVehicle(ped, false)
     local dict, anim = DEAD_DICT, DEAD_ANIM
     if inVehicle then dict, anim = VEH_DICT, VEH_ANIM end

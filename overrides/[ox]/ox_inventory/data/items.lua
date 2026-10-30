@@ -808,4 +808,9 @@ return {
         buttons = { { label = 'Abstellen', action = function(slot) exports.ds_medical:RucksackAbstellen(slot) end } },
     },
     ['rollstuhl'] = { label = 'Rollstuhl (gefaltet)', weight = 14000, stack = false, close = true, client = { export = 'ds_medical.rollstuhl' }, description = 'Aufstellen, hinsetzen oder jemanden schieben' },
+    ['blutkonserve'] = { label = 'Blutkonserve', weight = 550, stack = true, close = true, description = 'Erythrozytenkonzentrat (ca. 300 ml). Blutgruppe auf dem Etikett – vor der Gabe Bedside-Test!' },
+    ['bedsidetest'] = { label = 'Bedside-Test (AB0)', weight = 20, close = true, description = 'Testkarte zur Bestimmung der Blutgruppe am Patienten' },
+    ['narkosemittel'] = { label = 'Narkosemittel', weight = 60, close = true, description = 'Für Operationen an wachen Patienten (Arzt)' },
+    ['ultraschallgeraet'] = { label = 'Ultraschallgerät (tragbar)', weight = 1800, stack = false, close = true, description = 'eFAST-Untersuchung am Einsatzort (Notarzt)' },
+    ['trage'] = { label = 'Trage (zusammengeklappt)', weight = 18000, stack = false, close = true, client = { export = 'ds_medical.trage' }, description = 'Aufstellen und Patienten fahren' },
 }

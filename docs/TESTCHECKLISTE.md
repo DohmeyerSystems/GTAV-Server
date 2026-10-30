@@ -432,6 +432,24 @@ Allein testbar mit `/medtest` (Rechte Rettungsdienst) und `/notfallpuppe <szenar
 - [ ] **EMS12** Notfallrucksack einmal öffnen, Verband hineinlegen, „Abstellen“ → Vorschau, Linksklick setzt ab. Verband aus dem Inventar nehmen: Blutung stillen geht trotzdem (Material aus dem Rucksack). Aufheben → Inhalt und Gewicht bleiben. Server-Neustart → abgestellter Rucksack liegt noch da.
 - [ ] **EMS13** Rollstuhl benutzen → steht vor dir. Hinsetzen, mit W/S fahren, X aufstehen. Zweiter Spieler: „Person hineinsetzen“ (Zustimmung), Schieben, G loslassen, Zusammenklappen → Item zurück. Sitzposition/Schiebeposition notieren, falls versetzt (Offsets in `Config.Notfall.rollstuhl`).
 
+## Klinik (`ds_medical`, Teil 2)
+
+Vorbereitung: Krankenhaus-Job Rang 2 im Dienst (oder `/medtest`), im Materialschrank Blutkonserven (verschiedene Gruppen), Bedside-Test, Narkosemittel, Nahtset, Verband, Gips, Trage.
+
+- [ ] **KLI1** `/klinikpunkt op OP 1` am OP-Tisch → liegende Vorschau, Mausrad/Bild↑↓ passen, Linksklick speichert. Genauso `roentgen` und `schockraum`. `/klinikpunkte` zeigt alle, Löschen geht.
+- [ ] **KLI2** Liegt der Patient sauber auf dem Tisch? Sonst Platz löschen und neu setzen (Höhe!). Infusionsständer daneben (falls ein Modell gefunden wurde).
+- [ ] **KLI3** Trage-Item benutzen → Trage steht, du schiebst. Unten Hinweis „E Anhalten · G Zusammenklappen“. E hält an, G klappt zusammen (Item zurück). Am RTW mit freiem Trageplatz landet sie im Fahrzeug.
+- [ ] **KLI4** Zweiter Spieler bewusstlos auf der Trage → „Auf Behandlungsplatz umlagern“ → liegt auf dem OP-Tisch.
+- [ ] **KLI5** Wacher Spieler (`/verletzen bein_l bruch 3`): am Röntgen-Platz „Patient hinlegen“ → Zustimmung → liegt. [G] steht selbst auf.
+- [ ] **KLI6** Bedside-Test → Blutgruppe im Menü und in der Untersuchung sichtbar (entspricht `metadata.bloodtype`).
+- [ ] **KLI7** Passende Konserve (oder 0 negativ) → „Konserve läuft“, nach ca. 60 s +12 % Blut. Unpassende → Transfusionsreaktion beim Patienten (Effekt, Schaden).
+- [ ] **KLI8** `/notfallpuppe blutung` auf den Schockraum → Ultraschall: Schallkopf auf alle 6 Punkte, Bild wird klar, Befund POS/NEG, danach Behandlungsplan (rot zuerst).
+- [ ] **KLI9** Röntgen: Bein → Bruch sichtbar, Bauch/Brust → Projektil (falls Steckschuss). Danach in der Untersuchung „Reponieren und gipsen“ bzw. „Operieren“.
+- [ ] **KLI10** OP am OP-Tisch (Puppe oder Spieler): alle Schritte durchspielen, Blutverlust steigt beim Absaugen/Schneiden, am Ende „OP erfolgreich“, Schusswunde versorgt. Wacher Spieler: Bildschirm schwarz während der OP, danach wieder hell.
+- [ ] **KLI11** OP unter 40 s (z. B. sofort beenden) wird abgelehnt; Esc 2× bricht ab, die Wunde bleibt offen.
+- [ ] **KLI12** Gips: reponieren, polstern, wickeln, aushärten → Bruch hat Gips (F3 zeigt „Gips“).
+- [ ] **KLI13** Rechte: Rettungsdienst Rang 1 kann Blutgruppe bestimmen, aber nicht transfundieren/schallen/operieren; Notarzt (Rang 3) schallt mit dem tragbaren Gerät am Einsatzort.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

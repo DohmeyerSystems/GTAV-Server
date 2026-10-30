@@ -148,7 +148,7 @@ end)
 -- Trage
 ---------------------------------------------------------------------------
 
-local tragen = {} -- [netId] = { rtw = netId, patient = src?, schieber = src?, fahrzeug = netId? }
+local tragen = {} -- [netId] = { rtw = netId?, patient = src?, schieber = src?, fahrzeug = netId? } (rtw = nil: aus dem Item aufgestellt)
 
 local function trageObjekt(net)
     local e = NetworkGetEntityFromNetworkId(tonumber(net) or 0)
@@ -172,6 +172,16 @@ local function patientRunter(net)
     t.patient = nil
 end
 
+---Für die Klinik: Spieler von Trage/Tragen lösen, bevor er auf einen Behandlungsplatz kommt
+Rettung = {}
+function Rettung.freimachen(ziel)
+    local net = Player(ziel).state.ds_aufTrage
+    if net and tragen[net] then patientRunter(net) trageSync(net) end
+    local traeger = Player(ziel).state.ds_getragen
+    if traeger then tragenEnde(traeger) end
+    Player(ziel).state:set('ds_escortedBy', false, true)
+end
+
 -- 1. Trage aus dem Fahrzeug nehmen (Client erzeugt das Objekt danach und meldet es an)
 lib.callback.register('ds_medical:server:trageHolen', function(src, vehNet)
     local veh = fahrzeugVon(vehNet)
@@ -190,6 +200,19 @@ lib.callback.register('ds_medical:server:trageAnmelden', function(src, net, vehN
     end
     tragen[net] = { rtw = vehNet, schieber = src }
     Entity(veh).state:set('ds_trageNet', net, true)
+    trageSync(net)
+    return true
+end)
+
+-- 1b. Zusammengeklappte Trage (Item) aufstellen
+lib.callback.register('ds_medical:server:trageAufstellen', function(src, net)
+    local e = trageObjekt(net)
+    if not e or not imDienst(src) then if e then DeleteEntity(e) end return false, 'Nur im Dienst.' end
+    if #(GetEntityCoords(e) - pos(src)) > 4.0 or not exports.ox_inventory:RemoveItem(src, Config.Trage.item, 1) then
+        DeleteEntity(e)
+        return false, 'Keine Trage dabei.'
+    end
+    tragen[net] = { schieber = src }
     trageSync(net)
     return true
 end)
@@ -276,17 +299,30 @@ lib.callback.register('ds_medical:server:trageAusladen', function(src, vehNet)
     return true, net
 end)
 
-lib.callback.register('ds_medical:server:trageVerstauen', function(src, net)
+---Zusammenklappen: am Rettungswagen mit freiem Trageplatz verstauen, sonst als Item mitnehmen
+lib.callback.register('ds_medical:server:trageVerstauen', function(src, net, vehNet)
     local t, e = tragen[net], trageObjekt(net)
     if not t or not e or not imDienst(src) then return false end
     if t.patient then return false, 'Erst den Patienten herunternehmen.' end
-    local veh = fahrzeugVon(t.rtw)
-    if not veh or #(GetEntityCoords(veh) - GetEntityCoords(e)) > 7.0 then return false, 'Zum Verstauen an den eigenen Rettungswagen.' end
+    if t.fahrzeug then return false, 'Erst ausladen.' end
+    local veh = fahrzeugVon(vehNet) or fahrzeugVon(t.rtw)
+    local frei = veh and Entity(veh).state.ds_trageDrin == false and (Entity(veh).state.ds_trageNet == nil or Entity(veh).state.ds_trageNet == net)
+    if frei and #(GetEntityCoords(veh) - GetEntityCoords(e)) <= 7.0 then
+        DeleteEntity(e)
+        tragen[net] = nil
+        Entity(veh).state:set('ds_trageDrin', true, true)
+        Entity(veh).state:set('ds_trageNet', nil, true)
+        return true, 'Trage im Fahrzeug verstaut.'
+    end
+    if not exports.ox_inventory:CanCarryItem(src, Config.Trage.item, 1) then return false, 'Zu schwer – kein Platz im Inventar.' end
+    if t.rtw then
+        local alt = fahrzeugVon(t.rtw)
+        if alt and Entity(alt).state.ds_trageNet == net then Entity(alt).state:set('ds_trageNet', nil, true) end
+    end
     DeleteEntity(e)
     tragen[net] = nil
-    Entity(veh).state:set('ds_trageDrin', true, true)
-    Entity(veh).state:set('ds_trageNet', nil, true)
-    return true
+    exports.ox_inventory:AddItem(src, Config.Trage.item, 1)
+    return true, 'Trage zusammengeklappt (im Inventar).'
 end)
 
 ---------------------------------------------------------------------------

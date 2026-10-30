@@ -91,6 +91,7 @@ Config.Tragen = {
 -- Trage (aus RTW/KTW). Modell: erstes vorhandene aus der Liste. Offsets ingame anpassen.
 ---------------------------------------------------------------------------
 Config.Trage = {
+    item = 'trage',             -- zusammengeklappt im Inventar (Krankenhaus, ohne Rettungswagen)
     modelle = { 'v_med_emptybed', 'v_med_bed1', 'v_med_bed2' },
     schieben = { pos = vec3(0.0, 1.35, -0.45), rot = vec3(0.0, 0.0, 90.0) },     -- Trage vor dem Schiebenden
     patient = { pos = vec3(0.0, 0.0, 1.05), rot = vec3(0.0, 0.0, 90.0) },        -- Patient auf der Trage

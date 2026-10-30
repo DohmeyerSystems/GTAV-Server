@@ -17,6 +17,7 @@ local function name(src)
 end
 
 local STILLSTAND = { vf = true, pea = true, asystolie = true }
+local BLUTGRUPPEN = { 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-' }
 local DROWNING = { [GetHashKey('WEAPON_DROWNING')] = true, [GetHashKey('WEAPON_DROWNING_IN_VEHICLE')] = true }
 local STROM = { [GetHashKey('WEAPON_ELECTRIC_FENCE')] = true }
 
@@ -92,7 +93,8 @@ function Kreislauf.neu(src, info)
     elseif schwer(z, 'kopf', 'schuss', 3) and math.random() < N.start.kfKopfschuss then r = 'vf'
     elseif schwer(z, 'brust', 'schuss', 2) and math.random() < N.start.kfBrustschuss then r = 'vf'
     elseif z.blut < K.blutSchock or blutet(z) then r = 'tachy' end
-    local p = { key = key, src = src, name = name(src), rhythmus = 'sinus', basis = math.random(68, 92), schocks = 0, ohneHdm = 0, befunde = {}, seit = jetzt() }
+    local alt = P[key] -- z. B. wach auf dem Behandlungsplatz: Befunde bleiben
+    local p = { key = key, src = src, name = name(src), rhythmus = 'sinus', basis = math.random(68, 92), schocks = 0, ohneHdm = 0, befunde = alt and alt.befunde or {}, seit = jetzt() }
     if STILLSTAND[r] then stillstand(p, r) else p.rhythmus = r end
     P[key] = p
     zustandSetzen(p)
@@ -109,6 +111,12 @@ end
 function Kreislauf.entfernen(key)
     local p = P[key]
     if not p then return end
+    if p.src and Player(p.src).state.ds_aufPlatz then
+        -- liegt auf einem Behandlungsplatz: bleibt als wacher Patient (Befunde bleiben erhalten)
+        p.wach, p.ansprechbar, p.rhythmus, p.stillstandSeit, p.roscSeit = true, true, 'sinus', nil, nil
+        Player(p.src).state:set('ds_ansprechbar', false, true)
+        return
+    end
     P[key] = nil
     if p.src then Player(p.src).state:set('ds_ansprechbar', false, true) end
 end
@@ -162,7 +170,8 @@ CreateThread(function()
         Wait(K.takt * 1000)
         for key, p in pairs(P) do
             if p.src then
-                if not Medical.getPlayer(p.src) or not Medical.isDowned(p.src) then P[key] = nil else schritt(p) end
+                if not Medical.getPlayer(p.src) or (not p.wach and not Medical.isDowned(p.src)) then P[key] = nil
+                elseif not p.wach then schritt(p) end
             elseif not ped(p) then
                 P[key] = nil
             else
@@ -186,7 +195,7 @@ end
 local function patient(src, key, aktion)
     local p = P[tostring(key or '')]
     if not p then return nil, 'Kein Patient.' end
-    if p.src == src then return nil, 'Nicht an dir selbst.' end
+    if p.src == src and not Player(src).state.ds_medtest then return nil, 'Nicht an dir selbst.' end
     local e = ped(p)
     if not e or #(GetEntityCoords(GetPlayerPed(src)) - GetEntityCoords(e)) > N.reichweite + 1.5 then return nil, 'Zu weit entfernt.' end
     if aktion and not darf(src, aktion) then return nil, 'Nur Rettungsdienst/Krankenhaus im Dienst.' end
@@ -232,6 +241,8 @@ lib.callback.register('ds_medical:server:notfallInfo', function(src, key)
     local info = sichtbar(p)
     info.name = p.src and p.name or 'Übungspuppe'
     info.puppe = p.src == nil
+    info.wach = p.wach == true
+    info.blutgruppe = p.befunde.blutgruppe and p.befunde.blutgruppe.wert or nil
     info.rechte = {}
     for aktion in pairs(N.rechte) do info.rechte[aktion] = darf(src, aktion) end
     info.material = {}
@@ -242,10 +253,12 @@ lib.callback.register('ds_medical:server:notfallInfo', function(src, key)
         local ok, beh = pcall(function() return exports.ds_koerper:BehandlungenFuer(src, p.src) end)
         info.verletzungen = {}
         for zone, l in pairs(z.z or {}) do
-            for i, v in ipairs(l) do info.verletzungen[#info.verletzungen + 1] = { zone = zone, index = i, art = v.a, stufe = v.s, blutet = v.b, versorgt = v.v, gips = v.g } end
+            for i, v in ipairs(l) do info.verletzungen[#info.verletzungen + 1] = { zone = zone, index = i, art = v.a, stufe = v.s, blutet = v.b, versorgt = v.v, gips = v.g,
+                projektil = v.p == true and v.r == true or nil, geroentgt = v.r == true } end
         end
         info.behandlungen = ok and beh or {}
     end
+    if Kreislauf.infoErweitern then Kreislauf.infoErweitern(src, p, info) end
     return info
 end)
 
@@ -452,6 +465,7 @@ end
 lib.callback.register('ds_medical:server:aufhelfen', function(src, key)
     local p, grund = patient(src, key, 'aufhelfen')
     if not p then return false, grund end
+    if p.wach then return false, 'Der Patient ist wach – vom Platz nehmen.' end
     if not p.ansprechbar then return false, 'Der Patient reagiert nicht – erst Kreislauf und Blutung versorgen.' end
     aufwecken(p, src)
     return true
@@ -514,10 +528,10 @@ lib.callback.register('ds_medical:server:puppeAnmelden', function(src, net)
     local z = { z = {}, blut = sz.blut }
     for _, v in ipairs(sz.verletzungen) do
         z.z[v[1]] = z.z[v[1]] or {}
-        table.insert(z.z[v[1]], { a = v[2], s = v[3], b = v[2] == 'schuss' or v[2] == 'schnitt', v = false, t = jetzt() })
+        table.insert(z.z[v[1]], { a = v[2], s = v[3], b = v[2] == 'schuss' or v[2] == 'schnitt', v = false, t = jetzt(), p = v[2] == 'schuss' or nil })
     end
     local p = { key = 'n:' .. net, net = net, ersteller = src, koerper = z, rhythmus = 'sinus', basis = math.random(68, 92), schocks = 0, ohneHdm = 0,
-        befunde = {}, seit = jetzt(), name = 'Übungspuppe' }
+        befunde = {}, seit = jetzt(), name = 'Übungspuppe', blutgruppe = BLUTGRUPPEN[math.random(#BLUTGRUPPEN)] }
     if STILLSTAND[sz.rhythmus] then stillstand(p, sz.rhythmus) else p.rhythmus = sz.rhythmus end
     P[p.key] = p
     zustandSetzen(p)
@@ -532,3 +546,37 @@ AddEventHandler('playerDropped', function()
 end)
 
 exports('Kreislauf', function(src) local p = P['p:' .. src] return p and { rhythmus = p.rhythmus, ansprechbar = p.ansprechbar } end)
+
+---------------------------------------------------------------------------
+-- Für die Klinik (server/klinik.lua): wache Patienten am Behandlungsplatz, Vitalwerte, Helfer
+---------------------------------------------------------------------------
+
+---Wacher Spieler liegt auf einem Behandlungsplatz → wird als Patient geführt (Sinus, ansprechbar)
+function Kreislauf.wach(src)
+    local key = 'p:' .. src
+    if P[key] then return P[key] end
+    P[key] = { key = key, src = src, name = name(src), rhythmus = 'sinus', basis = math.random(68, 92), schocks = 0, ohneHdm = 0,
+        befunde = {}, seit = jetzt(), wach = true, ansprechbar = true }
+    return P[key]
+end
+
+function Kreislauf.wachEnde(src)
+    local p = P['p:' .. src]
+    if p and p.wach then P['p:' .. src] = nil end
+end
+
+---Vitalwerte für Monitor/OP: Herzfrequenz, SpO2, Blutdruck (geschätzt aus Rhythmus und Blutvolumen)
+function Kreislauf.vital(p)
+    local z = koerper(p)
+    local hf = pulsWert(p, z)
+    if STILLSTAND[p.rhythmus] then return { hf = 0, spo2 = 0, sys = 0, dia = 0, rhythmus = p.rhythmus, blut = z.blut } end
+    local b = z.blut
+    local sys = math.floor(math.max(60, math.min(135, 62 + b * 0.62)) + 0.5)
+    local spo2 = math.floor(math.max(78, math.min(99, 80 + b * 0.19)) + 0.5)
+    return { hf = hf, spo2 = spo2, sys = sys, dia = math.floor(sys * 0.62 + 0.5), rhythmus = p.rhythmus, blut = b }
+end
+
+Kreislauf._ = {
+    P = P, koerper = koerper, patient = patient, darf = darf, menge = menge, nehmen = nehmen, name = name, log = log,
+    notify = notify, ped = ped, stillstand = STILLSTAND, jetzt = jetzt, adrenalinWirkt = adrenalinWirkt,
+}

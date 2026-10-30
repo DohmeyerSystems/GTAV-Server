@@ -1,0 +1,97 @@
+/* Klinik: Hinweisleiste, Ultraschall, Röntgen, OP/Gips – gleiche Tokens wie style.css */
+:root { --panel: rgba(22,12,12,0.92); --panel-kante: rgba(255,90,70,0.22); --gruen: #39e27a; --blau: #64d2ff; --gelb: #ffd60a; }
+
+/* ------------------------------------------------------------------ Hinweisleiste (Trage schieben) */
+#hinweis {
+    position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); font-size: 1.5vh; min-width: 24em;
+    display: flex; flex-direction: column; align-items: center; gap: 0.7em; color: var(--text);
+}
+#hinweis .kopf { display: flex; align-items: center; gap: 0.7em; font-size: 1.5em; }
+#hinweis .kopf .ico { width: 1.6em; height: 1.6em; padding: 0.3em; border-radius: 0.3em; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); }
+#hinweis .tasten { display: flex; gap: 2.2em; padding-top: 0.6em; border-top: 1px solid rgba(255,255,255,0.15); }
+#hinweis .tasten > span { display: flex; align-items: center; gap: 0.6em; text-shadow: 0 1px 3px #000; }
+#hinweis .tasten > span.rot { color: var(--kritisch); }
+
+/* ------------------------------------------------------------------ Ultraschall */
+#us { position: fixed; inset: 0; font-size: 1.35vh; display: flex; justify-content: space-between; padding: 3vh 3vw; pointer-events: auto; }
+.geraet-us { width: 48vw; display: flex; flex-direction: column; gap: 1.2em; }
+.kopfzeile { display: flex; align-items: center; gap: 0.8em; padding: 0.9em 1.2em; background: var(--panel); border: 1px solid var(--panel-kante); border-radius: 0.6em 0.6em 0 0; }
+.kopfzeile b { display: block; font-size: 1.35em; }
+.kopfzeile small { color: var(--text3); }
+.kopfzeile .pause { width: 0.7em; height: 1.1em; border-left: 0.22em solid var(--kritisch); border-right: 0.22em solid var(--kritisch); }
+.kopfzeile .live { margin-left: auto; color: var(--gruen); font-size: 0.95em; }
+.kopfzeile .live::before { content: ''; display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--gruen); margin-right: 0.4em; }
+.kopfzeile .strich { width: 0.22em; height: 1.8em; background: var(--akzent); border-radius: 0.1em; }
+.schirm { background: #050608; border: 1px solid #1d2230; border-top: 0; font-family: var(--mono); color: #c7cedb; margin-top: -1.2em; }
+.schirm .z1, .schirm .z3 { display: flex; gap: 1.6em; padding: 0.6em 1em; font-size: 0.85em; border-bottom: 1px solid #141822; }
+.schirm .z3 { border-top: 1px solid #141822; border-bottom: 0; }
+.schirm .rechts { margin-left: auto; }
+.schirm .z2 { display: grid; grid-template-columns: 1fr 15em; height: 46vh; }
+#us-bild { width: 100%; height: 100%; display: block; }
+.schirm .seite { border-left: 1px solid #141822; display: flex; flex-direction: column; }
+.efast { padding: 0.8em; flex: 1; }
+.efast .t, .ekg .t { display: flex; justify-content: space-between; font-size: 0.85em; color: var(--text3); margin-bottom: 0.5em; }
+.efast .p { display: flex; align-items: center; gap: 0.6em; padding: 0.45em 0.5em; border-radius: 0.25em; cursor: pointer; }
+.efast .p i { width: 0.6em; height: 0.6em; border: 1px solid #556; border-radius: 0.15em; }
+.efast .p b { margin-left: auto; color: var(--text3); }
+.efast .p.an { background: #161b26; }
+.efast .p.neg i { background: var(--gruen); border-color: var(--gruen); } .efast .p.neg b { color: var(--gruen); }
+.efast .p.pos i { background: var(--kritisch); border-color: var(--kritisch); } .efast .p.pos b { color: var(--kritisch); }
+.ekg { padding: 0.8em; border-top: 1px solid #141822; }
+.ekg .t .alarm { color: var(--gelb); }
+#us-ekg { width: 100%; height: 3.4em; display: block; }
+.ekg .hf { text-align: right; color: var(--gruen); } .ekg .hf b { font-size: 1.8em; }
+.plan { background: var(--panel); border: 1px solid var(--panel-kante); border-radius: 0.6em; overflow: hidden; max-height: 34vh; overflow-y: auto; }
+.plan .kopfzeile { border: 0; border-radius: 0; background: none; }
+.plan .schritt { display: flex; gap: 0.9em; padding: 0.8em 1.2em; border-top: 1px solid rgba(255,255,255,0.06); }
+.plan .schritt .nr { flex-shrink: 0; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 0.3em; background: rgba(255,255,255,0.08); font-weight: 700; }
+.plan .schritt.rot { background: rgba(255,69,58,0.1); } .plan .schritt.rot .nr { background: var(--kritisch); color: #fff; }
+.plan .schritt.ok .nr { background: rgba(48,209,88,0.2); color: var(--ok); }
+.plan .schritt p { color: var(--text2); margin: 0.2em 0 0.3em; }
+.plan .chip, #liste .chip { display: inline-block; font-size: 0.82em; padding: 0.15em 0.6em; margin-right: 0.4em; border-radius: 0.3em; background: rgba(255,255,255,0.08); }
+.koerper-us { position: relative; width: 34vh; height: 44vh; align-self: center; margin-right: 6vw; cursor: none; }
+.koerper-us svg { width: 100%; height: 100%; }
+.koerper-us svg path { fill: rgba(232,190,160,0.22); stroke: rgba(255,255,255,0.35); stroke-width: 0.6; }
+.koerper-us .ziel { position: absolute; transform: translate(-50%, -50%); width: 3.2em; height: 3.2em; border-radius: 50%; border: 2px dashed rgba(255,122,69,0.8); display: grid; place-items: center; }
+.koerper-us .ziel span { position: absolute; top: 100%; white-space: nowrap; font-size: 0.8em; color: var(--text2); text-shadow: 0 1px 2px #000; }
+.koerper-us .ziel.fertig { border: 2px solid var(--ok); background: rgba(48,209,88,0.15); }
+.koerper-us .sonde { position: fixed; width: 1.3em; height: 3.4em; margin: -0.4em 0 0 -0.65em; border-radius: 0.5em 0.5em 0.3em 0.3em; background: linear-gradient(#e9edf2, #b9c0ca); box-shadow: 0 0.2em 0.6em rgba(0,0,0,0.6); pointer-events: none; }
+.koerper-us .anleitung { position: absolute; top: 103%; left: -20%; right: -20%; text-align: center; color: var(--text); text-shadow: 0 1px 3px #000; }
+
+/* ------------------------------------------------------------------ Röntgen */
+#roe { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,0.55); font-size: 1.4vh; }
+#roe .film { width: 62vh; background: #0b0e14; border: 1px solid #1f2735; border-radius: 0.5em; overflow: hidden; box-shadow: 0 2em 4em rgba(0,0,0,0.6); }
+#roe .kopfzeile { border-radius: 0; background: #0f131b; border: 0; border-bottom: 1px solid #1f2735; justify-content: space-between; font-family: var(--mono); font-size: 0.9em; }
+#roe canvas { width: 100%; height: 70vh; display: block; }
+#roe .befund { padding: 0.9em 1.2em; border-top: 1px solid #1f2735; }
+#roe .befund span { display: block; font-size: 0.78em; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2em; }
+#roe .fuss, #op .abbruch { display: flex; padding: 0.6em 1.2em; color: var(--text2); }
+#roe .fuss .rechts { margin-left: auto; }
+
+/* ------------------------------------------------------------------ OP / Gips */
+#op { position: fixed; inset: 0; font-size: 1.35vh; cursor: none;
+    background: radial-gradient(ellipse at 50% 50%, #6fb4c6 0%, #3f8aa0 55%, #22566a 100%); }
+#op::before { content: ''; position: absolute; inset: 0; opacity: 0.35;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,0.08) 0 0.4em, transparent 0.4em 3em), repeating-linear-gradient(20deg, rgba(0,0,0,0.08) 0 0.3em, transparent 0.3em 4em); }
+#op-feld { position: absolute; inset: 0; width: 100%; height: 100%; }
+#op .monitor { position: absolute; left: 1vw; right: 1vw; top: 1vh; height: 9vh; display: flex; align-items: stretch; background: #04070a; border: 1px solid #13202a; border-radius: 0.4em; z-index: 2; }
+#op-ekg { flex: 1; height: 100%; }
+#op .wert { width: 9em; padding: 0.6em 1em; border-left: 1px solid #13202a; display: flex; flex-direction: column; font-family: var(--mono); }
+#op .wert label { font-size: 0.75em; color: var(--text3); }
+#op .wert b { font-size: 2.4em; line-height: 1.1; }
+#op .wert small { color: var(--text3); font-size: 0.7em; }
+#op .gruen { color: var(--gruen); } #op .blau { color: var(--blau); } #op .gelb { color: var(--gelb); } #op .rot { color: var(--kritisch); }
+#op .ablauf { position: absolute; right: 1vw; top: 12vh; width: 15em; background: var(--panel); border: 1px solid var(--panel-kante); border-radius: 0.5em; padding: 0.9em 1em; z-index: 2; }
+#op .ablauf .t { font-weight: 700; font-size: 1.15em; margin-bottom: 0.6em; padding-left: 0.6em; border-left: 0.2em solid var(--akzent); }
+#op .ablauf div div { display: flex; align-items: center; gap: 0.6em; padding: 0.35em 0; color: var(--text3); }
+#op .ablauf i { width: 0.8em; height: 0.8em; border: 1px solid #556; border-radius: 0.2em; }
+#op .ablauf .an { color: var(--text); } #op .ablauf .an i { border-color: var(--kritisch); background: radial-gradient(var(--kritisch) 45%, transparent 50%); }
+#op .ablauf .fertig { color: var(--ok); } #op .ablauf .fertig i { background: var(--ok); border-color: var(--ok); }
+#op .text { position: absolute; left: 50%; bottom: 13vh; transform: translateX(-50%); max-width: 46em; padding: 0.7em 1.2em; background: var(--panel); border-left: 0.2em solid var(--akzent); border-radius: 0.3em; z-index: 2; }
+#op .werkzeuge { position: absolute; left: 50%; bottom: 2vh; transform: translateX(-50%); display: flex; gap: 0.25em; padding: 0.35em; background: var(--panel); border: 1px solid var(--panel-kante); border-radius: 0.5em; z-index: 2; cursor: default; }
+#op .werkzeuge button { position: relative; width: 6.6em; height: 6.4em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4em; font-size: 0.82em; font-weight: 600; text-transform: uppercase; color: var(--text2); border-radius: 0.35em; }
+#op .werkzeuge button svg { width: 2.2em; height: 2.2em; }
+#op .werkzeuge button .nr { position: absolute; top: 0.4em; right: 0.5em; font-family: var(--mono); font-size: 0.85em; color: var(--text3); }
+#op .werkzeuge button.an { background: var(--kritisch); color: #fff; }
+#op .werkzeuge button.an .nr { color: #fff; }
+#op .abbruch { position: absolute; right: 1vw; bottom: 2vh; z-index: 2; background: var(--panel); border-radius: 0.4em; gap: 0.5em; }

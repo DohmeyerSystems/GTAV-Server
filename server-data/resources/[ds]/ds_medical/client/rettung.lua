@@ -219,7 +219,8 @@ local function abstellen()
         FreezeEntityPosition(e, true)
     end
     StopAnimTask(cache.ped, Config.Trage.schiebAnim.dict, Config.Trage.schiebAnim.clip, 1.0)
-    lib.hideTextUI()
+    SendNUIMessage({ aktion = 'hinweis' })
+    TrageGeschoben = nil
     if net then lib.callback.await('ds_medical:server:trageSchieben', false, net, false) end
 end
 
@@ -237,14 +238,28 @@ local function schieben(net)
     FreezeEntityPosition(e, false)
     SetEntityCollision(e, false, false)
     AttachEntityToEntity(e, cache.ped, GetPedBoneIndex(cache.ped, 11816), s.pos.x, s.pos.y, s.pos.z, s.rot.x, s.rot.y, s.rot.z, false, false, false, false, 2, true)
-    lib.showTextUI('[G] Trage abstellen', { icon = 'bed-pulse' })
+    TrageGeschoben = net -- für andere Teile (z. B. [E] Notfallversorgung bleibt aus)
+    SendNUIMessage({ aktion = 'hinweis', titel = 'Trage', icon = 'tragen', tasten = { { taste = 'E', label = 'Anhalten' }, { taste = 'G', label = 'Zusammenklappen', rot = true } } })
     CreateThread(function()
         while schiebe == net do
             animSpielen(cache.ped, Config.Trage.schiebAnim, 49)
             DisableControlAction(0, 23, true) -- nicht einsteigen
             DisableControlAction(0, 21, true) -- nicht sprinten
             DisableControlAction(0, 22, true) -- nicht springen
-            if IsControlJustPressed(0, KEY_G) or IsEntityDead(cache.ped) or not DoesEntityExist(e) then abstellen() break end
+            DisableControlAction(0, KEY_E, true)
+            if IsDisabledControlJustPressed(0, KEY_E) or IsEntityDead(cache.ped) or not DoesEntityExist(e) then abstellen() break end
+            if IsControlJustPressed(0, KEY_G) then
+                local st = trageState(e)
+                if st.patient then
+                    notify('Erst den Patienten herunternehmen.', 'error')
+                else
+                    abstellen()
+                    local veh = lib.getClosestVehicle(GetEntityCoords(e), 7.0, false)
+                    local ok, msg = lib.callback.await('ds_medical:server:trageVerstauen', false, net, veh and VehToNet(veh) or nil)
+                    notify(msg or (ok and 'Trage verstaut.' or 'Nicht möglich.'), ok and 'success' or 'error')
+                end
+                break
+            end
             Wait(0)
         end
     end)
@@ -311,12 +326,12 @@ if trageModell then
     exports.ox_target:addModel(trageModell, {
         {
             name = 'ds_trage_schieben', icon = 'fa-solid fa-hand', label = 'Trage schieben', distance = 2.5,
-            canInteract = function(e) local s = trageState(e) return imDienst() and not schiebe and s.rtw and not s.schieber and not s.fahrzeug end,
+            canInteract = function(e) local s = trageState(e) return imDienst() and not schiebe and Entity(e).state.ds_trage ~= nil and not s.schieber and not s.fahrzeug end,
             onSelect = function(d) schieben(ObjToNet(d.entity)) end,
         },
         {
             name = 'ds_trage_auflegen', icon = 'fa-solid fa-bed', label = 'Patient auflegen', distance = 2.5,
-            canInteract = function(e) local s = trageState(e) return imDienst() and s.rtw and not s.patient and not s.fahrzeug end,
+            canInteract = function(e) local s = trageState(e) return imDienst() and Entity(e).state.ds_trage ~= nil and not s.patient and not s.fahrzeug end,
             onSelect = function(d)
                 local spieler = lib.getNearbyPlayers(GetEntityCoords(d.entity), 4.0, false)
                 local optionen = {}
@@ -344,7 +359,7 @@ if trageModell then
         },
         {
             name = 'ds_trage_einladen', icon = 'fa-solid fa-truck-medical', label = 'In den Rettungswagen laden', distance = 2.5,
-            canInteract = function(e) local s = trageState(e) return imDienst() and s.rtw and not s.fahrzeug and naechstesTrageFahrzeug(e) ~= nil end,
+            canInteract = function(e) local s = trageState(e) return imDienst() and Entity(e).state.ds_trage ~= nil and not s.fahrzeug and naechstesTrageFahrzeug(e) ~= nil end,
             onSelect = function(d)
                 local e = d.entity
                 local veh = naechstesTrageFahrzeug(e)
@@ -363,17 +378,50 @@ if trageModell then
             end,
         },
         {
-            name = 'ds_trage_verstauen', icon = 'fa-solid fa-box-archive', label = 'Trage verstauen', distance = 2.5,
-            canInteract = function(e) local s = trageState(e) return imDienst() and s.rtw and not s.patient and not s.fahrzeug end,
+            name = 'ds_trage_platz', icon = 'fa-solid fa-bed-pulse', label = 'Auf Behandlungsplatz umlagern', distance = 2.5,
+            canInteract = function(e) local s = trageState(e) return imDienst() and s.patient and not s.fahrzeug and Klinik and Klinik.freierPlatz(GetEntityCoords(e)) ~= nil end,
+            onSelect = function(d)
+                local s = trageState(d.entity)
+                local pl = Klinik.freierPlatz(GetEntityCoords(d.entity))
+                if not pl or not s.patient then return end
+                local ok, err = lib.callback.await('ds_medical:server:lagern', false, pl.id, 'p:' .. s.patient)
+                notify(ok and ('Auf %s umgelagert.'):format(pl.label) or err or 'Nicht möglich.', ok and 'success' or 'error')
+            end,
+        },
+        {
+            name = 'ds_trage_verstauen', icon = 'fa-solid fa-box-archive', label = 'Trage zusammenklappen', distance = 2.5,
+            canInteract = function(e) local s = trageState(e) return imDienst() and Entity(e).state.ds_trage ~= nil and not s.patient and not s.fahrzeug end,
             onSelect = function(d)
                 local net = ObjToNet(d.entity)
                 if schiebe == net then abstellen() end
-                local ok, err = lib.callback.await('ds_medical:server:trageVerstauen', false, net)
-                notify(ok and 'Trage verstaut.' or err or 'Nicht möglich.', ok and 'success' or 'error')
+                local veh = lib.getClosestVehicle(GetEntityCoords(d.entity), 7.0, false)
+                local ok, msg = lib.callback.await('ds_medical:server:trageVerstauen', false, net, veh and VehToNet(veh) or nil)
+                notify(msg or (ok and 'Trage verstaut.' or 'Nicht möglich.'), ok and 'success' or 'error')
             end,
         },
     })
 end
+
+-- Item „Trage“ (zusammengeklappt) aufstellen und gleich schieben
+exports('trage', function()
+    if not imDienst() then return notify('Nur im Dienst.', 'error') end
+    if schiebe or cache.vehicle or not trageModell then return end
+    exports.ox_inventory:closeInventory()
+    lib.requestModel(trageModell)
+    local c = GetOffsetFromEntityInWorldCoords(cache.ped, 0.0, 1.4, 0.0)
+    local e = CreateObject(trageModell, c.x, c.y, c.z, true, true, false)
+    SetModelAsNoLongerNeeded(trageModell)
+    local bis = GetGameTimer() + 3000
+    while not NetworkGetEntityIsNetworked(e) and GetGameTimer() < bis do Wait(50) end
+    local net = ObjToNet(e)
+    SetNetworkIdCanMigrate(net, true)
+    local ok, err = lib.callback.await('ds_medical:server:trageAufstellen', false, net)
+    if not ok then
+        if DoesEntityExist(e) then DeleteEntity(e) end
+        return notify(err or 'Nicht möglich.', 'error')
+    end
+    schieben(net)
+end)
 
 -- Ich liege auf einer Trage
 AddStateBagChangeHandler('ds_aufTrage', ('player:%s'):format(cache.serverId), function(_, _, net)

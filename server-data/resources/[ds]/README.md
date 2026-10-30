@@ -120,11 +120,11 @@ An jedem Krankenhaus (Pillbox, Sandy, Paleto; Koordinaten in `config/shared.lua`
 - Beim Tragen geht kein Sprinten, kein Schießen und kein Einsteigen.
 
 ### Trage (Rettungsdienst/Krankenhaus im Dienst)
-1. Am RTW/KTW (Linke Alt-Taste): **Trage herausnehmen**. Du schiebst sie sofort; [G] stellt sie ab.
-2. An der Trage: **Patient auflegen** (Person in max. 4 m; wache Personen müssen zustimmen; übernimmt auch von Tragen/Eskortieren).
-3. An der Trage: **In den Rettungswagen laden**. Der Patient fährt liegend mit. Am Ziel: am Fahrzeug **Trage ausladen**.
-4. **Patient herunternehmen** bzw. wache Patienten stehen mit [G] selbst auf.
-5. **Trage verstauen** am eigenen Fahrzeug.
+1. Am RTW/KTW (Linke Alt-Taste): **Trage herausnehmen** – oder das Item **Trage (zusammengeklappt)** benutzen (z. B. im Krankenhaus). Du schiebst sie sofort.
+2. Beim Schieben: **[E] anhalten** (Trage bleibt stehen), **[G] zusammenklappen** (am Fahrzeug mit freiem Trageplatz: verstauen, sonst als Item ins Inventar). Unten im Bild steht, welche Taste was macht.
+3. An der Trage: **Patient auflegen** (Person in max. 4 m; wache Personen müssen zustimmen; übernimmt auch von Tragen/Eskortieren).
+4. An der Trage: **In den Rettungswagen laden**. Der Patient fährt liegend mit. Am Ziel: am Fahrzeug **Trage ausladen**.
+5. An der Trage: **Auf Behandlungsplatz umlagern** (OP-Tisch, Schockraum, Röntgen, Bett in der Nähe), **Patient herunternehmen**, **Trage zusammenklappen**. Wache Patienten stehen mit [G] selbst auf.
 
 Trage-Modell und Positionen (Schieben, Patient, im Fahrzeug) stehen in `Config.Trage`. Ich habe dafür ein Krankenhausbett-Modell aus GTA gewählt, weil es keine echte Rolltrage im Spiel gibt. Die Offsets sind Schätzungen und müssen ingame justiert werden.
 
@@ -152,6 +152,29 @@ Neben einer bewusstlosen Person (oder Übungspuppe) erscheint **[E] Notfallverso
 
 **Material im abgestellten Rucksack zählt mit:** Liegt ein Notfallrucksack in 4 m Nähe, nimmt die Versorgung Verband, Infusion, Adrenalin usw. auch direkt daraus.
 
+### Klinik: Behandlungsplätze, Blut, Ultraschall, Röntgen, Operation
+**Plätze einrichten (Team, `group.admin`):** Im Krankenhaus (auch in einem MLO) an die Liege/den Tisch stellen und `/klinikpunkt <typ> [Name]` eingeben. Eine liegende Vorschau zeigt, wie der Patient liegen wird: Mausrad dreht, Bild ↑/↓ ändert die Höhe, Linksklick speichert. `/klinikpunkte` listet alle Plätze (hingehen, löschen).
+
+| Typ | Was dort geht |
+|---|---|
+| `op` (OP-Tisch) | Operation, Gips, Ultraschall, Transfusion (Infusionsständer) |
+| `schockraum` | Gips, Ultraschall, Transfusion |
+| `roentgen` | Röntgen |
+| `bett` (Krankenbett) | Transfusion |
+
+**Ablauf:** Am Platz (Linke Alt-Taste) **Patient hinlegen** – bewusstlos, wach (muss zustimmen), von der Trage oder eine Übungspuppe. Danach öffnet [E] am Patienten (oder **Patient versorgen** am Platz) das bekannte Menü mit den zusätzlichen Punkten:
+
+| Maßnahme | Wer (im Dienst) | Ablauf |
+|---|---|---|
+| Blutgruppe bestimmen | Krankenhaus ab Rang 1, Rettungsdienst ab Rang 1 | `bedsidetest`: Blutgruppe (AB0 + Rhesus, aus dem Charakter) erscheint im Befund |
+| Blutkonserve anhängen | Krankenhaus ab Rang 1, Notarzt (Rettungsdienst ab Rang 3) | Konserve aus dem Inventar wählen; läuft ca. 60 s (+12 % Blut). Unverträgliche Gruppe → Transfusionsreaktion (Schaden, bei Bewusstlosen Kammerflimmern möglich). 0 negativ passt immer. |
+| Ultraschall (eFAST) | wie Konserve | Am Schockraum/OP-Tisch oder mit dem tragbaren `ultraschallgeraet`. Schallkopf auf die 6 Punkte setzen und ruhig halten. Befund: freie Flüssigkeit, Herzaktion, Perikarderguss, Lungengleiten. Danach steht ein **Behandlungsplan** in der richtigen Reihenfolge da. |
+| Röntgen | wie Konserve | Nur auf dem Röntgen-Platz; Zone wählen. Brüche und Projektile werden sichtbar und gelten danach als geröntgt. |
+| Operation | Krankenhaus ab Rang 2 | Nur auf dem OP-Tisch, braucht `nahtset` + `verband`. Wache Patienten bekommen eine Narkose (`narkosemittel`, Bildschirm schwarz bis zum Ende). Schritte als Minispiel: Projektil orten (Sonde, Ton wird höher; X zeigt das Röntgenbild), desinfizieren, einschneiden, absaugen, Projektil ziehen, Blutungen stillen, nähen, Verband. Während das Wundgebiet offen ist, blutet es – der Blutverlust wird dem Patienten abgezogen. |
+| Gips | Krankenhaus ab Rang 2 | Schockraum oder OP, nach dem Röntgen, braucht `gips`: Bruchstück reponieren (ziehen, Mausrad dreht), polstern, Gips wickeln (Kreise), aushärten lassen. |
+
+Etwa 65 % der Schusswunden sind Steckschüsse (Projektil steckt), der Rest Durchschüsse. Die bisherigen Fortschrittsbalken „Operation“ und „Röntgen und Gips“ aus der Körper-Ansicht (F3) gibt es nicht mehr – das läuft jetzt über die Plätze. Werte in `config/klinik.lua`.
+
 ### Notfallrucksack und Rollstuhl
 - **Notfallrucksack** (`notfallrucksack`, 20 Fächer, 15 kg): im Inventar „Benutzen“ öffnet ihn, „Abstellen“ stellt ihn ab (Vorschau, Mausrad drehen, Linksklick setzen, Rechtsklick abbrechen). Am Boden: Linke Alt-Taste → **Öffnen** oder **Aufheben**. Abgestellte Rucksäcke bleiben über Neustarts liegen. Vor dem ersten Abstellen einmal öffnen (dabei wird er eingerichtet).
 - **Rollstuhl** (`rollstuhl`): Item benutzen stellt ihn auf. Am Rollstuhl: **Hinsetzen**, **Person hineinsetzen** (wache Person muss zustimmen; Bewusstlose gehören auf die Trage), **Schieben** ([G] loslassen), **Person aufstehen lassen**, **Zusammenklappen**. Wer sitzt, fährt mit W/S und lenkt mit A/D, solange niemand schiebt; [X] steht auf.
@@ -165,6 +188,7 @@ Alles kommt aus dem Materialschrank der Wachen (bezahlt das Konto der Wache).
 | `/verletzen zone art [stufe] [id]` | Verletzung zufügen, z. B. `/verletzen bein_l bruch 3`. Zonen: kopf, brust, bauch, arm_l, arm_r, bein_l, bein_r. Arten: prellung, schnitt, schuss, bruch, verbrennung |
 | `/bewusstlos [id]` | sofort bewusstlos werden |
 | `/medtest` | Testmodus: Fachbehandlungen (Naht, Gips, Infusion …) auch an dir selbst in der Körper-Ansicht (F3); Job Rettungsdienst/Krankenhaus im Dienst nötig |
+| `/klinikpunkt typ [Name]`, `/klinikpunkte` | Behandlungsplätze setzen bzw. verwalten (siehe Klinik) |
 | `/notfallpuppe [szenario]` | Übungspatient vor dir: `stabil`, `blutung`, `kammerflimmern`, `pea`, `asystolie`; `weg` entfernt deine Puppen. Mit `/medtest` hast du die Rechte des Rettungsdienstes. |
 | `/revive [id]`, `/heilen [id]` | wieder aufwecken bzw. alles heilen |
 

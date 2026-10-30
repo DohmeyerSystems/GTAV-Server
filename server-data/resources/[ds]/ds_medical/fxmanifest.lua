@@ -11,6 +11,7 @@ shared_scripts {
     '@qbx_core/modules/lib.lua',
     'config/shared.lua',
     'config/notfall.lua',
+    'config/klinik.lua',
     '@ds_orte/patch.lua', -- verschobene Orte (/orte) auf die Config anwenden
 }
 
@@ -19,6 +20,7 @@ client_scripts {
     'client/rettung.lua',
     'client/notfall.lua',
     'client/ausruestung.lua',
+    'client/klinik.lua',
 }
 
 server_scripts {
@@ -27,6 +29,7 @@ server_scripts {
     'server/rettung.lua',
     'server/kreislauf.lua',
     'server/ausruestung.lua',
+    'server/klinik.lua',
 }
 
 ui_page 'html/index.html'
@@ -35,6 +38,8 @@ files {
     'html/index.html',
     'html/style.css',
     'html/app.js',
+    'html/klinik.js',
+    'html/klinik.css',
 }
 
 dependencies {

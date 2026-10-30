@@ -95,8 +95,8 @@ function listeZeichnen() {
         const beh = passendeBehandlungen(v);
         const knopf = v.blutet
             ? `<button class="knopf rot" data-act="blutung">${ICON.blutung} Blutung stillen</button>`
-            : beh.length ? `<button class="knopf" data-act="behandeln" data-zone="${v.zone}" data-index="${v.index}" data-beh="${esc((beh.find((b) => b.vorhanden > 0) || beh[0]).key)}" ${beh.some((b) => b.vorhanden > 0) ? '' : 'disabled'}>${ICON.behandeln} Versorgen</button>`
-                : '<button class="knopf leise" disabled>Nur im Krankenhaus</button>';
+            : klinikKnopf(v) || (beh.length ? `<button class="knopf" data-act="behandeln" data-zone="${v.zone}" data-index="${v.index}" data-beh="${esc((beh.find((b) => b.vorhanden > 0) || beh[0]).key)}" ${beh.some((b) => b.vorhanden > 0) ? '' : 'disabled'}>${ICON.behandeln} Versorgen</button>`
+                : '<button class="knopf leise" disabled>Nur im Krankenhaus</button>');
         return `<div class="karte s${v.stufe}"><div class="oben"><span>${esc(ZONEN[v.zone] || v.zone)}</span><span class="stufe s${v.stufe}">${STUFE[v.stufe]}</span></div>
             <h3>${esc(ARTEN[v.art] || v.art)}</h3>
             <div class="zusatz">${v.blutet ? '<span class="chip rot">blutet</span>' : ''}${v.versorgt ? '<span class="chip gruen">versorgt</span>' : ''}${v.gips ? `<span class="chip">${esc(v.gips)}</span>` : ''}</div>
@@ -105,6 +105,22 @@ function listeZeichnen() {
     }).join('');
 }
 
+// Klinik: OP / Gips am Behandlungsplatz (Knopf direkt an der Verletzung)
+function klinikKnopf(v) {
+    const i = A.info; const k = i.klinik; const kann = (i.platz && i.platz.kann) || {};
+    if (!k) return '';
+    const d = `data-zone="${v.zone}" data-index="${v.index}"`;
+    if ((v.art === 'schuss' || (v.art === 'schnitt' && v.stufe >= 2)) && !v.versorgt) {
+        if (kann.op && k.rechte.op) return `<button class="knopf" data-act="k_opdirekt" data-art="op" ${d}>${ICON.op || ''} Operieren</button>`;
+        return `<button class="knopf leise" disabled>OP-Tisch nötig${v.projektil ? ' · Projektil sichtbar' : ''}</button>`;
+    }
+    if (v.art === 'bruch' && v.stufe >= 2 && v.gips !== 'gips') {
+        if (!v.geroentgt) return '<button class="knopf leise" disabled>Erst röntgen</button>';
+        if (kann.gips && k.rechte.gips) return `<button class="knopf" data-act="k_opdirekt" data-art="gips" ${d}>${ICON.roentgen || ''} Reponieren und gipsen</button>`;
+        return '<button class="knopf leise" disabled>Gips im Schockraum/OP</button>';
+    }
+    return '';
+}
 function befundText(b, art) {
     if (!b) return '<span>nicht geprüft</span>';
     const min = Math.max(0, Math.round((Date.now() / 1000 - b.zeit) / 60));
@@ -112,6 +128,24 @@ function befundText(b, art) {
     return `<b>${esc({ normal: 'normal', flach: 'flach', keine: 'keine Atmung' }[b.wert] || b.wert)}</b> · vor ${min} min`;
 }
 
+function klinikBefunde(info) {
+    if (!info.klinik) return '';
+    const v = info.vital || {}; const k = info.klinik.rechte || {};
+    let h = `<div>Blutgruppe: ${info.blutgruppe ? `<b>${esc(info.blutgruppe)}</b>` : '<span>unbekannt</span>'}</div>`;
+    if (info.platz && (k.ultraschall || k.transfusion)) h += `<div>Monitor: <b>HF ${v.hf || '–'}</b> · SpO₂ ${v.spo2 || '–'} % · RR ${v.sys ? `${v.sys}/${v.dia}` : '–'}</div>`;
+    if (info.transfusion) h += `<div>Transfusion: <b>${esc(info.transfusion.gruppe)}</b> · noch ${info.transfusion.rest} s</div>`;
+    return h;
+}
+function klinikAktionen(info, b) {
+    const k = info.klinik; if (!k) return '';
+    const r = k.rechte; const m = k.material; const kann = (info.platz && info.platz.kann) || {};
+    return [
+        r.blutgruppe && !info.blutgruppe ? b('k_blutgruppe', 'Blutgruppe', 'blut', m.test > 0) : '',
+        r.transfusion ? b('k_transfusion', 'Blutkonserve', 'beutel', (m.konserven || []).length > 0 && !info.transfusion) : '',
+        r.ultraschall ? b('k_ultraschall', 'Ultraschall', 'schall', kann.ultraschall || m.ultraschall > 0) : '',
+        r.roentgen && kann.roentgen ? b('k_roentgen', 'Röntgen', 'roentgen', true) : '',
+    ].join('');
+}
 function leisteZeichnen() {
     const info = A.info; const r = info.rechte || {}; const m = info.material || {};
     const anzahl = Object.values(info.zonen || {}).reduce((n, z) => n + (z.anzahl || 0), 0);
@@ -129,7 +163,7 @@ function leisteZeichnen() {
             <div class="unter">${esc(info.name)} · ${info.blutet ? '<b>Starke Blutung</b> · ' : ''}${anzahl} Verletzung${anzahl === 1 ? '' : 'en'}</div>
             <div class="tipp">${esc(tipp)}</div>
             <div class="zu"><span class="taste">Esc</span> Schließen</div></div>
-        <div class="befunde"><div>Puls: ${befundText(puls, 'puls')}</div><div>Atmung: ${befundText(atm, 'atmung')}</div></div>
+        <div class="befunde"><div>Puls: ${befundText(puls, 'puls')}</div><div>Atmung: ${befundText(atm, 'atmung')}</div>${klinikBefunde(info)}</div>
         <div class="aktionen">
             ${b('puls', 'Puls fühlen', 'puls', r.puls)}${b('atmung', 'Atmung prüfen', 'atmung', r.atmung)}
             ${b('blutung', 'Blutung stillen', 'blutung', r.blutung && info.blutet && m.verband > 0, info.blutet)}
@@ -139,6 +173,7 @@ function leisteZeichnen() {
             ${b('infusion', 'Infusion', 'infusion', r.infusion && m.infusion > 0)}
             ${info.ansprechbar ? b('aufhelfen', 'Aufhelfen', 'aufhelfen', r.aufhelfen, true) : ''}
             ${info.tot ? b('leichensack', 'Leichensack', 'sack', r.leichensack && m.leichensack > 0) : ''}
+            ${klinikAktionen(info, b)}
         </div>`;
 }
 
@@ -149,6 +184,7 @@ document.addEventListener('click', (e) => {
     const act = el.dataset.act;
     if (MODUS === 'ansicht') {
         if (act === 'behandeln') post('ansichtAktion', { id: 'behandeln', beh: el.dataset.beh, zone: el.dataset.zone, index: Number(el.dataset.index) });
+        else if (act === 'k_opdirekt') post('ansichtAktion', { id: act, art: el.dataset.art, zone: el.dataset.zone, index: Number(el.dataset.index) });
         else post('ansichtAktion', { id: act });
     }
 });

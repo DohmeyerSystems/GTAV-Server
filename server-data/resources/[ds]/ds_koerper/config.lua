@@ -54,7 +54,7 @@ Config.Knochen = {
 Config.Arten = {
     prellung = { label = 'Prellung', schmerz = 10, blutung = false, heilt = 20 },
     schnitt = { label = 'Schnittwunde', schmerz = 15, blutung = true, heilt = 30 },
-    schuss = { label = 'Schusswunde', schmerz = 30, blutung = true, heilt = nil },
+    schuss = { label = 'Schusswunde', schmerz = 30, blutung = true, heilt = nil, steckschuss = 0.65 }, -- Anteil mit Projektil im Körper
     bruch = { label = 'Knochenbruch', schmerz = 35, blutung = false, heilt = nil },
     verbrennung = { label = 'Verbrennung', schmerz = 20, blutung = false, heilt = 25 },
 }
@@ -95,8 +95,7 @@ Config.Behandlungen = {
     { key = 'schmerz_iv', label = 'Starke Schmerzmittel (i. v.)', item = 'schmerzmittel', wer = PFLEGE, global = true, wirkung = 'schmerz', minuten = 25, dauer = 4000 },
 
     { key = 'naht', label = 'Wunde nähen', item = 'nahtset', wer = ARZT, arten = { schnitt = 3 }, wirkung = 'heilen', dauer = 12000 },
-    { key = 'op', label = 'Operation (Projektil entfernen)', item = 'nahtset', wer = { krankenhaus = 2 }, ort = 'krankenhaus', arten = { schuss = 3 }, wirkung = 'versorgt', dauer = 25000 },
-    { key = 'gips', label = 'Röntgen und Gips', item = 'gips', wer = { krankenhaus = 2 }, ort = 'krankenhaus', arten = { bruch = 3 }, wirkung = 'gips', dauer = 20000 },
+    -- Operation (Projektil) und Röntgen + Gips laufen über die Behandlungsplätze im Krankenhaus (ds_medical, Klinik)
     { key = 'verbrennung', label = 'Verbrennung behandeln', item = 'brandsalbe', wer = ARZT, arten = { verbrennung = 3 }, wirkung = 'versorgt', dauer = 10000 },
 }
 
