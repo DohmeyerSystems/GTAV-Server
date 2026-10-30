@@ -133,3 +133,27 @@ RegisterNUICallback('dtTaxameter', function(d, cb)
     end
     cb({ ok = true, an = meter ~= nil })
 end)
+
+---------------------------------------------------------------------------
+-- Werkstatt-App (html/apps/werkstatt.js): Logik und Daten in ds_mechaniker (Export TabletApi)
+---------------------------------------------------------------------------
+
+RegisterNUICallback('ws', function(d, cb)
+    if type(d) ~= 'table' or type(d.name) ~= 'string' or GetResourceState('ds_mechaniker') ~= 'started' then return cb(false) end
+    local ok, r = pcall(function() return exports.ds_mechaniker:TabletApi(d.name, d.daten) end)
+    cb(ok and r or false)
+end)
+
+---------------------------------------------------------------------------
+-- Firmen-App (html/apps/firma.js): Oberfläche aus ds_firmen eingebettet, Aufrufe über den Export NuiAufruf
+---------------------------------------------------------------------------
+
+local FIRMA_ERLAUBT = { api = true, nahe = true, menue = true, wegpunkt = true }
+RegisterNUICallback('firma', function(d, cb)
+    if type(d) ~= 'table' or not FIRMA_ERLAUBT[d.name] or GetResourceState('ds_firmen') ~= 'started' then return cb(false) end
+    local ok, r = pcall(function() return exports.ds_firmen:NuiAufruf(d.name, type(d.data) == 'table' and d.data or {}) end)
+    cb(ok and r or false)
+end)
+
+---Nachricht an eine eingebettete App (z. B. ds_firmen: Gastro-Bons, neu laden)
+exports('AnApp', function(app, m) SendNUIMessage({ action = 'anApp', app = app, m = m }) end)

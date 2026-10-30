@@ -30,6 +30,11 @@ local function schliessen()
 end
 FirmaNUI.schliessen = schliessen
 
+-- Nachricht auch an die eingebettete Oberfläche im Tablet (Gastro-Bons, neu laden)
+local function anTablet(m)
+    if GetResourceState('ds_tablet') == 'started' then pcall(function() exports.ds_tablet:AnApp('firma', m) end) end
+end
+
 ---@param opts { firma?: integer, gewerbeamt?: boolean }
 function FirmaNUI.oeffnen(opts)
     if offen or IsPauseMenuActive() or LocalPlayer.state.dead or LocalPlayer.state.ds_cuffed then return end
@@ -48,12 +53,24 @@ end
 RegisterNetEvent('ds_firmen:client:gastro', function(firmaId)
     if GetInvokingResource() then return end
     if offen then SendNUIMessage({ aktion = 'gastro', firma = firmaId }) end
+    anTablet({ aktion = 'gastro', firma = firmaId })
 end)
 
 -- Server hat Mitgliedschaften geändert → Oberfläche neu laden
-function FirmaNUI.meineGeaendert() if offen then SendNUIMessage({ aktion = 'neuLaden' }) end end
+function FirmaNUI.meineGeaendert()
+    if offen then SendNUIMessage({ aktion = 'neuLaden' }) end
+    anTablet({ aktion = 'neuLaden' })
+end
 
-exports('Oeffnen', function(opts) FirmaNUI.oeffnen(opts or {}) end)
+---Firma öffnen: unterwegs als App „Firma“ im Tablet (ds_tablet), am Büro-PC/Gewerbeamt als eigene Oberfläche
+function FirmaNUI.app(opts)
+    opts = opts or {}
+    if GetResourceState('ds_tablet') == 'started' and not opts.gewerbeamt then
+        return exports.ds_tablet:Oeffnen('job_firma', { firma = opts.firma })
+    end
+    FirmaNUI.oeffnen(opts)
+end
+exports('Oeffnen', function(opts) FirmaNUI.app(opts) end)
 
 RegisterNUICallback('schliessen', function(_, cb) schliessen() cb(1) end)
 
@@ -63,36 +80,50 @@ RegisterNUICallback('modus', function(d, cb)
     cb(1)
 end)
 
+-- Aufrufe der Oberfläche (eigene NUI am Büro-PC und eingebettet im Tablet über den Export NuiAufruf)
+local H = {}
+
 -- Alle Firmen-Aktionen gehen an einen Server-Endpunkt
-RegisterNUICallback('api', function(d, cb)
-    if type(d) ~= 'table' or type(d.aktion) ~= 'string' then return cb({ ok = false, fehler = 'UNGUELTIG', meldung = 'Ungültige Anfrage.' }) end
-    cb(lib.callback.await('ds_firmen:server:api', false, d.aktion, d.firma, type(d.daten) == 'table' and d.daten or {}) or { ok = false, meldung = 'Keine Antwort.' })
-end)
+H.api = function(d)
+    if type(d.aktion) ~= 'string' then return { ok = false, fehler = 'UNGUELTIG', meldung = 'Ungültige Anfrage.' } end
+    return lib.callback.await('ds_firmen:server:api', false, d.aktion, d.firma, type(d.daten) == 'table' and d.daten or {}) or { ok = false, meldung = 'Keine Antwort.' }
+end
 
 -- Personen in der Nähe (Einstellen, Kassieren, Verkaufen) – der Server prüft den Abstand erneut
-RegisterNUICallback('nahe', function(d, cb)
+H.nahe = function(d)
     local l = {}
     local hier = GetEntityCoords(cache.ped)
-    for _, p in ipairs(lib.getNearbyPlayers(hier, tonumber(d and d.radius) or 5.0, false)) do
+    for _, p in ipairs(lib.getNearbyPlayers(hier, tonumber(d.radius) or 5.0, false)) do
         l[#l + 1] = { id = GetPlayerServerId(p.id), abstand = math.floor(#(p.coords - hier) * 10 + 0.5) / 10 }
     end
     table.sort(l, function(a, b) return a.abstand < b.abstand end)
-    cb(l)
-end)
+    return l
+end
 
--- Klassische Menüs (Preise, Großhandel) – Oberfläche schließen, Kontextmenü öffnen
-RegisterNUICallback('menue', function(d, cb)
-    cb(1)
+-- Klassische Menüs (Preise, Großhandel) – Oberfläche (bzw. Tablet) schließen, Kontextmenü öffnen
+H.menue = function(d)
     schliessen()
-    local id = tonumber(d and d.firma)
-    if not id then return end
+    if GetResourceState('ds_tablet') == 'started' then exports.ds_tablet:Schliessen() end
+    local id = tonumber(d.firma)
+    if not id then return 1 end
     if d.menue == 'preise' then CreateThread(function() FirmaPreiseMenue(id) end)
     elseif d.menue == 'grosshandel' then CreateThread(function() FirmaGrosshandelMenue(id) end) end
-end)
+    return 1
+end
 
-RegisterNUICallback('wegpunkt', function(d, cb)
-    if d and tonumber(d.x) and tonumber(d.y) then SetNewWaypoint(tonumber(d.x) + 0.0, tonumber(d.y) + 0.0) end
-    cb(1)
+H.wegpunkt = function(d)
+    if tonumber(d.x) and tonumber(d.y) then SetNewWaypoint(tonumber(d.x) + 0.0, tonumber(d.y) + 0.0) end
+    return 1
+end
+
+for name, fn in pairs(H) do
+    RegisterNUICallback(name, function(d, cb) cb(fn(type(d) == 'table' and d or {})) end)
+end
+
+exports('NuiAufruf', function(name, d)
+    local fn = H[name]
+    if not fn then return nil end
+    return fn(type(d) == 'table' and d or {})
 end)
 
 AddEventHandler('onResourceStop', function(res) if res == GetCurrentResourceName() then schliessen() end end)

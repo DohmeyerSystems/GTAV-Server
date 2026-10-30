@@ -39,7 +39,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Tablet 2.0 (Teil 1): ein iPad für alle mit Sperrbildschirm, Home wie am Handy (Seiten, Ordner, Widgets), Kontrollzentrum, Job-Apps je nach Job statt F4/F7-Tablets (`ds_tablet`)
 - [x] Handy: Home-Bildschirm bearbeiten (verschieben, Seiten, Ordner, Widgets) (`ds_handy`)
 - [x] Tablet 2.0 (Teil 2): Dienst-Apps (Rettungsdienst/Klinik, Taxi mit Taxameter, Autohaus, Immobilien) nativ im Tablet; alte Dienst-Tablet-Oberfläche entfernt
-- [ ] Tablet 2.0 (Teil 3–4): Werkstatt-, Firmen-, MDT-, Crew- und Admin-App nativ im Tablet
+- [x] Tablet 2.0 (Teil 3): Werkstatt-App nativ, Firmen-App eingebettet im Tablet (eine Codebasis mit dem Büro-PC)
+- [ ] Tablet 2.0 (Teil 4): MDT-, Crew- und Admin-App im Tablet
 - [x] Support ausbauen: Gesprächsverlauf Spieler/Team, interne Notizen, Spieler holen, Statistik pro Teammitglied
 - [x] Fahrzeugschlüssel als Item, Aufbrechen, Kurzschließen, NPC-Autos (`ds_vehiclekeys`)
 - [x] Autohaus mit NPC- und Händlerverkauf (`ds_vehicleshop`)

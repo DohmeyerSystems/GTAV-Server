@@ -156,7 +156,7 @@ end
 
 RegisterCommand('firma', function()
     if #(meine.firmen or {}) == 0 then return notify('Du gehörst zu keiner Firma. Gründen kannst du im Gewerbeamt (Rathaus).', 'inform') end
-    FirmaNUI.oeffnen({})
+    FirmaNUI.app({})
 end, false)
 
 ---------------------------------------------------------------------------

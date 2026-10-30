@@ -66,7 +66,8 @@ local function close()
     animStop()
 end
 
-local function open(app)
+local function open(app, opts)
+    if isOpen and app then return SendNUIMessage({ action = 'app', app = app, opts = opts }) end
     if isOpen or not LocalPlayer.state.isLoggedIn or IsPauseMenuActive() or LocalPlayer.state.dead then return end
     local data = lib.callback.await('ds_tablet:server:getData', false)
     if not data then return end
@@ -75,7 +76,7 @@ local function open(app)
     data.zeit = { h = GetClockHours(), m = GetClockMinutes(), tag = GetClockDayOfMonth(), monat = GetClockMonth(), wochentag = GetClockDayOfWeek() }
     isOpen = true
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open', data = data, app = app })
+    SendNUIMessage({ action = 'open', data = data, app = app, opts = opts })
     animStart()
     CreateThread(function()
         while isOpen do
@@ -105,7 +106,8 @@ lib.addKeybind({
 })
 
 RegisterCommand('tablet', function() open() end, false)
-exports('Oeffnen', function(app) open(app) end)
+exports('Oeffnen', function(app, opts) open(app, opts) end)
+exports('Schliessen', function() close() end)
 
 ---Dienst-App des eigenen Jobs öffnen (/diensttablet, ds_diensttablet:Oeffnen)
 exports('OeffneDienst', function()
@@ -139,7 +141,6 @@ end)
 local EXTERN = {
     werkstatt = function() exports.ds_mechaniker:Oeffnen() end,
     mdt = function() exports.ds_mdt:Oeffnen({ revier = true }) end,
-    firma = function() exports.ds_firmen:Oeffnen({}) end,
     crew = function() exports.ds_gangs:tablet() end,
     admin = function() ExecuteCommand('admintablet') end,
     karriere = function() TriggerEvent('ds_karriere:client:open') end,

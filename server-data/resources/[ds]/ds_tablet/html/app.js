@@ -207,6 +207,8 @@ function datenSetzen(d) {
     for (const a of d.jobApps) {
         // Dienst-Apps (apps/dienst.js) laufen im Tablet, die übrigen öffnen vorerst ihre eigene Oberfläche
         APPS[`job_${a.key}`] = a.art === 'dienst' && typeof dienstApp === 'function' ? dienstApp(a)
+            : a.art === 'werkstatt' && typeof werkstattApp === 'function' ? werkstattApp(a)
+            : a.art === 'firma' && typeof firmaApp === 'function' ? firmaApp(a)
             : { name: a.name, klasse: `t-${a.icon}`, icon: JOB_ICON[a.icon] || JOB_ICON.firma, extern: a.art };
     }
 }
@@ -234,7 +236,7 @@ window.addEventListener('message', (e) => {
         $('#statusleiste .sl-links #sl-datum').textContent = datumText();
         $('#sl-zeit').textContent = uhrText();
         homeAufbauen();
-        if (m.app && APPS[m.app]) { entsperren(); oeffneApp(m.app); } else sperreZeigen();
+        if (m.app && APPS[m.app]) { entsperren(); oeffneApp(m.app, m.opts || {}); } else sperreZeigen();
         if (typeof widgetDatenLaden === 'function') widgetDatenLaden();
     } else if (m.action === 'update') {
         datenSetzen(m.data);
@@ -253,5 +255,6 @@ window.addEventListener('message', (e) => {
     } else if (m.action === 'karte') {
         if (KARTE_NACHRICHT) KARTE_NACHRICHT({ intern: true, ...m });
     } else if (m.action === 'banner') banner(m.app, m.titel, m.text);
+    else if (m.action === 'app' && APPS[m.app]) { ccZeigen(false); entsperren(); if (S.app) heim(); oeffneApp(m.app, m.opts || {}); }
 });
 let KARTE_NACHRICHT = null;
