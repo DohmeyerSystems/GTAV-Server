@@ -717,17 +717,8 @@ end
 
 local function syncAlle(g) for s in pairs(g.mitglieder) do sync(s) end end
 
----Videoanruf: Figur für das Gegenüber auf der ganzen Karte laden (sonst nur im Umkreis von ~400 m)
-local function videoSichtbar(src, an)
-    if getrennt[src] then return end
-    local ped = GetPlayerPed(src)
-    if ped and ped ~= 0 then SetEntityDistanceCullingRadius(ped, an and (T_CFG.videoSichtweite or 20000.0) or 0.0) end
-end
-
 local function videoAus(g)
-    if not g.video and not g.videoAnfrage then return end
     g.video, g.videoAnfrage = nil, nil
-    for s in pairs(g.mitglieder) do videoSichtbar(s, false) end
 end
 
 ---Leitung beendet: Anrufliste + Prepaid-Minuten für den Anrufer
@@ -1044,14 +1035,50 @@ lib.callback.register('ds_handy:server:video', function(src, an)
     if not ok then return false, msg end
     if g.videoAnfrage == partner then
         g.videoAnfrage, g.video = nil, true
-        videoSichtbar(src, true)
-        videoSichtbar(partner, true)
     elseif not g.video then
         g.videoAnfrage = src
     end
     syncAlle(g)
     return true
 end)
+
+---------------------------------------------------------------------------
+-- Live-Video: Die Handys tauschen ihre Verbindungsdaten (WebRTC) über den Server aus, das Bild läuft dann direkt
+-- oder über TURN. Notbetrieb: Einzelbilder über den Server (wenige Bilder je Sekunde).
+---------------------------------------------------------------------------
+
+---Partner im laufenden Videoanruf (oder nil)
+local function videoPartner(src)
+    local t = tel[src]
+    local g = t and gespraeche[t.aktiv or 0]
+    if not g or not g.video then return nil end
+    for s in pairs(g.mitglieder) do if s ~= src then return s end end
+end
+
+lib.callback.register('ds_handy:server:videoIce', function(src)
+    if not videoPartner(src) then return nil end
+    return Turn.iceServer(cidOf(src) or src)
+end)
+
+RegisterNetEvent('ds_handy:server:rtc', function(msg)
+    local src = source
+    local p = videoPartner(src)
+    if not p or type(msg) ~= 'table' or type(msg.typ) ~= 'string' or #json.encode(msg) > 20000 then return end
+    TriggerClientEvent('ds_handy:client:rtc', p, { typ = msg.typ, daten = msg.daten })
+end)
+
+local letztesBild = {}
+RegisterNetEvent('ds_handy:server:videoBild', function(bild)
+    local src = source
+    local p = videoPartner(src)
+    if not p or type(bild) ~= 'string' or #bild > 60000 or not bild:find('^data:image/jpeg;base64,') then return end
+    local t = GetGameTimer()
+    if letztesBild[src] and t - letztesBild[src] < 250 then return end -- höchstens 4 Bilder je Sekunde
+    letztesBild[src] = t
+    TriggerLatentClientEvent('ds_handy:client:videoBild', p, 200000, bild)
+end)
+
+AddEventHandler('playerDropped', function() letztesBild[source] = nil end)
 
 -- Laufende Gespräche: Netz, Guthaben (Prepaid), Videodaten
 CreateThread(function()
@@ -1078,7 +1105,6 @@ CreateThread(function()
                     end
                     local _, wlan = netz(s)
                     if not wlan and sims[m.iccid or ''] then datenVerbrauchen(sims[m.iccid], VIDEO_MB / 4, 'Videoanrufe') end
-                    videoSichtbar(s, true) -- neue Figur nach Tod/Kleidung
                 end
             end
         end

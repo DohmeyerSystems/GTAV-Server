@@ -106,6 +106,7 @@ local function haltungsModus() return amOhr() and 'ohr' or ((offen or telefonier
 local letzteHaltung = 'weg'
 
 local function haltung()
+    if video and video.cellcam then return end -- Selfie-Ansicht im Videoanruf: GTA zeigt die Figur selbst mit Handy
     local modus = haltungsModus()
     letzteHaltung = modus
     if modus == 'ohr' then
@@ -144,12 +145,13 @@ local function fokus(an)
 end
 
 local geschlossenAm = 0
-local videoEnde -- (unten definiert)
+local videoEnde, videoKamera -- (unten definiert)
 
 local function schliessen()
     if kamera then kameraEnde() end
     if not offen then return end
     offen, tippt, geschlossenAm = false, false, GetGameTimer()
+    if video then videoKamera() end -- Handy weg: kein Bild senden, Selfie-Ansicht aus
     fokus(false)
     SendNUIMessage({ aktion = 'schliessen' })
     haltung()
@@ -208,6 +210,7 @@ local function oeffnen(slot)
     SendNUIMessage(status())
     fokus(true)
     haltung()
+    if video then videoKamera() end
     steuerungSperren()
 end
 
@@ -368,91 +371,86 @@ local function funklochPruefen()
 end
 
 ---------------------------------------------------------------------------
--- Videoanruf: Bild im Handy-Display. Laufend erneuerte Porträtaufnahmen (Ped-Headshots) des Partners und von dir,
--- angezeigt über nui-img. Die Spielkamera bleibt, man spielt ganz normal weiter. Der Server lädt die Figur des
--- Partners kartenweit (SetEntityDistanceCullingRadius), sonst gäbe es auf Entfernung kein Bild.
+-- Videoanruf live: Die Oberfläche greift das fertige Spielbild ab (wie screenshot-basic) und schickt es per WebRTC
+-- an den Partner. GTA berechnet nur ein Bild je Spieler, darum zwei Kameras:
+--   rueck = dein normales Spielbild geht raus, du spielst normal weiter
+--   front = GTA-Selfie-Ansicht (Handy-Kamera), dein Gesicht geht raus; solange ist das dein Bildschirm
 ---------------------------------------------------------------------------
 
 local function videoAusSenden() lib.callback('ds_handy:server:video', false, function() end, false) end
-local BILD_TAKT = 220       -- ms zwischen zwei Bildern des Partners
-local EIGEN_TAKT = 900      -- ms für das eigene Vorschaubild
+local function selfieModus(an) Citizen.InvokeNative(0x2491A93618B7D838, an) end -- CELL_CAM_ACTIVATE_SELFIE_MODE
 
----Neue Porträtaufnahme einer Figur → Handle (oder nil). Höhere Auflösung, wenn verfügbar.
-local function aufnahme(ped)
-    local h = RegisterPedheadshot_3 and RegisterPedheadshot_3(ped) or RegisterPedheadshot(ped)
-    local bis = GetGameTimer() + 1500
-    while not IsPedheadshotReady(h) and GetGameTimer() < bis do Wait(0) end
-    if not (IsPedheadshotReady(h) and IsPedheadshotValid(h)) then
-        UnregisterPedheadshot(h)
-        return nil
+---Kamera des Videoanrufs setzen (nur bei offenem Handy, sonst aus)
+videoKamera = function()
+    local v = video
+    local soll = v and offen and not kamera and v.kamera == 'front'
+    if soll and not v.cellcam then
+        CreateMobilePhone(0)
+        CellCamActivate(true, true)
+        selfieModus(true)
+        propAus() -- im Selfie hält die Figur das Handy selbst (sonst doppelt)
+        v.cellcam = true
+    elseif not soll and v and v.cellcam then
+        selfieModus(false)
+        CellCamActivate(false, false)
+        DestroyMobilePhone()
+        v.cellcam = false
+        haltung()
     end
-    return h
+    if v then SendNUIMessage({ aktion = 'videoSenden', an = offen and not kamera, kamera = v.kamera }) end
 end
 
 videoEnde = function()
     if not video then return end
     local v = video
+    v.kamera = nil
+    videoKamera()
     video = nil
-    for _, h in ipairs(v.handles) do UnregisterPedheadshot(h) end
+    SendNUIMessage({ aktion = 'videoStop' })
     SendNUIMessage({ aktion = 'video', status = 'aus' })
 end
 
 local function videoStart(partner)
     if video and video.partner == partner then return end
     videoEnde()
-    local v = { partner = partner, handles = {} }
+    local v = { partner = partner, kamera = (Config.Telefon or {}).videoStart == 'rueck' and 'rueck' or 'front' }
     video = v
     SendNUIMessage({ aktion = 'video', status = 'verbinde' })
-    local function merken(h)
-        v.handles[#v.handles + 1] = h
-        while #v.handles > 4 do UnregisterPedheadshot(table.remove(v.handles, 1)) end -- das GTA-Limit für Aufnahmen ist klein
-    end
     CreateThread(function()
-        local ohne, eigenAm, bild = 0, 0, false
+        local ice = lib.callback.await('ds_handy:server:videoIce', false)
+        if video ~= v then return end
+        -- Wer die kleinere Server-ID hat, baut die Verbindung auf (das Gegenüber antwortet)
+        SendNUIMessage({ aktion = 'videoStart', ice = ice or {}, anrufer = cache.serverId < partner, fps = (Config.Telefon or {}).videoFps or 24 })
+        videoKamera()
         while video == v do
-            if offen and not kamera then
-                local ply = GetPlayerFromServerId(partner)
-                local ped = ply ~= -1 and GetPlayerPed(ply) or 0
-                if ped ~= 0 and DoesEntityExist(ped) then
-                    ohne = 0
-                    local h = aufnahme(ped)
-                    if h and video == v then
-                        merken(h)
-                        local txd = GetPedheadshotTxdString(h)
-                        SendNUIMessage({ aktion = 'videoBild', wer = 'partner', bild = ('https://nui-img/%s/%s?t=%d'):format(txd, txd, GetGameTimer()),
-                            spricht = NetworkIsPlayerTalking(ply) })
-                        if not bild then bild = true SendNUIMessage({ aktion = 'video', status = 'bild' }) end
-                    end
-                    if GetGameTimer() - eigenAm > EIGEN_TAKT and video == v then
-                        eigenAm = GetGameTimer()
-                        local e = aufnahme(cache.ped)
-                        if e and video == v then
-                            merken(e)
-                            local txd = GetPedheadshotTxdString(e)
-                            SendNUIMessage({ aktion = 'videoBild', wer = 'ich', bild = ('https://nui-img/%s/%s?t=%d'):format(txd, txd, GetGameTimer()) })
-                        end
-                    end
-                else
-                    ohne = ohne + 1
-                    if ohne > 40 then -- ~10 s ohne Figur des Partners
-                        notify('Videoanruf: Kein Bild vom Gesprächspartner.', 'error')
-                        videoAusSenden()
-                        videoEnde()
-                        break
-                    end
-                end
-                Wait(BILD_TAKT)
-            else
-                Wait(400) -- Handy weggesteckt: Bild pausiert, Gespräch läuft
-            end
             if (akku or 0) <= 0 or LocalPlayer.state.dead then
                 videoAusSenden()
                 videoEnde()
                 break
             end
+            if v.cellcam then HideHudAndRadarThisFrame() Wait(0) else Wait(500) end
         end
     end)
 end
+
+-- Oberfläche → Partner (Verbindungsdaten) bzw. Server (Notbetrieb: Einzelbilder)
+RegisterNUICallback('rtc', function(d, cb)
+    cb(1)
+    if video and type(d) == 'table' then TriggerServerEvent('ds_handy:server:rtc', { typ = d.typ, daten = d.daten }) end
+end)
+RegisterNUICallback('videoBild', function(d, cb)
+    cb(1)
+    if video and offen and type(d.bild) == 'string' then TriggerLatentServerEvent('ds_handy:server:videoBild', 120000, d.bild) end
+end)
+RegisterNUICallback('kameraWechsel', function(_, cb)
+    if video then
+        video.kamera = video.kamera == 'front' and 'rueck' or 'front'
+        videoKamera()
+    end
+    cb({ kamera = video and video.kamera })
+end)
+RegisterNetEvent('ds_handy:client:rtc', function(m) if video then SendNUIMessage({ aktion = 'rtc', typ = m.typ, daten = m.daten }) end end)
+RegisterNetEvent('ds_handy:client:videoBild', function(b) if video then SendNUIMessage({ aktion = 'videoFremdbild', bild = b }) end end)
 
 RegisterNetEvent('ds_handy:client:telefon', function(d)
     local alt = tel
@@ -677,6 +675,7 @@ end
 
 local function kameraStart()
     if kamera or not offen then return end
+    if video then return notify('Die Kamera ist gerade im Videoanruf.', 'error') end
     kamera = { selfie = false }
     LocalPlayer.state:set('ds_hudAus', true, false) -- qbx_hud (Override) blendet sich aus
     SetNuiFocus(false, false)

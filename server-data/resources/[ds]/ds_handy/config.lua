@@ -49,7 +49,10 @@ Config.Telefon = {
     konferenzMax = 5,          -- Teilnehmer je Gespräch (Zusammenführen)
     lautsprecherRadius = 3.0,  -- Umstehende in diesem Umkreis hören beim Lautsprecher mit (und werden gehört)
     klingelnSekunden = 30,     -- danach „Keine Antwort“
-    videoSichtweite = 20000.0, -- Videoanruf: Figur des Partners für das Gegenüber auf der ganzen Karte laden
+    videoStart = 'front',      -- Videoanruf beginnt mit 'front' (Selfie-Ansicht) oder 'rueck' (normales Spielbild)
+    videoFps = 24,             -- Live-Bild: Bilder je Sekunde (direkt bzw. über TURN)
+    stun = { 'stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302' },
+    turnGueltig = 3600,        -- Sekunden: so lange gelten die TURN-Zugangsdaten (TURN: ds_handy:turn_url/turn_secret in secrets.cfg)
 }
 
 ---------------------------------------------------------------------------

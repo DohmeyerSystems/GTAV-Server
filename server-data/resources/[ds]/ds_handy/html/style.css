@@ -300,17 +300,16 @@ button { font-family: inherit; border: 0; background: none; color: inherit; curs
 .g-tasten .taste-z { width: 4.3em; height: 4.3em; }
 .g-ausblenden { margin-top: 0.6em; color: #fff; opacity: 0.85; }
 
-/* Videoanruf: Bild des Partners füllt das Display (Porträtaufnahmen, laufend erneuert), eigenes Bild klein oben rechts */
+/* Videoanruf live: Bild des Partners füllt das Display, eigenes Bild klein oben rechts */
 .anruf.video { background: #0b0d12; padding-top: 3.6em; }
-.v-bild { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.v-hg { position: absolute; inset: -10%; background-size: cover; background-position: center; filter: blur(2.2em) brightness(0.55) saturate(1.2); transition: background-image 0.2s; }
-.v-partner { position: relative; width: 108%; max-width: none; aspect-ratio: 1; object-fit: cover; margin-top: -8%;
-    -webkit-mask-image: radial-gradient(ellipse 62% 66% at 50% 46%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 62% 66% at 50% 46%, #000 62%, transparent 100%); }
-.v-partner.spricht { filter: drop-shadow(0 0 0.6em rgba(48, 209, 88, 0.45)); }
-.v-bild::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 22%, transparent 64%, rgba(0,0,0,0.7) 100%); pointer-events: none; }
+.v-bild { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(120% 80% at 50% 30%, #262a35, #0b0d12); }
+.v-partner { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #000; }
+.v-bild::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 20%, transparent 66%, rgba(0,0,0,0.65) 100%); pointer-events: none; }
 .v-oben, .v-ich, .v-knoepfe, .v-ende, .anruf.video .g-klopfen { position: relative; z-index: 2; }
-.v-ich img { width: 100%; height: 100%; object-fit: cover; border-radius: 1em; position: absolute; inset: 0; }
+.v-ich video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .v-ich small { position: relative; z-index: 1; margin-top: auto; margin-bottom: 0.4em; text-shadow: 0 0.1em 0.3em #000; }
+.v-knoepfe { gap: 0.9em !important; }
+.v-badge { position: relative; z-index: 2; margin-top: 0.5em; padding: 0.2em 0.7em; border-radius: 1em; background: rgba(255,159,10,0.85); color: #1b0d05; font-size: 0.75em; font-weight: 600; }
 .v-oben { display: flex; flex-direction: column; align-items: center; text-shadow: 0 0.1em 0.4em rgba(0,0,0,0.6); }
 .v-oben b { font-size: 1.35em; font-weight: 600; }
 .v-oben span { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; opacity: 0.85; }
