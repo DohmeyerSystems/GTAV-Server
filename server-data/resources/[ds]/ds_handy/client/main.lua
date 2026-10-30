@@ -510,7 +510,7 @@ local ERLAUBT = {
     halten = true, zusammenfuehren = true, stumm = true, lautsprecher = true, ton = true, video = true,
     datenpaket = true, aufladen = true, karteDaten = true,
     appLaden = true, appFertig = true, appLoeschen = true, appDaten = true, notizen = true, notiz = true, termine = true, termin = true, wecker = true,
-    bankEmpfaenger = true, rechnungen = true, rechnungZahlen = true,
+    rechnungen = true, rechnungZahlen = true,
     mails = true, mailUngelesen = true, mailAktion = true, mailSenden = true,
     fotos = true, fotoBild = true, fotoVorschau = true, fotoLoeschen = true, fotoSichern = true, fotoSenden = true,
     orte = true, ortMerken = true, ortLoeschen = true,

@@ -2,144 +2,28 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Bank</title>
+    <title>Fleeca Bank</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Dancing+Script:wght@600&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="app" class="hidden">
-        <div class="backdrop"></div>
+    <!-- Schalter: Menü (Kontoübersicht mit Karte, Ersatzkarte, PIN ändern, Geschäftskunden) -->
+    <section id="schalter" class="aus"></section>
+    <!-- Karte wählen + PIN (Schalter, Automat, PIN ändern) -->
+    <section id="karten" class="aus"></section>
+    <!-- Online-Banking (Schalter, Handy-App nutzt eigene Oberfläche) -->
+    <section id="banking" class="aus">
+        <aside id="seitenleiste"></aside>
+        <main id="inhalt"><header id="kopf"></header><div id="seite"></div></main>
+    </section>
+    <!-- Geldautomat -->
+    <section id="atm" class="aus"></section>
+    <!-- PIN-Brief -->
+    <section id="brief" class="aus"></section>
+    <!-- Bestätigungen und Meldungen -->
+    <div id="toast" class="aus"></div>
 
-        <!-- Geldautomat: Karte wird gelesen -->
-        <div id="card-reader" class="hidden" role="status">
-            <div class="reader-slot"><div class="reader-card"><span class="chip"></span></div></div>
-            <div class="reader-text">Karte wird gelesen …</div>
-        </div>
-
-        <main id="panel" class="panel">
-            <aside class="side">
-                <div class="brand">
-                    <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
-                    <div class="brand-text">
-                        <div class="firm" id="brand-title">Bankschalter</div>
-                        <div class="device-name" id="brand-eyebrow">Fleeca Bank</div>
-                    </div>
-                </div>
-
-                <h2 class="side-title">Konten</h2>
-                <div id="accounts" class="accounts"></div>
-
-                <div class="wallet">
-                    <div class="wallet-icon">
-                        <svg viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7Zm0 0 12-3v3M16 13.5h2"/></svg>
-                    </div>
-                    <div>
-                        <div class="wallet-label">Bargeld dabei</div>
-                        <div class="wallet-amount" id="cash">$ 0</div>
-                    </div>
-                </div>
-
-                <button id="btn-manage" class="ghost">Konten verwalten</button>
-            </aside>
-
-            <section class="main">
-                <header class="topbar">
-                    <div class="acc-head">
-                        <h1 id="acc-name">–</h1>
-                        <div class="acc-line"><span class="tag" id="acc-type">Privatkonto</span><span class="mono" id="acc-id"></span><span class="tag bad hidden" id="frozen">Konto gesperrt</span></div>
-                    </div>
-                    <div class="top-right">
-                        <div class="balance-box">
-                            <div class="kpi-label">Kontostand</div>
-                            <div class="balance" id="balance">$ 0</div>
-                        </div>
-                        <button id="btn-close" class="ghost">Schließen <kbd>ESC</kbd></button>
-                    </div>
-                </header>
-
-                <nav class="tabs" id="tabs">
-                    <button data-tab="deposit" class="tab active">Einzahlen</button>
-                    <button data-tab="withdraw" class="tab">Abheben</button>
-                    <button data-tab="transfer" class="tab" id="tab-transfer">Überweisen</button>
-                    <button data-tab="history" class="tab">Kontoauszug</button>
-                    <button data-tab="kredit" class="tab" id="tab-kredit">Kredit</button>
-                    <span class="tab-ink" id="tab-ink"></span>
-                </nav>
-
-                <div class="content">
-                    <form id="form" class="form" autocomplete="off">
-                        <p class="hint" id="form-hint"></p>
-
-                        <div class="field recipient" id="field-recipient">
-                            <label for="in-recipient">Empfänger</label>
-                            <div class="chips own" id="own-accounts"></div>
-                            <input id="in-recipient" class="mono-in" maxlength="40" placeholder="Bürger-ID (z. B. ABC12345) oder Kontonummer">
-                        </div>
-
-                        <div class="field">
-                            <label for="in-amount">Betrag</label>
-                            <div class="amount-wrap">
-                                <b>$</b>
-                                <input id="in-amount" inputmode="numeric" maxlength="11" placeholder="0">
-                            </div>
-                            <div class="chips" id="chips">
-                                <button type="button" data-v="100">100</button>
-                                <button type="button" data-v="500">500</button>
-                                <button type="button" data-v="1000">1.000</button>
-                                <button type="button" data-v="5000">5.000</button>
-                                <button type="button" data-v="all">Alles</button>
-                            </div>
-                        </div>
-
-                        <div class="field" id="field-comment">
-                            <label for="in-comment">Verwendungszweck <i>(optional)</i></label>
-                            <input id="in-comment" maxlength="120" placeholder="z. B. Miete März">
-                        </div>
-
-                        <button type="submit" class="primary" id="btn-submit">Einzahlen</button>
-                    </form>
-
-                    <div class="history-full hidden" id="history-full">
-                        <input id="in-search" class="search" placeholder="Buchungen durchsuchen …">
-                        <div class="tx-list" id="tx-full"></div>
-                    </div>
-
-                    <!-- Privatkredit der Staatsbank (nur am Schalter, Daten von ds_firmen) -->
-                    <div class="kredit hidden" id="kredit-view">
-                        <p class="hint" id="kr-hint"></p>
-                        <div id="kr-form">
-                            <div class="field"><label for="kr-betrag">Betrag</label>
-                                <div class="amount-wrap"><b>$</b><input id="kr-betrag" inputmode="numeric" maxlength="9" placeholder="0"></div></div>
-                            <div class="field"><label for="kr-wochen">Laufzeit</label><select id="kr-wochen" class="mono-in"></select></div>
-                            <div class="field"><label for="kr-zweck">Zweck <i>(optional)</i></label><input id="kr-zweck" maxlength="120" placeholder="z. B. Auto, Wohnung"></div>
-                            <dl class="confirm-rows" id="kr-rechnung"></dl>
-                            <button type="button" class="primary" id="kr-beantragen">Kredit beantragen</button>
-                        </div>
-                        <h2 class="side-title">Meine Kredite</h2>
-                        <div class="tx-list" id="kr-liste"></div>
-                    </div>
-
-                    <div class="recent" id="recent">
-                        <h2 class="side-title">Letzte Buchungen</h2>
-                        <div class="tx-list" id="tx-recent"></div>
-                    </div>
-                </div>
-
-                <!-- Bestätigung vor Überweisungen: nennt Betrag und Empfänger -->
-                <div class="sheet hidden" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-                    <div class="sheet-card">
-                        <h2 id="confirm-title">Überweisung prüfen</h2>
-                        <div class="confirm-sum" id="confirm-sum"></div>
-                        <dl class="confirm-rows" id="confirm-rows"></dl>
-                        <div class="actions"><button class="ghost" id="confirm-no">Zurück</button><button class="primary" id="confirm-yes">Jetzt überweisen</button></div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <div id="toasts" aria-live="polite"></div>
-    </div>
     <script src="app.js"></script>
 </body>
 </html>

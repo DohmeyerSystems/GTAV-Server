@@ -1,430 +1,490 @@
-// Bank-Oberfläche: nur textContent, keine HTML-Strings aus Spieldaten.
-const resource = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_bank';
-const $ = (id) => document.getElementById(id);
-const money = (n) => '$ ' + Math.round(Number(n) || 0).toLocaleString('de-DE');
+// Fleeca Bank – Oberfläche: Schaltermenü, Karte wählen + PIN, Online-Banking, Geldautomat, PIN-Brief.
+// Alle Daten und Prüfungen kommen vom Server (ds_bank/server.lua); hier wird nur angezeigt.
+'use strict';
 
-const state = { open: false, atm: false, accounts: [], selected: null, tab: 'deposit', busy: false, shown: 0 };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RES = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_bank';
+const post = (name, data = {}) => fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    .then((r) => r.json()).catch(() => null);
+const srv = async (name, ...args) => (await post('srv', { name, args })) || [];
 
-const TEXT = {
-    deposit: { button: 'Einzahlen', hint: 'Bargeld auf das ausgewählte Konto einzahlen.' },
-    withdraw: { button: 'Abheben', hint: 'Geld vom ausgewählten Konto als Bargeld auszahlen.' },
-    transfer: { button: 'Überweisen', hint: 'An eigene Konten per Klick, an andere Personen per Bürger-ID (steht im Personalausweis). Vor dem Senden prüfst du Betrag und Empfänger noch einmal.' },
+const geld = (v, vorzeichen = false) => {
+    const n = Number(v) || 0;
+    const s = Math.abs(n).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    return `${n < 0 ? '−' : vorzeichen && n > 0 ? '+' : ''}$${s}`;
+};
+const datum = (t, mitJahr = true) => new Date(t * 1000).toLocaleDateString('de-DE', mitJahr ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: '2-digit', month: '2-digit' });
+const nrFormat = (v) => String(v || '').replace(/\D/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 ');
+
+const P = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const ICON = {
+    uebersicht: P('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+    zahlungen: P('<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>'),
+    ueberweisen: P('<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>'),
+    offen: P('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    finanzen: P('<circle cx="8" cy="8" r="3"/><path d="M3 21v-1a5 5 0 0 1 10 0v1M15 11h6M18 8v6"/>'),
+    bonitaet: P('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/>'),
+    konten: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),
+    wechseln: P('<path d="M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12"/>'),
+    x: P('<path d="M6 6l12 12M18 6 6 18"/>'),
+    uhr: P('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    schild: P('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'),
+    schloss: P('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    suche: P('<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/>'),
+    pruefen: P('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>'),
+};
+const KAT = {
+    Gehalt: P('<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v4c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>'),
+    Tanken: P('<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h4"/>'),
+    Einkauf: P('<path d="M6 7h12l-1 14H7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>'),
+    Überweisung: P('<circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/>'),
+    Wohnen: P('<path d="m3 11 9-7 9 7v10H3z"/><path d="M10 21v-6h4v6"/>'),
+    Finanzierung: P('<path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M12 3l9 5H3z"/>'),
+    Fahrdienst: P('<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>'),
+    Fahrzeug: P('<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>'),
+    Gebühren: P('<path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M12 3l9 5H3z"/>'),
+    Bargeld: P('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>'),
+    Steuern: P('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+    Rechnung: P('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+    Sonstiges: P('<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>'),
+};
+const katIcon = (k) => KAT[k] || KAT.Sonstiges;
+
+let S = { atm: false, start: null, wahl: null, pin: '', zweck: 'anmelden', pinSchritt: 0, pinAlt: '', pinNeu: '', daten: null, seite: 'uebersicht',
+    filter: 'Alle', suche: '', ueb: { nr: '', empf: null, betrag: '', zweck: '', pruefen: false, msg: '', fehler: false }, kredit: null, uhr: 0 };
+
+function toast(text, fehler = false) {
+    const t = $('#toast');
+    t.textContent = text; t.className = fehler ? 'fehler' : '';
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('aus'), 3800);
+}
+function bestaetigen(titel, text, ja = 'Bestätigen') {
+    return new Promise((ok) => {
+        const d = document.createElement('div'); d.className = 'dialog';
+        d.innerHTML = `<div class="panel"><h3 class="titel">${esc(titel)}</h3><p>${text}</p><div class="knoepfe"><button class="knopf" data-n>Abbrechen</button><button class="knopf gruen" data-j>${esc(ja)}</button></div></div>`;
+        document.body.appendChild(d);
+        d.querySelector('[data-n]').onclick = () => { d.remove(); ok(false); };
+        d.querySelector('[data-j]').onclick = () => { d.remove(); ok(true); };
+    });
+}
+function zeige(id) { ['#schalter', '#karten', '#banking', '#atm', '#brief'].forEach((s) => $(s).classList.toggle('aus', s !== id)); }
+function schliessen() { clearInterval(S.uhr); zeige(null); post('close'); }
+
+// ------------------------------------------------------------------ Bankkarte als Grafik
+function karteHtml(k) {
+    return `<div class="karte ${k.status === 'gesperrt' ? 'gesperrt' : ''}"><div class="marke">FLEECA</div>${k.typ === 'firma' ? '<span class="firma">FIRMA</span>' : ''}
+        <div class="chipbild"></div><div class="nummer">${esc(k.nummer)}</div>
+        <div class="unten"><div><small>KARTENINHABER</small><b>${esc(k.inhaber)}</b></div><div style="text-align:right"><small>GÜLTIG BIS</small><b>${esc(k.gueltig)}</b></div></div>
+        ${k.status === 'gesperrt' ? '<div class="gesperrt-band">GESPERRT</div>' : ''}</div>`;
+}
+
+// ------------------------------------------------------------------ Schaltermenü
+async function startNeu() { const [s] = await srv('start'); if (s) S.start = s; }
+
+function schalterMenu(unter) {
+    zeige('#schalter');
+    const st = S.start; const el = $('#schalter');
+    let eintraege;
+    if (unter) {
+        eintraege = [
+            ['karte', 'Firmenkarte ausstellen', 'Karte mit eigener PIN auf dieses Firmenkonto (Ausweis nötig)'],
+            [unter.gefroren ? 'auftauen' : 'einfrieren', unter.gefroren ? 'Konto freigeben' : 'Konto einfrieren', unter.gefroren ? '' : 'Sperrt alle Ein- und Ausgänge'],
+            ['zurueck', 'Zurück', ''],
+        ];
+    } else {
+        eintraege = [['uebersicht', 'Kontoübersicht (mit Karte)', ''], ['ersatz', 'Ersatzkarte', `Neue Karte und PIN, ${geld(25)} Gebühr, Ausweis nötig`], ['pin', 'PIN ändern', '']]
+            .concat(st.geschaeft.map((g, i) => [`g${i}`, `Geschäftskunden: ${g.name}`, g.gefroren ? 'eingefroren' : '']))
+            .concat([['zu', 'Schließen', '']]);
+    }
+    el.innerHTML = `<div class="menue"><h1 class="titel">${unter ? esc(unter.name) : 'Fleeca Bank'}</h1>
+        <div class="sub">${unter ? `Firmenkonto ${esc(unter.nr)}` : `Dein Konto: <span class="mono">${esc(st.privat)}</span>`}</div>
+        ${eintraege.map(([id, l, s], i) => `<button class="eintrag ${i === 0 ? 'an' : ''}" data-id="${id}"><span>${esc(l)}</span><small>${esc(s)}</small></button>`).join('')}</div>`;
+    el.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => schalterWahl(b.dataset.id, unter)));
+}
+
+async function schalterWahl(id, unter) {
+    if (unter) {
+        if (id === 'zurueck') return schalterMenu();
+        if (id === 'karte') {
+            const [ok, msg] = await srv('geschaeftKarte', unter.nr);
+            toast(msg || (ok ? 'Karte ausgestellt.' : 'Nicht möglich.'), !ok);
+            if (ok) await startNeu();
+            return schalterMenu();
+        }
+        const an = id === 'einfrieren';
+        if (an && !(await bestaetigen('Konto einfrieren?', `Alle Ein- und Ausgänge von <b>${esc(unter.name)}</b> werden gesperrt, bis ihr es wieder freigebt.`, 'Einfrieren'))) return;
+        const [ok, msg] = await srv('orgEinfrieren', unter.nr, an);
+        toast(msg || 'Nicht möglich.', !ok);
+        await startNeu();
+        return schalterMenu();
+    }
+    if (id === 'zu') return schliessen();
+    if (id === 'uebersicht') return kartenZeigen('anmelden');
+    if (id === 'pin') return kartenZeigen('pin');
+    if (id === 'ersatz') {
+        if (!(await bestaetigen('Ersatzkarte', `Deine bisherigen Karten für das Privatkonto werden gesperrt. Du bekommst eine neue Karte und einen Brief mit neuer PIN. Gebühr ${geld(25)}. Bitte Ausweis bereithalten.`, 'Ersatzkarte ausstellen'))) return;
+        const [ok, msg] = await srv('ersatzkarte', 'privat');
+        toast(msg || 'Nicht möglich.', !ok);
+        if (ok) await startNeu();
+        return;
+    }
+    if (id[0] === 'g') schalterMenu(S.start.geschaeft[Number(id.slice(1))]);
+}
+
+// ------------------------------------------------------------------ Karte wählen + PIN
+function kartenZeigen(zweck) {
+    S.zweck = zweck; S.wahl = null; S.pin = ''; S.pinSchritt = 0;
+    zeige('#karten');
+    zeichneKarten();
+}
+function pinText() {
+    if (!S.wahl) return ['PIN eingeben', 'Wähle zuerst eine Karte'];
+    if (S.zweck === 'pin') return [['Alte PIN', 'Neue PIN', 'Neue PIN wiederholen'][S.pinSchritt], 'PIN ändern'];
+    return ['PIN eingeben', `Karte ···· ${S.wahl.nummer.slice(-4)}`];
+}
+function zeichneKarten(meldung, fehler) {
+    const karten = S.start.karten || [];
+    const [t1, t2] = pinText();
+    $('#karten').innerHTML = `<div class="kopf"><div class="logo">FLEECA</div><div><div class="klein">${S.atm ? 'Geldautomat' : 'Schalter'}</div><h1 class="titel">Fleeca Bank</h1></div></div>
+        <div><h2 class="titel">${S.zweck === 'pin' ? 'PIN ändern' : 'Karte wählen'}</h2>
+            <div class="hinweis">${S.atm ? 'Steck eine Karte ein. Jedes Konto hat seine eigene PIN.' : 'Nur deine Karten dieser Bank. Jedes Konto hat seine eigene PIN.'}</div>
+            ${karten.length ? `<div class="kartenraster">${karten.map((k, i) => `<button class="kartenwahl ${S.wahl === k ? 'an' : ''}" data-k="${i}" ${k.status === 'gesperrt' ? 'disabled' : ''}>${karteHtml(k)}
+                <div class="fuss">${k.typ === 'firma' ? 'Firmenkonto' : 'Privatkonto'}<span>Konto ···· ${esc(k.kontoKurz)}</span></div></button>`).join('')}</div>`
+            : `<div class="leer">Keine Bankkarte dabei. ${S.atm ? '' : 'Am Schalter gibt es eine Ersatzkarte (mit Ausweis).'}</div>`}
+            ${S.atm ? '' : '<button class="knopf" style="margin-top:1.4em" data-zurueck>Zurück</button>'}</div>
+        <div class="pinfeld ${S.wahl ? '' : 'inaktiv'}"><div class="klein">${esc(t1)}</div><div class="status ${fehler ? 'fehler' : ''}">${esc(meldung || t2)}</div>
+            <div class="pinboxen">${[0, 1, 2, 3].map((i) => `<i class="${i === S.pin.length ? 'an' : ''}">${i < S.pin.length ? '•' : ''}</i>`).join('')}</div>
+            <div class="tipp">Tippe die vierstellige PIN</div>
+            <div class="tasten">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].map((z) => `<button data-z="${z}" class="${z === 'OK' ? 'ok' : ''}">${z}</button>`).join('')}</div></div>`;
+    $('#karten').querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => { S.wahl = karten[Number(b.dataset.k)]; S.pin = ''; S.pinSchritt = 0; zeichneKarten(); }));
+    $('#karten').querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => pinTaste(b.dataset.z)));
+    const z = $('#karten [data-zurueck]'); if (z) z.onclick = () => schalterMenu();
+}
+async function pinTaste(z) {
+    if (!S.wahl) return;
+    if (z === '⌫') { S.pin = S.pin.slice(0, -1); return zeichneKarten(); }
+    if (z !== 'OK') { if (S.pin.length < 4) S.pin += z; zeichneKarten(); if (S.pin.length < 4) return; }
+    if (S.pin.length !== 4) return;
+    if (S.zweck === 'pin') {
+        if (S.pinSchritt === 0) { S.pinAlt = S.pin; S.pin = ''; S.pinSchritt = 1; return zeichneKarten(); }
+        if (S.pinSchritt === 1) { S.pinNeu = S.pin; S.pin = ''; S.pinSchritt = 2; return zeichneKarten(); }
+        if (S.pin !== S.pinNeu) { S.pin = ''; S.pinSchritt = 1; return zeichneKarten('Die PINs stimmen nicht überein.', true); }
+        const [ok, msg] = await srv('pinAendern', S.wahl.slot, S.pinAlt, S.pinNeu);
+        S.pin = ''; S.pinSchritt = 0;
+        if (!ok) { await startNeu(); S.wahl = null; return zeichneKarten(msg, true); }
+        toast(msg || 'PIN geändert.');
+        return schalterMenu();
+    }
+    const [ok, msg] = await srv('anmelden', S.wahl.slot, S.pin);
+    S.pin = '';
+    if (!ok) { await startNeu(); if (S.wahl) S.wahl = S.start.karten.find((k) => k.id === S.wahl.id && k.status !== 'gesperrt') || null; return zeichneKarten(msg, true); }
+    if (S.atm) return atmZeigen();
+    S.seite = 'uebersicht';
+    bankingLaden();
+}
+
+// ------------------------------------------------------------------ Online-Banking
+async function bankingLaden() {
+    const [d, grund] = await srv('daten');
+    if (!d) { toast(grund || 'Sitzung beendet.', true); return S.atm ? schliessen() : schalterMenu(); }
+    S.daten = d;
+    if (S.atm) return atmZeichnen();
+    zeige('#banking');
+    zeichneBanking();
+    clearInterval(S.uhr);
+    S.uhr = setInterval(() => {
+        const a = S.daten && S.daten.auszahlung; if (!a) return;
+        a.naechste = a.naechste > 0 ? a.naechste - 1 : a.intervall;
+        const z = $('#ausz-zeit'); if (z) z.textContent = zeitText(a.naechste);
+        const b = $('#ausz-balken'); if (b) b.style.width = `${(1 - a.naechste / a.intervall) * 100}%`;
+    }, 1000);
+}
+const zeitText = (s) => `${Math.floor(s / 86400)} T ${String(Math.floor(s % 86400 / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+const SEITEN = {
+    uebersicht: ['Übersicht', 'Dein Konto auf einen Blick'], zahlungen: ['Zahlungen', 'Alle Buchungen und dein Zahlungsverlauf'],
+    ueberweisen: ['Überweisung', 'Sende jederzeit sicher Geld an andere'], offen: ['Offene Zahlungen', 'Rechnungen, die noch auf dich warten'],
+    finanzen: ['Finanzen', 'Kredite und Finanzierungen'], bonitaet: ['Bonität', 'So bewertet die Bank deine Zahlungsfähigkeit'], konten: ['Konten', 'Deine Konten und Karten'],
 };
 
-function post(name, data) {
-    return fetch(`https://${resource}/${name}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-        body: JSON.stringify(data || {}),
-    }).then((r) => r.json()).catch(() => null);
+function zeichneBanking() {
+    const d = S.daten; const k = d.konto;
+    const offen = d.offene ? d.offene.anzahl : 0;
+    const nav = (id, gruppe) => `<button class="nav ${S.seite === id ? 'an' : ''}" data-s="${id}">${ICON[id]}${esc(SEITEN[id][0] === 'Überweisung' ? 'Überweisen' : SEITEN[id][0])}${id === 'offen' && offen ? `<span class="zahl">${offen}</span>` : ''}</button>`;
+    $('#seitenleiste').innerHTML = `<div class="marke"><div class="logo">FLEECA</div><div><b>FLEECA</b><small>ONLINE-BANKING</small></div></div>
+        <div class="klein gruppe">Konto</div>${nav('uebersicht')}${nav('zahlungen')}${d.rechte.ueberweisen || d.eigen ? nav('ueberweisen') : ''}${d.offene ? nav('offen') : ''}
+        ${d.kredite || d.bonitaet ? `<div class="klein gruppe">Finanzen</div>${d.kredite ? nav('finanzen') : ''}${d.bonitaet ? nav('bonitaet') : ''}` : ''}
+        ${d.konten ? `<div class="klein gruppe">Karten</div>${nav('konten')}` : ''}
+        <div class="aktiv"><div class="klein">Aktives Konto</div>${d.karte ? karteHtml(d.karte) : ''}
+            <div class="chips">${k.gefroren ? '<span class="chip gelb">Eingefroren</span>' : '<span class="chip gruen">Aktiv</span>'}${d.karte ? `<span class="chip">Gültig bis ${esc(d.karte.gueltig)}</span>` : ''}</div>
+            <button class="knopf" data-wechsel>${ICON.wechseln} Karte wechseln</button></div>`;
+    $('#seitenleiste').querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { S.seite = b.dataset.s; zeichneBanking(); }));
+    $('#seitenleiste [data-wechsel]').onclick = async () => { await srv('abmelden'); await startNeu(); kartenZeigen('anmelden'); };
+    const [t, sub] = SEITEN[S.seite];
+    $('#kopf').innerHTML = `<div><h1 class="titel">${esc(t)}</h1><div class="sub">${esc(sub)}</div></div>
+        <div class="rechts"><div class="wert"><div class="klein">Kontostand</div><b class="titel">${geld(k.saldo)}</b></div><div class="trenner"></div>
+            <div class="wert"><div class="klein">Konto</div><span class="mono">${esc(k.nr)}</span></div>
+            ${k.gefroren ? '<span class="chip gelb">Eingefroren</span>' : '<span class="chip gruen">Aktiv</span>'}<button class="x" data-zu>${ICON.x}</button></div>`;
+    $('#kopf [data-zu]').onclick = schliessen;
+    const banner = k.gefroren ? `<div class="banner">${ICON.schloss}<b>Eingefroren</b> Alle Ein- und Ausgänge dieses Kontos sind gesperrt. Eingefroren wurde es ${k.gefroren.von === 'mdt' ? 'über das MDT (Polizei)' : 'von der Organisation, der es gehört'}${k.gefroren.grund ? ` – ${esc(k.gefroren.grund)}` : ''}.</div>` : '';
+    $('#seite').innerHTML = banner + ({ uebersicht, zahlungen, ueberweisen, offen: offenSeite, finanzen, bonitaet, konten })[S.seite]();
+    ({ ueberweisen: ueberweisenBinden, zahlungen: zahlungenBinden, offen: offenBinden, finanzen: finanzenBinden, konten: kontenBinden, uebersicht: uebersichtBinden })[S.seite]?.();
 }
 
-function el(tag, cls, text) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
+function zeileHtml(b) {
+    return `<div class="zeile"><span class="ico ${b.betrag > 0 ? 'gruen' : ''}">${katIcon(b.kat)}</span><div><b>${esc(b.titel)}</b><small>${datum(b.t)}</small></div>
+        <span class="betrag ${b.betrag > 0 ? 'plus' : ''}">${geld(b.betrag, true)}</span></div>`;
 }
 
-function toast(text, kind) {
-    const bad = kind === 'bad';
-    const t = el('div', 'toast ' + (kind || ''), text);
-    t.setAttribute('role', bad ? 'alert' : 'status');
-    // Fehler bleiben länger stehen und lassen sich wegklicken
-    if (bad) t.addEventListener('click', () => t.remove());
-    $('toasts').appendChild(t);
-    setTimeout(() => t.remove(), bad ? 12000 : 3600);
+function diagramm(punkte) {
+    if (!punkte || punkte.length < 2) return '<div class="leer">Noch keine Buchungen.</div>';
+    const W = 1000; const H = 300; const t0 = punkte[0].t; const t1 = punkte[punkte.length - 1].t || t0 + 1;
+    const werte = punkte.map((p) => p.s); const min = Math.min(...werte); const max = Math.max(...werte); const sp = max - min || 1;
+    const xy = punkte.map((p) => [((p.t - t0) / (t1 - t0 || 1)) * (W - 20) + 10, H - 20 - ((p.s - min) / sp) * (H - 50)]);
+    const linie = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const achse = Array.from({ length: 8 }, (_, i) => datum(t0 + (t1 - t0) * i / 7, false));
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbf6b" stop-opacity="0.28"/><stop offset="1" stop-color="#2fbf6b" stop-opacity="0.02"/></linearGradient></defs>
+        <path d="${linie} L${xy[xy.length - 1][0]},${H} L${xy[0][0]},${H} Z" fill="url(#fl)"/><path d="${linie}" fill="none" stroke="#2fbf6b" stroke-width="3"/>
+        ${xy.map(([x, y]) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="#2fbf6b"/>`).join('')}</svg>
+        <div class="achse">${achse.map((a) => `<span>${a}</span>`).join('')}</div>`;
 }
 
-// Bestätigung vor Überweisungen: nennt Betrag und Empfänger
-let bestaetigung = null;
-function bestaetigen(amount, rows, titel, knopf) {
-    return new Promise((resolve) => {
-        $('confirm-title').textContent = titel || 'Überweisung prüfen';
-        $('confirm-sum').textContent = money(amount);
-        $('confirm-rows').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
-        $('confirm-yes').textContent = knopf || `${money(amount)} überweisen`;
-        $('confirm').classList.remove('hidden');
-        bestaetigung = resolve;
-        $('confirm-yes').focus();
+const prozent = (a, b) => (b > 0 ? `${a >= b ? '+' : '−'}${Math.abs((a - b) / b * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % ggü. davor` : '');
+
+function uebersicht() {
+    const d = S.daten; const k = d.konto; const st = d.statistik; const a = d.auszahlung;
+    const ein = d.buchungen.filter((b) => b.betrag > 0).slice(0, 3); const aus = d.buchungen.filter((b) => b.betrag < 0).slice(0, 3);
+    return `<div class="raster r-oben">
+        <div class="panel guthaben"><div class="klein" style="color:#fff">Aktuelles Guthaben</div><div class="betrag titel">${geld(k.saldo)}</div>
+            <div class="fluss">${geld(st.ein, true)} rein <span></span> ${geld(-st.aus)} raus <span>letzte 30 Tage</span></div>
+            <div class="knoepfe">${d.rechte.ueberweisen ? `<button class="knopf weiss" data-geh="ueberweisen">${ICON.ueberweisen} Überweisen</button>` : ''}<button class="knopf dunkel" data-geh="zahlungen">Zahlungen</button></div></div>
+        <div class="panel"><div class="klein">${ICON.uhr} Nächste Auszahlung</div>
+            ${a && a.lohn > 0 && a.imDienst && !k.gefroren ? `<div class="zeitwert titel" id="ausz-zeit">${zeitText(a.naechste)}</div><div class="balken"><i id="ausz-balken" style="width:${(1 - a.naechste / a.intervall) * 100}%"></i></div>
+                <div class="unterzeile">Heute verdient (${esc(a.job || 'Gehalt')})<b>${geld(a.heute)}</b></div>`
+            : `<div class="zeitwert titel">—</div><div class="balken"><i style="width:0"></i></div><div class="unterzeile">${k.gefroren ? 'Konto eingefroren' : a ? (a.imDienst ? 'Keine Auszahlung eingerichtet' : 'Nicht im Dienst') : 'Firmenkonto'}<b>${geld(a ? a.heute : 0)}</b></div>`}</div>
+        <div class="panel"><div class="klein">Kontostatus</div>
+            <div class="status ${k.gefroren ? 'gelb' : ''}"><div class="schild">${k.gefroren ? ICON.schloss : ICON.schild}</div><div><b class="titel">${k.gefroren ? 'Eingefroren' : 'Aktiv'}</b><span>${k.gefroren ? 'Ein- und Ausgänge gesperrt' : 'Alles in Ordnung'}</span></div></div>
+            <div class="paare"><div>Kontoart<b>${k.typ === 'firma' ? 'Firmenkonto' : 'Privatkonto'}</b></div><div>Inhaber<b>${esc(k.name)}</b></div></div></div></div>
+    <div class="raster r-mitte" style="margin-top:1.2em">
+        <div class="panel diagramm"><div class="klein">Kontostand-Verlauf <span class="rechts" style="text-transform:none;letter-spacing:0">Kontostand nach Buchungen</span></div>${diagramm(d.verlauf)}</div>
+        <div class="panel kennzahl"><div class="klein">Einnahmen (30 Tage)</div><div><span class="gross titel">${geld(st.ein)}</span><span class="vgl plus">${prozent(st.ein, st.einVor)}</span></div>
+            <div class="klein">Ausgaben (30 Tage)</div><div><span class="gross titel">${geld(st.aus)}</span><span class="vgl plus">${prozent(st.aus, st.ausVor)}</span></div><hr>
+            <div class="klein">Statistik</div><div class="paare"><div>Ø Ausgabe<b>${geld(st.avgAus)}</b></div><div>Höchste Ausgabe<b>${geld(st.maxAus)}</b></div><div>Niedrigste Ausgabe<b>${geld(st.minAus)}</b></div>
+            <div>Anzahl Ausgaben<b>${st.anzAus}</b></div><div>Anzahl Einnahmen<b>${st.anzEin}</b></div></div></div></div>
+    <div class="raster r-unten" style="margin-top:1.2em">
+        <div class="panel liste"><div class="klein">Eingänge <button class="link" data-geh="zahlungen">Alle anzeigen</button></div>${ein.map(zeileHtml).join('') || '<div class="leer">Keine Eingänge.</div>'}</div>
+        <div class="panel liste"><div class="klein">Letzte Zahlungen <button class="link" data-geh="zahlungen">Alle anzeigen</button></div>${aus.map(zeileHtml).join('') || '<div class="leer">Keine Zahlungen.</div>'}</div>
+        <div style="display:grid;gap:1.2em">
+            ${d.offene ? `<div class="panel kachel" data-geh="offen"><div class="klein">Offene Zahlungen</div><div class="gross titel">${geld(d.offene.summe)}</div><small class="${d.offene.ueberfaellig ? 'rot' : ''}">${d.offene.ueberfaellig ? `${d.offene.ueberfaellig} überfällig` : 'Nichts überfällig'}</small></div>` : ''}
+            ${d.kredite ? `<div class="panel kachel" data-geh="finanzen"><div class="klein">Finanzierungen</div><div class="gross titel">${geld(d.kredite.rest)}</div><small style="color:var(--text2)">${d.kredite.anzahl} laufend · Restschuld</small></div>` : ''}</div></div>`;
+}
+function uebersichtBinden() { $('#seite').querySelectorAll('[data-geh]').forEach((b) => b.addEventListener('click', () => { S.seite = b.dataset.geh; zeichneBanking(); })); }
+
+function zahlungen() {
+    const l = S.daten.buchungen;
+    const zahl = {}; l.forEach((b) => { zahl[b.kat] = (zahl[b.kat] || 0) + 1; });
+    const kats = ['Alle', ...Object.keys(zahl).sort((a, b) => zahl[b] - zahl[a])];
+    const q = S.suche.toLowerCase();
+    const sicht = l.filter((b) => (S.filter === 'Alle' || b.kat === S.filter) && (!q || `${b.titel} ${b.zweck || ''} ${b.gegen || ''}`.toLowerCase().includes(q)));
+    return `<div class="filter">${kats.map((k) => `<button class="${S.filter === k ? 'an' : ''}" data-f="${esc(k)}">${esc(k)}<span>${k === 'Alle' ? l.length : zahl[k]}</span></button>`).join('')}</div>
+        <div class="suche">${ICON.suche}<input id="suche" placeholder="Suchen" value="${esc(S.suche)}"></div>
+        <table class="tabelle"><thead><tr><th></th><th>BUCHUNG</th><th>KATEGORIE</th><th>DATUM</th><th>BETRAG</th></tr></thead><tbody>
+        ${sicht.map((b) => `<tr><td style="width:3.4em"><span class="ico ${b.betrag > 0 ? 'gruen' : ''}">${katIcon(b.kat)}</span></td><td><b>${esc(b.titel)}</b>${b.zweck ? `<small>${esc(b.zweck)}</small>` : ''}</td>
+            <td>${esc(b.kat)}</td><td>${datum(b.t)}</td><td class="${b.betrag > 0 ? 'plus' : ''}">${geld(b.betrag, true)}</td></tr>`).join('') || '<tr><td colspan="5" class="leer" style="text-align:center">Keine Buchungen.</td></tr>'}
+        </tbody></table>`;
+}
+function zahlungenBinden() {
+    $('#seite').querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { S.filter = b.dataset.f; zeichneBanking(); }));
+    const i = $('#suche'); i.addEventListener('input', () => { S.suche = i.value; const p = i.selectionStart; zeichneBanking(); const n = $('#suche'); n.focus(); n.setSelectionRange(p, p); });
+}
+
+function ueberweisen() {
+    const d = S.daten; const u = S.ueb; const k = d.konto;
+    const betrag = Math.floor(Number(u.betrag) || 0);
+    const bereit = d.rechte.ueberweisen && u.empf && !u.empf.gefroren && betrag > 0 && betrag <= k.saldo;
+    const status = !d.rechte.ueberweisen ? (k.gefroren ? 'Konto eingefroren' : 'Hier nicht möglich') : !u.empf ? 'Kontonummer eingeben' : u.empf.gefroren ? 'Empfängerkonto eingefroren' : betrag < 1 ? 'Betrag eingeben' : betrag > k.saldo ? 'Nicht genug Guthaben' : 'Alles bereit';
+    return `<div class="raster r-ueb"><div class="panel">
+        <div class="feld"><label class="klein">Von Konto</label><div class="vonkonto"><div class="logo">FLEECA</div><div><b>${k.typ === 'firma' ? esc(k.name) : 'Privatkonto'} · Fleeca</b><small class="mono">${esc(k.nr)}</small></div>
+            <div class="rechts"><small>Verfügbares Guthaben</small><b class="titel" style="font-size:1.5em">${geld(k.saldo)}</b></div></div></div>
+        <div class="feld"><label class="klein">An Konto</label><input class="eingabe mono" id="u-nr" placeholder="0000 0000 0000" value="${esc(u.nr)}" maxlength="14">
+            <div class="empfaenger">${u.empf ? `<span class="initialen">${esc((u.empf.name || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span><b>${esc(u.empf.name)}</b><span class="chip gruen">Fleeca Bank</span>${u.empf.gefroren ? '<span class="chip gelb">eingefroren</span>' : ''}`
+                : u.nr.replace(/\D/g, '').length === 12 ? '<span style="color:var(--rot)">Konto nicht gefunden</span>' : ''}</div>
+            ${(d.zuletzt || []).length ? `<div class="zuletzt">Zuletzt ${d.zuletzt.map((z) => `<button data-nr="${esc(z.nr)}">${esc(z.name || z.nr)}</button>`).join('')}</div>` : ''}</div>
+        <div class="feld"><label class="klein">Betrag</label><div class="betragfeld"><span>$</span><input class="eingabe" id="u-betrag" inputmode="numeric" value="${esc(u.betrag)}" placeholder="0"></div>
+            <div class="schnell">${d.schnell.map((v) => `<button data-b="${v}">${geld(v)}</button>`).join('')}</div></div>
+        <div class="feld"><label class="klein">Verwendungszweck <span id="u-zahl">${u.zweck.length} / 120</span></label><textarea class="eingabe" id="u-zweck" maxlength="120">${esc(u.zweck)}</textarea></div></div>
+    <div class="panel beleg"><div class="klein">Beleg</div><div class="paare"><div>Empfänger<b>${esc(u.empf ? u.empf.name : '–')}</b></div><div>Bank<b>Fleeca Bank</b></div>
+        <div>Konto<b class="mono">${esc(u.nr || '–')}</b></div><div>Betrag<b class="plus">${geld(betrag)}</b></div></div>
+        <div class="danach"><span>Kontostand danach</span><b class="titel">${geld(k.saldo - betrag)}</b></div>
+        <button class="knopf gruen" id="u-los" ${bereit ? '' : 'disabled'}>${ICON.pruefen} ${u.pruefen ? 'Jetzt verbindlich überweisen' : 'Überweisung prüfen'}</button>
+        <div class="meldung ${u.fehler || !bereit ? 'fehler' : ''}">${esc(u.msg || status)}</div></div></div>`;
+}
+let empfTimer = 0;
+function ueberweisenBinden() {
+    const u = S.ueb;
+    const nr = $('#u-nr');
+    nr.addEventListener('input', () => {
+        u.nr = nrFormat(nr.value); u.empf = null; u.pruefen = false; u.msg = '';
+        clearTimeout(empfTimer);
+        const roh = u.nr.replace(/\D/g, '');
+        if (roh.length === 12) empfTimer = setTimeout(async () => { const [e] = await srv('empfaenger', roh); u.empf = e || null; neuZeichnen('#u-nr'); }, 250);
+        neuZeichnen('#u-nr');
+    });
+    $('#u-betrag').addEventListener('input', (e) => { u.betrag = e.target.value.replace(/\D/g, '').slice(0, 9); u.pruefen = false; u.msg = ''; neuZeichnen('#u-betrag'); });
+    $('#u-zweck').addEventListener('input', (e) => { u.zweck = e.target.value.slice(0, 120); $('#u-zahl').textContent = `${u.zweck.length} / 120`; });
+    $('#seite').querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', () => { u.betrag = b.dataset.b; u.pruefen = false; zeichneBanking(); }));
+    $('#seite').querySelectorAll('[data-nr]').forEach((b) => b.addEventListener('click', async () => { u.nr = b.dataset.nr; const [e] = await srv('empfaenger', u.nr.replace(/\D/g, '')); u.empf = e || null; zeichneBanking(); }));
+    $('#u-los').addEventListener('click', async () => {
+        if (!u.pruefen) { u.pruefen = true; u.msg = 'Bitte Angaben prüfen und bestätigen.'; return zeichneBanking(); }
+        const [ok, msg] = await srv('ueberweisen', u.nr.replace(/\D/g, ''), Number(u.betrag), u.zweck);
+        if (ok) { S.ueb = { nr: '', empf: null, betrag: '', zweck: '', pruefen: false, msg: '' }; toast(msg); return bankingLaden(); }
+        u.pruefen = false; u.msg = msg || 'Fehlgeschlagen.'; u.fehler = true; zeichneBanking(); u.fehler = false;
     });
 }
-function bestaetigungZu(ja) {
-    $('confirm').classList.add('hidden');
-    if (bestaetigung) { const r = bestaetigung; bestaetigung = null; r(ja); }
+function neuZeichnen(fokus) {
+    const el = $(fokus); const p = el ? el.selectionStart : 0;
+    zeichneBanking();
+    const n = $(fokus); if (n) { n.focus(); const pos = Math.min(p + (fokus === '#u-nr' && n.value.length > p && n.value[p - 1] === ' ' ? 1 : 0), n.value.length); n.setSelectionRange(pos, pos); }
 }
 
-function current() {
-    return state.accounts.find((a) => a.id === state.selected) || state.accounts[0];
+function offenSeite() {
+    const o = S.daten.offene;
+    return `<div class="panel liste"><div class="klein">Offene Rechnungen · ${geld(o.summe)}</div>
+        ${o.liste.map((r) => `<div class="zeile"><span class="ico">${KAT.Rechnung}</span><div><b>${esc(r.von)} – ${esc(r.grund)}</b><small>${datum(r.t)} · Rechnung #${r.id}${r.alt >= 7 ? ' · <span style="color:var(--rot)">überfällig</span>' : ''}</small></div>
+            <span class="betrag">${geld(r.betrag)}</span><button class="knopf gruen" data-r="${r.id}" ${S.daten.konto.gefroren ? 'disabled' : ''}>Bezahlen</button></div>`).join('') || '<div class="leer">Keine offenen Rechnungen.</div>'}</div>`;
+}
+function offenBinden() {
+    $('#seite').querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', async () => {
+        const [ok, msg] = await srv('rechnungZahlen', Number(b.dataset.r));
+        toast(msg || (ok ? 'Bezahlt.' : 'Nicht möglich.'), !ok); if (ok) bankingLaden();
+    }));
 }
 
-function personal() {
-    return state.accounts[0];
+const KSTATUS = { aktiv: 'läuft', pruefung: 'in Prüfung', inkasso: 'Inkasso', getilgt: 'getilgt', abgelehnt: 'abgelehnt', storniert: 'storniert', ausgefallen: 'ausgefallen' };
+function finanzen() {
+    const kr = S.daten.kredite; const r = S.daten.rechte; const kd = S.kredit;
+    return `<div class="panel"><div class="klein">Kredite · Restschuld ${geld(kr.rest)}</div>
+        ${kr.liste.map((x) => `<div class="kredit"><div><b>${esc(x.zweck || 'Privatkredit')}</b><small>#${x.id} · seit ${datum(x.erstellt)}</small></div>
+            <div><small>Betrag</small>${geld(x.betrag)}</div><div><small>Rate / Woche</small>${geld(x.rate)}</div><div><small>Rest</small>${geld(x.rest)}</div>
+            <div><small>Status</small><span class="chip ${x.status === 'aktiv' ? 'gruen' : x.status === 'inkasso' ? 'rot' : ''}">${esc(KSTATUS[x.status] || x.status)}</span>${x.faellig && x.status === 'aktiv' ? `<small>nächste Rate ${datum(x.faellig)}</small>` : ''}</div>
+            <div>${r.kredit && x.status === 'aktiv' ? `<button class="knopf" data-tilgen="${x.id}">Rest tilgen</button>` : ''}</div></div>`).join('') || '<div class="leer">Keine Kredite.</div>'}</div>
+    <div class="panel" style="margin-top:1.2em"><div class="klein">Kredit beantragen</div>
+        ${!r.kredit ? '<div class="leer">Kredite beantragst du persönlich am Bankschalter.</div>'
+        : !kd ? '<div class="leer">Lade Bedingungen …</div>'
+        : !kd.ok ? `<div class="leer">${esc(kd.meldung || 'Nicht verfügbar.')}</div>`
+        : kd.rahmen <= 0 ? `<div class="leer">${esc(kd.grund || 'Derzeit kein Kreditrahmen.')}</div>`
+        : `<p style="color:var(--text2);margin-bottom:1em">Dein Rahmen: <b style="color:var(--text)">${geld(kd.rahmen)}</b>${kd.bedingungen ? ` · Zins ${(kd.bedingungen.zinsProWoche * 100).toLocaleString('de-DE', { maximumFractionDigits: 2 })} % pro Woche · Laufzeit ${kd.bedingungen.laufzeit[0]}–${kd.bedingungen.laufzeit[1]} Wochen · ab ${geld(kd.bedingungen.minBetrag)}` : ''}</p>
+           <div class="formular"><div><label class="klein">Betrag</label><input class="eingabe" id="k-betrag" inputmode="numeric" placeholder="5000"></div>
+            <div><label class="klein">Wochen</label><input class="eingabe" id="k-wochen" inputmode="numeric" placeholder="8"></div>
+            <div><label class="klein">Zweck</label><input class="eingabe" id="k-zweck" maxlength="120"></div><button class="knopf gruen" id="k-los">Beantragen</button></div>`}</div>`;
 }
-
-// Kontostand hochzählen
-function animateBalance(target) {
-    const from = state.shown, start = performance.now(), dur = 600;
-    state.shown = target;
-    const step = (now) => {
-        const p = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - p, 3);
-        $('balance').textContent = money(from + (target - from) * eased);
-        if (p < 1 && state.shown === target) requestAnimationFrame(step);
+async function finanzenBinden() {
+    const r = S.daten.rechte;
+    $('#seite').querySelectorAll('[data-tilgen]').forEach((b) => b.addEventListener('click', async () => {
+        if (!(await bestaetigen('Kredit tilgen?', 'Die Restschuld wird sofort vom Privatkonto abgebucht.', 'Tilgen'))) return;
+        const res = await post('kredit', { aktion: 'tilgen', id: Number(b.dataset.tilgen) });
+        toast(res && res.meldung || 'Fertig.', !(res && res.ok)); bankingLaden();
+    }));
+    const los = $('#k-los');
+    if (los) los.onclick = async () => {
+        const res = await post('kredit', { aktion: 'beantragen', betrag: Number($('#k-betrag').value), wochen: Number($('#k-wochen').value), zweck: $('#k-zweck').value });
+        toast(res && res.meldung || 'Fertig.', !(res && res.ok)); S.kredit = null; bankingLaden();
     };
-    requestAnimationFrame(step);
+    if (r.kredit && !S.kredit) { S.kredit = (await post('kredit', { aktion: 'daten' })) || { ok: false }; if (S.seite === 'finanzen') zeichneBanking(); }
 }
 
-function renderAccounts() {
-    const box = $('accounts');
-    box.replaceChildren();
-    state.accounts.forEach((acc, i) => {
-        const b = el('button', 'acc' + (acc.id === state.selected ? ' active' : ''));
-        b.setAttribute('aria-pressed', String(acc.id === state.selected));
-        b.append(el('div', 't', i === 0 ? 'Privatkonto' : (acc.type || 'Firmenkonto')));
-        b.append(el('div', 'n', acc.name || acc.id));
-        b.append(el('div', 'a', money(acc.amount)));
-        if (acc.frozen) b.append(el('span', 'tag bad lock', 'Gesperrt'));
-        b.addEventListener('click', () => select(acc.id));
-        box.append(b);
-    });
-    $('cash').textContent = money(personal() ? personal().cash : 0);
+function bonitaet() {
+    const b = S.daten.bonitaet; const anteil = b.punkte / 1000;
+    const farbe = b.punkte >= 650 ? '#2fbf6b' : b.punkte >= 500 ? '#f5b941' : '#ff5b5b';
+    const bogen = (a) => { const w = Math.PI * (1 - a); return `${100 + 80 * Math.cos(w)},${100 - 80 * Math.sin(w)}`; };
+    return `<div class="raster r-mitte"><div class="panel"><div class="klein">Deine Bonität</div>
+        <div class="skala"><svg viewBox="0 0 200 110"><path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="#24262b" stroke-width="16" stroke-linecap="round"/>
+            <path d="M20,100 A80,80 0 0 1 ${bogen(anteil)}" fill="none" stroke="${farbe}" stroke-width="16" stroke-linecap="round"/></svg>
+            <div class="wert"><b class="titel">${b.punkte}</b><span style="color:${farbe};font-weight:700">${esc(b.stufe)}</span></div></div>
+        <p style="color:var(--text2);text-align:center">von 1000 Punkten. Grundlage für Kreditrahmen und Konditionen.</p></div>
+        <div class="panel"><div class="klein">Faktoren</div>${b.faktoren.map((f) => `<div class="faktor"><span>${esc(f.label)}</span><b class="${f.wert >= 0 ? 'plus' : ''}" style="${f.wert < 0 ? 'color:var(--rot)' : ''}">${f.wert >= 0 ? '+' : '−'}${Math.abs(f.wert)}</b></div>`).join('')}</div></div>`;
 }
 
-function txRow(tx, i) {
-    const incoming = tx.trans_type === 'deposit';
-    const row = el('div', 'tx ' + (incoming ? 'in' : 'out'));
-    const ic = el('div', 'ic');
-    ic.setAttribute('aria-hidden', 'true');
-    row.append(ic);
-    const mid = el('div');
-    mid.append(el('div', 'ti', tx.title || (incoming ? 'Gutschrift' : 'Belastung')));
-    const who = incoming ? tx.issuer : tx.receiver;
-    mid.append(el('div', 'me', [tx.message, who].filter(Boolean).join(' · ')));
-    row.append(mid);
-    const right = el('div', 'am', (incoming ? '+ ' : '− ') + money(tx.amount));
-    const d = tx.time ? new Date(tx.time * 1000) : null;
-    right.append(el('div', 'da', d ? d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''));
-    row.append(right);
-    return row;
+function konten() {
+    const d = S.daten;
+    return `<div class="panel">${d.konten.map((k) => `<div class="konto-zeile"><div><b style="font-size:1.2em">${esc(k.typ === 'firma' ? k.name : 'Privatkonto')}</b> ${k.aktiv ? '<span class="chip gruen">geöffnet</span>' : ''} ${k.gefroren ? `<span class="chip gelb">eingefroren${k.gefroren_von === 'mdt' ? ' (MDT)' : ''}</span>` : ''}
+            <div class="mono" style="color:var(--text2);margin-top:0.3em">${esc(k.nr)} · ${geld(k.saldo)}</div>
+            <div class="karten">${k.karten.map((c) => `<div class="minikarte ${c.status === 'gesperrt' ? 'gesperrt' : ''}"><i></i><div><b class="mono">···· ${esc(c.nummer.slice(-4))}</b><small style="display:block;color:var(--text3)">${esc(c.inhaber)} · ${c.status === 'gesperrt' ? `gesperrt${c.grund ? ` (${esc(c.grund)})` : ''}` : `bis ${esc(c.gueltig)}`}</small></div>
+                ${c.status === 'aktiv' ? `<button class="knopf rot" data-sperren="${c.id}">Sperren</button>` : ''}</div>`).join('') || '<span style="color:var(--text3)">Keine Karten.</span>'}</div></div>
+            <div style="display:flex;gap:0.5em;align-items:flex-start">${!k.aktiv && S.daten.quelle === 'app' ? `<button class="knopf" data-oeffnen="${esc(k.nr)}">Öffnen</button>` : ''}
+                ${k.typ === 'firma' ? `<button class="knopf ${k.gefroren ? 'gruen' : 'rot'}" data-frieren="${esc(k.nr)}" data-an="${k.gefroren ? '' : '1'}" ${k.gefroren && k.gefroren_von === 'mdt' ? 'disabled' : ''}>${k.gefroren ? 'Freigeben' : 'Einfrieren'}</button>` : ''}</div></div>`).join('')}</div>`;
+}
+function kontenBinden() {
+    const s = $('#seite');
+    s.querySelectorAll('[data-sperren]').forEach((b) => b.addEventListener('click', async () => {
+        if (!(await bestaetigen('Karte sperren?', 'Die Karte funktioniert danach nirgends mehr. Eine neue Karte gibt es am Schalter.', 'Sperren'))) return;
+        const [ok, msg] = await srv('karteSperren', Number(b.dataset.sperren)); toast(msg || 'Fertig.', !ok); bankingLaden();
+    }));
+    s.querySelectorAll('[data-oeffnen]').forEach((b) => b.addEventListener('click', async () => {
+        const [ok, msg] = await srv('kontoWechseln', b.dataset.oeffnen); if (!ok) return toast(msg || 'Nicht möglich.', true); S.seite = 'uebersicht'; bankingLaden();
+    }));
+    s.querySelectorAll('[data-frieren]').forEach((b) => b.addEventListener('click', async () => {
+        const an = b.dataset.an === '1';
+        if (an && !(await bestaetigen('Konto einfrieren?', 'Alle Ein- und Ausgänge werden gesperrt, bis ihr es wieder freigebt.', 'Einfrieren'))) return;
+        const [ok, msg] = await srv('orgEinfrieren', b.dataset.frieren, an); toast(msg || 'Fertig.', !ok); bankingLaden();
+    }));
 }
 
-function renderTx(target, list, limit) {
-    target.replaceChildren();
-    const items = (list || []).slice(0, limit);
-    if (!items.length) {
-        target.append(el('div', 'empty', 'Keine Buchungen vorhanden.'));
-        return;
-    }
-    items.forEach((tx, i) => target.append(txRow(tx, i)));
+// ------------------------------------------------------------------ Geldautomat
+async function atmZeigen() { zeige('#atm'); await bankingLaden(); }
+function atmZeichnen(meldung, fehler) {
+    const d = S.daten; const k = d.konto;
+    $('#atm').innerHTML = `<div class="automat"><div class="bildschirm">
+        <div class="oben"><div style="display:flex;gap:0.8em;align-items:center"><div class="logo">FLEECA</div><div><b class="titel" style="font-size:1.6em">Geldautomat</b><div class="mono" style="color:var(--text2)">Konto ${esc(k.nr)}</div></div></div>
+            <div class="saldo" style="text-align:right"><div class="klein">Verfügbar</div><b class="titel">${geld(k.saldo)}</b></div></div>
+        ${k.gefroren ? `<div class="banner">${ICON.schloss}<b>Eingefroren</b> Auszahlung nicht möglich.</div>` : ''}
+        <div class="klein">Auszahlung · Tageslimit noch ${geld(d.limit ? d.limit.rest : 0)}</div>
+        <div class="betraege">${d.betraege.map((v) => `<button data-ab="${v}" ${d.rechte.bargeld ? '' : 'disabled'}>${geld(v)}</button>`).join('')}</div>
+        <div class="reihe"><input class="eingabe" id="a-betrag" inputmode="numeric" placeholder="Anderer Betrag"><button class="knopf gruen" data-art="abheben">Abheben</button><button class="knopf" data-art="einzahlen">Einzahlen</button></div>
+        <div class="auszug"><div class="klein" style="margin-bottom:0.4em">Letzte Buchungen</div>${d.buchungen.map((b) => `<div><span>${datum(b.t, false)} ${esc(b.titel.slice(0, 34))}</span><span>${geld(b.betrag, true)}</span></div>`).join('') || '<div>—</div>'}</div>
+        <div style="margin-top:auto;padding-top:1em;min-height:1.6em;font-weight:600;color:${fehler ? 'var(--rot)' : 'var(--gruen)'}">${esc(meldung || '')}</div></div>
+        <div class="fussleiste"><span style="color:var(--text3)">Fleeca · Karte ···· ${esc(d.karte ? d.karte.nummer.slice(-4) : '')}</span><button class="knopf" data-zu>Karte entnehmen</button></div><div class="schlitz"></div></div>`;
+    const a = $('#atm');
+    a.querySelectorAll('[data-ab]').forEach((b) => b.addEventListener('click', () => atmBuchen('abheben', Number(b.dataset.ab))));
+    a.querySelectorAll('[data-art]').forEach((b) => b.addEventListener('click', () => atmBuchen(b.dataset.art, Number($('#a-betrag').value))));
+    a.querySelector('[data-zu]').onclick = schliessen;
+}
+async function atmBuchen(art, betrag) {
+    if (!(betrag > 0)) return atmZeichnen('Bitte einen Betrag eingeben.', true);
+    const [ok, msg] = await srv('bargeld', art, betrag);
+    if (!ok) return atmZeichnen(msg || 'Nicht möglich.', true);
+    await bankingLaden();
+    atmZeichnen(art === 'abheben' ? `${geld(betrag)} ausgezahlt – bitte Geld entnehmen.` : `${geld(betrag)} eingezahlt.`);
 }
 
-function renderHistory() {
-    const acc = current();
-    const q = $('in-search').value.trim().toLowerCase();
-    let list = (acc && acc.transactions) || [];
-    if (q) {
-        list = list.filter((t) => [t.title, t.message, t.issuer, t.receiver, String(t.amount)]
-            .some((v) => v && String(v).toLowerCase().includes(q)));
-    }
-    renderTx($('tx-full'), list, 200);
+// ------------------------------------------------------------------ PIN-Brief
+function brief(b) {
+    zeige('#brief');
+    $('#brief').innerHTML = `<div class="zettel"><h1>Fleeca Bank</h1><p><span>Inhaber:</span> ${esc(b.inhaber || '')}</p><p><span>Konto:</span> ${esc(b.konto || '')}</p><p><span>PIN:</span> ${esc(b.pin || '')}</p>
+        <p class="wichtig">Karte liegt bei. PIN bitte am Bankschalter ändern!</p><div class="zu">Esc oder Klick: weglegen</div></div>`;
+    $('#brief').onclick = schliessen;
 }
 
-// Eigene Konten als Empfänger (Privat und Firma): Klick setzt die Kontonummer
-function renderOwnAccounts() {
-    const box = $('own-accounts');
-    box.replaceChildren();
-    const acc = current();
-    state.accounts.filter((a) => a !== acc).forEach((a) => {
-        const b = el('button', $('in-recipient').value === a.id ? 'sel' : '', a === personal() ? 'Privatkonto' : (a.name || a.id));
-        b.type = 'button';
-        b.title = a.id;
-        b.addEventListener('click', () => { $('in-recipient').value = a.id; renderOwnAccounts(); });
-        box.append(b);
-    });
-    box.classList.toggle('hidden', !box.children.length);
-}
-
-function renderAccount() {
-    const acc = current();
-    if (!acc) return;
-    const isPersonal = acc === personal();
-    $('acc-type').textContent = isPersonal ? 'Privatkonto' : (acc.type || 'Firmenkonto');
-    $('acc-name').textContent = acc.name || acc.id;
-    $('acc-id').textContent = isPersonal ? 'Bürger-ID ' + acc.id : 'Konto ' + acc.id;
-    $('frozen').classList.toggle('hidden', !acc.frozen);
-    animateBalance(Number(acc.amount) || 0);
-    renderTx($('tx-recent'), acc.transactions, 8);
-    if (state.tab === 'history') renderHistory();
-    $('btn-submit').disabled = !!acc.frozen;
-    renderOwnAccounts();
-}
-
-function select(id) {
-    state.selected = id;
-    renderAccounts();
-    renderAccount();
-}
-
-function moveInk() {
-    const active = document.querySelector('.tab.active');
-    if (!active) return;
-    $('tab-ink').style.left = active.offsetLeft + 'px';
-    $('tab-ink').style.width = active.offsetWidth + 'px';
-}
-
-function setTab(tab) {
-    if (state.atm && (tab === 'transfer' || tab === 'kredit')) tab = 'deposit';
-    state.tab = tab;
-    document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-    moveInk();
-    const kredit = tab === 'kredit';
-    $('kredit-view').classList.toggle('hidden', !kredit);
-    if (kredit) {
-        $('form').classList.add('hidden');
-        $('recent').classList.add('hidden');
-        $('history-full').classList.add('hidden');
-        document.querySelector('.content').classList.add('wide');
-        kreditLaden();
-        return;
-    }
-    const history = tab === 'history';
-    $('form').classList.toggle('hidden', history);
-    $('recent').classList.toggle('hidden', history);
-    $('history-full').classList.toggle('hidden', !history);
-    document.querySelector('.content').classList.toggle('wide', history);
-    if (history) {
-        $('in-search').value = '';
-        renderHistory();
-        return;
-    }
-    $('btn-submit').textContent = TEXT[tab].button;
-    $('form-hint').textContent = TEXT[tab].hint;
-    $('field-recipient').classList.toggle('hidden', tab !== 'transfer');
-    renderOwnAccounts();
-    $('in-amount').value = '';
-    $('in-amount').focus();
-}
-
-function maxFor(tab) {
-    const acc = current();
-    if (tab === 'deposit') return personal() ? personal().cash || 0 : 0;
-    return acc ? acc.amount || 0 : 0;
-}
-
-async function submit(e) {
-    e.preventDefault();
-    if (state.busy) return;
-    const acc = current();
-    const amount = parseInt($('in-amount').value.replace(/\D/g, ''), 10) || 0;
-    if (amount < 1) return toast('Bitte einen Betrag eingeben.', 'bad');
-    if (amount > maxFor(state.tab)) {
-        return toast(state.tab === 'deposit' ? 'So viel Bargeld hast du nicht dabei.' : 'Der Kontostand reicht nicht aus.', 'bad');
-    }
-    let recipient = $('in-recipient').value.trim();
-    // Kontoname eines eigenen Kontos (z. B. "Mechaniker") in die Kontonummer übersetzen
-    const named = state.accounts.find((a) => a.name && a.name.toLowerCase() === recipient.toLowerCase());
-    if (named) recipient = named.id;
-    if (state.tab === 'transfer' && recipient === acc.id) return toast('Das ist dasselbe Konto.', 'bad');
-    if (state.tab === 'transfer' && !recipient) return toast('Bitte einen Empfänger angeben.', 'bad');
-    if (state.tab === 'transfer') {
-        const own = state.accounts.find((a) => a.id === recipient);
-        const an = own ? (own === personal() ? 'Dein Privatkonto' : `Firmenkonto ${own.name || own.id}`) : `Bürger-ID ${recipient.toUpperCase()}`;
-        const rows = [['An', an], ['Von', acc === personal() ? 'Privatkonto' : (acc.name || acc.id)]];
-        const zweck = $('in-comment').value.trim();
-        if (zweck) rows.push(['Verwendungszweck', zweck]);
-        if (!(await bestaetigen(amount, rows))) return;
-    }
-
-    state.busy = true;
-    $('btn-submit').classList.add('busy');
-    const res = await post('action', {
-        type: state.tab,
-        fromAccount: acc.id,
-        amount,
-        comment: $('in-comment').value.trim(),
-        stateid: recipient,
-    });
-    state.busy = false;
-    $('btn-submit').classList.remove('busy');
-
-    if (!res) return toast('Die Bank antwortet gerade nicht. Versuch es gleich noch einmal.', 'bad');
-    if (!res.ok) {
-        // Ohne eigene Meldung schickt Renewed-Banking den Grund als 'notify'
-        if (res.message) toast(res.message, 'bad');
-        return;
-    }
-    state.accounts = res.accounts || state.accounts;
-    const done = { deposit: 'eingezahlt', withdraw: 'abgehoben', transfer: 'überwiesen' }[state.tab];
-    toast(`${money(amount)} ${done}.`, 'good');
-    $('in-amount').value = '';
-    $('in-comment').value = '';
-    $('in-recipient').value = '';
-    renderAccounts();
-    renderAccount();
-}
-
-// ---------------------------------------------------------------- Privatkredit (Staatsbank, ds_firmen)
-const kr = { daten: null };
-const KR_STATUS = { pruefung: 'in Prüfung', aktiv: 'läuft', inkasso: 'Inkasso', getilgt: 'getilgt', abgelehnt: 'abgelehnt', abgeschrieben: 'ausgefallen' };
-
-function krBetrag() { return parseInt($('kr-betrag').value.replace(/\D/g, ''), 10) || 0; }
-
-function krRechnung() {
-    const b = kr.daten && kr.daten.bedingungen;
-    if (!b) return;
-    const betrag = krBetrag(), wochen = Number($('kr-wochen').value) || b.laufzeit[0];
-    const zins = Math.floor(betrag * b.zinsProWoche * wochen + 0.5);
-    const rows = [['Zinsen', money(zins)], ['Zurück gesamt', money(betrag + zins)], ['Wochenrate', money(Math.ceil((betrag + zins) / wochen))]];
-    $('kr-rechnung').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
-}
-
-async function kreditLaden() {
-    const res = await post('kredit', { aktion: 'daten' });
-    if (!res || !res.ok) {
-        kr.daten = null;
-        $('kr-hint').textContent = (res && res.meldung) || 'Kredite sind gerade nicht verfügbar.';
-        $('kr-form').classList.add('hidden');
-        $('kr-liste').replaceChildren();
-        return;
-    }
-    kr.daten = res;
-    const b = res.bedingungen;
-    $('kr-form').classList.toggle('hidden', !(res.rahmen > 0));
-    $('kr-hint').textContent = res.rahmen > 0
-        ? `Die Staatsbank leiht dir bis ${money(res.rahmen)}. Zins ${String(b.zinsProWoche * 100).replace('.', ',')} % je Woche Laufzeit, die Rate wird wöchentlich vom Privatkonto eingezogen. Bei Verzug: Mahnung mit Verzugszins, ab Stufe ${b.inkassoAb} Pfändung des Kontos. Über ${money(b.freigabeAb)} prüft die Bank persönlich.`
-        : (res.grund || 'Zurzeit kein Kredit möglich.');
-    const sel = $('kr-wochen');
-    if (!sel.children.length) {
-        for (let w = b.laufzeit[0]; w <= b.laufzeit[1]; w++) { const o = el('option', null, `${w} Wochen`); o.value = String(w); sel.append(o); }
-        sel.value = String(Math.min(b.laufzeit[1], 6));
-    }
-    krRechnung();
-    const box = $('kr-liste');
-    box.replaceChildren();
-    if (!res.kredite || !res.kredite.length) box.append(el('div', 'empty', 'Noch keine Kredite.'));
-    (res.kredite || []).forEach((k) => {
-        const row = el('div', 'tx out');
-        const ic = el('div', 'ic');
-        ic.setAttribute('aria-hidden', 'true');
-        row.append(ic);
-        const mid = el('div');
-        mid.append(el('div', 'ti', `Kredit #${k.id} · ${money(k.betrag)} · ${KR_STATUS[k.status] || k.status}`));
-        const laeuft = k.status === 'aktiv' || k.status === 'inkasso';
-        mid.append(el('div', 'me', laeuft ? `Rate ${money(k.rate)} · nächste am ${new Date(k.faellig * 1000).toLocaleDateString('de-DE')}${k.mahnstufe ? ` · Mahnstufe ${k.mahnstufe}` : ''}` : `${k.wochen} Wochen${k.zweck ? ' · ' + k.zweck : ''}`));
-        row.append(mid);
-        const right = el('div', 'am', laeuft ? `Rest ${money(k.rest)}` : '');
-        if (laeuft) {
-            const b2 = el('button', 'ghost', 'Komplett tilgen');
-            b2.type = 'button';
-            b2.addEventListener('click', async () => {
-                if (!(await bestaetigen(k.rest, [['Kredit', `#${k.id}`], ['Von', 'Privatkonto']], 'Kredit tilgen', `${money(k.rest)} tilgen`))) return;
-                const r = await post('kredit', { aktion: 'tilgen', id: k.id });
-                toast((r && r.meldung) || 'Nicht möglich.', r && r.ok ? 'good' : 'bad');
-                kreditLaden();
-            });
-            right.append(b2);
-        }
-        row.append(right);
-        box.append(row);
-    });
-}
-
-$('kr-betrag').addEventListener('input', (e) => {
-    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
-    e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';
-    krRechnung();
-});
-$('kr-wochen').addEventListener('change', krRechnung);
-$('kr-beantragen').addEventListener('click', async () => {
-    if (!kr.daten || state.busy) return;
-    const betrag = krBetrag(), wochen = Number($('kr-wochen').value);
-    if (betrag < kr.daten.bedingungen.minBetrag) return toast(`Mindestens ${money(kr.daten.bedingungen.minBetrag)}.`, 'bad');
-    if (betrag > kr.daten.rahmen) return toast(`Höchstens ${money(kr.daten.rahmen)}.`, 'bad');
-    const zins = Math.floor(betrag * kr.daten.bedingungen.zinsProWoche * wochen + 0.5);
-    if (!(await bestaetigen(betrag, [['Laufzeit', `${wochen} Wochen`], ['Wochenrate', money(Math.ceil((betrag + zins) / wochen))], ['Zurück gesamt', money(betrag + zins)]],
-        'Kredit beantragen', 'Verbindlich beantragen'))) return;
-    state.busy = true;
-    const r = await post('kredit', { aktion: 'beantragen', betrag, wochen, zweck: $('kr-zweck').value.trim() });
-    state.busy = false;
-    toast((r && r.meldung) || 'Die Bank antwortet gerade nicht.', r && r.ok ? 'good' : 'bad');
-    if (r && r.ok) { $('kr-betrag').value = ''; $('kr-zweck').value = ''; }
-    kreditLaden();
-});
-
-function open(data) {
-    state.open = true;
-    state.atm = !!data.atm;
-    state.accounts = Array.isArray(data.accounts) ? data.accounts : [];
-    state.selected = state.accounts[0] ? state.accounts[0].id : null;
-    state.shown = 0;
-    // Eingaben vom letzten Besuch nicht stehen lassen (Empfänger nie vorauswählen)
-    $('in-recipient').value = '';
-    $('in-comment').value = '';
-
-    const app = $('app');
-    app.classList.remove('hidden');
-    app.classList.toggle('atm', state.atm);
-    $('brand-eyebrow').textContent = 'Fleeca Bank';
-    $('brand-title').textContent = state.atm ? 'Geldautomat' : 'Bankschalter';
-    $('tab-transfer').classList.toggle('hidden', state.atm);
-    $('tab-kredit').classList.toggle('hidden', state.atm);
-    $('btn-manage').classList.toggle('hidden', state.atm);
-    $('panel').classList.remove('out');
-
-    const show = () => {
-        $('card-reader').classList.add('hidden');
-        $('panel').classList.remove('hidden');
-        renderAccounts();
-        renderAccount();
-        setTab('deposit');
-    };
-    if (state.atm) {
-        $('panel').classList.add('hidden');
-        $('card-reader').classList.remove('hidden');
-        setTimeout(() => { if (state.open) show(); }, 1500);
-    } else {
-        show();
-    }
-}
-
-function close(notify) {
-    if (!state.open) return;
-    state.open = false;
-    bestaetigungZu(false);
-    $('panel').classList.add('out');
-    setTimeout(() => {
-        if (!state.open) $('app').classList.add('hidden');
-    }, 250);
-    if (notify) post('close');
-}
-
+// ------------------------------------------------------------------ Nachrichten und Tastatur
 window.addEventListener('message', (e) => {
     const d = e.data || {};
-    if (d.action === 'open') open(d);
-    else if (d.action === 'close') close(false);
-    else if (d.action === 'notify' && d.text) toast(d.text, 'bad');
+    if (d.aktion === 'open') {
+        S = { ...S, atm: d.atm, start: d.start, daten: null, seite: 'uebersicht', filter: 'Alle', suche: '', kredit: null, ueb: { nr: '', empf: null, betrag: '', zweck: '', pruefen: false, msg: '' } };
+        if (d.atm) kartenZeigen('anmelden'); else schalterMenu();
+    } else if (d.aktion === 'brief') brief(d.brief || {});
+    else if (d.aktion === 'close') { clearInterval(S.uhr); zeige(null); }
 });
-
 document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !state.open) return;
-    if (!$('confirm').classList.contains('hidden')) return bestaetigungZu(false);
-    close(true);
+    const auf = (s) => !$(s).classList.contains('aus');
+    if (auf('#karten') && !e.target.matches('input, textarea')) {
+        if (/^\d$/.test(e.key)) pinTaste(e.key);
+        else if (e.key === 'Backspace') pinTaste('⌫');
+        else if (e.key === 'Enter') pinTaste('OK');
+        else if (e.key === 'Escape') S.atm ? schliessen() : schalterMenu();
+        return;
+    }
+    if (e.key !== 'Escape') return;
+    if (document.querySelector('.dialog')) return document.querySelector('.dialog [data-n]').click();
+    if (auf('#schalter') || auf('#atm') || auf('#brief') || auf('#banking')) schliessen();
 });
-
-$('form').addEventListener('submit', submit);
-$('confirm-yes').addEventListener('click', () => bestaetigungZu(true));
-$('confirm-no').addEventListener('click', () => bestaetigungZu(false));
-$('btn-close').addEventListener('click', () => close(true));
-$('btn-manage').addEventListener('click', () => { state.open = false; $('app').classList.add('hidden'); post('manage'); });
-$('in-search').addEventListener('input', renderHistory);
-$('in-amount').addEventListener('input', (e) => {
-    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
-    e.target.value = digits ? Number(digits).toLocaleString('de-DE') : '';
-});
-document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-document.querySelectorAll('#chips button').forEach((b) => b.addEventListener('click', () => {
-    const v = b.dataset.v === 'all' ? Math.floor(maxFor(state.tab)) : Number(b.dataset.v);
-    $('in-amount').value = v > 0 ? v.toLocaleString('de-DE') : '';
-}));
-window.addEventListener('resize', moveInk);

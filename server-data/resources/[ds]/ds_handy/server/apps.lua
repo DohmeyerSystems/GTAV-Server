@@ -306,23 +306,6 @@ end)
 AddEventHandler('playerDropped', function() weckerZuletzt[source] = nil end)
 
 ---------------------------------------------------------------------------
--- Banking (Renewed-Banking; der Client ruft dessen Callbacks nach der Datenprüfung auf)
----------------------------------------------------------------------------
-
--- Empfänger einer Überweisung an eine Handynummer: Bürger-ID und Name des SIM-Inhabers
-lib.callback.register('ds_handy:server:bankEmpfaenger', function(src, nummer)
-    local item = mitApp(src, 'banking')
-    if not item then return false end
-    nummer = type(nummer) == 'string' and nummer:gsub('[^%d+]', '') or ''
-    local iccid = Handy.nachNummer[nummer]
-    local s = iccid and Handy.sims[iccid]
-    if not s then return false, 'Zu dieser Nummer gibt es kein Konto.' end
-    if s.citizenid == Handy.cidOf(src) then return false, 'Das ist deine eigene Nummer.' end
-    if not exports.qbx_core:GetPlayerByCitizenId(s.citizenid) then return false, 'Empfänger ist nicht erreichbar (Überweisung nur an Personen in der Stadt).' end
-    return true, s.citizenid, s.name
-end)
-
----------------------------------------------------------------------------
 -- Rechnungen (ds_billing): offene Rechnungen und Bußgelder des Spielers
 ---------------------------------------------------------------------------
 

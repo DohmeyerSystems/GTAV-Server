@@ -81,24 +81,16 @@ RegisterNUICallback('wetter', function(_, cb)
     })
 end)
 
--- Banking-App: Konten laden und überweisen über Renewed-Banking (vorher Netz/Daten über ds_handy prüfen)
+-- Banking-App (Fleeca): Aufrufe an ds_bank – vorher Netz/Daten über ds_handy prüfen. Anmeldung mit der PIN einer eigenen Karte.
+local BANK_ERLAUBT = { appAnmelden = true, daten = true, empfaenger = true, ueberweisen = true, rechnungZahlen = true,
+    karteSperren = true, kontoWechseln = true, orgEinfrieren = true, abmelden = true }
 RegisterNUICallback('bank', function(d, cb)
+    if type(d) ~= 'table' or not BANK_ERLAUBT[d.name] then return cb({ fehler = 'Ungültig.' }) end
     local ok, fehler = lib.callback.await('ds_handy:server:appDaten', false, 'banking')
-    if not ok then return cb({ ok = false, fehler = fehler }) end
-    if GetResourceState('Renewed-Banking') ~= 'started' then return cb({ ok = false, fehler = 'Bank nicht erreichbar.' }) end
-    if d.art == 'ueberweisen' then
-        local betrag = math.floor(tonumber(d.betrag) or 0)
-        if betrag < 1 then return cb({ ok = false, fehler = 'Bitte einen Betrag eingeben.' }) end
-        local an = type(d.an) == 'string' and d.an:gsub('%s+', '') or ''
-        if an:match('^%w+$') and an:find('%d') then an = an:upper() end -- Bürger-ID groß, Kontonamen (z. B. police) unverändert
-        local konten = lib.callback.await('Renewed-Banking:server:transfer', false, {
-            fromAccount = tostring(d.von or ''), amount = betrag, stateid = an,
-            comment = type(d.zweck) == 'string' and d.zweck:sub(1, 120) or '',
-        })
-        if not konten then return cb({ ok = false, fehler = 'Überweisung nicht möglich (Kontostand, Empfänger oder Konto prüfen).' }) end
-        return cb({ ok = true, konten = konten })
-    end
-    cb({ ok = true, konten = lib.callback.await('renewed-banking:server:initalizeBanking', false) or {} })
+    if not ok then return cb({ fehler = fehler }) end
+    if GetResourceState('ds_bank') ~= 'started' then return cb({ fehler = 'Bank nicht erreichbar.' }) end
+    local args = type(d.args) == 'table' and d.args or {}
+    cb({ r = { lib.callback.await('ds_bank:server:' .. d.name, false, table.unpack(args, 1, 4)) } })
 end)
 
 -- Arbeit-App: Laufbahn und Bewerbungen kommen aus ds_karriere (Datenverbrauch über ds_handy)

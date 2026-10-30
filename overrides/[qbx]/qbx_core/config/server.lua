@@ -141,7 +141,12 @@ return {
         if GetResourceState('ds_firmen') == 'started' and exports.ds_firmen:BetriebsDienst(player.PlayerData.source) then return end
         -- [ds_firmen] Kein Arbeitslosengeld für Inhaber und Mitglieder einer Firma (Einkommen: Firmenlohn bzw. Geschäftsführergehalt im Dienst)
         if player.PlayerData.job.name == 'unemployed' and GetResourceState('ds_firmen') == 'started' and exports.ds_firmen:HatFirma(player.PlayerData.source) then return end
-        player.Functions.AddMoney('bank', payment)
+        -- [ds_bank] eingefrorenes Konto: kein Gehalt; Buchungstext „Gehalt: Job · Rang“ für den Kontoauszug
+        if GetResourceState('ds_bank') == 'started' and exports.ds_bank:Gefroren(player.PlayerData.citizenid) then
+            return Notify(player.PlayerData.source, 'Gehalt einbehalten: dein Bankkonto ist eingefroren.', 'error')
+        end
+        local job = player.PlayerData.job
+        player.Functions.AddMoney('bank', payment, ('Gehalt: %s · %s'):format(job.label or job.name, job.grade and job.grade.name or ''))
         Notify(player.PlayerData.source, locale('info.received_paycheck', payment))
         TriggerEvent('qbx_core:server:onPaycheck', player.PlayerData.source, payment)
     end,

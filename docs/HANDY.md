@@ -112,7 +112,7 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 | App | Inhalt |
 |---|---|
 | Kamera + Fotos | Foto/Selfie über `screencapture`, verkleinert in der eigenen Datenbank gespeichert (kein externer Hoster); Alben; teilen kostet Daten |
-| Banking | Renewed-Banking: Kontostand, Überweisung, Auszüge, Firmenkonto (ersetzt den Weg zum Automaten nicht ganz: kein Bargeld) |
+| Banking | Fleeca (ds_bank): Kontostand, Zahlungen, Überweisung per Kontonummer, offene Rechnungen, Karten sperren, Kredite, Bonität (ersetzt den Weg zum Automaten nicht: kein Bargeld) |
 | Rechnungen | `ds_billing`: offene Rechnungen bezahlen |
 | Karten | Navi mit Route (Daten), Standort teilen, gespeicherte Orte (Zuhause, Firma) |
 | Mail | bestehende npwd-Mail-Idee: Mails von Behörden, Firmen, Jobs |
@@ -212,7 +212,7 @@ Apps aus `Config.Apps`, die es in der Oberfläche noch nicht gibt, blendet der S
 | Uhr | **Wecker** nach Handy-Uhrzeit (Spielzeit), klingelt auch bei geschlossenem Handy für alle im Umkreis von 25 m hörbar, einmalig oder täglich, max. 10. **Stoppuhr** mit Runden und **Timer** in echten Sekunden | – |
 | Notizen | erste Zeile = Titel, wird beim Verlassen gespeichert; im iFruit-Konto (Tabelle `ds_handy_notizen`), max. 200 | – |
 | Kalender | Monatsansicht, Termine mit Ort und Erinnerung als Mitteilung; **echte Uhrzeit**, damit Termine über Spieltage hinweg planbar sind (Tabelle `ds_handy_termine`) | – |
-| Banking | Girokonto und Firmenkonten mit Berechtigung (Renewed-Banking), Umsätze, Überweisen an Handynummer (Inhaber der SIM), Bürger-ID oder Firmenkonto; Empfänger muss in der Stadt sein | 0,2 MB je Abruf |
+| Banking | „Fleeca“: Anmeldung mit der PIN einer eigenen Bankkarte; Privatkonto und Firmenkonten mit Berechtigung, Zahlungen mit Kategorien, Überweisen nur per Kontonummer (auch an Empfänger außerhalb der Stadt), offene Rechnungen, Karten sperren, Kredite und Bonität ansehen (`ds_bank`) | 0,2 MB je Abruf |
 | Rechnungen | offene Rechnungen und Bußgelder (`ds_billing`), bezahlen vom Girokonto (`exports.ds_billing:Bezahlen`) | 0,1 MB je Abruf |
 | Mail | Postfach je iFruit-Konto mit Adresse `vorname.nachname@eyefind.ls` (bei Doppelung mit Zahl). Lesen, Antworten, Schreiben an andere Spieler, Gesendet-Ordner, unzustellbare Mails kommen als Rückläufer zurück. Abzeichen mit ungelesenen Mails. Mails kommen auch an, wenn man offline ist oder die App (noch) nicht installiert hat | 0,05 MB je Abruf/Mail |
 | Kamera | wie im Story-Modus: Vollbild-Sucher mit iFruit-Oberfläche (Raster, Auslöser, letztes Foto, Blitz-Effekt), HUD ausgeblendet. [Enter]/Linksklick Foto, [↑] Selfie (Figur hält das Handy, [1–4] Mimik), [Rücktaste] zurück. Andere Spieler sehen die Figur mit dem Handy fotografieren. Oberfläche wird beim Auslösen ausgeblendet; Aufnahme über `screencapture` (WebP, max. 1280 × 720) | – |

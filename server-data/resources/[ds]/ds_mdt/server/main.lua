@@ -275,9 +275,24 @@ copCallback('getPerson', function(_, citizenid)
         warrant = getActiveWarrant('person', citizenid),
         vehicles = vehicles,
         bills = bills,
+        konto = GetResourceState('ds_bank') == 'started' and exports.ds_bank:KontoInfo(citizenid) or nil,
         records = MySQL.query.await('SELECT id, delikte, bussgeld, haft, haft_status, notiz, beamter, DATE_FORMAT(datum, "%d.%m.%Y %H:%i") AS datum FROM ds_mdt_strafregister WHERE citizenid = ? ORDER BY id DESC LIMIT 50', { citizenid }),
         notes = MySQL.query.await('SELECT id, text, autor, DATE_FORMAT(datum, "%d.%m.%Y %H:%i") AS datum FROM ds_mdt_notizen WHERE citizenid = ? ORDER BY id DESC LIMIT 50', { citizenid }),
     }
+end)
+
+-- Bankkonto einfrieren/freigeben (ds_bank): keine Ein- und Ausgänge, mit Grund und Protokoll
+copCallback('kontoEinfrieren', function(src, citizenid, an, grund)
+    if grade(src) < Config.Permissions.kontoEinfrieren then return false, 'Dafür fehlt dir der Rang.' end
+    if GetResourceState('ds_bank') ~= 'started' or type(citizenid) ~= 'string' then return false, 'Bank nicht erreichbar.' end
+    grund = text(grund, 3, 160)
+    if an and not grund then return false, 'Bitte einen Grund angeben (mindestens 3 Zeichen).' end
+    local ok, msg = exports.ds_bank:Einfrieren(citizenid, an == true, grund, officerName(src))
+    if ok then
+        MySQL.insert.await('INSERT INTO ds_mdt_notizen (citizenid, text, autor) VALUES (?, ?, ?)',
+            { citizenid, an and ('Bankkonto eingefroren: %s'):format(grund) or 'Bankkonto freigegeben.', officerName(src) })
+    end
+    return ok, msg
 end)
 
 copCallback('addNote', function(src, citizenid, note)

@@ -555,7 +555,44 @@ select.feld-rechts option { background: var(--gruppe); color: var(--text); }
 .w-kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; }
 .w-kacheln b { font-size: 1.4em; font-weight: 500; }
 
-/* Banking + Rechnungen */
+/* Banking (Fleeca) + Rechnungen */
+.fb-app { background: #111214; color: #f1f2f4; }
+.fb-app .link, .fb-app .reihe.blau { color: #2fbf6b; }
+.fb-app .reihe.rot { color: var(--rot); }
+.fb-titel { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; }
+.fb-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.04em; }
+.fb-pin { background: linear-gradient(180deg, #14301f, #0d0e10 60%); }
+.fb-marke { margin-top: 3.2em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+.fb-marke b { font-style: italic; font-weight: 800; font-size: 1.3em; } .fb-marke small { font-size: 0.65em; letter-spacing: 0.2em; opacity: 0.7; }
+.fb-logo { width: 3em; height: 3em; border-radius: 0.6em; background: linear-gradient(135deg, #2fbf6b, #146c39); display: grid; place-items: center; font-style: italic; font-weight: 800; font-size: 0.75em; letter-spacing: -0.04em; }
+.fb-pin h2 { margin-top: 1.6em !important; }
+.fb-guthaben { border-radius: 0.9em; padding: 1.1em 1.2em; margin-bottom: 1em; color: #fff; display: flex; flex-direction: column; gap: 0.2em;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 12px), linear-gradient(135deg, #22994f, #136b37); }
+.fb-guthaben small { font-size: 0.72em; opacity: 0.85; letter-spacing: 0.04em; }
+.fb-guthaben span { font-size: 2.3em; font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums; }
+.fb-fluss { font-size: 0.78em; opacity: 0.9; }
+.fb-knoepfe { display: flex; gap: 0.5em; margin-top: 0.8em; }
+.fb-knoepfe button { flex: 1; padding: 0.6em; border-radius: 0.6em; background: rgba(0,0,0,0.25); color: #fff; font-weight: 600; }
+.fb-knoepfe button:first-child { background: #fff; color: #111; }
+.fb-banner { background: rgba(245,185,65,0.12); border: 1px solid rgba(245,185,65,0.4); color: #f5b941; border-radius: 0.7em; padding: 0.7em 0.9em; font-size: 0.82em; margin-bottom: 0.9em; }
+.fb-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; margin-bottom: 1.2em; }
+.fb-kachel { background: #1b1c20; border-radius: 0.8em; padding: 0.8em 0.9em; display: flex; flex-direction: column; gap: 0.15em; cursor: pointer; margin-bottom: 0.6em; }
+.fb-raster .fb-kachel { margin-bottom: 0; }
+.fb-kachel small { font-size: 0.68em; letter-spacing: 0.08em; text-transform: uppercase; color: #a9adb5; }
+.fb-kachel b { font-size: 1.35em; font-style: italic; font-weight: 800; }
+.fb-kachel em { font-style: normal; font-size: 0.75em; color: #2fbf6b; } .fb-kachel em.rot { color: var(--rot); }
+.fb-zeile { display: flex; align-items: center; gap: 0.7em; padding: 0.65em 0.9em; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.fb-zeile:last-child { border-bottom: 0; }
+.fb-zeile .label { flex: 1; min-width: 0; } .fb-zeile .label b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; } .fb-zeile .label small { color: #7a7f88; font-size: 0.75em; }
+.fb-ico { width: 2em; height: 2em; border-radius: 0.5em; background: #24262b; display: grid; place-items: center; color: #a9adb5; flex-shrink: 0; }
+.fb-ico.plus { background: rgba(47,191,107,0.15); color: #2fbf6b; }
+.fb-filter { display: flex; gap: 0.4em; overflow-x: auto; margin-bottom: 0.9em; padding-bottom: 0.2em; }
+.fb-filter::-webkit-scrollbar { height: 0; }
+.fb-filter button { white-space: nowrap; padding: 0.4em 0.75em; border-radius: 0.6em; background: #1b1c20; color: #f1f2f4; font-size: 0.82em; }
+.fb-filter button i { font-style: normal; opacity: 0.6; margin-left: 0.3em; }
+.fb-filter button.an { background: #1f8f4e; }
+.fb-knopf { padding: 0.4em 0.8em; border-radius: 0.6em; background: #1f8f4e; color: #fff; font-weight: 600; font-size: 0.85em; white-space: nowrap; }
+.fb-knopf.rot { background: rgba(255,91,91,0.16); color: var(--rot); }
 .g-banking { background: linear-gradient(180deg, #2fd27a, #0e8f4c); }
 .g-rechnungen { background: linear-gradient(180deg, #ff9f45, #e85d12); }
 .bank-app .link, .bank-app .reihe.blau { color: var(--gruen); }

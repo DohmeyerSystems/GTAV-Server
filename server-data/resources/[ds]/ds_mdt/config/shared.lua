@@ -13,6 +13,7 @@ Config.Title = 'LSPD · Mobile Data Terminal'
 Config.Permissions = {
     closeWarrant = 0,   -- Fahndung erledigen
     deleteNote = 2,     -- Notizen löschen
+    kontoEinfrieren = 2, -- Bankkonto einfrieren/freigeben (ds_bank)
 }
 
 -- Haft nur verhängen, wenn die Person höchstens so weit entfernt ist (Meter)

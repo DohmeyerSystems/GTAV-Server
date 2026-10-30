@@ -175,6 +175,8 @@ end)
 ---[ds] Kartenzahlung: reicht das Bargeld nicht, wird mit der Bankkarte (Bankkonto) bezahlt
 local function bankBalance(inv)
 	if type(inv.id) ~= 'number' or GetResourceState('qbx_core') ~= 'started' then return 0 end
+	-- [ds_bank] nur mit eigener, aktiver Bankkarte im Inventar
+	if GetResourceState('ds_bank') == 'started' and not exports.ds_bank:HatKarte(inv.id) then return 0 end
 	return exports.qbx_core:GetMoney(inv.id, 'bank') or 0
 end
 

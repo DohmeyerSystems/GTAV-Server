@@ -95,7 +95,7 @@ Config.Akku = {
 ---------------------------------------------------------------------------
 Config.Apps = {
     { key = 'karten', name = 'Karten', groesse = 85, kategorie = 'Navigation', beschreibung = 'Straßenkarte mit PLZ und Hausnummern, Suche, Wegpunkt. Ca. 1 MB pro Minute.' },
-    { key = 'banking', name = 'Banking', groesse = 60, kategorie = 'Finanzen', beschreibung = 'Kontostand, Umsätze, Überweisen – auch an eine Handynummer. Firmenkonten mit Berechtigung.' },
+    { key = 'banking', name = 'Banking', groesse = 60, kategorie = 'Finanzen', beschreibung = 'Fleeca Online-Banking: Kontostand, Zahlungen, Überweisen per Kontonummer, offene Rechnungen, Karten sperren, Kredite und Bonität. Anmeldung mit der Karten-PIN.' },
     { key = 'rechnungen', name = 'Rechnungen', groesse = 15, kategorie = 'Finanzen', beschreibung = 'Offene Rechnungen und Bußgelder ansehen und bezahlen.' },
     { key = 'mail', name = 'Mail', groesse = 40, kategorie = 'Produktivität', beschreibung = 'Postfach für Mails von Behörden, Arbeitgebern und Firmen.' },
     { key = 'kamera', name = 'Kamera', groesse = 30, kategorie = 'Foto & Video', beschreibung = 'Fotos und Selfies aufnehmen.' },

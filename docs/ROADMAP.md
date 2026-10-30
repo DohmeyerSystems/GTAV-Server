@@ -24,6 +24,8 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [ ] Notfallversorgung ingame testen (`docs/TESTCHECKLISTE.md` EMS1–13), Prop-Modelle und Rollstuhl-Offsets justieren
 - [x] Notfallversorgung Teil 2 (Klinik): Behandlungsplätze per Befehl, Blutgruppen und Konserven, Ultraschall (eFAST) mit Behandlungsplan, Röntgen, OP- und Gips-Minispiel, Trage überarbeitet (`ds_medical`)
 - [ ] Klinik ingame einrichten (`/klinikpunkt`) und testen (`docs/TESTCHECKLISTE.md` KLI1–13)
+- [x] Fleeca Bank: Kontonummern, Bankkarten mit PIN (Pflicht an Automat/Schalter), Online-Banking im Fleeca-Design, Geldautomat, Handy-App, Überweisung nur per Kontonummer, Kredite/Bonität, Einfrieren über MDT/Organisation (`ds_bank`)
+- [ ] Bank ingame testen (`docs/TESTCHECKLISTE.md` BANK1–14)
 - [x] Rechnungen und Bußgelder (`ds_billing`)
 - [ ] Rettungsdienst-/Krankenhaus-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`); Bußgelder kommen jetzt aus dem Strafkatalog
 - [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)

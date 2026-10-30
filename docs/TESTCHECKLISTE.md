@@ -450,6 +450,25 @@ Vorbereitung: Krankenhaus-Job Rang 2 im Dienst (oder `/medtest`), im Materialsch
 - [ ] **KLI12** Gips: reponieren, polstern, wickeln, aushärten → Bruch hat Gips (F3 zeigt „Gips“).
 - [ ] **KLI13** Rechte: Rettungsdienst Rang 1 kann Blutgruppe bestimmen, aber nicht transfundieren/schallen/operieren; Notarzt (Rang 3) schallt mit dem tragbaren Gerät am Einsatzort.
 
+## Fleeca Bank (`ds_bank`)
+
+Vorbereitung: `restart ds_bank` legt die Tabellen an. Zweiter Spieler hilfreich (`-cl2`).
+
+- [ ] **BANK1** Einloggen → Hinweis „Willkommen bei der Fleeca Bank“, im Inventar Bankkarte + Brief. Brief benutzen → gelber Zettel mit Inhaber, Konto, PIN.
+- [ ] **BANK2** Bankschalter → Menü „Fleeca Bank / Dein Konto: …“. Kontoübersicht (mit Karte) → Karten wählen, PIN eintippen (auch Tastatur) → Online-Banking.
+- [ ] **BANK3** Übersicht: Guthaben, rein/raus, nächste Auszahlung zählt herunter, Kontostand-Verlauf, Statistik. Nach einem Gehalt steht „Gehalt: Job · Rang“ unter Eingänge.
+- [ ] **BANK4** Zahlungen: Filter nach Kategorie, Suche. Einkauf im 24/7 mit Karte erscheint als „Kartenzahlung …“.
+- [ ] **BANK5** Überweisen: Kontonummer von Spieler 2 eintippen → Name erscheint; Betrag, Zweck, „Überweisung prüfen“ → „Jetzt verbindlich überweisen“. Spieler 2 bekommt eine Meldung. Unbekannte Nummer → „Konto nicht gefunden“.
+- [ ] **BANK6** Überweisung an einen Charakter, der offline ist → Geld ist beim nächsten Login da.
+- [ ] **BANK7** PIN ändern am Schalter (alt, neu, wiederholen). Dreimal falsche PIN → Karte gesperrt; Ersatzkarte mit Ausweis ($25) → neue Karte + Brief.
+- [ ] **BANK8** Geldautomat: Karte + PIN, Abheben $100 (Bargeld steigt), Einzahlen, Tageslimit $5.000.
+- [ ] **BANK9** Spieler 2 nimmt die Karte von Spieler 1 + kennt die PIN → am Automaten geht Abheben, am Schalter nicht („nur Karteninhaber“). In der App „Karte sperren“ → Automat lehnt ab.
+- [ ] **BANK10** Ohne Karte im Inventar und ohne Bargeld im Laden einkaufen → nicht möglich. Mit Karte → „mit der Karte bezahlt“.
+- [ ] **BANK11** Handy-App Fleeca: PIN → Übersicht, Überweisen per Kontonummer, offene Rechnung bezahlen, Konten & Karten.
+- [ ] **BANK12** MDT (Polizei Rang ≥ 2): Person öffnen → „Konto einfrieren“ mit Grund. Betroffener: Banner „Eingefroren über das MDT“, kein Gehalt, keine Kartenzahlung, keine Überweisung. „Konto freigeben“ hebt es auf.
+- [ ] **BANK13** Firmenkonto: Schalter → Geschäftskunden: <Firma> → Firmenkarte ausstellen, mit dieser Karte Firmenkonto öffnen. Konto einfrieren/freigeben durch die Organisation; MDT-Sperre kann die Organisation nicht lösen.
+- [ ] **BANK14** Finanzen am Schalter: Kreditrahmen sichtbar, Kredit beantragen; Bonität zeigt Punkte und Faktoren.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

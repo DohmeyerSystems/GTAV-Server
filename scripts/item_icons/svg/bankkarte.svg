@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<ellipse cx="126" cy="214" rx="96" ry="10" fill="#000" opacity=".28"/>
+<g transform="rotate(-12 128 128)">
+<rect x="30" y="62" width="196" height="128" rx="16" fill="#22994f" stroke="#0a3d20" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M30 160 h196 v14 a16 16 0 0 1 -16 16 h-164 a16 16 0 0 1 -16 -16z" fill="#136b37"/>
+<path d="M120 62 l60 128 M150 62 l60 128 M180 62 l46 98" stroke="#fff" stroke-opacity="0.1" stroke-width="5"/>
+<text x="48" y="96" font-family="Arial Black, Arial" font-style="italic" font-weight="900" font-size="26" fill="#fff">FLEECA</text>
+<rect x="50" y="110" width="38" height="28" rx="6" fill="#f1d58a" stroke="#9a7a2c" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M50 124 h38 M69 110 v28" stroke="#c9a24c" stroke-width="2"/>
+<path d="M50 160 h26 M86 160 h26 M122 160 h26 M158 160 h26" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.85"/>
+<rect x="42" y="70" width="70" height="7" rx="3.5" fill="#fff" opacity=".4"/>
+</g>
+</svg>

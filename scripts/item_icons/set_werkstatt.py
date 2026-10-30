@@ -303,3 +303,26 @@ ICONS['aufzugkarte'] = svg(f'''<g transform="rotate(-12 128 128)">
 <path d="M150 118 a22 22 0 0 1 0 34 M164 108 a36 36 0 0 1 0 54 M178 98 a50 50 0 0 1 0 74" fill="none" stroke="{_mt[1]}" stroke-width="7" stroke-linecap="round"/>
 {gloss(52, 66, 70, 7)}
 </g>''', (124, 222, 92))
+
+# Bankkarte (Fleeca) – grüne Karte mit Streifen, Goldchip, Kartennummer
+_gr = ('#5fe39a', '#22994f', '#136b37', '#0a3d20')
+ICONS['bankkarte'] = svg(f'''<g transform="rotate(-12 128 128)">
+{r(30, 62, 196, 128, 16, _gr[1], _gr[3])}
+<path d="M30 160 h196 v14 a16 16 0 0 1 -16 16 h-164 a16 16 0 0 1 -16 -16z" fill="{_gr[2]}"/>
+<path d="M120 62 l60 128 M150 62 l60 128 M180 62 l46 98" stroke="#fff" stroke-opacity="0.1" stroke-width="5"/>
+<text x="48" y="96" font-family="Arial Black, Arial" font-style="italic" font-weight="900" font-size="26" fill="#fff">FLEECA</text>
+{r(50, 110, 38, 28, 6, '#f1d58a', '#9a7a2c', 3)}
+<path d="M50 124 h38 M69 110 v28" stroke="#c9a24c" stroke-width="2"/>
+<path d="M50 160 h26 M86 160 h26 M122 160 h26 M158 160 h26" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.85"/>
+{gloss(42, 70, 70, 7)}
+</g>''', (126, 214, 96))
+
+# PIN-Brief – Umschlag mit gelbem Zettel und PIN-Punkten
+ICONS['bankbrief'] = svg(f'''
+{r(30, 84, 196, 128, 12, '#f2f3f5', '#7c818c')}
+<path d="M30 96 l98 62 l98 -62" fill="none" stroke="#7c818c" stroke-width="6" stroke-linejoin="round"/>
+<g transform="rotate(-8 128 70)">{r(70, 30, 116, 86, 6, '#ffe35a', '#b8981c', 4)}
+<path d="M86 56 h60" stroke="#2a2a3f" stroke-width="5" stroke-linecap="round"/>
+<circle cx="92" cy="86" r="7" fill="#2a2a3f"/><circle cx="114" cy="86" r="7" fill="#2a2a3f"/><circle cx="136" cy="86" r="7" fill="#2a2a3f"/><circle cx="158" cy="86" r="7" fill="#2a2a3f"/></g>
+<rect x="150" y="170" width="62" height="26" rx="4" fill="#22994f"/>
+<text x="157" y="189" font-family="Arial Black, Arial" font-style="italic" font-weight="900" font-size="14" fill="#fff">FLEECA</text>''', (128, 226, 92))

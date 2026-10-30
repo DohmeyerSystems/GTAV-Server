@@ -30,7 +30,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_arbeitsamt` | Arbeitsamt (Rathaus Rockford Hills): Job annehmen/kündigen. Jobs mit Schicht am Depot, Firmenfahrzeug gegen Kaution und Lohn pro Tour: Müllabfuhr, Paketdienst, Busfahrer, LKW-Fahrer | `config.lua` |
 | `ds_loadscreen` | Ladebildschirm „Glass & Motion“: Begrüßung mit Spielername, Fortschritt mit Stufen und fahrendem Auto, Tipps, Mini-Spiel „Sterne fangen“. Der Standard-`loadscreen` wird in `server.cfg` gestoppt | `html/app.js` (Tipps oben) |
 | `ds_interaktion` | Umgebung per **[E]** (und Linke Alt-Taste): Geldautomaten und Bankschalter (Renewed-Banking), Getränke-, Snack- und Kaffeeautomaten sowie Imbissbuden (ox_inventory-Shops), Hinsetzen auf Bänke, Bushaltestellen und Stühle | `config.lua` |
-| `ds_bank` | Bank-Oberfläche (Glass & Motion) für Renewed-Banking: Bankschalter (Einzahlen, Abheben, Überweisen an Bürger-ID/Firmenkonto, Kontoauszug mit Suche, Konten verwalten) und Geldautomat (Einzahlen, Abheben, Kontoauszug, Karten-Animation). Konten und Buchungen bleiben in Renewed-Banking | – |
+| `ds_bank` | **Fleeca Bank:** Kontonummern (12-stellig), Bankkarten mit eigener PIN (Item), Online-Banking am Schalter (Übersicht, Zahlungen, Überweisen per Kontonummer, offene Zahlungen, Kredite, Bonität, Konten/Karten), Geldautomat, Einfrieren über MDT/Organisation. Geld bleibt bei Qbox (Privatkonto) bzw. Renewed-Banking (Organisationen) | `config.lua` |
 | `ds_mechaniker` | Mechaniker-Job (Werkstätten LS Customs Burton und Sandy Shores, jede mit eigenem Lager und Spind – weitere über `Config.Werkstaetten`): Bauteile mit Verschleiß (Öl, Kühlung, Bremsen, Reifen, Getriebe + Motor/Karosserie) mit Auswirkungen aufs Fahren, Kilometerstand, **Werkstatt-Tablet (F4)** mit OBD-Diagnose, Aufträgen, Teilebestellung (Lieferung ins Lager gegen Gebühr oder Abholung am Großhandel, Firmenkonto), Lagerbestand und Rechnung; **Reparatur in echten Arbeitsschritten** (Reifen, Öl, Bremsen, Motor, Kühlung, Karosserie, Getriebe: Markierungen am Auto, Teile tragen, Wagenheber/Hebebühne, Muttern über Kreuz, Einfüllen bis zur Markierung, Geschick-Prüfungen; Fehler senken die Qualität, Mindestzeit serverseitig), Scheiben, Tuning-Einbau als Arbeitsschritte (Motor bis dahin gesperrt), Probefahrt-Protokoll, Schrottplatz (Gebrauchtteile mit Zustand, Verschrotten), für alle: Reifen/Ölstand prüfen und Waschen, Werkstatt-Lager, Abschleppwagen, Pannenhilfe-Ruf, Rechnung; ohne Mechaniker im Dienst NPC-Notdienst/Pannendienst; Pannen-Notfallset; **Dellen bleiben beim Ein-/Ausparken erhalten** (Qbox speichert nur Motor-/Karosseriewerte, nicht die Verformung) | `config.lua` |
 | `ds_tankstelle` | Tanken wie im echten Leben: Super E10 / Super Plus / Diesel / Schnellladen (E-Autos), Literpreis, Tankgröße je Fahrzeugklasse, Zapfsäulen-Anzeige, Bar oder Karte; Fehlbetankung schadet dem Motor (Mechaniker/Pannendienst pumpt ab). Preis wird serverseitig berechnet | `config.lua` |
 | `ds_karriere` | Jobs & Karriere (eigene Tablet-App: F6 → „Jobs & Karriere“, `/karriere`, oder **[E] am Empfang** der Firma): Stellenmarkt mit Stellenanzeigen, Bewerbung mit Anschreiben, Antwort per Handy-Mail. Laufbahnen für Mechaniker, Polizei (LSPD/BCSO/SASP), Rettungsdienst, Taxi, Autohaus, Immobilien: Einstellung als Azubi/Anwärter → Dienststunden + erledigte Arbeiten (Reparaturen, Bußgelder, Festnahmen, Wiederbelebungen) → Theorieprüfung im Tablet + praktische Prüfung (abgenommen von Meister/Ausbilder) → automatische Beförderung; Ränge ohne Prüfung befördert die Firmenleitung, sobald die Anforderungen erfüllt sind. Personal-Ansicht: Bewerbungen (Gespräch/Einstellen/Absage), Mitarbeiter-Fortschritt, Praxis bewerten, Stellenanzeige | `config.lua` |
@@ -197,6 +197,38 @@ Rechte: `Config.TestRecht` (Standard `group.admin`).
 **Zweiter Spieler auf demselben PC:** FiveM lässt sich meines Wissens mit `-cl2` ein zweites Mal starten (Verknüpfung auf `FiveM.exe -cl2`). Beide Clients haben dieselbe Rockstar-Lizenz. Damit qbx_core den zweiten nicht wegen doppelter Lizenz rauswirft, auf dem **Testserver** `set ds_testclient true` setzen (z. B. in `secrets.cfg`), danach neu starten. Jeder Client wählt einen anderen Charakter; derselbe Charakter kann nicht doppelt eingeloggt sein. Auf dem öffentlichen Server **nicht** setzen.
 
 Rechte: `server-data/permissions.cfg` (`ds.whitelist.bypass`, `ds.einreise.admin`). Admins: `add_principal identifier.fivem:<id> group.admin` in `secrets.cfg`.
+
+## Fleeca Bank (`ds_bank`)
+
+Es gibt eine Bank: **Fleeca**. Jedes Konto hat eine **12-stellige Kontonummer** (z. B. `9466 0889 8348`), auch Firmen-, Behörden- und Gangkonten.
+
+**Karte und PIN**
+- Jeder Charakter bekommt beim ersten Login nach dem Update eine **Bankkarte** und einen **Brief mit Kontonummer und PIN** (Item, Benutzen zeigt den Zettel). Passt nichts mehr ins Inventar, gibt es die Karte als Ersatzkarte am Schalter.
+- Jede Karte hat ihre **eigene PIN**. Ändern: am Schalter „PIN ändern“ (alte PIN, neue PIN, wiederholen). 3× falsch sperrt die Karte.
+- **Ohne Karte kein Zugriff** an Automat und Schalter. Am Schalter bedient die Bank nur den Karteninhaber. Am **Automaten** geht jede Karte mit der richtigen PIN – auch eine gestohlene (Tageslimit $5.000 je Karte).
+- **Ersatzkarte** am Schalter: Personalausweis (`id_card`) dabei, $25 Gebühr. Alle bisherigen Karten des Inhabers für dieses Konto werden gesperrt, es kommt eine neue Karte mit neuem PIN-Brief.
+- **Karte sperren** in der App oder im Online-Banking (Konten).
+- **Kartenzahlung in Läden** (ox_inventory): Reicht das Bargeld nicht, wird nur dann vom Konto bezahlt, wenn eine eigene, aktive Karte im Inventar ist.
+
+**Schalter** (Bankschalter-NPC): Kontoübersicht (mit Karte), Ersatzkarte, PIN ändern, **Geschäftskunden: <Firma>** für jedes Firmen-/Behördenkonto mit Berechtigung (Firmenkarte ausstellen, Konto einfrieren/freigeben). Mit Karte + PIN öffnet sich das **Online-Banking**:
+
+| Seite | Inhalt |
+|---|---|
+| Übersicht | Guthaben, Ein-/Ausgaben 30 Tage, nächste Auszahlung (Gehalt, Countdown), Kontostatus, Kontostand-Verlauf, Statistik, letzte Eingänge/Zahlungen, offene Zahlungen, Finanzierungen |
+| Zahlungen | alle Buchungen mit Kategorien (Gehalt, Tanken, Einkauf, Überweisung, Wohnen, Finanzierung, Fahrdienst, Gebühren, Bargeld, Fahrzeug, Steuern, Rechnung) und Suche |
+| Überweisen | **nur per Kontonummer**, Empfängername wird angezeigt, zuletzt genutzte Empfänger, Betrag, Verwendungszweck, Beleg mit „Kontostand danach“, Prüfen + Bestätigen. Geht auch an Empfänger, die nicht in der Stadt sind |
+| Offene Zahlungen | Rechnungen und Bußgelder (`ds_billing`), direkt bezahlen; älter als 7 Tage = überfällig |
+| Finanzen | Kredite der Staatsbank (`ds_firmen`): Liste, Restschuld, nächste Rate; am Schalter beantragen und tilgen |
+| Bonität | 0–1000 Punkte mit Faktoren (Guthaben, regelmäßige Einnahmen, Ausgaben, offene Rechnungen, Kredite, Zahlungsausfall, Sperre) |
+| Konten | alle eigenen Konten mit Karten (sperren), Firmenkonten einfrieren/freigeben |
+
+**Geldautomat:** Karte wählen, PIN, dann Abheben (Schnellbeträge oder frei), Einzahlen, letzte Buchungen, Restlimit. Keine Überweisungen am Automaten.
+
+**Handy-App „Fleeca“:** Anmeldung mit der PIN einer eigenen Karte (Karte muss nicht dabei sein). Übersicht, Zahlungen, Überweisen per Kontonummer, offene Zahlungen bezahlen, Konten & Karten (sperren, Firmenkonto öffnen/einfrieren), Finanzen und Bonität ansehen.
+
+**Eingefroren:** Alle Ein- und Ausgänge sind gesperrt (Gehalt, Kartenzahlung, Rechnungen, Überweisungen, Abheben). Einfrieren kann die **Polizei im MDT** (Personenakte → „Konto einfrieren“, Rang ab 2, Grund Pflicht, Notiz in der Akte) oder die **Organisation** selbst für ihr Konto. Was das MDT eingefroren hat, kann nur das MDT freigeben.
+
+Hinweise: Das Privatkonto ist weiter das Qbox-Bankguthaben, Firmenkonten liegen in Renewed-Banking. Das Buchungsjournal der Privatkonten steht in `ds_bank_buchungen` (alle Qbox-Bankbewegungen mit Buchungstext), Firmenkonten nutzen den Verlauf von Renewed-Banking. Die PIN wird nur als Prüfsumme gespeichert. Werte (Limits, Gebühren, Kategorien) in `ds_bank/config.lua`.
 
 ## Rechnungen und Bußgelder (`ds_billing`)
 

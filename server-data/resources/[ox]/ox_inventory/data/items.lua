@@ -808,6 +808,9 @@ return {
         buttons = { { label = 'Abstellen', action = function(slot) exports.ds_medical:RucksackAbstellen(slot) end } },
     },
     ['rollstuhl'] = { label = 'Rollstuhl (gefaltet)', weight = 14000, stack = false, close = true, client = { export = 'ds_medical.rollstuhl' }, description = 'Aufstellen, hinsetzen oder jemanden schieben' },
+    -- [ds] Fleeca Bank (ds_bank): Karte und PIN-Brief tragen ihre Daten in den Metadaten
+    ['bankkarte'] = { label = 'Bankkarte', weight = 5, stack = false, close = true, description = 'Fleeca-Karte – mit PIN am Geldautomaten und Bankschalter. Kartenzahlung in Läden nur mit Karte.' },
+    ['bankbrief'] = { label = 'Brief der Fleeca Bank', weight = 10, stack = false, close = true, client = { export = 'ds_bank.brief' }, description = 'Kontonummer und PIN – sicher aufbewahren!' },
     ['blutkonserve'] = { label = 'Blutkonserve', weight = 550, stack = true, close = true, description = 'Erythrozytenkonzentrat (ca. 300 ml). Blutgruppe auf dem Etikett – vor der Gabe Bedside-Test!' },
     ['bedsidetest'] = { label = 'Bedside-Test (AB0)', weight = 20, close = true, description = 'Testkarte zur Bestimmung der Blutgruppe am Patienten' },
     ['narkosemittel'] = { label = 'Narkosemittel', weight = 60, close = true, description = 'Für Operationen an wachen Patienten (Arzt)' },

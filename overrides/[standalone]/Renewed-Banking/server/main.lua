@@ -138,6 +138,16 @@ local function darfKonto(source, account)
     return false
 end
 
+-- [ds_bank] Konten eines Spielers (Privat, Job, Gang, Gemeinschaft) und Einfrieren von Organisationskonten
+exports('GetBankData', function(source) return getBankData(source) end)
+exports('SetFrozen', function(account, frozen)
+    if not cachedAccounts[account] then return false end
+    cachedAccounts[account].frozen = frozen == true
+    MySQL.update('UPDATE bank_accounts_new SET isFrozen = ? WHERE id = ?', { frozen and 1 or 0, account })
+    return true
+end)
+exports('GetAccountName', function(account) return cachedAccounts[account] and cachedAccounts[account].name or nil end)
+
 lib.callback.register('renewed-banking:server:initalizeBanking', function(source)
     local bankData = getBankData(source)
     return bankData
@@ -212,11 +222,14 @@ local function updateBalance(account)
     MySQL.prepare("UPDATE bank_accounts_new SET amount = ? WHERE id = ?",{ cachedAccounts[account].amount, account })
 end
 
+local function eingefroren(account) local f = cachedAccounts[account].frozen return f == true or f == 1 end -- [ds_bank]
+
 function AddAccountMoney(account, amount)
     if not cachedAccounts[account] then
         locale("invalid_account", account)
         return false
     end
+    if eingefroren(account) then return false end -- [ds_bank] eingefroren: keine Eingänge
     cachedAccounts[account].amount += amount
     updateBalance(account)
     return true
@@ -271,6 +284,7 @@ function RemoveAccountMoney(account, amount)
         print(locale("broke_account", account, amount))
         return false
     end
+    if eingefroren(account) then return false end -- [ds_bank] eingefroren: keine Ausgänge
 
     cachedAccounts[account].amount -= amount
     updateBalance(account)

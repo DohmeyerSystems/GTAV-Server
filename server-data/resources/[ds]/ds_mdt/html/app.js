@@ -343,6 +343,7 @@ async function openPerson(citizenid) {
     const kopf = append(el('div', 'akte-kopf'), mono(p.citizenid),
         p.online ? tag('In der Stadt', 'good') : tag('Nicht in der Stadt', 'no'),
         el('span', 'spacer'),
+        p.konto ? button(p.konto.gefroren ? 'Konto freigeben' : 'Konto einfrieren', p.konto.gefroren ? '' : 'danger', () => kontoModal(p)) : null,
         button('Fahndung anlegen', '', () => warrantModal('person', p.citizenid, p.name)),
         button('Bericht schreiben', '', () => reportModal([p.citizenid])));
 
@@ -395,7 +396,8 @@ async function openPerson(citizenid) {
 
     setContent(kopf, banner,
         append(el('div', 'cols three'),
-            card('Stammdaten', details([['Geburtsdatum', p.birthdate], ['Geschlecht', p.gender], ['Nationalität', p.nationality], ['Telefon', p.phone ? mono(p.phone) : '–'], ['Beruf', p.job]])),
+            card('Stammdaten', details([['Geburtsdatum', p.birthdate], ['Geschlecht', p.gender], ['Nationalität', p.nationality], ['Telefon', p.phone ? mono(p.phone) : '–'], ['Beruf', p.job],
+                ['Bankkonto', p.konto ? append(el('span'), mono(p.konto.nr), ' ', p.konto.gefroren ? tag(p.konto.von === 'mdt' ? 'Eingefroren (MDT)' : 'Eingefroren', 'bad') : tag('Aktiv', 'good')) : '–']])),
             card('Lizenzen', details([
                 ['Führerschein', licTag(lic.driver, lic.driver ? (p.klassen ? `Klasse ${p.klassen}` : 'vorhanden') : 'keiner')],
                 ['Waffenschein', licTag(lic.weapon, lic.weapon ? 'vorhanden' : 'keiner')]])),
@@ -568,6 +570,28 @@ function openVehicleSearch(plate) {
 // ---------------------------------------------------------------------------
 
 // Ohne Ziel: Typ und Ziel im Dialog wählen
+// Bankkonto einfrieren/freigeben (ds_bank)
+function kontoModal(p) {
+    const k = p.konto;
+    if (k.gefroren) {
+        const send = button('Konto freigeben', 'primary', async () => {
+            const [ok, err] = await req('kontoEinfrieren', p.citizenid, false);
+            toast(ok ? 'Konto freigegeben.' : err || FEHLER, ok);
+            if (ok) { closeModal(); openPerson(p.citizenid); }
+        });
+        return openModal(`Konto freigeben: ${p.name}`, el('p', 'sub', `Konto ${k.nr} ist eingefroren${k.grund ? `: ${k.grund}` : ''}${k.wer ? ` (${k.wer})` : ''}.`), actions(send));
+    }
+    const reason = input('textarea', 'Aktenzeichen, Grund (z. B. Geldwäsche-Verdacht)');
+    reason.rows = 3;
+    const send = button('Konto einfrieren', 'primary', async () => {
+        const [ok, err] = await req('kontoEinfrieren', p.citizenid, true, reason.value);
+        toast(ok ? 'Konto eingefroren – keine Ein- und Ausgänge mehr.' : err || FEHLER, ok);
+        if (ok) { closeModal(); openPerson(p.citizenid); }
+    });
+    openModal(`Konto einfrieren: ${p.name}`, el('p', 'sub', `Konto ${k.nr}. Gehalt, Kartenzahlung, Überweisungen und Abhebungen sind danach gesperrt, bis es freigegeben wird.`),
+        field('Grund', reason), actions(send));
+}
+
 function warrantModal(typ, ziel, label) {
     const reason = input('textarea', 'Grund, Beschreibung, Gefährlichkeit …');
     reason.rows = 4;

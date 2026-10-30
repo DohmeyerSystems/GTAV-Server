@@ -1,55 +1,45 @@
--- Eigene Bank-Oberfläche. Konten, Buchungen und Prüfungen bleiben bei Renewed-Banking
--- (dessen Server-Callbacks werden direkt genutzt). Renewed ruft beim Öffnen 'ds_bank:client:open' auf.
-
+-- Fleeca Bank (Client): Schalter und Geldautomat öffnen (Renewed-Banking ruft 'ds_bank:client:open'), Brücke NUI ↔ Server,
+-- PIN-Brief anzeigen. Alle Prüfungen (Karte, PIN, Berechtigung, Guthaben) macht der Server.
 local isOpen, isAtm = false, false
+local ATM_ANIM = { dict = 'amb@prop_human_atm@male@idle_a', clip = 'idle_b' }
 
 local function close()
     if not isOpen then return end
     isOpen = false
     SetNuiFocus(false, false)
-    SendNUIMessage({ action = 'close' })
+    SendNUIMessage({ aktion = 'close' })
     ClearPedTasks(cache.ped)
-end
-
-local function loadAccounts()
-    return lib.callback.await('renewed-banking:server:initalizeBanking', false)
+    lib.callback('ds_bank:server:abmelden', false, function() end)
 end
 
 AddEventHandler('ds_bank:client:open', function(atm)
     if isOpen then return end
-    local accounts = loadAccounts()
-    if not accounts then
-        return lib.notify({ title = 'Bank', description = 'Konto konnte nicht geladen werden.', type = 'error' })
-    end
+    local start = lib.callback.await('ds_bank:server:start', false, atm == true)
+    if not start then return lib.notify({ title = 'Bank', description = 'Konto konnte nicht geladen werden.', type = 'error' }) end
     isOpen, isAtm = true, atm == true
+    if isAtm then
+        lib.requestAnimDict(ATM_ANIM.dict)
+        TaskPlayAnim(cache.ped, ATM_ANIM.dict, ATM_ANIM.clip, 8.0, -8.0, -1, 1, 0, false, false, false)
+    end
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open', atm = isAtm, accounts = accounts })
+    SendNUIMessage({ aktion = 'open', atm = isAtm, start = start })
 end)
 
-RegisterNUICallback('close', function(_, cb)
-    close()
-    cb(true)
-end)
+RegisterNUICallback('close', function(_, cb) close() cb(true) end)
 
-local ACTIONS = { deposit = true, withdraw = true, transfer = true }
+-- Server-Aufrufe aus der Oberfläche (nur diese Namen)
+local ERLAUBT = {
+    start = true, anmelden = true, daten = true, empfaenger = true, ueberweisen = true, bargeld = true, rechnungZahlen = true,
+    karteSperren = true, ersatzkarte = true, pinAendern = true, geschaeftKarte = true, orgEinfrieren = true, kontoWechseln = true, abmelden = true,
+}
 
-RegisterNUICallback('action', function(data, cb)
-    if type(data) ~= 'table' or not ACTIONS[data.type] then return cb({ ok = false }) end
-    if isAtm and data.type == 'transfer' then return cb({ ok = false, message = 'Überweisungen nur am Bankschalter.' }) end
-    local amount = math.floor(tonumber(data.amount) or 0)
-    if amount < 1 then return cb({ ok = false, message = 'Bitte einen Betrag eingeben.' }) end
-    -- Empfänger: Bürger-IDs (Buchstaben + Ziffern) groß schreiben, Kontonamen (z. B. "police") unverändert
-    local stateid = type(data.stateid) == 'string' and (data.stateid:gsub('%s+', '')) or ''
-    if stateid:match('^%w+$') and stateid:find('%d') then stateid = stateid:upper() end
-    local result = lib.callback.await('Renewed-Banking:server:' .. data.type, false, {
-        fromAccount = tostring(data.fromAccount or ''),
-        amount = amount,
-        comment = type(data.comment) == 'string' and data.comment:sub(1, 120) or '',
-        stateid = stateid,
-    })
-    if not result then return cb({ ok = false }) end
-    PlaySoundFrontend(-1, 'PURCHASE', 'HUD_LIQUOR_STORE_SOUNDSET', true)
-    cb({ ok = true, accounts = result })
+RegisterNUICallback('srv', function(d, cb)
+    if type(d) ~= 'table' or not ERLAUBT[d.name] then return cb({}) end
+    local args = type(d.args) == 'table' and d.args or {}
+    if d.name == 'start' or d.name == 'anmelden' then args[#args + 1] = isAtm end
+    local r = { lib.callback.await('ds_bank:server:' .. d.name, false, table.unpack(args, 1, 4)) }
+    if (d.name == 'bargeld' or d.name == 'ueberweisen') and r[1] then PlaySoundFrontend(-1, 'PURCHASE', 'HUD_LIQUOR_STORE_SOUNDSET', true) end
+    cb(r)
 end)
 
 -- Privatkredit der Staatsbank (ds_firmen prüft Ort, Rahmen und Zahlung)
@@ -63,15 +53,13 @@ RegisterNUICallback('kredit', function(data, cb)
     }) or { ok = false, meldung = 'Keine Antwort.' })
 end)
 
-RegisterNUICallback('manage', function(_, cb)
-    cb(true)
-    close()
-    TriggerEvent('Renewed-Banking:client:accountManagmentMenu')
-end)
-
--- Fehlermeldungen von Renewed-Banking (z. B. "nicht genug Geld") in unserer Oberfläche anzeigen
-RegisterNetEvent('Renewed-Banking:client:sendNotification', function(message)
-    if isOpen and message then SendNUIMessage({ action = 'notify', text = message }) end
+-- PIN-Brief (Item „bankbrief“): Notizzettel anzeigen
+exports('brief', function(_, slot)
+    local meta = slot and slot.metadata or {}
+    if isOpen then return end
+    isOpen, isAtm = true, false
+    SetNuiFocus(true, true)
+    SendNUIMessage({ aktion = 'brief', brief = { inhaber = meta.inhaber, konto = meta.konto, pin = meta.pin } })
 end)
 
 AddEventHandler('onResourceStop', function(resource)
