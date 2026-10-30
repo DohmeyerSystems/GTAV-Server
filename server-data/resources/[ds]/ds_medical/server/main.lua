@@ -234,6 +234,19 @@ exports('Notruf', function(src, text, strasse, nummer)
     return #ems
 end)
 
+---Übungseinsatz (ds_uebung): alarmiert wie ein Notruf 112, ohne anrufenden Spieler
+---@return number Anzahl alarmierter Rettungskräfte
+exports('UebungsNotruf', function(coords, location, titel, text)
+    local info = { titel = tostring(titel or 'Notruf 112'):sub(1, 80), text = tostring(text or ''):sub(1, 300) }
+    location = type(location) == 'string' and location ~= '' and location:sub(1, 120) or 'Unbekannter Ort'
+    local ems = getEmsOnDuty()
+    for _, medic in ipairs(ems) do
+        TriggerClientEvent('ds_medical:client:dispatch', medic, coords, location, info)
+    end
+    einsatzMerken(info.titel, info.text, location, coords)
+    return #ems
+end)
+
 ---------------------------------------------------------------------------
 -- Rettungsdienst
 ---------------------------------------------------------------------------

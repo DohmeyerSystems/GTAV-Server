@@ -487,6 +487,23 @@ Vorbereitung: `restart ds_handy`, dann `restart ds_tablet` (das Tablet lädt die
 - [ ] **TAB12** Im Fahrzeug öffnen: keine Animation, Tablet funktioniert.
 - [ ] **HOME1** Handy: auf dem Home-Bildschirm App gedrückt halten → Bearbeiten; verschieben, Seite wechseln, Ordner bilden, Widgets (Mobilfunk, Uhr, Akku, Wetter, Kalender, Notizen) hinzufügen. Handy zu und auf → Anordnung bleibt; anderes Handy (andere IMEI) hat eigene Anordnung.
 
+## Übungen mit NPCs (`ds_uebung`)
+
+Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann `ensure ds_uebung`. Als Admin mit Polizei-Job im Dienst testen (für die Rettungs-Notrufe zusätzlich einen Rettungs-Charakter).
+
+- [ ] **UEB1** `/uebung` öffnet das Menü (Testperson, Testnotruf, aktive Übungen, entfernen, MDT-Testdaten löschen). Ohne `group.admin` → Befehl nicht erlaubt.
+- [ ] **UEB2** `/testperson unauffaellig` → NPC vor dir. Ziel-Auge: „Ausweis verlangen“ zeigt Name, Geburtsdatum, Bürger-ID `UEB…`, Führerschein.
+- [ ] **UEB3** MDT → Personen → Bürger-ID oder Name suchen → Akte „(Übung)“. Strafe aus dem Katalog verhängen → Eintrag im Strafregister, **keine** Rechnung, keine Haft.
+- [ ] **UEB4** `/testperson drogen` → Ausweis mehrmals verlangen: in etwa 40 % rennt die Person los → „Festhalten / zu Boden bringen“ → Handschellen → Durchsuchen zeigt Kokain, Joints, Schwarzgeld; Gegenstände lassen sich herausnehmen.
+- [ ] **UEB5** `/testperson bewaffnet` → erstes Fesseln scheitert („wehrt sich“), zweites klappt. Eskortieren, in den Streifenwagen setzen, über das Fahrzeug „Übungsperson aussteigen lassen“, „Abführen (Übung beenden)“ → NPC weg.
+- [ ] **UEB6** `/testperson fahndung` → beim Annähern auf etwa 14 m läuft die Person weg; Ausweis/MDT zeigt „FAHNDUNG AKTIV“.
+- [ ] **UEB7** `/testperson betrunken` → torkelt; Atemalkoholtest etwa 1,9 ‰.
+- [ ] **UEB8** `/testperson fahrer` → Auto fährt los. Hinterherfahren mit Blaulicht → hält an, Warnblinker. Kennzeichen-Scanner/„Halter abfragen“ zeigt Halter (Übung), Verkehrskontrolle (ds_streife) protokolliert. `/testperson raser` → fährt bei Polizei-Nähe davon, Kennzeichen hat Fahndung.
+- [ ] **UEB9** `/testnotruf ladendiebstahl` → Leitstelle/MDT zeigt „Notruf 110: Ladendiebstahl (Übung)“ mit Straße; beim Hinfahren (< 140 m) entsteht der NPC.
+- [ ] **UEB10** `/testnotruf unfall` → Polizei und Rettung alarmiert (Blip + Wegpunkt). Vor Ort: zwei beschädigte Autos, betrunkener Fahrer ohne Führerschein, Übungspuppe mit Blutung (Rettungsablauf wie bei `/notfallpuppe`).
+- [ ] **UEB11** `/testnotruf herz` (nur Rettung) → Patient mit Kammerflimmern am Einsatzort.
+- [ ] **UEB12** `/uebung` → Aktive Übungen → Wegpunkt/Entfernen; „Alle Übungen entfernen“; nach 45 Minuten räumt der Server selbst auf. „Testdaten im MDT löschen“ entfernt Strafregister, Notizen, Fahndungen und Kontrollen mit `UEB`.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

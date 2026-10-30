@@ -107,6 +107,7 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 - [x] Gangs und Gebiete: Antrag + Team-Freigabe, Stadtteile mit Einfluss, Graffiti, Versteck mit Lager/Kasse, Crew-App (`ds_gangs`, `docs/GANGS.md`)
 - [ ] Gangs: Graffiti-Darstellung ingame prüfen (`Config.Graffiti.drehung`), Einflusswerte nach den ersten Wochen justieren
 - [x] MDT (Akten, Fahndungen, Strafregister) – siehe `ds_mdt`
+- [x] Übungen mit NPCs: Testpersonen (Ausweis, Durchsuchen, Fesseln, Flucht, MDT-Akte) und Testnotrufe für Polizei und Rettung (`ds_uebung`)
 
 ## Infrastruktur
 - [ ] Server von außen erreichbar (Port 30120 TCP/UDP, Firewall beim Hoster)

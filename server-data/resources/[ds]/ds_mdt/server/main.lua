@@ -113,6 +113,18 @@ local function nameFromCharinfo(charinfo)
     return c.firstname and ('%s %s'):format(c.firstname, c.lastname) or 'Unbekannt'
 end
 
+-- Übungspersonen (ds_uebung): Bürger-ID beginnt mit „UEB“, die Daten kommen nicht aus der Datenbank
+local function uebung(cid)
+    if type(cid) ~= 'string' or cid:sub(1, 3) ~= 'UEB' or GetResourceState('ds_uebung') ~= 'started' then return nil end
+    return exports.ds_uebung:Person(cid)
+end
+
+local function charinfoRow(cid)
+    local u = uebung(cid)
+    if u then return { charinfo = json.encode(u.charinfo) } end
+    return MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { cid })
+end
+
 local function normPlate(plate)
     return qbx.string.trim(tostring(plate or '')):upper()
 end
@@ -143,7 +155,7 @@ exports('GetActiveWarrant', getActiveWarrant)
 ---@param data { citizenid: string, charges: table[], fine: integer, jail: integer, officerSrc?: number, officer?: string, note?: string, reportId?: integer, jailStatus?: string }
 local function addRecord(data)
     local name = 'Unbekannt'
-    local row = MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { data.citizenid })
+    local row = charinfoRow(data.citizenid)
     if row then name = nameFromCharinfo(row.charinfo) end
     return MySQL.insert.await([[
         INSERT INTO ds_mdt_strafregister (citizenid, name, delikte, bussgeld, haft, haft_status, notiz, beamter, bericht_id)
@@ -233,11 +245,27 @@ copCallback('searchPersons', function(_, query)
             warrant = getActiveWarrant('person', r.citizenid) ~= nil,
         }
     end
+    if GetResourceState('ds_uebung') == 'started' then
+        for _, u in ipairs(exports.ds_uebung:Suche(query) or {}) do
+            list[#list + 1] = { citizenid = u.citizenid, name = u.name .. ' (Übung)', birthdate = u.birthdate, warrant = getActiveWarrant('person', u.citizenid) ~= nil }
+        end
+    end
     return list
 end)
 
 copCallback('getPerson', function(_, citizenid)
     if type(citizenid) ~= 'string' then return nil end
+    local u = uebung(citizenid)
+    if u then
+        local c = u.charinfo
+        return {
+            citizenid = citizenid, name = nameFromCharinfo(c) .. ' (Übung)', birthdate = c.birthdate, gender = c.gender == 1 and 'Weiblich' or 'Männlich',
+            nationality = c.nationality, phone = c.phone, job = u.job or 'Arbeitslos', licences = u.licences or {}, online = true,
+            warrant = getActiveWarrant('person', citizenid), vehicles = u.fahrzeuge or {}, bills = {},
+            records = MySQL.query.await('SELECT id, delikte, bussgeld, haft, haft_status, notiz, beamter, DATE_FORMAT(datum, "%d.%m.%Y %H:%i") AS datum FROM ds_mdt_strafregister WHERE citizenid = ? ORDER BY id DESC LIMIT 50', { citizenid }),
+            notes = MySQL.query.await('SELECT id, text, autor, DATE_FORMAT(datum, "%d.%m.%Y %H:%i") AS datum FROM ds_mdt_notizen WHERE citizenid = ? ORDER BY id DESC LIMIT 50', { citizenid }),
+        }
+    end
     local row = MySQL.single.await('SELECT citizenid, charinfo, job, metadata FROM players WHERE citizenid = ?', { citizenid })
     if not row then return nil end
     local c = json.decode(row.charinfo) or {}
@@ -316,6 +344,7 @@ copCallback('searchVehicle', function(_, plate)
     if not plate then return nil end
     plate = normPlate(plate)
     local owner = GetResourceState('ds_zulassung') == 'started' and exports.ds_zulassung:GetVehicleOwner(plate) or nil
+    if not owner and GetResourceState('ds_uebung') == 'started' then owner = exports.ds_uebung:Fahrzeug(plate) end
     local history = MySQL.query.await([[
         SELECT h.preis, DATE_FORMAT(h.datum, "%d.%m.%Y") AS datum, pv.charinfo AS von_info, pn.charinfo AS an_info
         FROM ds_halterwechsel h
@@ -368,7 +397,7 @@ copCallback('createWarrant', function(src, typ, ziel, grund)
 
     local label
     if typ == 'person' then
-        local row = MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { ziel })
+        local row = charinfoRow(ziel)
         if not row then return false, 'Person nicht gefunden.' end
         label = nameFromCharinfo(row.charinfo)
     else
@@ -422,7 +451,7 @@ copCallback('createReport', function(src, data)
 
     local involved = {}
     for _, cid in ipairs(type(data.beteiligte) == 'table' and data.beteiligte or {}) do
-        local row = type(cid) == 'string' and MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { cid })
+        local row = type(cid) == 'string' and charinfoRow(cid)
         if row then involved[#involved + 1] = { citizenid = cid, name = nameFromCharinfo(row.charinfo) } end
         if #involved >= 20 then break end
     end
@@ -439,7 +468,7 @@ end)
 
 copCallback('applyCharges', function(src, data)
     if type(data) ~= 'table' or type(data.citizenid) ~= 'string' or type(data.charges) ~= 'table' then return false, 'Ungültige Angaben.' end
-    local target = MySQL.single.await('SELECT charinfo FROM players WHERE citizenid = ?', { data.citizenid })
+    local target = charinfoRow(data.citizenid)
     if not target then return false, 'Person nicht gefunden.' end
 
     -- Beträge NUR aus dem serverseitigen Strafkatalog
@@ -468,7 +497,12 @@ copCallback('applyCharges', function(src, data)
 
     -- Haft: Person muss online und in der Nähe sein, sonst "ausstehend"
     local jailStatus = 'keine'
-    if zelle then
+    local istUebung = uebung(data.citizenid) ~= nil
+    if istUebung then
+        -- Übungsperson: kein Bescheid, keine Haft; der Eintrag dokumentiert nur die Übung
+        jailStatus = jail > 0 and 'Übung' or 'keine'
+        zelle = false
+    elseif zelle then
         -- Zellenstrafe: Beamter sperrt die Person im Revier per Ziel-Auge „In Zelle sperren“ ein (übernimmt diesen Eintrag)
         jailStatus = ZELLE_OFFEN
     elseif jail > 0 then
@@ -487,7 +521,7 @@ copCallback('applyCharges', function(src, data)
         officerSrc = src, note = note, reportId = reportId, jailStatus = jailStatus,
     })
 
-    if fine > 0 and GetResourceState('ds_billing') == 'started' then
+    if fine > 0 and not istUebung and GetResourceState('ds_billing') == 'started' then
         local officer = getPlayer(src).PlayerData
         exports.ds_billing:CreateBill({
             recipient = data.citizenid, recipientName = name,

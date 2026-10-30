@@ -539,6 +539,21 @@ lib.callback.register('ds_medical:server:puppeAnmelden', function(src, net)
     return true
 end)
 
+---Übungspatient an einem Ort (ds_uebung): src erzeugt den Ped, der Server führt ihn als Patient
+---@param ziel vector3?
+exports('PuppeAnfordern', function(src, szenario, ziel)
+    if not N.szenarien[szenario] then return false end
+    puppeAnfrage[src] = szenario
+    TriggerClientEvent('ds_medical:client:puppe', src, N.puppe.model, ziel)
+    return true
+end)
+
+exports('PuppenSzenarien', function()
+    local l = {}
+    for k, v in pairs(N.szenarien) do l[k] = v.label end
+    return l
+end)
+
 AddEventHandler('playerDropped', function()
     local src = source
     blutungLaeuft[src], puppeAnfrage[src] = nil, nil

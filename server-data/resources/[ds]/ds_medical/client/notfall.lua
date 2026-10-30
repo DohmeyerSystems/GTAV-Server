@@ -428,11 +428,12 @@ end)
 
 local aufgestanden = {} -- [netId] = true
 
-RegisterNetEvent('ds_medical:client:puppe', function(model)
+RegisterNetEvent('ds_medical:client:puppe', function(model, ziel)
     local hash = joaat(model)
     if not IsModelInCdimage(hash) then return notify('Modell der Puppe fehlt.', 'error') end
     lib.requestModel(hash)
-    local c = GetOffsetFromEntityInWorldCoords(cache.ped, 0.0, 1.4, 0.0)
+    -- ziel: Einsatzort einer Übung (ds_uebung), sonst vor dem Ersteller
+    local c = ziel and vector3(ziel.x, ziel.y, ziel.z) or GetOffsetFromEntityInWorldCoords(cache.ped, 0.0, 1.4, 0.0)
     local _, boden = GetGroundZFor_3dCoord(c.x, c.y, c.z + 1.0, false)
     local ped = CreatePed(4, hash, c.x, c.y, (boden ~= 0.0 and boden or c.z - 1.0), GetEntityHeading(cache.ped), true, true)
     SetModelAsNoLongerNeeded(hash)

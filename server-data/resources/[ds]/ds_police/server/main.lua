@@ -227,6 +227,7 @@ lib.callback.register('ds_police:server:vehicleOwner', function(src, netId)
     if not vehicle then return nil end
     local plate = GetVehicleNumberPlateText(vehicle)
     local owner = GetResourceState('ds_zulassung') == 'started' and exports.ds_zulassung:GetVehicleOwner(plate) or nil
+    if not owner and GetResourceState('ds_uebung') == 'started' then owner = exports.ds_uebung:Fahrzeug(plate) end -- Übungskennzeichen (UEB…)
     local warrant = GetResourceState('ds_mdt') == 'started' and exports.ds_mdt:GetActiveWarrant('fahrzeug', plate) or nil
     return { plate = plate, owner = owner, warrant = warrant }
 end)
