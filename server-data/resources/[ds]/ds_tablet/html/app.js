@@ -193,6 +193,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !S.offen) return;
     if (document.querySelector('.dialog')) return document.querySelector('.dialog button').click();
+    if (document.querySelector('.blatt')) return document.querySelector('.blatt [data-blatt="zu"]').click();
     if (!$('#cc').classList.contains('aus')) return ccZeigen(false);
     if (S.app) return zurueck();
     if (HOME && HOME.beenden()) return;
@@ -204,7 +205,9 @@ function datenSetzen(d) {
     if (d.character) d.character.licences = d.character.licences || {};
     S.d = d;
     for (const a of d.jobApps) {
-        APPS[`job_${a.key}`] = { name: a.name, klasse: `t-${a.icon}`, icon: JOB_ICON[a.icon] || JOB_ICON.firma, extern: a.art };
+        // Dienst-Apps (apps/dienst.js) laufen im Tablet, die übrigen öffnen vorerst ihre eigene Oberfläche
+        APPS[`job_${a.key}`] = a.art === 'dienst' && typeof dienstApp === 'function' ? dienstApp(a)
+            : { name: a.name, klasse: `t-${a.icon}`, icon: JOB_ICON[a.icon] || JOB_ICON.firma, extern: a.art };
     }
 }
 const JOB_ICON = {

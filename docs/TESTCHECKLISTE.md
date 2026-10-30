@@ -476,7 +476,13 @@ Vorbereitung: `restart ds_handy`, dann `restart ds_tablet` (das Tablet lädt die
 - [ ] **TAB1** F6 → Tablet in der Hand, Sperrbildschirm mit Uhr, Datum und Hinweisen. Klick oder nach oben wischen → Home.
 - [ ] **TAB2** Home zeigt Widgets (Uhr, Dienst) und Apps; Dock unten mit Profil, Karte, Rechnungen, Einstellungen. Badges an Rechnungen/Support stimmen.
 - [ ] **TAB3** Job-Apps: als Rettungsdienst → „Rettungsdienst“; als Mechaniker → „Werkstatt“; als Polizist → „MDT“; Firmenmitglied → „Firma“; Gang → „Crew“; Team mit `ds.admin.support` → „Admin“. Ohne Job keine dieser Apps. Jobwechsel → nach erneutem Öffnen passt die Auswahl.
-- [ ] **TAB4** Jede Job-App öffnet die bisherige Oberfläche (Dienst-Tablet, Werkstatt-Tablet, MDT, Firmen-Tablet, Crew, Admin-Tablet); das iPad schließt sich dabei.
+- [ ] **TAB4** Werkstatt, MDT, Firma, Crew und Admin öffnen die bisherige Oberfläche; das iPad schließt sich dabei.
+- [ ] **TAB13** Rettungsdienst/Klinik: App öffnet im Tablet (Seitenleiste). Zum Dienst melden/beenden (mit Rückfrage), Status 1–6 setzen. Einsätze: Notruf 112 erscheint, „Übernehmen“ → Status 3 + Wegpunkt, „Erledigt“.
+- [ ] **TAB14** Patientenakten: suchen, Akte öffnen, Eintrag speichern, „Bearbeiten“ öffnet das Formblatt, „frühere“ zeigt alte Fassungen. Untersuchung neben einem Patienten (auch `/notfallpuppe`) → Vitalwerte und Befunde, „In Akte übernehmen“.
+- [ ] **TAB15** Taxi: Fahrtanfrage aus der Handy-App annehmen (Wegpunkt). Taxameter starten, fahren, Tablet weglegen → Anzeige rechts läuft weiter. Fahrt beenden: bar oder Rechnung an den Fahrgast; Fahrtenbuch zeigt die Fahrt.
+- [ ] **TAB16** Autohaus: Katalog filtern, Fahrzeug antippen → Angebot an Kunden in der Nähe (Rabatt max. 15 %), Verkaufsbuch. Immobilien: Objektliste mit Status und Navi.
+- [ ] **TAB17** Rechnungen: Personen in der Nähe laden, Vorlage wählen, Rückfrage mit Betrag und Name, Rechnung erscheint unter „Offene Rechnungen“, Stornieren mit Rückfrage. Team & Brett: Aushang anlegen/löschen.
+- [ ] **TAB18** `/diensttablet` öffnet das Tablet direkt in der App des eigenen Jobs; ohne Dienst-Job kommt ein Hinweis.
 - [ ] **TAB5** F4 und F7 tun nichts mehr (in den FiveM-Tastenbelegungen nicht mehr gelistet). F10 öffnet weiter das Admin-Tablet.
 - [ ] **TAB6** App gedrückt halten → Bearbeiten (wackeln, „–“, „+“, „Fertig“). App auf andere ziehen und kurz halten → Ordner; Ordner öffnen, umbenennen. App an den Rand ziehen → nächste Seite.
 - [ ] **TAB7** „+“ → Widget-Galerie: Wetter mittel hinzufügen. „–“ an einer App → verschwindet, in der App-Mediathek (letzte Seite) noch da und von dort wieder hinzufügbar.

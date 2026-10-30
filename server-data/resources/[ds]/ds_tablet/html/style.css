@@ -78,7 +78,7 @@ button { border: 0; background: none; cursor: pointer; }
 
 /* ------------------------------------------------------------------ App-Fenster */
 #appfenster { position: absolute; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; animation: app-auf 0.32s cubic-bezier(.2,.9,.25,1); }
-#appfenster.hell { --bg: #f2f2f7; --flaeche: #fff; --flaeche2: #f2f2f7; --flaeche3: #e5e5ea; --trenner: rgba(60,60,67,0.18); --text: #000; --text2: rgba(60,60,67,0.6); --text3: rgba(60,60,67,0.3); color: #000; }
+#appfenster.hell, .blatt.hell { --bg: #f2f2f7; --flaeche: #fff; --flaeche2: #f2f2f7; --flaeche3: #e5e5ea; --trenner: rgba(60,60,67,0.18); --text: #000; --text2: rgba(60,60,67,0.6); --text3: rgba(60,60,67,0.3); color: #000; }
 @keyframes app-auf { from { transform: scale(0.86); opacity: 0; border-radius: 3em; } to { transform: none; opacity: 1; } }
 #appfenster.zu { animation: app-zu 0.22s ease-in forwards; }
 @keyframes app-zu { to { transform: scale(0.86); opacity: 0; } }
@@ -160,3 +160,53 @@ input[type=range] { accent-color: var(--blau); width: 14em; }
 #appfenster.hell:not(.aus) ~ #statusleiste .akku::after { background: rgba(0,0,0,0.4); }
 #appfenster.hell:not(.aus) ~ #statusleiste .akku i { background: #000; }
 #appfenster.hell:not(.aus) ~ #homebar { background: rgba(0,0,0,0.75); }
+
+/* ------------------------------------------------------------------ Dienst-Apps (apps/dienst.js) */
+.avatar.klein { width: 2.4em; height: 2.4em; font-size: 0.85em; }
+.dt-ich { display: flex; align-items: center; gap: 0.7em; padding: 0.5em 0.4em; }
+.dt-ich b { display: block; } .dt-ich small { color: var(--text2); font-size: 0.82em; }
+.dt-dienst { display: flex; align-items: center; gap: 0.55em; width: 100%; margin: 0.4em 0; padding: 0.6em 0.8em; border-radius: 0.65em; background: var(--flaeche2); font-weight: 600; }
+.dt-dienst i { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--text3); }
+.dt-dienst.an i { background: var(--gruen); box-shadow: 0 0 0 0.25em rgba(48,209,88,0.25); }
+.dt-dienst span { margin-left: auto; color: var(--blau); font-weight: 500; font-size: 0.9em; }
+.dt-fms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6em; }
+.dt-fms button { background: var(--flaeche); border-radius: 0.8em; padding: 0.7em 0.9em; text-align: left; display: flex; align-items: center; gap: 0.7em; }
+.dt-fms button b { width: 1.8em; height: 1.8em; border-radius: 0.45em; background: var(--flaeche3); display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+.dt-fms button span { font-size: 0.9em; }
+.dt-fms button.an { background: var(--blau); color: #fff; } .dt-fms button.an b { background: rgba(255,255,255,0.25); }
+.dt-fms button:disabled { opacity: 0.45; cursor: default; }
+.dt-text { white-space: pre-wrap; margin-top: 0.15em; }
+.dt-zurueck { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3em; }
+.kachel b.dt-mittel { font-size: 1.3em; }
+.dt-rot { color: var(--rot); } .dt-gelb { color: #ffd60a; } .dt-gruen { color: var(--gruen); }
+.dt-punkt { width: 0.7em; height: 0.7em; border-radius: 50%; flex-shrink: 0; }
+.dt-punkt.dt-rot { background: var(--rot); } .dt-punkt.dt-gelb { background: #ffd60a; } .dt-punkt.dt-gruen { background: var(--gruen); }
+.dt-puls { width: 4em; height: 4em; margin: 0 auto 1em; border-radius: 50%; background: rgba(255,45,85,0.18); position: relative; }
+.dt-puls::after { content: ''; position: absolute; inset: 1.2em; border-radius: 50%; background: #ff2d55; animation: dt-puls 1.1s ease-in-out infinite; }
+@keyframes dt-puls { 50% { transform: scale(1.35); opacity: 0.6; } }
+.dt-meter { background: var(--flaeche); border-radius: 1.2em; padding: 1.6em; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+.dt-meter > span { font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); font-weight: 600; }
+.dt-meter.an > span { color: var(--gruen); }
+.dt-meter b { font-family: 'JetBrains Mono', monospace; font-size: 3.6em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dt-meter small { color: var(--text2); }
+.dt-meter-knoepfe { display: flex; gap: 0.7em; margin-top: 0.8em; }
+.dt-autos { display: grid; grid-template-columns: repeat(auto-fill, minmax(12em, 1fr)); gap: 0.8em; margin-top: 1em; }
+.dt-auto { background: var(--flaeche); border-radius: 0.9em; padding: 0.9em 1em; text-align: left; display: flex; flex-direction: column; gap: 0.25em; }
+.dt-auto:hover { outline: 0.15em solid var(--blau); }
+.dt-auto small { font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text2); font-weight: 600; }
+.dt-vorlagen { flex-wrap: wrap; gap: 0.4em; } .dt-vorlagen .chip { cursor: pointer; padding: 0.35em 0.7em; }
+/* Formblatt (iPad-Sheet) */
+.blatt { position: absolute; inset: 0; z-index: 75; background: rgba(0,0,0,0.4); display: grid; place-items: center; animation: cc-ein 0.2s ease-out; }
+.blatt-kasten { width: 36em; max-height: 80%; background: var(--bg); border-radius: 1.1em; display: flex; flex-direction: column; overflow: hidden; color: var(--text); }
+.blatt-kopf { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0.9em 1.1em; border-bottom: 1px solid var(--trenner); }
+.blatt-kopf .link { justify-self: start; }
+.blatt-inhalt { padding: 1em 1.1em; overflow-y: auto; }
+.blatt-fuss { display: flex; justify-content: flex-end; gap: 0.6em; padding: 0.8em 1.1em 1em; }
+/* Taxameter außerhalb des Tablets (auch bei weggelegtem Tablet) */
+#taxameter { position: fixed; right: 1.6vw; top: 42vh; min-width: 11em; padding: 0.8em 1.1em; border-radius: 1em; background: rgba(20,20,22,0.88); color: #fff; font-family: 'Outfit', sans-serif;
+    font-size: min(1.05vw, 1.66vh); box-shadow: 0 0.6em 2em rgba(0,0,0,0.4); border-left: 0.3em solid #ff9500; }
+#taxameter.aus { display: none; }
+#taxameter small { display: block; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; color: #ff9500; font-weight: 700; }
+#taxameter b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.9em; font-variant-numeric: tabular-nums; }
+#taxameter span { font-size: 0.85em; opacity: 0.75; }
+.kacheln.vier { grid-template-columns: repeat(4, 1fr); }

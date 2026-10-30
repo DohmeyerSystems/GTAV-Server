@@ -11,7 +11,10 @@ shared_scripts {
     'config/shared.lua',
 }
 
-client_script 'client/main.lua'
+client_scripts {
+    'client/main.lua',
+    'client/dienst.lua',
+}
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',

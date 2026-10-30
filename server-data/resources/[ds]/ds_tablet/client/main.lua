@@ -107,6 +107,14 @@ lib.addKeybind({
 RegisterCommand('tablet', function() open() end, false)
 exports('Oeffnen', function(app) open(app) end)
 
+---Dienst-App des eigenen Jobs öffnen (/diensttablet, ds_diensttablet:Oeffnen)
+exports('OeffneDienst', function()
+    for _, a in ipairs(jobApps()) do
+        if a.art == 'dienst' then return open('job_' .. a.key) end
+    end
+    lib.notify({ title = 'Tablet', description = 'Dein Job hat keine Dienst-App.', type = 'error' })
+end)
+
 ---------------------------------------------------------------------------
 -- NUI-Callbacks
 ---------------------------------------------------------------------------
@@ -129,7 +137,6 @@ end)
 
 -- Job-Apps: bis zur eigenen Tablet-Oberfläche öffnen sie die bisherige Oberfläche der jeweiligen Resource
 local EXTERN = {
-    dienst = function() exports.ds_diensttablet:Oeffnen() end,
     werkstatt = function() exports.ds_mechaniker:Oeffnen() end,
     mdt = function() exports.ds_mdt:Oeffnen({ revier = true }) end,
     firma = function() exports.ds_firmen:Oeffnen({}) end,
