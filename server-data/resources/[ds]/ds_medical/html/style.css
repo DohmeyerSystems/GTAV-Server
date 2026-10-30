@@ -133,7 +133,7 @@ svg.ico { width: 1.1em; height: 1.1em; flex-shrink: 0; }
 .knopfreihe .knopf { width: auto; padding: 0.6em 1em; }
 .ergebnis { font-size: 1.3em; font-weight: 700; margin: 0.4em 0; } .ergebnis .mono { font-family: var(--mono); }
 .leiste-spiel { position: relative; height: 2.6em; border-radius: 0.4em; background: #120707; border: 1px solid #2a1513; overflow: hidden; }
-.leiste-spiel .ziel { position: absolute; top: 0; bottom: 0; background: rgba(48,209,88,0.22); border-left: 2px solid var(--ok); border-right: 2px solid var(--ok); }
+.leiste-spiel .ziel { position: absolute; top: 0; bottom: 0; background: rgba(48,209,88,0.22); border: 2px solid var(--ok); border-radius: 0.3em; }
 .leiste-spiel .zeiger { position: absolute; top: 0.2em; bottom: 0.2em; width: 0.32em; border-radius: 0.2em; background: #fff; box-shadow: 0 0 0.6em #fff; }
 .segmente { display: flex; gap: 0.5em; margin-top: 0.6em; }
 .segmente i { flex: 1; height: 0.25em; border-radius: 0.2em; background: rgba(255,255,255,0.1); }
