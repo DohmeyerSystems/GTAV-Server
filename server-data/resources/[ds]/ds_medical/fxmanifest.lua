@@ -10,18 +10,31 @@ shared_scripts {
     '@ox_lib/init.lua',
     '@qbx_core/modules/lib.lua',
     'config/shared.lua',
+    'config/notfall.lua',
     '@ds_orte/patch.lua', -- verschobene Orte (/orte) auf die Config anwenden
 }
 
 client_scripts {
     'client/main.lua',
     'client/rettung.lua',
+    'client/notfall.lua',
+    'client/ausruestung.lua',
 }
 
 server_scripts {
     'config/server.lua',
     'server/main.lua',
     'server/rettung.lua',
+    'server/kreislauf.lua',
+    'server/ausruestung.lua',
+}
+
+ui_page 'html/index.html'
+
+files {
+    'html/index.html',
+    'html/style.css',
+    'html/app.js',
 }
 
 dependencies {

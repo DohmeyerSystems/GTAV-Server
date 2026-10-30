@@ -15,7 +15,7 @@ Regeln:
 | `[standalone]/illenium-appearance/shared/config.lua` | `NewCharacterSections.Ped = false` | Seriöses RP: keine Tier-/NPC-Modelle bei Erstellung |
 | `[qbx]/qbx_core/config/shared.lua` | `starterItems = {}` | Upstream setzt `qbx_idcard` voraus (nicht installiert → SCRIPT ERROR); Ausweis + Handy vergibt `ds_einreise` |
 | `[qbx]/qbx_core/server/character.lua` | `createCharacter`-Callback und `deleteCharacter`-Event bei `useExternalCharacters` gesperrt | Sonst könnten Clients an `ds_multichar` (Prüfung, Einreise) vorbei Charaktere erstellen |
-| `[ox]/ox_inventory/data/shops.lua` | Medizinschrank (EMS): `firstaid` statt nicht existentem `medikit`, Target-Zone ergänzt; Polizei-Waffenkammer kostenlos, ohne Waffenschein, nach Rang | Sanitäter brauchen `firstaid` zum Wiederbeleben (`ds_medical`) |
+| `[ox]/ox_inventory/data/shops.lua` | Medizinschrank (EMS): `firstaid` statt nicht existentem `medikit`, Target-Zone ergänzt; Polizei-Waffenkammer kostenlos, ohne Waffenschein, nach Rang | Früher für das Wiederbeleben (`ds_medical`); `firstaid` bleibt im Sortiment |
 | `[ox]/ox_inventory/data/items.lua` | Item `fahrzeugschluessel` ergänzt | Schlüssel als Item (`ds_vehiclekeys`) |
 | `[qbx]/qbx_core/config/server.lua` | `giveVehicleKeys`/`setVehicleLock` → `ds_vehiclekeys`; Startgeld $500/$2.500; `properties` aus `characterDataTables` entfernt (Tabelle existiert nicht) | `qbx_vehiclekeys` ist nicht installiert (`/car` warf einen Fehler) |
 | `[qbx]/qbx_core/config/client.lua` | zusätzlich `hasKeys` → `ds_vehiclekeys` | QB-Bridge fragt Schlüssel ab |
@@ -94,3 +94,4 @@ Regeln:
 | `[voice]/pma-voice/shared.lua` | Fünf Sprechstufen mit deutschen Namen: Flüstern 1,5 · Leise 2,5 · Normal 4 · Laut 7 · Rufen 12 (Native-Audio-Einheiten); Standard in `voice.cfg` auf Stufe 3 | Feinere Abstufung, Rufen trägt weiter |
 | `[qbx]/qbx_customs/client/zones.lua`, `server/main.lua` | Tuning-Plätze der Werkstätten aus `ds_mechaniker` (`GlobalState.ds_tuningzonen`, Punkt „Tuning-Platz“ in `/werkstattpunkt`) als zusätzliche Zonen hinter den festen; Zonen-Index statt lib.zones-ID | Tuner-Werkstatt, Rusty Garage u. a. haben keine eigene Customs-Zone |
 | `[qbx]/qbx_core/config/server.lua` | `sendPaycheck`: kein Arbeitslosengeld (`unemployed`) für Inhaber/Mitglieder einer aktiven Firma (`ds_firmen:HatFirma`) | Einkommen kommt aus Firmenlohn bzw. Geschäftsführergehalt |
+| `[ox]/ox_inventory/data/items.lua`, `shops.lua`, `web/images/defibrillator.png`, `adrenalin.png`, `leichensack.png`, `notfallrucksack.png`, `rollstuhl.png` | Items Defibrillator, Adrenalin, Leichensack, Notfallrucksack (Knopf „Abstellen“), Rollstuhl; im Materialschrank (Medicine) | Notfallversorgung (`ds_medical`) |

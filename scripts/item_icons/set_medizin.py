@@ -243,6 +243,65 @@ ICONS['rucksack_klein'] = svg(f'''
 <path d="M98 172 h60" stroke="{t[3]}" stroke-width="4" stroke-linecap="round"/>
 {gloss(88, 96, 30, 7)}''', (128, 226, 62))
 
+# Defibrillator (AED) – gelbgrünes Gehäuse, Griff, Display mit EKG-Zacke, roter Schockknopf, Pads-Kabel
+ICONS['defibrillator'] = svg(f'''
+{handle('M92 64 v-18 a12 12 0 0 1 12 -12 h48 a12 12 0 0 1 12 12 v18', 'dark', 14)}
+{r(34, 62, 188, 150, 22, g[1], g[3])}
+<path d="M200 63 a22 22 0 0 1 22 21 v106 a22 22 0 0 1 -22 22 h-6z" fill="{g[2]}"/>
+{r(52, 82, 104, 66, 10, dk[1], dk[3], 4)}
+<path d="M60 118 h22 l8 -20 12 38 10 -24 6 6 h30" stroke="#39e27a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+{c(188, 110, 22, rd[1], rd[3], 4)}
+<path d="M192 96 l-10 16 h10 l-6 14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+{r(52, 162, 46, 32, 8, pa[1], pa[3], 4)}{r(110, 162, 46, 32, 8, pa[1], pa[3], 4)}
+{kreuz(75, 178, 18, rd[1])}{kreuz(133, 178, 18, rd[1])}
+{gloss(44, 70, 60, 8)}''', (128, 226, 92))
+
+# Adrenalin – Ampulle mit Brechring und rotem Etikett
+ICONS['adrenalin'] = svg(f'''<g transform="rotate(18 128 128)">
+<path d="M112 30 a16 16 0 0 1 32 0 v30 q0 8 -6 12 v8 q22 8 22 30 v104 a14 14 0 0 1 -14 14 h-36 a14 14 0 0 1 -14 -14 v-104 q0 -22 22 -30 v-8 q-6 -4 -6 -12z" fill="{gl[1]}" stroke="{gl[3]}" stroke-width="{K}" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M118 76 h20" stroke="{rd[1]}" stroke-width="6" stroke-linecap="round"/>
+{r(96, 130, 64, 64, 6, rd[1], rd[3], 4)}
+<path d="M106 150 h44 M106 166 h30" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<path d="M98 200 h60 v14 a14 14 0 0 1 -14 14 h-32 a14 14 0 0 1 -14 -14z" fill="{og[1]}" opacity="0.55"/>
+{gloss(104, 104, 8, 80)}
+</g>''', (128, 230, 60))
+
+# Leichensack – dunkelgrauer Sack, Reißverschluss mit Zipper, Tragegriffe
+ICONS['leichensack'] = svg(f'''<g transform="rotate(-14 128 128)">
+<path d="M22 112 q0 -36 40 -40 h132 q40 4 40 40 v32 q0 36 -40 40 h-132 q-40 -4 -40 -40z" fill="{dk[1]}" stroke="{dk[3]}" stroke-width="{K}" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M60 176 h134 q30 -4 36 -26 v-6 q0 30 -36 36 h-134 q-30 -4 -36 -28 q8 22 36 24z" fill="{dk[2]}"/>
+<path d="M44 124 h170" stroke="{mt[2]}" stroke-width="6" stroke-dasharray="6 5"/>
+{r(196, 112, 22, 24, 5, mt[1], mt[3], 3)}
+{r(60, 66, 26, 14, 6, dk[2], dk[3], 3)}{r(170, 66, 26, 14, 6, dk[2], dk[3], 3)}
+{r(60, 174, 26, 14, 6, dk[2], dk[3], 3)}{r(170, 174, 26, 14, 6, dk[2], dk[3], 3)}
+{gloss(40, 90, 70, 8)}
+</g>''', (128, 216, 100))
+
+# Notfallrucksack – roter Rettungsrucksack, reflektierende Streifen, weißes Kreuz
+ICONS['notfallrucksack'] = svg(f'''
+{handle('M100 54 v-14 a10 10 0 0 1 10 -10 h36 a10 10 0 0 1 10 10 v14', 'dark', 12)}
+<path d="M48 88 a34 34 0 0 1 34 -34 h92 a34 34 0 0 1 34 34 v118 a16 16 0 0 1 -16 16 h-128 a16 16 0 0 1 -16 -16z" fill="{rd[1]}" stroke="{rd[3]}" stroke-width="{K}" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M182 56 a34 34 0 0 1 26 32 v118 a16 16 0 0 1 -16 16 h-10z" fill="{rd[2]}"/>
+<path d="M50 98 h156" stroke="{rd[3]}" stroke-width="4" stroke-linecap="round"/>
+<rect x="48" y="186" width="160" height="12" fill="{mt[0]}"/><rect x="48" y="186" width="160" height="12" fill="none" stroke="{mt[2]}" stroke-width="3"/>
+{c(128, 140, 30, '#fff', rd[3], 4)}
+{kreuz(128, 140, 36, rd[1])}
+{gloss(60, 70, 60, 8)}''', (128, 228, 90))
+
+# Rollstuhl (gefaltet) – zusammengeklappter Rahmen, großes Rad, Sitzbespannung
+ICONS['rollstuhl'] = svg(f'''
+{c(132, 140, 76, dk[1], dk[3])}
+{c(132, 140, 62, 'none', mt[2], 6)}
+{c(132, 140, 14, mt[1], mt[3], 4)}
+<path d="M132 78 v124 M70 140 h124 M88 96 l88 88 M176 96 l-88 88" stroke="{mt[2]}" stroke-width="3"/>
+<path d="M82 34 v164 M110 34 v164" stroke="{mt[1]}" stroke-width="10" stroke-linecap="round"/>
+<path d="M82 34 v164 M110 34 v164" stroke="{mt[3]}" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+{r(76, 60, 40, 96, 6, b[1], b[3], 4)}
+<path d="M70 30 h20 M102 30 h20" stroke="{dk[1]}" stroke-width="12" stroke-linecap="round"/>
+{c(96, 214, 12, dk[1], dk[3], 4)}
+{gloss(84, 70, 8, 70)}''', (128, 232, 84))
+
+
 # Rucksack groß – brauner Trekkingrucksack, Deckel, Schlafsackrolle oben, Riemen
 ICONS['rucksack_gross'] = svg(f'''
 <path d="M56 100 a32 32 0 0 1 32 -32 h80 a32 32 0 0 1 32 32 v110 a14 14 0 0 1 -14 14 h-116 a14 14 0 0 1 -14 -14z" fill="{br[1]}" stroke="{br[3]}" stroke-width="{K}" stroke-linejoin="round" paint-order="stroke"/>

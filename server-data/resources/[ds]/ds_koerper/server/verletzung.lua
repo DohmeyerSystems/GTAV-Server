@@ -165,8 +165,19 @@ local function darf(src, b, target)
     return true
 end
 
+-- Material: eigenes Inventar, sonst ein abgestellter Notfallrucksack in der Nähe (ds_medical)
 local function itemCount(src, item)
-    return exports.ox_inventory:Search(src, 'count', item) or 0
+    local n = exports.ox_inventory:Search(src, 'count', item) or 0
+    if n > 0 or GetResourceState('ds_medical') ~= 'started' then return n end
+    local ok, r = pcall(function() return exports.ds_medical:RucksackMenge(src, item) end)
+    return ok and tonumber(r) or 0
+end
+
+local function itemNehmen(src, item)
+    if (exports.ox_inventory:Search(src, 'count', item) or 0) > 0 then return exports.ox_inventory:RemoveItem(src, item, 1) end
+    if GetResourceState('ds_medical') ~= 'started' then return false end
+    local ok, r = pcall(function() return exports.ds_medical:RucksackNehmen(src, item) end)
+    return ok and r == true
 end
 
 ---Testmodus (/medtest, Team): Fachbehandlungen auch an sich selbst, um allein testen zu können
@@ -232,7 +243,7 @@ local function anwenden(target, b, zone, index)
     return true
 end
 
-lib.callback.register('ds_koerper:server:behandeln', function(src, target, key, zone, index)
+local function behandeln(src, target, key, zone, index)
     target = tonumber(target) or src
     local b = BEHANDLUNG[key]
     if not b or not getPlayer(target) then return false end
@@ -242,7 +253,7 @@ lib.callback.register('ds_koerper:server:behandeln', function(src, target, key, 
     if itemCount(src, b.item) < 1 then return false, ('Dir fehlt: %s.'):format(exports.ox_inventory:Items(b.item)?.label or b.item) end
     local done, err = anwenden(target, b, zone, tonumber(index))
     if not done then return false, err end
-    exports.ox_inventory:RemoveItem(src, b.item, 1)
+    itemNehmen(src, b.item)
     sync(target, true)
     if target ~= src then
         lib.notify(target, { title = 'Behandlung', description = ('%s: %s.'):format(charName(src), b.label), type = 'inform' })
@@ -250,7 +261,9 @@ lib.callback.register('ds_koerper:server:behandeln', function(src, target, key, 
         log(('%s behandelt %s: %s (%s)'):format(charName(src), charName(target), b.label, zone or 'gesamt'), { source = src, target = target })
     end
     return true, ('%s erledigt.'):format(b.label)
-end)
+end
+
+lib.callback.register('ds_koerper:server:behandeln', behandeln)
 
 ---------------------------------------------------------------------------
 -- Notaufnahme (NPC), wenn kein medizinisches Personal im Dienst ist
@@ -318,6 +331,44 @@ exports('Stabilisieren', function(src)
 end)
 
 exports('GetZustand', function(src) return laden(src) end)
+
+-- Für die Notfallversorgung (ds_medical)
+exports('Behandeln', behandeln)
+exports('BehandlungenFuer', function(src, target)
+    if target then return behandlungenFuer(src, target) end
+    -- ohne Spieler (Übungspuppe): Ort = Helfer
+    local list = {}
+    for _, b in ipairs(Config.Behandlungen) do
+        if b.wer == 'selbst' or darf(src, b, src) then
+            list[#list + 1] = { key = b.key, label = b.label, global = b.global == true, arten = b.arten, item = b.item,
+                itemLabel = exports.ox_inventory:Items(b.item)?.label or b.item, vorhanden = itemCount(src, b.item), fach = b.wer ~= 'selbst' }
+        end
+    end
+    return list
+end)
+exports('ItemMenge', itemCount)
+exports('ItemNehmen', itemNehmen)
+
+---Blutung in einer Zone (oder überall, zone = nil) stoppen → Anzahl gestoppter Wunden
+exports('BlutungStoppen', function(src, zone)
+    local z = laden(src)
+    local n = 0
+    for k, liste in pairs(z.z) do
+        if not zone or k == zone then
+            for _, v in ipairs(liste) do if v.b then v.b = false n = n + 1 end end
+        end
+    end
+    if n > 0 then sync(src, true) end
+    return n
+end)
+
+---Blutvolumen erhöhen (Infusion/Transfusion)
+exports('Blut', function(src, menge)
+    local z = laden(src)
+    z.blut = math.min(100, z.blut + (tonumber(menge) or 0))
+    sync(src, true)
+    return z.blut
+end)
 
 ---Verletzung hinzufügen (Testhilfe /verletzen, andere Resources)
 ---@return boolean, string?

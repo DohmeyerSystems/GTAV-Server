@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<ellipse cx="128" cy="216" rx="100" ry="10" fill="#000" opacity=".28"/>
+<g transform="rotate(-14 128 128)">
+<path d="M22 112 q0 -36 40 -40 h132 q40 4 40 40 v32 q0 36 -40 40 h-132 q-40 -4 -40 -40z" fill="#363c4c" stroke="#0f1116" stroke-width="6" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M60 176 h134 q30 -4 36 -26 v-6 q0 30 -36 36 h-134 q-30 -4 -36 -28 q8 22 36 24z" fill="#22262f"/>
+<path d="M44 124 h170" stroke="#7a8496" stroke-width="6" stroke-dasharray="6 5"/>
+<rect x="196" y="112" width="22" height="24" rx="5" fill="#b4bccb" stroke="#3d4452" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="60" y="66" width="26" height="14" rx="6" fill="#22262f" stroke="#0f1116" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><rect x="170" y="66" width="26" height="14" rx="6" fill="#22262f" stroke="#0f1116" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="60" y="174" width="26" height="14" rx="6" fill="#22262f" stroke="#0f1116" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><rect x="170" y="174" width="26" height="14" rx="6" fill="#22262f" stroke="#0f1116" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+<rect x="40" y="90" width="70" height="8" rx="4.0" fill="#fff" opacity=".4"/>
+</g>
+</svg>

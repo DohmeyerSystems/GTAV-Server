@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<ellipse cx="128" cy="232" rx="84" ry="10" fill="#000" opacity=".28"/>
+
+<circle cx="132" cy="140" r="76" fill="#363c4c" stroke="#0f1116" stroke-width="6" paint-order="stroke"/>
+<circle cx="132" cy="140" r="62" fill="none" stroke="#7a8496" stroke-width="6" paint-order="stroke"/>
+<circle cx="132" cy="140" r="14" fill="#b4bccb" stroke="#3d4452" stroke-width="4" paint-order="stroke"/>
+<path d="M132 78 v124 M70 140 h124 M88 96 l88 88 M176 96 l-88 88" stroke="#7a8496" stroke-width="3"/>
+<path d="M82 34 v164 M110 34 v164" stroke="#b4bccb" stroke-width="10" stroke-linecap="round"/>
+<path d="M82 34 v164 M110 34 v164" stroke="#3d4452" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+<rect x="76" y="60" width="40" height="96" rx="6" fill="#3d7fe0" stroke="#10295a" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M70 30 h20 M102 30 h20" stroke="#363c4c" stroke-width="12" stroke-linecap="round"/>
+<circle cx="96" cy="214" r="12" fill="#363c4c" stroke="#0f1116" stroke-width="4" paint-order="stroke"/>
+<rect x="84" y="70" width="8" height="70" rx="4.0" fill="#fff" opacity=".4"/>
+</svg>

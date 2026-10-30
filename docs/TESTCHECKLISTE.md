@@ -414,6 +414,24 @@ Vorher: `restart ox_inventory` (neues Item), `restart ds_immobilien`, `restart d
 - [ ] **AUF7** Wie AUF6 mit einer Immobilie: Schlüsselinhaber dürfen hin, Besitzer verwaltet.
 - [ ] **AUF8** In der Kabine ohne Wahl ca. 40 s warten → steigt automatisch an der aktuellen Etage aus. `restart ds_aufzug` während der Fahrt → man steht wieder sichtbar am Einstiegspunkt.
 
+## Notfallversorgung (`ds_medical`)
+
+Allein testbar mit `/medtest` (Rechte Rettungsdienst) und `/notfallpuppe <szenario>`. Material aus dem Materialschrank: Verband, Infusion, Defibrillator, Adrenalin, Leichensack, Notfallrucksack, Rollstuhl.
+
+- [ ] **EMS1** `/notfallpuppe stabil` → Puppe liegt vor dir, „[E] Notfallversorgung“ erscheint. Menü öffnet sich neben dem Körper, Pfeiltasten/Maus wählen, Esc schließt.
+- [ ] **EMS2** Ohne `/medtest` und ohne Dienst: nur Puls, Atmung, Blutung, Herzdruckmassage (und Aufhelfen) im Menü.
+- [ ] **EMS3** Puls fühlen bei `stabil`: Druck mit Mausrad finden, 15 s zählen → ca. 70–90/min, Befund wird gespeichert (Notify, in der Untersuchung sichtbar). Bei `blutung` am Handgelenk kein Puls, am Hals schnell.
+- [ ] **EMS4** Atmung prüfen: `stabil` normal, `blutung` flach, `pea` keine.
+- [ ] **EMS5** `/notfallpuppe blutung` → Untersuchen (mit `/medtest`): Draufsicht von oben, Zonen mit Linien, Brust „blutet“, Liste rechts. Blutung stillen (Minispiel) → Brust blutet nicht mehr, Verband weg.
+- [ ] **EMS6** `/notfallpuppe pea` → Defi: Analyse „PEA – kein Schock empfohlen“. Schock bewirkt nichts. Blutung stillen, 2× Infusion, Adrenalin, Herzdruckmassage (mehrere gute Zyklen) → irgendwann Puls tastbar.
+- [ ] **EMS7** Nach Rückkehr des Kreislaufs und 30 s Stabilität: Menü zeigt „Aufhelfen“ → Puppe steht auf und geht weg.
+- [ ] **EMS8** `/notfallpuppe kammerflimmern` → Analyse „Kammerflimmern – Schock empfohlen“, Leertaste halten lädt, S schockt. Nach 1–3 Schocks Rhythmus normal.
+- [ ] **EMS9** Adrenalin bei tastbarem Puls wird abgelehnt; zweite Gabe innerhalb von 3 Minuten wird abgelehnt.
+- [ ] **EMS10** `/notfallpuppe asystolie` 10 Minuten liegen lassen → „Tod feststellen“ im Menü, Leichensack-Prop erscheint, Puppe verschwindet.
+- [ ] **EMS11** Zweiter Spieler (`-cl2`, `/bewusstlos`): gleiche Abläufe am Spieler. Während der Versorgung kein automatischer Krankenhaus-Respawn; ist er ansprechbar, kann er selbst mit [E] aufstehen.
+- [ ] **EMS12** Notfallrucksack einmal öffnen, Verband hineinlegen, „Abstellen“ → Vorschau, Linksklick setzt ab. Verband aus dem Inventar nehmen: Blutung stillen geht trotzdem (Material aus dem Rucksack). Aufheben → Inhalt und Gewicht bleiben. Server-Neustart → abgestellter Rucksack liegt noch da.
+- [ ] **EMS13** Rollstuhl benutzen → steht vor dir. Hinsetzen, mit W/S fahren, X aufstehen. Zweiter Spieler: „Person hineinsetzen“ (Zustimmung), Schieben, G loslassen, Zusammenklappen → Item zurück. Sitzposition/Schiebeposition notieren, falls versetzt (Offsets in `Config.Notfall.rollstuhl`).
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

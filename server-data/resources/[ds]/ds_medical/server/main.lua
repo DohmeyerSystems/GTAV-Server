@@ -105,8 +105,21 @@ local function revive(src, coords)
     exports.qbx_core:SetMetadata(src, 'isdead', false)
     exports.qbx_core:SetMetadata(src, 'ds_downedAt', nil)
     setDeadState(src, false)
+    if Kreislauf then Kreislauf.entfernen('p:' .. src) end
     TriggerClientEvent('ds_medical:client:revive', src, coords)
 end
+
+---Ins nächste Krankenhaus (Zeit abgelaufen oder Tod festgestellt): illegale Items weg, komplett behandelt
+local function respawnKrankenhaus(src, grund)
+    local hospital = nearestHospital(GetEntityCoords(GetPlayerPed(src)))
+    local removed = removeIllegalItems(src)
+    revive(src, hospital.respawn)
+    lib.notify(src, { title = 'Krankenhaus', description = Config.Text.respawned:format(hospital.label), type = 'inform', duration = 15000 })
+    log('medizin', ('Respawn im %s (%s), %d illegale Stapel entfernt'):format(hospital.label, grund or 'Zeit abgelaufen', removed), { target = src })
+end
+
+-- Für die Notfallversorgung (server/kreislauf.lua)
+Medical = { revive = revive, isDowned = isDowned, isEmsOnDuty = isEmsOnDuty, getPlayer = getPlayer, log = log, respawnKrankenhaus = respawnKrankenhaus }
 
 exports('IsDowned', isDowned)
 exports('Revive', function(src) if isDowned(src) then revive(src) end end)
@@ -132,6 +145,7 @@ RegisterNetEvent('ds_medical:server:downed', function(info)
     })
     -- für andere Resources (z. B. ds_gangs: gegnerisches Mitglied ausgeschaltet)
     TriggerEvent('ds_medical:server:bewusstlos', src, killer and killer > 0 and killer ~= src and killer or nil)
+    Kreislauf.neu(src, type(info) == 'table' and info or {})
 end)
 
 -- Beim Charakter-Login: war der Charakter bewusstlos? Dann Restzeit zurückgeben.
@@ -141,6 +155,7 @@ lib.callback.register('ds_medical:server:getState', function(src)
         return nil
     end
     setDeadState(src, true)
+    if not Kreislauf.hat('p:' .. src) then Kreislauf.neu(src, {}) end -- nach Serverneustart/Relog
     return remainingTime(src)
 end)
 
@@ -148,13 +163,8 @@ RegisterNetEvent('ds_medical:server:respawn', function()
     local src = source
     if not isDowned(src) then return end
     if remainingTime(src) > 0 then return end -- Client darf die Zeit nicht abkürzen
-
-    local hospital = nearestHospital(GetEntityCoords(GetPlayerPed(src)))
-    local removed = removeIllegalItems(src)
-    revive(src, hospital.respawn)
-
-    lib.notify(src, { title = 'Krankenhaus', description = Config.Text.respawned:format(hospital.label), type = 'inform', duration = 15000 })
-    log('medizin', ('Respawn im %s, %d illegale Stapel entfernt'):format(hospital.label, removed), { target = src })
+    if Kreislauf.inBehandlung(src) then return end -- wird gerade versorgt: warten (Client fragt erneut)
+    respawnKrankenhaus(src)
 end)
 
 -- Einsätze für die Dienste-App im Handy (ds_handy): letzte Alarmierungen, übernehmen, erledigt
@@ -228,37 +238,7 @@ end)
 -- Rettungsdienst
 ---------------------------------------------------------------------------
 
-lib.callback.register('ds_medical:server:startRevive', function(src, targetId)
-    targetId = tonumber(targetId)
-    if not targetId or not isEmsOnDuty(src) or not isDowned(targetId) then return false end
-
-    local dist = #(GetEntityCoords(GetPlayerPed(src)) - GetEntityCoords(GetPlayerPed(targetId)))
-    if dist > Config.Revive.maxDistance + 2.0 then return false end
-
-    if Config.Revive.item and exports.ox_inventory:Search(src, 'count', Config.Revive.item) < 1 then
-        return false, 'missing_item'
-    end
-    return true
-end)
-
-RegisterNetEvent('ds_medical:server:finishRevive', function(targetId)
-    local src = source
-    targetId = tonumber(targetId)
-    if not targetId or not isEmsOnDuty(src) or not isDowned(targetId) then return end
-
-    local dist = #(GetEntityCoords(GetPlayerPed(src)) - GetEntityCoords(GetPlayerPed(targetId)))
-    if dist > Config.Revive.maxDistance + 2.0 then return end
-
-    if Config.Revive.item then
-        if exports.ox_inventory:Search(src, 'count', Config.Revive.item) < 1 then return end
-        if Config.Revive.consumeItem then exports.ox_inventory:RemoveItem(src, Config.Revive.item, 1) end
-    end
-
-    revive(targetId)
-    if GetResourceState('ds_karriere') == 'started' then exports.ds_karriere:Aufgabe(src, 'einsatz') end
-    lib.notify(targetId, { title = 'Rettungsdienst', description = Config.Text.revived, type = 'success' })
-    log('medizin', 'Wiederbelebung durch den Rettungsdienst', { source = src, target = targetId })
-end)
+-- Wiederbeleben läuft über die Notfallversorgung (server/kreislauf.lua): Puls, Atmung, Blutung, Herzdruckmassage, Defibrillator
 
 RegisterNetEvent('ds_medical:server:toggleDuty', function(hospitalIndex)
     local src = source

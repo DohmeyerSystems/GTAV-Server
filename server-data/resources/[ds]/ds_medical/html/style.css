@@ -1,0 +1,182 @@
+/* Notfallversorgung – Design System „GTAV Server UI“: dunkle Flächen, Akzent Sunset #ff7a45, Outfit / JetBrains Mono */
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: 'Outfit', 'Segoe UI', Arial, sans-serif; color: var(--text); }
+:root {
+    --akzent: #ff7a45; --auf-akzent: #1b0d05; --akzent-glimm: rgba(255,122,69,0.35);
+    --bg: rgba(14,16,22,0.94); --flaeche: #171b24; --flaeche2: #202533; --kante: #2b3242;
+    --text: #eef1f6; --text2: #a6aebd; --text3: #7c8496;
+    --kritisch: #ff453a; --schwer: #ff9f0a; --leicht: #ffd60a; --ok: #30d158; --info: #64d2ff;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+.aus { display: none !important; }
+.taste { font-family: var(--mono); font-size: 0.78em; font-weight: 700; padding: 0.12em 0.45em; border-radius: 0.35em; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); color: var(--text); }
+button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+svg.ico { width: 1.1em; height: 1.1em; flex-shrink: 0; }
+
+/* ------------------------------------------------------------------ Menü am Patienten */
+#menu {
+    position: fixed; font-size: 1.45vh; min-width: 17em; transform: translate(1.6em, -50%);
+    display: flex; gap: 0.6em; align-items: flex-start;
+}
+#menu .kopf { display: flex; flex-direction: column; align-items: center; gap: 0.3em; padding-top: 0.15em; }
+#menu .kopf .taste { font-size: 1.1em; padding: 0.25em 0.55em; background: var(--akzent); color: var(--auf-akzent); border: 0; }
+#menu ul { list-style: none; display: flex; flex-direction: column; gap: 0.22em; }
+#menu .titel { font-size: 0.78em; color: var(--text2); letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 0.3em 0.2em; }
+#menu li {
+    display: flex; align-items: center; gap: 0.65em; padding: 0.5em 0.9em 0.5em 0.75em; min-width: 16em;
+    background: var(--bg); border-left: 0.2em solid transparent; border-radius: 0.35em; cursor: pointer; font-weight: 600; font-size: 0.95em;
+}
+#menu li .ico { color: var(--text2); }
+#menu li small { margin-left: auto; padding-left: 0.8em; color: var(--text3); font-weight: 500; font-size: 0.8em; }
+#menu li.an { border-left-color: var(--akzent); background: rgba(32,37,51,0.97); }
+#menu li.an .ico { color: var(--akzent); }
+#menu li.gesperrt { opacity: 0.4; cursor: default; }
+
+/* ------------------------------------------------------------------ Patientenansicht */
+#ansicht { position: fixed; inset: 0; font-size: 1.4vh; }
+#ansicht::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 45% 50%, transparent 35%, rgba(5,6,10,0.55) 100%); pointer-events: none; }
+#linien { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#linien line { stroke-width: 1.5; }
+#linien circle { stroke-width: 2; fill: rgba(10,12,16,0.6); }
+#marken .marke {
+    position: absolute; transform: translate(0, -50%); display: flex; align-items: center; gap: 0.55em;
+    padding: 0.42em 0.85em; border-radius: 0.5em; background: var(--bg); border: 1px solid var(--kante); white-space: nowrap; font-weight: 600;
+}
+#marken .marke.links { transform: translate(-100%, -50%); }
+#marken .marke i { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--text3); }
+#marken .marke small { color: var(--text3); font-weight: 600; font-size: 0.82em; }
+#marken .marke.s1 { border-color: rgba(255,214,10,0.45); } #marken .marke.s1 i { background: var(--leicht); } #marken .marke.s1 small { color: var(--leicht); }
+#marken .marke.s2 { border-color: rgba(255,159,10,0.5); } #marken .marke.s2 i { background: var(--schwer); } #marken .marke.s2 small { color: var(--schwer); }
+#marken .marke.s3 { border-color: rgba(255,69,58,0.6); background: rgba(60,14,12,0.92); } #marken .marke.s3 i { background: var(--kritisch); } #marken .marke.s3 small { color: #ffb3ad; }
+#marken .marke.blutet i { animation: puls 0.9s ease-in-out infinite; box-shadow: 0 0 0 0.25em rgba(255,69,58,0.35); }
+@keyframes puls { 50% { transform: scale(1.5); opacity: 0.6; } }
+
+#liste { position: absolute; top: 4vh; right: 2vw; width: 26em; max-height: 72vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7em; }
+#liste::-webkit-scrollbar { width: 0; }
+#liste h2 { font-size: 1.35em; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 0.1em; }
+#liste .leer { color: var(--text2); background: var(--bg); padding: 1em; border-radius: 0.7em; }
+.karte { background: var(--bg); border: 1px solid var(--kante); border-radius: 0.8em; padding: 0.9em 1em; }
+.karte.s3 { border-color: rgba(255,69,58,0.45); background: linear-gradient(180deg, rgba(70,18,14,0.92), var(--bg)); }
+.karte.s2 { border-color: rgba(255,159,10,0.4); }
+.karte .oben { display: flex; justify-content: space-between; align-items: center; color: var(--text2); font-size: 0.9em; }
+.karte .stufe { display: inline-flex; align-items: center; gap: 0.35em; font-weight: 700; font-size: 0.85em; }
+.karte .stufe::before { content: ''; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+.karte .stufe.s1 { color: var(--leicht); } .karte .stufe.s2 { color: var(--schwer); } .karte .stufe.s3 { color: var(--kritisch); }
+.karte h3 { font-size: 1.25em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; margin: 0.2em 0 0.45em; }
+.karte .zusatz { display: flex; gap: 0.5em; flex-wrap: wrap; margin-bottom: 0.5em; }
+.chip { font-size: 0.78em; font-weight: 700; padding: 0.15em 0.55em; border-radius: 1em; background: rgba(255,255,255,0.08); color: var(--text2); }
+.chip.rot { background: rgba(255,69,58,0.18); color: #ff8a82; } .chip.gruen { background: rgba(48,209,88,0.15); color: #6be38c; }
+.karte .mittel { display: flex; flex-direction: column; gap: 0.25em; margin-bottom: 0.7em; font-size: 0.92em; }
+.karte .mittel div { display: flex; justify-content: space-between; color: var(--text2); }
+.karte .mittel div b { font-family: var(--mono); font-weight: 600; color: var(--text); }
+.karte .mittel div.fehlt b { color: var(--kritisch); }
+.knopf {
+    display: flex; align-items: center; justify-content: center; gap: 0.55em; width: 100%; padding: 0.7em 1em; border-radius: 0.6em;
+    background: var(--akzent); color: var(--auf-akzent); font-weight: 700; font-size: 0.95em;
+}
+.knopf.rot { background: var(--kritisch); color: #fff; }
+.knopf.leise { background: rgba(255,255,255,0.08); color: var(--text); font-weight: 600; }
+.knopf:disabled { opacity: 0.35; cursor: default; }
+
+#leiste {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2em 3vw 2em; display: flex; align-items: flex-end; gap: 2em;
+    background: linear-gradient(0deg, rgba(10,8,8,0.92) 0%, rgba(10,8,8,0.75) 55%, transparent 100%);
+}
+#leiste .status { min-width: 24em; }
+#leiste .status h1 { font-size: 2.3em; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1; }
+#leiste .status .unter { margin-top: 0.4em; color: var(--text2); }
+#leiste .status .unter b { color: var(--kritisch); font-weight: 600; }
+#leiste .status .tipp { margin-top: 0.35em; font-weight: 600; }
+#leiste .status .zu { margin-top: 0.8em; color: var(--text2); font-size: 0.9em; display: flex; align-items: center; gap: 0.5em; }
+#leiste .befunde { display: flex; flex-direction: column; gap: 0.35em; font-size: 0.92em; color: var(--text2); border-left: 1px solid var(--kante); padding-left: 1.5em; min-width: 15em; }
+#leiste .befunde b { font-family: var(--mono); color: var(--text); font-weight: 600; }
+#leiste .aktionen { display: flex; gap: 0.6em; flex-wrap: wrap; margin-left: auto; justify-content: flex-end; max-width: 60em; }
+.aktion {
+    display: flex; align-items: center; gap: 0.5em; padding: 0.7em 1.1em; border-radius: 0.6em; background: var(--bg); border: 1px solid var(--kante);
+    font-weight: 600; font-size: 0.95em; white-space: nowrap;
+}
+.aktion:hover:not(:disabled) { border-color: var(--akzent); }
+.aktion.wichtig { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
+.aktion:disabled { opacity: 0.35; cursor: default; }
+
+/* ------------------------------------------------------------------ Minispiele */
+#spiel {
+    position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%); font-size: 1.45vh; width: 44em;
+    background: var(--bg); border: 1px solid var(--kante); border-radius: 0.9em; padding: 1.1em 1.3em; box-shadow: 0 1.5em 3em rgba(0,0,0,0.5);
+}
+#spiel.breit { width: 62em; }
+#spiel .kopf { display: flex; align-items: center; gap: 0.8em; border-left: 0.2em solid var(--akzent); padding-left: 0.7em; margin-bottom: 0.9em; }
+#spiel .kopf b { font-size: 1.1em; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+#spiel .kopf small { color: var(--text2); font-size: 0.8em; letter-spacing: 0.08em; text-transform: uppercase; }
+#spiel .kopf .zahl { margin-left: auto; font-family: var(--mono); font-size: 1.6em; font-weight: 700; color: var(--ok); }
+#spiel .kopf .zahl small { font-size: 0.55em; color: var(--text3); }
+#spiel .fuss { display: flex; align-items: center; gap: 1.2em; margin-top: 0.9em; color: var(--text2); font-size: 0.9em; flex-wrap: wrap; }
+#spiel .fuss .rechts { margin-left: auto; }
+#spiel .fuss span { display: inline-flex; align-items: center; gap: 0.4em; }
+.schritte { display: flex; align-items: center; gap: 0.6em; margin-bottom: 0.8em; color: var(--text3); font-weight: 600; font-size: 0.95em; }
+.schritte .s { display: flex; align-items: center; gap: 0.45em; }
+.schritte .s i { font-style: normal; display: inline-flex; width: 1.5em; height: 1.5em; border-radius: 0.35em; align-items: center; justify-content: center; border: 1px solid var(--kante); font-family: var(--mono); font-size: 0.85em; }
+.schritte .s.an { color: var(--text); font-size: 1.12em; } .schritte .s.an i { background: var(--akzent); color: var(--auf-akzent); border: 0; }
+.schritte .s.fertig i { background: rgba(48,209,88,0.2); color: var(--ok); border-color: rgba(48,209,88,0.4); }
+.schritte .trenner { flex: 0 0 1.2em; height: 1px; background: var(--kante); }
+.zweispaltig { display: grid; grid-template-columns: 1fr 1.05fr; gap: 1.3em; }
+.anweisung { font-size: 1.05em; line-height: 1.6; }
+.werte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8em; padding-bottom: 0.8em; border-bottom: 1px solid var(--kante); }
+.werte label { display: block; font-size: 0.72em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 0.25em; }
+.werte b { font-size: 1.15em; font-weight: 700; } .werte b small { font-size: 0.65em; color: var(--text2); font-weight: 500; }
+.balken { height: 0.25em; border-radius: 0.2em; background: rgba(255,255,255,0.08); margin-top: 0.35em; overflow: hidden; }
+.balken i { display: block; height: 100%; background: var(--text); border-radius: 0.2em; transition: width 0.1s; }
+.balken.gut i { background: var(--ok); }
+.kurve label { display: block; font-size: 0.72em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin: 0.7em 0 0.35em; }
+.kurve canvas { width: 100%; height: 5.5em; background: #050807; border: 1px solid #12261a; border-radius: 0.4em; display: block; }
+.knopfreihe { display: flex; gap: 0.6em; margin-top: 0.9em; }
+.knopfreihe .knopf { width: auto; padding: 0.6em 1em; }
+.ergebnis { font-size: 1.3em; font-weight: 700; margin: 0.4em 0; } .ergebnis .mono { font-family: var(--mono); }
+.leiste-spiel { position: relative; height: 2.6em; border-radius: 0.4em; background: #120707; border: 1px solid #2a1513; overflow: hidden; }
+.leiste-spiel .ziel { position: absolute; top: 0; bottom: 0; background: rgba(48,209,88,0.22); border-left: 2px solid var(--ok); border-right: 2px solid var(--ok); }
+.leiste-spiel .zeiger { position: absolute; top: 0.2em; bottom: 0.2em; width: 0.32em; border-radius: 0.2em; background: #fff; box-shadow: 0 0 0.6em #fff; }
+.segmente { display: flex; gap: 0.5em; margin-top: 0.6em; }
+.segmente i { flex: 1; height: 0.25em; border-radius: 0.2em; background: rgba(255,255,255,0.1); }
+.segmente i.ok { background: var(--ok); } .segmente i.fehler { background: var(--kritisch); } .segmente i.an { background: var(--akzent); }
+.takt { display: flex; align-items: center; gap: 1.2em; }
+.takt .herz { width: 4.4em; height: 4.4em; border-radius: 50%; background: rgba(255,69,58,0.15); border: 2px solid rgba(255,69,58,0.5); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 700; font-size: 1.1em; transition: transform 0.08s; }
+.takt .herz.schlag { transform: scale(0.9); background: rgba(255,69,58,0.35); }
+.takt .herz.gut { border-color: var(--ok); background: rgba(48,209,88,0.18); }
+.wahl { display: flex; gap: 0.6em; margin-top: 0.8em; }
+.wahl button { flex: 1; padding: 0.7em; border-radius: 0.6em; background: var(--flaeche2); border: 1px solid var(--kante); font-weight: 600; }
+.wahl button:hover { border-color: var(--akzent); }
+.wahl button.an { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
+
+/* ------------------------------------------------------------------ Defibrillator */
+#defi { position: fixed; right: 2.2vw; bottom: 4vh; font-size: 1.4vh; width: 46em; }
+.geraet {
+    background: linear-gradient(180deg, #34383f, #22252b); border-radius: 1.6em; padding: 1.2em 1.3em 1.4em; border: 1px solid #45494f;
+    box-shadow: 0 2em 4em rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08); display: grid; grid-template-columns: 1fr 6.6em; gap: 1em;
+}
+.geraet .marke-g { grid-column: 1 / -1; display: flex; justify-content: space-between; color: #9aa0a8; font-size: 0.8em; font-weight: 700; letter-spacing: 0.18em; margin: -0.2em 0.4em 0; }
+.geraet .marke-g .led { width: 0.7em; height: 0.7em; border-radius: 50%; background: #c0392b; box-shadow: 0 0 0.6em #ff453a; }
+.geraet .marke-g .led.gruen { background: #30d158; box-shadow: 0 0 0.6em #30d158; }
+.bild { background: #04070a; border-radius: 0.8em; border: 0.3em solid #15181c; padding: 0.8em 1em; font-family: var(--mono); color: #c8f7d5; }
+.bild .z1 { display: flex; justify-content: space-between; align-items: center; font-size: 0.95em; color: #9fb3a7; }
+.bild .rhythmus { padding: 0.15em 0.6em; border-radius: 0.3em; font-weight: 700; background: #1f2a24; color: #c8f7d5; }
+.bild .rhythmus.alarm { background: #b42318; color: #fff; }
+.bild .z2 { display: grid; grid-template-columns: 1fr 7em; gap: 0.8em; margin-top: 0.5em; }
+.bild canvas { width: 100%; height: 9em; display: block; }
+.bild .zahlen { display: flex; flex-direction: column; gap: 0.4em; text-align: right; }
+.bild .zahlen label { font-size: 0.7em; color: #6f8a7a; letter-spacing: 0.08em; }
+.bild .zahlen b { display: block; font-size: 1.6em; color: #ffb547; } .bild .zahlen b.hf { color: #39e27a; }
+.bild .meldung { margin-top: 0.5em; min-height: 1.4em; font-weight: 700; color: #ffd27a; }
+.bild .meldung.gut { color: #39e27a; } .bild .meldung.alarm { color: #ff6b5e; }
+.bild .laden { display: flex; align-items: center; gap: 0.8em; margin-top: 0.4em; font-size: 0.85em; color: #9fb3a7; }
+.bild .laden .balken { flex: 1; height: 0.6em; margin: 0; background: #12181b; } .bild .laden .balken i { background: #ffb547; }
+.bild .laden .balken.voll i { background: #39e27a; }
+.bild .hilfe { margin-top: 0.5em; display: flex; gap: 1em; font-size: 0.8em; color: #7d9488; flex-wrap: wrap; }
+.bild .hilfe .taste { background: #1a2420; border-color: #2c3a33; color: #c8f7d5; }
+.seite { display: flex; flex-direction: column; align-items: center; gap: 0.9em; padding-top: 0.6em; }
+.drehknopf { width: 5.2em; height: 5.2em; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4b4f56, #1d1f23 70%); border: 0.25em solid #15171a; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 700; color: #ffb547; font-size: 0.95em; }
+.gknopf { width: 5.4em; padding: 0.6em 0; border-radius: 0.5em; background: #1a1c20; border: 1px solid #3a3e45; color: #d9dde3; font-weight: 700; font-size: 0.8em; letter-spacing: 0.08em; }
+.gknopf.laden { color: #ffb547; border-color: #8a6420; }
+.gknopf.schock { width: 4.6em; height: 4.6em; border-radius: 50%; background: radial-gradient(circle, #c0392b, #7a1b12); border: 0.25em solid #2a0f0c; color: #fff; font-size: 1.3em; }
+.gknopf.schock.bereit { box-shadow: 0 0 1.2em #ff453a; animation: blink 0.8s steps(2) infinite; }
+.gknopf:disabled { opacity: 0.4; cursor: default; animation: none; }
+@keyframes blink { 50% { box-shadow: none; } }

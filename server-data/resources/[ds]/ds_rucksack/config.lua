@@ -5,6 +5,7 @@ Config.Rucksaecke = {
     rucksack_klein = { label = 'Daypack', slots = 10, gewicht = 10000 },
     rucksack_mittel = { label = 'Rucksack', slots = 20, gewicht = 20000 },
     rucksack_gross = { label = 'Trekkingrucksack', slots = 30, gewicht = 35000 },
+    notfallrucksack = { label = 'Notfallrucksack', slots = 20, gewicht = 15000 }, -- Rettungsdienst: abstellbar (ds_medical)
 }
 
 -- So viele Rucksäcke darf man gleichzeitig bei sich tragen (einer auf dem Rücken)

@@ -79,7 +79,20 @@ local function downedLoop()
 
             local remaining = respawnAt - GetGameTimer()
             local text
-            if remaining > 0 then
+            if LocalPlayer.state.ds_ansprechbar then
+                -- Kreislauf stabil (Notfallversorgung): selbst aufstehen oder aufhelfen lassen
+                text = Config.Text.ansprechbar
+                if IsControlPressed(0, KEY_E) then
+                    holdStart = holdStart or GetGameTimer()
+                    if GetGameTimer() - holdStart > 2500 and not respawnRequested then
+                        respawnRequested = true
+                        TriggerServerEvent('ds_medical:server:aufstehen')
+                        SetTimeout(4000, function() respawnRequested = false end)
+                    end
+                else
+                    holdStart = nil
+                end
+            elseif remaining > 0 then
                 text = Config.Text.downed:format(formatTime(remaining))
             elseif Config.AutoRespawn then
                 text = Config.Text.downed:format('00:00')
@@ -229,40 +242,7 @@ end)
 -- Rettungsdienst
 ---------------------------------------------------------------------------
 
-exports.ox_target:addGlobalPlayer({
-    {
-        name = 'ds_medical_revive',
-        icon = 'fa-solid fa-heart-pulse',
-        label = 'Wiederbeleben',
-        distance = Config.Revive.maxDistance,
-        items = Config.Revive.item,
-        canInteract = function(entity)
-            local serverId = GetPlayerServerId(NetworkGetPlayerIndexFromPed(entity))
-            return Player(serverId).state.dead == true and isEmsOnDuty()
-        end,
-        onSelect = function(data)
-            local targetId = GetPlayerServerId(NetworkGetPlayerIndexFromPed(data.entity))
-            local ok, err = lib.callback.await('ds_medical:server:startRevive', false, targetId)
-            if not ok then
-                return notify(err == 'missing_item' and 'Dir fehlt ein Erste-Hilfe-Kasten.' or 'Wiederbelebung nicht möglich.', 'error')
-            end
-
-            TaskTurnPedToFaceEntity(cache.ped, data.entity, 1000)
-            Wait(1000)
-            local finished = lib.progressCircle({
-                duration = Config.Revive.duration,
-                label = 'Wiederbelebung …',
-                position = 'bottom',
-                canCancel = true,
-                disable = { move = true, car = true, combat = true },
-                anim = { dict = CPR_DICT, clip = CPR_ANIM, flag = 1 },
-            })
-            if finished then
-                TriggerServerEvent('ds_medical:server:finishRevive', targetId)
-            end
-        end,
-    },
-})
+-- Wiederbeleben: client/notfall.lua (Notfallversorgung am Patienten)
 
 RegisterNetEvent('ds_medical:client:dispatch', function(coords, location, info)
     if GetInvokingResource() then return end

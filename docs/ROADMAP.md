@@ -16,10 +16,12 @@ Eigenentwicklungen liegen in `server-data/resources/[ds]/` (Prefix `ds_`).
 
 ## Stufe 1 – ohne das läuft kein RP
 - [x] Tod: Bewusstlosigkeit, 10 Min. bis Krankenhaus, nur illegale Items weg (`ds_medical`)
-- [x] Rettungsdienst: Notruf, Wiederbeleben, Dienst an/aus (`ds_medical`)
+- [x] Rettungsdienst: Notruf, Dienst an/aus (`ds_medical`)
 - [x] Character Kill durch das Team mit Archiv (`ds_multichar`)
 - [x] Rettungsdienst ausbauen: Behandeln von Verletzungen (`ds_koerper`), Trage/Tragen, Fahrzeuge, Kleiderschrank, Lager (`ds_medical`)
 - [ ] Rettungsdienst: Wachen-Koordinaten und Trage-Offsets ingame prüfen; danach ggf. Krankenhausbetten, Einsatzannahme per Tablet
+- [x] Notfallversorgung Teil 1: Kreislauf-Modell, Puls/Atmung/Blutung/Herzdruckmassage (alle), Untersuchung, Defibrillator, Adrenalin, Infusion, Leichensack, Notfallrucksack, Rollstuhl (`ds_medical`)
+- [ ] Notfallversorgung ingame testen (`docs/TESTCHECKLISTE.md` EMS1–13), Prop-Modelle und Rollstuhl-Offsets justieren
 - [x] Rechnungen und Bußgelder (`ds_billing`)
 - [ ] Rettungsdienst-/Krankenhaus-Preise an das eigene Regelwerk anpassen (`ds_billing/config/shared.lua`); Bußgelder kommen jetzt aus dem Strafkatalog
 - [x] Logs auf Discord, ein gemeinsamer Kanal (`ds_logs`)

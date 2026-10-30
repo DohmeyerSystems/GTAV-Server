@@ -234,3 +234,22 @@ AddEventHandler('ox_inventory:closedInventory', function(_, invId)
         if not stashOffen(invId) then offen[invId] = nil end
     end)
 end)
+
+---------------------------------------------------------------------------
+-- Für andere Resources (z. B. ds_medical: Notfallrucksack am Boden)
+---------------------------------------------------------------------------
+
+---Stash eines Rucksacks anlegen (falls nötig) → Stash-ID
+exports('Registrieren', function(name, id)
+    if not istRucksack(name) or type(id) ~= 'string' then return nil end
+    return stashRegistrieren(name, id)
+end)
+
+---Inhalt eines Rucksacks öffnen, der nicht im Inventar liegt (z. B. abgestellt)
+exports('StashOeffnen', function(src, name, id)
+    if not istRucksack(name) or type(id) ~= 'string' then return false end
+    local sid = stashRegistrieren(name, id)
+    if fremdOffen(sid, src) then notify(src, 'Den Rucksack durchsucht gerade jemand anderes.') return false end
+    ox:forceOpenInventory(src, 'stash', sid)
+    return true
+end)

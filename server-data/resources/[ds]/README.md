@@ -5,7 +5,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | Resource | Zweck | Config |
 |---|---|---|
 | `ds_whitelist` | Account-Whitelist (DB). Abgelehnte Spieler sehen ihre Discord-ID zum Bewerben. | `config.lua` |
-| `ds_multichar` | Charakterauswahl, -erstellung und -löschung im „Glass & Motion“-Design (NUI). Löschen mit Namensbestätigung, alles wird archiviert (`/chararchiv`, `/charwiederherstellen`) | `config/shared.lua`, `config/server.lua` |
+| `ds_multichar` | Charakterauswahl, -erstellung und -löschung im „Glass & Motion“-Design (NUI). Löschen mit Namensbestätigung, alles wird archiviert (`/chararchiv`, `/charwiederherstellen`) | `config/shared.lua`, `config/notfall.lua`, `config/server.lua` |
 | `ds_einreise` | Einreise neuer Charaktere: Aussehen → Regelwerk-Befragung → (Team-Freigabe) → Ausweis + Handy | `config/shared.lua`, `config/server.lua` |
 | `ds_billing` | Rechnungen und Bußgelder: Ausstellen per ox_target (mit Vorlagen/Bußgeldkatalog), Bezahlen per `/rechnungen`, Geld aufs Firmenkonto + Provision, Stornieren; Firmenrechnungen von `ds_firmen` (Positionen, Auftrag, Rechnungen an Firmen) | `config/shared.lua` |
 | `ds_tablet` | Spieler-Tablet (OOC, Taste F6): Charakter, Rechnungen bezahlen, Server-Status, Support-Anfragen, Einstellungen. Team: `/reports`. Schnittstelle für andere Resources (z. B. Discord-Bot über `aurelia_bridge`): Events `ds_tablet:server:reportCreated (id)` / `ds_tablet:server:reportUpdated (id, was)`, Exports `GetReportsSince(afterId)`, `GetReportDetail(id)`, `ReportAction(src, …)` und `ReportActionAs({ name, license }, id, aktion, text)` für Bearbeitung ohne Spieler (ohne teleport/holen) | `config/shared.lua` |
@@ -46,7 +46,7 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 | `ds_handy` | Handy „iFruit 18“ im iPhone-Stil (Taste **M** oder Item): Gerät + SIM-Karte (Nummer hängt an der SIM), Tarife mit Guthaben/Datenvolumen, Netzabdeckung, Akku, Anrufe über pma-voice mit hörbarem Klingelton, iMessage/SMS, Kontakte, Einstellungen, Notruf 110/112/911, Mobilfunkladen, App Store (Karten/Navi, Banking, Rechnungen, Mail, Kamera, Fotos, Notizen, Kalender, Uhr, Wetter, Garage, Arbeit, Dienste, Taxi, Marktplatz, Birdy, Weazel News, Crew) – siehe `docs/HANDY.md` | `config.lua` |
 | `ds_karte` | Eigene Karte: 5-stellige Postleitzahlen je Stadtteil, Adressen mit Hausnummern (`/adresse`, `/plz`, Immobilien), PLZ im HUD und in Notrufen, Straßenkarte aus Spieldaten (Handy-App „Karten“, Tablet „Karte“), Admin-Scan `/kartescan`. Doku: `docs/KARTE.md` | `config.lua`, `data/plz.json` |
 | `ds_poller` | Versenkbare Poller (z. B. Revier-Einfahrt): **Ende**-Taste oder Radialmenü, auch aus dem Fahrzeug, nur Berechtigte im Dienst, kein Automatikbetrieb; blockiert, wenn ein Fahrzeug darauf steht. Einrichten mit `/poller`: Gruppen, Poller setzen oder feste Karten-Poller übernehmen (werden ausgeblendet und durch bewegliche ersetzt) | `config.lua` |
-| `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Wiederbeleben durch Rettungsdienst, Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
+| `ds_medical` | Bewusstlosigkeit statt Tod, Notruf, Notfallversorgung (Kreislauf, Puls/Atmung, Blutung, Herzdruckmassage, Defibrillator, Adrenalin, Infusion, Leichensack, Notfallrucksack, Rollstuhl), Krankenhaus-Respawn nach 10 Min. (nur illegale Items weg), Dienst an/aus | `config/shared.lua`, `config/server.lua` |
 
 ## Charakterauswahl (`ds_multichar`)
 
@@ -91,7 +91,8 @@ Alle selbst geschriebenen Resources. Prefix `ds_`. Basis: `qbx_core` + `ox_lib` 
 
 - Bei 0 HP wird man **bewusstlos** statt tot (liegt am Boden, nur Kamera, Chat und Sprechen möglich). Andere können einen durchsuchen.
 - **[G]**: Notruf an alle Sanitäter im Dienst (Benachrichtigung + Marker + Wegpunkt), max. alle 2 Min.
-- Sanitäter im Dienst mit **Erste-Hilfe-Kasten** (`firstaid`, Medizinschrank im Pillbox) → ox_target am Spieler → „Wiederbeleben“ (10 s). Inventar bleibt komplett.
+- Aufwecken nur noch über die **Notfallversorgung** (siehe unten): Kreislauf und Blutung versorgen, bis der Patient wieder ansprechbar ist, dann **Aufhelfen**. Ist er ansprechbar, kann er auch selbst aufstehen ([E] 2,5 s halten). Inventar bleibt komplett.
+- Solange jemand den Patienten versorgt (letzte Maßnahme < 60 s), wartet der automatische Krankenhaus-Respawn.
 - Nach **10 Minuten** automatisch im nächsten Krankenhaus (Pillbox, Sandy, Paleto). Dabei gehen **nur illegale Items** verloren (Liste in `config/server.lua`; Waffen/Munition zählen dazu, bis es einen Waffenschein gibt – außer für Polizei).
 - Ausloggen während der Bewusstlosigkeit bringt nichts: Zustand und Restzeit werden im Charakter gespeichert.
 - Rettungsdienst-Job zuweisen: `/setjob <id> ambulance <rang 0-4>` (qbx_core). Dienst an/aus: `[E]` am Empfang der Krankenhäuser.
@@ -127,12 +128,44 @@ An jedem Krankenhaus (Pillbox, Sandy, Paleto; Koordinaten in `config/shared.lua`
 
 Trage-Modell und Positionen (Schieben, Patient, im Fahrzeug) stehen in `Config.Trage`. Ich habe dafür ein Krankenhausbett-Modell aus GTA gewählt, weil es keine echte Rolltrage im Spiel gibt. Die Offsets sind Schätzungen und müssen ingame justiert werden.
 
+### Notfallversorgung (Erste Hilfe für alle, Rettungsdienst mit mehr)
+Neben einer bewusstlosen Person (oder Übungspuppe) erscheint **[E] Notfallversorgung**. Das Menü zeigt nur, was du darfst und dabei hast.
+
+| Maßnahme | Wer | Ablauf |
+|---|---|---|
+| Puls fühlen | alle | Ort wählen (Tab: Halsschlagader/Handgelenk), Druck mit dem Mausrad einstellen, bis du den Puls spürst, dann 15 s jeden Schlag mit der Leertaste zählen. „N“ = kein Puls. Bei Schock ist der Puls am Handgelenk nicht tastbar. |
+| Atmung prüfen | alle | 10 s Brustkorb beobachten, dann einschätzen: normal / flach / keine |
+| Blutung stillen | alle, braucht `verband` | Zeiger viermal im grünen Bereich stoppen (Leertaste), zwei Fehlgriffe erlaubt |
+| Herzdruckmassage | alle | 30 Kompressionen im Takt 100–120/min (Leertaste), dann 2× beatmen (B). Jeder Zyklus wird bewertet. |
+| Patient untersuchen | Dienst | Draufsicht mit Körperzonen, Verletzungsliste mit passender Behandlung, Befunde, Hinweis zum nächsten Schritt |
+| Defibrillator | Dienst, braucht `defibrillator` | A analysieren, Leertaste halten = laden, S = Schock, Pfeiltasten = Energie (120/150/200 J). Schock wirkt nur bei Kammerflimmern. |
+| Adrenalin | Dienst, braucht `adrenalin` | nur bei Herz-Kreislauf-Stillstand, frühestens alle 3 Minuten |
+| Infusion | Dienst, braucht `infusion` | ersetzt Blutvolumen |
+| Tod feststellen | Dienst, braucht `leichensack` | erst nach 10 Minuten Stillstand in Asystolie; der Patient kommt danach sofort ins Krankenhaus |
+
+**So funktioniert der Kreislauf** (Server, `server/kreislauf.lua`; Werte in `config/notfall.lua`): Jeder Bewusstlose hat einen Herzrhythmus, den man nur durch Messen erfährt.
+- Großer Blutverlust (unter 15 %) oder Ertrinken → Stillstand ohne Puls (PEA). Strom, Kopf- oder Brustschuss können Kammerflimmern auslösen.
+- Ohne Herzdruckmassage wird Kammerflimmern nach 4 Minuten, PEA nach 3 Minuten zur Asystolie.
+- PEA: erst die Ursache beheben (Blutung stillen, Infusion bis mindestens 40 % Blut), dann Herzdruckmassage und Adrenalin. Ein Schock hilft hier nicht – wie in echt.
+- Kammerflimmern: Schock. Die Chance steigt mit laufender Herzdruckmassage und Adrenalin und sinkt mit der Dauer des Stillstands.
+- Nach dem Wiederkehren des Kreislaufs wird der Patient ansprechbar, wenn er 30 s stabil ist (keine Blutung, mindestens 50 % Blut). Blutet er weiter, kann der Kreislauf wieder versagen.
+
+**Material im abgestellten Rucksack zählt mit:** Liegt ein Notfallrucksack in 4 m Nähe, nimmt die Versorgung Verband, Infusion, Adrenalin usw. auch direkt daraus.
+
+### Notfallrucksack und Rollstuhl
+- **Notfallrucksack** (`notfallrucksack`, 20 Fächer, 15 kg): im Inventar „Benutzen“ öffnet ihn, „Abstellen“ stellt ihn ab (Vorschau, Mausrad drehen, Linksklick setzen, Rechtsklick abbrechen). Am Boden: Linke Alt-Taste → **Öffnen** oder **Aufheben**. Abgestellte Rucksäcke bleiben über Neustarts liegen. Vor dem ersten Abstellen einmal öffnen (dabei wird er eingerichtet).
+- **Rollstuhl** (`rollstuhl`): Item benutzen stellt ihn auf. Am Rollstuhl: **Hinsetzen**, **Person hineinsetzen** (wache Person muss zustimmen; Bewusstlose gehören auf die Trage), **Schieben** ([G] loslassen), **Person aufstehen lassen**, **Zusammenklappen**. Wer sitzt, fährt mit W/S und lenkt mit A/D, solange niemand schiebt; [X] steht auf.
+- Modelle und Offsets in `Config.Notfall.rucksack` / `.rollstuhl` / `.leichensack` sind geschätzt und müssen ingame justiert werden. Fehlt ein Modell, nimmt der Rucksack bzw. Leichensack ein Ersatzmodell.
+
+Alles kommt aus dem Materialschrank der Wachen (bezahlt das Konto der Wache).
+
 ### Allein testen (Team)
 | Befehl | Wirkung |
 |---|---|
 | `/verletzen zone art [stufe] [id]` | Verletzung zufügen, z. B. `/verletzen bein_l bruch 3`. Zonen: kopf, brust, bauch, arm_l, arm_r, bein_l, bein_r. Arten: prellung, schnitt, schuss, bruch, verbrennung |
 | `/bewusstlos [id]` | sofort bewusstlos werden |
 | `/medtest` | Testmodus: Fachbehandlungen (Naht, Gips, Infusion …) auch an dir selbst in der Körper-Ansicht (F3); Job Rettungsdienst/Krankenhaus im Dienst nötig |
+| `/notfallpuppe [szenario]` | Übungspatient vor dir: `stabil`, `blutung`, `kammerflimmern`, `pea`, `asystolie`; `weg` entfernt deine Puppen. Mit `/medtest` hast du die Rechte des Rettungsdienstes. |
 | `/revive [id]`, `/heilen [id]` | wieder aufwecken bzw. alles heilen |
 
 Rechte: `Config.TestRecht` (Standard `group.admin`).

@@ -797,4 +797,15 @@ return {
     ['infusion'] = { label = 'Infusion', weight = 600, close = true, description = 'Volumenersatz bei Blutverlust (Personal)' },
     ['nahtset'] = { label = 'Nahtset', weight = 200, close = true, description = 'Wundnaht und OP (Arzt)' },
     ['gips'] = { label = 'Gips', weight = 800, close = true, description = 'Bruchversorgung im Krankenhaus (Arzt)' },
+    -- [ds] Notfallversorgung (ds_medical)
+    ['defibrillator'] = { label = 'Defibrillator (AED)', weight = 2500, stack = false, close = true, description = 'Rhythmusanalyse und Schock bei Kammerflimmern (Rettungsdienst). Wirkt auch aus dem abgestellten Notfallrucksack.' },
+    ['adrenalin'] = { label = 'Adrenalin 1 mg', weight = 30, close = true, description = 'Reanimation: alle 3–5 Minuten bei Herz-Kreislauf-Stillstand (Rettungsdienst)' },
+    ['leichensack'] = { label = 'Leichensack', weight = 1500, close = true, description = 'Nach erfolgloser Reanimation: Tod feststellen (Rettungsdienst)' },
+    ['notfallrucksack'] = {
+        label = 'Notfallrucksack', weight = 2200, stack = false, close = false, consume = 0,
+        description = 'Rettungsdienst: 20 Fächer, bis 15 kg. Abgestellt neben dem Patienten nutzt du das Material direkt daraus.',
+        server = { export = 'ds_rucksack.benutzen' },
+        buttons = { { label = 'Abstellen', action = function(slot) exports.ds_medical:RucksackAbstellen(slot) end } },
+    },
+    ['rollstuhl'] = { label = 'Rollstuhl (gefaltet)', weight = 14000, stack = false, close = true, client = { export = 'ds_medical.rollstuhl' }, description = 'Aufstellen, hinsetzen oder jemanden schieben' },
 }

@@ -189,7 +189,7 @@ local shops = {
 		blip = {
 			id = 403, colour = 69, scale = 0.8
 		}, inventory = {
-			-- [ds_medical] firstaid wird zum Wiederbeleben benötigt
+			-- [ds_medical] Notfallversorgung: Defibrillator, Adrenalin, Leichensack, Notfallrucksack, Rollstuhl (unten)
 			{ name = 'firstaid', price = 120 },
 			{ name = 'bandage', price = 5 },
 			-- [ds_koerper] Behandlungsmaterial (Einkaufspreise, bezahlt vom Firmenkonto)
@@ -202,6 +202,11 @@ local shops = {
 			{ name = 'infusion', price = 45 },
 			{ name = 'nahtset', price = 60 },
 			{ name = 'gips', price = 80 },
+			{ name = 'adrenalin', price = 4 },
+			{ name = 'leichensack', price = 25 },
+			{ name = 'defibrillator', price = 1450 },
+			{ name = 'notfallrucksack', price = 320 },
+			{ name = 'rollstuhl', price = 240 },
 		}, locations = {
 			vec3(306.3687, -601.5139, 43.28406),
 			vec3(1833.82, 3677.39, 34.28), -- [ds_medical] Sandy Shores (Reihenfolge = Config.Wachen)

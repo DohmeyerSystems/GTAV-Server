@@ -10,13 +10,7 @@ Config.AutoRespawn = true
 -- Job-Typ des Rettungsdienstes (qbx_core shared/jobs.lua -> ambulance.type = 'ems')
 Config.EmsJobType = 'ems'
 
--- Wiederbeleben durch den Rettungsdienst
-Config.Revive = {
-    item = 'firstaid',   -- benötigtes Item (nil = keins)
-    consumeItem = false, -- Item verbrauchen?
-    duration = 10000,    -- Dauer in ms
-    maxDistance = 3.0,
-}
+-- Wiederbeleben: Notfallversorgung (config/notfall.lua)
 
 -- Notruf aus der Bewusstlosigkeit [G]
 Config.Dispatch = {
@@ -36,6 +30,7 @@ Config.Text = {
     downedReady = 'Bewusstlos  \n[E] gedrückt halten: im Krankenhaus aufwachen',
     respawned = 'Du bist im %s aufgewacht. Du erinnerst dich nicht an die Umstände (New-Life-Rule).',
     revived = 'Du wurdest wiederbelebt.',
+    ansprechbar = 'Du kommst langsam zu dir  \n[E] gedrückt halten: aufstehen',
     dispatchSent = 'Notruf abgesetzt.',
     dispatchCooldown = 'Du kannst erst in %d Sekunden erneut einen Notruf absetzen.',
     dispatchReceived = 'Notruf: bewusstlose Person – %s',
