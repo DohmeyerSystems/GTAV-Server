@@ -395,78 +395,104 @@ local fetchable = {
     tickets = true, ticket = true, gangs = true,
 }
 
-RegisterNUICallback('close', function(_, cb)
-    close()
-    cb(true)
-end)
+-- Aufrufe der Oberfläche: eigene NUI (F10) und eingebettet im Tablet (Export NuiAufruf, eb = true).
+-- zu(eb) schließt das, was gerade offen ist: eigene Oberfläche oder das Tablet.
+local function zu(eb)
+    if eb then exports.ds_tablet:Schliessen() else close() end
+end
 
-RegisterNUICallback('fetch', function(data, cb)
-    if type(data) ~= 'table' or not fetchable[data.name] then return cb(false) end
-    cb(lib.callback.await('ds_admin:server:' .. data.name, false, data.arg) or false)
-end)
+local H = {}
+
+H.close = function() close() return true end
+
+H.fetch = function(data)
+    if not fetchable[data.name] then return false end
+    return lib.callback.await('ds_admin:server:' .. data.name, false, data.arg) or false
+end
 
 -- Aktionen, nach denen das Tablet zugehen muss (sonst sieht man nichts)
 local closeAfter = { spectate = true, openInventory = true, vehicleSpawn = true, teleportTo = true }
 local vehicleActions = { vehicleFix = true, vehicleDelete = true, vehicleFlip = true, vehicleFuel = true }
 
-RegisterNUICallback('action', function(data, cb)
-    if type(data) ~= 'table' or type(data.name) ~= 'string' then return cb({ ok = false }) end
+H.action = function(data, eb)
+    if type(data.name) ~= 'string' then return { ok = false } end
     local args = type(data.args) == 'table' and data.args or {}
     if vehicleActions[data.name] then
         args.netId = currentVehicle()
-        if not args.netId then return cb({ ok = false, message = 'Kein Fahrzeug in der Nähe.' }) end
+        if not args.netId then return { ok = false, message = 'Kein Fahrzeug in der Nähe.' } end
     end
     -- eigenes Inventar direkt öffnen (ox_inventory öffnet das eigene nicht als Fremd-Inventar)
     if data.name == 'openInventory' and tonumber(args.target) == cache.serverId then
-        close()
-        cb({ ok = true })
+        zu(eb)
         SetTimeout(350, function() exports.ox_inventory:openInventory() end)
-        return
+        return { ok = true }
     end
-    if closeAfter[data.name] then close() end
+    if closeAfter[data.name] then zu(eb) end
     local ok, message = action(data.name, args)
     if closeAfter[data.name] and message then notify(message, ok and 'success' or 'error') end
-    cb({ ok = ok == true, message = message })
-end)
+    return { ok = ok == true, message = message }
+end
 
-RegisterNUICallback('tool', function(data, cb)
-    if type(data) ~= 'table' then return cb({ ok = false }) end
+H.tool = function(data, eb)
     if data.name == 'waypoint' then
-        close()
+        zu(eb)
         local ok, msg = teleportToWaypoint()
         notify(msg, ok and 'success' or 'error')
-        return cb({ ok = ok })
+        return { ok = ok }
     elseif data.name == 'coords' then
         local ok, msg = copyCoords()
-        return cb({ ok = ok, message = msg })
+        return { ok = ok, message = msg }
     elseif data.name == 'spectateStop' then
         stopSpectate()
-        return cb({ ok = true })
+        return { ok = true }
     end
     local ok = setTool(data.name, data.value == true)
-    cb({ ok = ok, tools = tools })
-end)
+    return { ok = ok, tools = tools }
+end
 
-RegisterNUICallback('command', function(data, cb)
+H.command = function(data, eb)
     -- Öffnet die Menüs anderer Resources (Wetter-Planung, Report-Liste)
     local allowed = { weather = true, reports = true }
-    if type(data) == 'table' and allowed[data.name] then
-        close()
+    if allowed[data.name] then
+        zu(eb)
         ExecuteCommand(data.name)
     end
-    cb(true)
-end)
+    return true
+end
 
-RegisterNUICallback('saveSettings', function(data, cb)
-    if type(data) == 'table' then
-        for k, v in pairs(data) do
-            if defaultSettings[k] ~= nil and type(v) == type(defaultSettings[k]) then settings[k] = v end
-        end
-        settings.noclipSpeed = math.min(math.max(settings.noclipSpeed, 0.1), 10.0)
-        settings.scale = math.min(math.max(math.floor(settings.scale), 70), 120)
-        SetResourceKvp(SETTINGS_KEY, json.encode(settings))
+H.saveSettings = function(data)
+    for k, v in pairs(data) do
+        if defaultSettings[k] ~= nil and type(v) == type(defaultSettings[k]) then settings[k] = v end
     end
-    cb(settings)
+    settings.noclipSpeed = math.min(math.max(settings.noclipSpeed, 0.1), 10.0)
+    settings.scale = math.min(math.max(math.floor(settings.scale), 70), 120)
+    SetResourceKvp(SETTINGS_KEY, json.encode(settings))
+    return settings
+end
+
+for name, fn in pairs(H) do
+    RegisterNUICallback(name, function(d, cb) cb(fn(type(d) == 'table' and d or {}, false)) end)
+end
+
+-- Tablet (App „Admin“): Start mit denselben Daten wie F10
+local function startDaten()
+    local data = lib.callback.await('ds_admin:server:open', false)
+    if not data then return nil end
+    data.settings = settings
+    data.tools = tools
+    data.spectating = spectate ~= nil
+    return data
+end
+
+exports('NuiAufruf', function(name, d)
+    if name == '__start' then
+        local data = startDaten()
+        if not data then return { fehler = 'Keine Berechtigung', text = 'Das Admin-Tablet ist nur für das Team.' } end
+        return { nachricht = { action = 'open', data = data } }
+    end
+    local fn = H[name]
+    if not fn then return nil end
+    return fn(type(d) == 'table' and d or {}, true)
 end)
 
 AddEventHandler('onResourceStop', function(resource)

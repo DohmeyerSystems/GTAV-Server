@@ -263,3 +263,12 @@ input.plate { font-family: var(--mono); text-transform: uppercase; letter-spacin
     .screen { grid-template-columns: 200px minmax(0, 1fr); }
     .cols.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Eingebettet im Tablet (ds_tablet, App „MDT“): kein Gerätrahmen, Farben wie die iPad-Apps */
+html.eingebettet { --bg: #000; --surface-1: #000; --surface-2: #1c1c1e; --surface-3: #2c2c2e; --surface-4: #3a3a3c; --line: rgba(84, 84, 88, .55);
+    --ink: #fff; --ink-muted: rgba(235, 235, 245, .62); --ink-subtle: rgba(235, 235, 245, .45); }
+html.eingebettet, html.eingebettet body { font-size: 15px; }
+html.eingebettet .backdrop, html.eingebettet #btn-close, html.eingebettet #clock { display: none !important; }
+html.eingebettet #app { display: block; position: fixed; inset: 0; }
+html.eingebettet .device { width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border-radius: 0; box-shadow: none; background: transparent; animation: none; }
+html.eingebettet .screen { border-radius: 0; }

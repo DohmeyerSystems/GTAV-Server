@@ -29,6 +29,7 @@ files {
     'html/style.css',
     'html/app.js',
     'html/apps/*.js',
+    'html/einbettung.js', -- wird von eingebetteten Oberflächen (ds_firmen, ds_mdt, ds_admin) geladen
 }
 
 dependencies {

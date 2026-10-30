@@ -200,6 +200,9 @@ document.addEventListener('keydown', (e) => {
     post('close');
 });
 
+// Job-Apps, deren Oberfläche aus einer anderen Resource eingebettet wird: art → [resource, pfad]
+const EINGEBETTET = { firma: ['ds_firmen', 'html/index.html'], mdt: ['ds_mdt', 'html/index.html'], admin: ['ds_admin', 'html/index.html'] };
+
 function datenSetzen(d) {
     d.bills = liste(d.bills); d.reports = liste(d.reports); d.jobApps = liste(d.jobApps); d.keybinds = liste(d.keybinds); d.reportCategories = liste(d.reportCategories);
     if (d.character) d.character.licences = d.character.licences || {};
@@ -208,7 +211,8 @@ function datenSetzen(d) {
         // Dienst-Apps (apps/dienst.js) laufen im Tablet, die übrigen öffnen vorerst ihre eigene Oberfläche
         APPS[`job_${a.key}`] = a.art === 'dienst' && typeof dienstApp === 'function' ? dienstApp(a)
             : a.art === 'werkstatt' && typeof werkstattApp === 'function' ? werkstattApp(a)
-            : a.art === 'firma' && typeof firmaApp === 'function' ? firmaApp(a)
+            : a.art === 'crew' && typeof crewApp === 'function' ? crewApp(a)
+            : EINGEBETTET[a.art] && typeof einbettApp === 'function' ? einbettApp(a, ...EINGEBETTET[a.art])
             : { name: a.name, klasse: `t-${a.icon}`, icon: JOB_ICON[a.icon] || JOB_ICON.firma, extern: a.art };
     }
 }

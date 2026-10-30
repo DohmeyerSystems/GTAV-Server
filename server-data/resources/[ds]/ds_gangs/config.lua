@@ -114,6 +114,7 @@ Config.Schwarzgeld = 'black_money'
 ---------------------------------------------------------------------------
 Config.Tablet = {
     item = 'crew_tablet',
+    itemNoetig = false,      -- false: App „Crew“ im Haupt-Tablet (ds_tablet) für jedes Mitglied; true: nur mit verschlüsseltem Crew-Tablet (Item) im Inventar
     einladenAbstand = 3.0,   -- „Person neben mir einladen“: höchstens so weit weg (Meter)
     ansageMax = 300,         -- Zeichen je Ansage
     ansagenAnzeigen = 15,    -- so viele Ansagen zeigt das Tablet

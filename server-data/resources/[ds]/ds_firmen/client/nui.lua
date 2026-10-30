@@ -111,6 +111,9 @@ H.menue = function(d)
     return 1
 end
 
+-- Eingebettet im Tablet: Nachricht zum Öffnen
+H.__start = function(d) return { nachricht = { aktion = 'oeffnen', firma = tonumber(d.firma) } } end
+
 H.wegpunkt = function(d)
     if tonumber(d.x) and tonumber(d.y) then SetNewWaypoint(tonumber(d.x) + 0.0, tonumber(d.y) + 0.0) end
     return 1

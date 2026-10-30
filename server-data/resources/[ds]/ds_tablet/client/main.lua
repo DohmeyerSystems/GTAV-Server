@@ -139,10 +139,6 @@ end)
 
 -- Job-Apps: bis zur eigenen Tablet-Oberfläche öffnen sie die bisherige Oberfläche der jeweiligen Resource
 local EXTERN = {
-    werkstatt = function() exports.ds_mechaniker:Oeffnen() end,
-    mdt = function() exports.ds_mdt:Oeffnen({ revier = true }) end,
-    crew = function() exports.ds_gangs:tablet() end,
-    admin = function() ExecuteCommand('admintablet') end,
     karriere = function() TriggerEvent('ds_karriere:client:open') end,
     hud = function() ExecuteCommand('+hud_menu') end,
 }

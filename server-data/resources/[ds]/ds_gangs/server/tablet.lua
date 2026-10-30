@@ -1,4 +1,4 @@
--- Crew-Tablet (Server): alle Aktionen nur mit Tablet im Inventar und als Mitglied einer Gang aus ds_gangs.
+-- Crew-App (Server): alle Aktionen nur als Mitglied einer Gang aus ds_gangs (mit Config.Tablet.itemNoetig zusätzlich nur mit Crew-Tablet im Inventar).
 -- Die eigentliche Logik (Ränge, Einladen, Rauswerfen …) liegt in server/main.lua (Gangs.*).
 
 local inv = exports.ox_inventory
@@ -20,7 +20,7 @@ end)
 
 AddEventHandler('ds_gangs:server:aufgeloest', function(name) MySQL.update('DELETE FROM ds_gang_ansagen WHERE gang = ?', { name }) end)
 
-local function hatTablet(src) return (inv:Search(src, 'count', T.item) or 0) > 0 end
+local function hatTablet(src) return not T.itemNoetig or (inv:Search(src, 'count', T.item) or 0) > 0 end
 
 ---Prüft Tablet + Mitgliedschaft; gibt gang, rang zurück
 local function zugang(src)

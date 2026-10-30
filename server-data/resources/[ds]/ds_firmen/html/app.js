@@ -10,25 +10,7 @@ const geld = (v) => `$ ${Math.floor(Number(v) || 0).toLocaleString('de-DE')}`;
 const datum = (t) => (t ? new Date(Number(t) * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–');
 const datumZeit = (t) => (t ? new Date(Number(t) * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–');
 
-// Eingebettet im Tablet (ds_tablet, App „Firma“): Aufrufe gehen über das Tablet, ohne Gerätrahmen
-const EINGEBETTET = new URLSearchParams(location.search).has('eingebettet');
-if (EINGEBETTET) document.documentElement.classList.add('eingebettet');
-let nuiNr = 0;
-const nuiWarten = {};
-window.addEventListener('message', (e) => {
-    const m = e.data || {};
-    if (m.quelle === 'ds_tablet' && nuiWarten[m.id]) { nuiWarten[m.id](m.antwort); delete nuiWarten[m.id]; }
-});
-
 async function nui(name, data = {}) {
-    if (EINGEBETTET) {
-        return new Promise((ok) => {
-            const id = ++nuiNr;
-            nuiWarten[id] = ok;
-            parent.postMessage({ quelle: 'ds_firmen', id, name, data }, '*');
-            setTimeout(() => { if (nuiWarten[id]) { delete nuiWarten[id]; ok(null); } }, 30000);
-        });
-    }
     try {
         const r = await fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(data) });
         return await r.json();

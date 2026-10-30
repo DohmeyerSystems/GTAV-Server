@@ -145,15 +145,27 @@ RegisterNUICallback('ws', function(d, cb)
 end)
 
 ---------------------------------------------------------------------------
--- Firmen-App (html/apps/firma.js): Oberfläche aus ds_firmen eingebettet, Aufrufe über den Export NuiAufruf
+-- Eingebettete Apps (html/apps/einbettung.js): Firma, MDT, Admin. Aufrufe gehen an den Export NuiAufruf der Resource,
+-- die selbst prüft, was erlaubt ist (dieselben Handler wie ihre eigene NUI).
 ---------------------------------------------------------------------------
 
-local FIRMA_ERLAUBT = { api = true, nahe = true, menue = true, wegpunkt = true }
-RegisterNUICallback('firma', function(d, cb)
-    if type(d) ~= 'table' or not FIRMA_ERLAUBT[d.name] or GetResourceState('ds_firmen') ~= 'started' then return cb(false) end
-    local ok, r = pcall(function() return exports.ds_firmen:NuiAufruf(d.name, type(d.data) == 'table' and d.data or {}) end)
-    cb(ok and r or false)
+local EINBETTBAR = { ds_firmen = true, ds_mdt = true, ds_admin = true }
+RegisterNUICallback('einbettung', function(d, cb)
+    if type(d) ~= 'table' or not EINBETTBAR[d.res] or type(d.name) ~= 'string' or GetResourceState(d.res) ~= 'started' then return cb(false) end
+    local ok, r = pcall(function() return exports[d.res]:NuiAufruf(d.name, type(d.data) == 'table' and d.data or {}) end)
+    if not ok then print(('[ds_tablet] %s:NuiAufruf(%s): %s'):format(d.res, d.name, r)) end
+    cb(ok and r ~= nil and r or false)
 end)
 
 ---Nachricht an eine eingebettete App (z. B. ds_firmen: Gastro-Bons, neu laden)
 exports('AnApp', function(app, m) SendNUIMessage({ action = 'anApp', app = app, m = m }) end)
+
+---------------------------------------------------------------------------
+-- Crew-App (html/apps/crew.js): Daten und Rechte in ds_gangs (Export TabletApi)
+---------------------------------------------------------------------------
+
+RegisterNUICallback('crew', function(d, cb)
+    if type(d) ~= 'table' or type(d.name) ~= 'string' or GetResourceState('ds_gangs') ~= 'started' then return cb(false) end
+    local ok, r = pcall(function() return exports.ds_gangs:TabletApi(d.name, d.daten) end)
+    cb(ok and r or false)
+end)

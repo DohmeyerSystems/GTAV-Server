@@ -28,7 +28,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | `/zellen` (Team) | Zellen im Revier anlegen (Platz, Ausgang, Tür, Plätze), Belegung ansehen, freilassen. Einsperren: Polizei im Dienst per Target am Gefesselten „In Zelle sperren“ | ds_zellen |
 | `/gewerbeamtsetzen` · `/arbeitsamtsetzen` (Team) | Gewerbeamt bzw. Arbeitsamt (NPC) an die eigene Position stellen, Blick in die eigene Richtung | ds_firmen · ds_arbeitsamt |
 | `/plz <PLZ>` · `/adresse` | Wegpunkt zu einer Postleitzahl (ohne Nummer: eigene PLZ) · aktuelle Adresse mit PLZ | ds_karte |
-| **F6** | Spieler-Tablet (Charakter, Rechnungen, Jobs & Karriere, Support, Tasten) | ds_tablet |
+| **F6** | Tablet (iPad): Spieler-Apps und Job-Apps je nach Job – Rettungsdienst/Klinik, Taxi, Autohaus, Immobilien, Werkstatt, MDT, Firma, Crew, Admin | ds_tablet |
 | `/karriere` | Stellenmarkt, Bewerbungen, eigene Laufbahn/Prüfungen, Team & Personal (auch **[E] am Empfang** einer Firma) | ds_karriere |
 | **I** | HUD-Einstellungen | qbx_hud |
 | **N** (halten) | Sprechen (GTA-Einstellung „Push-to-Talk“) | pma-voice |
@@ -88,7 +88,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **F7** | Polizei-Computer (MDT) – nur im Streifenwagen (eingebaut) oder am Laptop im Revier; außer Dienst: zum Dienst melden, im MDT „Dienst beenden“ | ds_mdt |
+| F6 → **MDT** | Polizei-Computer als Tablet-App; zusätzlich im Streifenwagen (Num 8 / Kennzeichen-Abfrage) und am Laptop im Revier; außer Dienst: zum Dienst melden | ds_mdt |
 | **Num 5** | Streife: Kennzeichen-Scanner an/aus (Streifenwagen, Fahrer/Beifahrer, im Dienst) | ds_streife |
 | **Num 8** | Streife: Kennzeichen im MDT abfragen (letzter Treffer, sonst Fahrzeug vorn) | ds_streife |
 | **Num 9** | Streife: Verkehrskontrolle starten (Fahrzeug vor dir) / beenden (Ergebnis + Notiz) | ds_streife |
@@ -111,8 +111,8 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **F4** | Werkstatt-Tablet: Übersicht, Diagnose, Aufträge, Teile bestellen (Lieferung/Abholung), Lagerbestand, Rechnung (alle Mitarbeiter, Funktionen im Dienst) | ds_mechaniker |
-| **F4** | Dienst-Tablet: Rettungsdienst, Krankenhaus, Taxi (Taxameter), Autohaus, Immobilien (`/diensttablet`); zum Dienst melden/beenden in der Übersicht | ds_diensttablet |
+| F6 → **Werkstatt** | Werkstatt-App: Übersicht, Diagnose, Aufträge, Teile bestellen (Lieferung/Abholung), Lagerbestand, Rechnung (alle Mitarbeiter, Funktionen im Dienst) | ds_mechaniker |
+| F6 → **Rettungsdienst / Klinik / Taxi / Autohaus / Immobilien** | Dienst-Apps (`/diensttablet` öffnet die eigene); zum Dienst melden/beenden in der Seitenleiste | ds_diensttablet |
 | **E** an der Stempeluhr | Dienst beginnen/beenden, Werkstatt-Tablet, Verwaltung (Chef) | ds_mechaniker |
 | **E** am Spind | Eigener Spind, Umziehen, Werkzeugausgabe (Werkzeugkasten + OBD-Diagnosegerät) | ds_mechaniker |
 | **E** am Lager / Fahrzeugpunkt | Werkstatt-Lager (Teile entnehmen) · Abschleppwagen/Servicewagen | ds_mechaniker |
@@ -134,7 +134,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 | **E** am Gewerbeamt (Rathaus) | Firma gründen (Assistent) · Business-Center (Büro-PC für die eigenen Firmen) | ds_firmen |
 | **E** am Tresen | Einkaufen (Kunden) · Kassieren, Regal einräumen (Personal) | ds_firmen |
 | **E** am Büro-PC / `/firma` | Firmen-Oberfläche: am Büro-PC alles (Lager, Einkauf, Finanzen, Angebote, Rechnungen, Personal, Rollen, Standorte, Betriebe, Fuhrpark, Profil, Verkauf …), sonst Tablet (Übersicht, Service/Küche, Logistik, Kasse, eigene Aufträge, Kunden, Lagerbestand, Rechnung vor Ort, Dienst) | ds_firmen |
-| **F4** | Ohne Job-Modul: Firmen-Tablet · mit Job-Modul: Dienst-Tablet, darin „Meine Firma“ | ds_diensttablet · ds_firmen |
+| F6 → **Firma** | Firmen-Oberfläche im Tablet (unterwegs Teilfunktionen, im eigenen Büro alles) | ds_firmen |
 | **E** am Lager / Arbeitsplatz | Lager öffnen · Rezepte herstellen (im Dienst) | ds_firmen |
 | **E** am Ziel eines Kundenauftrags (orange Markierung, Route auf der Karte) | Ware abholen, übergeben oder Arbeit vor Ort beginnen | ds_firmen |
 | Bankschalter → Reiter **Kredit** | Privatkredit der Staatsbank beantragen, Rate und Rest sehen, komplett tilgen | ds_bank · ds_firmen |
@@ -191,7 +191,7 @@ Hinweis: Hat ein Spieler eine Taste schon einmal selbst belegt, behält FiveM se
 
 | Taste | Funktion | Quelle |
 |---|---|---|
-| **F10** | Admin-Tablet (`/admintablet`) | ds_admin |
+| **F10** | Admin-Tablet (`/admintablet`); auch als App „Admin“ im Tablet (F6) | ds_admin |
 | `/admin` | Qbox-Adminmenü | qbx_adminmenu |
 | `/reports` | Support-Anfragen (auch im Admin-Tablet) | ds_tablet |
 

@@ -18,13 +18,13 @@ Gangs entstehen nur mit Zustimmung des Teams. Sie kämpfen um die Stadtteile von
 | 2 | Rechte Hand | einladen, niedrigere Ränge rauswerfen, aus der Kasse auszahlen |
 | 3 | Boss | zusätzlich Ränge vergeben, den Posten übergeben |
 
-- **Einladen:** Am Crew-Tablet (siehe unten): die Person direkt neben dir (bis 3 m) oder per Handynummer. Sie antwortet in der Crew-App ihres Handys. Die Einladung gilt 24 Stunden und lässt sich am Tablet zurückziehen.
+- **Einladen:** In der Crew-App (siehe unten): die Person direkt neben dir (bis 3 m) oder per Handynummer. Sie antwortet in der Crew-App ihres Handys. Die Einladung gilt 24 Stunden und lässt sich am Tablet zurückziehen.
 - Höchstens **20 Mitglieder** pro Gang, jeder Charakter nur in **einer** Gang.
 - Der Boss kann erst austreten, nachdem er den Posten übergeben hat. Eine Gang auflösen kann nur das Team (Admin-Tablet, Stufe Admin).
 
-## Crew-Tablet
+## Crew-App
 
-Verwaltet wird die Gang am **Tablet** (Item `crew_tablet`, 450 $ bei YouTool, im Inventar benutzen). Es funktioniert nur für Mitglieder einer Gang aus `ds_gangs` – wer das Tablet findet oder abnimmt, sieht nur einen Sperrbildschirm.
+Verwaltet wird die Gang in der **App „Crew“ im Tablet** (F6). Sie erscheint nur für Mitglieder einer Gang aus `ds_gangs`. Das Item `crew_tablet` (450 $ bei YouTool) öffnet dieselbe App. Wer ein verschlüsseltes Extra-Gerät verlangen will, stellt in `config.lua` `Config.Tablet.itemNoetig = true`: dann geht die App nur mit dem Item im Inventar.
 
 | Bereich | Inhalt |
 |---|---|
@@ -71,7 +71,7 @@ Jeder Gewinn verdrängt die anderen Gangs um die Hälfte davon. Wer ein Gebiet n
 
 Am Versteck sehen nur Mitglieder dieser Gang das Target-Auge:
 - **Lager:** gemeinsames Inventar mit 60 Plätzen und 600 kg.
-- **Kasse:** getrennte Konten für Bargeld und Schwarzgeld. Einzahlen darf jedes Mitglied, auszahlen erst ab der „Rechten Hand“. Die Buchungen stehen am Crew-Tablet.
+- **Kasse:** getrennte Konten für Bargeld und Schwarzgeld. Einzahlen darf jedes Mitglied, auszahlen erst ab der „Rechten Hand“. Die Buchungen stehen in der Crew-App.
 
 ## Team-Befehle
 

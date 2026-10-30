@@ -119,7 +119,7 @@ Vorher: `refresh` und `ensure ds_gangs` (neue Resource), `restart ds_handy`, `re
 - [ ] **H6** Spraydose (YouTool) benutzen → Vorschau an der Wand → **E**. ⚠ Steht das Tag richtig herum an der Wand (nicht gespiegelt/verdreht/liegend)? Sonst `Config.Graffiti.drehung` anpassen und melden. Einfluss +5.
 - [ ] **H7** Graffiti-Entferner benutzen (Target-Auge am Tag) → Tag weg, Mitteilung „Eins eurer Tags wurde entfernt“.
 - [ ] **H8** Drogen im eigenen Gebiet (≥ 40 Einfluss, notfalls Verfall abwarten bzw. mehrere Tags) verkaufen: Preis +20 %. Karte (Pause-Menü): Gebiet als farbiger Kreis.
-- [ ] **H9** 👥 Crew-Tablet (YouTool 450 $ oder `/giveitem <ID> crew_tablet 1`) benutzen → Einladen (Person neben mir oder Handynummer), Annehmen in der Crew-App, Rang ändern, Rauswerfen, Boss übergeben, Austreten.
+- [ ] **H9** 👥 Tablet (F6) → App „Crew“ (oder Item crew_tablet benutzen) → Einladen (Person neben mir oder Handynummer), Annehmen in der Crew-App, Rang ändern, Rauswerfen, Boss übergeben, Austreten.
 - [ ] **H9a** Crew-Tablet allein testbar: Übersicht, Gebiete-Filter + Navi, Kasse, Ansage schreiben und löschen. Ohne Gang → „keine Crew eingerichtet“. Crew-App im Handy zeigt nur noch die Kurzinfo.
 - [ ] **H10** 👥 Gegnerisches Gangmitglied im Gebiet bewusstlos machen → Einfluss +3.
 - [ ] **H11** Admin-Tablet → Gangs → **Auflösen** → alle raus, Tags weg, Gebiete frei.
@@ -476,7 +476,11 @@ Vorbereitung: `restart ds_handy`, dann `restart ds_tablet` (das Tablet lädt die
 - [ ] **TAB1** F6 → Tablet in der Hand, Sperrbildschirm mit Uhr, Datum und Hinweisen. Klick oder nach oben wischen → Home.
 - [ ] **TAB2** Home zeigt Widgets (Uhr, Dienst) und Apps; Dock unten mit Profil, Karte, Rechnungen, Einstellungen. Badges an Rechnungen/Support stimmen.
 - [ ] **TAB3** Job-Apps: als Rettungsdienst → „Rettungsdienst“; als Mechaniker → „Werkstatt“; als Polizist → „MDT“; Firmenmitglied → „Firma“; Gang → „Crew“; Team mit `ds.admin.support` → „Admin“. Ohne Job keine dieser Apps. Jobwechsel → nach erneutem Öffnen passt die Auswahl.
-- [ ] **TAB4** MDT, Crew und Admin öffnen die bisherige Oberfläche; das iPad schließt sich dabei.
+- [ ] **TAB4** Karriere und HUD öffnen ihre eigene Oberfläche; das iPad schließt sich dabei.
+- [ ] **TAB25** MDT-App als Polizist außer Dienst: Hinweis „Außer Dienst“ mit „Zum Dienst melden“ → danach Leitstelle. Personen/Fahrzeuge/Fahndungen/Berichte/Strafe verhängen wie im Streifenwagen. ESC → Home-Bildschirm. „Dienst beenden“ im MDT legt das Tablet weg.
+- [ ] **TAB26** Im Streifenwagen: Kennzeichen-Abfrage (Num 8) und Revier-Laptop öffnen weiterhin das eigene MDT. `exports.ds_mdt:Oeffnen()` ohne Fahrzeug öffnet die App im Tablet.
+- [ ] **TAB27** Admin-App (Team mit `ds.admin.support`): gleiche Bereiche und Rechte wie F10; Zuschauen/Teleport/Inventar öffnen legen das Tablet weg. Ohne Recht: Hinweis „Keine Berechtigung“. F10 funktioniert weiter.
+- [ ] **TAB28** Crew-App als Gang-Mitglied: Übersicht, Mitglieder (Boss: Rang über die Auswahl ändern, mit Rückfrage), Person neben dir/per Nummer einladen, Einladung zurückziehen, Rauswerfen (Rückfrage), Gebiete mit Filter und Navi, Kasse, Ansagen senden/löschen. Item „crew_tablet“ benutzen öffnet die App. Mit `itemNoetig = true` ohne Item: Hinweis „Kein Tablet dabei“.
 - [ ] **TAB19** Werkstatt-App: Übersicht (Konto, Aufträge, Bestellungen, Kollegen), Dienst melden/beenden. Diagnose: „Fahrzeug anschließen“ → Tablet geht weg, Fortschritt, Tablet kommt auf der Diagnose zurück; Bauteile mit Ring und Zustand.
 - [ ] **TAB20** Diagnose: „Arbeit beginnen“ startet die Arbeitsschritte (Tablet weg, Checkliste rechts, Minispiele); danach Tablet wieder auf der Diagnose. Probefahrt und HU wie bisher. Ziel-Auge am Auto „Diagnose“ öffnet direkt die App.
 - [ ] **TAB21** Aufträge: „Auftrag anlegen“ (auch aus der Diagnose mit vorangekreuzten Arbeiten und Befund-Notiz), Übernehmen, Fertig melden, Rechnung, Abschließen (Rückfrage). Pannenrufe annehmen (Route), erledigen.
