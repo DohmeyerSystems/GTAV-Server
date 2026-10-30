@@ -459,8 +459,21 @@ AddEventHandler('playerDropped', function() sitzung[source] = nil end)
 
 local EINSTELLBAR = { flugmodus = 'boolean', nichtStoeren = 'boolean', lautlos = 'boolean', dunkel = 'boolean', anonym = 'boolean', hintergrund = 'number', klingelton = 'number', helligkeit = 'number', hintergrundFoto = 'number' }
 
+-- Home-Bildschirm (home.js): Seiten, Dock, Ordner, Widgets – nur Struktur prüfen und Größe begrenzen
+local function homeGueltig(l)
+    if type(l) ~= 'table' or type(l.seiten) ~= 'table' or #l.seiten > 12 then return false end
+    local ok, txt = pcall(json.encode, l)
+    return ok and #txt <= 8000
+end
+
 lib.callback.register('ds_handy:server:einstellung', function(src, key, wert)
     local item, meta, g = gueltigeSitzung(src)
+    if key == 'home' then
+        if not item or not homeGueltig(wert) then return false end
+        g.einstellungen.home = wert
+        geraetSpeichern(g)
+        return true
+    end
     if not item or not EINSTELLBAR[key] or type(wert) ~= EINSTELLBAR[key] then return false end
     if key == 'helligkeit' then wert = math.max(20, math.min(100, wert)) end
     g.einstellungen[key] = wert

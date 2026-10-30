@@ -370,23 +370,108 @@ function iconLaedt(k) {
     return `<div class="app-icon laedt"><div class="ico ${APPS[k].klasse}">${APPS[k].icon}<div class="ring-klein"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="fort" cx="18" cy="18" r="15" style="animation-duration:${d.dauer}ms;animation-delay:-${d.dauer - rest}ms"/></svg></div></div><span>Laden …</span></div>`;
 }
 
-// Home
-ANSICHTEN.home = () => {
-    const ungelesen = S.inhalte.chats.reduce((s, c) => s + Number(c.ungelesen || 0), 0);
-    const badge = (n) => (n > 0 ? `<div class="badge">${n > 99 ? '99+' : n}</div>` : '');
-    const icon = (k, n = 0) => `<div class="app-icon" data-act="app" data-arg="${k}"><div class="ico ${APPS[k].klasse}">${APPS[k].icon}</div>${badge(n)}<span>${APPS[k].name}</span></div>`;
-    const sim = S.geraet.sim;
-    const daten = !sim ? 'Keine SIM' : sim.unbegrenzt ? 'Unbegrenzt' : mb(sim.datenMb || 0);
-    return {
-        klasse: 'home transparent', weiss: true,
-        html: `<div class="widget"><div><div class="w-tag">${esc(TAGE[S.status.uhr.wochentag] || '')}</div><div class="w-gross">${S.status.uhr.tag}</div><div class="w-klein">${esc(MONATE[(S.status.uhr.monat || 0) % 12])}</div></div>
-                <div class="w-rechts"><div class="w-klein">${esc(sim ? nummerHuebsch(sim.nummer) : 'Keine SIM')}</div><div><div style="font-size:1.35em;font-weight:500">${esc(daten)}</div><div class="w-klein">${sim ? (sim.art === 'prepaid' ? `Guthaben ${esc(sim.guthabenText)}` : esc(sim.tarif)) : ''}</div></div></div></div>
-            <div class="w-name">Mobilfunk</div>
-            <div class="raster">${homeApps().map((k) => (S.downloads[k] ? iconLaedt(k) : icon(k, BADGE[k] ? BADGE[k]() : 0))).join('')}</div>
-            <div class="seitenpunkte"><i></i></div>
-            <div class="dock">${icon('telefon', S.verpasst + (S.inhalte.mailboxNeu || 0))}${icon('nachrichten', ungelesen)}${icon('kontakte')}${icon('einstellungen')}</div>`,
-    };
+// Home (home.js): Seiten, Dock, Ordner, Widgets, App-Mediathek; gedrückt halten = bearbeiten
+let HOME = null; let HOME_IMEI = null;
+const WD = { zeit: 0, wetter: null, termine: null, notizen: null }; // Widget-Daten (sparsam nachladen, kostet Datenvolumen)
+
+function homeBadge(k) {
+    if (k === 'telefon') return S.verpasst + (S.inhalte.mailboxNeu || 0);
+    if (k === 'nachrichten') return S.inhalte.chats.reduce((s, c) => s + Number(c.ungelesen || 0), 0);
+    return BADGE[k] ? BADGE[k]() : 0;
+}
+function homeInfo(k) {
+    if (!APPS[k]) return null;
+    if (S.downloads[k]) return { html: iconLaedt(k), name: APPS[k].name };
+    return { name: APPS[k].name, klasse: APPS[k].klasse, icon: APPS[k].icon, badge: homeBadge(k) };
+}
+const homeVerfuegbar = () => ['telefon', 'nachrichten', 'kontakte', 'einstellungen', ...homeApps()];
+const homeStandard = () => ({ seiten: [[{ t: 'widget', w: 'mobilfunk', g: 'mittel' }, ...homeApps().map((k) => ({ t: 'app', k }))]], dock: ['telefon', 'nachrichten', 'kontakte', 'einstellungen'] });
+const appDa = (k) => installiert(k);
+
+const WIDGETS_HANDY = {
+    mobilfunk: { name: 'Mobilfunk', beschreibung: 'Nummer, Datenvolumen, Guthaben', groessen: ['mittel', 'klein'], oeffnen: () => aktionen.app('einstellungen'),
+        render(g) {
+            const sim = S.geraet && S.geraet.sim;
+            const daten = !sim ? 'Keine SIM' : sim.unbegrenzt ? 'Unbegrenzt' : mb(sim.datenMb || 0);
+            const tag = `<div class="wg-titel wg-rot">${esc(TAGE[S.status.uhr.wochentag] || '')}</div><div class="wg-gross">${S.status.uhr.tag}</div><div class="wg-klein">${esc(MONATE[(S.status.uhr.monat || 0) % 12])}</div>`;
+            if (g === 'klein') return `<div class="wg-titel">Mobilfunk</div><div class="wg-gross" style="font-size:1.5em;margin-top:0.3em">${esc(daten)}</div><div class="wg-klein wg-unten">${esc(sim ? nummerHuebsch(sim.nummer) : '')}</div>`;
+            return `<div style="display:flex;justify-content:space-between;height:100%"><div>${tag}</div><div style="text-align:right;display:flex;flex-direction:column;justify-content:space-between"><div class="wg-klein">${esc(sim ? nummerHuebsch(sim.nummer) : 'Keine SIM')}</div>
+                <div><div style="font-size:1.35em;font-weight:500">${esc(daten)}</div><div class="wg-klein">${sim ? (sim.art === 'prepaid' ? `Guthaben ${esc(sim.guthabenText)}` : esc(sim.tarif)) : ''}</div></div></div></div>`;
+        } },
+    uhr: { name: 'Uhr', beschreibung: 'Uhrzeit und Datum', groessen: ['klein', 'mittel'], oeffnen: () => installiert('uhr') && aktionen.app('uhr'),
+        render(g) {
+            if (g === 'klein') return `<div class="wg-titel">${esc(TAGE[S.status.uhr.wochentag] || '')}</div><div class="wg-gross" style="font-size:2.6em;margin-top:auto">${uhrText()}</div><div class="wg-klein">${S.status.uhr.tag}. ${esc(MONATE[(S.status.uhr.monat || 0) % 12])}</div>`;
+            return `<div class="wg-titel">Los Santos</div><div class="wg-gross" style="font-size:3.2em;margin-top:auto">${uhrText()}</div><div class="wg-klein">${esc(datumText())}</div>`;
+        } },
+    akku: { name: 'Batterie', beschreibung: 'Ladestand des Handys', groessen: ['klein'],
+        render() {
+            const a = Math.floor(Math.max(0, Math.min(100, S.status.akku)));
+            const f = a <= 20 ? '#ff453a' : '#30d158';
+            return `<div class="wg-titel">Batterie</div><svg viewBox="0 0 36 36" style="width:58%;margin:0.4em auto 0;display:block"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"/>
+                <circle cx="18" cy="18" r="15" fill="none" stroke="${f}" stroke-width="3.5" stroke-dasharray="${(a / 100) * 94.2} 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg>
+                <div class="wg-unten" style="text-align:center;font-weight:600">${a} %${S.status.laden ? ' ⚡' : ''}</div>`;
+        } },
+    wetter: { name: 'Wetter', beschreibung: 'Aktuelles Wetter in Los Santos', groessen: ['klein', 'mittel'], verfuegbar: () => appDa('wetter'), oeffnen: () => aktionen.app('wetter'),
+        render(g) {
+            const d = WD.wetter;
+            if (!appDa('wetter')) return '<div class="wg-klein">Wetter-App im App Store laden.</div>';
+            if (!d || typeof wTyp !== 'function') return '<div class="wg-titel">Wetter</div><div class="wg-klein" style="margin-top:auto">Lädt …</div>';
+            const t = wTyp(d.wetter); const temp = temperatur(d.monat, d.h, d.wetter);
+            const ico = W_ICON[nacht(d.h) && t[1] === 'sonne' ? 'mond' : t[1]] || '';
+            if (g === 'klein') return `<div class="wg-titel">Los Santos</div><div class="wg-gross" style="font-size:2.4em">${temp}°</div><div style="width:1.8em;margin-top:auto">${ico}</div><div class="wg-klein">${esc(t[0])}</div>`;
+            return `<div style="display:flex;justify-content:space-between;height:100%"><div><div class="wg-titel">Los Santos</div><div class="wg-gross" style="font-size:2.8em">${temp}°</div><div class="wg-klein">${esc(t[0])}</div></div>
+                <div style="display:flex;gap:0.9em;align-items:flex-end">${liste(d.vorhersage).slice(0, 4).map((v) => { const x = v.ab ? new Date(v.ab * 1000) : null; const ty = wTyp(v.weather);
+                    return `<div style="text-align:center;font-size:0.8em"><div>${x ? `${zwei(x.getHours())}:${zwei(x.getMinutes())}` : 'Jetzt'}</div><div style="width:1.6em;margin:0.2em auto">${W_ICON[ty[1]] || ''}</div><div>${esc(ty[0]).slice(0, 8)}</div></div>`; }).join('')}</div></div>`;
+        } },
+    kalender: { name: 'Kalender', beschreibung: 'Nächste Termine', groessen: ['klein', 'mittel'], verfuegbar: () => appDa('kalender'), oeffnen: () => aktionen.app('kalender'),
+        render(g) {
+            if (!appDa('kalender')) return '<div class="wg-klein">Kalender-App im App Store laden.</div>';
+            const jetzt = Date.now() / 1000;
+            const l = liste(WD.termine).filter((t) => t.beginn >= jetzt - 3600).sort((a, b) => a.beginn - b.beginn).slice(0, g === 'klein' ? 2 : 3);
+            const kopf = `<div class="wg-titel wg-rot">${esc(TAGE[S.status.uhr.wochentag] || '')}</div><div class="wg-gross" style="font-size:${g === 'klein' ? 2 : 2.2}em">${S.status.uhr.tag}</div>`;
+            const termine = l.length ? l.map((t) => { const d = new Date(t.beginn * 1000); return `<div class="wg-zeile"><span>${esc(t.titel)}</span><span>${zwei(d.getHours())}:${zwei(d.getMinutes())}</span></div>`; }).join('') : '<div class="wg-klein">Keine Termine</div>';
+            return g === 'klein' ? `${kopf}<div class="wg-unten">${termine}</div>` : `<div style="display:flex;gap:1em;height:100%"><div>${kopf}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center">${termine}</div></div>`;
+        } },
+    notizen: { name: 'Notizen', beschreibung: 'Zuletzt bearbeitete Notizen', groessen: ['mittel', 'klein'], verfuegbar: () => appDa('notizen'), oeffnen: () => aktionen.app('notizen'),
+        render(g) {
+            if (!appDa('notizen')) return '<div class="wg-klein">Notizen-App im App Store laden.</div>';
+            const l = liste(WD.notizen).slice(0, g === 'klein' ? 2 : 4);
+            return `<div class="wg-titel wg-gelb">Notizen</div>${l.length ? l.map((n) => `<div class="wg-zeile" style="border-bottom:1px solid rgba(255,255,255,0.08)"><span>${esc(String(n.text || '').split('\n')[0] || 'Neue Notiz')}</span></div>`).join('') : '<div class="wg-klein" style="margin-top:auto">Keine Notizen</div>'}`;
+        } },
 };
+
+// Widget-Daten nur laden, wenn das Widget auf dem Home-Bildschirm liegt (höchstens alle 5 Minuten)
+async function widgetDatenLaden() {
+    if (!HOME || Date.now() - WD.zeit < 300000) return;
+    WD.zeit = Date.now();
+    const benutzt = new Set(); HOME.layout().seiten.flat().forEach((e) => { if (e.t === 'widget') benutzt.add(e.w); });
+    const auf = [];
+    if (benutzt.has('wetter') && appDa('wetter')) auf.push(post('wetter').then((d) => { if (d && !d.fehler) WD.wetter = d; }));
+    if (benutzt.has('kalender') && appDa('kalender')) auf.push(server('termine').then(([l]) => { WD.termine = liste(l); }));
+    if (benutzt.has('notizen') && appDa('notizen')) auf.push(server('notizen').then(([l]) => { WD.notizen = liste(l); }));
+    if (!auf.length) return;
+    await Promise.all(auf);
+    if (aktuelleAnsicht === 'home' && HOME && !HOME.bearbeiten()) HOME.render();
+}
+
+ANSICHTEN.home = () => ({
+    klasse: 'home transparent', weiss: true,
+    html: '<div class="hs hs-handy"></div>',
+    nachher(el) {
+        const r = el.querySelector('.hs');
+        const imei = S.geraet && S.geraet.imei;
+        if (!HOME || HOME_IMEI !== imei) {
+            HOME_IMEI = imei; WD.zeit = 0;
+            HOME = HomeScreen.erstellen({
+                el: r, spalten: 4, zeilen: 6, dockMax: 4, dockMin: 4, layout: E().home || homeStandard(),
+                apps: homeVerfuegbar, info: homeInfo, widgets: WIDGETS_HANDY, oeffnen: (k) => aktionen.app(k),
+                speichern: (l) => { if (S.geraet && S.geraet.einstellungen) S.geraet.einstellungen.home = l; server('einstellung', 'home', l); },
+            });
+            HOME.render();
+        } else HOME.einhaengen(r);
+        widgetDatenLaden();
+    },
+});
 
 // Telefon
 ANSICHTEN.telefon = (p) => {
@@ -809,7 +894,7 @@ const aktionen = {
         if (APP_OEFFNEN[k]) return APP_OEFFNEN[k]();
         if (k === 'karten') return kartenOeffnen();
         S.stapel.push({ name: k === 'telefon' ? 'telefon' : k, p: {} }); if (k === 'telefon') S.verpasst = 0; rendern('auf'); },
-    home() { if (S.entsperrt) heim(); else entsperrenStart(); },
+    home() { if (aktuelleAnsicht === 'home' && HOME && HOME.beenden()) return; if (S.entsperrt) heim(); else entsperrenStart(); },
     zurueck,
     kontrollzentrum() { kontrollzentrum(!$('#kontrollzentrum').classList.contains('offen')); },
     kzSchliessen() { kontrollzentrum(false); },

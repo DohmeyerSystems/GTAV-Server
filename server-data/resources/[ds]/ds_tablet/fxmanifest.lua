@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_tablet'
-description 'Spieler-Tablet (OOC): Charakter, Rechnungen, Server & Support, Einstellungen'
-version '1.2.0'
+description 'Tablet (iPad): Sperrbildschirm, Home mit Apps/Ordnern/Widgets, Spieler-Apps (Profil, Rechnungen, Support, Server, Karte, Einstellungen) und Job-Apps je nach Job, Firma, Gang und Teamrecht'
+version '2.0.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -25,10 +25,12 @@ files {
     'html/index.html',
     'html/style.css',
     'html/app.js',
+    'html/apps/*.js',
 }
 
 dependencies {
     'ox_lib',
     'oxmysql',
     'qbx_core',
+    'ds_handy', -- home.js/home.css (Home-Bildschirm) kommen aus ds_handy
 }

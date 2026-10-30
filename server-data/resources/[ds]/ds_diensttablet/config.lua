@@ -1,8 +1,8 @@
 Config = {}
 
-Config.Taste = 'F4' -- wie das Werkstatt-Tablet; jedes Tablet reagiert nur für die eigenen Jobs
+-- Keine eigene Taste mehr: geöffnet wird über das Tablet (ds_tablet, F6) → Job-App (Config.JobApps in ds_tablet)
 
--- Job → Modul. Die Polizei hat ihr MDT (F7), die Werkstatt ihr Werkstatt-Tablet.
+-- Job → Modul. Die Polizei hat ihr MDT, die Werkstatt ihr Werkstatt-Tablet.
 Config.Jobs = {
     ambulance = 'rettung',
     krankenhaus = 'rettung',

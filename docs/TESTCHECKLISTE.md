@@ -469,6 +469,24 @@ Vorbereitung: `restart ds_bank` legt die Tabellen an. Zweiter Spieler hilfreich 
 - [ ] **BANK13** Firmenkonto: Schalter → Geschäftskunden: <Firma> → Firmenkarte ausstellen, mit dieser Karte Firmenkonto öffnen. Konto einfrieren/freigeben durch die Organisation; MDT-Sperre kann die Organisation nicht lösen.
 - [ ] **BANK14** Finanzen am Schalter: Kreditrahmen sichtbar, Kredit beantragen; Bonität zeigt Punkte und Faktoren.
 
+## Tablet (`ds_tablet`) und Handy-Home (`ds_handy`)
+
+Vorbereitung: `restart ds_handy`, dann `restart ds_tablet` (das Tablet lädt die Home-Engine aus `ds_handy`).
+
+- [ ] **TAB1** F6 → Tablet in der Hand, Sperrbildschirm mit Uhr, Datum und Hinweisen. Klick oder nach oben wischen → Home.
+- [ ] **TAB2** Home zeigt Widgets (Uhr, Dienst) und Apps; Dock unten mit Profil, Karte, Rechnungen, Einstellungen. Badges an Rechnungen/Support stimmen.
+- [ ] **TAB3** Job-Apps: als Rettungsdienst → „Rettungsdienst“; als Mechaniker → „Werkstatt“; als Polizist → „MDT“; Firmenmitglied → „Firma“; Gang → „Crew“; Team mit `ds.admin.support` → „Admin“. Ohne Job keine dieser Apps. Jobwechsel → nach erneutem Öffnen passt die Auswahl.
+- [ ] **TAB4** Jede Job-App öffnet die bisherige Oberfläche (Dienst-Tablet, Werkstatt-Tablet, MDT, Firmen-Tablet, Crew, Admin-Tablet); das iPad schließt sich dabei.
+- [ ] **TAB5** F4 und F7 tun nichts mehr (in den FiveM-Tastenbelegungen nicht mehr gelistet). F10 öffnet weiter das Admin-Tablet.
+- [ ] **TAB6** App gedrückt halten → Bearbeiten (wackeln, „–“, „+“, „Fertig“). App auf andere ziehen und kurz halten → Ordner; Ordner öffnen, umbenennen. App an den Rand ziehen → nächste Seite.
+- [ ] **TAB7** „+“ → Widget-Galerie: Wetter mittel hinzufügen. „–“ an einer App → verschwindet, in der App-Mediathek (letzte Seite) noch da und von dort wieder hinzufügbar.
+- [ ] **TAB8** Tablet weglegen und neu öffnen, dann Relog → Anordnung, Ordner, Widgets, Hintergrund bleiben (pro Charakter verschieden).
+- [ ] **TAB9** Kontrollzentrum (oben rechts): Streamer-Modus verdeckt im Profil Bürger-ID, Nummer, Geld. Hell-Modus → Apps hell, Statusleiste dunkel lesbar. Helligkeitsregler dunkelt ab.
+- [ ] **TAB10** ESC: im Dialog → schließt Dialog; in einer App-Unterseite → zurück; im Bearbeiten → beendet es; sonst Tablet weg. Maus danach frei.
+- [ ] **TAB11** Rechnungen bezahlen, Support-Anfrage senden und Antwort im Verlauf, Karte mit eigener Position und Wegpunkt, Einstellungen → Home zurücksetzen.
+- [ ] **TAB12** Im Fahrzeug öffnen: keine Animation, Tablet funktioniert.
+- [ ] **HOME1** Handy: auf dem Home-Bildschirm App gedrückt halten → Bearbeiten; verschieben, Seite wechseln, Ordner bilden, Widgets (Mobilfunk, Uhr, Akku, Wetter, Kalender, Notizen) hinzufügen. Handy zu und auf → Anordnung bleibt; anderes Handy (andere IMEI) hat eigene Anordnung.
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären

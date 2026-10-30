@@ -62,12 +62,7 @@ local function open(opts)
     end
 end
 
-lib.addKeybind({
-    name = 'ds_mdt',
-    description = 'Polizei-Computer (MDT) öffnen',
-    defaultKey = Config.Key,
-    onPressed = function() if isOpen then close() else open() end end,
-})
+-- Geöffnet wird das MDT über die App „MDT“ im Tablet (ds_tablet), im Streifenwagen (ds_streife) und am Laptop im Revier (ds_police)
 
 -- vom Laptop im Revier (ds_police) bzw. aus dem Streifenwagen (ds_streife: Kennzeichen direkt abfragen)
 AddEventHandler('ds_mdt:client:open', function(opts) open(opts or { revier = true }) end)

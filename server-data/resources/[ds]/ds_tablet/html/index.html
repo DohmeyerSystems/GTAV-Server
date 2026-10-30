@@ -2,193 +2,36 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Spieler-Tablet</title>
+    <title>iPad</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Home-Bildschirm (Seiten, Ordner, Widgets) gemeinsam mit dem Handy -->
+    <link rel="stylesheet" href="https://cfx-nui-ds_handy/html/home.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="tablet" class="hidden">
-        <div class="backdrop"></div>
-        <div class="device">
-            <div class="screen">
-                    <nav class="side">
-                        <div class="brand">
-                            <div class="logo"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></div>
-                            <div>
-                                <div class="firm" id="server-name">Server</div>
-                                <div class="device-name">Spieler-Tablet</div>
-                            </div>
-                        </div>
-                        <button class="nav-item active" data-tab="charakter"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Charakter</button>
-                        <button class="nav-item" data-tab="rechnungen"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>Rechnungen<span class="badge hidden" id="bill-badge">0</span></button>
-                        <button class="nav-item" data-tab="karte"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>Karte</button>
-                        <button class="nav-item" id="btn-karriere"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>Jobs &amp; Karriere</button>
-                        <button class="nav-item" data-tab="server"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>Server &amp; Support</button>
-                        <button class="nav-item" data-tab="einstellungen"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>Einstellungen</button>
-                        <div class="sidebar-footer">Spieler-Menü · OOC</div>
-                    </nav>
-
-                    <main class="main">
-                    <header class="topbar">
-                        <h1 id="tab-title">Charakter</h1>
-                        <div class="top-right">
-                            <span class="clock" id="clock">--:--</span>
-                            <button class="icon-btn" id="btn-refresh" title="Aktualisieren" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-                            <button class="ghost" id="btn-close">Schließen <kbd>ESC</kbd></button>
-                        </div>
-                    </header>
-                    <div class="content">
-                        <!-- Charakter -->
-                        <section class="tab active" id="tab-charakter">
-                            <div class="ident">
-                                <div class="ident-name" id="char-name">–</div>
-                                <p class="subtitle mono" id="char-sub">–</p>
-                            </div>
-
-                            <div class="cards">
-                                <div class="card stat">
-                                    <span class="label">Bargeld</span>
-                                    <span class="value money" id="char-cash">–</span>
-                                </div>
-                                <div class="card stat">
-                                    <span class="label">Bank</span>
-                                    <span class="value money" id="char-bank">–</span>
-                                </div>
-                                <div class="card stat">
-                                    <span class="label">Offene Rechnungen</span>
-                                    <span class="value" id="char-bills">–</span>
-                                </div>
-                            </div>
-
-                            <div class="grid-2">
-                                <div class="card">
-                                    <h2>Persönliche Daten</h2>
-                                    <dl class="details" id="char-details"></dl>
-                                </div>
-                                <div class="card">
-                                    <h2>Beruf</h2>
-                                    <dl class="details" id="char-job"></dl>
-                                    <h2 class="spaced">Lizenzen</h2>
-                                    <div class="chips" id="char-licences"></div>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Karte (ds_karte, eingebettet) -->
-                        <section class="tab" id="tab-karte">
-                            <div class="karte-rahmen" id="karte-rahmen"><p class="subtitle">Karte wird geladen …</p></div>
-                        </section>
-
-                        <!-- Rechnungen -->
-                        <section class="tab" id="tab-rechnungen">
-                            <p class="subtitle" id="bill-summary">–</p>
-                            <div class="list" id="bill-list"></div>
-                        </section>
-
-                        <!-- Server & Support -->
-                        <section class="tab" id="tab-server">
-                            <p class="subtitle">Status der Stadt und direkter Draht zum Team</p>
-                            <div class="cards">
-                                <div class="card stat">
-                                    <span class="label">Spieler online</span>
-                                    <span class="value" id="srv-online">–</span>
-                                </div>
-                                <div class="card stat">
-                                    <span class="label">Polizei im Dienst</span>
-                                    <span class="value" id="srv-police">–</span>
-                                </div>
-                                <div class="card stat">
-                                    <span class="label">Rettungsdienst im Dienst</span>
-                                    <span class="value" id="srv-ems">–</span>
-                                </div>
-                            </div>
-
-                            <div class="grid-2">
-                                <div class="card">
-                                    <h2>Support-Anfrage</h2>
-                                    <label class="field">
-                                        <span>Kategorie</span>
-                                        <select id="report-category"></select>
-                                    </label>
-                                    <label class="field">
-                                        <span>Beschreibung</span>
-                                        <textarea id="report-text" rows="5" maxlength="500" placeholder="Was ist passiert? Wer war beteiligt?"></textarea>
-                                    </label>
-                                    <button class="btn primary" id="report-send">Anfrage senden</button>
-                                    <p class="hint" id="report-feedback"></p>
-                                </div>
-                                <div class="card">
-                                    <h2>Meine Anfragen</h2>
-                                    <div class="list compact" id="report-list"></div>
-                                    <h2 class="spaced">Infos</h2>
-                                    <dl class="details" id="srv-info"></dl>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Einstellungen -->
-                        <section class="tab" id="tab-einstellungen">
-                            <p class="subtitle">Werden nur auf deinem PC gespeichert</p>
-                            <div class="grid-2">
-                                <div class="card">
-                                    <h2>Tablet</h2>
-                                    <label class="toggle">
-                                        <input type="checkbox" id="set-streamer">
-                                        <span>Streamer-Modus (Geld, Konto- und Telefonnummer ausblenden)</span>
-                                    </label>
-                                    <label class="field">
-                                        <span>Größe: <b id="set-scale-value">100</b> %</span>
-                                        <input type="range" id="set-scale" min="70" max="130" step="5">
-                                    </label>
-                                    <div class="field">
-                                        <span>Akzentfarbe</span>
-                                        <div class="swatches" id="set-accent"></div>
-                                    </div>
-                                    <button class="btn" id="btn-hud">HUD-Einstellungen öffnen</button>
-                                </div>
-                                <div class="card">
-                                    <h2>Tastenbelegung</h2>
-                                    <div class="keybinds" id="keybinds"></div>
-                                    <p class="hint">Ändern unter Einstellungen → Tastenbelegung → FiveM.</p>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
-                    </main>
-            </div>
-        </div>
-    </div>
-
-    <div id="thread" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="thread-title">
-        <div class="thread-box">
-            <div class="thread-head">
-                <div>
-                    <h2 id="thread-title"></h2>
-                    <p class="meta" id="thread-meta"></p>
+    <div id="ipad" class="zu">
+        <div id="schirm">
+            <div id="wallpaper"></div>
+            <div id="home" class="hs hs-tablet"></div>
+            <div id="appfenster" class="aus"></div>
+            <div id="sperre" class="aus"></div>
+            <div id="statusleiste">
+                <div class="sl-links"><span id="sl-zeit">09:41</span><span id="sl-datum"></span></div>
+                <div class="sl-rechts" data-act="cc">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5l3.2-3.9a5 5 0 0 0-6.4 0zM5.4 12.5l1.9 2.3a7.5 7.5 0 0 1 9.4 0l1.9-2.3a10.5 10.5 0 0 0-13.2 0zM2 8.4l1.9 2.3a12.8 12.8 0 0 1 16.2 0L22 8.4a15.8 15.8 0 0 0-20 0z"/></svg>
+                    <span>100 %</span><span class="akku"><i></i></span>
                 </div>
-                <button class="icon-btn" id="thread-close" title="Schließen" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
-            <div class="thread-messages" id="thread-messages"></div>
-            <div class="thread-reply" id="thread-reply">
-                <textarea id="thread-text" rows="3" maxlength="500" placeholder="Antwort an das Team …"></textarea>
-                <button class="btn primary" id="thread-send">Senden</button>
-            </div>
-            <p class="hint" id="thread-feedback"></p>
+            <div id="banner"></div>
+            <div id="cc" class="aus"></div>
+            <div id="homebar" data-act="home"></div>
+            <div id="dimmer"></div>
         </div>
     </div>
 
-    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-box">
-            <h2 id="modal-title"></h2>
-            <p id="modal-text"></p>
-            <div class="modal-actions">
-                <button class="btn ghost" id="modal-cancel">Abbrechen</button>
-                <button class="btn primary" id="modal-confirm">Bestätigen</button>
-            </div>
-        </div>
-    </div>
-
+    <script src="https://cfx-nui-ds_handy/html/home.js"></script>
     <script src="app.js"></script>
+    <script src="apps/spieler.js"></script>
 </body>
 </html>

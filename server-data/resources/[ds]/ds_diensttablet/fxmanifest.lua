@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'ds_diensttablet'
-description 'Dienst-Tablet (F4) für Rettungsdienst, Krankenhaus, Taxi, Autohaus und Immobilien: Einsätze, Patientenakten, Taxameter, Verkauf, Objekte, Rechnungen, Team'
+description 'Dienst-Tablet (App im Tablet, F6) für Rettungsdienst, Krankenhaus, Taxi, Autohaus und Immobilien: Einsätze, Patientenakten, Taxameter, Verkauf, Objekte, Rechnungen, Team'
 version '1.0.0'
 
 shared_scripts {

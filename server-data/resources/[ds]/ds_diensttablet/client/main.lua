@@ -1,4 +1,4 @@
--- Dienst-Tablet (Client): öffnen mit F4, Tablet in der Hand, Brücken zu ds_billing / ds_vehicleshop / ds_immobilien, Taxameter
+-- Dienst-Tablet (Client): öffnen über die Job-App im Tablet (ds_tablet), Tablet in der Hand, Brücken zu ds_billing / ds_vehicleshop / ds_immobilien, Taxameter
 
 local offen = false
 local prop
@@ -54,10 +54,8 @@ local function oeffnen()
     if not cache.vehicle then animStart() end
 end
 
-lib.addKeybind({
-    name = 'ds_diensttablet', description = 'Dienst-Tablet (Job-Module und Firmen-Tablet)', defaultKey = Config.Taste,
-    onPressed = function() if offen then schliessen() else oeffnen() end end,
-})
+-- Geöffnet wird das Dienst-Tablet über die Job-App im Tablet (ds_tablet)
+exports('Oeffnen', function() if offen then schliessen() else oeffnen() end end)
 RegisterCommand('diensttablet', function() oeffnen() end, false)
 
 RegisterNUICallback('schliessen', function(_, cb) schliessen() cb(1) end)

@@ -1,4 +1,4 @@
--- Werkstatt-Tablet (F4, nur Mitarbeiter): Übersicht, Diagnose, Aufträge, Teile bestellen, Lager, Rechnung
+-- Werkstatt-Tablet (App „Werkstatt“ im Tablet F6, nur Mitarbeiter): Übersicht, Diagnose, Aufträge, Teile bestellen, Lager, Rechnung
 
 local offen, prop = false, nil
 local diag = nil -- angeschlossenes Fahrzeug { veh, netId, raeder, elektro }
@@ -344,17 +344,15 @@ end)
 -- Taste, Aufträge-Hinweis, Aufräumen
 ---------------------------------------------------------------------------
 
-lib.addKeybind({
-    name = 'ds_werkstatt_tablet', description = 'Werkstatt-Tablet (Mechaniker)', defaultKey = Config.Tablet.taste,
-    onPressed = function()
-        if offen then return schliessen() end
-        if istMitarbeiter() and not IsPauseMenuActive() then CreateThread(function() OpenWerkstattTablet() end) end
-    end,
-})
+-- Geöffnet wird das Werkstatt-Tablet über die App „Werkstatt“ im Tablet (ds_tablet)
+exports('Oeffnen', function(tab)
+    if offen then return schliessen() end
+    if istMitarbeiter() and not IsPauseMenuActive() then CreateThread(function() OpenWerkstattTablet(tab) end) end
+end)
 
 RegisterNetEvent('ds_mechaniker:client:neuerAuftrag', function(a)
     PlaySoundFrontend(-1, 'Text_Arrive_Tone', 'Phone_SoundSet_Default', true)
-    wNotify(('Neuer Auftrag #%d: %s – %s (%s). Tablet [%s] → Aufträge'):format(a.id,
+    wNotify(('Neuer Auftrag #%d: %s – %s (%s). Tablet [%s] → Werkstatt → Aufträge'):format(a.id,
         a.art == 'abschleppen' and 'Abschleppen' or 'Pannenhilfe', a.name, a.strasse ~= '' and a.strasse or 'Unbekannt', Config.Tablet.taste), 'warning')
 end)
 

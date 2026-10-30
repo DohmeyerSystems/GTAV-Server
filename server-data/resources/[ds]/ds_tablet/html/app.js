@@ -1,449 +1,254 @@
+// Tablet (iPad) – Kern: Sperrbildschirm, Home (home.js aus ds_handy), App-Fenster mit Navigation, Kontrollzentrum,
+// Dialoge und Mitteilungen. Apps registrieren sich in APPS (apps/*.js); Job-Apps kommen vom Client je nach Job.
 'use strict';
 
-// Wichtig: Alle Daten von Spielern (Namen, Gründe, Texte) nur über textContent einsetzen,
-// niemals über innerHTML – sonst könnte jemand über einen Rechnungsgrund HTML/JS einschleusen.
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RES = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_tablet';
+const post = (name, data = {}) => fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    .then((r) => r.json()).catch(() => null);
+const liste = (x) => (Array.isArray(x) ? x : x && typeof x === 'object' ? Object.values(x) : []);
+const zwei = (n) => String(n).padStart(2, '0');
+const geld = (v) => `$${Math.floor(Number(v) || 0).toLocaleString('de-DE')}`;
+const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
-const RESOURCE = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'ds_tablet';
-// Akzentfarben aus dem Design System (alle mit dunkler Schrift lesbar); erste = Standard „Sunset“
-const ACCENTS = ['#ff7a45', '#ffd84d', '#4fd68c', '#3fd0e6', '#5b9bff', '#c08bff', '#ff6b8a'];
-const akzent = (s) => (ACCENTS.includes(s.accent) ? s.accent : ACCENTS[0]);
+const S = { d: null, e: {}, offen: false, gesperrt: true, app: null, stapel: [], zeit: { h: 12, m: 0, tag: 1, monat: 0, wochentag: 1 }, wetter: null };
+const APPS = {};     // [key] = { name, klasse, icon, ansicht(p) → { html, nachher(el), hell }, start?(p), extern?, badge?() }
+const aktionen = {}; // data-act="name" data-arg="…" → aktionen[name](arg, element)
 
-let state = null;
+const SVG = (d, fill = true) => `<svg viewBox="0 0 24 24" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
+const uhrText = () => `${zwei(S.zeit.h)}:${zwei(S.zeit.m)}`;
+const datumText = () => `${TAGE[S.zeit.wochentag] || ''}, ${S.zeit.tag}. ${MONATE[(S.zeit.monat || 0) % 12]}`;
 
-const $ = (id) => document.getElementById(id);
-
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = String(text);
-    return node;
+// ------------------------------------------------------------------ Einstellungen
+async function einstellen(teil) {
+    Object.assign(S.e, teil);
+    anwenden();
+    const r = await post('einstellungen', teil);
+    if (r && typeof r === 'object') { S.e = r; anwenden(); }
+}
+function anwenden() {
+    $('#wallpaper').className = `wp-${S.e.hintergrund || 1}`;
+    $('#dimmer').style.opacity = String(Math.max(0, (100 - (S.e.helligkeit || 100)) / 100 * 0.75));
+    $('#ipad').style.fontSize = `calc(min(1.05vw, 1.66vh) * ${(S.e.groesse || 100) / 100})`;
 }
 
-async function post(name, data = {}) {
-    try {
-        const res = await fetch(`https://${RESOURCE}/${name}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-            body: JSON.stringify(data),
+// ------------------------------------------------------------------ Dialog und Mitteilung
+function dialog({ titel, text = '', knoepfe = [{ label: 'OK' }] }) {
+    return new Promise((ok) => {
+        const d = document.createElement('div');
+        d.className = 'dialog';
+        d.innerHTML = `<div class="kasten"><h3>${esc(titel)}</h3>${text ? `<p>${text}</p>` : ''}<div class="knoepfe">${knoepfe.map((k, i) => `<button data-i="${i}" style="${k.rot ? 'color:var(--rot)' : ''}">${esc(k.label)}</button>`).join('')}</div></div>`;
+        $('#schirm').appendChild(d);
+        d.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { d.remove(); ok(Number(b.dataset.i)); }));
+    });
+}
+const hinweis = (titel, text) => dialog({ titel, text: esc(text || '') });
+let bannerTimer = 0;
+function banner(app, titel, text) {
+    const a = APPS[app] || {};
+    const b = $('#banner');
+    b.innerHTML = `<div class="ico ${esc(a.klasse || 't-einstellungen')}">${a.icon || ''}</div><div><b>${esc(titel)}</b><span>${esc(text || '')}</span></div>`;
+    b.classList.add('zeigen');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => b.classList.remove('zeigen'), 3600);
+}
+
+// ------------------------------------------------------------------ Sperrbildschirm
+function sperreZeigen() {
+    S.gesperrt = true;
+    const s = $('#sperre');
+    const offen = liste(S.d && S.d.bills).length;
+    s.innerHTML = `<div class="datum">${esc(datumText())}</div><div class="uhr">${uhrText()}</div>
+        <div class="lw">${S.wetter && typeof wetterText === 'function' ? `<div><small>Los Santos</small><b>${esc(wetterText())}</b></div>` : ''}
+            <div><small>Rechnungen</small><b>${offen ? `${offen} offen` : 'Alles bezahlt'}</b></div>
+            ${S.d && S.d.character ? `<div><small>${esc(S.d.character.job.label || '')}</small><b>${S.d.character.job.onduty ? 'Im Dienst' : 'Außer Dienst'}</b></div>` : ''}</div>
+        <div class="hinweis">Zum Entsperren nach oben wischen oder klicken</div>`;
+    s.classList.remove('aus', 'weg');
+    $('#home').classList.add('weg');
+    $('#wallpaper').classList.remove('unscharf');
+}
+function entsperren() {
+    if (!S.gesperrt) return;
+    S.gesperrt = false;
+    const s = $('#sperre');
+    s.classList.add('weg');
+    $('#home').classList.remove('weg');
+    setTimeout(() => { if (!S.gesperrt) s.classList.add('aus'); }, 400);
+}
+(() => {
+    const s = $('#sperre');
+    let start = null;
+    s.addEventListener('pointerdown', (e) => { start = e.clientY; });
+    s.addEventListener('pointerup', (e) => { if (start !== null && (start - e.clientY > 40 || Math.abs(start - e.clientY) < 6)) entsperren(); start = null; });
+})();
+
+// ------------------------------------------------------------------ Home
+let HOME = null;
+const NATIV = ['profil', 'rechnungen', 'support', 'server', 'karte', 'karriere', 'einstellungen', 'hud'];
+const verfuegbar = () => [...NATIV.filter((k) => APPS[k]), ...liste(S.d && S.d.jobApps).map((a) => `job_${a.key}`).filter((k) => APPS[k])];
+function homeInfo(k) {
+    const a = APPS[k]; if (!a) return null;
+    return { name: a.name, klasse: a.klasse, icon: a.icon, badge: a.badge ? a.badge() : 0 };
+}
+const homeStandard = () => {
+    const jobs = liste(S.d && S.d.jobApps).map((a) => ({ t: 'app', k: `job_${a.key}` }));
+    return { seiten: [[{ t: 'widget', w: 'uhr', g: 'klein' }, { t: 'widget', w: 'dienst', g: 'klein' }, ...jobs, { t: 'app', k: 'rechnungen' }, { t: 'app', k: 'support' }, { t: 'app', k: 'server' }, { t: 'app', k: 'karriere' }, { t: 'app', k: 'hud' }]],
+        dock: ['profil', 'karte', 'rechnungen', 'einstellungen'].filter((k) => APPS[k]) };
+};
+const WIDGETS = {};  // apps/*.js füllen das
+function homeAufbauen() {
+    if (!HOME) {
+        HOME = HomeScreen.erstellen({
+            el: $('#home'), spalten: 6, zeilen: 4, dockMax: 6, dockMin: 4, layout: S.e.home || homeStandard(),
+            apps: verfuegbar, info: homeInfo, widgets: WIDGETS, oeffnen: (k) => oeffneApp(k),
+            speichern: (l) => einstellen({ home: l }),
+            ordnerName: (a, b) => (/^job_/.test(a) || /^job_/.test(b) ? 'Arbeit' : 'Ordner'),
         });
-        return await res.json();
-    } catch (e) {
-        return null;
-    }
+        HOME.render();
+    } else HOME.aktualisieren();
 }
 
-// Leere Lua-Tabellen kommen je nach Serialisierung als {} statt [] an
-const asArray = (value) => (Array.isArray(value) ? value : Object.values(value || {}));
-
-function normalize(data) {
-    data.bills = asArray(data.bills);
-    data.reports = asArray(data.reports);
-    data.reportCategories = asArray(data.reportCategories);
-    data.keybinds = asArray(data.keybinds);
-    data.character.licences = data.character.licences || {};
-    return data;
+// ------------------------------------------------------------------ Apps öffnen, Navigation
+function aktuell() { return S.stapel[S.stapel.length - 1] || { p: {} }; }
+async function oeffneApp(k, p = {}) {
+    const a = APPS[k]; if (!a) return;
+    if (a.extern) return post('extern', { art: a.extern });
+    S.app = k; S.stapel = [{ name: a.start_ansicht || k, p }];
+    if (a.start) await a.start(p);
+    if (S.app !== k) return;
+    const f = $('#appfenster');
+    f.classList.remove('aus', 'zu');
+    f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
+    appRender();
+}
+const ANSICHTEN = {}; // [name] = (p) → { html, nachher, hell } – Unterseiten der Apps
+function appRender() {
+    if (!S.app) return;
+    const top = aktuell();
+    const fn = ANSICHTEN[top.name] || (APPS[S.app] && APPS[S.app].ansicht);
+    if (!fn) return;
+    const r = fn(top.p || {});
+    const f = $('#appfenster');
+    const scroll = [...f.querySelectorAll('.inhalt, .seitenleiste')].map((x) => x.scrollTop);
+    f.className = r.hell === false || S.e.dunkel !== false ? '' : 'hell';
+    f.innerHTML = `<div class="app">${r.html}</div>`;
+    [...f.querySelectorAll('.inhalt, .seitenleiste')].forEach((x, i) => { if (top.behalten && scroll[i]) x.scrollTop = scroll[i]; });
+    top.behalten = true;
+    if (r.nachher) r.nachher(f);
+}
+function neuZeichnen() { appRender(); }
+function oeffne(name, p = {}) { S.stapel.push({ name, p }); appRender(); }
+function ersetze(name, p = {}) { S.stapel[S.stapel.length - 1] = { name, p }; appRender(); }
+function zurueck() { if (S.stapel.length > 1) { S.stapel.pop(); aktuell().behalten = true; appRender(); } else heim(); }
+function heim() {
+    if (APPS[S.app] && APPS[S.app].schliessen) APPS[S.app].schliessen();
+    const f = $('#appfenster');
+    if (!S.app) { if (HOME && HOME.beenden()) return; return; }
+    S.app = null; S.stapel = [];
+    f.classList.add('zu');
+    setTimeout(() => { if (!S.app) f.classList.add('aus'); }, 220);
+    homeAufbauen();
 }
 
-function money(value) {
-    if (state && state.settings.streamerMode) return '$ •••••';
-    return '$ ' + Number(value || 0).toLocaleString('de-DE');
+// ------------------------------------------------------------------ Kontrollzentrum
+function ccZeigen(an) {
+    const cc = $('#cc');
+    if (!an) return cc.classList.add('aus');
+    const k = (id, label, icon, aktiv, breit) => `<div class="cc-kachel ${aktiv ? 'an' : ''} ${breit ? 'cc-breit' : ''}" data-act="${id}">${icon}<span>${esc(label)}</span></div>`;
+    cc.innerHTML = `<div class="cc-raster" data-stopp="1">
+        ${k('ccStreamer', 'Streamer-Modus', SVG('<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>', false), S.e.streamer)}
+        ${k('ccDunkel', S.e.dunkel === false ? 'Hell' : 'Dunkel', SVG('<path d="M20 15.3A8.5 8.5 0 0 1 8.7 4a8.5 8.5 0 1 0 11.3 11.3z"/>'), S.e.dunkel !== false)}
+        <div class="cc-kachel cc-regler" data-regler="1"><i style="height:${S.e.helligkeit || 100}%"></i>${SVG('<circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3z"/>')}</div>
+        ${k('ccSperren', 'Sperren', SVG('<path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/>'))}
+        ${k('ccZu', 'Weglegen', SVG('<path d="M6 6l12 12M18 6 6 18"/>', false))}
+        ${k('ccEinstellungen', 'Einstellungen', APPS.einstellungen ? APPS.einstellungen.icon : '', false, true)}</div>`;
+    cc.classList.remove('aus');
+    const regler = cc.querySelector('[data-regler]');
+    const setzen = (e) => { const r = regler.getBoundingClientRect(); const v = Math.round(Math.max(25, Math.min(100, (1 - (e.clientY - r.top) / r.height) * 100))); regler.querySelector('i').style.height = `${v}%`; S.e.helligkeit = v; anwenden(); };
+    regler.addEventListener('pointerdown', (e) => { setzen(e); regler.setPointerCapture(e.pointerId); regler.onpointermove = setzen; });
+    regler.addEventListener('pointerup', () => { regler.onpointermove = null; einstellen({ helligkeit: S.e.helligkeit }); });
 }
-
-function secret(value) {
-    if (state && state.settings.streamerMode) return '•••••';
-    return value || '–';
-}
-
-function hexToRgba(hex, alpha) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
-
-function fillDetails(target, rows) {
-    target.replaceChildren();
-    for (const [label, value, cls] of rows) {
-        target.appendChild(el('dt', null, label));
-        target.appendChild(el('dd', cls || null, value));
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Rendern
-// ---------------------------------------------------------------------------
-
-function renderCharacter() {
-    const c = state.character;
-    $('char-name').textContent = c.name;
-    $('char-sub').textContent = `Bürger-ID ${c.citizenid} · Server-ID ${state.server.serverId}`;
-    $('char-cash').textContent = money(c.cash);
-    $('char-bank').textContent = money(c.bank);
-
-    const openTotal = state.bills.reduce((sum, b) => sum + b.betrag, 0);
-    $('char-bills').textContent = state.bills.length ? `${state.bills.length} · ${money(openTotal)}` : 'keine';
-
-    fillDetails($('char-details'), [
-        ['Geburtsdatum', c.birthdate ? c.birthdate.split('-').reverse().join('.') : '–'],
-        ['Geschlecht', c.gender],
-        ['Nationalität', c.nationality],
-        ['Telefon', secret(c.phone)],
-        ['Kontonummer', secret(c.account)],
-    ]);
-
-    const job = c.job || {};
-    const rows = [
-        ['Arbeitgeber', job.label || '–'],
-        ['Rang', job.grade || '–'],
-        ['Dienst', job.onduty ? 'im Dienst' : 'außer Dienst', job.onduty ? 'status-on' : 'status-off'],
-    ];
-    if (c.gang) rows.push(['Gruppierung', `${c.gang.label}${c.gang.grade ? ' · ' + c.gang.grade : ''}`]);
-    fillDetails($('char-job'), rows);
-
-    const names = { id: 'Ausweis', driver: 'Führerschein', weapon: 'Waffenschein', business: 'Gewerbeschein' };
-    const chips = $('char-licences');
-    chips.replaceChildren();
-    for (const key of Object.keys(names)) {
-        if (!(key in c.licences)) continue;
-        const has = c.licences[key] === true;
-        chips.appendChild(el('span', 'chip ' + (has ? 'yes' : 'nein'), names[key]));
-    }
-    if (!chips.children.length) chips.appendChild(el('span', 'chip', 'Keine Lizenzen'));
-}
-
-function renderBills() {
-    const list = $('bill-list');
-    list.replaceChildren();
-
-    const total = state.bills.reduce((sum, b) => sum + b.betrag, 0);
-    $('bill-summary').textContent = state.bills.length
-        ? `${state.bills.length} offene Posten · zusammen ${money(total)} · bezahlt wird vom Bankkonto`
-        : 'Keine offenen Rechnungen.';
-
-    const badge = $('bill-badge');
-    badge.textContent = state.bills.length;
-    badge.classList.toggle('hidden', state.bills.length === 0);
-
-    if (!state.bills.length) {
-        list.appendChild(el('div', 'empty', 'Alles bezahlt – keine offenen Posten.'));
-        return;
-    }
-
-    for (const bill of state.bills) {
-        const item = el('div', 'list-item');
-        const main = el('div', 'main');
-        const title = el('div', 'title', bill.job);
-        title.appendChild(el('span', 'tag ' + bill.typ, bill.typ === 'bussgeld' ? 'Bußgeld' : 'Rechnung'));
-        main.appendChild(title);
-        main.appendChild(el('div', 'meta', `#${bill.id} · ausgestellt von ${bill.aussteller}`));
-        main.appendChild(el('div', 'reason', bill.grund));
-        item.appendChild(main);
-        item.appendChild(el('div', 'amount', money(bill.betrag)));
-
-        const pay = el('button', 'btn', 'Bezahlen');
-        pay.addEventListener('click', () => {
-            confirmDialog(
-                `${bill.typ === 'bussgeld' ? 'Bußgeld' : 'Rechnung'} #${bill.id} bezahlen?`,
-                `${money(bill.betrag)} an ${bill.job} – wird vom Bankkonto abgebucht.\n${bill.grund}`,
-                async () => {
-                    pay.disabled = true;
-                    const res = await post('payBill', { id: bill.id });
-                    if (!res || !res.ok) {
-                        pay.disabled = false;
-                        infoDialog('Zahlung fehlgeschlagen', (res && res.error) || 'Die Zahlung ging nicht durch. Prüfe dein Bankkonto und versuche es erneut.');
-                    }
-                },
-                `${money(bill.betrag)} bezahlen`,
-            );
-        });
-        item.appendChild(pay);
-        list.appendChild(item);
-    }
-}
-
-function renderServer() {
-    const s = state.server;
-    $('server-name').textContent = s.name;
-    $('srv-online').textContent = `${s.online} / ${s.maxPlayers}`;
-    $('srv-police').textContent = s.police;
-    $('srv-ems').textContent = s.ems;
-
-    const infos = [['Deine Server-ID', s.serverId]];
-    if (s.website) infos.push(['Website', s.website]);
-    if (s.discord) infos.push(['Discord', s.discord]);
-    if (s.rules) infos.push(['Regelwerk', s.rules]);
-    fillDetails($('srv-info'), infos);
-
-    const select = $('report-category');
-    if (!select.options.length) {
-        for (const cat of state.reportCategories) select.appendChild(el('option', null, cat));
-    }
-
-    const list = $('report-list');
-    list.replaceChildren();
-    if (!state.reports.length) {
-        list.appendChild(el('div', 'empty', 'Noch keine Anfragen.'));
-    }
-    for (const r of state.reports) {
-        const item = el('div', 'list-item clickable');
-        const main = el('div', 'main');
-        const title = el('div', 'title', `#${r.id} · ${r.kategorie}`);
-        title.appendChild(el('span', 'tag ' + (r.status === 'erledigt' ? 'erledigt' : 'offen'), r.status));
-        if (r.letzter === 'team' && r.status !== 'erledigt') title.appendChild(el('span', 'tag neu', 'Antwort vom Team'));
-        main.appendChild(title);
-        const count = Number(r.nachrichten || 0);
-        main.appendChild(el('div', 'meta', `${r.datum}${r.bearbeiter ? ' · ' + r.bearbeiter : ''}${count ? ` · ${count} Nachricht${count === 1 ? '' : 'en'}` : ''}`));
-        main.appendChild(el('div', 'reason', r.text));
-        item.appendChild(main);
-        item.addEventListener('click', () => openThread(r.id));
-        list.appendChild(item);
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Support-Verlauf
-// ---------------------------------------------------------------------------
-
-let threadId = null;
-
-async function openThread(id) {
-    const thread = await post('getReportThread', { id });
-    if (!thread) return infoDialog('Nicht gefunden', 'Die Anfrage konnte nicht geladen werden.');
-    threadId = id;
-
-    $('thread-title').textContent = `Anfrage #${thread.id} · ${thread.kategorie}`;
-    $('thread-meta').textContent = `Status: ${thread.status}${thread.bearbeiter ? ' · Bearbeiter: ' + thread.bearbeiter : ''}`;
-    $('thread-feedback').textContent = '';
-
-    const box = $('thread-messages');
-    box.replaceChildren();
-    const first = el('div', 'bubble spieler');
-    first.appendChild(el('span', 'who', 'Deine Anfrage'));
-    first.appendChild(document.createTextNode(thread.text));
-    box.appendChild(first);
-
-    for (const m of asArray(thread.messages)) {
-        const bubble = el('div', 'bubble ' + (m.autor_typ === 'team' ? 'team' : 'spieler'));
-        bubble.appendChild(el('span', 'who', `${m.autor_typ === 'team' ? 'Team · ' : ''}${m.autor} · ${m.datum}`));
-        bubble.appendChild(document.createTextNode(m.text));
-        box.appendChild(bubble);
-    }
-
-    $('thread-reply').classList.toggle('hidden', thread.status === 'erledigt');
-    $('thread').classList.remove('hidden');
-    box.scrollTop = box.scrollHeight;
-}
-
-function closeThread() {
-    $('thread').classList.add('hidden');
-    threadId = null;
-}
-
-$('thread-close').addEventListener('click', closeThread);
-$('thread-send').addEventListener('click', async () => {
-    const text = $('thread-text').value.trim();
-    const feedback = $('thread-feedback');
-    if (text.length < 2 || threadId === null) return;
-    $('thread-send').disabled = true;
-    const res = await post('replyReport', { id: threadId, text });
-    $('thread-send').disabled = false;
-    if (res && res.ok) {
-        $('thread-text').value = '';
-        openThread(threadId);
-        post('refresh');
-    } else {
-        feedback.className = 'hint error';
-        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen. Bitte gleich noch einmal versuchen.';
-    }
+$('#cc').addEventListener('click', (e) => { if (!e.target.closest('[data-stopp]')) ccZeigen(false); });
+Object.assign(aktionen, {
+    cc() { ccZeigen(true); },
+    home() { if (S.gesperrt) return entsperren(); if (S.app) return heim(); if (HOME) { if (!HOME.beenden()) HOME.seiteZurueck(); } },
+    ccStreamer() { einstellen({ streamer: !S.e.streamer }); ccZeigen(true); if (S.app) appRender(); },
+    ccDunkel() { einstellen({ dunkel: S.e.dunkel === false }); ccZeigen(true); if (S.app) appRender(); },
+    ccSperren() { ccZeigen(false); heim(); sperreZeigen(); },
+    ccZu() { ccZeigen(false); post('close'); },
+    ccEinstellungen() { ccZeigen(false); oeffneApp('einstellungen'); },
+    zurueck() { zurueck(); },
+    heim() { heim(); },
 });
 
-function renderSettings() {
-    const s = state.settings;
-    $('set-streamer').checked = s.streamerMode;
-    $('set-scale').value = s.scale;
-    $('set-scale-value').textContent = s.scale;
-
-    const swatches = $('set-accent');
-    swatches.replaceChildren();
-    for (const color of ACCENTS) {
-        const sw = el('button', 'swatch' + (color === akzent(s) ? ' active' : ''));
-        sw.setAttribute('aria-label', `Akzentfarbe ${color}`);
-        sw.style.background = color;
-        sw.addEventListener('click', () => saveSettings({ accent: color }));
-        swatches.appendChild(sw);
-    }
-
-    const kb = $('keybinds');
-    kb.replaceChildren();
-    for (const k of state.keybinds) {
-        const cell = el('div');
-        cell.appendChild(el('kbd', null, k.key));
-        kb.appendChild(cell);
-        kb.appendChild(el('div', null, k.label));
-    }
-
-    applySettings();
-}
-
-function applySettings() {
-    const s = state.settings;
-    document.documentElement.style.setProperty('--accent', akzent(s));
-    document.documentElement.style.setProperty('--accent-soft', hexToRgba(akzent(s), 0.16));
-    // Bei kleinen Auflösungen zusätzlich verkleinern, damit das Tablet immer ganz sichtbar ist
-    const fit = Math.min(1, window.innerWidth / 1220, window.innerHeight / 780);
-    document.documentElement.style.setProperty('--scale', (s.scale / 100) * fit);
-}
-
-function renderAll() {
-    renderCharacter();
-    renderBills();
-    renderServer();
-    renderSettings();
-}
-
-async function saveSettings(changes) {
-    const saved = await post('saveSettings', changes);
-    if (saved) {
-        state.settings = saved;
-        renderAll();
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Dialoge
-// ---------------------------------------------------------------------------
-
-let modalConfirm = null;
-
-function confirmDialog(title, text, onConfirm, label) {
-    $('modal-title').textContent = title;
-    $('modal-text').textContent = text;
-    $('modal-cancel').classList.remove('hidden');
-    $('modal-confirm').textContent = label || 'Bestätigen';
-    modalConfirm = onConfirm;
-    $('modal').classList.remove('hidden');
-}
-
-function infoDialog(title, text) {
-    $('modal-title').textContent = title;
-    $('modal-text').textContent = text;
-    $('modal-cancel').classList.add('hidden');
-    $('modal-confirm').textContent = 'Verstanden';
-    modalConfirm = null;
-    $('modal').classList.remove('hidden');
-}
-
-function closeModal() {
-    $('modal').classList.add('hidden');
-    modalConfirm = null;
-}
-
-$('modal-cancel').addEventListener('click', closeModal);
-$('modal-confirm').addEventListener('click', () => {
-    const fn = modalConfirm;
-    closeModal();
-    if (fn) fn();
+// ------------------------------------------------------------------ Ereignisse
+document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const fn = aktionen[el.dataset.act]; if (!fn) return;
+    e.stopPropagation();
+    fn(el.dataset.arg, el);
 });
-
-// ---------------------------------------------------------------------------
-// Bedienung
-// ---------------------------------------------------------------------------
-
-function switchTab(name) {
-    const knopf = document.querySelector(`.nav-item[data-tab="${name}"]`);
-    if (knopf) $('tab-title').textContent = name === 'rechnungen' ? 'Rechnungen & Bußgelder' : knopf.childNodes[1].textContent.trim();
-    document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
-    karteAktiv(name === 'karte');
-}
-
-// Karte (ds_karte als iframe): Position kommt vom Client, Wegpunkte gehen zurück
-let karteFrame = null;
-function karteAktiv(an) {
-    if (an && !karteFrame) {
-        karteFrame = document.createElement('iframe');
-        karteFrame.src = 'https://cfx-nui-ds_karte/html/karte.html?dunkel=1';
-        karteFrame.className = 'karte-frame';
-        $('karte-rahmen').innerHTML = '';
-        $('karte-rahmen').appendChild(karteFrame);
-    }
-    post('karte', { an });
-}
-window.addEventListener('message', (e) => {
-    const d = e.data;
-    if (!d || d.quelle !== 'ds_karte') return;
-    if (d.typ === 'wegpunkt') post('karteWegpunkt', { x: d.x, y: d.y, text: d.text });
-    else if (d.typ === 'plzWegpunkt') post('karteWegpunkt', { plz: d.plz });
-});
-
-document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-$('btn-karriere').addEventListener('click', () => post('openKarriere'));
-
-$('btn-close').addEventListener('click', () => post('close'));
-$('btn-refresh').addEventListener('click', () => post('refresh'));
-$('btn-hud').addEventListener('click', () => post('openHudSettings'));
-$('set-streamer').addEventListener('change', (e) => saveSettings({ streamerMode: e.target.checked }));
-$('set-scale').addEventListener('input', (e) => { $('set-scale-value').textContent = e.target.value; });
-$('set-scale').addEventListener('change', (e) => saveSettings({ scale: Number(e.target.value) }));
-
-$('report-send').addEventListener('click', async () => {
-    const feedback = $('report-feedback');
-    const text = $('report-text').value.trim();
-    if (text.length < 5) {
-        feedback.className = 'hint error';
-        feedback.textContent = 'Bitte beschreibe dein Anliegen (mind. 5 Zeichen).';
-        return;
-    }
-    $('report-send').disabled = true;
-    const res = await post('sendReport', { category: $('report-category').value, text });
-    $('report-send').disabled = false;
-    if (res && res.ok) {
-        $('report-text').value = '';
-        feedback.className = 'hint success';
-        feedback.textContent = res.staffOnline > 0
-            ? `Gesendet. ${res.staffOnline} Teammitglied(er) online.`
-            : 'Gesendet. Gerade ist niemand vom Team online – wir melden uns.';
-    } else {
-        feedback.className = 'hint error';
-        feedback.textContent = (res && res.error) || 'Senden fehlgeschlagen. Bitte gleich noch einmal versuchen.';
-    }
-});
-
 document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || $('tablet').classList.contains('hidden')) return;
-    if (!$('modal').classList.contains('hidden')) return closeModal();
-    if (!$('thread').classList.contains('hidden')) return closeThread();
+    if (e.key !== 'Escape' || !S.offen) return;
+    if (document.querySelector('.dialog')) return document.querySelector('.dialog button').click();
+    if (!$('#cc').classList.contains('aus')) return ccZeigen(false);
+    if (S.app) return zurueck();
+    if (HOME && HOME.beenden()) return;
     post('close');
 });
 
-window.addEventListener('resize', () => { if (state) applySettings(); });
-
-function tickClock() {
-    const now = new Date();
-    $('clock').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-}
-setInterval(tickClock, 10000);
-tickClock();
-
-window.addEventListener('message', (event) => {
-    const msg = event.data;
-    if (!msg || !msg.action) return;
-
-    if (msg.action === 'open') {
-        state = normalize(msg.data);
-        renderAll();
-        $('report-feedback').textContent = '';
-        $('tablet').classList.remove('hidden');
-    } else if (msg.action === 'update' && state) {
-        state = normalize(msg.data);
-        renderAll();
-    } else if (msg.action === 'karte') {
-        if (karteFrame && karteFrame.contentWindow) {
-            karteFrame.contentWindow.postMessage({ typ: 'position', x: msg.x, y: msg.y, h: msg.h }, '*');
-            karteFrame.contentWindow.postMessage({ typ: 'wegpunkt', x: msg.wx, y: msg.wy }, '*');
-        }
-    } else if (msg.action === 'close') {
-        post('karte', { an: false });
-        closeModal();
-        closeThread();
-        $('tablet').classList.add('hidden');
+function datenSetzen(d) {
+    d.bills = liste(d.bills); d.reports = liste(d.reports); d.jobApps = liste(d.jobApps); d.keybinds = liste(d.keybinds); d.reportCategories = liste(d.reportCategories);
+    if (d.character) d.character.licences = d.character.licences || {};
+    S.d = d;
+    for (const a of d.jobApps) {
+        APPS[`job_${a.key}`] = { name: a.name, klasse: `t-${a.icon}`, icon: JOB_ICON[a.icon] || JOB_ICON.firma, extern: a.art };
     }
+}
+const JOB_ICON = {
+    rettung: SVG('<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'), klinik: SVG('<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'),
+    taxi: SVG('<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v6h-2v2h-2v-2H9v2H7v-2H5zm2 0h10l-1.2-3.5H8.2zm.5 2.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm9 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM10 2h4v2h-4z"/>'),
+    autohaus: SVG('<path d="M4 15l1.6-5A2 2 0 0 1 7.5 8.6h9a2 2 0 0 1 1.9 1.4L20 15v4h-2.5v-2h-11v2H4zm2.3-1h11.4l-1.1-3.4H7.4zM7 15.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm10 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>'),
+    immobilien: SVG('<path d="M12 3l9 7.5-1.3 1.5L18 10.6V20h-4.5v-5h-3v5H6v-9.4L4.3 12 3 10.5z"/>'),
+    werkstatt: SVG('<path d="M21 6.5a5 5 0 0 1-6.8 4.7L7 18.4a2 2 0 0 1-2.8-2.8l7.2-7.2A5 5 0 0 1 17.5 3l-2.8 2.8.6 2.4 2.4.6z"/>'),
+    mdt: SVG('<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm0 4.5 1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z"/>'),
+    firma: SVG('<path d="M4 21V5l8-3v5l8 3v11zm3-3h2v-2H7zm0-4h2v-2H7zm0-4h2V8H7zm8 8h2v-2h-2zm0-4h2v-2h-2z"/>'),
+    crew: SVG('<path d="M12 2c3 0 6 2.5 6 6.5 0 2.4-1 4-2.5 5V16H8.5v-2.5C7 12.5 6 10.9 6 8.5 6 4.5 9 2 12 2zm-2.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM9 17h6v3H9z"/>'),
+    admin: SVG('<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zm-1 13 6-6-1.4-1.4-4.6 4.6-2.1-2.1L7.5 11.5z"/>'),
+};
+
+window.addEventListener('message', (e) => {
+    const m = e.data || {};
+    if (m.quelle === 'ds_karte') return KARTE_NACHRICHT && KARTE_NACHRICHT(m);
+    if (m.action === 'open') {
+        datenSetzen(m.data);
+        S.e = m.data.settings || {}; S.zeit = m.data.zeit || S.zeit;
+        anwenden();
+        S.offen = true;
+        $('#ipad').classList.remove('zu');
+        $('#statusleiste .sl-links #sl-datum').textContent = datumText();
+        $('#sl-zeit').textContent = uhrText();
+        homeAufbauen();
+        if (m.app && APPS[m.app]) { entsperren(); oeffneApp(m.app); } else sperreZeigen();
+        if (typeof widgetDatenLaden === 'function') widgetDatenLaden();
+    } else if (m.action === 'update') {
+        datenSetzen(m.data);
+        if (m.data.settings) S.e = m.data.settings;
+        if (S.app) appRender(); else homeAufbauen();
+    } else if (m.action === 'close') {
+        S.offen = false;
+        ccZeigen(false);
+        if (S.app) { if (APPS[S.app] && APPS[S.app].schliessen) APPS[S.app].schliessen(); S.app = null; S.stapel = []; $('#appfenster').classList.add('aus'); }
+        if (HOME) HOME.beenden();
+        $('#ipad').classList.add('zu');
+    } else if (m.action === 'zeit') {
+        S.zeit = { ...S.zeit, ...m.zeit };
+        $('#sl-zeit').textContent = uhrText();
+        if (S.gesperrt) { const u = $('#sperre .uhr'); if (u) u.textContent = uhrText(); }
+    } else if (m.action === 'karte') {
+        if (KARTE_NACHRICHT) KARTE_NACHRICHT({ intern: true, ...m });
+    } else if (m.action === 'banner') banner(m.app, m.titel, m.text);
 });
+let KARTE_NACHRICHT = null;

@@ -56,6 +56,7 @@ lib.callback.register('ds_tablet:server:getData', function(src)
         },
         bills = bills,
         reports = reports,
+        admin = IsPlayerAceAllowed(src, Config.AdminAce),
         reportCategories = Config.Report.categories,
         keybinds = Config.Keybinds,
     }

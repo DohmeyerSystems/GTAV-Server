@@ -1058,7 +1058,7 @@ document.addEventListener('keydown', (e) => {
         return;
     }
     if (open && e.key === 'Escape' && !$('form').classList.contains('hidden')) return $('form').classList.add('hidden');
-    if (open && (e.key === 'Escape' || e.key === 'F4')) closeTablet(true);
+    if (open && (e.key === 'Escape' || e.key === 'F6')) closeTablet(true);
 });
 
 document.addEventListener('keyup', (e) => {

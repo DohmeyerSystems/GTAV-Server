@@ -1,9 +1,8 @@
 Config = {}
 
--- Taste zum Öffnen (nur Polizei im Dienst). Zusätzlich: Laptop im Revier (ds_police).
-Config.Key = 'F7'
+-- Keine eigene Taste mehr: Tablet (ds_tablet, F6) → App „MDT“, Streifenwagen (ds_streife), Laptop im Revier (ds_police)
 
--- Realistisch: der Computer ist im Streifenwagen eingebaut bzw. steht im Revier. false = überall mit F7
+-- Gilt für Aufrufe ohne Tablet (z. B. /mdt): nur im Streifenwagen oder im Revier. Die Tablet-App öffnet überall (Dienst-Tablet).
 Config.NurFahrzeugOderRevier = true
 Config.Fahrzeugklassen = { [18] = true } -- Einsatzfahrzeuge
 

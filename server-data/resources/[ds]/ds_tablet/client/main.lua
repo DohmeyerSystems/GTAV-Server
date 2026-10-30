@@ -1,18 +1,61 @@
+-- Tablet (iPad): Sperrbildschirm, Home mit Apps/Ordnern/Widgets, Spieler-Apps und Job-Apps je nach Job.
+-- Einstellungen und Home-Layout liegen je Charakter im Client (KVP).
 local isOpen = false
+local prop = nil
+local ANIM = { dict = 'amb@code_human_in_bus_passenger_idles@female@tablet@base', clip = 'base' }
 
-local SETTINGS_KEY = 'ds_tablet:settings'
-local defaultSettings = { streamerMode = false, scale = 100, accent = '#ff7a45' }
+local standard = { hintergrund = 1, helligkeit = 100, groesse = 100, streamer = false, dunkel = true, home = false }
 
-local function loadSettings()
-    local ok, saved = pcall(json.decode, GetResourceKvpString(SETTINGS_KEY) or '{}')
-    local settings = {}
-    for k, v in pairs(defaultSettings) do settings[k] = v end
-    if ok and type(saved) == 'table' then
-        for k, v in pairs(saved) do
-            if defaultSettings[k] ~= nil and type(v) == type(defaultSettings[k]) then settings[k] = v end
-        end
+local function kvpKey()
+    local cid = (exports.qbx_core:GetPlayerData() or {}).citizenid
+    return ('ds_tablet:%s'):format(cid or 'x')
+end
+
+local function einstellungen()
+    local ok, gespeichert = pcall(json.decode, GetResourceKvpString(kvpKey()) or '{}')
+    local e = {}
+    for k, v in pairs(standard) do e[k] = v end
+    if ok and type(gespeichert) == 'table' then
+        for k, v in pairs(gespeichert) do if standard[k] ~= nil then e[k] = v end end
     end
-    return settings
+    return e
+end
+
+local function speichern(e) SetResourceKvp(kvpKey(), json.encode(e)) end
+
+local function animStart()
+    if cache.vehicle then return end
+    lib.requestAnimDict(ANIM.dict)
+    lib.requestModel(`prop_cs_tablet`)
+    prop = CreateObject(`prop_cs_tablet`, 0.0, 0.0, 0.0, true, true, false)
+    AttachEntityToEntity(prop, cache.ped, GetPedBoneIndex(cache.ped, 28422), -0.05, 0.0, 0.0, 0.0, 0.0, 0.0, true, true, false, true, 1, true)
+    SetModelAsNoLongerNeeded(`prop_cs_tablet`)
+    TaskPlayAnim(cache.ped, ANIM.dict, ANIM.clip, 3.0, 3.0, -1, 49, 0, false, false, false)
+end
+
+local function animStop()
+    if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
+    prop = nil
+    StopAnimTask(cache.ped, ANIM.dict, ANIM.clip, 2.0)
+end
+
+---Welche Job-Apps hat der Spieler gerade? (Job, Firma, Gang, Teamrecht)
+local function jobApps(daten)
+    local pd = exports.qbx_core:GetPlayerData() or {}
+    local job, gang = pd.job or {}, pd.gang or {}
+    local l = {}
+    for _, a in ipairs(Config.JobApps) do
+        local ja = false
+        if a.jobs then ja = a.jobs[job.name] == true
+        elseif a.jobTypen then ja = a.jobTypen[job.type] == true
+        elseif a.art == 'firma' then
+            local ok, m = pcall(function() return exports.ds_firmen:Meine() end)
+            ja = ok and m ~= nil and m.firmen ~= nil and #m.firmen > 0
+        elseif a.art == 'crew' then ja = GetResourceState('ds_gangs') == 'started' and gang.name ~= nil and gang.name ~= 'none'
+        elseif a.art == 'admin' then ja = daten and daten.admin == true end
+        if ja then l[#l + 1] = { key = a.key, name = a.name, art = a.art, icon = a.icon } end
+    end
+    return l
 end
 
 local function close()
@@ -20,29 +63,41 @@ local function close()
     isOpen = false
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'close' })
+    animStop()
 end
 
-local function open()
-    if isOpen or not LocalPlayer.state.isLoggedIn or IsPauseMenuActive() then return end
+local function open(app)
+    if isOpen or not LocalPlayer.state.isLoggedIn or IsPauseMenuActive() or LocalPlayer.state.dead then return end
     local data = lib.callback.await('ds_tablet:server:getData', false)
     if not data then return end
-    data.settings = loadSettings()
+    data.settings = einstellungen()
+    data.jobApps = jobApps(data)
+    data.zeit = { h = GetClockHours(), m = GetClockMinutes(), tag = GetClockDayOfMonth(), monat = GetClockMonth(), wochentag = GetClockDayOfWeek() }
     isOpen = true
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open', data = data })
+    SendNUIMessage({ action = 'open', data = data, app = app })
+    animStart()
+    CreateThread(function()
+        while isOpen do
+            if LocalPlayer.state.dead or LocalPlayer.state.ds_cuffed then close() break end
+            SendNUIMessage({ action = 'zeit', zeit = { h = GetClockHours(), m = GetClockMinutes() } })
+            Wait(2000)
+        end
+    end)
 end
 
 local function refresh()
     local data = lib.callback.await('ds_tablet:server:getData', false)
     if data then
-        data.settings = loadSettings()
+        data.settings = einstellungen()
+        data.jobApps = jobApps(data)
         SendNUIMessage({ action = 'update', data = data })
     end
 end
 
 lib.addKeybind({
     name = 'ds_tablet',
-    description = 'Spieler-Tablet öffnen',
+    description = 'Tablet öffnen',
     defaultKey = Config.Key,
     onPressed = function()
         if isOpen then close() else open() end
@@ -50,6 +105,7 @@ lib.addKeybind({
 })
 
 RegisterCommand('tablet', function() open() end, false)
+exports('Oeffnen', function(app) open(app) end)
 
 ---------------------------------------------------------------------------
 -- NUI-Callbacks
@@ -60,7 +116,43 @@ RegisterNUICallback('close', function(_, cb)
     cb(true)
 end)
 
--- Karte: Position und Wegpunkt an die eingebettete Karte, solange der Reiter offen ist
+RegisterNUICallback('einstellungen', function(data, cb)
+    local e = einstellungen()
+    for k, v in pairs(type(data) == 'table' and data or {}) do
+        if standard[k] ~= nil and (type(v) == type(standard[k]) or (k == 'home' and type(v) == 'table')) then e[k] = v end
+    end
+    e.groesse = math.max(70, math.min(130, math.floor(tonumber(e.groesse) or 100)))
+    e.helligkeit = math.max(25, math.min(100, math.floor(tonumber(e.helligkeit) or 100)))
+    speichern(e)
+    cb(e)
+end)
+
+-- Job-Apps: bis zur eigenen Tablet-Oberfläche öffnen sie die bisherige Oberfläche der jeweiligen Resource
+local EXTERN = {
+    dienst = function() exports.ds_diensttablet:Oeffnen() end,
+    werkstatt = function() exports.ds_mechaniker:Oeffnen() end,
+    mdt = function() exports.ds_mdt:Oeffnen({ revier = true }) end,
+    firma = function() exports.ds_firmen:Oeffnen({}) end,
+    crew = function() exports.ds_gangs:tablet() end,
+    admin = function() ExecuteCommand('admintablet') end,
+    karriere = function() TriggerEvent('ds_karriere:client:open') end,
+    hud = function() ExecuteCommand('+hud_menu') end,
+}
+RegisterNUICallback('extern', function(data, cb)
+    cb(true)
+    local f = EXTERN[data and data.art]
+    if not f then return end
+    close()
+    SetTimeout(150, function() pcall(f) end)
+end)
+
+-- Wetter für das Widget (Renewed-Weathersync: GlobalState)
+RegisterNUICallback('wetter', function(_, cb)
+    local w = GlobalState.weather or {}
+    cb({ wetter = w.weather or 'CLEAR', vorhersage = GlobalState.ds_wettervorhersage or {}, h = GetClockHours(), monat = GetClockMonth() })
+end)
+
+-- Karte: Position und Wegpunkt an die eingebettete Karte, solange die App offen ist
 local karteAn = false
 RegisterNUICallback('karte', function(data, cb)
     cb(true)
@@ -112,30 +204,8 @@ RegisterNUICallback('sendReport', function(data, cb)
     if ok then refresh() end
 end)
 
-RegisterNUICallback('saveSettings', function(data, cb)
-    local settings = loadSettings()
-    for k, v in pairs(data or {}) do
-        if defaultSettings[k] ~= nil and type(v) == type(defaultSettings[k]) then settings[k] = v end
-    end
-    settings.scale = math.max(70, math.min(130, math.floor(settings.scale)))
-    SetResourceKvp(SETTINGS_KEY, json.encode(settings))
-    cb(settings)
-end)
-
-RegisterNUICallback('openKarriere', function(_, cb)
-    close()
-    cb(true)
-    TriggerEvent('ds_karriere:client:open')
-end)
-
-RegisterNUICallback('openHudSettings', function(_, cb)
-    close()
-    cb(true)
-    ExecuteCommand('+hud_menu') -- Keybind-Befehl von qbx_hud
-end)
-
 AddEventHandler('onResourceStop', function(resource)
-    if resource == cache.resource and isOpen then SetNuiFocus(false, false) end
+    if resource == cache.resource and isOpen then SetNuiFocus(false, false) animStop() end
 end)
 
 RegisterNetEvent('qbx_core:client:playerLoggedOut', close)

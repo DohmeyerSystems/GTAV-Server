@@ -84,6 +84,7 @@ Ohne Volumen gibt es Drosselung (Apps laden langsam, Fotos gehen nicht) oder ein
 - **Gehäuse:** Rahmen mit abgerundeten Ecken, **Dynamic Island** oben. Sie zeigt laufende Anrufe, Timer, Navi und Musik live.
 - **Sperrbildschirm:** große Uhr, Datum, Mitteilungen gestapelt, Taschenlampe/Kamera unten.
 - **Home-Bildschirm:** App-Raster, Dock (Telefon, Nachrichten, Safari-Ersatz, Kamera), Seiten zum Wischen, Widgets (Wetter aus `Renewed-Weathersync`, Kalender, Kontostand).
+  - **Bearbeiten (umgesetzt):** App gedrückt halten → Apps wackeln. Ziehen verschiebt (auch ins Dock, max. 4), auf eine andere App ziehen und kurz halten bildet einen Ordner, an den Rand ziehen wechselt die Seite. „–“ nimmt eine App vom Home-Bildschirm (bleibt in der App-Mediathek, letzte Seite). „+“ öffnet die Widget-Galerie: Mobilfunk, Uhr, Akku, Wetter, Kalender, Notizen in klein/mittel/groß. Gespeichert pro Gerät (Einstellung `home`, Server prüft max. 12 Seiten und 8000 Zeichen). Die Engine `html/home.js` + `home.css` nutzt auch das Tablet (`ds_tablet`).
 - **Kontrollzentrum** (von oben rechts wischen): Flugmodus, WLAN, Lautstärke, Helligkeit, Taschenlampe, Nicht stören.
 - **Mitteilungen** als Banner von oben, auch bei geschlossenem Handy als kleine Vorschau (statt ox_lib-Notify).
 - **Einstellungen:**

@@ -34,6 +34,8 @@ files {
     'html/index.html',
     'html/style.css',
     'html/app.js',
+    'html/home.js',
+    'html/home.css',
     'html/apps/*.js',
 }
 

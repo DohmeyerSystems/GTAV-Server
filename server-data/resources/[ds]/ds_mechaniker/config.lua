@@ -237,7 +237,7 @@ Config.Werkzeug = 'werkzeugkasten'
 Config.Diagnosegeraet = 'diagnosegeraet'
 
 -- Werkstatt-Tablet (nur Mitarbeiter)
-Config.Tablet = { taste = 'F4' }
+Config.Tablet = { taste = 'F6' } -- nur Anzeige: geöffnet wird über das Tablet (ds_tablet, F6) → App „Werkstatt“
 
 -- Rechnungsvorschlag: Teilepreis (Einkauf) × Aufschlag + Arbeitslohn
 Config.Aufschlag = 1.6
