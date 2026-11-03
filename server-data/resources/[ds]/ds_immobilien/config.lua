@@ -220,6 +220,28 @@ Config.Polizei = {
 -- Hausschlüssel als Item und Zugriff für Job/Gang
 Config.Schluessel = { item = 'hausschluessel', nachmachen = 50, schlossTauschen = 300, maxGruppen = 6 }
 
+---------------------------------------------------------------------------
+-- Alltag im Haus: Raumtemperatur (Klima/Kamin), Dreck und Putzen (Saugroboter), Lieferungen, Gäste
+---------------------------------------------------------------------------
+Config.Alltag = {
+    temperatur = {
+        -- Außentemperatur (°C) je Wetter, nachts (22–6 Uhr) kälter; ohne Klima/Kamin liegt es drinnen dazwischen
+        wetter = { EXTRASUNNY = 31, CLEAR = 27, CLOUDS = 22, OVERCAST = 19, SMOG = 24, FOGGY = 15, RAIN = 16, THUNDER = 15, CLEARING = 18,
+            NEUTRAL = 20, SNOW = -2, BLIZZARD = -6, SNOWLIGHT = 0, XMAS = -3, HALLOWEEN = 14 },
+        nacht = 7, innen = 21, daemmung = 0.5,   -- drinnen = innen + (außen - innen) × (1 - daemmung)
+        wohlfuehl = { 18, 26 }, stressProMinute = 1, -- außerhalb: Stress für alle drinnen
+        soll = { 16, 28 }, klimaStrom = 1.5,     -- kWh je Stunde bei laufender Klimaanlage
+    },
+    dreck = {
+        proStundeUndPerson = 3, funktion = { herd = 4, toilette = 2, dusche = 1, badewanne = 1, waschbecken = 0.5 },
+        roboterProStunde = 8,                    -- Saugroboter (Möbel) räumt selbst auf
+        putzen = { dauerSek = 20, minus = 35 },
+        muellAb = 60, stressAb = 75,             -- ab 60 liegen Müllsäcke herum, ab 75 Stress drinnen
+    },
+    lieferung = { minuten = { 2, 4 }, wagen = 'boxville2', paket = 'prop_cs_cardbox_01', maxAbstandTuer = 80.0 },
+    gaeste = { maxStunden = 24, max = 10 },
+}
+
 -- Eingebaute Ausstattung der Innenräume (vom Team je Innenraum-Stil mit /ausstattung auf die vorhandenen Möbel gesetzt).
 -- Jeder Besitzer hat eigenen Inhalt; lager = Stauraum (Slots, Gewicht in g), outfits = Umziehen
 Config.Ausstattung = {

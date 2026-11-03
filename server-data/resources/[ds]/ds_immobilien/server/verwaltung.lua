@@ -42,6 +42,7 @@ local function verbrauchen(o, strom, wasser)
     v.wasser = (v.wasser or 0) + (wasser or 0)
     geaendert[o.id] = true
 end
+VersorgungVerbrauch = verbrauchen -- server/alltag.lua (Klima)
 
 ---Internet-Tage seit der letzten Abrechnung (anteilig)
 local function internetTage(v, jetzt)
@@ -113,6 +114,7 @@ lib.callback.register('ds_immo:server:funktion', function(src, funktion)
         if (f.strom or 0) > 0 then return false, 'Kein Strom – die Stadtwerke haben wegen offener Rechnungen gesperrt.' end
     end
     verbrauchen(o, f.strom, f.wasser)
+    if DreckPlus then DreckPlus(o, Config.Alltag.dreck.funktion[funktion]) end
     return true
 end)
 

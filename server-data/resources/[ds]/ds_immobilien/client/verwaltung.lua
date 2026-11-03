@@ -238,6 +238,7 @@ verwaltungMenue = function(id, zurueck)
         options[#options + 1] = { title = 'Kameras ansehen', description = drin and nil or (v.internet and 'Fernzugriff' or 'Von unterwegs nur mit Internet'), icon = 'video',
             onSelect = function() ImmoKameras(e.id) end }
     end
+    if ImmoVerwaltungExtras then ImmoVerwaltungExtras(options, e) end
     if not drin then
         options[#options + 1] = { title = 'Route zur Tür', icon = 'route', onSelect = function() SetNewWaypoint(e.tuer.x, e.tuer.y) notify('Route gesetzt.') end }
     end

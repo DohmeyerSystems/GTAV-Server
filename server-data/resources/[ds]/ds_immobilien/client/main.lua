@@ -469,6 +469,7 @@ innenMenue = function()
         options[#options + 1] = { title = o.licht == false and 'Licht einschalten' or 'Licht ausschalten', icon = 'lightbulb', disabled = o.stromAus,
             description = o.stromAus and 'Kein Strom – Stadtwerke haben gesperrt' or nil, onSelect = function() ImmoLicht(Drin.id) end }
     end
+    if ImmoInnenExtras then ImmoInnenExtras(options, o) end
     if ImmoRolle(Drin.id) then
         options[#options + 1] = { title = 'Verwaltung', description = 'Kosten, Zähler, Internet, Vermietung', icon = 'file-invoice-dollar', arrow = true,
             onSelect = function() VerwaltungMenue(Drin.id, 'ds_immo_innen') end }

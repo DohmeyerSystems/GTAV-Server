@@ -20,6 +20,15 @@ local function notify(msg, kind) lib.notify({ title = 'Einrichten', description 
 local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
 
 local gespawnt = { innen = {}, garten = {} } -- innen: [mid] = eintrag; garten: [immoId] = { [mid] = eintrag }
+
+---Steht drinnen ein Möbelstück mit dieser Eigenschaft (klima, kamin, roboter …)?
+function ImmoInnenMoebelMit(flag)
+    for _, e in pairs(gespawnt.innen) do
+        local k = KATALOG[e.daten.key]
+        if k and k[flag] then return true end
+    end
+    return false
+end
 local bilder = {}                             -- [schluessel] = { pos, rot, w, h, url, mid, immo, bereich }
 local platzieren = nil                        -- laufender Platziermodus
 
@@ -139,6 +148,7 @@ local function zielOptionen(immo, m)
             canInteract = function() return Drin and Drin.id == immo end, onSelect = function() ImmoHinlegen(m) end }
     end
     if ImmoMoebelExtras then ImmoMoebelExtras(opts, immo, m, k) end
+    if ImmoMoebelAlltag then ImmoMoebelAlltag(opts, immo, m, k) end
     if k.kleiderschrank then
         opts[#opts + 1] = { name = 'ds_immo_outfit', icon = 'fa-solid fa-shirt', label = 'Umziehen (Outfits)', distance = 2.0,
             canInteract = function() return darf(immo) end, onSelect = function() TriggerEvent('illenium-appearance:client:openOutfitMenu') end }
@@ -504,7 +514,7 @@ end
 RegisterNUICallback('schliessen', function(_, cb) nuiSchliessen() cb(true) end)
 
 RegisterNUICallback('kaufen', function(d, cb)
-    local ok, msg = lib.callback.await('ds_immo:server:katalogKaufen', false, d.key, d.anzahl, ansicht and ansicht.modus ~= 'laden')
+    local ok, msg = lib.callback.await('ds_immo:server:katalogKaufen', false, d.key, d.anzahl, ansicht and ansicht.modus ~= 'laden', ansicht and ansicht.immo)
     cb({ ok = ok, message = msg, lager = lib.callback.await('ds_immo:server:meinLager', false) or {} })
 end)
 

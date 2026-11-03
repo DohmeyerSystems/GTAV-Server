@@ -24,6 +24,7 @@ client_scripts {
     'client/schilder.lua',
     'client/upgrades.lua',
     'client/einbruch.lua',
+    'client/alltag.lua',
 }
 
 server_scripts {
@@ -32,6 +33,7 @@ server_scripts {
     'server/verwaltung.lua',
     'server/upgrades.lua',
     'server/einbruch.lua',
+    'server/alltag.lua',
     'server/grundstueck.lua',
 }
 

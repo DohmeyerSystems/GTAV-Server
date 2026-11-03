@@ -168,7 +168,8 @@ local function oeffentlich(o)
         garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
         tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
-        vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, upgrades = UpgradesOeffentlich and UpgradesOeffentlich(o) or nil, tuerKaputt = o.upgrades and o.upgrades.tuerKaputt or nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
+        vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, upgrades = UpgradesOeffentlich and UpgradesOeffentlich(o) or nil, tuerKaputt = o.upgrades and o.upgrades.tuerKaputt or nil,
+        klima = (o.versorgung or {}).klima, dreck = math.floor(((o.versorgung or {}).dreck or 0) / 5) * 5, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
     }
 end
 
@@ -201,6 +202,7 @@ end
 local function darfBetreten(src, o)
     if o.besitzer == nil then return true end           -- frei: Besichtigung
     if hatSchluessel(src, o) or tempZugang(src, o.id) then return true end
+    if GastZugang and GastZugang(src, o) then return true end -- eingeladene Gäste (server/alltag.lua)
     return not o.abgeschlossen
 end
 
@@ -763,7 +765,7 @@ local function moebelGeaendert(o, bereich)
     end
 end
 
-lib.callback.register('ds_immo:server:katalogKaufen', function(src, key, anzahl, liefern)
+lib.callback.register('ds_immo:server:katalogKaufen', function(src, key, anzahl, liefern, immo)
     local k = KATALOG[key]
     anzahl = clamp(math.floor(tonumber(anzahl) or 1), 1, 20)
     if not k then return false, 'Unbekanntes Möbelstück.' end
@@ -777,6 +779,12 @@ lib.callback.register('ds_immo:server:katalogKaufen', function(src, key, anzahl,
     local gesamt = summe + gebuehr
     local konto = p.Functions.GetMoney('bank') >= gesamt and 'bank' or (p.Functions.GetMoney('cash') >= gesamt and 'cash' or nil)
     if not konto or not p.Functions.RemoveMoney(konto, gesamt, ('Möbel: %dx %s'):format(anzahl, k.label)) then return false, ('Nicht genug Geld (%s).'):format(money(gesamt)) end
+    -- Bestellung für ein eigenes Objekt: kommt mit dem Lieferwagen an den Lieferpunkt (server/alltag.lua)
+    local ziel = not imHaus and objekte[tonumber(immo) or 0]
+    if ziel and hatSchluessel(src, ziel) and LieferungAnlegen then
+        local minuten = LieferungAnlegen(src, ziel, key, anzahl)
+        return true, ('%dx %s bestellt (%s inkl. %s Lieferung). Der Lieferwagen kommt in etwa %d Minuten zu %s.'):format(anzahl, k.label, money(gesamt), money(gebuehr), minuten, ziel.name)
+    end
     lagerAendern(p.PlayerData.citizenid, key, anzahl)
     return true, ('%dx %s gekauft (%s%s). Liegt in „Meine Möbel“.'):format(anzahl, k.label, money(gesamt), gebuehr > 0 and (', inkl. ' .. money(gebuehr) .. ' Lieferung') or '')
 end)
@@ -826,7 +834,7 @@ lib.callback.register('ds_immo:server:setzen', function(src, id, d)
     local n = 0
     for _, m in pairs(moebel[o.id] or {}) do if m.bereich == bereich then n = n + 1 end end
     local max = Config.MaxMoebel[bereich] + (UpgradeMoebelBonus and UpgradeMoebelBonus(o, bereich) or 0)
-    if n >= max then return false, ('Maximal %d Möbel %s (mehr Platz: Ausbau „Stauraum“).'):format(max, bereich == 'innen' and 'drinnen' or 'im Garten') end
+    if n >= max then return false, ('Maximal %d Möbel %s (mehr Platz: Ausbau „Mehr Stellfläche“).'):format(max, bereich == 'innen' and 'drinnen' or 'im Garten') end
     local cid = cidOf(src)
     if lagerAnzahl(cid, k.key) < 1 then return false, 'Das hast du nicht in deinem Möbellager.' end
     lagerAendern(cid, k.key, -1)
@@ -1320,5 +1328,5 @@ ImmoIntern = {
     spielerInNaehe = spielerInNaehe, bankAbbuchen = bankAbbuchen, staatskasse = staatskasse, firmenkonto = firmenkonto,
     moebelZurueck = moebelZurueck, rausSetzen = rausSetzen, nebenkosten = nebenkosten, grundsteuer = grundsteuer, adresseVon = adresseVon,
     started = started, uebergeben = uebergeben, freigeben = freigeben,
-    moebel = moebel, KATALOG = KATALOG, moebelGeaendert = moebelGeaendert, lagerLeer = lagerLeer, stashId = stashId, tempZugang = tempZugang, darfBetreten = darfBetreten, firmenkontoBuchen = firmenkonto,
+    moebel = moebel, KATALOG = KATALOG, moebelGeaendert = moebelGeaendert, lagerLeer = lagerLeer, lagerAendern = lagerAendern, stashId = stashId, tempZugang = tempZugang, darfBetreten = darfBetreten, firmenkontoBuchen = firmenkonto,
 }

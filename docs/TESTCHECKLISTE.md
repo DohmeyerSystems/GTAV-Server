@@ -559,6 +559,12 @@ Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann 
 - [ ] **IME5** Polizist drinnen: Hinterzimmer-Möbel (z. B. Kokain-Deko) → „Beschlagnahmen“; normale Möbel bieten das nicht an.
 - [ ] **IME6** Hausschlüssel nachmachen → zweite Person bekommt das Item → kommt hinein, kann ab-/aufschließen. Schloss tauschen → Item passt nicht mehr.
 - [ ] **IME7** Zugriff für Job „police“ ab Rang 0 → Polizist ohne Schlüssel kann betreten; entfernen → nicht mehr.
+- [ ] **IML1** Innenmenü zeigt Raumtemperatur und Außentemperatur (Wetter wechseln → Wert ändert sich). Klimaanlage aufstellen → Wunschtemperatur setzen → Raumtemperatur = Sollwert, Stromzähler steigt schneller.
+- [ ] **IML2** Kamin (Quasar „Kamin“) → nur heizen; bei Schnee/Nacht wird es mit Feuer wärmer.
+- [ ] **IML3** Dreck: länger drinnen sein/kochen → Sauberkeit sinkt; ab 60 % Dreck Müllsäcke am Eingang; Putzen → sauberer, Säcke verschwinden. Saugroboter aufstellen → Dreck sinkt von allein.
+- [ ] **IML4** Teleskop im Garten/Wohnung mit Fenster → Durchschauen, Zoom, Rücktaste.
+- [ ] **IML5** Lieferpunkt setzen → im Einrichtungsmodus ein Möbel bestellen → nach 2–4 Min. Mitteilung, Lieferwagen + Paket am Lieferpunkt; annehmen → im Möbellager, Wagen fährt weg. Ausloggen vor Ankunft → nach Login steht er trotzdem da.
+- [ ] **IML6** Gast per Server-ID einladen (1 h) → Gast kommt ohne Klingeln hinein, kann nicht abschließen/einrichten; ausladen → kommt nicht mehr hinein.
 
 ## Bekannte offene Punkte aus früheren Runden
 

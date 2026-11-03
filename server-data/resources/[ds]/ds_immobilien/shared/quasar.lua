@@ -63,7 +63,8 @@ function QuasarUmwandeln(cat, item, nav, bild)
             key = 'qs_' .. obj:lower(), label = titel(farbe), kat = kat,
             model = obj, preis = math.max(1, math.floor(tonumber(preis) or tonumber(item.price) or 100)), img = bild, garten = garten,
             lager = l, kleiderschrank = (quelle.type == 'wardrobe' or item.type == 'wardrobe') or nil, funktion = funktion,
-            klima = cat == 'climate' or nil, roboter = item.isCleanerRobot or nil, liegen = (item.lieOffset or cat == 'bed') and true or nil, quasar = true,
+            klima = (cat == 'climate' and not obj:lower():find('fireplace', 1, true)) or nil, kamin = obj:lower():find('fireplace', 1, true) and true or nil,
+            teleskop = obj:lower():find('telescope', 1, true) and true or nil, roboter = item.isCleanerRobot or nil, liegen = (item.lieOffset or cat == 'bed') and true or nil, quasar = true,
         }
     end
     local list = {}
