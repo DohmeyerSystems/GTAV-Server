@@ -17,7 +17,7 @@ Config = {}
 
 -- The language the resource starts on, until the database answers with the one that was
 -- chosen in game. Files live in locales/* and you can add your own.
-Config.Locale = 'en'
+Config.Locale = 'de' -- [ds] Deutsch
 
 --──────────────────────────────────────────────────────────────────────────────
 -- Framework. Add your own name on the left if you renamed the resource; adapters

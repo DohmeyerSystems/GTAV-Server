@@ -47,7 +47,7 @@ Config = {}
         "zh-CN",  -- 简体中文
 ]]
 
-Config.Locale    = 'en'
+Config.Locale    = 'de' -- [ds] Deutsch
 Config.Path      = 'nui://qs-shellcreator/web/' -- [ADV]  Base NUI path (keep if you didn't move /web).
 Config.ImagePath = Config.Path .. 'images/'     -- [ADV]  Asset path for images.
 
