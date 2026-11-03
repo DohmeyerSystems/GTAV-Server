@@ -5,31 +5,31 @@ Config.DynamicFurnitures = Config.DynamicFurnitures or {}
 
 Config.CatalogNavigation = {
     [1] = {
-        label = 'Kitchen',
+        label = 'Küche',
         img = Config.CatalogImagePath .. 'decorate/categories/topbar/kitchen.svg',
         background = Config.CatalogImagePath .. 'decorate/categories/rooms/background/indoor.webp',
         path = 'kitchen'
     },
     [2] = {
-        label = 'Bathroom',
+        label = 'Badezimmer',
         img = Config.CatalogImagePath .. 'decorate/categories/topbar/bathroom.svg',
         background = Config.CatalogImagePath .. 'decorate/categories/rooms/background/indoor.webp',
         path = 'bathroom'
     },
     [3] = {
-        label = 'Bedroom',
+        label = 'Schlafzimmer',
         img = Config.CatalogImagePath .. 'decorate/categories/topbar/bedroom.svg',
         background = Config.CatalogImagePath .. 'decorate/categories/rooms/background/indoor.webp',
         path = 'bedroom'
     },
     [4] = {
-        label = 'Living',
+        label = 'Wohnzimmer',
         img = Config.CatalogImagePath .. 'decorate/categories/topbar/living-room.svg',
         background = Config.CatalogImagePath .. 'decorate/categories/rooms/background/indoor.webp',
         path = 'living'
     },
     [5] = {
-        label = 'Garden',
+        label = 'Garten',
         img = Config.CatalogImagePath .. 'decorate/categories/topbar/garden.svg',
         background = Config.CatalogImagePath .. 'decorate/categories/rooms/background/garden-background.webp',
         path = 'garden'
@@ -39,7 +39,7 @@ Config.CatalogNavigation = {
 -- Furniture catalog. Optional item fields: type, offset, stash, wallart, isDoor
 Config.Catalog = {
     ['washingmachine'] = {
-        label = 'Washing machine',
+        label = 'Waschmaschine',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bathroom/bathroom-washingmachine-blue.svg',
         navigation = 2,
         dynamic = true,
@@ -135,7 +135,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'New',
                 ['colors'] = {
                     {
-                        label = 'Old',
+                        label = 'Alt',
                         object = 'v_ret_fh_washmach',
                         price = 310,
                         type = 'stash',
@@ -184,7 +184,7 @@ Config.Catalog = {
         }
     },
     ['toilet'] = {
-        label = 'Toilet',
+        label = 'Toilette',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bathroom/bathroom-toiletseat-blue.svg',
         navigation = 2,
         dynamic = true,
@@ -234,7 +234,7 @@ Config.Catalog = {
         }
     },
     ['toiletpaper'] = {
-        label = 'Toilet paper',
+        label = 'Toilettenpapier',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bathroom/bathroom-paper-blue.svg',
         navigation = 2,
         dynamic = true,
@@ -276,7 +276,7 @@ Config.Catalog = {
         }
     },
     ['toiletbrush'] = {
-        label = 'Toilet brush',
+        label = 'Klobürste',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bathroom/bathroom-brush-blue.svg',
         navigation = 2,
         dynamic = true,
@@ -299,7 +299,7 @@ Config.Catalog = {
         }
     },
     ['shower'] = {
-        label = 'Shower',
+        label = 'Dusche',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bathroom/bathroom-shower-blue.svg',
         navigation = 2,
         dynamic = true,
@@ -327,7 +327,7 @@ Config.Catalog = {
         }
     },
     ['mirror'] = {
-        label = 'Mirror',
+        label = 'Spiegel',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bathroom/bathroom-mirror-blue.svg',
         navigation = 2,
         dynamic = true,
@@ -350,7 +350,7 @@ Config.Catalog = {
         }
     },
     ['handtowel'] = {
-        label = 'Hand towel',
+        label = 'Handtuch',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bathroom/bathroom-towel-blue.svg',
         navigation = 2,
         dynamic = true,
@@ -379,7 +379,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Complete',
+                        label = 'Komplett',
                         object = 'prop_beach_towel_04',
                         price = 60
                     }
@@ -412,7 +412,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Light colors',
                 ['colors'] = {
                     {
-                        label = 'Dark colors',
+                        label = 'Dunkle Farben',
                         object = 'prop_ftowel_10',
                         price = 60
                     }
@@ -427,7 +427,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Pink',
+                        label = 'Rosa',
                         object = 'prop_towel2_02',
                         price = 60
                     }
@@ -442,7 +442,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Double',
                 ['colors'] = {
                     {
-                        label = 'Single',
+                        label = 'Einzeln',
                         object = 'v_res_mbtowel',
                         price = 200
                     }
@@ -469,7 +469,7 @@ Config.Catalog = {
         }
     },
     ['chair'] = {
-        label = 'Chair',
+        label = 'Stuhl',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-chairs-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -490,22 +490,22 @@ Config.Catalog = {
                 ['colorlabel'] = 'Square white',
                 ['colors'] = {
                     {
-                        label = 'Round white',
+                        label = 'Rund weiß',
                         object = 'apa_mp_h_din_chair_04',
                         price = 90
                     },
                     {
-                        label = 'Round yellow',
+                        label = 'Rund gelb',
                         object = 'hei_heist_din_chair_01',
                         price = 90
                     },
                     {
-                        label = 'Round blue',
+                        label = 'Rund blau',
                         object = 'hei_heist_din_chair_06',
                         price = 90
                     },
                     {
-                        label = 'Round purple',
+                        label = 'Rund lila',
                         object = 'gr_prop_gr_chair02_ped',
                         price = 90
                     }
@@ -589,7 +589,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'hei_prop_heist_off_chair',
                         price = 90
                     }
@@ -615,12 +615,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Executive chair brown',
+                        label = 'Chefsessel braun',
                         object = 'imp_prop_impexp_offchair_01a',
                         price = 90
                     },
                     {
-                        label = 'Executive old chair',
+                        label = 'Alter Chefsessel',
                         object = 'bkr_prop_clubhouse_offchair_01a',
                         price = 90
                     }
@@ -656,12 +656,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Dark green',
+                        label = 'Dunkelgrün',
                         object = 'prop_skid_chair_01',
                         price = 35
                     },
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'prop_skid_chair_02',
                         price = 35
                     }
@@ -730,7 +730,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Outdoor chair pile',
+                        label = 'Gartenstuhlstapel',
                         object = 'prop_chair_pile_01',
                         price = 200
                     }
@@ -781,17 +781,17 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Gray',
+                        label = 'Grau',
                         object = 'prop_off_chair_04_s',
                         price = 150
                     },
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'prop_off_chair_04',
                         price = 150
                     },
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'prop_off_chair_03',
                         price = 150
                     }
@@ -806,7 +806,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Open green',
                 ['colors'] = {
                     {
-                        label = 'Close green',
+                        label = 'Geschlossen grün',
                         object = 'prop_old_deck_chair_02',
                         price = 40
                     }
@@ -821,7 +821,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Brown',
                 ['colors'] = {
                     {
-                        label = 'Old',
+                        label = 'Alt',
                         object = 'prop_rock_chair_01',
                         price = 40
                     }
@@ -967,7 +967,7 @@ Config.Catalog = {
         }
     },
     ['cooker'] = {
-        label = 'Cooker',
+        label = 'Herd',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-hood-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -1002,7 +1002,7 @@ Config.Catalog = {
         }
     },
     ['dishwasher'] = {
-        label = 'Dishwasher',
+        label = 'Geschirrspüler',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-dishwasher-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -1059,7 +1059,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'New',
                 ['colors'] = {
                     {
-                        label = 'Old',
+                        label = 'Alt',
                         object = 'v_ret_fh_washmach',
                         price = 310
                     }
@@ -1078,7 +1078,7 @@ Config.Catalog = {
         }
     },
     ['fridge'] = {
-        label = 'Fridge',
+        label = 'Kühlschrank',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-fridge-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -1100,7 +1100,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Alcohol',
                 ['colors'] = {
                     {
-                        label = 'Soft drinks',
+                        label = 'Erfrischungsgetränke',
                         object = 'prop_bar_fridge_01',
                         price = 220,
                         type = 'stash',
@@ -1135,7 +1135,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Alcohol',
                 ['colors'] = {
                     {
-                        label = 'Soft drinks',
+                        label = 'Erfrischungsgetränke',
                         object = 'prop_bar_fridge_04',
                         price = 150,
                         type = 'stash',
@@ -1265,7 +1265,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'v_res_fridgemodsml',
                         price = 550,
                         type = 'stash',
@@ -1332,7 +1332,7 @@ Config.Catalog = {
         }
     },
     ['hangingcaninets'] = {
-        label = 'Hanging Caninets',
+        label = 'Hängeschränke',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-upshelf-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -1354,7 +1354,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'apa_mp_h_str_sideboardm_03',
                         price = 560
                     }
@@ -1380,7 +1380,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'gr_prop_gr_tool_draw_01a',
                         price = 350,
                         type = 'stash',
@@ -1395,7 +1395,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'gr_prop_gr_tool_draw_01b',
                         price = 420,
                         type = 'stash',
@@ -1410,7 +1410,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Big',
+                        label = 'Groß',
                         object = 'gr_prop_gr_tool_draw_01d',
                         price = 480,
                         type = 'stash',
@@ -1425,7 +1425,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Box',
+                        label = 'Kiste',
                         object = 'gr_prop_gr_tool_chest_01a',
                         price = 250,
                         type = 'stash',
@@ -1694,7 +1694,7 @@ Config.Catalog = {
         }
     },
     ['hotplate'] = {
-        label = 'Hotplate',
+        label = 'Kochplatte',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-burners-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -1727,7 +1727,7 @@ Config.Catalog = {
         }
     },
     ['kitchenetteleft'] = {
-        label = 'Kitchenette Left',
+        label = 'Küchenzeile links',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-counter2-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -1748,7 +1748,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'apa_mp_h_str_sideboardm_03',
                         price = 560
                     }
@@ -1774,7 +1774,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'gr_prop_gr_tool_draw_01a',
                         price = 350,
                         type = 'stash',
@@ -1789,7 +1789,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'gr_prop_gr_tool_draw_01b',
                         price = 420,
                         type = 'stash',
@@ -1804,7 +1804,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Big',
+                        label = 'Groß',
                         object = 'gr_prop_gr_tool_draw_01d',
                         price = 480,
                         type = 'stash',
@@ -1819,7 +1819,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Box',
+                        label = 'Kiste',
                         object = 'gr_prop_gr_tool_chest_01a',
                         price = 250,
                         type = 'stash',
@@ -2088,7 +2088,7 @@ Config.Catalog = {
         }
     },
     ['kitchenetteright'] = {
-        label = 'Kitchenette Right',
+        label = 'Küchenzeile rechts',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-counter1-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -2110,7 +2110,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'apa_mp_h_str_sideboardm_03',
                         price = 560
                     }
@@ -2136,7 +2136,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'gr_prop_gr_tool_draw_01a',
                         price = 350,
                         type = 'stash',
@@ -2151,7 +2151,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'gr_prop_gr_tool_draw_01b',
                         price = 420,
                         type = 'stash',
@@ -2166,7 +2166,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Big',
+                        label = 'Groß',
                         object = 'gr_prop_gr_tool_draw_01d',
                         price = 480,
                         type = 'stash',
@@ -2181,7 +2181,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Box',
+                        label = 'Kiste',
                         object = 'gr_prop_gr_tool_chest_01a',
                         price = 250,
                         type = 'stash',
@@ -2450,7 +2450,7 @@ Config.Catalog = {
         }
     },
     ['knifeblockset'] = {
-        label = 'Knife Block Set',
+        label = 'Messerblock-Set',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-knives-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -2471,7 +2471,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Blackbeard',
                 ['colors'] = {
                     {
-                        label = 'The same one, I think?',
+                        label = 'Derselbe, glaube ich?',
                         object = 'prop_knife',
                         price = 1590
                     }
@@ -2486,7 +2486,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Wood',
                 ['colors'] = {
                     {
-                        label = 'Black',
+                        label = 'Schwarz',
                         object = 'prop_knife_stand',
                         price = 150
                     }
@@ -2513,7 +2513,7 @@ Config.Catalog = {
         }
     },
     ['microwave'] = {
-        label = 'Microwave',
+        label = 'Mikrowelle',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-microwave-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -2555,7 +2555,7 @@ Config.Catalog = {
         }
     },
     ['oven'] = {
-        label = 'Oven',
+        label = 'Backofen',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-oven-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -2588,7 +2588,7 @@ Config.Catalog = {
         }
     },
     ['sink'] = {
-        label = 'Sink',
+        label = 'Spüle',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-sink-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -2612,12 +2612,12 @@ Config.Catalog = {
                 },
                 ['colors'] = {
                     {
-                        label = 'Floor',
+                        label = 'Boden',
                         object = 'prop_ff_sink_02',
                         price = 380
                     },
                     {
-                        label = 'Advanced',
+                        label = 'Fortgeschritten',
                         object = 'prop_sink_04',
                         price = 820
                     }
@@ -2635,12 +2635,12 @@ Config.Catalog = {
                 },
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'prop_ff_sink_02',
                         price = 380
                     },
                     {
-                        label = 'Stone',
+                        label = 'Stein',
                         object = 'prop_sink_04',
                         price = 680
                     }
@@ -2676,7 +2676,7 @@ Config.Catalog = {
         }
     },
     ['table'] = {
-        label = 'Table',
+        label = 'Tisch',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/kitchen/kitchen-table-blue.svg',
         navigation = 1,
         dynamic = true,
@@ -2764,7 +2764,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'prop_yacht_table_02',
                         price = 250
                     }
@@ -2799,7 +2799,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Crystal',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'apa_mp_h_str_sideboards_02',
                         price = 300
                     }
@@ -2881,7 +2881,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Kit',
                 ['colors'] = {
                     {
-                        label = 'Single',
+                        label = 'Einzeln',
                         object = 'apa_mp_h_tab_sidesml_02',
                         price = 50
                     }
@@ -2897,7 +2897,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Glass',
                 ['colors'] = {
                     {
-                        label = 'Economic',
+                        label = 'Sparsam',
                         object = 'apa_mp_h_tab_sidelrg_01',
                         price = 560
                     }
@@ -2932,12 +2932,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Weed',
+                        label = 'Gras',
                         object = 'bkr_prop_weed_table_01a',
                         price = 800
                     },
                     {
-                        label = 'Chemicals',
+                        label = 'Chemikalien',
                         object = 'bkr_prop_meth_table01a',
                         price = 1250
                     }
@@ -2980,12 +2980,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'prop_table_para_comb_03',
                         price = 600
                     },
                     {
-                        label = 'White',
+                        label = 'Weiß',
                         object = 'prop_table_para_comb_04',
                         price = 600
                     }
@@ -3001,7 +3001,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Plastic',
                 ['colors'] = {
                     {
-                        label = 'Roble',
+                        label = 'Eiche',
                         object = 'prop_table_para_comb_05',
                         price = 650
                     }
@@ -3025,7 +3025,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Rackets',
+                        label = 'Regale',
                         object = 'prop_table_ten_bat',
                         price = 25
                     }
@@ -3040,7 +3040,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Purple',
+                        label = 'Lila',
                         object = 'prop_pooltable_3b',
                         price = 3700
                     }
@@ -3107,7 +3107,7 @@ Config.Catalog = {
         }
     },
     ['pc-table'] = {
-        label = 'PC Tables',
+        label = 'PC-Tische',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bedroom/bedroom-desk-blue.svg',
         navigation = 3,
         dynamic = true,
@@ -3195,7 +3195,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'prop_yacht_table_02',
                         price = 250
                     }
@@ -3230,7 +3230,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Crystal',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'apa_mp_h_str_sideboards_02',
                         price = 300
                     }
@@ -3312,7 +3312,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Kit',
                 ['colors'] = {
                     {
-                        label = 'Single',
+                        label = 'Einzeln',
                         object = 'apa_mp_h_tab_sidesml_02',
                         price = 50
                     }
@@ -3328,7 +3328,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Glass',
                 ['colors'] = {
                     {
-                        label = 'Economic',
+                        label = 'Sparsam',
                         object = 'apa_mp_h_tab_sidelrg_01',
                         price = 560
                     }
@@ -3363,12 +3363,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Weed',
+                        label = 'Gras',
                         object = 'bkr_prop_weed_table_01a',
                         price = 800
                     },
                     {
-                        label = 'Chemicals',
+                        label = 'Chemikalien',
                         object = 'bkr_prop_meth_table01a',
                         price = 1250
                     }
@@ -3411,12 +3411,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'prop_table_para_comb_03',
                         price = 600
                     },
                     {
-                        label = 'White',
+                        label = 'Weiß',
                         object = 'prop_table_para_comb_04',
                         price = 600
                     }
@@ -3432,7 +3432,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Plastic',
                 ['colors'] = {
                     {
-                        label = 'Roble',
+                        label = 'Eiche',
                         object = 'prop_table_para_comb_05',
                         price = 650
                     }
@@ -3456,7 +3456,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Rackets',
+                        label = 'Regale',
                         object = 'prop_table_ten_bat',
                         price = 25
                     }
@@ -3471,7 +3471,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Purple',
+                        label = 'Lila',
                         object = 'prop_pooltable_3b',
                         price = 3700
                     }
@@ -3538,7 +3538,7 @@ Config.Catalog = {
         }
     },
     ['bed'] = {
-        label = 'Bed',
+        label = 'Bett',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bedroom/bedroom-bed-blue.svg',
         navigation = 3,
         dynamic = true,
@@ -3561,7 +3561,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Tables of light',
+                        label = 'Leuchttische',
                         object = 'hei_heist_bed_table_dble_04',
                         price = 150
                     }
@@ -3589,7 +3589,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Red',
                 ['colors'] = {
                     {
-                        label = 'Tables of light',
+                        label = 'Leuchttische',
                         object = 'apa_mp_h_bed_table_wide_12',
                         price = 150
                     }
@@ -3699,7 +3699,7 @@ Config.Catalog = {
         }
     },
     ['bedsidetable'] = {
-        label = 'Bedside Table',
+        label = 'Nachttisch',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bedroom/bedroom-bedsitetable-blue.svg',
         navigation = 3,
         dynamic = true,
@@ -3721,7 +3721,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'apa_mp_h_str_sideboardm_03',
                         price = 560
                     }
@@ -3747,7 +3747,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'gr_prop_gr_tool_draw_01a',
                         price = 350,
                         type = 'stash',
@@ -3762,7 +3762,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'gr_prop_gr_tool_draw_01b',
                         price = 420,
                         type = 'stash',
@@ -3777,7 +3777,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Big',
+                        label = 'Groß',
                         object = 'gr_prop_gr_tool_draw_01d',
                         price = 480,
                         type = 'stash',
@@ -3792,7 +3792,7 @@ Config.Catalog = {
                         }
                     },
                     {
-                        label = 'Box',
+                        label = 'Kiste',
                         object = 'gr_prop_gr_tool_chest_01a',
                         price = 250,
                         type = 'stash',
@@ -4061,7 +4061,7 @@ Config.Catalog = {
         }
     },
     ['carpet'] = {
-        label = 'Carpet',
+        label = 'Teppich',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bedroom/bedroom-carpet-blue.svg',
         navigation = 3,
         dynamic = true,
@@ -4133,7 +4133,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Rought',
                 ['colors'] = {
                     {
-                        label = 'Smooth',
+                        label = 'Glatt',
                         object = 'apa_mp_h_acc_rugwooll_04',
                         price = 130
                     }
@@ -4224,7 +4224,7 @@ Config.Catalog = {
     -- Climate control devices. Placing them shifts the indoor temperature on the thermometer HUD
     -- (see Config.Climate). Tag localized via 'decorate_ui.category_tags.climate'.
     ['climate'] = {
-        label = 'Climate',
+        label = 'Klimaanlage',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/living-room/climate.svg',
         navigation = 4, -- Living-room map
         dynamic = true,
@@ -4279,7 +4279,7 @@ Config.Catalog = {
         }
     },
     ['decals'] = {
-        label = 'Decals',
+        label = 'Aufkleber',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bedroom/bedroom-cosmetics-blue.svg',
         navigation = 3,
         dynamic = true,
@@ -4310,12 +4310,12 @@ Config.Catalog = {
                         price = 50
                     },
                     {
-                        label = 'Princess Bubblegum',
+                        label = 'Prinzessin Bubblegum',
                         object = 'vw_prop_vw_colle_prbubble',
                         price = 50
                     },
                     {
-                        label = 'Space Ranger Commander',
+                        label = 'Space-Ranger-Kommandant',
                         object = 'vw_prop_vw_colle_rsrcomm',
                         price = 50
                     },
@@ -4325,7 +4325,7 @@ Config.Catalog = {
                         price = 50
                     },
                     {
-                        label = 'Beast',
+                        label = 'Bestie',
                         object = 'vw_prop_vw_colle_beast',
                         price = 50
                     },
@@ -4345,7 +4345,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Tissues',
                 ['colors'] = {
                     {
-                        label = 'Tissues TT',
+                        label = 'Taschentücher TT',
                         object = 'v_res_tt_tissues',
                         price = 25
                     }
@@ -4360,47 +4360,47 @@ Config.Catalog = {
                 ['colorlabel'] = 'Classic Book',
                 ['colors'] = {
                     {
-                        label = 'Book 01a',
+                        label = 'Buch 01a',
                         object = 'vw_prop_book_stack_01a',
                         price = 25
                     },
                     {
-                        label = 'Book 01b',
+                        label = 'Buch 01b',
                         object = 'vw_prop_book_stack_01b',
                         price = 25
                     },
                     {
-                        label = 'Book 01c',
+                        label = 'Buch 01c',
                         object = 'vw_prop_book_stack_01c',
                         price = 25
                     },
                     {
-                        label = 'Book 02a',
+                        label = 'Buch 02a',
                         object = 'vw_prop_book_stack_02a',
                         price = 25
                     },
                     {
-                        label = 'Book 02b',
+                        label = 'Buch 02b',
                         object = 'vw_prop_book_stack_02b',
                         price = 25
                     },
                     {
-                        label = 'Book 02c',
+                        label = 'Buch 02c',
                         object = 'vw_prop_book_stack_02c',
                         price = 25
                     },
                     {
-                        label = 'Book 03a',
+                        label = 'Buch 03a',
                         object = 'vw_prop_book_stack_03a',
                         price = 25
                     },
                     {
-                        label = 'Book 03b',
+                        label = 'Buch 03b',
                         object = 'vw_prop_book_stack_03b',
                         price = 25
                     },
                     {
-                        label = 'Book 03c',
+                        label = 'Buch 03c',
                         object = 'vw_prop_book_stack_03c',
                         price = 25
                     }
@@ -4415,22 +4415,22 @@ Config.Catalog = {
                 ['colorlabel'] = 'Guitar ACC 01',
                 ['colors'] = {
                     {
-                        label = 'Guitar EL 01',
+                        label = 'E-Gitarre 01',
                         object = 'prop_el_guitar_01',
                         price = 150
                     },
                     {
-                        label = 'Guitar EL 02',
+                        label = 'E-Gitarre 02',
                         object = 'prop_el_guitar_02',
                         price = 250
                     },
                     {
-                        label = 'Guitar EL 03',
+                        label = 'E-Gitarre 03',
                         object = 'prop_el_guitar_03',
                         price = 250
                     },
                     {
-                        label = 'Guitar Art',
+                        label = 'Gitarren-Kunst',
                         object = 'vw_prop_casino_art_guitar_01a',
                         price = 350
                     }
@@ -4445,42 +4445,42 @@ Config.Catalog = {
                 ['colorlabel'] = 'Candle FA',
                 ['colors'] = {
                     {
-                        label = 'Candle FA 03',
+                        label = 'Kerze FA 03',
                         object = 'v_res_fa_candle03',
                         price = 15
                     },
                     {
-                        label = 'Candle FA 04',
+                        label = 'Kerze FA 04',
                         object = 'v_res_fa_candle04',
                         price = 15
                     },
                     {
-                        label = 'Candle Float',
+                        label = 'Schwimmkerze',
                         object = 'v_prop_floatcandle',
                         price = 15
                     },
                     {
-                        label = 'Candle ACC 01',
+                        label = 'Kerze ACC 01',
                         object = 'apa_mp_h_acc_candles_01',
                         price = 15
                     },
                     {
-                        label = 'Candle ACC 02',
+                        label = 'Kerze ACC 02',
                         object = 'apa_mp_h_acc_candles_02',
                         price = 15
                     },
                     {
-                        label = 'Candle ACC 04',
+                        label = 'Kerze ACC 04',
                         object = 'apa_mp_h_acc_candles_04',
                         price = 15
                     },
                     {
-                        label = 'Candle ACC 05',
+                        label = 'Kerze ACC 05',
                         object = 'apa_mp_h_acc_candles_05',
                         price = 15
                     },
                     {
-                        label = 'Candle ACC 06',
+                        label = 'Kerze ACC 06',
                         object = 'apa_mp_h_acc_candles_06',
                         price = 15
                     }
@@ -4520,77 +4520,77 @@ Config.Catalog = {
                 ['colorlabel'] = 'Cigs',
                 ['colors'] = {
                     {
-                        label = 'Lighter CS',
+                        label = 'Feuerzeug CS',
                         object = 'p_cs_lighter_01',
                         price = 20
                     },
                     {
-                        label = 'Lighter TT',
+                        label = 'Feuerzeug TT',
                         object = 'v_res_tt_lighter',
                         price = 20
                     },
                     {
-                        label = 'Lighter 01',
+                        label = 'Feuerzeug 01',
                         object = 'ex_prop_exec_lighter_01',
                         price = 20
                     },
                     {
-                        label = 'Lighter Lux',
+                        label = 'Feuerzeug Lux',
                         object = 'lux_prop_lighter_luxe',
                         price = 20
                     },
                     {
-                        label = 'Ashtray 1',
+                        label = 'Aschenbecher 1',
                         object = 'v_res_mp_ashtraya',
                         price = 20
                     },
                     {
-                        label = 'Ashtray 2',
+                        label = 'Aschenbecher 2',
                         object = 'v_res_mp_ashtrayb',
                         price = 20
                     },
                     {
-                        label = 'Ashtray 3',
+                        label = 'Aschenbecher 3',
                         object = 'v_ret_fh_ashtray',
                         price = 20
                     },
                     {
-                        label = 'Ashtray 4',
+                        label = 'Aschenbecher 4',
                         object = 'prop_fib_ashtray_01',
                         price = 20
                     },
                     {
-                        label = 'Ashtray 5',
+                        label = 'Aschenbecher 5',
                         object = 'ex_prop_exec_ashtray_01',
                         price = 20
                     },
                     {
-                        label = 'Cigs 1',
+                        label = 'Zigaretten 1',
                         object = 'v_ret_ml_cigs',
                         price = 20
                     },
                     {
-                        label = 'Cigs 2',
+                        label = 'Zigaretten 2',
                         object = 'v_ret_ml_cigs2',
                         price = 20
                     },
                     {
-                        label = 'Cigs 3',
+                        label = 'Zigaretten 3',
                         object = 'v_ret_ml_cigs3',
                         price = 20
                     },
                     {
-                        label = 'Cigs 4',
+                        label = 'Zigaretten 4',
                         object = 'v_ret_ml_cigs4',
                         price = 20
                     },
                     {
-                        label = 'Cigs 5',
+                        label = 'Zigaretten 5',
                         object = 'v_ret_ml_cigs5',
                         price = 20
                     },
                     {
-                        label = 'Cigs 6',
+                        label = 'Zigaretten 6',
                         object = 'v_ret_ml_cigs6',
                         price = 20
                     },
@@ -4610,122 +4610,122 @@ Config.Catalog = {
                 ['colorlabel'] = 'Cash Note',
                 ['colors'] = {
                     {
-                        label = 'Cash Pile 01',
+                        label = 'Geldhaufen 01',
                         object = 'prop_anim_cash_pile_01',
                         price = 10
                     },
                     {
-                        label = 'Cash Pile 02',
+                        label = 'Geldhaufen 02',
                         object = 'prop_anim_cash_pile_02',
                         price = 10
                     },
                     {
-                        label = 'Cash Case 01',
+                        label = 'Geldkoffer 01',
                         object = 'prop_cash_case_01',
                         price = 10
                     },
                     {
-                        label = 'Cash Case 02',
+                        label = 'Geldkoffer 02',
                         object = 'prop_cash_case_02',
                         price = 10
                     },
                     {
-                        label = 'Cash Roll 01',
+                        label = 'Geldrolle 01',
                         object = 'bkr_prop_bkr_cash_roll_01',
                         price = 10
                     },
                     {
-                        label = 'Cash Scatter 01',
+                        label = 'Verstreutes Geld 01',
                         object = 'bkr_prop_bkr_cash_scatter_01',
                         price = 10
                     },
                     {
-                        label = 'Cash Scatter 03',
+                        label = 'Verstreutes Geld 03',
                         object = 'bkr_prop_bkr_cash_scatter_03',
                         price = 10
                     },
                     {
-                        label = 'Cash BKR Pile 01',
+                        label = 'Geldhaufen BKR 01',
                         object = 'bkr_prop_bkr_cashpile_01',
                         price = 10
                     },
                     {
-                        label = 'Cash BKR Pile 02',
+                        label = 'Geldhaufen BKR 02',
                         object = 'bkr_prop_bkr_cashpile_02',
                         price = 10
                     },
                     {
-                        label = 'Cash BKR Pile 03',
+                        label = 'Geldhaufen BKR 03',
                         object = 'bkr_prop_bkr_cashpile_03',
                         price = 10
                     },
                     {
-                        label = 'Cash BKR Pile 05',
+                        label = 'Geldhaufen BKR 05',
                         object = 'bkr_prop_bkr_cashpile_05',
                         price = 10
                     },
                     {
-                        label = 'Cash BKR Pile 06',
+                        label = 'Geldhaufen BKR 06',
                         object = 'bkr_prop_bkr_cashpile_06',
                         price = 10
                     },
                     {
-                        label = 'Cash Pile',
+                        label = 'Geldhaufen',
                         object = 'ex_prop_exec_cashpile',
                         price = 10
                     },
                     {
-                        label = 'Cash Crate Half Full',
+                        label = 'Halbvolle Geldkiste',
                         object = 'hei_prop_cash_crate_half_full',
                         price = 10
                     },
                     {
-                        label = 'Cash Trolley 01a',
+                        label = 'Geldwagen 01a',
                         object = 'ch_prop_ch_cashtrolley_01a',
                         price = 10
                     },
                     {
-                        label = 'Cash Bag 01a',
+                        label = 'Geldsack 01a',
                         object = 'h4_prop_h4_cash_bag_01a',
                         price = 10
                     },
                     {
-                        label = 'Cash Stach 01a',
+                        label = 'Geldstapel 01a',
                         object = 'h4_prop_h4_cash_stack_01a',
                         price = 10
                     },
                     {
-                        label = 'Cash Stack 02a',
+                        label = 'Geldstapel 02a',
                         object = 'h4_prop_h4_cash_stack_02a',
                         price = 10
                     },
                     {
-                        label = 'Cash Pokerbucket',
+                        label = 'Poker-Geldeimer',
                         object = 'bkr_prop_money_pokerbucket',
                         price = 10
                     },
                     {
-                        label = 'Cash Pack 01a',
+                        label = 'Geldpaket 01a',
                         object = 'bkr_prop_moneypack_01a',
                         price = 10
                     },
                     {
-                        label = 'Cash 02a',
+                        label = 'Geld 02a',
                         object = 'bkr_prop_moneypack_02a',
                         price = 10
                     },
                     {
-                        label = 'Cash 03a',
+                        label = 'Geld 03a',
                         object = 'bkr_prop_moneypack_03a',
                         price = 10
                     },
                     {
-                        label = 'Cash BC',
+                        label = 'Geld BC',
                         object = 'ex_prop_crate_money_bc',
                         price = 10
                     },
                     {
-                        label = 'Cash SC',
+                        label = 'Geld SC',
                         object = 'ex_prop_crate_money_sc',
                         price = 10
                     }
@@ -4740,177 +4740,177 @@ Config.Catalog = {
                 ['colorlabel'] = 'Weed 01',
                 ['colors'] = {
                     {
-                        label = 'Weed 02',
+                        label = 'Gras 02',
                         object = 'prop_weed_02',
                         price = 50
                     },
                     {
-                        label = 'Weed Block 01',
+                        label = 'Grasblock 01',
                         object = 'prop_weed_block_01',
                         price = 50
                     },
                     {
-                        label = 'Weed Bottle',
+                        label = 'Grasflasche',
                         object = 'prop_weed_bottle',
                         price = 50
                     },
                     {
-                        label = 'Weed Pallet',
+                        label = 'Graspalette',
                         object = 'prop_weed_pallet',
                         price = 50
                     },
                     {
-                        label = 'Weed Stack 01a',
+                        label = 'Grasstapel 01a',
                         object = 'h4_prop_h4_weed_stack_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Table 01a',
+                        label = 'Grastisch 01a',
                         object = 'bkr_prop_weed_table_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Spray 01a',
+                        label = 'Grasspray 01a',
                         object = 'bkr_prop_weed_spray_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Scales 01b',
+                        label = 'Graswaage 01b',
                         object = 'bkr_prop_weed_scales_01b',
                         price = 50
                     },
                     {
-                        label = 'Weed Scales 01a',
+                        label = 'Graswaage 01a',
                         object = 'bkr_prop_weed_scales_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Pot Stack 01c',
+                        label = 'Grastopf-Stapel 01c',
                         object = 'bkr_prop_weed_plantpot_stack_01c',
                         price = 50
                     },
                     {
-                        label = 'Weed Pot Stack 01b',
+                        label = 'Grastopf-Stapel 01b',
                         object = 'bkr_prop_weed_plantpot_stack_01b',
                         price = 50
                     },
                     {
-                        label = 'Weed Pot Stack 01a',
+                        label = 'Grastopf-Stapel 01a',
                         object = 'bkr_prop_weed_plantpot_stack_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed MED 01b',
+                        label = 'Gras mittel 01b',
                         object = 'bkr_prop_weed_med_01b',
                         price = 50
                     },
                     {
-                        label = 'Weed MED 01a',
+                        label = 'Gras mittel 01a',
                         object = 'bkr_prop_weed_med_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed LRG 01b',
+                        label = 'Gras groß 01b',
                         object = 'bkr_prop_weed_lrg_01b',
                         price = 50
                     },
                     {
-                        label = 'Weed LRG 01a',
+                        label = 'Gras groß 01a',
                         object = 'bkr_prop_weed_lrg_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Floor Fan 01a',
+                        label = 'Gras-Standventilator 01a',
                         object = 'bkr_prop_weed_fan_floor_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Ceiling Fan 01a',
+                        label = 'Gras-Deckenventilator 01a',
                         object = 'bkr_prop_weed_fan_ceiling_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed 02a',
+                        label = 'Gras 02a',
                         object = 'bkr_prop_weed_drying_02a',
                         price = 50
                     },
                     {
-                        label = 'Weed 01a',
+                        label = 'Gras 01a',
                         object = 'bkr_prop_weed_drying_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Dry 02b',
+                        label = 'Gras getrocknet 02b',
                         object = 'bkr_prop_weed_dry_02b',
                         price = 50
                     },
                     {
-                        label = 'Weed Dry 02a',
+                        label = 'Gras getrocknet 02a',
                         object = 'bkr_prop_weed_dry_02a',
                         price = 50
                     },
                     {
-                        label = 'Weed Dry 01a',
+                        label = 'Gras getrocknet 01a',
                         object = 'bkr_prop_weed_dry_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Bud 01a',
+                        label = 'Grasblüte 01a',
                         object = 'bkr_prop_weed_bud_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Bud 01b',
+                        label = 'Grasblüte 01b',
                         object = 'bkr_prop_weed_bud_01b',
                         price = 50
                     },
                     {
-                        label = 'Weed Bud 02a',
+                        label = 'Grasblüte 02a',
                         object = 'bkr_prop_weed_bud_02a',
                         price = 50
                     },
                     {
-                        label = 'Weed Bud 02b',
+                        label = 'Grasblüte 02b',
                         object = 'bkr_prop_weed_bud_02b',
                         price = 50
                     },
                     {
-                        label = 'Weed Bucket Open 01a',
+                        label = 'Graseimer offen 01a',
                         object = 'bkr_prop_weed_bucket_open_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Bigbag Open 01a',
+                        label = 'Gras-Big-Bag offen 01a',
                         object = 'bkr_prop_weed_bigbag_open_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed BigBag 03a',
+                        label = 'Gras-Big-Bag 03a',
                         object = 'bkr_prop_weed_bigbag_03a',
                         price = 50
                     },
                     {
-                        label = 'Weed BigBag 02a',
+                        label = 'Gras-Big-Bag 02a',
                         object = 'bkr_prop_weed_bigbag_02a',
                         price = 50
                     },
                     {
-                        label = 'Weed BigBag 01a',
+                        label = 'Gras-Big-Bag 01a',
                         object = 'bkr_prop_weed_bigbag_01a',
                         price = 50
                     },
                     {
-                        label = 'Weed Small 01c',
+                        label = 'Gras klein 01c',
                         object = 'bkr_prop_weed_01_small_01c',
                         price = 50
                     },
                     {
-                        label = 'Weed Small 01b',
+                        label = 'Gras klein 01b',
                         object = 'bkr_prop_weed_01_small_01b',
                         price = 50
                     },
                     {
-                        label = 'Weed Small 01a',
+                        label = 'Gras klein 01a',
                         object = 'bkr_prop_weed_01_small_01a',
                         price = 50
                     }
@@ -4925,12 +4925,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Meth Acetone',
                 ['colors'] = {
                     {
-                        label = 'Meth Ammonia',
+                        label = 'Meth Ammoniak',
                         object = 'bkr_prop_meth_ammonia',
                         price = 50
                     },
                     {
-                        label = 'Meth Hcacid',
+                        label = 'Meth Salzsäure',
                         object = 'bkr_prop_meth_hcacid',
                         price = 50
                     },
@@ -4940,72 +4940,72 @@ Config.Catalog = {
                         price = 50
                     },
                     {
-                        label = 'Meth OpenBag',
+                        label = 'Meth offene Tüte',
                         object = 'bkr_prop_meth_openbag_01a',
                         price = 50
                     },
                     {
-                        label = 'Meth Phosphorus',
+                        label = 'Meth Phosphor',
                         object = 'bkr_prop_meth_phosphorus',
                         price = 50
                     },
                     {
-                        label = 'Meth Sacid',
+                        label = 'Meth Schwefelsäure',
                         object = 'bkr_prop_meth_sacid',
                         price = 50
                     },
                     {
-                        label = 'Meth Scoop 01a',
+                        label = 'Meth Schaufel 01a',
                         object = 'bkr_prop_meth_scoop_01a',
                         price = 50
                     },
                     {
-                        label = 'Meth Smallbag 01a',
+                        label = 'Meth kleine Tüte 01a',
                         object = 'bkr_prop_meth_smallbag_01a',
                         price = 50
                     },
                     {
-                        label = 'Meth Smashed Tray 01a',
+                        label = 'Meth zerschlagenes Tablett 01a',
                         object = 'bkr_prop_meth_smashedtray_01',
                         price = 50
                     },
                     {
-                        label = 'Meth Smashed Tray 01 Frag',
+                        label = 'Meth zerschlagenes Tablett 01 Splitter',
                         object = 'bkr_prop_meth_smashedtray_01_frag_',
                         price = 50
                     },
                     {
-                        label = 'Meth Smashed Tray 02',
+                        label = 'Meth zerschlagenes Tablett 02',
                         object = 'bkr_prop_meth_smashedtray_02',
                         price = 50
                     },
                     {
-                        label = 'Meth Sodium',
+                        label = 'Meth Natrium',
                         object = 'bkr_prop_meth_sodium',
                         price = 50
                     },
                     {
-                        label = 'Meth Table 01a',
+                        label = 'Meth Tisch 01a',
                         object = 'bkr_prop_meth_table01a',
                         price = 50
                     },
                     {
-                        label = 'Meth Toulene',
+                        label = 'Meth Toluol',
                         object = 'bkr_prop_meth_toulene',
                         price = 50
                     },
                     {
-                        label = 'Meth Tray 01a',
+                        label = 'Meth Tablett 01a',
                         object = 'bkr_prop_meth_tray_01a',
                         price = 50
                     },
                     {
-                        label = 'Meth Tray 01b',
+                        label = 'Meth Tablett 01b',
                         object = 'bkr_prop_meth_tray_01b',
                         price = 50
                     },
                     {
-                        label = 'Meth Tray 02a',
+                        label = 'Meth Tablett 02a',
                         object = 'bkr_prop_meth_tray_02a',
                         price = 50
                     }
@@ -5021,202 +5021,202 @@ Config.Catalog = {
                 ['colorlabel'] = 'Coke Block 01',
                 ['colors'] = {
                     {
-                        label = 'Coke Block Half B',
+                        label = 'Kokainblock halb B',
                         object = 'prop_coke_block_half_b',
                         price = 50
                     },
                     {
-                        label = 'Coke Block 01a',
+                        label = 'Kokainblock 01a',
                         object = 'ba_prop_battle_coke_block_01a',
                         price = 50
                     },
                     {
-                        label = 'Coke Bakingsoda',
+                        label = 'Kokain Backpulver',
                         object = 'bkr_prop_coke_bakingsoda',
                         price = 50
                     },
                     {
-                        label = 'Coke Bottle 01a',
+                        label = 'Kokain Flasche 01a',
                         object = 'bkr_prop_coke_bakingsoda_o',
                         price = 50
                     },
                     {
-                        label = 'Coke Box 01a',
+                        label = 'Kokain Kiste 01a',
                         object = 'bkr_prop_coke_box_01a',
                         price = 50
                     },
                     {
-                        label = 'Coke Cracktry 01',
+                        label = 'Kokain Crack-Tablett 01',
                         object = 'bkr_prop_coke_cracktray_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Cut 01',
+                        label = 'Kokain gestreckt 01',
                         object = 'bkr_prop_coke_cut_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Cut 02',
+                        label = 'Kokain gestreckt 02',
                         object = 'bkr_prop_coke_cut_02',
                         price = 50
                     },
                     {
-                        label = 'Coke Cutblock 01',
+                        label = 'Kokain geschnittener Block 01',
                         object = 'bkr_prop_coke_cutblock_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Degydrator 01',
+                        label = 'Kokain Dehydrator 01',
                         object = 'bkr_prop_coke_dehydrator_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Fullmetalbowl 02',
+                        label = 'Kokain volle Metallschüssel 02',
                         object = 'bkr_prop_coke_fullmetalbowl_02',
                         price = 50
                     },
                     {
-                        label = 'Coke Fullscoop 01a',
+                        label = 'Kokain volle Schaufel 01a',
                         object = 'bkr_prop_coke_fullscoop_01a',
                         price = 50
                     },
                     {
-                        label = 'Coke Fullsieve 01a',
+                        label = 'Kokain volles Sieb 01a',
                         object = 'bkr_prop_coke_fullsieve_01a',
                         price = 50
                     },
                     {
-                        label = 'Coke Metalbowl 01',
+                        label = 'Kokain Metallschüssel 01',
                         object = 'bkr_prop_coke_metalbowl_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Metalbowl 02',
+                        label = 'Kokain Metallschüssel 02',
                         object = 'bkr_prop_coke_metalbowl_02',
                         price = 50
                     },
                     {
-                        label = 'Coke Metalbowl 03',
+                        label = 'Kokain Metallschüssel 03',
                         object = 'bkr_prop_coke_metalbowl_03',
                         price = 50
                     },
                     {
-                        label = 'Coke Mixer 01',
+                        label = 'Kokain Mixer 01',
                         object = 'bkr_prop_coke_mixer_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Mold 01a',
+                        label = 'Kokain Form 01a',
                         object = 'bkr_prop_coke_mold_01a',
                         price = 50
                     },
                     {
-                        label = 'Coke Mold 02a',
+                        label = 'Kokain Form 02a',
                         object = 'bkr_prop_coke_mold_02a',
                         price = 50
                     },
                     {
-                        label = 'Coke Mortalpestle',
+                        label = 'Kokain Mörser und Stößel',
                         object = 'bkr_prop_coke_mortalpestle',
                         price = 50
                     },
                     {
-                        label = 'Coke Painkiller 01a',
+                        label = 'Kokain Schmerzmittel 01a',
                         object = 'bkr_prop_coke_painkiller_01a',
                         price = 50
                     },
                     {
-                        label = 'Coke Plastic Bowl 01',
+                        label = 'Kokain Plastikschüssel 01',
                         object = 'bkr_prop_coke_plasticbowl_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Powder 01',
+                        label = 'Kokain Pulver 01',
                         object = 'bkr_prop_coke_powder_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Powdered Bottle 01',
+                        label = 'Kokain Pulverflasche 01',
                         object = 'bkr_prop_coke_powderbottle_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Powdered Bottle 02',
+                        label = 'Kokain Pulverflasche 02',
                         object = 'bkr_prop_coke_powderbottle_02',
                         price = 50
                     },
                     {
-                        label = 'Coke Powdered Milk',
+                        label = 'Kokain Milchpulver',
                         object = 'bkr_prop_coke_powderedmilk',
                         price = 50
                     },
                     {
-                        label = 'Coke Powdered Milk Open',
+                        label = 'Kokain Milchpulver offen',
                         object = 'bkr_prop_coke_powderedmilk_o',
                         price = 50
                     },
                     {
-                        label = 'Coke Press 01aa',
+                        label = 'Kokain Presse 01aa',
                         object = 'bkr_prop_coke_press_01aa',
                         price = 50
                     },
                     {
-                        label = 'Coke Press 01b',
+                        label = 'Kokain Presse 01b',
                         object = 'bkr_prop_coke_press_01b',
                         price = 50
                     },
                     {
-                        label = 'Coke Scale 01',
+                        label = 'Kokain Waage 01',
                         object = 'bkr_prop_coke_scale_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Scale 02',
+                        label = 'Kokain Waage 02',
                         object = 'bkr_prop_coke_scale_02',
                         price = 50
                     },
                     {
-                        label = 'Coke Scale 03',
+                        label = 'Kokain Waage 03',
                         object = 'bkr_prop_coke_scale_03',
                         price = 50
                     },
                     {
-                        label = 'Coke Spatula 04',
+                        label = 'Kokain Spatel 04',
                         object = 'bkr_prop_coke_spatula_04',
                         price = 50
                     },
                     {
-                        label = 'Coke Spoon 01',
+                        label = 'Kokain Löffel 01',
                         object = 'bkr_prop_coke_spoon_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Test Tubes',
+                        label = 'Kokain Reagenzgläser',
                         object = 'bkr_prop_coke_testtubes',
                         price = 50
                     },
                     {
-                        label = 'Coke Tin 01',
+                        label = 'Kokain Dose 01',
                         object = 'bkr_prop_coke_tin_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Tub 01a',
+                        label = 'Kokain Wanne 01a',
                         object = 'bkr_prop_coke_tub_01a',
                         price = 50
                     },
                     {
-                        label = 'Coke Tube 01',
+                        label = 'Kokain Röhrchen 01',
                         object = 'bkr_prop_coke_tube_01',
                         price = 50
                     },
                     {
-                        label = 'Coke Tube 02',
+                        label = 'Kokain Röhrchen 02',
                         object = 'bkr_prop_coke_tube_02',
                         price = 50
                     },
                     {
-                        label = 'bkr_prop_coke_tube_03',
+                        label = 'Kokain Röhrchen 03',
                         object = 'Coke Tube 03',
                         price = 50
                     }
@@ -5232,32 +5232,32 @@ Config.Catalog = {
                 ['colorlabel'] = 'Casino Art Bird 01a',
                 ['colors'] = {
                     {
-                        label = 'Casino Art Car 01a',
+                        label = 'Casino-Kunstauto 01a',
                         object = 'vw_prop_casino_art_car_01a',
                         price = 240
                     },
                     {
-                        label = 'Casino Art Car 02a',
+                        label = 'Casino-Kunstauto 02a',
                         object = 'vw_prop_casino_art_car_02a',
                         price = 240
                     },
                     {
-                        label = 'Casino Art Car 03a',
+                        label = 'Casino-Kunstauto 03a',
                         object = 'vw_prop_casino_art_car_03a',
                         price = 240
                     },
                     {
-                        label = 'Casino Art Car 04a',
+                        label = 'Casino-Kunstauto 04a',
                         object = 'vw_prop_casino_art_car_04a',
                         price = 240
                     },
                     {
-                        label = 'Casino Art Car 05a',
+                        label = 'Casino-Kunstauto 05a',
                         object = 'vw_prop_casino_art_car_05a',
                         price = 240
                     },
                     {
-                        label = 'Casino Art Car 06a',
+                        label = 'Casino-Kunstauto 06a',
                         object = 'vw_prop_casino_art_car_06a',
                         price = 240
                     }
@@ -5357,12 +5357,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Amoled screen',
                 ['colors'] = {
                     {
-                        label = 'LCD screen',
+                        label = 'LCD-Bildschirm',
                         object = 'ex_prop_ex_laptop_01a',
                         price = 250
                     },
                     {
-                        label = 'Broken scren',
+                        label = 'Kaputter Bildschirm',
                         object = 'bkr_prop_clubhouse_laptop_01b',
                         price = 90
                     }
@@ -5377,7 +5377,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Semi-gaming',
                 ['colors'] = {
                     {
-                        label = 'Closed',
+                        label = 'Geschlossen',
                         object = 'p_cs_laptop_02_w',
                         price = 460
                     }
@@ -5392,7 +5392,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Gray',
                 ['colors'] = {
                     {
-                        label = 'Closed',
+                        label = 'Geschlossen',
                         object = 'prop_laptop_02_closed',
                         price = 250
                     }
@@ -5426,12 +5426,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'White',
+                        label = 'Weiß',
                         object = 'prop_mouse_01',
                         price = 40
                     },
                     {
-                        label = 'Complete',
+                        label = 'Komplett',
                         object = 'v_res_mousemat',
                         price = 60
                     }
@@ -5447,7 +5447,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'White',
+                        label = 'Weiß',
                         object = 'prop_keyboard_01a',
                         price = 110
                     }
@@ -5462,7 +5462,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Fat',
+                        label = 'Breit',
                         object = 'v_ind_cfkeyboard',
                         price = 195
                     }
@@ -5495,7 +5495,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'prop_speaker_05',
                         price = 250
                     }
@@ -5510,7 +5510,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'prop_speaker_06',
                         price = 460
                     }
@@ -5554,27 +5554,27 @@ Config.Catalog = {
                 ['colorlabel'] = 'Medium',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'xm_prop_base_computer_06',
                         price = 1400
                     },
                     {
-                        label = 'Medium fat',
+                        label = 'Mittelbreit',
                         object = 'xm_prop_base_computer_03',
                         price = 1450
                     },
                     {
-                        label = 'Medium large',
+                        label = 'Mittelgroß',
                         object = 'xm_prop_base_computer_08',
                         price = 1550
                     },
                     {
-                        label = 'Medium Closed',
+                        label = 'Mittel geschlossen',
                         object = 'xm_prop_base_computer_04',
                         price = 1700
                     },
                     {
-                        label = 'Big',
+                        label = 'Groß',
                         object = 'xm_prop_base_computer_02',
                         price = 2100
                     }
@@ -5583,7 +5583,7 @@ Config.Catalog = {
         }
     },
     ['wardrobe'] = {
-        label = 'Wardrobe',
+        label = 'Kleiderschrank',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/bedroom/bedroom-wardrobe-blue.svg',
         navigation = 3,
         dynamic = true,
@@ -5605,7 +5605,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'ch_prop_ch_service_locker_02a',
                         price = 190,
                         type = 'wardrobe',
@@ -5741,32 +5741,32 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'apa_mp_h_stn_sofacorn_05',
                         price = 1200
                     },
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'apa_mp_h_stn_sofacorn_06',
                         price = 1200
                     },
                     {
-                        label = 'Dark blue',
+                        label = 'Dunkelblau',
                         object = 'apa_mp_h_stn_sofacorn_07',
                         price = 1200
                     },
                     {
-                        label = 'Gray',
+                        label = 'Grau',
                         object = 'apa_mp_h_stn_sofacorn_08',
                         price = 1200
                     },
                     {
-                        label = 'Dark gray',
+                        label = 'Dunkelgrau',
                         object = 'apa_mp_h_stn_sofacorn_09',
                         price = 1200
                     },
                     {
-                        label = 'White and red',
+                        label = 'Weiß-Rot',
                         object = 'apa_mp_h_stn_sofacorn_10',
                         price = 1200
                     }
@@ -5782,12 +5782,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Modern white',
+                        label = 'Modern weiß',
                         object = 'hei_heist_stn_sofa2seat_03',
                         price = 350
                     },
                     {
-                        label = 'Brown',
+                        label = 'Braun',
                         object = 'hei_heist_stn_sofa2seat_06',
                         price = 290
                     }
@@ -5803,7 +5803,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Blue',
                 ['colors'] = {
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'hei_heist_stn_sofacorn_06',
                         price = 1080
                     }
@@ -5819,7 +5819,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Brown',
                 ['colors'] = {
                     {
-                        label = 'Black',
+                        label = 'Schwarz',
                         object = 'apa_mp_h_stn_sofa_daybed_02',
                         price = 200
                     }
@@ -5835,7 +5835,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Brown',
+                        label = 'Braun',
                         object = 'apa_mp_h_yacht_sofa_02',
                         price = 450
                     }
@@ -5850,7 +5850,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Yellow',
                 ['colors'] = {
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'p_yacht_sofa_01_s',
                         price = 300
                     }
@@ -5866,12 +5866,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Complete',
+                        label = 'Komplett',
                         object = 'hei_heist_stn_sofa3seat_02',
                         price = 420
                     },
                     {
-                        label = 'Complete large',
+                        label = 'Komplett groß',
                         object = 'hei_heist_stn_sofa3seat_06',
                         price = 475
                     }
@@ -5886,7 +5886,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Light blue',
                 ['colors'] = {
                     {
-                        label = 'Dark blue',
+                        label = 'Dunkelblau',
                         object = 'v_tre_sofa_mess_c_s',
                         price = 400
                     }
@@ -5901,7 +5901,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Black',
+                        label = 'Schwarz',
                         object = 'xm_lab_sofa_02',
                         price = 550
                     }
@@ -5916,47 +5916,47 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'prop_bench_01b',
                         price = 150
                     },
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'prop_bench_01c',
                         price = 150
                     },
                     {
-                        label = 'Big black',
+                        label = 'Groß schwarz',
                         object = 'prop_bench_02',
                         price = 170
                     },
                     {
-                        label = 'Crome blue',
+                        label = 'Chrom blau',
                         object = 'prop_bench_03',
                         price = 150
                     },
                     {
-                        label = 'Wood green',
+                        label = 'Holz grün',
                         object = 'prop_bench_04',
                         price = 90
                     },
                     {
-                        label = 'Street bench',
+                        label = 'Parkbank',
                         object = 'prop_bench_05',
                         price = 120
                     },
                     {
-                        label = 'Old street bench',
+                        label = 'Alte Parkbank',
                         object = 'prop_bench_08',
                         price = 90
                     },
                     {
-                        label = 'Single street bench',
+                        label = 'Einzelne Parkbank',
                         object = 'prop_bench_10',
                         price = 70
                     },
                     {
-                        label = 'Modern street bench',
+                        label = 'Moderne Parkbank',
                         object = 'prop_bench_11',
                         price = 190
                     }
@@ -6013,7 +6013,7 @@ Config.Catalog = {
         }
     },
     ['camera'] = {
-        label = 'Camera',
+        label = 'Kamera',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/camera/garden-camera-blue.svg',
         navigation = 5,
         dynamic = true,
@@ -6035,7 +6035,7 @@ Config.Catalog = {
         }
     },
     ['light'] = {
-        label = 'Light',
+        label = 'Licht',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/light/garden-lamp-blue.svg',
         navigation = 5,
         dynamic = true,
@@ -6078,32 +6078,32 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'apa_mp_h_stn_sofacorn_05',
                         price = 1200
                     },
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'apa_mp_h_stn_sofacorn_06',
                         price = 1200
                     },
                     {
-                        label = 'Dark blue',
+                        label = 'Dunkelblau',
                         object = 'apa_mp_h_stn_sofacorn_07',
                         price = 1200
                     },
                     {
-                        label = 'Gray',
+                        label = 'Grau',
                         object = 'apa_mp_h_stn_sofacorn_08',
                         price = 1200
                     },
                     {
-                        label = 'Dark gray',
+                        label = 'Dunkelgrau',
                         object = 'apa_mp_h_stn_sofacorn_09',
                         price = 1200
                     },
                     {
-                        label = 'White and red',
+                        label = 'Weiß-Rot',
                         object = 'apa_mp_h_stn_sofacorn_10',
                         price = 1200
                     }
@@ -6119,12 +6119,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Modern white',
+                        label = 'Modern weiß',
                         object = 'hei_heist_stn_sofa2seat_03',
                         price = 350
                     },
                     {
-                        label = 'Brown',
+                        label = 'Braun',
                         object = 'hei_heist_stn_sofa2seat_06',
                         price = 290
                     }
@@ -6140,7 +6140,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Blue',
                 ['colors'] = {
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'hei_heist_stn_sofacorn_06',
                         price = 1080
                     }
@@ -6156,7 +6156,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Brown',
                 ['colors'] = {
                     {
-                        label = 'Black',
+                        label = 'Schwarz',
                         object = 'apa_mp_h_stn_sofa_daybed_02',
                         price = 200
                     }
@@ -6172,7 +6172,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Brown',
+                        label = 'Braun',
                         object = 'apa_mp_h_yacht_sofa_02',
                         price = 450
                     }
@@ -6187,7 +6187,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Yellow',
                 ['colors'] = {
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'p_yacht_sofa_01_s',
                         price = 300
                     }
@@ -6203,12 +6203,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Complete',
+                        label = 'Komplett',
                         object = 'hei_heist_stn_sofa3seat_02',
                         price = 420
                     },
                     {
-                        label = 'Complete large',
+                        label = 'Komplett groß',
                         object = 'hei_heist_stn_sofa3seat_06',
                         price = 475
                     }
@@ -6223,7 +6223,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Light blue',
                 ['colors'] = {
                     {
-                        label = 'Dark blue',
+                        label = 'Dunkelblau',
                         object = 'v_tre_sofa_mess_c_s',
                         price = 400
                     }
@@ -6238,7 +6238,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'White',
                 ['colors'] = {
                     {
-                        label = 'Black',
+                        label = 'Schwarz',
                         object = 'xm_lab_sofa_02',
                         price = 550
                     }
@@ -6253,47 +6253,47 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'prop_bench_01b',
                         price = 150
                     },
                     {
-                        label = 'Green',
+                        label = 'Grün',
                         object = 'prop_bench_01c',
                         price = 150
                     },
                     {
-                        label = 'Big black',
+                        label = 'Groß schwarz',
                         object = 'prop_bench_02',
                         price = 170
                     },
                     {
-                        label = 'Crome blue',
+                        label = 'Chrom blau',
                         object = 'prop_bench_03',
                         price = 150
                     },
                     {
-                        label = 'Wood green',
+                        label = 'Holz grün',
                         object = 'prop_bench_04',
                         price = 90
                     },
                     {
-                        label = 'Street bench',
+                        label = 'Parkbank',
                         object = 'prop_bench_05',
                         price = 120
                     },
                     {
-                        label = 'Old street bench',
+                        label = 'Alte Parkbank',
                         object = 'prop_bench_08',
                         price = 90
                     },
                     {
-                        label = 'Single street bench',
+                        label = 'Einzelne Parkbank',
                         object = 'prop_bench_10',
                         price = 70
                     },
                     {
-                        label = 'Modern street bench',
+                        label = 'Moderne Parkbank',
                         object = 'prop_bench_11',
                         price = 190
                     }
@@ -6350,7 +6350,7 @@ Config.Catalog = {
         }
     },
     ['couchtable'] = {
-        label = 'Couch Table',
+        label = 'Couchtisch',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/living-room/livingroom-table-blue.svg',
         navigation = 4,
         dynamic = true,
@@ -6438,7 +6438,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Big',
                 ['colors'] = {
                     {
-                        label = 'Medium',
+                        label = 'Mittel',
                         object = 'prop_yacht_table_02',
                         price = 250
                     }
@@ -6473,7 +6473,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Crystal',
                 ['colors'] = {
                     {
-                        label = 'Small',
+                        label = 'Klein',
                         object = 'apa_mp_h_str_sideboards_02',
                         price = 300
                     }
@@ -6555,7 +6555,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Kit',
                 ['colors'] = {
                     {
-                        label = 'Single',
+                        label = 'Einzeln',
                         object = 'apa_mp_h_tab_sidesml_02',
                         price = 50
                     }
@@ -6571,7 +6571,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Glass',
                 ['colors'] = {
                     {
-                        label = 'Economic',
+                        label = 'Sparsam',
                         object = 'apa_mp_h_tab_sidelrg_01',
                         price = 560
                     }
@@ -6606,12 +6606,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Single',
                 ['colors'] = {
                     {
-                        label = 'Weed',
+                        label = 'Gras',
                         object = 'bkr_prop_weed_table_01a',
                         price = 800
                     },
                     {
-                        label = 'Chemicals',
+                        label = 'Chemikalien',
                         object = 'bkr_prop_meth_table01a',
                         price = 1250
                     }
@@ -6654,12 +6654,12 @@ Config.Catalog = {
                 ['colorlabel'] = 'Black',
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'prop_table_para_comb_03',
                         price = 600
                     },
                     {
-                        label = 'White',
+                        label = 'Weiß',
                         object = 'prop_table_para_comb_04',
                         price = 600
                     }
@@ -6675,7 +6675,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Plastic',
                 ['colors'] = {
                     {
-                        label = 'Roble',
+                        label = 'Eiche',
                         object = 'prop_table_para_comb_05',
                         price = 650
                     }
@@ -6699,7 +6699,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Rackets',
+                        label = 'Regale',
                         object = 'prop_table_ten_bat',
                         price = 25
                     }
@@ -6714,7 +6714,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Green',
                 ['colors'] = {
                     {
-                        label = 'Purple',
+                        label = 'Lila',
                         object = 'prop_pooltable_3b',
                         price = 3700
                     }
@@ -6781,7 +6781,7 @@ Config.Catalog = {
         }
     },
     ['bush'] = {
-        label = 'Bushes',
+        label = 'Büsche',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/garden/garden-bushes-blue.svg',
         navigation = 5,
         dynamic = true,
@@ -6973,7 +6973,7 @@ Config.Catalog = {
         }
     },
     ['tree'] = {
-        label = 'Tree',
+        label = 'Baum',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/garden/garden-tree-blue.svg',
         navigation = 5,
         dynamic = true,
@@ -6993,42 +6993,42 @@ Config.Catalog = {
                 ['colorlabel'] = 'Little tree 01',
                 ['colors'] = {
                     {
-                        label = 'Little tree 02',
+                        label = 'Kleiner Baum 02',
                         object = 'prop_joshua_tree_01b',
                         price = 250
                     },
                     {
-                        label = 'Little tree 03',
+                        label = 'Kleiner Baum 03',
                         object = 'prop_joshua_tree_02d',
                         price = 250
                     },
                     {
-                        label = 'Little tree 04',
+                        label = 'Kleiner Baum 04',
                         object = 'prop_joshua_tree_01a',
                         price = 250
                     },
                     {
-                        label = 'Little tree 05',
+                        label = 'Kleiner Baum 05',
                         object = 'prop_joshua_tree_01e',
                         price = 250
                     },
                     {
-                        label = 'Little tree 06',
+                        label = 'Kleiner Baum 06',
                         object = 'prop_joshua_tree_01d',
                         price = 250
                     },
                     {
-                        label = 'Little tree 07',
+                        label = 'Kleiner Baum 07',
                         object = 'prop_joshua_tree_01c',
                         price = 250
                     },
                     {
-                        label = 'Little tree 08',
+                        label = 'Kleiner Baum 08',
                         object = 'prop_joshua_tree_02b',
                         price = 250
                     },
                     {
-                        label = 'Little tree 09',
+                        label = 'Kleiner Baum 09',
                         object = 'prop_joshua_tree_02b',
                         price = 250
                     }
@@ -7043,17 +7043,17 @@ Config.Catalog = {
                 ['colorlabel'] = 'Huge snowy tree 01',
                 ['colors'] = {
                     {
-                        label = 'Huge snowy tree 02',
+                        label = 'Großer verschneiter Baum 02',
                         object = 'prop_snow_tree_04_f',
                         price = 650
                     },
                     {
-                        label = 'Huge snowy tree 03',
+                        label = 'Großer verschneiter Baum 03',
                         object = 'prop_snow_tree_03_i',
                         price = 650
                     },
                     {
-                        label = 'Huge snowy tree 04',
+                        label = 'Großer verschneiter Baum 04',
                         object = 'prop_xmas_tree_int',
                         price = 650
                     }
@@ -7069,17 +7069,17 @@ Config.Catalog = {
                 ['colorlabel'] = 'Long 01',
                 ['colors'] = {
                     {
-                        label = 'Long 02',
+                        label = 'Lang 02',
                         object = 'prop_tree_cedar_s_01',
                         price = 500
                     },
                     {
-                        label = 'Long 03',
+                        label = 'Lang 03',
                         object = 'prop_tree_cedar_s_04',
                         price = 500
                     },
                     {
-                        label = 'Long 04',
+                        label = 'Lang 04',
                         object = 'prop_tree_cedar_04',
                         price = 500
                     }
@@ -7113,7 +7113,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Tree 01',
                 ['colors'] = {
                     {
-                        label = 'Tree 02',
+                        label = 'Baum 02',
                         object = 'prop_tree_olive_creator',
                         price = 400
                     }
@@ -7250,7 +7250,7 @@ Config.Catalog = {
         }
     },
     ['cleaning'] = {
-        label = 'Cleaning Robot',
+        label = 'Putzroboter',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/living-room/cleaning-robot.svg',
         navigation = 4,
         dynamic = true,
@@ -7275,7 +7275,7 @@ Config.Catalog = {
                 },
                 ['colors'] = {
                     {
-                        label = 'Blue',
+                        label = 'Blau',
                         object = 'qs_cleaning_robot_prop_02',
                         price = 550,
                         -- onlyInside = true,
@@ -7284,7 +7284,7 @@ Config.Catalog = {
                         },
                     },
                     {
-                        label = 'Turquoise',
+                        label = 'Türkis',
                         object = 'qs_cleaning_robot_prop_03',
                         price = 550,
                         -- onlyInside = true,
@@ -7293,7 +7293,7 @@ Config.Catalog = {
                         },
                     },
                     {
-                        label = 'Gray',
+                        label = 'Grau',
                         object = 'qs_cleaning_robot_prop_04',
                         price = 550,
                         -- onlyInside = true,
@@ -7302,7 +7302,7 @@ Config.Catalog = {
                         },
                     },
                     {
-                        label = 'Black',
+                        label = 'Schwarz',
                         object = 'qs_cleaning_robot_prop_05',
                         price = 550,
                         -- onlyInside = true,
@@ -7323,7 +7323,7 @@ Config.Catalog = {
         }
     },
     ['lamp'] = {
-        label = 'Lamp',
+        label = 'Lampe',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/living-room/livingroom-lamp-blue.svg',
         navigation = 4,
         dynamic = true,
@@ -7344,82 +7344,82 @@ Config.Catalog = {
                 ['colorlabel'] = 'Modern Lamp 01',
                 ['colors'] = {
                     {
-                        label = 'Modern Lamp 01',
+                        label = 'Moderne Lampe 01',
                         object = 'apa_mp_h_floorlamp_b',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 02',
+                        label = 'Moderne Lampe 02',
                         object = 'apa_mp_h_floorlamp_c',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 03',
+                        label = 'Moderne Lampe 03',
                         object = 'apa_mp_h_lit_floorlampnight_05',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 04',
+                        label = 'Moderne Lampe 04',
                         object = 'apa_mp_h_lit_floorlampnight_07',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 05',
+                        label = 'Moderne Lampe 05',
                         object = 'apa_mp_h_lit_floorlampnight_14',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 06',
+                        label = 'Moderne Lampe 06',
                         object = 'apa_mp_h_lit_floorlamp_01',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 07',
+                        label = 'Moderne Lampe 07',
                         object = 'apa_mp_h_lit_floorlamp_02',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 08',
+                        label = 'Moderne Lampe 08',
                         object = 'apa_mp_h_lit_floorlamp_05',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 09',
+                        label = 'Moderne Lampe 09',
                         object = 'apa_mp_h_lit_floorlamp_06',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 10',
+                        label = 'Moderne Lampe 10',
                         object = 'apa_mp_h_lit_floorlamp_10',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 11',
+                        label = 'Moderne Lampe 11',
                         object = 'apa_mp_h_lit_floorlamp_13',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 12',
+                        label = 'Moderne Lampe 12',
                         object = 'apa_mp_h_lit_floorlamp_17',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 13',
+                        label = 'Moderne Lampe 13',
                         object = 'hei_heist_lit_floorlamp_01',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 14',
+                        label = 'Moderne Lampe 14',
                         object = 'hei_heist_lit_floorlamp_02',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 15',
+                        label = 'Moderne Lampe 15',
                         object = 'hei_heist_lit_floorlamp_03',
                         price = 140
                     },
                     {
-                        label = 'Modern Lamp 16',
+                        label = 'Moderne Lampe 16',
                         object = 'hei_heist_lit_floorlamp_04',
                         price = 140
                     }
@@ -7435,52 +7435,52 @@ Config.Catalog = {
                 ['colorlabel'] = 'Desk Lamp 01',
                 ['colors'] = {
                     {
-                        label = 'Desk Lamp 01',
+                        label = 'Schreibtischlampe 01',
                         object = 'apa_mp_h_lit_lamptablenight_24',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 02',
+                        label = 'Schreibtischlampe 02',
                         object = 'apa_mp_h_lit_lamptable_005',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 03',
+                        label = 'Schreibtischlampe 03',
                         object = 'apa_mp_h_lit_lamptable_02',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 04',
+                        label = 'Schreibtischlampe 04',
                         object = 'apa_mp_h_lit_lamptable_09',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 05',
+                        label = 'Schreibtischlampe 05',
                         object = 'apa_mp_h_lit_lamptable_14',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 06',
+                        label = 'Schreibtischlampe 06',
                         object = 'apa_mp_h_lit_lamptable_17',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 07',
+                        label = 'Schreibtischlampe 07',
                         object = 'apa_mp_h_lit_lamptable_21',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 08',
+                        label = 'Schreibtischlampe 08',
                         object = 'hei_heist_lit_lamptable_03',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 09',
+                        label = 'Schreibtischlampe 09',
                         object = 'hei_heist_lit_lamptable_04',
                         price = 80
                     },
                     {
-                        label = 'Desk Lamp 10',
+                        label = 'Schreibtischlampe 10',
                         object = 'hei_heist_lit_lamptable_06',
                         price = 80
                     }
@@ -7496,32 +7496,32 @@ Config.Catalog = {
                 ['colorlabel'] = 'Ceiling 01',
                 ['colors'] = {
                     {
-                        label = 'Ceiling 02',
+                        label = 'Decke 02',
                         object = 'ch_prop_ch_lamp_ceiling_04a',
                         price = 150
                     },
                     {
-                        label = 'Ceiling 03',
+                        label = 'Decke 03',
                         object = 'ch_prop_ch_lamp_ceiling_g_01a',
                         price = 150
                     },
                     {
-                        label = 'Ceiling 04',
+                        label = 'Decke 04',
                         object = 'ch_prop_ch_lamp_ceiling_g_01b',
                         price = 150
                     },
                     {
-                        label = 'Ceiling 05',
+                        label = 'Decke 05',
                         object = 'ch_prop_ch_lamp_ceiling_w_01a',
                         price = 150
                     },
                     {
-                        label = 'Ceiling 06',
+                        label = 'Decke 06',
                         object = 'ch_prop_ch_lamp_ceiling_w_01b',
                         price = 150
                     },
                     {
-                        label = 'Ceiling 07',
+                        label = 'Decke 07',
                         object = 'xm_base_cia_lamp_ceiling_02a',
                         price = 150
                     }
@@ -7537,7 +7537,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Yellow Work',
                 ['colors'] = {
                     {
-                        label = 'Yellow',
+                        label = 'Gelb',
                         object = 'prop_construcionlamp_01',
                         price = 290
                     }
@@ -7553,7 +7553,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'On',
                 ['colors'] = {
                     {
-                        label = 'Off',
+                        label = 'Aus',
                         object = 'v_ret_fh_walllightoff',
                         price = 30
                     }
@@ -7569,7 +7569,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Light 01',
                 ['colors'] = {
                     {
-                        label = 'Light 02',
+                        label = 'Licht 02',
                         object = 'hei_heist_lit_lightpendant_02',
                         price = 100
                     }
@@ -7584,22 +7584,22 @@ Config.Catalog = {
                 ['colorlabel'] = 'Lamp 01',
                 ['colors'] = {
                     {
-                        label = 'Lamp 02',
+                        label = 'Lampe 02',
                         object = 'prop_wall_light_11',
                         price = 40
                     },
                     {
-                        label = 'Lamp 03',
+                        label = 'Lampe 03',
                         object = 'prop_wall_light_12',
                         price = 40
                     },
                     {
-                        label = 'Lamp 04',
+                        label = 'Lampe 04',
                         object = 'prop_wall_light_17b',
                         price = 40
                     },
                     {
-                        label = 'Lamp 05',
+                        label = 'Lampe 05',
                         object = 'prop_wall_light_18a',
                         price = 40
                     }
@@ -7691,7 +7691,7 @@ Config.Catalog = {
         }
     },
     ['plant'] = {
-        label = 'Plant',
+        label = 'Pflanze',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/living-room/livingroom-plant-blue.svg',
         navigation = 4,
         dynamic = true,
@@ -7711,27 +7711,27 @@ Config.Catalog = {
                 ['colorlabel'] = 'Plant 01',
                 ['colors'] = {
                     {
-                        label = 'Plant 02',
+                        label = 'Pflanze 02',
                         object = 'prop_plant_int_02b',
                         price = 140
                     },
                     {
-                        label = 'Plant 03',
+                        label = 'Pflanze 03',
                         object = 'prop_plant_int_05a',
                         price = 140
                     },
                     {
-                        label = 'Plant 04',
+                        label = 'Pflanze 04',
                         object = 'prop_plant_int_05b',
                         price = 140
                     },
                     {
-                        label = 'Plant 05',
+                        label = 'Pflanze 05',
                         object = 'prop_plant_int_06a',
                         price = 140
                     },
                     {
-                        label = 'Plant 06',
+                        label = 'Pflanze 06',
                         object = 'prop_plant_int_06b',
                         price = 140
                     }
@@ -7746,22 +7746,22 @@ Config.Catalog = {
                 ['colorlabel'] = 'Pot 01',
                 ['colors'] = {
                     {
-                        label = 'Pot 02',
+                        label = 'Topf 02',
                         object = 'prop_pot_plant_02b',
                         price = 250
                     },
                     {
-                        label = 'Pot 03',
+                        label = 'Topf 03',
                         object = 'prop_pot_plant_02c',
                         price = 250
                     },
                     {
-                        label = 'Pot 04',
+                        label = 'Topf 04',
                         object = 'prop_pot_plant_02d',
                         price = 250
                     },
                     {
-                        label = 'Pot 05',
+                        label = 'Topf 05',
                         object = 'prop_pot_plant_03a',
                         price = 250
                     }
@@ -7777,7 +7777,7 @@ Config.Catalog = {
                 ['colorlabel'] = 'Jewel 01',
                 ['colors'] = {
                     {
-                        label = 'Jewel 02',
+                        label = 'Juwel 02',
                         object = 'p_int_jewel_plant_02',
                         price = 450
                     }
@@ -7793,57 +7793,57 @@ Config.Catalog = {
                 ['colorlabel'] = 'Plant 01',
                 ['colors'] = {
                     {
-                        label = 'Plant 02',
+                        label = 'Pflanze 02',
                         object = 'vw_prop_casino_art_plant_02a',
                         price = 300
                     },
                     {
-                        label = 'Plant 03',
+                        label = 'Pflanze 03',
                         object = 'vw_prop_casino_art_plant_03a',
                         price = 300
                     },
                     {
-                        label = 'Plant 04',
+                        label = 'Pflanze 04',
                         object = 'vw_prop_casino_art_plant_04a',
                         price = 300
                     },
                     {
-                        label = 'Plant 05',
+                        label = 'Pflanze 05',
                         object = 'vw_prop_casino_art_plant_05a',
                         price = 300
                     },
                     {
-                        label = 'Plant 06',
+                        label = 'Pflanze 06',
                         object = 'vw_prop_casino_art_plant_06a',
                         price = 300
                     },
                     {
-                        label = 'Plant 07',
+                        label = 'Pflanze 07',
                         object = 'vw_prop_casino_art_plant_07a',
                         price = 300
                     },
                     {
-                        label = 'Plant 08',
+                        label = 'Pflanze 08',
                         object = 'vw_prop_casino_art_plant_08a',
                         price = 300
                     },
                     {
-                        label = 'Plant 09',
+                        label = 'Pflanze 09',
                         object = 'vw_prop_casino_art_plant_09a',
                         price = 300
                     },
                     {
-                        label = 'Plant 10',
+                        label = 'Pflanze 10',
                         object = 'vw_prop_casino_art_plant_10a',
                         price = 300
                     },
                     {
-                        label = 'Plant 11',
+                        label = 'Pflanze 11',
                         object = 'vw_prop_casino_art_plant_11a',
                         price = 300
                     },
                     {
-                        label = 'Plant 12',
+                        label = 'Pflanze 12',
                         object = 'vw_prop_casino_art_plant_12a',
                         price = 300
                     }
@@ -7859,37 +7859,37 @@ Config.Catalog = {
                 ['colorlabel'] = 'Weed 01',
                 ['colors'] = {
                     {
-                        label = 'Weed 02',
+                        label = 'Gras 02',
                         object = 'bkr_prop_weed_bucket_01b',
                         price = 450
                     },
                     {
-                        label = 'Weed 03',
+                        label = 'Gras 03',
                         object = 'bkr_prop_weed_bucket_01c',
                         price = 450
                     },
                     {
-                        label = 'Weed 04',
+                        label = 'Gras 04',
                         object = 'bkr_prop_weed_bucket_01d',
                         price = 450
                     },
                     {
-                        label = 'Weed 05',
+                        label = 'Gras 05',
                         object = 'bkr_prop_weed_bucket_open_01a',
                         price = 450
                     },
                     {
-                        label = 'Weed 06',
+                        label = 'Gras 06',
                         object = 'bkr_prop_weed_plantpot_stack_01b',
                         price = 450
                     },
                     {
-                        label = 'Weed 07',
+                        label = 'Gras 07',
                         object = 'bkr_prop_weed_plantpot_stack_01c',
                         price = 450
                     },
                     {
-                        label = 'Weed 08',
+                        label = 'Gras 08',
                         object = 'bkr_prop_weed_fan_ceiling_01a',
                         price = 450
                     }
@@ -7937,7 +7937,7 @@ Config.Catalog = {
         }
     },
     ['tv'] = {
-        label = 'Tv',
+        label = 'TV',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/living-room/livingroom-tv-blue.svg',
         navigation = 4,
         dynamic = true,
@@ -8070,37 +8070,37 @@ Config.Catalog = {
                 ['colorlabel'] = 'Exclusive 01',
                 ['colors'] = {
                     {
-                        label = 'Exclusive 02',
+                        label = 'Exklusiv 02',
                         object = 'apa_mp_h_str_avunitm_03',
                         price = 2200
                     },
                     {
-                        label = 'Exclusive 03',
+                        label = 'Exklusiv 03',
                         object = 'apa_mp_h_str_avunitl_04',
                         price = 1500
                     },
                     {
-                        label = 'Exclusive 04',
+                        label = 'Exklusiv 04',
                         object = 'apa_mp_h_str_avunitl_04',
                         price = 1600
                     },
                     {
-                        label = 'Exclusive 05',
+                        label = 'Exklusiv 05',
                         object = 'hei_heist_str_avunitl_03',
                         price = 1600
                     },
                     {
-                        label = 'Exclusive 06',
+                        label = 'Exklusiv 06',
                         object = 'hei_heist_str_avunits_01',
                         price = 1600
                     },
                     {
-                        label = 'Exclusive 07',
+                        label = 'Exklusiv 07',
                         object = 'apa_mp_h_str_avunitl_01_b',
                         price = 6800
                     },
                     {
-                        label = 'Exclusive 08',
+                        label = 'Exklusiv 08',
                         object = 'hei_heist_str_avunitl_01',
                         price = 6800
                     }
@@ -8115,112 +8115,112 @@ Config.Catalog = {
                 ['colorlabel'] = 'CCTV 01',
                 ['colors'] = {
                     {
-                        label = 'CCTV 02',
+                        label = 'Überwachungskamera 02',
                         object = 'prop_cctv_cam_01b',
                         price = 120
                     },
                     {
-                        label = 'CCTV 03',
+                        label = 'Überwachungskamera 03',
                         object = 'prop_cctv_cam_02a',
                         price = 135
                     },
                     {
-                        label = 'CCTV 03',
+                        label = 'Überwachungskamera 03',
                         object = 'prop_cctv_cam_03a',
                         price = 135
                     },
                     {
-                        label = 'CCTV 04',
+                        label = 'Überwachungskamera 04',
                         object = 'prop_cctv_cam_04a',
                         price = 155
                     },
                     {
-                        label = 'CCTV 05',
+                        label = 'Überwachungskamera 05',
                         object = 'prop_cctv_cam_04b',
                         price = 250
                     },
                     {
-                        label = 'CCTV 06',
+                        label = 'Überwachungskamera 06',
                         object = 'prop_cctv_cam_04c',
                         price = 250
                     },
                     {
-                        label = 'CCTV 07',
+                        label = 'Überwachungskamera 07',
                         object = 'prop_cctv_cam_05a',
                         price = 250
                     },
                     {
-                        label = 'CCTV 08',
+                        label = 'Überwachungskamera 08',
                         object = 'prop_cctv_cam_06a',
                         price = 120
                     },
                     {
-                        label = 'CCTV 09',
+                        label = 'Überwachungskamera 09',
                         object = 'prop_cctv_cam_07a',
                         price = 160
                     },
                     {
-                        label = 'CCTV 10',
+                        label = 'Überwachungskamera 10',
                         object = 'prop_cctv_pole_01a',
                         price = 230
                     },
                     {
-                        label = 'CCTV 11',
+                        label = 'Überwachungskamera 11',
                         object = 'prop_cctv_pole_02',
                         price = 480
                     },
                     {
-                        label = 'CCTV 12',
+                        label = 'Überwachungskamera 12',
                         object = 'prop_cctv_pole_03',
                         price = 480
                     },
                     {
-                        label = 'CCTV 13',
+                        label = 'Überwachungskamera 13',
                         object = 'prop_cctv_pole_04',
                         price = 500
                     },
                     {
-                        label = 'CCTV 14',
+                        label = 'Überwachungskamera 14',
                         object = 'prop_cctv_01_sm',
                         price = 450
                     },
                     {
-                        label = 'CCTV 15',
+                        label = 'Überwachungskamera 15',
                         object = 'prop_cctv_02_sm',
                         price = 800
                     },
                     {
-                        label = 'CCTV 16',
+                        label = 'Überwachungskamera 16',
                         object = 'prop_cctv_unit_02',
                         price = 800
                     },
                     {
-                        label = 'CCTV 17',
+                        label = 'Überwachungskamera 17',
                         object = 'prop_cctv_unit_04',
                         price = 1700
                     },
                     {
-                        label = 'CCTV 18',
+                        label = 'Überwachungskamera 18',
                         object = 'prop_cctv_unit_05',
                         price = 2500
                     },
                     {
-                        label = 'CCTV 19',
+                        label = 'Überwachungskamera 19',
                         object = 'apa_mp_h_str_avunitm_03',
                         price = 3200
                     },
                     {
-                        label = 'CCTV 20',
+                        label = 'Überwachungskamera 20',
                         object = 'prop_dest_cctv_02',
                         price = 900
                     },
                     {
-                        label = 'CCTV 21',
+                        label = 'Überwachungskamera 21',
                         object = 'prop_dest_cctv_03',
                         price = 900
                     },
                     {
-                        label = 'CCTV 22',
+                        label = 'Überwachungskamera 22',
                         object = 'prop_dest_cctv_03b',
                         price = 900
                     }
@@ -8236,17 +8236,17 @@ Config.Catalog = {
                 ['colorlabel'] = 'Remote 01',
                 ['colors'] = {
                     {
-                        label = 'Remote 02',
+                        label = 'Fernbedienung 02',
                         object = 'prop_cs_remote_01',
                         price = 10
                     },
                     {
-                        label = 'Remote 03',
+                        label = 'Fernbedienung 03',
                         object = 'v_res_tre_remote',
                         price = 10
                     },
                     {
-                        label = 'Remote 04',
+                        label = 'Fernbedienung 04',
                         object = 'v_res_tt_tvremote',
                         price = 15
                     }
@@ -8261,37 +8261,37 @@ Config.Catalog = {
                 ['colorlabel'] = 'Monitors 01',
                 ['colors'] = {
                     {
-                        label = 'Monitors 02',
+                        label = 'Monitore 02',
                         object = 'prop_monitor_01d',
                         price = 150
                     },
                     {
-                        label = 'Monitors 03',
+                        label = 'Monitore 03',
                         object = 'prop_monitor_02',
                         price = 150
                     },
                     {
-                        label = 'Monitors 04',
+                        label = 'Monitore 04',
                         object = 'prop_monitor_03b',
                         price = 150
                     },
                     {
-                        label = 'Monitors 05',
+                        label = 'Monitore 05',
                         object = 'prop_trailer_monitor_01',
                         price = 350
                     },
                     {
-                        label = 'Monitors 06',
+                        label = 'Monitore 06',
                         object = 'sm_prop_smug_monitor_01',
                         price = 250
                     },
                     {
-                        label = 'Monitors 07',
+                        label = 'Monitore 07',
                         object = 'v_res_monitor',
                         price = 150
                     },
                     {
-                        label = 'Monitors 08',
+                        label = 'Monitore 08',
                         object = 'xm_prop_x17_screens_02a',
                         price = 1600
                     }
@@ -8550,7 +8550,7 @@ Config.Catalog = {
         }
     },
     ['doors'] = {
-        label = 'Doors',
+        label = 'Türen',
         img = Config.CatalogImagePath .. 'decorate/categories/rooms/garden/doors.svg',
         navigation = 5,
         dynamic = true,
@@ -8606,7 +8606,7 @@ Config.Catalog = {
 }
 
 Config.Catalog['wallart'] = {
-    label = 'Wall Art',
+    label = 'Wandkunst',
     img = Config.CatalogImagePath .. 'decorate/categories/rooms/bedroom/bedroom-picture-blue.svg',
     navigation = 3,
     dynamic = true,

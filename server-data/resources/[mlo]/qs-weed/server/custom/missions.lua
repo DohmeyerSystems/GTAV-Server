@@ -6,40 +6,40 @@ function CreateQuests(source)
 
     local quest1 = exports['qs-inventory']:createQuest(source, {
         name = 'plant_weed_home',
-        title = 'Green Beginnings',
-        description = 'Plant your first weed plant inside your house.',
+        title = 'Grüne Anfänge',
+        description = 'Pflanze deine erste Graspflanze in deinem Haus.',
         reward = 200,
         requiredLevel = 1
     })
 
     local quest2 = exports['qs-inventory']:createQuest(source, {
         name = 'feed_weed_home',
-        title = 'Plant Caretaker',
-        description = 'Give nutrition to a weed plant growing in your house.',
+        title = 'Pflanzenpfleger',
+        description = 'Gib einer Graspflanze in deinem Haus Nährstoffe.',
         reward = 150,
         requiredLevel = 1
     })
 
     local quest3 = exports['qs-inventory']:createQuest(source, {
         name = 'harvest_weed_home',
-        title = 'First Harvest',
-        description = 'Harvest your first batch of home-grown weed.',
+        title = 'Erste Ernte',
+        description = 'Ernte deine erste Ladung selbst angebautes Gras.',
         reward = 300,
         requiredLevel = 2
     })
 
     local quest4 = exports['qs-inventory']:createQuest(source, {
         name = 'remove_dead_plant',
-        title = 'Clean Grower',
-        description = 'Remove a dead weed plant from your house.',
+        title = 'Sauberer Züchter',
+        description = 'Entferne eine abgestorbene Graspflanze aus deinem Haus.',
         reward = 150,
         requiredLevel = 1
     })
 
     local quest5 = exports['qs-inventory']:createQuest(source, {
         name = 'move_weed_plant',
-        title = 'Rearranging Nature',
-        description = 'Move a weed plant to a new position inside your house.',
+        title = 'Natur umgestalten',
+        description = 'Versetze eine Graspflanze an eine neue Stelle in deinem Haus.',
         reward = 150,
         requiredLevel = 1
     })

@@ -20,14 +20,14 @@ Config.PetSelection  = {
 Config.Pets          = {
     { id = 'husky',      label = 'Husky',         model = 'a_c_husky',      species = 'dog',    price = 5000 },
     { id = 'retriever',  label = 'Retriever',     model = 'a_c_retriever',  species = 'dog',    price = 5000 },
-    { id = 'shepherd',   label = 'Shepherd',      model = 'a_c_shepherd',   species = 'dog',    price = 5000 },
-    { id = 'poodle',     label = 'Poodle',        model = 'a_c_poodle',     species = 'dog',    price = 4000 },
-    { id = 'pug',        label = 'Pug',           model = 'a_c_pug',        species = 'dog',    price = 4000 },
-    { id = 'westy',      label = 'West Highland', model = 'a_c_westy',      species = 'dog',    price = 4000 },
+    { id = 'shepherd',   label = 'Schäferhund',      model = 'a_c_shepherd',   species = 'dog',    price = 5000 },
+    { id = 'poodle',     label = 'Pudel',        model = 'a_c_poodle',     species = 'dog',    price = 4000 },
+    { id = 'pug',        label = 'Mops',           model = 'a_c_pug',        species = 'dog',    price = 4000 },
+    { id = 'westy',      label = 'West Highland Terrier', model = 'a_c_westy',      species = 'dog',    price = 4000 },
     { id = 'rottweiler', label = 'Rottweiler',    model = 'a_c_rottweiler', species = 'dog',    price = 5000 },
-    { id = 'cat',        label = 'Cat',           model = 'a_c_cat_01',     species = 'cat',    price = 3000 },
-    { id = 'rabbit',     label = 'Rabbit',        model = 'a_c_rabbit_01',  species = 'rabbit', price = 2500 },
-    { id = 'pig',        label = 'Pig',           model = 'a_c_pig',        species = 'pig',    price = 6000 },
+    { id = 'cat',        label = 'Katze',           model = 'a_c_cat_01',     species = 'cat',    price = 3000 },
+    { id = 'rabbit',     label = 'Kaninchen',        model = 'a_c_rabbit_01',  species = 'rabbit', price = 2500 },
+    { id = 'pig',        label = 'Schwein',           model = 'a_c_pig',        species = 'pig',    price = 6000 },
 }
 
 -- Pet Behaviour — after buying, the pet roams the property PolyZone, steering around walls.

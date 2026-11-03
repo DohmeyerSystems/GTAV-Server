@@ -6,32 +6,32 @@ Config.ObjectMap = {
 Config.Objects = {
     constructions = {
         {
-            label = 'Foundation',
+            label = 'Fundament',
             model = 'foundation',
             image = 'foundation'
         },
         {
-            label = 'Wall',
+            label = 'Wand',
             model = 'qs_shellscreator_wall_01',
             image = 'wall_model'
         },
         {
-            label = 'Half wall',
+            label = 'Halbe Wand',
             model = 'qs_shellscreator_helf_wall_01',
             image = 'half_wall_model'
         },
         {
-            label = 'Quarter Wall',
+            label = 'Viertelwand',
             model = 'qs_shellscreator_quater_wall_01',
             image = 'quarter_wall_model'
         },
         {
-            label = 'Doorway',
+            label = 'Türöffnung',
             model = 'qs_shellscreator_doorway_01',
             image = 'doorway_model'
         },
         {
-            label = 'Window Wall',
+            label = 'Fensterwand',
             model = 'qs_shellscreator_wall_with_hole_01',
             image = 'window_wall_model'
         },
@@ -44,309 +44,309 @@ Config.Objects = {
 
 Config.Objects.roofs = {
     {
-        label = 'Roof 01',
+        label = 'Dach 01',
         model = 'qs_shellscreator_floor_01'
     },
     {
-        label = 'Roof 02',
+        label = 'Dach 02',
         model = 'qs_shellscreator_floor_02'
     },
     {
-        label = 'Roof 03',
+        label = 'Dach 03',
         model = 'qs_shellscreator_floor_03'
     },
     {
-        label = 'Roof 04',
+        label = 'Dach 04',
         model = 'qs_shellscreator_floor_04'
     },
     {
-        label = 'Roof 05',
+        label = 'Dach 05',
         model = 'qs_shellscreator_floor_05'
     },
     {
-        label = 'Roof 06',
+        label = 'Dach 06',
         model = 'qs_shellscreator_floor_06'
     },
     {
-        label = 'Roof 07',
+        label = 'Dach 07',
         model = 'qs_shellscreator_floor_07'
     },
     {
-        label = 'Roof 08',
+        label = 'Dach 08',
         model = 'qs_shellscreator_floor_08'
     },
     {
-        label = 'Roof 09',
+        label = 'Dach 09',
         model = 'qs_shellscreator_floor_09'
     },
     {
-        label = 'Roof 10',
+        label = 'Dach 10',
         model = 'qs_shellscreator_floor_10'
     },
     {
-        label = 'Roof 11',
+        label = 'Dach 11',
         model = 'qs_shellscreator_floor_11'
     },
     {
-        label = 'Roof 12',
+        label = 'Dach 12',
         model = 'qs_shellscreator_floor_12'
     },
     {
-        label = 'Roof 13',
+        label = 'Dach 13',
         model = 'qs_shellscreator_floor_13'
     },
     {
-        label = 'Roof 14',
+        label = 'Dach 14',
         model = 'qs_shellscreator_floor_14'
     },
     {
-        label = 'Roof 15',
+        label = 'Dach 15',
         model = 'qs_shellscreator_floor_15'
     },
     {
-        label = 'Roof 16',
+        label = 'Dach 16',
         model = 'qs_shellscreator_floor_16'
     },
     {
-        label = 'Roof 17',
+        label = 'Dach 17',
         model = 'qs_shellscreator_floor_17'
     },
     {
-        label = 'Roof 18',
+        label = 'Dach 18',
         model = 'qs_shellscreator_floor_18'
     },
     {
-        label = 'Roof 19',
+        label = 'Dach 19',
         model = 'qs_shellscreator_floor_19'
     },
     {
-        label = 'Roof 20',
+        label = 'Dach 20',
         model = 'qs_shellscreator_floor_20'
     },
     {
-        label = 'Roof 21',
+        label = 'Dach 21',
         model = 'qs_shellscreator_floor_21'
     },
     {
-        label = 'Roof 22',
+        label = 'Dach 22',
         model = 'qs_shellscreator_floor_22'
     }
 }
 
 Config.Objects.stairs = {
     {
-        label = 'Stairs 01',
+        label = 'Treppe 01',
         model = 'qs_shellscreator_stairs_01'
     },
     {
-        label = 'Stairs 02',
+        label = 'Treppe 02',
         model = 'qs_shellscreator_stairs_02'
     },
     {
-        label = 'Stairs 03',
+        label = 'Treppe 03',
         model = 'qs_shellscreator_stairs_03'
     }
 }
 
 Config.Objects.floors = {
     {
-        label = 'Floor 01',
+        label = 'Boden 01',
         model = 'qs_shellscreator_floor_01'
     },
     {
-        label = 'Floor 02',
+        label = 'Boden 02',
         model = 'qs_shellscreator_floor_02'
     },
     {
-        label = 'Floor 03',
+        label = 'Boden 03',
         model = 'qs_shellscreator_floor_03'
     },
     {
-        label = 'Floor 04',
+        label = 'Boden 04',
         model = 'qs_shellscreator_floor_04'
     },
     {
-        label = 'Floor 05',
+        label = 'Boden 05',
         model = 'qs_shellscreator_floor_05'
     },
     {
-        label = 'Floor 06',
+        label = 'Boden 06',
         model = 'qs_shellscreator_floor_06'
     },
     {
-        label = 'Floor 07',
+        label = 'Boden 07',
         model = 'qs_shellscreator_floor_07'
     },
     {
-        label = 'Floor 08',
+        label = 'Boden 08',
         model = 'qs_shellscreator_floor_08'
     },
     {
-        label = 'Floor 09',
+        label = 'Boden 09',
         model = 'qs_shellscreator_floor_09'
     },
     {
-        label = 'Floor 10',
+        label = 'Boden 10',
         model = 'qs_shellscreator_floor_10'
     },
     {
-        label = 'Floor 11',
+        label = 'Boden 11',
         model = 'qs_shellscreator_floor_11'
     },
     {
-        label = 'Floor 12',
+        label = 'Boden 12',
         model = 'qs_shellscreator_floor_12'
     },
     {
-        label = 'Floor 13',
+        label = 'Boden 13',
         model = 'qs_shellscreator_floor_13'
     },
     {
-        label = 'Floor 14',
+        label = 'Boden 14',
         model = 'qs_shellscreator_floor_14'
     },
     {
-        label = 'Floor 15',
+        label = 'Boden 15',
         model = 'qs_shellscreator_floor_15'
     },
     {
-        label = 'Floor 16',
+        label = 'Boden 16',
         model = 'qs_shellscreator_floor_16'
     },
     {
-        label = 'Floor 17',
+        label = 'Boden 17',
         model = 'qs_shellscreator_floor_17'
     },
     {
-        label = 'Floor 18',
+        label = 'Boden 18',
         model = 'qs_shellscreator_floor_18'
     },
     {
-        label = 'Floor 19',
+        label = 'Boden 19',
         model = 'qs_shellscreator_floor_19'
     },
     {
-        label = 'Floor 20',
+        label = 'Boden 20',
         model = 'qs_shellscreator_floor_20'
     },
     {
-        label = 'Floor 21',
+        label = 'Boden 21',
         model = 'qs_shellscreator_floor_21'
     },
     {
-        label = 'Floor 22',
+        label = 'Boden 22',
         model = 'qs_shellscreator_floor_22'
     },
     {
-        label = 'Floor None',
+        label = 'Kein Boden',
         model = 'floor_none'
     }
 }
 
 Config.Objects.walls = {
     {
-        label = 'Wall 01',
+        label = 'Wand 01',
         model = '01'
     },
     {
-        label = 'Wall 02',
+        label = 'Wand 02',
         model = '02'
     },
     {
-        label = 'Wall 03',
+        label = 'Wand 03',
         model = '03'
     },
     {
-        label = 'Wall 04',
+        label = 'Wand 04',
         model = '04'
     },
     {
-        label = 'Wall 05',
+        label = 'Wand 05',
         model = '05'
     },
     {
-        label = 'Wall 06',
+        label = 'Wand 06',
         model = '06'
     },
     {
-        label = 'Wall 07',
+        label = 'Wand 07',
         model = '07'
     },
     {
-        label = 'Wall 08',
+        label = 'Wand 08',
         model = '08'
     },
     {
-        label = 'Wall 09',
+        label = 'Wand 09',
         model = '09'
     },
     {
-        label = 'Wall 10',
+        label = 'Wand 10',
         model = '10'
     },
     {
-        label = 'Wall 11',
+        label = 'Wand 11',
         model = '11'
     },
     {
-        label = 'Wall 12',
+        label = 'Wand 12',
         model = '12'
     },
     {
-        label = 'Wall 13',
+        label = 'Wand 13',
         model = '13'
     },
     {
-        label = 'Wall 14',
+        label = 'Wand 14',
         model = '14'
     },
     {
-        label = 'Wall 15',
+        label = 'Wand 15',
         model = '15'
     },
     {
-        label = 'Wall 16',
+        label = 'Wand 16',
         model = '16'
     },
     {
-        label = 'Wall None',
+        label = 'Keine Wand',
         model = 'wall_none'
     }
 }
 
 Config.Objects.doors = {
     {
-        label = 'Door 01',
+        label = 'Tür 01',
         model = 'v_ilev_ra_door2',
         offset = vec3(0.0, 0.63, 0.0)
     },
     {
-        label = 'Door 02',
+        label = 'Tür 02',
         model = 'v_ilev_housedoor1',
         offset = vec3(0.0, -0.67, 0.0)
     },
     {
-        label = 'Door 03',
+        label = 'Tür 03',
         model = 'v_ilev_janitor_frontdoor',
         offset = vec3(0.0, 0.63, 0.0)
     },
     {
-        label = 'Door 04',
+        label = 'Tür 04',
         model = 'v_ilev_gtdoor02',
         offset = vec3(0.0, 0.63, 0.0)
     },
     {
-        label = 'Door 05',
+        label = 'Tür 05',
         model = 'v_ilev_ph_gendoor002',
         offset = vec3(0.0, -0.67, 0.0)
     },
     {
-        label = 'Door 06',
+        label = 'Tür 06',
         model = 'xm_prop_facility_door_01',
         offset = vec3(0.0, 0.63, 0.0)
     },
     {
-        label = 'Door 07',
+        label = 'Tür 07',
         model = 'ba_prop_door_club_edgy_generic',
         offset = vec3(0.0, 0.63, 0.0)
     },
@@ -354,15 +354,15 @@ Config.Objects.doors = {
 
 Config.Objects.windows = {
     {
-        label = 'Window 01',
+        label = 'Fenster 01',
         model = 'qs_shellscreator_window_01'
     },
     {
-        label = 'Window 02',
+        label = 'Fenster 02',
         model = 'qs_shellscreator_window_02'
     },
     {
-        label = 'Window 03',
+        label = 'Fenster 03',
         model = 'qs_shellscreator_window_03'
     }
 }
@@ -370,127 +370,127 @@ Config.Objects.windows = {
 Config.Objects.furniture = {
     -- Bathroom
     {
-        label = 'Washing machine',
+        label = 'Waschmaschine',
         model = 'prop_washer_02',
         category = 'bathroom'
     },
     {
-        label = 'Toilet',
+        label = 'Toilette',
         model = 'qa_toilet_01',
         category = 'bathroom',
         offset = vec3(0.0, 0.0, 0.5)
     },
     {
-        label = 'Toilet 2',
+        label = 'Toilette 2',
         model = 'qa_toilet_02',
         category = 'bathroom',
         offset = vec3(0.0, 0.0, 0.5)
     },
     {
-        label = 'Sink',
+        label = 'Spüle',
         model = 'prop_sink_06',
         category = 'bathroom'
     },
     {
-        label = 'Bath Tub',
+        label = 'Badewanne',
         model = 'qs_bathtub_prop_01',
         category = 'bathroom'
     },
     {
-        label = 'Carpet 1',
+        label = 'Teppich 1',
         model = 'qs_carpet_01',
         category = 'bathroom'
     },
     {
-        label = 'Carpet 2',
+        label = 'Teppich 2',
         model = 'qs_carpet_02',
         category = 'bathroom'
     },
     {
-        label = 'Carpet 3',
+        label = 'Teppich 3',
         model = 'qs_carpet_03',
         category = 'bathroom'
     },
     {
-        label = 'Carpet 4',
+        label = 'Teppich 4',
         model = 'qs_carpet_04',
         category = 'bathroom'
     },
     {
-        label = 'Carpet 5',
+        label = 'Teppich 5',
         model = 'qs_carpet_05',
         category = 'bathroom'
     },
     {
-        label = 'Table 1',
+        label = 'Tisch 1',
         model = 'qs_table_01',
         category = 'bathroom'
     },
     {
-        label = 'Table 2',
+        label = 'Tisch 2',
         model = 'qs_table_02',
         category = 'bathroom'
     },
     {
-        label = 'Table 3',
+        label = 'Tisch 3',
         model = 'qs_table_03',
         category = 'bathroom'
     },
     {
-        label = 'Towel Rack 1',
+        label = 'Handtuchhalter 1',
         model = 'qs_towel_rack_01',
         category = 'bathroom'
     },
     {
-        label = 'Towel Rack 2',
+        label = 'Handtuchhalter 2',
         model = 'qs_towel_rack_02',
         category = 'bathroom'
     },
     {
-        label = 'Towel Rack 3',
+        label = 'Handtuchhalter 3',
         model = 'qs_towel_rack_03',
         category = 'bathroom'
     },
     {
-        label = 'Dryer',
+        label = 'Trockner',
         model = 'v_ret_fh_dryer',
         category = 'bathroom'
     },
 
     -- Kitchen
     {
-        label = 'Kitchen Cooker',
+        label = 'Küchenherd',
         model = 'qs_kitchen_cooker',
         category = 'kitchen',
         -- fixedPosition = true
     },
     {
-        label = 'Kitchen Corner',
+        label = 'Küchenecke',
         model = 'qs_kitchen_corner',
         category = 'kitchen',
         -- fixedPosition = true,
         -- offset = vec3(0.2, 0.0, 0.0)
     },
     {
-        label = 'Kitchen Fridge',
+        label = 'Küchenkühlschrank',
         model = 'qs_kitchen_fridge',
         category = 'kitchen',
         -- fixedPosition = true
     },
     {
-        label = 'Kitchen Sink',
+        label = 'Küchenspüle',
         model = 'qs_kitchen_sink',
         category = 'kitchen',
         -- fixedPosition = true
     },
     {
-        label = 'Kitchen Bar Counter',
+        label = 'Küchen-Bartresen',
         model = 'qs_bar_counter',
         category = 'kitchen',
         -- fixedPosition = true
     },
     {
-        label = 'Kitchen Bar Counter Corner',
+        label = 'Küchen-Bartresen Ecke',
         model = 'qs_bar_counter_corner',
         category = 'kitchen',
         -- fixedPosition = true,
@@ -499,7 +499,7 @@ Config.Objects.furniture = {
 
     -- Lights
     {
-        label = 'Light 01',
+        label = 'Licht 01',
         model = 'h4_prop_x17_sub_lampa_small_blue',
         category = 'lights',
         offset = vec3(0.0, 0.0, 2.89),
@@ -509,7 +509,7 @@ Config.Objects.furniture = {
         },
     },
     {
-        label = 'Light 02',
+        label = 'Licht 02',
         model = 'qs_custom_light_01',
         category = 'lights',
         offset = vec3(0.0, 0.0, 2.89),
@@ -519,7 +519,7 @@ Config.Objects.furniture = {
         },
     },
     {
-        label = 'Light 03',
+        label = 'Licht 03',
         model = 'qs_custom_light_02',
         category = 'lights',
         offset = vec3(0.0, 0.0, 1.85),
@@ -529,7 +529,7 @@ Config.Objects.furniture = {
         },
     },
     {
-        label = 'Light 04',
+        label = 'Licht 04',
         model = 'qs_custom_light_03',
         category = 'lights',
         offset = vec3(0.0, 0.0, 2.89),
@@ -539,7 +539,7 @@ Config.Objects.furniture = {
         },
     },
     {
-        label = 'Light 05',
+        label = 'Licht 05',
         model = 'qs_custom_light_04',
         category = 'lights',
         offset = vec3(0.0, 0.0, 2.89),

@@ -25,11 +25,11 @@ Config.EnableQuests                    = true
 Config.MoneyTypes                      = {
     {
         name = 'money',
-        label = 'Cash Money',
+        label = 'Bargeld',
     },
     {
         name = 'bank',
-        label = 'Bank Transfer',
+        label = 'Überweisung',
     },
 }
 
@@ -163,68 +163,68 @@ Config.TargetWidth                     = 5.0
 Config.Upgrades                        = {
     {
         name = 'alarm',
-        title = 'Security Alarm',
-        description = 'Advanced security system that alerts authorities when your property is breached. Provides 24/7 monitoring and instant notifications.',
+        title = 'Alarmanlage',
+        description = 'Fortschrittliches Sicherheitssystem, das die Behörden alarmiert, wenn in deine Immobilie eingebrochen wird. Bietet Überwachung rund um die Uhr und sofortige Benachrichtigungen.',
         price = 10000
     },
     {
         name = 'camera',
-        title = 'Security Cameras',
-        description = 'High-definition surveillance system with night vision and motion detection. Monitor your property from anywhere with remote access.',
+        title = 'Überwachungskameras',
+        description = 'HD-Überwachungssystem mit Nachtsicht und Bewegungserkennung. Überwache deine Immobilie per Fernzugriff von überall.',
         price = 35000
     },
     {
         name = 'sensor',
-        title = 'Motion Sensor',
-        description = 'Smart motion detection system that can distinguish between humans and animals. Integrates with your security network.',
+        title = 'Bewegungsmelder',
+        description = 'Intelligente Bewegungserkennung, die zwischen Menschen und Tieren unterscheidet. Lässt sich in dein Sicherheitsnetz integrieren.',
         price = 45000
     },
     {
         name = 'vault',
-        title = 'Vault Lock',
-        description = 'Military-grade security vault with biometric access and time-delay mechanisms. Maximum protection for your valuables.',
+        title = 'Tresorschloss',
+        description = 'Tresor in Militärqualität mit biometrischem Zugang und Zeitverzögerung. Maximaler Schutz für deine Wertsachen.',
         price = 50000
     },
     {
         name = 'furniture',
-        title = 'Furniture Upgrade',
-        description = 'Expand your property\'s furniture capacity from 100 to 150 items. Perfect for larger homes and extensive decoration.',
+        title = 'Möbel-Upgrade',
+        description = 'Erweitere die Möbelkapazität deiner Immobilie von 100 auf 150 Gegenstände. Perfekt für größere Häuser und umfangreiche Dekoration.',
         price = 60000
     },
     {
         name = 'doorbell',
-        title = 'Custom Doorbell',
-        description = 'Unlock the ability to customize your doorbell sound. Choose from a variety of unique doorbell sounds to personalize your home.',
+        title = 'Eigene Türklingel',
+        description = 'Schalte die Anpassung deines Türklingeltons frei. Wähle aus verschiedenen einzigartigen Klingeltönen und gib deinem Zuhause eine persönliche Note.',
         price = 15000
     },
     {
         name = 'assistant',
-        title = 'Aura Assistant',
-        description = 'Unlock Aura voice assistant controls for this property, including voice shortcuts for lights, deliveries, and quick actions.',
+        title = 'Aura-Assistent',
+        description = 'Schalte die Sprachsteuerung des Aura-Assistenten für diese Immobilie frei, inklusive Sprachbefehlen für Licht, Lieferungen und Schnellaktionen.',
         price = 30000
     },
     {
         name = 'wallart',
-        title = 'Wall Art Upgrade',
-        description = 'Unlock custom wall art placement and live URL texture updates for your property.',
+        title = 'Wandkunst-Upgrade',
+        description = 'Schalte das Platzieren eigener Wandkunst und Live-Texturen per URL für deine Immobilie frei.',
         price = 25000
     },
     {
         name = 'rug',
-        title = 'Custom Rug Upgrade',
-        description = 'Unlock custom rug placement and live URL texture updates for your property.',
+        title = 'Teppich-Upgrade',
+        description = 'Schalte das Platzieren eigener Teppiche und Live-Texturen per URL für deine Immobilie frei.',
         price = 20000
     },
     {
         name = 'bedhealing',
-        title = 'Restful Beds',
-        description = 'Turns your beds into a place to recover: lie down to slowly heal your health back up.',
+        title = 'Erholsame Betten',
+        description = 'Macht deine Betten zum Ort der Erholung: Leg dich hin, um deine Gesundheit langsam wiederherzustellen.',
         price = 25000
     },
     {
         name = 'pet',
-        title = 'Companion Animal',
-        description = 'Lets you have your own companion animal at home (place its bed wherever you like).',
+        title = 'Begleittier',
+        description = 'Ermöglicht dir ein eigenes Begleittier zu Hause (platziere sein Körbchen, wo du möchtest).',
         price = 30000
     },
 }
@@ -641,13 +641,13 @@ Config.HouseMusicTracks                = {
 }
 
 Config.DoorBellSounds                  = {
-    { label = 'Doorbell',   value = 'doorbell' },
-    { label = 'Doorbell 2', value = 'doorbell2' },
-    { label = 'Doorbell 3', value = 'doorbell3' },
-    { label = 'Doorbell 4', value = 'doorbell4' },
-    { label = 'Doorbell 5', value = 'doorbell5' },
-    { label = 'Doorbell 6', value = 'doorbell6' },
-    { label = 'Doorbell 7', value = 'doorbell7' }
+    { label = 'Türklingel',   value = 'doorbell' },
+    { label = 'Türklingel 2', value = 'doorbell2' },
+    { label = 'Türklingel 3', value = 'doorbell3' },
+    { label = 'Türklingel 4', value = 'doorbell4' },
+    { label = 'Türklingel 5', value = 'doorbell5' },
+    { label = 'Türklingel 6', value = 'doorbell6' },
+    { label = 'Türklingel 7', value = 'doorbell7' }
 }
 
 -- Decoration & Stash
@@ -855,7 +855,7 @@ Config.PedStreaming                    = {
 Config.Deliveries                      = {
     {
         title = 'Urban Sandwich',
-        description = 'Freshly made sandwiches, simple, fast and always tasty',
+        description = 'Frisch zubereitete Sandwiches, einfach, schnell und immer lecker',
         price = 80,
         items = {
             'sandwich'
@@ -867,7 +867,7 @@ Config.Deliveries                      = {
 
     {
         title = 'Burger Shot',
-        description = 'Classic burgers, fries and fast food',
+        description = 'Klassische Burger, Pommes und Fast Food',
         price = 120,
         items = {
             'burger',
@@ -877,8 +877,8 @@ Config.Deliveries                      = {
     },
 
     {
-        title = 'Pet Store',
-        description = 'Food, water and essential supplies for your pets',
+        title = 'Tierhandlung',
+        description = 'Futter, Wasser und das Wichtigste für deine Haustiere',
         price = 120,
         items = {
             'pet_food',
@@ -889,7 +889,7 @@ Config.Deliveries                      = {
 
     {
         title = 'Pizza This',
-        description = 'Hot pizza delivered straight to your door',
+        description = 'Heiße Pizza direkt an deine Tür geliefert',
         price = 150,
         items = {
             'pizza_slice'
@@ -899,7 +899,7 @@ Config.Deliveries                      = {
 
     {
         title = 'Bean Machine',
-        description = 'Fresh coffee and sweet pastries',
+        description = 'Frischer Kaffee und süßes Gebäck',
         price = 90,
         items = {
             'coffee',
@@ -910,7 +910,7 @@ Config.Deliveries                      = {
 
     {
         title = 'Cluckin Bell',
-        description = 'Fast chicken meals for hungry citizens',
+        description = 'Schnelle Hähnchengerichte für hungrige Bürger',
         price = 110,
         items = {
             'chickenwrap'
@@ -920,7 +920,7 @@ Config.Deliveries                      = {
 
     {
         title = 'Up-n-Atom',
-        description = 'Atomic burgers with explosive flavor',
+        description = 'Atomare Burger mit explosivem Geschmack',
         price = 140,
         items = {
             'burger',
@@ -931,7 +931,7 @@ Config.Deliveries                      = {
 
     {
         title = 'Taco Bomb',
-        description = 'Mexican food with extra spice',
+        description = 'Mexikanisches Essen mit extra Schärfe',
         price = 130,
         items = {
             'taco'
@@ -941,7 +941,7 @@ Config.Deliveries                      = {
 
     {
         title = 'Healthy Life',
-        description = 'Healthy meals and fresh salads',
+        description = 'Gesunde Gerichte und frische Salate',
         price = 160,
         items = {
             'salad',
@@ -954,7 +954,7 @@ Config.Deliveries                      = {
 Config.Dancers                         = {
     {
         title = 'Valentina Rouge',
-        description = 'A luxury escort known for elegance, charm, and an exclusive high-end private show.',
+        description = 'Eine Luxus-Escort, bekannt für Eleganz, Charme und eine exklusive private Show der Extraklasse.',
         price = 1350,
         pedModel = 'csb_stripper_01',
         anim = {
@@ -967,7 +967,7 @@ Config.Dancers                         = {
     },
     {
         title = 'Velvet Rose',
-        description = 'An experienced private dancer who knows exactly how to set the mood.',
+        description = 'Eine erfahrene Privattänzerin, die genau weiß, wie man Stimmung macht.',
         price = 700,
         pedModel = 's_f_y_stripper_01',
         anim = {
@@ -981,7 +981,7 @@ Config.Dancers                         = {
     },
     {
         title = 'Raul',
-        description = 'A mysterious dancer with surprising moves and a long, unforgettable show.',
+        description = 'Ein geheimnisvoller Tänzer mit überraschenden Moves und einer langen, unvergesslichen Show.',
         price = 850,
         pedModel = 'a_m_m_tranvest_01',
         anim = {
@@ -994,7 +994,7 @@ Config.Dancers                         = {
     },
     {
         title = 'Scarlet Desire',
-        description = 'A premium dancer offering an exclusive and unforgettable private show.',
+        description = 'Eine Premium-Tänzerin mit einer exklusiven und unvergesslichen Privatshow.',
         price = 1500,
         pedModel = 's_f_y_stripper_02',
         anim = {
@@ -1007,7 +1007,7 @@ Config.Dancers                         = {
     },
     {
         title = 'Candy Blaze',
-        description = 'A bold and seductive performer known for her fiery attitude and unforgettable private shows.',
+        description = 'Eine kühne, verführerische Performerin, bekannt für ihre feurige Art und unvergessliche Privatshows.',
         price = 900,
         pedModel = 'csb_stripper_02',
         anim = {
@@ -1020,7 +1020,7 @@ Config.Dancers                         = {
     },
     {
         title = 'Turbo Tammy',
-        description = 'Fast, cheap, and surprisingly energetic. Turbo Tammy brings chaotic dance moves.',
+        description = 'Schnell, günstig und überraschend energiegeladen. Turbo Tammy bringt chaotische Tanzmoves mit.',
         price = 350,
         pedModel = 'a_f_m_fatcult_01',
         anim = {
@@ -1033,7 +1033,7 @@ Config.Dancers                         = {
     },
     {
         title = 'Señorita Ricardo',
-        description = 'A confident dance legend with bold moves and unforgettable attitude.',
+        description = 'Eine selbstbewusste Tanzlegende mit gewagten Moves und unvergesslicher Ausstrahlung.',
         price = 920,
         pedModel = 'a_f_m_bodybuild_01',
         anim = {
@@ -1046,7 +1046,7 @@ Config.Dancers                         = {
     },
     {
         title = 'Dr. Lola Sin',
-        description = 'A seductive doctor dancer with a taste for exotic fantasies.',
+        description = 'Eine verführerische Doktor-Tänzerin mit einer Vorliebe für exotische Fantasien.',
         price = 950,
         pedModel = 'mp_f_cocaine_01',
         anim = {
@@ -1062,7 +1062,7 @@ Config.Dancers                         = {
 Config.CookingRecipes                  = {
     {
         title = 'Toast',
-        description = 'Simple toasted bread. Fast and easy to prepare.',
+        description = 'Einfaches geröstetes Brot. Schnell und leicht zubereitet.',
         ingredients = {
             ['bread'] = 1,
         },
@@ -1073,7 +1073,7 @@ Config.CookingRecipes                  = {
     },
     {
         title = 'Sandwich',
-        description = 'A classic homemade sandwich, prepared in seconds.',
+        description = 'Ein klassisches hausgemachtes Sandwich, in Sekunden zubereitet.',
         ingredients = {
             ['bread'] = 2,
             ['cheese'] = 1,
@@ -1084,8 +1084,8 @@ Config.CookingRecipes                  = {
         time = 26000
     },
     {
-        title = 'Hot Dog',
-        description = 'Quick grilled sausage in a soft bun.',
+        title = 'Hotdog',
+        description = 'Schnell gegrillte Wurst in einem weichen Brötchen.',
         ingredients = {
             ['bread'] = 1,
             ['sausage'] = 1,
@@ -1096,8 +1096,8 @@ Config.CookingRecipes                  = {
         time = 26000
     },
     {
-        title = 'Cheese Burger',
-        description = 'Juicy burger with melted cheese, cooked fast at home.',
+        title = 'Cheeseburger',
+        description = 'Saftiger Burger mit geschmolzenem Käse, schnell zu Hause zubereitet.',
         ingredients = {
             ['bread'] = 1,
             ['meat'] = 1,
@@ -1110,7 +1110,7 @@ Config.CookingRecipes                  = {
     },
     {
         title = 'Pasta',
-        description = 'Simple pasta dish with a basic tomato sauce.',
+        description = 'Einfaches Nudelgericht mit schlichter Tomatensoße.',
         ingredients = {
             ['pasta'] = 1,
             ['tomato'] = 2,
@@ -1122,7 +1122,7 @@ Config.CookingRecipes                  = {
     },
     {
         title = 'Pizza',
-        description = 'Fresh homemade pizza, straight from the oven.',
+        description = 'Frische hausgemachte Pizza, direkt aus dem Ofen.',
         ingredients = {
             ['dough'] = 1,
             ['cheese'] = 2,
@@ -1134,8 +1134,8 @@ Config.CookingRecipes                  = {
         time = 29000
     },
     {
-        title = 'Grilled Steak',
-        description = 'Perfectly grilled steak, ready in minutes.',
+        title = 'Gegrilltes Steak',
+        description = 'Perfekt gegrilltes Steak, in wenigen Minuten fertig.',
         ingredients = {
             ['meat'] = 2,
         },
@@ -1146,8 +1146,8 @@ Config.CookingRecipes                  = {
     },
 
     {
-        title = 'Chicken Meal',
-        description = 'Quick roasted chicken meal, filling and tasty.',
+        title = 'Hähnchengericht',
+        description = 'Schnelles Brathähnchen-Gericht, sättigend und lecker.',
         ingredients = {
             ['chicken'] = 1,
             ['spices'] = 1,
@@ -1159,8 +1159,8 @@ Config.CookingRecipes                  = {
     },
 
     {
-        title = 'Luxury Dinner',
-        description = 'High-end homemade dinner prepared surprisingly fast.',
+        title = 'Luxus-Dinner',
+        description = 'Hochwertiges hausgemachtes Abendessen, überraschend schnell zubereitet.',
         ingredients = {
             ['meat'] = 2,
             ['wine'] = 1,
@@ -1172,8 +1172,8 @@ Config.CookingRecipes                  = {
         time = 10000
     },
     {
-        title = 'Salad',
-        description = 'Fresh and healthy homemade salad. Light but refreshing.',
+        title = 'Salat',
+        description = 'Frischer und gesunder hausgemachter Salat. Leicht und erfrischend.',
         ingredients = {
             ['lettuce'] = 1,
             ['tomato'] = 1,
@@ -1185,8 +1185,8 @@ Config.CookingRecipes                  = {
     },
 
     {
-        title = 'Omelette',
-        description = 'Simple egg omelette cooked in minutes. Perfect for breakfast.',
+        title = 'Omelett',
+        description = 'Einfaches Omelett, in wenigen Minuten gebraten. Perfekt zum Frühstück.',
         ingredients = {
             ['egg'] = 2,
             ['cheese'] = 1,
@@ -1199,7 +1199,7 @@ Config.CookingRecipes                  = {
 
     {
         title = 'Fish & Chips',
-        description = 'Crispy fried fish with golden fries. A classic comfort meal.',
+        description = 'Knuspriger frittierter Fisch mit goldenen Pommes. Ein klassisches Wohlfühlessen.',
         ingredients = {
             ['fish'] = 1,
             ['potato'] = 2,
@@ -1315,13 +1315,13 @@ Config.IplData                     = {
         defaultTheme = 'seductive',
         themes       = {
             { label = 'Modern',     value = 'modern',     price = 500, image = Config.ImagePath .. 'management/themes/apartment/modern.png' },
-            { label = 'Moody',      value = 'moody',      price = 500, image = Config.ImagePath .. 'management/themes/apartment/moody.png' },
-            { label = 'Vibrant',    value = 'vibrant',    price = 500, image = Config.ImagePath .. 'management/themes/apartment/vibrant.png' },
-            { label = 'Monochrome', value = 'monochrome', price = 500, image = Config.ImagePath .. 'management/themes/apartment/monochrome.png' },
-            { label = 'Seductive',  value = 'seductive',  price = 500, image = Config.ImagePath .. 'management/themes/apartment/seductive.png' },
-            { label = 'Regal',      value = 'regal',      price = 500, image = Config.ImagePath .. 'management/themes/apartment/regal.png' },
+            { label = 'Düster',      value = 'moody',      price = 500, image = Config.ImagePath .. 'management/themes/apartment/moody.png' },
+            { label = 'Lebendig',    value = 'vibrant',    price = 500, image = Config.ImagePath .. 'management/themes/apartment/vibrant.png' },
+            { label = 'Monochrom', value = 'monochrome', price = 500, image = Config.ImagePath .. 'management/themes/apartment/monochrome.png' },
+            { label = 'Verführerisch',  value = 'seductive',  price = 500, image = Config.ImagePath .. 'management/themes/apartment/seductive.png' },
+            { label = 'Königlich',      value = 'regal',      price = 500, image = Config.ImagePath .. 'management/themes/apartment/regal.png' },
             { label = 'Aqua',       value = 'aqua',       price = 500, image = Config.ImagePath .. 'management/themes/apartment/aqua.png' },
-            -- { label = 'Sharp',   value = 'sharp',      price = 500, image = './assets/img/management/themes/apartment/sharp.png' }
+            -- { label = 'Scharf',   value = 'sharp',      price = 500, image = './assets/img/management/themes/apartment/sharp.png' }
         },
         exitCoords   = vec3(-787.44, 315.81, 217.64),
         iplCoords    = vec3(-787.78050000, 334.92320000, 215.83840000),
@@ -1353,14 +1353,14 @@ Config.IplData                     = {
         defaultTheme = 'warm',
         themes       = {
             { label = 'Warm',         value = 'warm',         price = 500, image = Config.ImagePath .. 'management/themes/office/warm.png' },
-            { label = 'Classical',    value = 'classical',    price = 500, image = Config.ImagePath .. 'management/themes/office/classical.png' },
+            { label = 'Klassisch',    value = 'classical',    price = 500, image = Config.ImagePath .. 'management/themes/office/classical.png' },
             { label = 'Vintage',      value = 'vintage',      price = 500, image = Config.ImagePath .. 'management/themes/office/vintage.png' },
-            { label = 'Contrast',     value = 'contrast',     price = 500, image = Config.ImagePath .. 'management/themes/office/contrast.png' },
-            { label = 'Rich',         value = 'rich',         price = 500, image = Config.ImagePath .. 'management/themes/office/rich.png' },
-            { label = 'Cool',         value = 'cool',         price = 500, image = Config.ImagePath .. 'management/themes/office/cool.png' },
-            { label = 'Ice',          value = 'ice',          price = 500, image = Config.ImagePath .. 'management/themes/office/ice.png' },
-            { label = 'Conservative', value = 'conservative', price = 500, image = Config.ImagePath .. 'management/themes/office/conservative.png' },
-            { label = 'Polished',     value = 'polished',     price = 500, image = Config.ImagePath .. 'management/themes/office/polished.png' }
+            { label = 'Kontrast',     value = 'contrast',     price = 500, image = Config.ImagePath .. 'management/themes/office/contrast.png' },
+            { label = 'Satt',         value = 'rich',         price = 500, image = Config.ImagePath .. 'management/themes/office/rich.png' },
+            { label = 'Kühl',         value = 'cool',         price = 500, image = Config.ImagePath .. 'management/themes/office/cool.png' },
+            { label = 'Eis',          value = 'ice',          price = 500, image = Config.ImagePath .. 'management/themes/office/ice.png' },
+            { label = 'Konservativ', value = 'conservative', price = 500, image = Config.ImagePath .. 'management/themes/office/conservative.png' },
+            { label = 'Elegant',     value = 'polished',     price = 500, image = Config.ImagePath .. 'management/themes/office/polished.png' }
         },
         exitCoords   = vec3(-141.1987, -620.913, 168.8205),
         iplCoords    = vec3(-141.1987, -620.913, 168.8205),
@@ -1601,47 +1601,47 @@ Config.Constructions               = { -- per-model presets
 
 -- Shell / IPL / MLO Editor Controls (keybinds for interior edit & placement)
 ActionControls                     = {
-    leftClick              = { label = 'Left Click', codes = { 24 } },
-    forward                = { label = 'Forward +/-', codes = { 33, 32 } },
-    right                  = { label = 'Right +/-', codes = { 35, 34 } },
-    up                     = { label = 'Up +/-', codes = { 52, 51 } },
-    add_point              = { label = 'Add Point', codes = { 24 } },
-    undo_point             = { label = 'Undo Last', codes = { 25 } },
-    rotate_z               = { label = 'RotateZ +/-', codes = { 20, 73 } },
-    rotate_z_scroll        = { label = 'RotateZ +/-', codes = { 17, 16 } },
-    offset_z               = { label = 'Offset Z +/-', codes = { 44, 46 } },
-    boundary_height        = { label = 'Z Boundary +/-', codes = { 20, 73 } },
-    done                   = { label = 'Done', codes = { 191 } },
-    cancel                 = { label = 'Cancel', codes = { 194 } },
-    arrow_left             = { label = 'Previous', codes = { 174 } },
-    arrow_right            = { label = 'Next', codes = { 175 } },
+    leftClick              = { label = 'Linksklick', codes = { 24 } },
+    forward                = { label = 'Vor/Zurück +/-', codes = { 33, 32 } },
+    right                  = { label = 'Rechts/Links +/-', codes = { 35, 34 } },
+    up                     = { label = 'Hoch/Runter +/-', codes = { 52, 51 } },
+    add_point              = { label = 'Punkt hinzufügen', codes = { 24 } },
+    undo_point             = { label = 'Letzten rückgängig', codes = { 25 } },
+    rotate_z               = { label = 'Drehen Z +/-', codes = { 20, 73 } },
+    rotate_z_scroll        = { label = 'Drehen Z +/-', codes = { 17, 16 } },
+    offset_z               = { label = 'Versatz Z +/-', codes = { 44, 46 } },
+    boundary_height        = { label = 'Z-Grenze +/-', codes = { 20, 73 } },
+    done                   = { label = 'Fertig', codes = { 191 } },
+    cancel                 = { label = 'Abbrechen', codes = { 194 } },
+    arrow_left             = { label = 'Vorheriges', codes = { 174 } },
+    arrow_right            = { label = 'Nächstes', codes = { 175 } },
     -- Decorate (Modern Mode)
-    place_object_on_ground = { label = 'Place Object on Ground', codes = { 47 } },
-    toggle_free_mode       = { label = 'Toggle Free Mode', codes = { 167 } },
-    toggle_cursor          = { label = 'Toggle Cursor', codes = { 166 } },
-    toggle_editor_mode     = { label = 'Toggle Translate/Rotate', codes = { 311 } },
-    toggle_gizmo_mode      = { label = 'Toggle Gizmo Mode', codes = { 244 } },
-    toggle_free_camera     = { label = 'Toggle Free Camera', codes = { 170 } },
-    focus_free_camera      = { label = 'Focus Object', codes = { 49 } },
+    place_object_on_ground = { label = 'Objekt auf Boden setzen', codes = { 47 } },
+    toggle_free_mode       = { label = 'Freien Modus umschalten', codes = { 167 } },
+    toggle_cursor          = { label = 'Cursor umschalten', codes = { 166 } },
+    toggle_editor_mode     = { label = 'Verschieben/Drehen umschalten', codes = { 311 } },
+    toggle_gizmo_mode      = { label = 'Gizmo-Modus umschalten', codes = { 244 } },
+    toggle_free_camera     = { label = 'Freie Kamera umschalten', codes = { 170 } },
+    focus_free_camera      = { label = 'Objekt fokussieren', codes = { 49 } },
     zoom                   = { label = 'Zoom +/-', codes = { 17, 16 } },
 
     -- Telescope / bed help text (bottom-right instructional buttons)
-    telescope_aim          = { label = 'Aim', codes = { 1 } },
+    telescope_aim          = { label = 'Zielen', codes = { 1 } },
     telescope_zoom         = { label = 'Zoom', codes = { 17, 16 } },
-    telescope_exit         = { label = 'Exit', codes = { 38 } },
-    bed_getup              = { label = 'Get up', codes = { 22 } },
-    pet_variant            = { label = 'Variant', codes = { 172, 173 } }, -- arrow up/down
-    pet_rotate             = { label = 'Rotate', codes = { 44, 38 } },    -- Q / E
-    pet_play_aim           = { label = 'Aim', codes = { 25 } },           -- right click
-    pet_play_throw         = { label = 'Throw', codes = { 24 } },         -- left click
-    pet_play_cancel        = { label = 'Stop', codes = { 73 } },          -- X
+    telescope_exit         = { label = 'Verlassen', codes = { 38 } },
+    bed_getup              = { label = 'Aufstehen', codes = { 22 } },
+    pet_variant            = { label = 'Variante', codes = { 172, 173 } }, -- arrow up/down
+    pet_rotate             = { label = 'Drehen', codes = { 44, 38 } },    -- Q / E
+    pet_play_aim           = { label = 'Zielen', codes = { 25 } },           -- right click
+    pet_play_throw         = { label = 'Werfen', codes = { 24 } },         -- left click
+    pet_play_cancel        = { label = 'Stopp', codes = { 73 } },          -- X
 
     -- DEPREACTED NEED TO CHECK
-    increase_z             = { label = 'Z Boundary +/-', codes = { 180, 181 } },
-    decrease_z             = { label = 'Z Boundary +/-', codes = { 21, 180, 181 } },
-    change_shell           = { label = 'Change Shell +/-', codes = { 189, 190 } },
-    leftApt                = { label = 'Previous Apartment', codes = { 174 } },
-    rightApt               = { label = 'Next Apartment', codes = { 175 } },
+    increase_z             = { label = 'Z-Grenze +/-', codes = { 180, 181 } },
+    decrease_z             = { label = 'Z-Grenze +/-', codes = { 21, 180, 181 } },
+    change_shell           = { label = 'Shell wechseln +/-', codes = { 189, 190 } },
+    leftApt                = { label = 'Vorheriges Apartment', codes = { 174 } },
+    rightApt               = { label = 'Nächstes Apartment', codes = { 175 } },
 }
 
 -- NUI Decorate Keybinds (decoration UI, browser side)
