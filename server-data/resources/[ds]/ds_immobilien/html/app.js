@@ -8,10 +8,14 @@ const post = (name, data = {}) => fetch(`https://${RES}/${name}`, {
 const money = (v) => '$' + Math.floor(v || 0).toLocaleString('de-DE');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const ICONS = {
-    sofa: '🛋️', tisch: '🪑', stuhl: '🪑', bett: '🛏️', lager: '🗄️', kueche: '🍳', bad: '🛁', technik: '📺',
-    licht: '💡', deko: '🏺', pflanze: '🪴', bild: '🖼️', garten: '🌳', sport: '🏋️', sicherheit: '🚨',
+// Kategorie-Kürzel statt Symbolen; Katalogbild, wenn vorhanden (Quasar-Möbel)
+const KUERZEL = {
+    sofa: 'So', tisch: 'Ti', stuhl: 'St', bett: 'Be', lager: 'La', kueche: 'Kü', bad: 'Ba', technik: 'Te', licht: 'Li',
+    deko: 'De', pflanze: 'Pf', bild: 'Bi', garten: 'Ga', sport: 'Sp', sicherheit: 'Si', hinterzimmer: 'Hz',
 };
+const ico = (k) => k && k.img
+    ? `<img src="${esc(k.img)}" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${KUERZEL[k.kat] || '–'}'))">`
+    : (KUERZEL[(k || {}).kat] || '–');
 
 const S = { modus: 'laden', tab: 'katalog', kat: null, suche: '', kategorien: [], katalog: [], lager: [], platziert: [], gebuehr: null };
 let kaufItem = null, bildItem = null;
@@ -32,7 +36,7 @@ function tabs() {
 function kats() {
     const vorhanden = new Set(S.katalog.filter(sichtbar).map((k) => k.kat));
     const list = [{ key: null, label: 'Alle' }, ...S.kategorien.filter((k) => vorhanden.has(k.key))];
-    $('kats').innerHTML = list.map((k) => `<button class="kat ${S.kat === k.key ? 'on' : ''}" data-kat="${k.key ?? ''}">${k.key ? (ICONS[k.key] || '•') + ' ' : ''}${esc(k.label)}</button>`).join('');
+    $('kats').innerHTML = list.map((k) => `<button class="kat ${S.kat === k.key ? 'on' : ''}" data-kat="${k.key ?? ''}">${esc(k.label)}</button>`).join('');
 }
 
 function sichtbar(k) { return !imGarten() || k.garten; }
@@ -45,11 +49,12 @@ function filter(k) {
 
 function tags(k) {
     const t = [];
-    if (k.lager) t.push(`<span class="tag">📦 ${k.lager} Fächer</span>`);
-    if (k.kleiderschrank) t.push('<span class="tag">👔 Kleiderschrank</span>');
-    if (k.bild) t.push('<span class="tag">🔗 eigenes Bild</span>');
-    if (k.alarm) t.push('<span class="tag">🚨 Alarm</span>');
-    if (k.garten) t.push('<span class="tag g">🌳 Garten</span>');
+    if (k.lager) t.push(`<span class="tag">${k.lager} Fächer</span>`);
+    if (k.kleiderschrank) t.push('<span class="tag">Kleiderschrank</span>');
+    if (k.bild) t.push('<span class="tag">eigenes Bild</span>');
+    if (k.alarm) t.push('<span class="tag">Alarm</span>');
+    if (k.funktion) t.push(`<span class="tag">${{ dusche: 'Dusche', badewanne: 'Badewanne', toilette: 'Toilette', waschbecken: 'Waschbecken', herd: 'Kochen', grill: 'Grillen' }[k.funktion] || 'Funktion'}</span>`);
+    if (k.garten) t.push('<span class="tag g">Garten</span>');
     return t.join('');
 }
 
@@ -59,7 +64,7 @@ function grid() {
     if (S.tab === 'katalog') {
         html = S.katalog.filter(filter).map((k) => `
             <div class="card">
-                <div class="ico">${ICONS[k.kat] || '📦'}</div>
+                <div class="ico">${ico(k)}</div>
                 <div class="name">${esc(k.label)}</div>
                 <div class="meta">${tags(k)}</div>
                 <div class="preis">${money(k.preis)}</div>
@@ -68,7 +73,7 @@ function grid() {
     } else if (S.tab === 'lager') {
         html = S.lager.map((l) => ({ ...l, k: kat[l.key] })).filter((l) => filter(l.k)).map((l) => `
             <div class="card">
-                <div class="ico">${ICONS[l.k.kat] || '📦'}</div>
+                <div class="ico">${ico(l.k)}</div>
                 <div class="name">${esc(l.k.label)}</div>
                 <div class="meta"><span class="tag">${l.anzahl}× auf Lager</span>${tags(l.k)}</div>
                 <div class="row">${S.modus === 'laden' ? '<span class="muted">In der Wohnung mit /einrichten aufstellen.</span>' : `<button class="btn" data-aufstellen="${l.key}">Aufstellen</button>`}</div>
@@ -76,7 +81,7 @@ function grid() {
     } else {
         html = S.platziert.filter((p) => filter(kat[p.key] || { label: p.label, kat: '', garten: true })).map((p) => `
             <div class="card">
-                <div class="ico">${p.bild && p.url ? `<img src="${esc(p.url)}" referrerpolicy="no-referrer" alt="" onerror="this.replaceWith('🖼️')">` : (ICONS[(kat[p.key] || {}).kat] || '📦')}</div>
+                <div class="ico">${p.bild && p.url ? `<img src="${esc(p.url)}" referrerpolicy="no-referrer" alt="" onerror="this.replaceWith('Bi')">` : ico(kat[p.key])}</div>
                 <div class="name">${esc(p.label)}</div>
                 <div class="row">
                     <button class="btn" data-verschieben="${p.id}">Verschieben</button>

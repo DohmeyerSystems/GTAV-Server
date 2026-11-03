@@ -9,6 +9,9 @@ version '1.0.0'
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
+    'shared/quasar_texte.lua',
+    'shared/quasar_katalog.lua',
+    'shared/quasar.lua',
     'shared/grenze.lua',
 }
 
@@ -18,6 +21,7 @@ client_scripts {
     'client/ausstattung.lua',
     'client/grundstueck.lua',
     'client/verwaltung.lua',
+    'client/schilder.lua',
 }
 
 server_scripts {
@@ -34,6 +38,7 @@ files {
     'html/style.css',
     'html/app.js',
     'html/bild.html',
+    'html/moebel/*.png',
 }
 
 dependencies {

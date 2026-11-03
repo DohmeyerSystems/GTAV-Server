@@ -327,10 +327,16 @@ local function expose(info)
             o.preis > 0 and ('Kaufpreis: **%s** (+ %s Grunderwerbsteuer)'):format(money(o.preis), money(k.grunderwerb)) or 'Nicht zu kaufen',
             o.miete > 0 and ('\nMiete: **%s/Woche** (+ %s Kaution)'):format(money(o.miete), money(k.kaution)) or '',
             money(k.nebenkosten), money(k.grundsteuer),
-            o.garage and ('🚗 Garage: %d %s\n'):format(o.stellplaetze or 1, (o.stellplaetze or 1) == 1 and 'Stellplatz' or 'Stellplätze') or '', o.garten and ('🌳 Grundstück %d m² – Gartenmöbel, abschließbare Tore'):format(math.floor(o.garten.flaeche or Grenze.flaeche(o.garten.punkte))) or '',
+            o.garage and ('Garage: %d %s\n'):format(o.stellplaetze or 1, (o.stellplaetze or 1) == 1 and 'Stellplatz' or 'Stellplätze') or '', o.garten and ('Grundstück %d m² – Gartenmöbel, abschließbare Tore'):format(math.floor(o.garten.flaeche or Grenze.flaeche(o.garten.punkte))) or '',
             info.meineAnzahl, info.max),
         labels = { confirm = 'Schließen' },
     })
+end
+
+---Exposé eines Objekts von überall (Verkaufsschild, Portal)
+function ImmoExpose(id)
+    local info = lib.callback.await('ds_immo:server:tuer', false, id)
+    if info then expose(info) end
 end
 
 local function einbruch(id, items)
@@ -639,6 +645,9 @@ maklerBearbeiten = function(id, info)
     options[#options + 1] = { title = 'Ausparkplatz setzen', description = 'Mit einem Fahrzeug hinfahren (Position + Richtung) und [E]', icon = 'car', disabled = not o.garage, onSelect = function()
         punktSetzen(id, 'garagenSpawn', 'Ausparkplatz: mit dem Fahrzeug in Fahrtrichtung hinstellen')
     end }
+    options[#options + 1] = { title = o.schild and 'Verkaufsschild versetzen' or 'Verkaufsschild aufstellen', description = 'Steht, solange das Objekt frei ist – hingehen, in Blickrichtung Straße stellen und [E]',
+        icon = 'sign-hanging', onSelect = function() punktSetzen(id, 'schild', 'Verkaufsschild: an die Straße stellen, Blick zur Straße') end }
+    if o.schild then options[#options + 1] = { title = 'Verkaufsschild entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'schildEntfernen') end } end
     if o.typ ~= 'garage' then
         options[#options + 1] = { title = 'Grundstück', description = o.garten and 'Grenze, Tore, Objekte' or 'Grundstücksgrenze ziehen (Ecke für Ecke)', icon = 'draw-polygon', arrow = true,
             onSelect = function() GrundstueckMenue(id, true) end }

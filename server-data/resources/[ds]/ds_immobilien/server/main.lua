@@ -168,7 +168,7 @@ local function oeffentlich(o)
         garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
         tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
-        vermietet = o.vermietung ~= nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
+        vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
     }
 end
 
@@ -274,6 +274,16 @@ local function laden()
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_vorlagen') or {}) do
         ausgaenge[r.vorlage] = dec(r.ausgang)
         aus[r.vorlage] = dec(r.ausstattung)
+    end
+    -- Vorlagen mit Ausstattung aus der Config (Quasar-Shells), solange das Team nichts mit /ausstattung gesetzt hat
+    for key, v in pairs(Config.Vorlagen) do
+        if v.ausstattung and not aus[key] then
+            local l = {}
+            for i, e in ipairs(v.ausstattung) do
+                l[#l + 1] = { id = i, typ = e[1], x = v.mitte.x + e[2].x, y = v.mitte.y + e[2].y, z = v.mitte.z + e[2].z, w = e[2].w }
+            end
+            aus[key] = l
+        end
     end
     GlobalState.ds_immo_ausstattung = aus
     for id, o in pairs(objekte) do
@@ -896,7 +906,7 @@ lib.callback.register('ds_immo:server:bearbeiten', function(src, id, feld, wert)
     local c = pedPos(src)
     local hier = { x = c.x, y = c.y, z = c.z, w = GetEntityHeading(GetPlayerPed(src)) }
     -- Garage/Ausparkplatz/Garten müssen zum Grundstück gehören (max. 150 m von der Tür)
-    if (feld == 'garage' or feld == 'garagenSpawn' or feld == 'garten') and o.tuer and feld ~= 'tuer'
+    if (feld == 'garage' or feld == 'garagenSpawn' or feld == 'garten' or feld == 'schild') and o.tuer and feld ~= 'tuer'
         and #(vec3(c.x, c.y, c.z) - vec3(o.tuer.x, o.tuer.y, o.tuer.z)) > 150.0 and o.typ ~= 'garage' then
         return false, 'Zu weit von der Tür entfernt (max. 150 m).'
     end
@@ -920,6 +930,12 @@ lib.callback.register('ds_immo:server:bearbeiten', function(src, id, feld, wert)
         o.garage.plaetze = clamp(math.floor(tonumber(wert) or 1), 1, 20)
     elseif feld == 'garageEntfernen' then
         o.garage = nil
+    elseif feld == 'schild' then
+        -- „Zu verkaufen“-Schild (steht nur, solange das Objekt frei ist)
+        o.grundstueck = o.grundstueck or {}
+        o.grundstueck.schild = hier
+    elseif feld == 'schildEntfernen' then
+        if o.grundstueck then o.grundstueck.schild = nil end
     elseif feld == 'garten' then
         -- Grundstücksgrenze: wert = Liste der Ecken (server/grundstueck.lua prüft)
         local g, fehler = GrenzePruefen(o, wert)
@@ -1236,6 +1252,44 @@ exports('GetObjekte', function(citizenid)
     for _, o in pairs(objekte) do if o.besitzer == citizenid then list[#list + 1] = oeffentlich(o) end end
     return list
 end)
+
+---------------------------------------------------------------------------
+-- Möbelpakete aus [mlo]/[dlc] melden sich bei qs-housing an (exports['qs-housing']:AddFurniture). qs-housing läuft nicht,
+-- daher beantwortet ds_immobilien diesen Export: Möbel kommen in den Katalog (Server + alle Clients über GlobalState).
+-- Wichtig: ds_immobilien muss vor den Paketen starten (server.cfg).
+---------------------------------------------------------------------------
+
+local zusatz = {}
+
+local function moebelHinzufuegen(liste)
+    local neu = {}
+    for _, e in ipairs(liste) do
+        if not KATALOG[e.key] then
+            KATALOG[e.key] = e
+            Config.Moebel[#Config.Moebel + 1] = e
+            zusatz[#zusatz + 1] = e
+            neu[e.key] = true
+        end
+    end
+    if not next(neu) then return end
+    GlobalState.ds_immo_zusatz = zusatz
+    -- schon aufgestellte Lager-Möbel dieser Pakete registrieren (beim Laden war der Katalogeintrag noch unbekannt)
+    for id, list in pairs(moebel) do
+        for _, m in pairs(list) do if neu[m.key] and objekte[id] then lagerRegistrieren(objekte[id], m) end end
+    end
+end
+
+AddEventHandler('__cfx_export_qs-housing_AddFurniture', function(setCB)
+    setCB(function(cat, item)
+        local ok, err = pcall(function() moebelHinzufuegen(QuasarUmwandeln(cat, item, nil, QuasarBildPfad(item and item.img))) end)
+        if not ok then print(('[ds_immobilien] AddFurniture (%s): %s'):format(tostring(cat), err)) end
+    end)
+end)
+
+-- Weitere qs-housing-Aufrufe der Pakete ohne Wirkung beantworten
+for _, name in ipairs({ 'GetFurniture', 'RemoveFurniture' }) do
+    AddEventHandler(('__cfx_export_qs-housing_%s'):format(name), function(setCB) setCB(function() return nil end) end)
+end
 
 -- Für server/grundstueck.lua (Grenze, Tore, ausgeblendete Objekte)
 ImmoIntern = {

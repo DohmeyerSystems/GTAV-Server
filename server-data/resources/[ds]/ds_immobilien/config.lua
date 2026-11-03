@@ -80,11 +80,31 @@ Config.Vorlagen = {
     fury4_f = { label = 'Fury-Wohnung 4', typ = 'wohnung', shell = 'fury_shell04_f', mitte = vec3(2500.0, 3600.0, -90.0), radius = 30.0, moebliert = true },
     fury5_u = { label = 'Fury-Wohnung 5', typ = 'wohnung', shell = 'fury_shell05_u', mitte = vec3(2600.0, 3600.0, -90.0), radius = 30.0 },
     fury5_f = { label = 'Fury-Wohnung 5', typ = 'wohnung', shell = 'fury_shell05_f', mitte = vec3(2700.0, 3600.0, -90.0), radius = 30.0, moebliert = true },
+    -- Quasar-Shells ([mlo]/[shells]: SubhamPRO, NavyPanda, Maruii; Modelle nur auf dem Server). Bezeichnungen und Typ nach dem
+    -- ersten Ansehen anpassen. `ausstattung` = Bad/Küche aus den Quasar-Werten (Position der Person relativ zum Shell-Ursprung,
+    -- Blickrichtung wie bei /ausstattung); gilt, solange für die Vorlage nichts mit /ausstattung gesetzt wurde.
+    sp_m1 = { label = 'Moderne Wohnung (SP M1)', typ = 'wohnung', shell = 'm_sh_01_subhampro_tebex_io', mitte = vec3(1800.0, 3750.0, -90.0), radius = 30.0 },
+    sp_m2 = { label = 'Moderne Wohnung (SP M2)', typ = 'wohnung', shell = 'm_sh_02_subhampro_tebex_io', mitte = vec3(1900.0, 3750.0, -90.0), radius = 30.0 },
+    sp_m3 = { label = 'Moderne Wohnung (SP M3)', typ = 'wohnung', shell = 'm_sh_03_subhampro_tebex_io', mitte = vec3(2000.0, 3750.0, -90.0), radius = 30.0 },
+    sp_m4 = { label = 'Moderne Wohnung (SP M4)', typ = 'wohnung', shell = 'm_sh_04_subhampro_tebex_io', mitte = vec3(2100.0, 3750.0, -90.0), radius = 30.0, ausstattung = { { 'dusche', vec4(-1.54, 12.319, 1.335, 86.576) }, { 'waschbecken', vec4(2.616, 11.784, 1.293, 91.496) }, { 'toilette', vec4(0.437, 10.76, 1.293, 93.584) } } },
+    sp_m5 = { label = 'Moderne Wohnung (SP M5)', typ = 'wohnung', shell = 'm_sh_05_subhampro_tebex_io', mitte = vec3(2200.0, 3750.0, -90.0), radius = 30.0, ausstattung = { { 'dusche', vec4(11.6, 0.673, 1.042, 357.955) }, { 'waschbecken', vec4(8.135, 5.857, 1.055, 92.021) }, { 'toilette', vec4(11.026, 5.858, 1.042, 269.05) } } },
+    sp_m6 = { label = 'Moderne Wohnung (SP M6)', typ = 'wohnung', shell = 'm_sh_06_subhampro_tebex_io', mitte = vec3(2300.0, 3750.0, -90.0), radius = 30.0 },
+    sp_m7 = { label = 'Moderne Wohnung (SP M7)', typ = 'wohnung', shell = 'm_sh_07_subhampro_tebex_io', mitte = vec3(2400.0, 3750.0, -90.0), radius = 30.0, ausstattung = { { 'dusche', vec4(0.418, 10.911, 1.243, 2.406) }, { 'herd', vec4(7.377, -12.09, 1.182, 269.027) } } },
+    sp_m8 = { label = 'Maisonette (SP M8)', typ = 'haus', shell = 'm_sh_08_subhampro_tebex_io', mitte = vec3(2500.0, 3750.0, -90.0), radius = 35.0, ausstattung = { { 'dusche', vec4(8.148, 6.933, 11.828, 2.107) }, { 'waschbecken', vec4(2.568, 10.106, 11.828, 89.418) }, { 'herd', vec4(-3.333, 2.839, 7.396, 275.998) }, { 'toilette', vec4(-0.173, 9.804, 11.828, 355.883) } } },
+    sp_m9 = { label = 'Modernes Haus (SP M9)', typ = 'haus', shell = 'm_sh_09_subhampro_tebex_io', mitte = vec3(2600.0, 3750.0, -90.0), radius = 35.0, ausstattung = { { 'dusche', vec4(-10.636, 1.814, 1.837, 95.381) }, { 'waschbecken', vec4(-7.883, 5.023, 1.795, 89.38) }, { 'herd', vec4(-1.818, 16.028, 1.795, 359.86) }, { 'toilette', vec4(-8.01, 1.43, 1.795, 89.116) } } },
+    sp_mv1 = { label = 'Villa (SP MV1)', typ = 'villa', shell = 'mv_sh_01_subhampro_tebex_io', mitte = vec3(2700.0, 3750.0, -90.0), radius = 40.0, ausstattung = { { 'dusche', vec4(-6.0, 15.639, 1.112, 260.764) }, { 'waschbecken', vec4(-5.688, 12.683, 1.04, 176.396) }, { 'herd', vec4(2.283, 2.628, 1.04, 20.58) }, { 'toilette', vec4(-5.8, 13.918, 0.872, 0.427) } } },
+    sp_mv2 = { label = 'Villa (SP MV2)', typ = 'villa', shell = 'mv_sh_02_subhampro_tebex_io', mitte = vec3(1800.0, 3900.0, -90.0), radius = 40.0, ausstattung = { { 'dusche', vec4(-0.74, -5.059, 3.739, 264.085) }, { 'waschbecken', vec4(0.955, -2.797, 3.698, 356.482) }, { 'herd', vec4(-2.344, -3.053, 3.698, 358.448) }, { 'toilette', vec4(-0.352, -3.046, 3.698, 356.421) } } },
+    np_1 = { label = 'Wohnung (NavyPanda 1)', typ = 'wohnung', shell = 'd3_shell_shellv1', mitte = vec3(1900.0, 3900.0, -90.0), radius = 30.0 },
+    np_2 = { label = 'Wohnung (NavyPanda 2)', typ = 'wohnung', shell = 'd3_shell_shellv2', mitte = vec3(2000.0, 3900.0, -90.0), radius = 30.0 },
+    np_3 = { label = 'Wohnung (NavyPanda 3)', typ = 'wohnung', shell = 'd3_shell_shellv3', mitte = vec3(2100.0, 3900.0, -90.0), radius = 30.0 },
+    mr_1 = { label = 'Wohnung (Maruii 1)', typ = 'wohnung', shell = 'mv13_shell_demo1', mitte = vec3(2200.0, 3900.0, -90.0), radius = 30.0 },
+    mr_2 = { label = 'Wohnung (Maruii 2)', typ = 'wohnung', shell = 'mv13_shell_demo2', mitte = vec3(2300.0, 3900.0, -90.0), radius = 30.0 },
+    mr_3 = { label = 'Wohnung (Maruii 3)', typ = 'wohnung', shell = 'mv13_shell_demo3', mitte = vec3(2400.0, 3900.0, -90.0), radius = 30.0 },
 }
 
 -- Möblierte Innenräume (GTA-Interiors und Shells mit moebliert = true): Einrichtung gehört zur Wohnung. Dazukaufen nur Deko und Kleinkram:
 Config.Moebliert = {
-    kategorien = { deko = true, pflanze = true, bild = true, licht = true, technik = true, sicherheit = true },
+    kategorien = { deko = true, pflanze = true, bild = true, licht = true, technik = true, sicherheit = true, hinterzimmer = true },
     erlaubt = { tresor = true }, -- einzelne Möbel aus anderen Kategorien
 }
 
@@ -195,6 +215,7 @@ Config.Kategorien = {
     { key = 'bad', label = 'Bad' }, { key = 'technik', label = 'Technik' }, { key = 'licht', label = 'Lampen' },
     { key = 'deko', label = 'Deko & Teppiche' }, { key = 'pflanze', label = 'Pflanzen' }, { key = 'bild', label = 'Bilder' },
     { key = 'garten', label = 'Garten' }, { key = 'sport', label = 'Sport' }, { key = 'sicherheit', label = 'Sicherheit' },
+    { key = 'hinterzimmer', label = 'Hinterzimmer' }, -- Drogenlabor, Geld usw. aus dem Quasar-Katalog
 }
 
 Config.Moebel = {

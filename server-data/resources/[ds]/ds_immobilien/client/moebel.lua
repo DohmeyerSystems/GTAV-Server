@@ -4,6 +4,18 @@
 local KATALOG = {}
 for _, m in ipairs(Config.Moebel) do KATALOG[m.key] = m end
 
+---Möbel aus [mlo]/[dlc]-Paketen (vom Server über GlobalState)
+local function zusatzUebernehmen(liste)
+    for _, e in ipairs(liste or {}) do
+        if not KATALOG[e.key] then
+            KATALOG[e.key] = e
+            Config.Moebel[#Config.Moebel + 1] = e
+        end
+    end
+end
+zusatzUebernehmen(GlobalState.ds_immo_zusatz)
+AddStateBagChangeHandler('ds_immo_zusatz', 'global', function(_, _, wert) zusatzUebernehmen(wert) end)
+
 local function notify(msg, kind) lib.notify({ title = 'Einrichten', description = msg, type = kind or 'inform', duration = 6000 }) end
 local function money(v) return ('$%s'):format(lib.math.groupdigits(math.floor(v or 0), '.')) end
 
@@ -422,7 +434,7 @@ local function katalogDaten()
         if moebliert and not (Config.Moebliert.kategorien[m.kat] or Config.Moebliert.erlaubt[m.key]) then goto weiter end
         if m.bild or IsModelValid(joaat(m.model)) then
             list[#list + 1] = { key = m.key, label = m.label, kat = m.kat, preis = m.preis, garten = m.garten == true,
-                lager = m.lager and m.lager.slots or nil, kleiderschrank = m.kleiderschrank, bild = m.bild ~= nil, alarm = m.alarm }
+                lager = m.lager and m.lager.slots or nil, kleiderschrank = m.kleiderschrank, bild = m.bild ~= nil, alarm = m.alarm, img = m.img, funktion = m.funktion }
         end
         ::weiter::
     end
