@@ -222,6 +222,14 @@ verwaltungMenue = function(id, zurueck)
                 aufruf('ds_immo:server:hypothekTilgen', e.id)
             end }
     end
+    if e.rolle == 'Eigentümer' or e.rolle == 'Vermieter' or e.rolle == 'Mieter' then
+        options[#options + 1] = { title = 'Ausbauten', description = 'Kameras, Bewegungsmelder, Wandtresor, Codeschlösser, Stellfläche, Klingelton', icon = 'screwdriver-wrench', arrow = true,
+            onSelect = function() ImmoAusbauten(e.id, 'ds_immo_verwaltung') end }
+    end
+    if o.upgrades and o.upgrades.kamera and e.rolle ~= 'Vermieter' then
+        options[#options + 1] = { title = 'Kameras ansehen', description = drin and nil or (v.internet and 'Fernzugriff' or 'Von unterwegs nur mit Internet'), icon = 'video',
+            onSelect = function() ImmoKameras(e.id) end }
+    end
     if not drin then
         options[#options + 1] = { title = 'Route zur Tür', icon = 'route', onSelect = function() SetNewWaypoint(e.tuer.x, e.tuer.y) notify('Route gesetzt.') end }
     end

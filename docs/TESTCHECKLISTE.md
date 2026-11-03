@@ -544,6 +544,14 @@ Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann 
 - [ ] **IMQ4** Makler → Verkaufsschild aufstellen → Schild steht an der Straße; Target-Auge: Exposé, Route. Objekt verkaufen → Schild verschwindet; wieder frei → Schild ist zurück.
 - [ ] **IMQ5** Tablet → App „Immobilien“: Angebote mit Filtern, Exposé, Navi setzt Wegpunkt. „Meine Immobilien“: mit Internet Aufschließen/Licht aus der Ferne; „Mehr …“ schließt das Tablet und öffnet die Verwaltung.
 - [ ] **IMQ6** Platzierte Quasar-Lagermöbel aus einem DLC-Paket nach Server-Neustart öffnen → Inhalt noch da.
+- [ ] **IMA1** Verwaltung → Ausbauten: jede Option zeigt Preis; Kauf bucht vom Konto ab, Firmenkonto Immobilien +. Mieter sieht nur Klingelton.
+- [ ] **IMA2** Kameras: Verwaltung → Kameras ansehen → Türkamera zeigt den Bereich vor der Tür (Blickrichtung prüfen!), Kamera-Möbel im Garten als Kamera 2 …; Q/E, Pfeiltasten, Rücktaste. Von weit weg ohne Internet → abgelehnt.
+- [ ] **IMA3** Bewegungsmelder: zweite Person ohne Schlüssel an die Tür → Bewohner bekommt Mitteilung + Ton; Schlüsselinhaber löst nichts aus.
+- [ ] **IMA4** Wandtresor drinnen einbauen → Target „Code einstellen“ → „Öffnen“ mit Code; 3× falsch → 2 Min. gesperrt. Zweite Person ohne Code kommt nicht ran.
+- [ ] **IMA5** Codeschlösser: Schrank → „PIN einstellen“ → Öffnen fragt die PIN; leer speichern entfernt sie. Bild an einem Rahmen ändern löscht keine PIN.
+- [ ] **IMA6** Stellfläche Stufe 1 → Möbel-Maximum +50 (Meldung beim Überschreiten nennt die neue Zahl).
+- [ ] **IMA7** Klingelton wählen → Besucher klingelt → gewählter Ton (Summer, Glocke, Piepen, Melodie; Ton prüfen, die Namen sind GTA-Sounds).
+- [ ] **IMA8** Bett → Hinlegen: Animation liegt auf dem Bett (Höhe prüfen), Stress sinkt alle 10 s, Rücktaste steht auf.
 
 ## Bekannte offene Punkte aus früheren Runden
 

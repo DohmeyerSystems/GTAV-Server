@@ -130,17 +130,17 @@ local function zeileZuObjekt(r)
         preis = r.preis, miete = r.miete, besitzer = r.besitzer, besitzerName = r.besitzer_name, art = r.art,
         abgeschlossen = r.abgeschlossen == 1 or r.abgeschlossen == true, faellig = r.faellig, rueckstand = r.rueckstand, kaution = r.kaution,
         stil = r.stil,
-        vermietung = dec(r.vermietung), versorgung = dec(r.versorgung) or {}, hypothek = r.hypothek,
+        vermietung = dec(r.vermietung), versorgung = dec(r.versorgung) or {}, hypothek = r.hypothek, upgrades = dec(r.upgrades) or {},
     }
 end
 
 local function speichern(o)
     MySQL.update.await([[UPDATE ds_immobilien SET name = ?, typ = ?, vorlage = ?, tuer = ?, garage = ?, garten = ?, preis = ?, miete = ?,
         besitzer = ?, besitzer_name = ?, art = ?, abgeschlossen = ?, faellig = ?, rueckstand = ?, kaution = ?, grundstueck = ?,
-        vermietung = ?, versorgung = ?, hypothek = ? WHERE id = ?]], {
+        vermietung = ?, versorgung = ?, hypothek = ?, upgrades = ? WHERE id = ?]], {
         o.name, o.typ, o.vorlage, enc(o.tuer), enc(o.garage), enc(o.garten), o.preis, o.miete,
         o.besitzer, o.besitzerName, o.art, o.abgeschlossen and 1 or 0, o.faellig or 0, o.rueckstand or 0, o.kaution or 0, enc(o.grundstueck),
-        enc(o.vermietung), enc(o.versorgung), o.hypothek, o.id,
+        enc(o.vermietung), enc(o.versorgung), o.hypothek, enc(o.upgrades or {}), o.id,
     })
 end
 
@@ -168,7 +168,7 @@ local function oeffentlich(o)
         garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
         tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
-        vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
+        vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, upgrades = UpgradesOeffentlich and UpgradesOeffentlich(o) or nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
     }
 end
 
@@ -257,6 +257,7 @@ local function laden()
     MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `vermietung` text DEFAULT NULL')
     MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `versorgung` text DEFAULT NULL')
     MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `hypothek` int(11) DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `upgrades` text DEFAULT NULL') -- Ausbauten (server/upgrades.lua)
     MySQL.query.await('ALTER TABLE `ds_immo_moebel` ADD COLUMN IF NOT EXISTS `von` varchar(50) DEFAULT NULL')
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immobilien') or {}) do objekte[r.id] = zeileZuObjekt(r) end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_schluessel') or {}) do
@@ -701,7 +702,8 @@ lib.callback.register('ds_immo:server:klingeln', function(src, id)
     if not o then return false end
     local drin = insassen[o.id] or {}
     if next(drin) == nil then return false, 'Niemand macht auf.' end
-    for s in pairs(drin) do TriggerClientEvent('ds_immo:client:klingel', s, o.id, src, charName(src)) end
+    local ton = o.upgrades and o.upgrades.klingelton
+    for s in pairs(drin) do TriggerClientEvent('ds_immo:client:klingel', s, o.id, src, charName(src), ton) end
     return true, 'Es klingelt …'
 end)
 
@@ -730,7 +732,9 @@ end)
 ---------------------------------------------------------------------------
 
 local function moebelOeffentlich(m)
-    return { id = m.id, key = m.key, bereich = m.bereich, pos = m.pos, rot = m.rot, daten = m.daten }
+    -- PIN (Hash) nie an Clients: nur, ob eine gesetzt ist
+    local d = m.daten and { url = m.daten.url, pin = m.daten.pin ~= nil or nil } or nil
+    return { id = m.id, key = m.key, bereich = m.bereich, pos = m.pos, rot = m.rot, daten = d }
 end
 
 lib.callback.register('ds_immo:server:moebel', function(src, id, bereich)
@@ -814,7 +818,8 @@ lib.callback.register('ds_immo:server:setzen', function(src, id, d)
     end
     local n = 0
     for _, m in pairs(moebel[o.id] or {}) do if m.bereich == bereich then n = n + 1 end end
-    if n >= Config.MaxMoebel[bereich] then return false, ('Maximal %d Möbel %s.'):format(Config.MaxMoebel[bereich], bereich == 'innen' and 'drinnen' or 'im Garten') end
+    local max = Config.MaxMoebel[bereich] + (UpgradeMoebelBonus and UpgradeMoebelBonus(o, bereich) or 0)
+    if n >= max then return false, ('Maximal %d Möbel %s (mehr Platz: Ausbau „Stauraum“).'):format(max, bereich == 'innen' and 'drinnen' or 'im Garten') end
     local cid = cidOf(src)
     if lagerAnzahl(cid, k.key) < 1 then return false, 'Das hast du nicht in deinem Möbellager.' end
     lagerAendern(cid, k.key, -1)
@@ -855,14 +860,16 @@ lib.callback.register('ds_immo:server:bild', function(src, id, mid, url)
     local m = o and moebel[o.id] and moebel[o.id][tonumber(mid) or 0]
     if not m or not darfEinrichten(src, o) or not (KATALOG[m.key] and KATALOG[m.key].bild) then return false, 'Nicht möglich.' end
     if url ~= '' and not bildOk(url) then return false, 'Bitte einen direkten https-Link zu einem Bild (.png, .jpg, .webp, .gif – z. B. i.imgur.com).' end
-    m.daten = url ~= '' and { url = url } or nil
+    m.daten = m.daten or {}
+    m.daten.url = url ~= '' and url or nil -- PIN bleibt erhalten
+    if not next(m.daten) then m.daten = nil end
     MySQL.update.await('UPDATE ds_immo_moebel SET daten = ? WHERE id = ?', { enc(m.daten), m.id })
     log(('%s setzt Bild in %s (#%d): %s'):format(charName(src), o.name, o.id, url ~= '' and url or '(leer)'), { source = src })
     moebelGeaendert(o, m.bereich)
     return true, url ~= '' and 'Bild aufgehängt.' or 'Bild entfernt.'
 end)
 
-lib.callback.register('ds_immo:server:lagerOeffnen', function(src, id, mid)
+lib.callback.register('ds_immo:server:lagerOeffnen', function(src, id, mid, pin)
     local o = objekte[tonumber(id) or 0]
     local m = o and moebel[o.id] and moebel[o.id][tonumber(mid) or 0]
     local k = m and KATALOG[m.key]
@@ -870,6 +877,10 @@ lib.callback.register('ds_immo:server:lagerOeffnen', function(src, id, mid)
     if m.bereich == 'innen' and drinnen[src] ~= o.id then return false end
     if m.bereich == 'garten' and #(pedPos(src) - vec3(m.pos.x, m.pos.y, m.pos.z)) > 4.0 then return false end
     if not (hatSchluessel(src, o) or tempZugang(src, o.id)) then return false, 'Das gehört dir nicht.' end
+    if UpgradeLagerSperre then
+        local ok, msg = UpgradeLagerSperre(src, o, m, pin)
+        if not ok then return false, msg end
+    end
     exports.ox_inventory:forceOpenInventory(src, 'stash', stashId(m.id))
     return true
 end)
@@ -1301,4 +1312,5 @@ ImmoIntern = {
     spielerInNaehe = spielerInNaehe, bankAbbuchen = bankAbbuchen, staatskasse = staatskasse, firmenkonto = firmenkonto,
     moebelZurueck = moebelZurueck, rausSetzen = rausSetzen, nebenkosten = nebenkosten, grundsteuer = grundsteuer, adresseVon = adresseVon,
     started = started, uebergeben = uebergeben, freigeben = freigeben,
+    moebel = moebel, KATALOG = KATALOG, stashId = stashId, tempZugang = tempZugang, darfBetreten = darfBetreten, firmenkontoBuchen = firmenkonto,
 }

@@ -115,9 +115,16 @@ local function zielOptionen(immo, m)
     local opts = {}
     if k.lager then
         opts[#opts + 1] = { name = 'ds_immo_lager', icon = 'fa-solid fa-box-open', label = ('%s öffnen'):format(k.label), distance = 2.0, onSelect = function()
-            local ok, msg = lib.callback.await('ds_immo:server:lagerOeffnen', false, immo, m.id)
-            if not ok and msg then notify(msg, 'error') end
+            ImmoMitPin('ds_immo:server:lagerOeffnen', immo, m.id)
         end }
+        opts[#opts + 1] = { name = 'ds_immo_lagerpin', icon = 'fa-solid fa-lock', label = m.daten and m.daten.pin and 'PIN ändern/entfernen' or 'PIN einstellen', distance = 2.0,
+            canInteract = function() return darf(immo) and Objekte[immo] and Objekte[immo].upgrades and Objekte[immo].upgrades.lagerpin end,
+            onSelect = function()
+                local input = lib.inputDialog('Codeschloss', { { type = 'input', label = ('Neue PIN (%d–%d Ziffern, leer = entfernen)'):format(Config.Pin.laenge[1], Config.Pin.laenge[2]), password = true } })
+                if not input then return end
+                local ok, msg = lib.callback.await('ds_immo:server:lagerPin', false, immo, m.id, tostring(input[1] or ''))
+                notify(msg or (ok and 'Gespeichert.' or 'Nicht möglich.'), ok and 'success' or 'error')
+            end }
     end
     if k.funktion and GetResourceState('ds_alltag') == 'started' then
         local aktion = exports.ds_alltag:Aktionen()[k.funktion]
@@ -126,6 +133,10 @@ local function zielOptionen(immo, m)
                 canInteract = function() return darf(immo) or (Drin and Drin.id == immo) end,
                 onSelect = function() ImmoFunktion(k.funktion, { coords = vec3(m.pos.x, m.pos.y, m.pos.z), heading = (m.rot.z or 0.0) + 180.0, boden = true }) end }
         end
+    end
+    if k.liegen and m.bereich == 'innen' then
+        opts[#opts + 1] = { name = 'ds_immo_hinlegen', icon = 'fa-solid fa-bed', label = 'Hinlegen und ausruhen', distance = 2.0,
+            canInteract = function() return Drin and Drin.id == immo end, onSelect = function() ImmoHinlegen(m) end }
     end
     if k.kleiderschrank then
         opts[#opts + 1] = { name = 'ds_immo_outfit', icon = 'fa-solid fa-shirt', label = 'Umziehen (Outfits)', distance = 2.0,

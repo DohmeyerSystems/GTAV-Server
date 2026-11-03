@@ -505,8 +505,8 @@ end
 -- Klingel & Angebote
 ---------------------------------------------------------------------------
 
-RegisterNetEvent('ds_immo:client:klingel', function(id, besucher, name)
-    PlaySoundFrontend(-1, 'DOOR_BUZZ', 'MP_PLAYER_APARTMENT', true)
+RegisterNetEvent('ds_immo:client:klingel', function(id, besucher, name, ton)
+    ImmoKlingelton(ton)
     CreateThread(function()
         if lib.alertDialog({ header = 'Es klingelt', content = ('**%s** steht vor der Tür.'):format(name), cancel = true, centered = true,
             labels = { confirm = 'Tür öffnen', cancel = 'Ignorieren' } }) == 'confirm' then

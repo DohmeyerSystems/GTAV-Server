@@ -173,6 +173,30 @@ Config.Hypothek = {
     versteigerungQuote = 0.6,     -- Erlös in % vom Kaufpreis
 }
 
+---------------------------------------------------------------------------
+-- Ausbauten (Verwaltung → Ausbauten). Kauft der Eigentümer, sie bleiben beim Objekt (auch bei Verkauf).
+-- Bezahlt wird vom Bankkonto an die Immobilienfirma (Handwerker). Klingelton darf auch der Mieter ändern.
+---------------------------------------------------------------------------
+Config.Upgrades = {
+    kamera = { label = 'Überwachungskameras', preis = 4500, text = 'Türkamera und aufgestellte Kameras im Garten ansehen – vor Ort oder per Internet von unterwegs' },
+    bewegungsmelder = { label = 'Bewegungsmelder', preis = 1200, text = 'Meldet allen Bewohnern, wenn jemand ohne Schlüssel an der Haustür steht', radius = 3.5, pauseSek = 90 },
+    wandtresor = { label = 'Wandtresor mit Code', preis = 8000, text = 'Einbautresor mit Zahlencode – drinnen an die gewünschte Stelle stellen', slots = 30, gewicht = 100000 },
+    lagerpin = { label = 'Codeschlösser', preis = 2500, text = 'Jeder Schrank, jede Truhe und jeder Tresor kann eine eigene PIN bekommen' },
+    stauraum = { label = 'Mehr Stellfläche', text = 'Mehr Möbel drinnen und im Garten', stufen = {
+        { preis = 3000, innen = 50, garten = 10 }, { preis = 7500, innen = 100, garten = 25 } } },
+    klingel = { label = 'Klingelton', preis = 250, text = 'Eigener Klingelton (danach jederzeit wechselbar)' },
+}
+-- Klingeltöne (GTA-Frontend-Sounds)
+Config.Klingeltoene = {
+    { key = 'summer', label = 'Summer', name = 'DOOR_BUZZ', set = 'MP_PLAYER_APARTMENT' },
+    { key = 'glocke', label = 'Glocke', name = 'CHECKPOINT_PERFECT', set = 'HUD_MINI_GAME_SOUNDSET' },
+    { key = 'piepen', label = 'Piepen', name = 'Beep_Red', set = 'DLC_HEIST_HACKING_SNAKE_SOUNDS' },
+    { key = 'melodie', label = 'Melodie', name = 'Mission_Pass_Notify', set = 'DLC_HEISTS_GENERAL_FRONTEND_SOUNDS' },
+}
+Config.Pin = { laenge = { 4, 6 }, fehlversuche = 3, sperreSek = 120 }
+-- Betten: Hinlegen zum Erholen (Stress runter, etwas Gesundheit), alle `intervall` Sekunden
+Config.Erholung = { intervall = 10, stress = 4, leben = 3 }
+
 -- Einbruch: Lockpick an abgeschlossener Tür; Alarmanlage (Möbel) meldet sofort, sonst rufen Nachbarn manchmal
 Config.Einbruch = {
     items = { advancedlockpick = { 'medium', 'medium' }, lockpick = { 'medium', 'hard', 'hard' } },
@@ -246,10 +270,10 @@ Config.Moebel = {
     { key = 'buerostuhl', label = 'Bürostuhl', kat = 'stuhl', model = 'prop_off_chair_01', preis = 250 },
     { key = 'barhocker', label = 'Barhocker', kat = 'stuhl', model = 'prop_bar_stool_01', preis = 90 },
     -- Betten
-    { key = 'bett_doppel', label = 'Doppelbett', kat = 'bett', model = 'apa_mp_h_bed_double_08', preis = 1600 },
-    { key = 'bett_doppel2', label = 'Doppelbett Design', kat = 'bett', model = 'apa_mp_h_bed_double_09', preis = 1900 },
-    { key = 'bett_breit', label = 'Boxspringbett', kat = 'bett', model = 'apa_mp_h_bed_wide_05', preis = 2400 },
-    { key = 'bett_einzel', label = 'Einzelbett', kat = 'bett', model = 'v_res_msonbed_s', preis = 500 },
+    { key = 'bett_doppel', label = 'Doppelbett', kat = 'bett', model = 'apa_mp_h_bed_double_08', preis = 1600, liegen = true },
+    { key = 'bett_doppel2', label = 'Doppelbett Design', kat = 'bett', model = 'apa_mp_h_bed_double_09', preis = 1900, liegen = true },
+    { key = 'bett_breit', label = 'Boxspringbett', kat = 'bett', model = 'apa_mp_h_bed_wide_05', preis = 2400, liegen = true },
+    { key = 'bett_einzel', label = 'Einzelbett', kat = 'bett', model = 'v_res_msonbed_s', preis = 500, liegen = true },
     { key = 'nachttisch', label = 'Nachttisch', kat = 'bett', model = 'apa_mp_h_bed_table_wide_12', preis = 160 },
     -- Schränke & Lager
     { key = 'kleiderschrank', label = 'Kleiderschrank', kat = 'lager', model = 'apa_mp_h_bed_chestdrawer_02', preis = 900, kleiderschrank = true, lager = { slots = 20, gewicht = 40000 } },

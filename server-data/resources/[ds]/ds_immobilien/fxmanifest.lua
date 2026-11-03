@@ -22,12 +22,14 @@ client_scripts {
     'client/grundstueck.lua',
     'client/verwaltung.lua',
     'client/schilder.lua',
+    'client/upgrades.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
     'server/verwaltung.lua',
+    'server/upgrades.lua',
     'server/grundstueck.lua',
 }
 
