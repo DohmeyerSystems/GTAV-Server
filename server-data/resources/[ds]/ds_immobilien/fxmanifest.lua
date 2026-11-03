@@ -17,11 +17,13 @@ client_scripts {
     'client/moebel.lua',
     'client/ausstattung.lua',
     'client/grundstueck.lua',
+    'client/verwaltung.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
+    'server/verwaltung.lua',
     'server/grundstueck.lua',
 }
 

@@ -112,6 +112,11 @@ local function meineLaden()
     meine = {}
     for _, m in ipairs(lib.callback.await('ds_immo:server:meine', false) or {}) do meine[m.id] = m.rolle end
     for _, o in pairs(Objekte) do blipSetzen(o) end
+    if next(meine) then
+        lib.addRadialItem({ id = 'ds_immo_meine', label = 'Zuhause', icon = 'house-user', onSelect = function() CreateThread(MeineImmobilien) end })
+    else
+        lib.removeRadialItem('ds_immo_meine')
+    end
 end
 
 local function allesLaden()
@@ -312,21 +317,6 @@ local function schluesselMenue(id)
     lib.showContext('ds_immo_schluessel')
 end
 
-local function vertragInfo(info)
-    local o, k = info.objekt, info.kosten
-    local woche = k.nebenkosten + (o.art == 'miete' and o.miete or k.grundsteuer)
-    local naechste = k.faellig and k.faellig > 0 and math.max(0, math.ceil((k.faellig - GetCloudTimeAsInt()) / 86400)) or '?'
-    lib.alertDialog({
-        header = o.name, centered = true,
-        content = ('**%s** · %s\n\n%s\n\nNebenkosten: %s/Woche\n%s\n\n**Wöchentlich gesamt: %s** – nächste Abbuchung in %s Tag(en).%s'):format(
-            typLabel(o.typ), o.art == 'miete' and 'Mietvertrag' or 'Eigentum',
-            o.art == 'miete' and ('Kaltmiete: %s/Woche'):format(money(o.miete)) or ('Kaufpreis: %s'):format(money(o.preis)),
-            money(k.nebenkosten), o.art == 'miete' and '' or ('Grundsteuer: %s/Woche'):format(money(k.grundsteuer)),
-            money(woche), naechste, k.rueckstand > 0 and ('\n\n⚠ Rückstand: %d Woche(n)!'):format(k.rueckstand) or ''),
-        labels = { confirm = 'OK' },
-    })
-end
-
 local function expose(info)
     local o, k = info.objekt, info.kosten
     local v = o.vorlage and Config.Vorlagen[o.vorlage]
@@ -409,6 +399,11 @@ tuerMenue = function(id)
                     notify(msg, ok and 'success' or 'error')
                 end }
         end
+        local fin = info.verwaltung and info.verwaltung.finanzierung
+        if o.preis > 0 and fin then
+            options[#options + 1] = { title = 'Kaufen mit Finanzierung', description = fin.moeglich and ('Hypothek der Staatsbank · ab %s Eigenkapital'):format(money(fin.minEigen)) or fin.grund,
+                icon = 'building-columns', disabled = not fin.moeglich or info.meineAnzahl >= info.max, onSelect = function() ImmoFinanzieren(id, o, fin) end }
+        end
         if o.miete > 0 then
             options[#options + 1] = { title = ('Mieten – %s/Woche'):format(money(o.miete)), description = ('+ %s Kaution'):format(money(info.kosten.kaution)), icon = 'file-contract',
                 disabled = info.meineAnzahl >= info.max, onSelect = function()
@@ -437,10 +432,15 @@ tuerMenue = function(id)
                     onSelect = function() einbruch(id, info.dietrich) end }
             end
         end
-        if info.besitzer then
+        if info.besitzer or info.bewohner then
+            options[#options + 1] = { title = 'Verwaltung', description = 'Kosten, Zähler, Internet, Licht, Vermietung, Hypothek', icon = 'file-invoice-dollar', arrow = true,
+                onSelect = function() VerwaltungMenue(id, 'ds_immo_tuer') end }
+        end
+        if info.bewohner then
             options[#options + 1] = { title = 'Schlüssel verwalten', icon = 'key', onSelect = function() schluesselMenue(id) end }
+        end
+        if info.besitzer then
             if o.garten then options[#options + 1] = { title = 'Grundstück', description = 'Grenze, Tore, Objekte entfernen', icon = 'draw-polygon', arrow = true, onSelect = function() GrundstueckMenue(id, false) end } end
-            options[#options + 1] = { title = 'Vertrag & Kosten', icon = 'file-invoice-dollar', onSelect = function() vertragInfo(info) end }
             options[#options + 1] = { title = o.art == 'miete' and 'Kündigen' or 'Verkaufen', icon = 'handshake', arrow = true, onSelect = function() verkaufenMenue(id, info) end }
         end
     end
@@ -458,6 +458,14 @@ innenMenue = function()
     local options = {
         { title = 'Verlassen', icon = 'door-open', onSelect = function() Verlassen() end },
     }
+    if o then
+        options[#options + 1] = { title = o.licht == false and 'Licht einschalten' or 'Licht ausschalten', icon = 'lightbulb', disabled = o.stromAus,
+            description = o.stromAus and 'Kein Strom – Stadtwerke haben gesperrt' or nil, onSelect = function() ImmoLicht(Drin.id) end }
+    end
+    if ImmoRolle(Drin.id) then
+        options[#options + 1] = { title = 'Verwaltung', description = 'Kosten, Zähler, Internet, Vermietung', icon = 'file-invoice-dollar', arrow = true,
+            onSelect = function() VerwaltungMenue(Drin.id, 'ds_immo_innen') end }
+    end
     if Drin.einrichten then
         options[#options + 1] = { title = o and o.abgeschlossen and 'Aufschließen' or 'Abschließen', icon = 'lock', onSelect = function()
             local ok, msg = lib.callback.await('ds_immo:server:abschliessen', false, Drin.id)
@@ -686,6 +694,7 @@ RegisterCommand('immo', function() CreateThread(maklerMenue) end, false)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     lib.removeRadialItem('ds_immo_makler')
+    lib.removeRadialItem('ds_immo_meine')
     lib.hideTextUI()
     for _, b in pairs(blips) do RemoveBlip(b) end
 end)

@@ -110,6 +110,49 @@ Config.Kosten = {
     rueckstandPfaendung = 4,    -- Eigentümer: Zwangsversteigerung (Erlös 60 % minus Schulden)
 }
 
+---------------------------------------------------------------------------
+-- Versorgung (Strom, Wasser, Internet): abgerechnet mit den wöchentlichen Kosten an den, der dort wohnt
+-- (Mieter bei Vermietung, sonst Eigentümer). Nebenkosten der Typen oben = Grundgebühren (Müll, Hausmeister, Zähler).
+---------------------------------------------------------------------------
+Config.Versorgung = {
+    preis = { strom = 0.40, wasser = 0.005 },     -- $ je kWh bzw. Liter
+    internet = { preis = 35, label = 'Glasfaser 500 Mbit/s' }, -- $/Woche; nötig für Fernzugriff (Schloss, Licht)
+    -- Grundlast je Tag (Kühlschrank, Standby, Heizungspumpe) in kWh
+    grundlast = { wohnung = 3, penthouse = 8, haus = 6, villa = 15, garage = 0.5, gewerbe = 10 },
+    anwesend = 1.2,      -- kWh je Stunde und Person im Objekt
+    licht = { wohnung = 0.3, penthouse = 0.8, haus = 0.6, villa = 1.5, garage = 0.1, gewerbe = 1.0 }, -- kWh je Stunde bei eingeschaltetem Licht (auch wenn niemand da ist)
+    -- Verbrauch je Benutzung (ds_alltag-Funktionen)
+    funktion = {
+        dusche = { wasser = 60, strom = 2.0 }, badewanne = { wasser = 150, strom = 4.0 }, toilette = { wasser = 6 },
+        waschbecken = { wasser = 3 }, herd = { strom = 1.5, wasser = 2 }, grill = {},
+    },
+    sperreAb = 2,        -- offene Wochen des Bewohners, ab denen der Versorger Strom und Wasser sperrt
+}
+
+---------------------------------------------------------------------------
+-- Vermietung durch Eigentümer an Spieler (Kaution liegt treuhänderisch bei der Hausverwaltung)
+---------------------------------------------------------------------------
+Config.Vermietung = {
+    minMiete = 50, maxMiete = 50000,
+    kautionWochen = { 0, 3 },     -- wählbar beim Angebot
+    kuendigungsfristTage = 7,     -- Eigentümer kündigt mit Frist; bei Rückstand ab `fristlosAb` sofort
+    fristlosAb = 2,               -- offene Mieten → Eigentümer darf fristlos kündigen
+    raeumungAb = 4,               -- offene Mieten → Räumung automatisch (Kaution geht an den Eigentümer)
+}
+
+---------------------------------------------------------------------------
+-- Finanzierung (Hypothek) über die Staatsbank: Darlehen aus der Staatskasse, Raten zieht ds_firmen (Kredite) ein
+-- und zeigt ds_bank im Online-Banking. Bei Inkasso ab `versteigerungAb` Mahnstufen wird die Immobilie zwangsversteigert.
+---------------------------------------------------------------------------
+Config.Hypothek = {
+    eigenkapital = 0.20,          -- mindestens 20 % des Kaufpreises selbst (dazu Grunderwerbsteuer)
+    laufzeit = { 8, 52 },         -- Wochen
+    zinsProWoche = 0.004,         -- einfacher Zins je Woche (52 Wochen ≈ 20,8 %)
+    maxAktiv = 2,                 -- laufende Hypotheken je Charakter
+    versteigerungAb = 4,          -- Mahnstufe (ds_firmen: Inkasso ab 3)
+    versteigerungQuote = 0.6,     -- Erlös in % vom Kaufpreis
+}
+
 -- Einbruch: Lockpick an abgeschlossener Tür; Alarmanlage (Möbel) meldet sofort, sonst rufen Nachbarn manchmal
 Config.Einbruch = {
     items = { advancedlockpick = { 'medium', 'medium' }, lockpick = { 'medium', 'hard', 'hard' } },

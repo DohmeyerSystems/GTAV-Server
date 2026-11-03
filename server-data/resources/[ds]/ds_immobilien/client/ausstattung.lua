@@ -33,7 +33,7 @@ local function zonenBauen()
                     local ziel = (t.funktion == 'dusche' or t.funktion == 'badewanne') and vec3(p.x, p.y, p.z)
                         or vec3(p.x + math.sin(-math.rad(p.w or 0)) * 0.8, p.y + math.cos(math.rad(p.w or 0)) * 0.8, p.z)
                     opts[#opts + 1] = { name = 'ds_immo_einbau_fn_' .. p.id, icon = 'fa-solid fa-' .. aktion.icon, label = aktion.label, distance = 2.0,
-                        onSelect = function() exports.ds_alltag:Benutzen(t.funktion, { coords = ziel, heading = (t.funktion == 'dusche' or t.funktion == 'badewanne') and ((p.w or 0) + 180.0) or p.w }) end }
+                        onSelect = function() ImmoFunktion(t.funktion, { coords = ziel, heading = (t.funktion == 'dusche' or t.funktion == 'badewanne') and ((p.w or 0) + 180.0) or p.w }) end }
                 end
             end
             if t.outfits then

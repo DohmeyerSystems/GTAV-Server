@@ -130,14 +130,17 @@ local function zeileZuObjekt(r)
         preis = r.preis, miete = r.miete, besitzer = r.besitzer, besitzerName = r.besitzer_name, art = r.art,
         abgeschlossen = r.abgeschlossen == 1 or r.abgeschlossen == true, faellig = r.faellig, rueckstand = r.rueckstand, kaution = r.kaution,
         stil = r.stil,
+        vermietung = dec(r.vermietung), versorgung = dec(r.versorgung) or {}, hypothek = r.hypothek,
     }
 end
 
 local function speichern(o)
     MySQL.update.await([[UPDATE ds_immobilien SET name = ?, typ = ?, vorlage = ?, tuer = ?, garage = ?, garten = ?, preis = ?, miete = ?,
-        besitzer = ?, besitzer_name = ?, art = ?, abgeschlossen = ?, faellig = ?, rueckstand = ?, kaution = ?, grundstueck = ? WHERE id = ?]], {
+        besitzer = ?, besitzer_name = ?, art = ?, abgeschlossen = ?, faellig = ?, rueckstand = ?, kaution = ?, grundstueck = ?,
+        vermietung = ?, versorgung = ?, hypothek = ? WHERE id = ?]], {
         o.name, o.typ, o.vorlage, enc(o.tuer), enc(o.garage), enc(o.garten), o.preis, o.miete,
-        o.besitzer, o.besitzerName, o.art, o.abgeschlossen and 1 or 0, o.faellig or 0, o.rueckstand or 0, o.kaution or 0, enc(o.grundstueck), o.id,
+        o.besitzer, o.besitzerName, o.art, o.abgeschlossen and 1 or 0, o.faellig or 0, o.rueckstand or 0, o.kaution or 0, enc(o.grundstueck),
+        enc(o.vermietung), enc(o.versorgung), o.hypothek, o.id,
     })
 end
 
@@ -165,6 +168,7 @@ local function oeffentlich(o)
         garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
         tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
+        vermietet = o.vermietung ~= nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
     }
 end
 
@@ -175,9 +179,15 @@ local function senden(o) TriggerClientEvent('ds_immo:client:objekt', -1, oeffent
 ---------------------------------------------------------------------------
 
 local function istBesitzer(src, o) return o.besitzer ~= nil and o.besitzer == cidOf(src) end
+
+---Wer wohnt dort (Hausrecht, Schlüsselvergabe, Versorgung)? Bei Vermietung der Mieter, sonst der Eigentümer bzw. Firmenmieter
+local function bewohnerCid(o) return o.vermietung and o.vermietung.cid or o.besitzer end
+local function istBewohner(src, o) local b = bewohnerCid(o) return b ~= nil and b == cidOf(src) end
+
+---Schlüssel: Bewohner und wem er einen gegeben hat. Vermietet: der Eigentümer hat keinen Zutritt (Hausrecht des Mieters).
 local function hatSchluessel(src, o)
     local cid = cidOf(src)
-    return cid ~= nil and (o.besitzer == cid or (schluessel[o.id] and schluessel[o.id][cid] ~= nil))
+    return cid ~= nil and (bewohnerCid(o) == cid or (schluessel[o.id] and schluessel[o.id][cid] ~= nil))
 end
 local function tempZugang(src, id)
     local t = zugang[id] and zugang[id][src]
@@ -243,6 +253,11 @@ local function laden()
     -- Grundstücksgrenze (Polygon) braucht mehr Platz; Tore und ausgeblendete Objekte
     MySQL.query.await('ALTER TABLE `ds_immobilien` MODIFY `garten` text DEFAULT NULL')
     MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `grundstueck` longtext DEFAULT NULL')
+    -- Vermietung durch Eigentümer, Versorgung (Zähler, Licht, Internet), Hypothek (ds_kredite.id); Möbel gehören dem, der sie aufgestellt hat
+    MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `vermietung` text DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `versorgung` text DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `hypothek` int(11) DEFAULT NULL')
+    MySQL.query.await('ALTER TABLE `ds_immo_moebel` ADD COLUMN IF NOT EXISTS `von` varchar(50) DEFAULT NULL')
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immobilien') or {}) do objekte[r.id] = zeileZuObjekt(r) end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_schluessel') or {}) do
         schluessel[r.immo_id] = schluessel[r.immo_id] or {}
@@ -250,7 +265,7 @@ local function laden()
     end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM ds_immo_moebel') or {}) do
         moebel[r.immo_id] = moebel[r.immo_id] or {}
-        moebel[r.immo_id][r.id] = { id = r.id, key = r.moebel, bereich = r.bereich, pos = { x = r.x, y = r.y, z = r.z }, rot = { x = r.rx, y = r.ry, z = r.rz }, daten = dec(r.daten) }
+        moebel[r.immo_id][r.id] = { id = r.id, key = r.moebel, bereich = r.bereich, pos = { x = r.x, y = r.y, z = r.z }, rot = { x = r.rx, y = r.ry, z = r.rz }, daten = dec(r.daten), von = r.von }
     end
     MySQL.query.await('ALTER TABLE `ds_immo_vorlagen` ADD COLUMN IF NOT EXISTS `ausstattung` longtext DEFAULT NULL')
     MySQL.query.await('ALTER TABLE `ds_immobilien` ADD COLUMN IF NOT EXISTS `stil` varchar(20) DEFAULT NULL')
@@ -299,13 +314,18 @@ local function lagerAnzahl(cid, key)
     return MySQL.scalar.await('SELECT anzahl FROM ds_immo_moebellager WHERE citizenid = ? AND moebel = ?', { cid, key }) or 0
 end
 
----Alle Möbel eines Objekts zurück ins Möbellager des (bisherigen) Besitzers
-local function moebelZurueck(o, cid)
+---Alle Möbel eines Objekts zurück ins Möbellager dessen, der sie aufgestellt hat (ältere ohne Angabe: an `cid`).
+---nur = citizenid → nur dessen Möbel (Auszug eines Mieters)
+local function moebelZurueck(o, cid, nur)
     for mid, m in pairs(moebel[o.id] or {}) do
-        if cid then lagerAendern(cid, m.key, 1) end
-        moebel[o.id][mid] = nil
+        if not nur or (m.von or cid) == nur then
+            local an = m.von or cid
+            if an then lagerAendern(an, m.key, 1) end
+            moebel[o.id][mid] = nil
+            if nur then MySQL.query.await('DELETE FROM ds_immo_moebel WHERE id = ?', { mid }) end
+        end
     end
-    MySQL.query.await('DELETE FROM ds_immo_moebel WHERE immo_id = ?', { o.id })
+    if not nur then MySQL.query.await('DELETE FROM ds_immo_moebel WHERE immo_id = ?', { o.id }) end
     TriggerClientEvent('ds_immo:client:moebelNeu', -1, o.id)
 end
 
@@ -378,7 +398,9 @@ end)
 
 local function anzahlObjekte(cid)
     local n = 0
-    for _, o in pairs(objekte) do if o.besitzer == cid then n = n + 1 end end
+    for _, o in pairs(objekte) do
+        if o.besitzer == cid or (o.vermietung and o.vermietung.cid == cid) then n = n + 1 end
+    end
     return n
 end
 
@@ -395,7 +417,8 @@ lib.callback.register('ds_immo:server:tuer', function(src, id)
     end
     return {
         objekt = oeffentlich(o),
-        besitzer = istBesitzer(src, o), schluessel = hatSchluessel(src, o), zugang = darfBetreten(src, o),
+        besitzer = istBesitzer(src, o), bewohner = istBewohner(src, o), schluessel = hatSchluessel(src, o), zugang = darfBetreten(src, o),
+        verwaltung = VerwaltungInfo and VerwaltungInfo(src, o) or nil,
         makler = istMakler(src) or istAdmin(src), admin = istAdmin(src),
         besitzerName = o.besitzer and (hatSchluessel(src, o) or istMakler(src)) and o.besitzerName or nil,
         meineAnzahl = cid and anzahlObjekte(cid) or 0, max = Config.MaxObjekte,
@@ -445,14 +468,19 @@ end
 ---Objekt übergeben (Kauf/Miete)
 local function uebergeben(o, src, art, preis)
     o.besitzer, o.besitzerName, o.art = cidOf(src), charName(src), art
-    o.abgeschlossen = true
+    if not o.vermietung then o.abgeschlossen = true end
     o.faellig = os.time() + Config.Kosten.intervallTage * 86400
     o.rueckstand = 0
     o.stil = nil -- neuer Besitzer wählt den Stil einmal kostenlos
     MySQL.update('UPDATE ds_immobilien SET stil = NULL WHERE id = ?', { o.id })
     if art == 'kauf' then o.preis = preis end
-    schluessel[o.id] = {}
-    MySQL.query.await('DELETE FROM ds_immo_schluessel WHERE immo_id = ?', { o.id })
+    if o.vermietung then
+        -- Kauf bricht nicht Miete: Mietvertrag läuft mit dem neuen Eigentümer weiter, Mieter behält Schloss und Schlüssel
+        notify(src, 'Das Objekt ist vermietet – der Mietvertrag läuft mit dir als neuem Vermieter weiter.', 'inform')
+    else
+        schluessel[o.id] = {}
+        MySQL.query.await('DELETE FROM ds_immo_schluessel WHERE immo_id = ?', { o.id })
+    end
     speichern(o)
     senden(o)
     TriggerClientEvent('ds_immo:client:meineNeu', src)
@@ -498,6 +526,7 @@ end)
 
 ---Objekt freigeben (Kündigung, Verkauf an die Stadt, Zwangsversteigerung)
 local function freigeben(o, grund)
+    if o.vermietung and VermietungBeenden then VermietungBeenden(o, ('Objekt nicht mehr verfügbar: %s'):format(grund), true) end
     local alt = o.besitzer
     for src in pairs(insassen[o.id] or {}) do
         rausSetzen(src, o.id)
@@ -506,6 +535,7 @@ local function freigeben(o, grund)
     moebelZurueck(o, alt)
     o.besitzer, o.besitzerName, o.art, o.rueckstand, o.kaution, o.faellig = nil, nil, nil, 0, 0, 0
     o.abgeschlossen = true
+    o.versorgung = { licht = false }
     schluessel[o.id] = {}
     MySQL.query.await('DELETE FROM ds_immo_schluessel WHERE immo_id = ?', { o.id })
     speichern(o)
@@ -523,17 +553,21 @@ lib.callback.register('ds_immo:server:kuendigen', function(src, id)
         TriggerClientEvent('ds_immo:client:meineNeu', src)
         return true, ('Mietvertrag gekündigt. Möbel sind in deinem Möbellager.%s'):format(kaution > 0 and (' Kaution zurück: ' .. money(kaution)) or '')
     end
-    -- Eigentum: Verkauf an die Stadt
+    -- Eigentum: Verkauf an die Stadt (eine laufende Hypothek wird aus dem Erlös abgelöst)
     local erloes = math.floor(o.preis * Config.Kosten.stadtRueckkauf)
+    local rest = HypothekRest and HypothekRest(o) or 0
+    if rest > erloes then return false, ('Die Restschuld der Hypothek (%s) ist höher als der Erlös (%s). Erst tilgen oder an eine Person verkaufen.'):format(money(rest), money(erloes)) end
     -- Rückkauf zahlt die Immobilienfirma (kein Geld aus dem Nichts)
     if started('Renewed-Banking') and not exports['Renewed-Banking']:removeAccountMoney(Config.MaklerJob, erloes) then
         return false, ('Die Immobilienfirma kann gerade nicht zurückkaufen (Firmenkonto unter %s). Verkaufe an eine Person oder versuche es später.'):format(money(erloes))
     end
     pcall(function() exports['Renewed-Banking']:handleTransaction(Config.MaklerJob, ('Rückkauf %s'):format(o.name), erloes, ('Rückkauf %s'):format(o.name), 'Immobilien', o.besitzerName or 'Eigentümer', 'withdraw') end)
+    if rest > 0 then HypothekAbloesen(o, rest, 'Ablösung aus Verkauf') end
     freigeben(o, 'Verkauf an die Immobilienfirma')
-    getPlayer(src).Functions.AddMoney('bank', erloes, ('Verkauf %s an die Stadt'):format(o.name))
+    if erloes - rest > 0 then getPlayer(src).Functions.AddMoney('bank', erloes - rest, ('Verkauf %s an die Stadt'):format(o.name)) end
     TriggerClientEvent('ds_immo:client:meineNeu', src)
-    return true, ('An die Immobilienfirma verkauft für %s. Möbel sind in deinem Möbellager.'):format(money(erloes))
+    return true, ('An die Immobilienfirma verkauft für %s%s. Möbel sind in deinem Möbellager.'):format(money(erloes),
+        rest > 0 and (' (davon %s Hypothek abgelöst)'):format(money(rest)) or '')
 end)
 
 -- Angebote (Weiterverkauf von Spieler zu Spieler, Makler-Angebote)
@@ -586,6 +620,7 @@ lib.callback.register('ds_immo:server:angebotAntwort', function(src, aid, ja)
     if not ja then notify(a.von, 'Das Angebot wurde abgelehnt.', 'error') return true, 'Abgelehnt.' end
     local o = objekte[a.objekt]
     if not o then return false, 'Objekt gibt es nicht mehr.' end
+    if a.typ == 'vermietung' then return VermietungAngenommen(src, a, o) end
     if a.typ == 'makler' then
         local ok, msg = abschliessen(src, o, a.art, a.preis, { courtage = a.courtage })
         notify(a.von, ok and ('%s hat unterschrieben.'):format(charName(src)) or msg, ok and 'success' or 'error')
@@ -597,10 +632,16 @@ lib.callback.register('ds_immo:server:angebotAntwort', function(src, aid, ja)
     local cid = cidOf(src)
     if anzahlObjekte(cid) >= Config.MaxObjekte then return false, ('Du hast schon %d Immobilien (Maximum).'):format(Config.MaxObjekte) end
     local steuer = math.floor(a.preis * Config.Kosten.grunderwerbsteuer)
+    local rest = HypothekRest and HypothekRest(o) or 0
+    if rest > a.preis then
+        notify(verkaeufer, ('Verkauf geplatzt: Die Restschuld der Hypothek (%s) ist höher als der Preis.'):format(money(rest)), 'error')
+        return false, 'Auf dem Objekt liegt eine höhere Hypothek als der Preis – Verkauf nicht möglich.'
+    end
     if not bankAbbuchen(src, a.preis + steuer, ('Kauf %s'):format(o.name)) then return false, 'Dein Konto reicht nicht.' end
-    getPlayer(verkaeufer).Functions.AddMoney('bank', a.preis, ('Verkauf %s'):format(o.name))
+    if rest > 0 then HypothekAbloesen(o, rest, 'Ablösung aus Verkauf') end
+    if a.preis - rest > 0 then getPlayer(verkaeufer).Functions.AddMoney('bank', a.preis - rest, ('Verkauf %s'):format(o.name)) end
     staatskasse(steuer, ('Grunderwerbsteuer %s'):format(o.name), charName(src))
-    if not a.mitMoebeln then moebelZurueck(o, o.besitzer) end
+    if not a.mitMoebeln then moebelZurueck(o, o.besitzer, o.vermietung and o.besitzer or nil) end -- vermietet: Möbel des Mieters bleiben
     for s in pairs(insassen[o.id] or {}) do rausSetzen(s, o.id) TriggerClientEvent('ds_immo:client:vorDieTuer', s, o.tuer) end
     uebergeben(o, src, 'kauf', a.preis)
     TriggerClientEvent('ds_immo:client:meineNeu', verkaeufer)
@@ -615,7 +656,7 @@ end)
 
 lib.callback.register('ds_immo:server:schluessel', function(src, id)
     local o = objekte[tonumber(id) or 0]
-    if not o or not istBesitzer(src, o) then return end
+    if not o or not istBewohner(src, o) then return end
     local list = {}
     for cid, name in pairs(schluessel[o.id] or {}) do list[#list + 1] = { cid = cid, name = name } end
     return list
@@ -623,7 +664,7 @@ end)
 
 lib.callback.register('ds_immo:server:schluesselGeben', function(src, id, ziel)
     local o = objekte[tonumber(id) or 0]
-    if not o or not istBesitzer(src, o) then return false, 'Nur der Besitzer vergibt Schlüssel.' end
+    if not o or not istBewohner(src, o) then return false, 'Nur wer dort wohnt, vergibt Schlüssel.' end
     ziel = spielerInNaehe(src, ziel)
     if not ziel then return false, 'Die Person muss neben dir stehen.' end
     local cid, name = cidOf(ziel), charName(ziel)
@@ -637,7 +678,7 @@ end)
 
 lib.callback.register('ds_immo:server:schluesselNehmen', function(src, id, cid)
     local o = objekte[tonumber(id) or 0]
-    if not o or not istBesitzer(src, o) or not schluessel[o.id] then return false end
+    if not o or not istBewohner(src, o) or not schluessel[o.id] then return false end
     schluessel[o.id][cid] = nil
     MySQL.query.await('DELETE FROM ds_immo_schluessel WHERE immo_id = ? AND citizenid = ?', { o.id, cid })
     local p = exports.qbx_core:GetPlayerByCitizenId(cid)
@@ -667,7 +708,8 @@ lib.callback.register('ds_immo:server:meine', function(src)
     local cid = cidOf(src)
     local list = {}
     for _, o in pairs(objekte) do
-        if o.besitzer == cid then list[#list + 1] = { id = o.id, rolle = o.art == 'miete' and 'Mieter' or 'Eigentümer' }
+        if o.besitzer == cid then list[#list + 1] = { id = o.id, rolle = o.art == 'miete' and 'Mieter' or (o.vermietung and 'Vermieter' or 'Eigentümer') }
+        elseif o.vermietung and o.vermietung.cid == cid then list[#list + 1] = { id = o.id, rolle = 'Mieter' }
         elseif schluessel[o.id] and schluessel[o.id][cid] then list[#list + 1] = { id = o.id, rolle = 'Schlüssel' } end
     end
     return list
@@ -766,10 +808,10 @@ lib.callback.register('ds_immo:server:setzen', function(src, id, d)
     local cid = cidOf(src)
     if lagerAnzahl(cid, k.key) < 1 then return false, 'Das hast du nicht in deinem Möbellager.' end
     lagerAendern(cid, k.key, -1)
-    local newId = MySQL.insert.await('INSERT INTO ds_immo_moebel (immo_id, moebel, bereich, x, y, z, rx, ry, rz) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        { o.id, k.key, bereich, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z })
+    local newId = MySQL.insert.await('INSERT INTO ds_immo_moebel (immo_id, moebel, bereich, x, y, z, rx, ry, rz, von) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        { o.id, k.key, bereich, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, cid })
     moebel[o.id] = moebel[o.id] or {}
-    local m = { id = newId, key = k.key, bereich = bereich, pos = pos, rot = rot }
+    local m = { id = newId, key = k.key, bereich = bereich, pos = pos, rot = rot, von = cid }
     moebel[o.id][newId] = m
     lagerRegistrieren(o, m)
     moebelGeaendert(o, bereich)
@@ -783,9 +825,10 @@ lib.callback.register('ds_immo:server:einlagern', function(src, id, mid)
     if KATALOG[m.key] and KATALOG[m.key].lager and not lagerLeer(m.id) then return false, 'Erst ausräumen – da ist noch etwas drin.' end
     moebel[o.id][m.id] = nil
     MySQL.query.await('DELETE FROM ds_immo_moebel WHERE id = ?', { m.id })
-    lagerAendern(cidOf(src), m.key, 1)
+    local an = m.von or cidOf(src)
+    lagerAendern(an, m.key, 1)
     moebelGeaendert(o, m.bereich)
-    return true, 'In dein Möbellager gelegt.'
+    return true, an == cidOf(src) and 'In dein Möbellager gelegt.' or 'Ins Möbellager des Eigentümers gelegt.'
 end)
 
 ---Bild-Link prüfen: nur https und Bilddateien bzw. bekannte Bilderdienste
@@ -978,7 +1021,7 @@ lib.callback.register('ds_immo:server:einbauOeffnen', function(src, pid)
             local t = Config.Ausstattung[p.typ]
             if not t or not t.lager then return false end
             if #(pedPos(src) - vec3(p.x, p.y, p.z)) > 3.0 then return false, 'Zu weit entfernt.' end
-            local stash = ('immo_e%d_%d_%s'):format(o.id, p.id, o.besitzer or 'frei')
+            local stash = ('immo_e%d_%d_%s'):format(o.id, p.id, bewohnerCid(o) or 'frei')
             exports.ox_inventory:RegisterStash(stash, ('%s – %s'):format(t.label, o.name), t.lager.slots, t.lager.gewicht, false, { ['__ds_immo'] = 99 })
             exports.ox_inventory:forceOpenInventory(src, 'stash', stash)
             return true
@@ -1085,47 +1128,84 @@ end)
 -- Laufende Kosten (wöchentlich): Grundsteuer + Nebenkosten bzw. Miete + Nebenkosten
 ---------------------------------------------------------------------------
 
+---Gutschrift eines Kostenpostens an den Empfänger
+local function postenBuchen(p, von)
+    if p.an == 'firma' then firmenkonto(p.betrag, p.text, von) else staatskasse(p.betrag, p.text, von) end
+end
+
+---Eigentümer bzw. Firmenmieter: Grundsteuer oder Miete, dazu Grundgebühren und Versorgung, wenn er selbst dort wohnt
+---(bei Vermietung zahlt der Mieter Grundgebühren und Versorgung in seinem eigenen Rhythmus, siehe server/verwaltung.lua)
+local function abrechnen(o, jetzt)
+    local posten = {}
+    if o.art == 'miete' then posten[#posten + 1] = { text = ('Miete %s'):format(o.name), betrag = o.miete, an = 'firma' }
+    else posten[#posten + 1] = { text = ('Grundsteuer %s'):format(o.name), betrag = grundsteuer(o), an = 'staat' } end
+    if not o.vermietung then
+        posten[#posten + 1] = { text = ('Grundgebühren %s'):format(o.name), betrag = nebenkosten(o), an = 'staat' }
+        local v = VersorgungAbrechnen and VersorgungAbrechnen(o, jetzt)
+        if v and v.betrag > 0 then posten[#posten + 1] = { text = v.text, betrag = v.betrag, an = 'staat' } end
+    end
+    local summe = 0
+    for _, p in ipairs(posten) do summe = summe + p.betrag end
+    local offen = (o.versorgung or {}).offen or 0
+    local betrag = summe + offen
+    local text = o.art == 'miete' and ('Miete + Nebenkosten %s'):format(o.name) or (o.vermietung and ('Grundsteuer %s'):format(o.name) or ('Grundsteuer + Nebenkosten %s'):format(o.name))
+    local aufstellung = {}
+    for _, p in ipairs(posten) do aufstellung[#aufstellung + 1] = ('- %s: %s'):format(p.text, money(p.betrag)) end
+    if offen > 0 then aufstellung[#aufstellung + 1] = ('- Rückstand aus Vorwochen: %s'):format(money(offen)) end
+    local absender = o.art == 'miete' and 'Hausverwaltung Los Santos' or 'Stadt Los Santos – Steueramt'
+    local bank = exports.qbx_core:GetMoney(o.besitzer, 'bank') or 0
+    local online = exports.qbx_core:GetPlayerByCitizenId(o.besitzer)
+    o.faellig = o.faellig + Config.Kosten.intervallTage * 86400
+    o.versorgung = o.versorgung or {}
+    if betrag <= 0 or (bank >= betrag and exports.qbx_core:RemoveMoney(o.besitzer, 'bank', betrag, text)) then
+        for _, p in ipairs(posten) do postenBuchen(p, o.besitzerName) end
+        if offen > 0 then postenBuchen({ text = ('Rückstand %s'):format(o.name), betrag = offen, an = o.art == 'miete' and 'firma' or 'staat' }, o.besitzerName) end
+        o.rueckstand, o.versorgung.offen = 0, 0
+        if online then notify(online.PlayerData.source, ('%s abgebucht: %s'):format(text, money(betrag))) end
+        mail(o.besitzer, absender, ('Abrechnung %s'):format(o.name),
+            ('Guten Tag,\n\nfür %s wurden %s von Ihrem Konto abgebucht:\n\n%s\n\nNächste Abbuchung: %s\n\nMit freundlichen Grüßen'):format(o.name, money(betrag),
+                table.concat(aufstellung, '\n'), os.date('%d.%m.%Y', o.faellig)))
+        speichern(o)
+        senden(o)
+        return
+    end
+    o.rueckstand = o.rueckstand + 1
+    o.versorgung.offen = offen + summe
+    if online then notify(online.PlayerData.source, ('%s konnte nicht abgebucht werden (%s). Rückstand: %d Woche(n).'):format(text, money(betrag), o.rueckstand), 'error') end
+    local grenze = o.art == 'miete' and Config.Kosten.rueckstandKuendigung or Config.Kosten.rueckstandPfaendung
+    mail(o.besitzer, absender, ('Zahlungserinnerung %s'):format(o.name),
+        ('Guten Tag,\n\n%s über %s konnte nicht von Ihrem Konto abgebucht werden:\n\n%s\n\nRückstand: %d Woche(n). Bitte sorgen Sie für ausreichende Deckung oder zahlen Sie über „Meine Immobilien“ nach. Ab %d Wochen Rückstand droht %s.%s\n\nMit freundlichen Grüßen'):format(
+            text, money(betrag), table.concat(aufstellung, '\n'), o.rueckstand, grenze, o.art == 'miete' and 'die fristlose Kündigung' or 'die Zwangsversteigerung',
+            not o.vermietung and o.rueckstand >= Config.Versorgung.sperreAb and '\n\nDie Stadtwerke haben Strom und Wasser gesperrt.' or ''))
+    if o.art == 'miete' and o.rueckstand >= Config.Kosten.rueckstandKuendigung then
+        mail(o.besitzer, 'Hausverwaltung Los Santos', ('Fristlose Kündigung %s'):format(o.name),
+            ('Guten Tag,\n\nwegen eines Mietrückstands von %d Wochen kündigen wir das Mietverhältnis für %s fristlos.\n\nIhre Möbel wurden ins Möbellager gebracht.\n\nMit freundlichen Grüßen\nHausverwaltung Los Santos'):format(o.rueckstand, o.name))
+        freigeben(o, 'Kündigung wegen Mietrückstand')
+        if online then notify(online.PlayerData.source, ('Fristlose Kündigung: %s. Deine Möbel sind im Möbellager.'):format(o.name), 'error') end
+    elseif o.art == 'kauf' and o.rueckstand >= Config.Kosten.rueckstandPfaendung then
+        local alt = o.besitzer
+        local erloes = math.max(0, math.floor(o.preis * 0.6) - o.versorgung.offen)
+        local rest = HypothekRest and HypothekRest(o) or 0
+        local abgeloest = math.min(rest, erloes)
+        if rest > 0 then HypothekAbloesen(o, abgeloest, 'Zwangsversteigerung') end
+        erloes = erloes - abgeloest
+        mail(alt, 'Amtsgericht Los Santos', ('Zwangsversteigerung %s'):format(o.name),
+            ('Guten Tag,\n\nwegen offener Grundsteuer und Nebenkosten (%d Wochen Rückstand) wurde %s zwangsversteigert.\n\nErlös nach Abzug der Rückstände%s: %s (wird Ihrem Konto gutgeschrieben).\n\nAmtsgericht Los Santos'):format(
+                o.rueckstand, o.name, abgeloest > 0 and ' und der Hypothek' or '', money(erloes)))
+        freigeben(o, 'Zwangsversteigerung')
+        if erloes > 0 then exports.qbx_core:AddMoney(alt, 'bank', erloes, ('Erlös Zwangsversteigerung %s'):format(o.name)) end
+    else
+        speichern(o)
+        senden(o) -- Sperre von Strom/Wasser an die Clients
+    end
+end
+
 local function kostenPruefen()
     local jetzt = os.time()
     for _, o in pairs(objekte) do
-        if o.besitzer and o.faellig > 0 and o.faellig <= jetzt then
-            local betrag = nebenkosten(o) + (o.art == 'miete' and o.miete or grundsteuer(o))
-            local text = o.art == 'miete' and ('Miete + Nebenkosten %s'):format(o.name) or ('Grundsteuer + Nebenkosten %s'):format(o.name)
-            local bank = exports.qbx_core:GetMoney(o.besitzer, 'bank') or 0
-            local online = exports.qbx_core:GetPlayerByCitizenId(o.besitzer)
-            o.faellig = o.faellig + Config.Kosten.intervallTage * 86400
-            if bank >= betrag and exports.qbx_core:RemoveMoney(o.besitzer, 'bank', betrag, text) then
-                if o.art ~= 'miete' then staatskasse(grundsteuer(o), ('Grundsteuer %s'):format(o.name), o.besitzerName)
-                else firmenkonto(o.miete, ('Miete %s'):format(o.name), o.besitzerName) end
-                o.rueckstand = 0
-                if online then notify(online.PlayerData.source, ('%s abgebucht: %s'):format(text, money(betrag))) end
-                mail(o.besitzer, o.art == 'miete' and 'Hausverwaltung Los Santos' or 'Stadt Los Santos – Steueramt', ('Abrechnung %s'):format(o.name),
-                    ('Guten Tag,\n\nfür %s wurden %s von Ihrem Konto abgebucht (%s).\n\nNächste Abbuchung: %s\n\nMit freundlichen Grüßen'):format(o.name, money(betrag), text, os.date('%d.%m.%Y', o.faellig)))
-                speichern(o)
-            else
-                o.rueckstand = o.rueckstand + 1
-                if online then notify(online.PlayerData.source, ('%s konnte nicht abgebucht werden (%s). Rückstand: %d Woche(n).'):format(text, money(betrag), o.rueckstand), 'error') end
-                local grenze = o.art == 'miete' and Config.Kosten.rueckstandKuendigung or Config.Kosten.rueckstandPfaendung
-                mail(o.besitzer, o.art == 'miete' and 'Hausverwaltung Los Santos' or 'Stadt Los Santos – Steueramt', ('Zahlungserinnerung %s'):format(o.name),
-                    ('Guten Tag,\n\n%s über %s konnte nicht von Ihrem Konto abgebucht werden. Rückstand: %d Woche(n).\n\nBitte sorgen Sie für ausreichende Deckung. Ab %d Wochen Rückstand droht %s.\n\nMit freundlichen Grüßen'):format(
-                        text, money(betrag), o.rueckstand, grenze, o.art == 'miete' and 'die fristlose Kündigung' or 'die Zwangsversteigerung'))
-                if o.art == 'miete' and o.rueckstand >= Config.Kosten.rueckstandKuendigung then
-                    mail(o.besitzer, 'Hausverwaltung Los Santos', ('Fristlose Kündigung %s'):format(o.name),
-                        ('Guten Tag,\n\nwegen eines Mietrückstands von %d Wochen kündigen wir das Mietverhältnis für %s fristlos.\n\nIhre Möbel wurden ins Möbellager gebracht.\n\nMit freundlichen Grüßen\nHausverwaltung Los Santos'):format(o.rueckstand, o.name))
-                    freigeben(o, 'Kündigung wegen Mietrückstand')
-                    if online then notify(online.PlayerData.source, ('Fristlose Kündigung: %s. Deine Möbel sind im Möbellager.'):format(o.name), 'error') end
-                elseif o.art == 'kauf' and o.rueckstand >= Config.Kosten.rueckstandPfaendung then
-                    local alt = o.besitzer
-                    local erloes = math.max(0, math.floor(o.preis * 0.6) - betrag * o.rueckstand)
-                    mail(alt, 'Amtsgericht Los Santos', ('Zwangsversteigerung %s'):format(o.name),
-                        ('Guten Tag,\n\nwegen offener Grundsteuer und Nebenkosten (%d Wochen Rückstand) wurde %s zwangsversteigert.\n\nErlös nach Abzug der Rückstände: %s (wird Ihrem Konto gutgeschrieben).\n\nAmtsgericht Los Santos'):format(o.rueckstand, o.name, money(erloes)))
-                    freigeben(o, 'Zwangsversteigerung')
-                    if erloes > 0 then exports.qbx_core:AddMoney(alt, 'bank', erloes, ('Erlös Zwangsversteigerung %s'):format(o.name)) end
-                else
-                    speichern(o)
-                end
-            end
-        end
+        if o.vermietung and VermietungPruefen then VermietungPruefen(o, jetzt) end
+        if objekte[o.id] and o.besitzer and o.hypothek and HypothekPruefen then HypothekPruefen(o) end
+        if objekte[o.id] and o.besitzer and o.faellig > 0 and o.faellig <= jetzt then abrechnen(o, jetzt) end
     end
 end
 
@@ -1161,4 +1241,10 @@ end)
 ImmoIntern = {
     objekte = objekte, speichern = speichern, senden = senden, pedPos = pedPos, notify = notify, log = log, charName = charName,
     istBesitzer = istBesitzer, hatSchluessel = hatSchluessel, darfVerwalten = darfVerwalten,
+    -- für server/verwaltung.lua
+    schluessel = schluessel, insassen = insassen, drinnen = drinnen, cidOf = cidOf, getPlayer = getPlayer, money = money, mail = mail,
+    istBewohner = istBewohner, bewohnerCid = bewohnerCid, anzahlObjekte = anzahlObjekte, angebotSenden = angebotSenden,
+    spielerInNaehe = spielerInNaehe, bankAbbuchen = bankAbbuchen, staatskasse = staatskasse, firmenkonto = firmenkonto,
+    moebelZurueck = moebelZurueck, rausSetzen = rausSetzen, nebenkosten = nebenkosten, grundsteuer = grundsteuer, adresseVon = adresseVon,
+    started = started, uebergeben = uebergeben, freigeben = freigeben,
 }

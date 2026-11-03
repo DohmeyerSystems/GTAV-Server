@@ -112,7 +112,7 @@ local function zielOptionen(immo, m)
         if aktion then
             opts[#opts + 1] = { name = 'ds_immo_fn_' .. m.id, icon = 'fa-solid fa-' .. aktion.icon, label = aktion.label, distance = 2.0,
                 canInteract = function() return darf(immo) or (Drin and Drin.id == immo) end,
-                onSelect = function() exports.ds_alltag:Benutzen(k.funktion, { coords = vec3(m.pos.x, m.pos.y, m.pos.z), heading = (m.rot.z or 0.0) + 180.0, boden = true }) end }
+                onSelect = function() ImmoFunktion(k.funktion, { coords = vec3(m.pos.x, m.pos.y, m.pos.z), heading = (m.rot.z or 0.0) + 180.0, boden = true }) end }
         end
     end
     if k.kleiderschrank then

@@ -51,7 +51,10 @@ end
 
 ---Kreditrahmen → betrag, grund (wenn 0)
 function Kredite.rahmen(typ, id)
-    if #offene(typ, id) > 0 then return 0, 'Erst den laufenden Kredit tilgen.' end
+    -- eine laufende Hypothek (ds_immobilien) ist durch die Immobilie gesichert und sperrt keinen weiteren Kredit
+    local laufend = 0
+    for _, r in ipairs(offene(typ, id)) do if r.art ~= 'hypothek' then laufend = laufend + 1 end end
+    if laufend > 0 then return 0, 'Erst den laufenden Kredit tilgen.' end
     if ausgefallen(typ, id) then return 0, 'Nach einem Zahlungsausfall vergibt die Staatsbank keinen Kredit mehr.' end
     if typ == 'firma' then
         local f = F.liste[tonumber(id)]

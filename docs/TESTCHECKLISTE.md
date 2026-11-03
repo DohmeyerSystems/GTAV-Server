@@ -520,6 +520,25 @@ Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann 
 - [ ] **UEB11** `/testnotruf herz` (nur Rettung) → Patient mit Kammerflimmern am Einsatzort.
 - [ ] **UEB12** `/uebung` → Aktive Übungen → Wegpunkt/Entfernen; „Alle Übungen entfernen“; nach 45 Minuten räumt der Server selbst auf. „Testdaten im MDT löschen“ entfernt Strafregister, Notizen, Fahndungen und Kontrollen mit `UEB`.
 
+## Immobilien – Verwaltung, Vermietung, Versorgung, Hypothek (`ds_immobilien`)
+
+- [ ] **IMV1** Eigentümer: Tür → Verwaltung → Kosten & Vertrag zeigt Grundsteuer, Grundgebühren, Zählerstand (Grundlast steigt mit der Zeit), nächste Abbuchung.
+- [ ] **IMV2** Drinnen Innenmenü → Licht ausschalten: Lampen aus (auch für eine zweite Person im Objekt); Licht an → wieder hell. Raus und rein: Zustand bleibt.
+- [ ] **IMV3** Duschen/Herd im Objekt → Zähler Wasser/Strom steigt (Verwaltung → Kosten & Vertrag).
+- [ ] **IMV4** Ohne Internet: `/zuhause` → Objekt → Ab-/Aufschließen und Licht ausgegraut. Internet bestellen → aus der Ferne abschließen und Licht schalten geht; Tür ist danach wirklich zu.
+- [ ] **IMV5** Abrechnung erzwingen (DB: `faellig` auf jetzt, Server-Neustart oder 30 Min.): Mail mit Aufstellung (Grundsteuer, Grundgebühren, Stadtwerke mit kWh/Liter), Zähler zurückgesetzt.
+- [ ] **IMV6** Abrechnung bei leerem Konto, zweimal: Rückstand 2 → Strom/Wasser gesperrt (Licht aus, Dusche verweigert mit Meldung). „Rückstand bezahlen“ → Sperre weg.
+- [ ] **IMV7** (2 Personen) Eigentümer → Verwaltung → Vermieten an B ($500, 2 Wochen Kaution): B bekommt Angebot, zahlt $1.500, Eigentümer +$500. Eigentümer kommt nicht mehr hinein, B schon; B kann Schlüssel vergeben; alte Schlüssel ungültig.
+- [ ] **IMV8** Mieter B stellt ein Möbelstück auf, Eigentümer hatte vorher eins stehen. B kündigt → B steht vor der Tür, B bekommt sein Möbelstück ins Möbellager und $1.000 Kaution zurück; Möbel des Eigentümers bleiben stehen.
+- [ ] **IMV9** Eigentümer kündigt den Mieter → Mail an B mit Termin in 7 Tagen; zweiter Versuch → „Bereits gekündigt“. Termin in der DB vorziehen → Auszug wie IMV8.
+- [ ] **IMV10** Mieter mit leerem Konto: Mietabrechnung 2× fehlgeschlagen → Sperre, Eigentümer bekommt Hinweis und darf fristlos kündigen; bei 4 → automatische Räumung, Kaution an den Eigentümer.
+- [ ] **IMV11** Vermietetes Objekt an Person C verkaufen → Mietvertrag läuft weiter, Miete geht ab jetzt an C.
+- [ ] **IMV12** Freies Objekt → „Kaufen mit Finanzierung“: arbeitslos → abgelehnt mit Grund. Mit Job: 20 % Eigenkapital, 26 Wochen → Konto −(Eigenkapital+Steuer), Staatskasse −Darlehen, Firmenkonto Immobilien +Kaufpreis, Mail; Online-Banking (`ds_bank`) zeigt den Kredit „Hypothek …“.
+- [ ] **IMV13** Hypothek: Rate fällig (DB `ds_kredite.faellig`) → Abbuchung durch ds_firmen. Sondertilgung über Verwaltung → Kredit „getilgt“, Verwaltung zeigt keine Hypothek mehr.
+- [ ] **IMV14** Hypothek mit Mahnstufe 4 + Inkasso (DB setzen) → nach max. 30 Min. Zwangsversteigerung: Objekt frei, Kredit getilgt bzw. abgeschrieben, Mail vom Amtsgericht.
+- [ ] **IMV15** Verkauf an die Stadt mit Hypothek: Restschuld > 70 % → abgelehnt mit Meldung; kleinere Restschuld → abgelöst, Rest aufs Konto.
+- [ ] **IMV16** Mit laufender Hypothek am Bankschalter einen Privatkredit beantragen → möglich (Hypothek sperrt nicht).
+
 ## Bekannte offene Punkte aus früheren Runden
 
 - [X] Fury-Shells: Eingang mit `/immo_ausgang` setzen, doppelte Fury-Dateien klären
