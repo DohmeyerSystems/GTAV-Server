@@ -24,6 +24,7 @@ local shops = {
 			{ name = 'broetchen', price = 1 }, { name = 'hackfleisch', price = 4 }, { name = 'haehnchen', price = 6 }, { name = 'speck', price = 3 },
 			{ name = 'wuerstchen', price = 1 }, { name = 'steak', price = 12 },
 			{ name = 'backpulver', price = 2 }, { name = 'tuetchen', price = 1 }, -- [ds_krimi] Haushalt
+			{ name = 'haustierfutter', price = 3 }, -- [ds_immobilien] Haustiere
 			{ name = 'pflaster', price = 3 }, -- [ds_koerper] Erste Hilfe
 			{ name = 'verband', price = 6 },
 			{ name = 'kuehlpack', price = 4 },

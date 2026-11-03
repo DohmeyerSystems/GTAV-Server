@@ -242,6 +242,32 @@ Config.Alltag = {
     gaeste = { maxStunden = 24, max = 10 },
 }
 
+---------------------------------------------------------------------------
+-- Haustiere: leben an ihrem Korb (drinnen oder im Garten), wollen gefüttert werden, laufen sonst weg
+---------------------------------------------------------------------------
+Config.Haustiere = {
+    max = 2,
+    korb = { 'sf_prop_sf_bed_dog_01b', 'prop_cs_dog_bed' }, -- erstes vorhandenes Modell
+    futter = 'haustierfutter',
+    arten = {
+        { id = 'husky', label = 'Husky', model = 'a_c_husky', art = 'hund', preis = 5000 },
+        { id = 'retriever', label = 'Retriever', model = 'a_c_retriever', art = 'hund', preis = 5000 },
+        { id = 'schaeferhund', label = 'Schäferhund', model = 'a_c_shepherd', art = 'hund', preis = 5000 },
+        { id = 'rottweiler', label = 'Rottweiler', model = 'a_c_rottweiler', art = 'hund', preis = 5000 },
+        { id = 'pudel', label = 'Pudel', model = 'a_c_poodle', art = 'hund', preis = 4000 },
+        { id = 'mops', label = 'Mops', model = 'a_c_pug', art = 'hund', preis = 4000 },
+        { id = 'westie', label = 'West Highland Terrier', model = 'a_c_westy', art = 'hund', preis = 4000 },
+        { id = 'katze', label = 'Katze', model = 'a_c_cat_01', art = 'katze', preis = 3000 },
+        { id = 'kaninchen', label = 'Kaninchen', model = 'a_c_rabbit_01', art = 'kaninchen', preis = 2500, nurGarten = true },
+        { id = 'schwein', label = 'Schwein', model = 'a_c_pig', art = 'schwein', preis = 6000, nurGarten = true },
+    },
+    hungerProTag = 35,     -- Sattheit sinkt um 35 % je echtem Tag; eine Dose Futter = +50 %
+    futterPlus = 50,
+    weglaufenTage = 2,     -- so lange hungrig (0 %), dann holt es das Tierheim
+    streicheln = { stress = 5, pauseSek = 120 },
+    bewegung = { innen = 4.0, garten = 10.0 }, -- Radius um den Korb
+}
+
 -- Eingebaute Ausstattung der Innenräume (vom Team je Innenraum-Stil mit /ausstattung auf die vorhandenen Möbel gesetzt).
 -- Jeder Besitzer hat eigenen Inhalt; lager = Stauraum (Slots, Gewicht in g), outfits = Umziehen
 Config.Ausstattung = {

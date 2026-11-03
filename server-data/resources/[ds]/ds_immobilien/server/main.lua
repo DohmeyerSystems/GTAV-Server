@@ -169,7 +169,8 @@ local function oeffentlich(o)
         abgeschlossen = o.abgeschlossen,
         tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
         vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, upgrades = UpgradesOeffentlich and UpgradesOeffentlich(o) or nil, tuerKaputt = o.upgrades and o.upgrades.tuerKaputt or nil,
-        klima = (o.versorgung or {}).klima, dreck = math.floor(((o.versorgung or {}).dreck or 0) / 5) * 5, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
+        klima = (o.versorgung or {}).klima, dreck = math.floor(((o.versorgung or {}).dreck or 0) / 5) * 5,
+        haustiere = HaustiereOeffentlich and HaustiereOeffentlich(o) or nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
     }
 end
 

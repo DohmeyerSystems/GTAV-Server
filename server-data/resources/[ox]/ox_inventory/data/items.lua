@@ -821,5 +821,6 @@ return {
     ['rammbock'] = { label = 'Rammbock', weight = 12000, stack = false, close = true, description = 'Türöffnung bei Durchsuchungen (Polizei)' },
     ['diebesgut_klein'] = { label = 'Kleines Diebesgut', weight = 2000, stack = true, close = true, description = 'Abgebaute Einrichtung – kauft nur ein Hehler' },
     ['diebesgut_mittel'] = { label = 'Diebesgut', weight = 8000, stack = true, close = true, description = 'Abgebaute Einrichtung – kauft nur ein Hehler' },
+    ['haustierfutter'] = { label = 'Haustierfutter', weight = 400, stack = true, close = true, description = 'Eine Dose für Hund, Katze, Kaninchen oder Schwein – am Tier füttern' },
     ['diebesgut_gross'] = { label = 'Großes Diebesgut', weight = 20000, stack = true, close = true, description = 'Wertvolle Einrichtung – kauft nur ein Hehler' },
 }

@@ -565,6 +565,11 @@ Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann 
 - [ ] **IML4** Teleskop im Garten/Wohnung mit Fenster → Durchschauen, Zoom, Rücktaste.
 - [ ] **IML5** Lieferpunkt setzen → im Einrichtungsmodus ein Möbel bestellen → nach 2–4 Min. Mitteilung, Lieferwagen + Paket am Lieferpunkt; annehmen → im Möbellager, Wagen fährt weg. Ausloggen vor Ankunft → nach Login steht er trotzdem da.
 - [ ] **IML6** Gast per Server-ID einladen (1 h) → Gast kommt ohne Klingeln hinein, kann nicht abschließen/einrichten; ausladen → kommt nicht mehr hinein.
+- [ ] **IMH1** Verwaltung → Haustiere → Hund im Garten holen → Korb + Hund erscheinen, Hund läuft herum, legt sich in den Korb. Zweite Person in der Nähe sieht ihn auch.
+- [ ] **IMH2** Katze drinnen holen → nur in der Wohnung sichtbar. Kaninchen drinnen → abgelehnt („nur Garten“).
+- [ ] **IMH3** Füttern ohne Futter → Meldung; Haustierfutter im 24/7 kaufen → füttern, Sattheit +50.
+- [ ] **IMH4** Gassi gehen → Hund folgt, steigt ins Auto mit, zweiter Spieler sieht ihn. Am Hund „nach Hause bringen“ → wieder am Korb. Ausloggen während Gassi → Tier wieder zu Hause.
+- [ ] **IMH5** Sattheit in der DB auf 0 und leerSeit 3 Tage zurück → beim nächsten stündlichen Durchlauf Mail vom Tierheim, Tier weg.
 
 ## Bekannte offene Punkte aus früheren Runden
 

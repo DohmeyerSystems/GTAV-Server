@@ -264,6 +264,8 @@ function ImmoVerwaltungExtras(options, e)
         options[#options + 1] = { title = 'Gäste einladen', description = 'Zutritt auf Zeit ohne Schlüssel', icon = 'user-group', arrow = true,
             onSelect = function() CreateThread(function() gaesteMenue(e.id, 'ds_immo_verwaltung') end) end }
     end
+    options[#options + 1] = { title = 'Haustiere', description = 'Hund, Katze & Co. – Korb, füttern, Gassi', icon = 'paw', arrow = true,
+        onSelect = function() ImmoHaustierMenue(e.id, 'ds_immo_verwaltung') end }
     options[#options + 1] = { title = 'Lieferpunkt hier setzen', description = 'Hier hält der Lieferwagen bei Möbelbestellungen (draußen, nah an der Haustür)', icon = 'truck',
         onSelect = function()
             local ok, msg = lib.callback.await('ds_immo:server:lieferpunkt', false, e.id)
