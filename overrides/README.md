@@ -100,3 +100,9 @@ Regeln:
 | `[qbx]/qbx_core/config/server.lua` (`sendPaycheck`) | Gehalt mit Buchungstext „Gehalt: Job · Rang“; kein Gehalt auf eingefrorene Konten | Kontoauszug und Einfrieren (`ds_bank`) |
 | `[ox]/ox_inventory/modules/shops/server.lua` (`bankBalance`) | Kartenzahlung nur mit eigener, aktiver Bankkarte im Inventar (`exports.ds_bank:HatKarte`) | Karte Pflicht (`ds_bank`) |
 | `[ox]/ox_inventory/data/items.lua`, `web/images/bankkarte.png`, `bankbrief.png` | Items Bankkarte und PIN-Brief (Daten in den Metadaten; Brief-Item zeigt den Zettel) | Fleeca Bank (`ds_bank`) |
+| `[mlo]/qs-housing/locales/de.json`, `[mlo]/qs-mlocreator/locales/de.json`, `[mlo]/qs-shellcreator/locales/de.json` | Deutsche Sprachdateien vervollständigt (3.787 fehlende oder englisch gebliebene Texte), Du-Form wie in Quasars eigener Übersetzung | Quasar liefert sie unvollständig; Spieler sollen alles auf Deutsch sehen |
+| `[mlo]/qs-weed/locales/de.lua` | Du-Form, Fehlübersetzungen korrigiert („Anlage“ → Pflanze), fehlender Text ergänzt | wie oben |
+| `[mlo]/qs-housing/config/{main,furniture,pets}.lua`, `[mlo]/qs-shellcreator/config/{main,builder}.lua`, `[mlo]/qs-mlocreator/config/{catalog,fences}.lua`, `[mlo]/qs-weed/server/custom/missions.lua` | `label`/`title`/`description` auf Deutsch (Möbel, Upgrades, Haustiere, Steuerung, Zäune, Quests) | Beschriftungen stehen fest in den Configs, nicht in den Sprachdateien |
+| `[mlo]/qs-mlocreator/config/main.lua`, `[mlo]/qs-shellcreator/config/main.lua` | `Config.Locale = 'de'` (qs-housing/qs-weed: `setr qs:locale "de"` in `server.cfg`) | Deutsch als Standardsprache |
+
+Hinweis `[mlo]`: Die Quasar-Scripts sind per Escrow verschlüsselt (`.fxap` nur auf dem Server). Verschlüsselte Dateien werden nicht angefasst; übersetzt ist nur, was Quasar offen lässt (Sprachdateien, Config, `custom/`). Nach einem Quasar-Update die Dateien von hier wieder drüberkopieren und neue englische Texte nachziehen.
