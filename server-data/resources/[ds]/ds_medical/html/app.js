@@ -348,11 +348,20 @@ function blutungSpiel(d) {
 // --- Herzdruckmassage: 30 Kompressionen im Takt 100–120/min, dann 2× beatmen
 function hdmSpiel(d) {
     const cfg = d.cfg;
-    const S = { n: 0, gut: 0, letzte: 0, zyklen: 0, beatmen: 0, qualitaet: null, freq: 0 };
+    const S = { n: 0, gut: 0, letzte: 0, zyklen: 0, beatmen: 0, qualitaet: null, freq: 0, block: 0, pause: false, ende: null };
+    const blockMax = cfg.block || 5;
     SP.typ = 'hdm'; SP.zustand = S;
     const el = $('#spiel'); el.className = '';
     const zeichnen = () => {
-        el.innerHTML = `<div class="kopf"><b>Herzdruckmassage</b><small>30 : 2 · 100–120 pro Minute</small><span class="zahl">${S.zyklen}<small> Zyklen</small></span></div>
+        // Ende (Kreislauf zurück / kein Stillstand) oder Pause nach 2 Minuten: Rhythmus prüfen
+        if (S.ende || S.pause) {
+            el.innerHTML = `<div class="kopf"><b>Herzdruckmassage</b><small>${S.zyklen} Zyklen · letzter ${S.qualitaet == null ? '–' : Math.round(S.qualitaet * 100) + ' %'}</small></div>
+                <div class="takt"><div class="herz ${S.ende ? 'gut' : ''}">${S.ende ? '✓' : '2:00'}</div><div style="flex:1"><div class="anweisung">${S.ende
+                    || 'Zwei Minuten vorbei: Rhythmus prüfen – Puls tasten oder mit dem Defibrillator analysieren. Ohne Kreislauf sofort weiterdrücken.'}</div></div></div>
+                <div class="fuss">${S.ende ? '<span>Zurück zum Patienten …</span>' : '<span><span class="taste">Enter</span> weitere 2 Minuten</span>'}<span class="rechts"><span class="taste">Esc</span> ${S.ende ? 'schließen' : 'aufhören, Rhythmus prüfen'}</span></div>`;
+            return;
+        }
+        el.innerHTML = `<div class="kopf"><b>Herzdruckmassage</b><small>30 : 2 · 100–120 pro Minute</small><span class="zahl">${S.block + 1}<small> / ${blockMax} Zyklen</small></span></div>
             <div class="takt"><div class="herz" id="h-herz">${S.beatmen ? 'B' : S.n}</div>
                 <div style="flex:1"><div class="anweisung" id="h-text">${S.beatmen ? `Kopf überstrecken und beatmen: <span class="taste">B</span> ${2 - S.beatmen + 1}×` : 'Fest und gleichmäßig drücken: <span class="taste">Leertaste</span> im Takt.'}</div>
                 <div class="werte" style="border:0;padding:0;margin-top:0.4em"><div><label>Frequenz</label><b id="h-freq">${S.freq || '–'} <small>/min</small></b></div>
@@ -361,6 +370,11 @@ function hdmSpiel(d) {
             <div class="fuss"><span><span class="taste">Leertaste</span> drücken</span><span><span class="taste">B</span> beatmen</span><span class="rechts"><span class="taste">Esc</span> aufhören</span></div>`;
     };
     S.taste = (k) => {
+        if (S.ende) return true;
+        if (S.pause) {
+            if (k === 'Enter' || k === ' ') { S.pause = false; S.block = 0; zeichnen(); }
+            return true;
+        }
         if (k === ' ' && !S.beatmen) {
             const t = performance.now();
             if (S.letzte) {
@@ -378,13 +392,22 @@ function hdmSpiel(d) {
         if ((k === 'b' || k === 'B') && S.beatmen) {
             S.beatmen++;
             if (S.beatmen > 2) {
-                S.qualitaet = S.gut / Math.max(1, S.n); S.zyklen++;
+                S.qualitaet = S.gut / Math.max(1, S.n); S.zyklen++; S.block++;
                 post('hdmZyklus', { q: S.qualitaet });
                 Object.assign(S, { n: 0, gut: 0, letzte: 0, beatmen: 0 });
+                if (S.block >= blockMax) S.pause = true;
             }
             zeichnen(); return true;
         }
         return false;
+    };
+    // Rückmeldung vom Server nach jedem Zyklus
+    S.status = (st) => {
+        if (S.ende || !(st.rosc || st.stillstand === false)) return;
+        S.ende = st.rosc ? 'Kreislauf ist zurück – Puls tastbar. Massage beenden, Atmung und Puls überwachen.'
+            : 'Der Patient hat einen Kreislauf – Herzdruckmassage ist nicht nötig. Puls und Atmung prüfen.';
+        ton(880, 0.15, 0.08); zeichnen();
+        setTimeout(() => { if (SP.typ === 'hdm' && S.ende) { post('hdmEnde'); spielEnde(); } }, 3500);
     };
     zeichnen();
     el.classList.remove('aus');
@@ -556,6 +579,7 @@ const handler = {
         Object.assign(D, { info: null, geladen: false, lade: 0, ladeStart: 0, analyse: false, meldung: 'Pads aufkleben und analysieren.', cfg: d.cfg, energie: 1, codeStart: 0 });
         $('#defi').classList.remove('aus'); defiZeichnen();
     },
+    hdmStatus(d) { if (SP.typ === 'hdm' && SP.zustand && SP.zustand.status) SP.zustand.status(d); },
     zu() { alleZu(); MODUS = null; },
 };
 window.addEventListener('message', (e) => { const d = e.data || {}; if (handler[d.aktion]) handler[d.aktion](d); });

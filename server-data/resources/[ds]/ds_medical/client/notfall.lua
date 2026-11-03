@@ -354,8 +354,12 @@ RegisterNUICallback('hdmZyklus', function(d, cb)
     cb(1)
     if not A then return end
     CreateThread(function()
-        local ok, grund = lib.callback.await('ds_medical:server:hdmZyklus', false, A.key, tonumber(d.q) or 0)
-        if not ok and grund then notify(grund, 'error') zurueck() end
+        local ok, r = lib.callback.await('ds_medical:server:hdmZyklus', false, A.key, tonumber(d.q) or 0)
+        if not ok then
+            if r then notify(r, 'error') zurueck() end
+            return
+        end
+        if A and A.modus == 'spiel' and type(r) == 'table' then nui('hdmStatus', { rosc = r.rosc, stillstand = r.stillstand }) end
     end)
 end)
 

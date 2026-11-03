@@ -361,7 +361,8 @@ lib.callback.register('ds_medical:server:hdmZyklus', function(src, key, q)
             log(('Herzdruckmassage: Kreislauf wieder da (%s)'):format(p.name or 'Puppe'), { source = src, target = p.src })
         end
     end
-    return true, q
+    -- Rückmeldung an den Helfer: Kreislauf zurück bzw. gar kein Stillstand → Massage beenden
+    return true, { q = q, rosc = p.roscSeit ~= nil and p.roscSeit == jetzt(), stillstand = STILLSTAND[p.rhythmus] == true }
 end)
 
 ---------------------------------------------------------------------------

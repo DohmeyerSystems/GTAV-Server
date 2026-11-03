@@ -52,7 +52,7 @@ Config.Notfall = {
     puls = { zaehlSek = 15, druck = { carotis = { ideal = 45, toleranz = 18 }, radialis = { ideal = 35, toleranz = 15 } } },
     atmung = { sek = 10 },
     blutung = { durchgaenge = 4, fehlerErlaubt = 2 },
-    hdm = { zyklus = 30, zielMs = { 500, 600 } }, -- 30 Kompressionen, 100–120 je Minute
+    hdm = { zyklus = 30, zielMs = { 500, 600 }, block = 5 }, -- 30 Kompressionen, 100–120 je Minute; nach 5 Zyklen (≈ 2 Min.) Rhythmus prüfen (ERC)
 
     -- Ausrüstung
     rucksack = { item = 'notfallrucksack', model = 'xm_prop_x17_bag_med_01a', ersatz = 'prop_cs_heist_bag_01', reichweite = 4.0 },
