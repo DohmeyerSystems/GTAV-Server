@@ -535,16 +535,20 @@ end)
 lib.callback.register('ds_immo:server:portal', function(src)
     local list = {}
     for _, o in pairs(I.objekte) do
-        if not o.besitzer and (o.preis > 0 or o.miete > 0) then
+        local auftrag = VerkaufsAuftrag and VerkaufsAuftrag(o)
+        if (not o.besitzer and (o.preis > 0 or o.miete > 0)) or auftrag then
             local v = o.vorlage and Config.Vorlagen[o.vorlage]
+            local ins = o.grundstueck and o.grundstueck.inserat
             list[#list + 1] = {
+                privat = auftrag and { makler = auftrag.maklerName, vermietet = o.vermietung ~= nil } or nil,
+                inserat = ins and { text = ins.text, makler = ins.makler, telefon = ins.telefon } or nil,
                 id = o.id, name = o.name, adresse = I.adresseVon(o), typ = o.typ, typLabel = (Config.Typen[o.typ] or {}).label or o.typ,
                 innen = v and v.label or nil, moebliert = v and not (v.shell and not v.moebliert) or false,
-                preis = o.preis, miete = o.miete, x = o.tuer.x, y = o.tuer.y, z = o.tuer.z,
+                preis = auftrag and auftrag.preis or o.preis, miete = auftrag and 0 or o.miete, x = o.tuer.x, y = o.tuer.y, z = o.tuer.z,
                 garage = o.garage and ((o.garage.plaetze) or (Config.Typen[o.typ] or {}).stellplaetze or 1) or 0,
                 flaeche = o.garten and math.floor(o.garten.flaeche or Grenze.flaeche(o.garten.punkte)) or 0,
                 nebenkosten = I.nebenkosten(o), grundsteuer = I.grundsteuer(o),
-                steuer = math.floor(o.preis * Config.Kosten.grunderwerbsteuer), kaution = o.miete * Config.Kosten.kautionWochen,
+                steuer = math.floor((auftrag and auftrag.preis or o.preis) * Config.Kosten.grunderwerbsteuer), kaution = o.miete * Config.Kosten.kautionWochen,
             }
         end
     end

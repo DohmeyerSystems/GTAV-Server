@@ -14,11 +14,16 @@ Config.Betriebe = {
     -- [fmfranco]-Interiors: Lage kommt aus ds_mechaniker (/werkstattpunkt); übernehmbar erst, wenn dort alle Punkte gesetzt sind
     { key = 'mechanic:tuner', job = 'mechanic', kennung = 'tuner', label = 'Tuner-Werkstatt', modul = 'werkstatt', preis = 140000, pacht = 1500 },
     { key = 'mechanic:rusty', job = 'mechanic', kennung = 'rusty', label = 'Rusty Garage', modul = 'werkstatt', preis = 70000, pacht = 800 },
+    -- [ds_immobilien] Immobilienagentur (Büro Dynasty 8, Rockford Hills – Lage bei Bedarf anpassen, Stempeluhr: ds_immobilien Config.Agentur)
+    { key = 'realestate:agentur', job = 'realestate', kennung = 'agentur', label = 'Immobilienagentur Los Santos', modul = 'immobilien',
+        preis = 150000, pacht = 1500, coords = vec3(-716.4, 261.1, 84.1) },
 }
 
 -- Je Job: Recht für den Dienst, höchster Qbox-Grad für Firmenpersonal und Grad-Namen für die Rollen-Einstellung.
 -- maxGrad bleibt unter dem Chef-Grad des Staatsbetriebs (mechanic 4 = Werkstattleitung mit Zugriff aufs Job-Konto und Boss-Menü).
 Config.BetriebJobs = {
+    realestate = { label = 'Immobilien', recht = 'immobilien.arbeiten', maxGrad = 3,
+        grade = { [0] = 'Auszubildende/r', [1] = 'Makler/in', [2] = 'Senior-Makler/in', [3] = 'Teamleitung' } },
     mechanic = { label = 'Werkstatt', recht = 'werkstatt.arbeiten', maxGrad = 3,
         grade = { [0] = 'Auszubildende/r', [1] = 'Geselle/Gesellin', [2] = 'Altgeselle/Altgesellin', [3] = 'Meister/in' } },
 }

@@ -268,6 +268,19 @@ Config.Haustiere = {
     bewegung = { innen = 4.0, garten = 10.0 }, -- Radius um den Korb
 }
 
+---------------------------------------------------------------------------
+-- Makler-Agentur: übernehmbarer Betrieb in ds_firmen (realestate:agentur). Ohne Betreiber Staatsbetrieb (Job-Konto realestate,
+-- Boss-Menü von Qbox); mit Betreiber gehen Courtage/Vermittlungsgebühren aufs Firmenkonto, Personal und Ränge über die Firmen-App.
+---------------------------------------------------------------------------
+Config.Agentur = {
+    betrieb = { job = 'realestate', kennung = 'agentur' },
+    stempeluhr = vec3(-716.4, 261.1, 84.1),  -- Büro (Dynasty 8, Rockford Hills) – Dienst bei privater Agentur
+    provision = 0.25,                        -- Anteil an Courtage/Vermittlung für den Makler persönlich
+    mietVermittlungWochen = 1,               -- Vermittlungsgebühr bei Miete über einen Makler (in Wochenmieten, zahlt der Mieter)
+    auftragCourtage = 0.03,                  -- Privatverkauf über Makler: Courtage vom Käufer
+    inseratLaenge = 300,
+}
+
 -- Eingebaute Ausstattung der Innenräume (vom Team je Innenraum-Stil mit /ausstattung auf die vorhandenen Möbel gesetzt).
 -- Jeder Besitzer hat eigenen Inhalt; lager = Stauraum (Slots, Gewicht in g), outfits = Umziehen
 Config.Ausstattung = {

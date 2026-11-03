@@ -26,6 +26,7 @@ client_scripts {
     'client/einbruch.lua',
     'client/alltag.lua',
     'client/haustiere.lua',
+    'client/agentur.lua',
 }
 
 server_scripts {
@@ -36,6 +37,7 @@ server_scripts {
     'server/einbruch.lua',
     'server/alltag.lua',
     'server/haustiere.lua',
+    'server/agentur.lua',
     'server/grundstueck.lua',
 }
 

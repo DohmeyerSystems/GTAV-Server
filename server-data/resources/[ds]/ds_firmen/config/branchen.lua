@@ -45,6 +45,8 @@ B({ key = 'spedition', label = 'Spedition / Logistik', gruppe = 'Dienstleistunge
     beschreibung = 'Warentransport zwischen Firmen mit dem eigenen Fuhrpark.' })
 B({ key = 'werkstatt', label = 'Kfz-Werkstatt', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'werkstatt', module = { 'werkstatt' },
     beschreibung = 'Übernimmt eine Werkstatt der Stadt (LS Customs): Reparaturen, Tuning, Pannenhilfe, Teilelager – über das Firmenkonto.' })
+B({ key = 'immobilien', label = 'Immobilienmakler', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'makler', module = { 'immobilien' },
+    beschreibung = 'Übernimmt die Immobilienagentur der Stadt: Courtage und Vermittlungsgebühren aufs Firmenkonto, Provision für die Makler (ds_immobilien).' })
 B({ key = 'sicherheit', label = 'Sicherheitsunternehmen', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
 B({ key = 'event', label = 'Eventmanagement', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })
 B({ key = 'werbung', label = 'Werbe- und Medienagentur', gruppe = 'Dienstleistungen', sitz = DL, standortTyp = 'dienstleister', rollen = 'dienstleister' })

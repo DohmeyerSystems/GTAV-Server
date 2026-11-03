@@ -570,6 +570,11 @@ Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann 
 - [ ] **IMH3** Füttern ohne Futter → Meldung; Haustierfutter im 24/7 kaufen → füttern, Sattheit +50.
 - [ ] **IMH4** Gassi gehen → Hund folgt, steigt ins Auto mit, zweiter Spieler sieht ihn. Am Hund „nach Hause bringen“ → wieder am Korb. Ausloggen während Gassi → Tier wieder zu Hause.
 - [ ] **IMH5** Sattheit in der DB auf 0 und leerSeit 3 Tage zurück → beim nächsten stündlichen Durchlauf Mail vom Tierheim, Tier weg.
+- [ ] **IMG1** Staatsbetrieb: Makler macht Kaufangebot → Käufer zahlt Preis + Steuer + 3 % Courtage; Makler bekommt 25 % der Courtage aufs Konto, Rest Job-Konto `realestate`. Mietangebot → Mieter zahlt zusätzlich 1 Wochenmiete Vermittlung.
+- [ ] **IMG2** Firma (Branche Immobilienmakler) übernimmt im Büro-PC → Betriebe die Agentur → Mitarbeiter stempelt an der Stempeluhr (Dynasty 8; Lage prüfen) → Job realestate im Rang der Rolle. Courtage landet jetzt auf dem Firmenkonto (Journal „Verkauf“).
+- [ ] **IMG3** Inserat schreiben → im Tablet-Portal sichtbar mit Name/Telefon; leer speichern entfernt es.
+- [ ] **IMG4** Verkaufsauftrag: Makler bietet dem Eigentümer an → Eigentümer nimmt an → Portal zeigt „Privatverkauf“ → Makler-Angebot an Käufer → Geldflüsse (Käufer −, Eigentümer +Preis, Agentur Courtage, Makler Provision), Möbel des Verkäufers im Möbellager, Mietvertrag läuft weiter. Mit Hypothek > Preis → abgelehnt.
+- [ ] **IMG5** `/agentur`: Abschlüsse der letzten 30 Tage, Summen je Makler (Chef sieht alle, Makler nur sich), Verkaufsaufträge mit Route.
 
 ## Bekannte offene Punkte aus früheren Runden
 

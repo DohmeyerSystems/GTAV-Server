@@ -655,6 +655,7 @@ maklerBearbeiten = function(id, info)
             onSelect = function() GrundstueckMenue(id, true) end }
         if o.garage then options[#options + 1] = { title = 'Garage entfernen', icon = 'trash', onSelect = function() bearbeiten(id, 'garageEntfernen') end } end
     end
+    if ImmoMaklerExtras then ImmoMaklerExtras(id, o, options) end
     if o.frei then
         options[#options + 1] = { title = 'Objekt löschen', icon = 'trash', onSelect = function()
             if lib.alertDialog({ header = 'Objekt löschen?', content = o.name, cancel = true, centered = true }) ~= 'confirm' then return end
@@ -671,6 +672,7 @@ local function maklerMenue()
     if not list then return notify('Nur Makler im Dienst.', 'error') end
     local options = {
         { title = 'Neues Objekt hier anlegen', description = 'Deine Position wird die Haustür', icon = 'plus', onSelect = anlegen },
+        { title = 'Agentur-Übersicht', description = 'Abschlüsse, Provision, Verkaufsaufträge (auch /agentur)', icon = 'building', onSelect = function() CreateThread(AgenturMenue) end },
     }
     for _, o in ipairs(list) do
         options[#options + 1] = {

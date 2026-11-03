@@ -170,7 +170,8 @@ local function oeffentlich(o)
         tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
         vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, upgrades = UpgradesOeffentlich and UpgradesOeffentlich(o) or nil, tuerKaputt = o.upgrades and o.upgrades.tuerKaputt or nil,
         klima = (o.versorgung or {}).klima, dreck = math.floor(((o.versorgung or {}).dreck or 0) / 5) * 5,
-        haustiere = HaustiereOeffentlich and HaustiereOeffentlich(o) or nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
+        haustiere = HaustiereOeffentlich and HaustiereOeffentlich(o) or nil,
+        verkauf = VerkaufsAuftrag and VerkaufsAuftrag(o) and { preis = o.grundstueck.verkauf.preis, makler = o.grundstueck.verkauf.maklerName } or nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
     }
 end
 
@@ -520,7 +521,10 @@ local function abschliessen(src, o, art, preis, extra)
         if not bankAbbuchen(src, gesamt, ('Kauf %s'):format(o.name)) then return false, ('Dein Konto reicht nicht (%s inkl. Steuer).'):format(money(gesamt)) end
         staatskasse(steuer, ('Grunderwerbsteuer %s'):format(o.name), charName(src))
         firmenkonto(preis, ('Verkauf %s'):format(o.name), charName(src)) -- Erlös an die Immobilienfirma (Verkäufer)
-        firmenkonto(courtage, ('Courtage %s'):format(o.name), charName(src))
+        if courtage > 0 then
+            if CourtageBuchen then CourtageBuchen(extra.makler, courtage, ('Courtage %s'):format(o.name), charName(src), o, 'kauf', preis)
+            else firmenkonto(courtage, ('Courtage %s'):format(o.name), charName(src)) end
+        end
         uebergeben(o, src, 'kauf', preis)
         log(('%s kauft %s (#%d) für %s (+%s Steuer, %s Courtage)'):format(charName(src), o.name, o.id, money(preis), money(steuer), money(courtage)), { source = src })
         return true, ('Glückwunsch! %s gehört jetzt dir. Bezahlt: %s (inkl. %s Grunderwerbsteuer%s).'):format(o.name, money(gesamt), money(steuer),
@@ -528,11 +532,13 @@ local function abschliessen(src, o, art, preis, extra)
     end
     if o.miete <= 0 then return false, 'Dieses Objekt wird nicht vermietet.' end
     local kaution = o.miete * Config.Kosten.kautionWochen
-    local gesamt = preis + kaution
-    if not bankAbbuchen(src, gesamt, ('Miete + Kaution %s'):format(o.name)) then return false, ('Dein Konto reicht nicht (%s erste Miete + Kaution).'):format(money(gesamt)) end
+    local gebuehr = extra and extra.courtage or 0 -- Vermittlungsgebühr über einen Makler
+    local gesamt = preis + kaution + gebuehr
+    if not bankAbbuchen(src, gesamt, ('Miete + Kaution %s'):format(o.name)) then return false, ('Dein Konto reicht nicht (%s erste Miete + Kaution%s).'):format(money(gesamt), gebuehr > 0 and ' + Vermittlung' or '') end
     o.kaution = kaution
     o.miete = preis
     firmenkonto(preis, ('Miete %s'):format(o.name), charName(src)) -- erste Wochenmiete an die Immobilienfirma (Vermieter)
+    if gebuehr > 0 and CourtageBuchen then CourtageBuchen(extra.makler, gebuehr, ('Vermittlung %s'):format(o.name), charName(src), o, 'miete', preis) end
     uebergeben(o, src, 'miete', o.preis)
     log(('%s mietet %s (#%d) für %s/Woche'):format(charName(src), o.name, o.id, money(preis)), { source = src })
     return true, ('Mietvertrag unterschrieben: %s/Woche (erste Woche + %s Kaution bezahlt).'):format(money(preis), money(kaution))
@@ -626,11 +632,11 @@ lib.callback.register('ds_immo:server:maklerAngebot', function(src, id, ziel, ar
     preis = math.floor(tonumber(preis) or 0)
     local liste = art == 'kauf' and o.preis or o.miete
     if liste <= 0 or preis < liste * 0.8 or preis > liste * 1.2 then return false, 'Preis darf höchstens 20 % vom Listenpreis abweichen.' end
-    local courtage = art == 'kauf' and math.floor(preis * Config.Kosten.courtage) or 0
+    local courtage = art == 'kauf' and math.floor(preis * Config.Kosten.courtage) or math.floor(preis * Config.Agentur.mietVermittlungWochen)
     angebotSenden(src, ziel, { typ = 'makler', objekt = o.id, art = art, preis = preis, courtage = courtage,
         text = art == 'kauf'
             and ('Makler %s bietet dir **%s** zum Kauf an: **%s** + %s Grunderwerbsteuer + %s Courtage.'):format(charName(src), o.name, money(preis), money(preis * Config.Kosten.grunderwerbsteuer), money(courtage))
-            or ('Makler %s bietet dir **%s** zur Miete an: **%s/Woche** + %s Kaution.'):format(charName(src), o.name, money(preis), money(o.miete * Config.Kosten.kautionWochen)) })
+            or ('Makler %s bietet dir **%s** zur Miete an: **%s/Woche** + %s Kaution + %s Vermittlungsgebühr.'):format(charName(src), o.name, money(preis), money(o.miete * Config.Kosten.kautionWochen), money(courtage)) })
     return true, 'Angebot gesendet.'
 end)
 
@@ -642,8 +648,9 @@ lib.callback.register('ds_immo:server:angebotAntwort', function(src, aid, ja)
     local o = objekte[a.objekt]
     if not o then return false, 'Objekt gibt es nicht mehr.' end
     if a.typ == 'vermietung' then return VermietungAngenommen(src, a, o) end
+    if a.typ == 'auftrag' or a.typ == 'maklerPrivat' then return AgenturAngebot(src, a, o) end
     if a.typ == 'makler' then
-        local ok, msg = abschliessen(src, o, a.art, a.preis, { courtage = a.courtage })
+        local ok, msg = abschliessen(src, o, a.art, a.preis, { courtage = a.courtage, makler = a.von })
         notify(a.von, ok and ('%s hat unterschrieben.'):format(charName(src)) or msg, ok and 'success' or 'error')
         return ok, msg
     end
@@ -1328,6 +1335,6 @@ ImmoIntern = {
     istBewohner = istBewohner, bewohnerCid = bewohnerCid, anzahlObjekte = anzahlObjekte, angebotSenden = angebotSenden,
     spielerInNaehe = spielerInNaehe, bankAbbuchen = bankAbbuchen, staatskasse = staatskasse, firmenkonto = firmenkonto,
     moebelZurueck = moebelZurueck, rausSetzen = rausSetzen, nebenkosten = nebenkosten, grundsteuer = grundsteuer, adresseVon = adresseVon,
-    started = started, uebergeben = uebergeben, freigeben = freigeben,
+    started = started, uebergeben = uebergeben, freigeben = freigeben, istMakler = istMakler, istAdmin = istAdmin, moebelZurueckAlle = moebelZurueck, rausSetzenAlle = rausSetzen,
     moebel = moebel, KATALOG = KATALOG, moebelGeaendert = moebelGeaendert, lagerLeer = lagerLeer, lagerAendern = lagerAendern, stashId = stashId, tempZugang = tempZugang, darfBetreten = darfBetreten, firmenkontoBuchen = firmenkonto,
 }

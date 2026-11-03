@@ -60,6 +60,9 @@ Config.RechteKatalog = {
         { key = 'logistik.disponieren', label = 'Frachtaufträge annehmen, ablehnen und Fahrern zuweisen' },
         { key = 'logistik.fahren', label = 'Fracht abholen und zustellen' },
     } },
+    { gruppe = 'Immobilien', rechte = {
+        { key = 'immobilien.arbeiten', label = 'In der übernommenen Immobilienagentur als Makler arbeiten (Dienst an der Stempeluhr)' },
+    } },
     { gruppe = 'Werkstatt', rechte = {
         { key = 'werkstatt.arbeiten', label = 'In übernommenen Werkstätten arbeiten (Dienst an der Stempeluhr)' },
     } },
@@ -146,6 +149,17 @@ Config.RollenVorlagen = {
             'auftraege.zuweisen', 'auftraege.bearbeiten', 'auftraege.abschliessen', 'rechnungen.ansehen', 'rechnungen.erstellen',
             'lager.ansehen', 'lager.verwalten', 'lager.entnehmen', 'fuhrpark.nutzen', 'fuhrpark.verwalten', 'logistik.fahren', 'logistik.disponieren', 'npc.annehmen' } },
         { rang = 3, name = 'Geschäftsführung', lohn = 300, alles = true, rechte = {} },
+    },
+    -- Immobilienmakler: grad = Qbox-Rang im Job realestate (höchstens Teamleitung)
+    makler = {
+        { rang = 1, name = 'Auszubildende/r', lohn = 120, grad = 0, rechte = { 'immobilien.arbeiten', 'kunden.ansehen' } },
+        { rang = 2, name = 'Makler/in', lohn = 160, grad = 1, rechte = { 'immobilien.arbeiten', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'rechnungen.erstellen', 'fuhrpark.nutzen' } },
+        { rang = 3, name = 'Senior-Makler/in', lohn = 200, grad = 2, limit = 2000, rechte = { 'immobilien.arbeiten', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben',
+            'rechnungen.ansehen', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'finanzen.ansehen' } },
+        { rang = 4, name = 'Teamleitung', lohn = 240, grad = 3, limit = 5000, rechte = { 'immobilien.arbeiten', 'kunden.ansehen', 'kunden.verwalten', 'angebote.erstellen', 'angebote.freigeben',
+            'rechnungen.ansehen', 'rechnungen.erstellen', 'fuhrpark.nutzen', 'fuhrpark.verwalten', 'finanzen.ansehen', 'finanzen.einzahlen',
+            'personal.ansehen', 'personal.einstellen', 'personal.entlassen', 'personal.rollen' } },
+        { rang = 5, name = 'Geschäftsführung', lohn = 300, alles = true, rechte = {} },
     },
     -- Kfz-Werkstatt: grad = Qbox-Rang im übernommenen Betrieb (config/betriebe.lua, höchstens Meister/in)
     werkstatt = {
