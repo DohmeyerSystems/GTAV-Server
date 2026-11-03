@@ -169,3 +169,13 @@ RegisterNUICallback('crew', function(d, cb)
     local ok, r = pcall(function() return exports.ds_gangs:TabletApi(d.name, d.daten) end)
     cb(ok and r or false)
 end)
+
+---------------------------------------------------------------------------
+-- Immobilien-App (html/apps/immobilien.js): Portal und Fernzugriff in ds_immobilien (Export PortalApi)
+---------------------------------------------------------------------------
+
+RegisterNUICallback('immo', function(d, cb)
+    if type(d) ~= 'table' or type(d.name) ~= 'string' or GetResourceState('ds_immobilien') ~= 'started' then return cb(false) end
+    local ok, r = pcall(function() return exports.ds_immobilien:PortalApi(d.name, d.daten) end)
+    cb(ok and r or false)
+end)

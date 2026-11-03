@@ -86,7 +86,7 @@ function entsperren() {
 
 // ------------------------------------------------------------------ Home
 let HOME = null;
-const NATIV = ['profil', 'rechnungen', 'support', 'server', 'karte', 'karriere', 'einstellungen', 'hud'];
+const NATIV = ['profil', 'rechnungen', 'support', 'server', 'karte', 'immobilien', 'karriere', 'einstellungen', 'hud'];
 const verfuegbar = () => [...NATIV.filter((k) => APPS[k]), ...liste(S.d && S.d.jobApps).map((a) => `job_${a.key}`).filter((k) => APPS[k])];
 function homeInfo(k) {
     const a = APPS[k]; if (!a) return null;
@@ -94,7 +94,7 @@ function homeInfo(k) {
 }
 const homeStandard = () => {
     const jobs = liste(S.d && S.d.jobApps).map((a) => ({ t: 'app', k: `job_${a.key}` }));
-    return { seiten: [[{ t: 'widget', w: 'uhr', g: 'klein' }, { t: 'widget', w: 'dienst', g: 'klein' }, ...jobs, { t: 'app', k: 'rechnungen' }, { t: 'app', k: 'support' }, { t: 'app', k: 'server' }, { t: 'app', k: 'karriere' }, { t: 'app', k: 'hud' }]],
+    return { seiten: [[{ t: 'widget', w: 'uhr', g: 'klein' }, { t: 'widget', w: 'dienst', g: 'klein' }, ...jobs, { t: 'app', k: 'rechnungen' }, { t: 'app', k: 'immobilien' }, { t: 'app', k: 'support' }, { t: 'app', k: 'server' }, { t: 'app', k: 'karriere' }, { t: 'app', k: 'hud' }]],
         dock: ['profil', 'karte', 'rechnungen', 'einstellungen'].filter((k) => APPS[k]) };
 };
 const WIDGETS = {};  // apps/*.js füllen das

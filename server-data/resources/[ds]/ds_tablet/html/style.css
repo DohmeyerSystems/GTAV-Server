@@ -73,7 +73,7 @@ button { border: 0; background: none; cursor: pointer; }
 .t-taxi { background: linear-gradient(180deg, #ffe066, #f5b800); } .t-taxi svg { color: #1c1c1e !important; }
 .t-autohaus { background: linear-gradient(180deg, #5ac8fa, #0071a4); } .t-immobilien { background: linear-gradient(180deg, #34c759, #1c7c3a); }
 .t-werkstatt { background: linear-gradient(180deg, #ff9f0a, #b25000); } .t-mdt { background: linear-gradient(180deg, #2b5dd8, #0b1f5c); }
-.t-firma { background: linear-gradient(180deg, #ff7a45, #c2410c); } .t-crew { background: linear-gradient(180deg, #48484a, #000); } .t-crew svg { color: #ff453a !important; }
+.t-firma { background: linear-gradient(180deg, #ff7a45, #c2410c); } .t-immobilien { background: linear-gradient(180deg, #ffb37a, #ff7a45); } .t-crew { background: linear-gradient(180deg, #48484a, #000); } .t-crew svg { color: #ff453a !important; }
 .t-admin { background: linear-gradient(180deg, #ff375f, #8e0f2c); }
 
 /* ------------------------------------------------------------------ App-Fenster */

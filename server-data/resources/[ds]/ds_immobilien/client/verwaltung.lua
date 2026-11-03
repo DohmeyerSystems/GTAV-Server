@@ -252,3 +252,49 @@ end
 RegisterCommand('zuhause', function() CreateThread(MeineImmobilien) end, false)
 TriggerEvent('chat:addSuggestion', '/zuhause', 'Meine Immobilien: Schloss, Licht, Kosten, Vermietung, Hypothek')
 exports('MeineImmobilien', function() CreateThread(MeineImmobilien) end)
+
+---------------------------------------------------------------------------
+-- Tablet-App „Immobilien“ (ds_tablet, html/apps/immobilien.js): Portal und Fernzugriff
+---------------------------------------------------------------------------
+
+local API = {}
+
+function API.portal()
+    local d = lib.callback.await('ds_immo:server:portal', false) or {}
+    local pos = GetEntityCoords(cache.ped)
+    for _, o in ipairs(d.liste or {}) do o.entfernung = math.floor(#(pos - vec3(o.x, o.y, o.z))) end
+    return d
+end
+
+function API.meine() return lib.callback.await('ds_immo:server:meineVerwaltung', false) or {} end
+
+function API.wegpunkt(d)
+    local o = Objekte[tonumber(d and d.id) or 0]
+    if not o then return false end
+    SetNewWaypoint(o.tuer.x, o.tuer.y)
+    return true
+end
+
+local function ergebnis(name, ...)
+    local ok, msg = lib.callback.await(name, false, ...)
+    return { ok = ok == true, msg = msg }
+end
+
+function API.schloss(d) return ergebnis('ds_immo:server:fernSchloss', tonumber(d.id)) end
+function API.licht(d) return ergebnis('ds_immo:server:licht', tonumber(d.id), d.an == true) end
+function API.internet(d) return ergebnis('ds_immo:server:internet', tonumber(d.id), d.an == true) end
+function API.nachzahlen(d) return ergebnis('ds_immo:server:nachzahlen', tonumber(d.id)) end
+function API.hypothekTilgen(d) return ergebnis('ds_immo:server:hypothekTilgen', tonumber(d.id)) end
+
+---Ausführliche Verwaltung (Vermieten, Kündigen …) im Menü: Tablet schließen, Menü öffnen
+function API.menue(d)
+    if GetResourceState('ds_tablet') == 'started' then exports.ds_tablet:Schliessen() end
+    SetTimeout(300, function() VerwaltungMenue(tonumber(d.id)) end)
+    return true
+end
+
+exports('PortalApi', function(name, d)
+    local f = API[name]
+    if not f then return false end
+    return f(type(d) == 'table' and d or {})
+end)

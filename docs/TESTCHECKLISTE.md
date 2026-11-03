@@ -538,6 +538,12 @@ Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann 
 - [ ] **IMV14** Hypothek mit Mahnstufe 4 + Inkasso (DB setzen) → nach max. 30 Min. Zwangsversteigerung: Objekt frei, Kredit getilgt bzw. abgeschrieben, Mail vom Amtsgericht.
 - [ ] **IMV15** Verkauf an die Stadt mit Hypothek: Restschuld > 70 % → abgelehnt mit Meldung; kleinere Restschuld → abgelöst, Rest aufs Konto.
 - [ ] **IMV16** Mit laufender Hypothek am Bankschalter einen Privatkredit beantragen → möglich (Hypothek sperrt nicht).
+- [ ] **IMQ1** Konsole beim Start: keine „No such export AddFurniture“-Fehler; Möbelhaus zeigt Quasar-Möbel mit Bild (z. B. „Gaming-Stuhl – Schwarz“, „Anime-Regal“). Fehlende Modelle (stream/ nicht auf dem Server) blendet der Katalog aus.
+- [ ] **IMQ2** Quasar-Dusche/-Toilette kaufen und aufstellen → Target-Auge bietet Duschen/Toilette, Zähler Wasser steigt.
+- [ ] **IMQ3** Makler legt ein Objekt mit Shell „Modernes Haus (SP M9)“ an → Betreten: Shell erscheint; Dusche, Waschbecken, Herd, Toilette über das Target-Auge an der richtigen Stelle (sonst mit /ausstattung korrigieren). Alle 17 Shells einmal betreten, Eingang mit /immo_ausgang setzen, Bezeichnung prüfen.
+- [ ] **IMQ4** Makler → Verkaufsschild aufstellen → Schild steht an der Straße; Target-Auge: Exposé, Route. Objekt verkaufen → Schild verschwindet; wieder frei → Schild ist zurück.
+- [ ] **IMQ5** Tablet → App „Immobilien“: Angebote mit Filtern, Exposé, Navi setzt Wegpunkt. „Meine Immobilien“: mit Internet Aufschließen/Licht aus der Ferne; „Mehr …“ schließt das Tablet und öffnet die Verwaltung.
+- [ ] **IMQ6** Platzierte Quasar-Lagermöbel aus einem DLC-Paket nach Server-Neustart öffnen → Inhalt noch da.
 
 ## Bekannte offene Punkte aus früheren Runden
 
