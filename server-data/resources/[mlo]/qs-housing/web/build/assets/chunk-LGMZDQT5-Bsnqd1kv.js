@@ -1,0 +1,1 @@
+import{Xt as e}from"./fetchNui-BhPiODdV.js";function t(t,n){if(t!=null){if(e(t)){t(n);return}try{t.current=n}catch{throw Error(`Cannot assign value '${n}' to ref '${t}'`)}}}function n(...e){return n=>{e.forEach(e=>t(e,n))}}export{n as t};

@@ -1,0 +1,909 @@
+{
+  "schema": "qs-mlo-texture-pack/1",
+  "generated_by": "tools/build_texture_pack.py",
+  "notice": "Quasar-owned textures. Rebuild with tools/build_texture_pack.py; do not hand-edit.",
+  "dictionary": "qs_mlo_textures",
+  "streamResource": "qs_mlotextures",
+  "previewResource": "qs-mlocreator",
+  "previewPath": "textures/visual",
+  "previewExt": "png",
+  "default": "qs_plaster_white",
+  "normalSuffix": "_n",
+  "categories": [
+    {
+      "id": "brick",
+      "label": "Brick"
+    },
+    {
+      "id": "stone",
+      "label": "Stone"
+    },
+    {
+      "id": "concrete",
+      "label": "Concrete"
+    },
+    {
+      "id": "tile",
+      "label": "Tile"
+    },
+    {
+      "id": "wood",
+      "label": "Wood"
+    },
+    {
+      "id": "plain",
+      "label": "Plain"
+    },
+    {
+      "id": "panel",
+      "label": "Panel"
+    },
+    {
+      "id": "metal",
+      "label": "Metal"
+    },
+    {
+      "id": "glass",
+      "label": "Glass"
+    },
+    {
+      "id": "fabric",
+      "label": "Fabric"
+    },
+    {
+      "id": "debug",
+      "label": "Debug"
+    }
+  ],
+  "fallbackRules": [
+    {
+      "match": [
+        "glass",
+        "window",
+        "windowpane",
+        "mirror",
+        "glazing"
+      ],
+      "id": "qs_glass_clear"
+    },
+    {
+      "match": [
+        "metal",
+        "steel",
+        "iron",
+        "alu",
+        "tin",
+        "shutter",
+        "garage",
+        "hatch",
+        "grate",
+        "grille"
+      ],
+      "id": "qs_metal_brushed"
+    },
+    {
+      "match": [
+        "carpet",
+        "rug",
+        "fabric",
+        "cloth",
+        "felt"
+      ],
+      "id": "qs_fabric_carpet_grey"
+    },
+    {
+      "match": [
+        "leather",
+        "vinyl"
+      ],
+      "id": "qs_fabric_leather_brown"
+    },
+    {
+      "match": [
+        "wallpaper",
+        "panelling",
+        "wainscot"
+      ],
+      "id": "qs_panel_wainscot"
+    },
+    {
+      "match": [
+        "brick",
+        "ruinwall"
+      ],
+      "id": "qs_brick_charcoal"
+    },
+    {
+      "match": [
+        "wood",
+        "plank",
+        "board",
+        "woodpanel"
+      ],
+      "id": "qs_wood_oak"
+    },
+    {
+      "match": [
+        "tile",
+        "mosaic",
+        "marble",
+        "ceramic"
+      ],
+      "id": "qs_tile_mosaic"
+    },
+    {
+      "match": [
+        "concrete",
+        "cement",
+        "tarmac",
+        "asphalt"
+      ],
+      "id": "qs_concrete_sand"
+    },
+    {
+      "match": [
+        "rock",
+        "stone",
+        "granite",
+        "sand",
+        "gravel"
+      ],
+      "id": "qs_stone_sand"
+    },
+    {
+      "match": [
+        "black",
+        "dark",
+        "charcoal",
+        "onyx"
+      ],
+      "id": "qs_tile_onyx"
+    },
+    {
+      "match": [
+        "plaster",
+        "plain",
+        "panel",
+        "paint"
+      ],
+      "id": "qs_plaster_grey"
+    }
+  ],
+  "textures": [
+    {
+      "id": "qs_tile_sage_mix",
+      "label": "Sage Tile Mix",
+      "category": "tile",
+      "tint": "#817e73",
+      "normal": "qs_tile_sage_mix_n"
+    },
+    {
+      "id": "qs_concrete_sand",
+      "label": "Sand Concrete",
+      "category": "concrete",
+      "tint": "#917f6e",
+      "normal": "qs_concrete_sand_n"
+    },
+    {
+      "id": "qs_plaster_taupe",
+      "label": "Taupe Plaster",
+      "category": "plain",
+      "tint": "#9e8c77",
+      "normal": "qs_plaster_taupe_n"
+    },
+    {
+      "id": "qs_granite_moss",
+      "label": "Moss Granite",
+      "category": "stone",
+      "tint": "#6c695f",
+      "normal": "qs_granite_moss_n"
+    },
+    {
+      "id": "qs_brick_umber",
+      "label": "Umber Brick",
+      "category": "brick",
+      "tint": "#504941",
+      "normal": "qs_brick_umber_n"
+    },
+    {
+      "id": "qs_paver_slate",
+      "label": "Slate Paver",
+      "category": "stone",
+      "tint": "#67635d",
+      "normal": "qs_paver_slate_n"
+    },
+    {
+      "id": "qs_brick_charcoal",
+      "label": "Charcoal Brick",
+      "category": "brick",
+      "tint": "#534739",
+      "normal": "qs_brick_charcoal_n"
+    },
+    {
+      "id": "qs_wood_oak",
+      "label": "Oak Plank",
+      "category": "wood",
+      "tint": "#9b8164",
+      "normal": "qs_wood_oak_n"
+    },
+    {
+      "id": "qs_stone_sand",
+      "label": "Sandstone Tile",
+      "category": "stone",
+      "tint": "#b19d7a"
+    },
+    {
+      "id": "qs_brick_rustic",
+      "label": "Rustic Brick",
+      "category": "brick",
+      "tint": "#847260",
+      "normal": "qs_brick_rustic_n"
+    },
+    {
+      "id": "qs_plaster_grey",
+      "label": "Grey Plaster",
+      "category": "plain",
+      "tint": "#857d74",
+      "normal": "qs_plaster_grey_n"
+    },
+    {
+      "id": "qs_wood_veneer",
+      "label": "Honey Veneer",
+      "category": "wood",
+      "tint": "#a17e57",
+      "normal": "qs_wood_veneer_n"
+    },
+    {
+      "id": "qs_tile_mosaic",
+      "label": "Grey Mosaic Tile",
+      "category": "tile",
+      "tint": "#848079",
+      "normal": "qs_tile_mosaic_n"
+    },
+    {
+      "id": "qs_wood_slat_dark",
+      "label": "Dark Slat Wood",
+      "category": "wood",
+      "tint": "#402417",
+      "normal": "qs_wood_slat_dark_n"
+    },
+    {
+      "id": "qs_brick_cream",
+      "label": "Cream Brick",
+      "category": "brick",
+      "tint": "#ad9c7c",
+      "normal": "qs_brick_cream_n"
+    },
+    {
+      "id": "qs_tile_onyx",
+      "label": "Onyx Tile",
+      "category": "tile",
+      "tint": "#212124",
+      "normal": "qs_tile_onyx_n"
+    },
+    {
+      "id": "qs_notex",
+      "label": "No Texture",
+      "category": "debug",
+      "tint": "#ff00fd"
+    },
+    {
+      "id": "qs_brick_red",
+      "label": "Red Brick",
+      "category": "brick",
+      "tint": "#8d5c49",
+      "normal": "qs_brick_red_n"
+    },
+    {
+      "id": "qs_brick_london",
+      "label": "London Stock",
+      "category": "brick",
+      "tint": "#9a8260",
+      "normal": "qs_brick_london_n"
+    },
+    {
+      "id": "qs_brick_white",
+      "label": "Whitewashed Brick",
+      "category": "brick",
+      "tint": "#ccbeb4",
+      "normal": "qs_brick_white_n"
+    },
+    {
+      "id": "qs_brick_grey",
+      "label": "Grey Brick",
+      "category": "brick",
+      "tint": "#707272",
+      "normal": "qs_brick_grey_n"
+    },
+    {
+      "id": "qs_brick_glazed",
+      "label": "Glazed Brick",
+      "category": "brick",
+      "tint": "#4f7274",
+      "normal": "qs_brick_glazed_n"
+    },
+    {
+      "id": "qs_brick_sand",
+      "label": "Sand Brick",
+      "category": "brick",
+      "tint": "#b5a085",
+      "normal": "qs_brick_sand_n"
+    },
+    {
+      "id": "qs_brick_stack",
+      "label": "Stack Bond Brick",
+      "category": "brick",
+      "tint": "#856350",
+      "normal": "qs_brick_stack_n"
+    },
+    {
+      "id": "qs_brick_soot",
+      "label": "Sooted Brick",
+      "category": "brick",
+      "tint": "#4d433d",
+      "normal": "qs_brick_soot_n"
+    },
+    {
+      "id": "qs_stone_cobble",
+      "label": "Cobblestone",
+      "category": "stone",
+      "tint": "#6e6c66",
+      "normal": "qs_stone_cobble_n"
+    },
+    {
+      "id": "qs_stone_rubble",
+      "label": "Rubble Wall",
+      "category": "stone",
+      "tint": "#847c70",
+      "normal": "qs_stone_rubble_n"
+    },
+    {
+      "id": "qs_stone_ashlar",
+      "label": "Ashlar Block",
+      "category": "stone",
+      "tint": "#a09786",
+      "normal": "qs_stone_ashlar_n"
+    },
+    {
+      "id": "qs_stone_flag",
+      "label": "Flagstone",
+      "category": "stone",
+      "tint": "#878782",
+      "normal": "qs_stone_flag_n"
+    },
+    {
+      "id": "qs_stone_granite_grey",
+      "label": "Grey Granite",
+      "category": "stone",
+      "tint": "#949495",
+      "normal": "qs_stone_granite_grey_n"
+    },
+    {
+      "id": "qs_stone_granite_black",
+      "label": "Black Granite",
+      "category": "stone",
+      "tint": "#424546",
+      "normal": "qs_stone_granite_black_n"
+    },
+    {
+      "id": "qs_stone_marble_white",
+      "label": "Carrara Marble",
+      "category": "stone",
+      "tint": "#e0ddda",
+      "normal": "qs_stone_marble_white_n"
+    },
+    {
+      "id": "qs_stone_slate_dark",
+      "label": "Dark Slate",
+      "category": "stone",
+      "tint": "#3c4246",
+      "normal": "qs_stone_slate_dark_n"
+    },
+    {
+      "id": "qs_concrete_smooth",
+      "label": "Smooth Concrete",
+      "category": "concrete",
+      "tint": "#999894",
+      "normal": "qs_concrete_smooth_n"
+    },
+    {
+      "id": "qs_concrete_rough",
+      "label": "Rough Concrete",
+      "category": "concrete",
+      "tint": "#8c8a85",
+      "normal": "qs_concrete_rough_n"
+    },
+    {
+      "id": "qs_concrete_board",
+      "label": "Board Formed",
+      "category": "concrete",
+      "tint": "#9d9b95",
+      "normal": "qs_concrete_board_n"
+    },
+    {
+      "id": "qs_concrete_panel",
+      "label": "Precast Panel",
+      "category": "concrete",
+      "tint": "#9e9c98",
+      "normal": "qs_concrete_panel_n"
+    },
+    {
+      "id": "qs_concrete_cracked",
+      "label": "Cracked Concrete",
+      "category": "concrete",
+      "tint": "#8c8a85",
+      "normal": "qs_concrete_cracked_n"
+    },
+    {
+      "id": "qs_concrete_stained",
+      "label": "Stained Concrete",
+      "category": "concrete",
+      "tint": "#817f74",
+      "normal": "qs_concrete_stained_n"
+    },
+    {
+      "id": "qs_concrete_polished",
+      "label": "Polished Screed",
+      "category": "concrete",
+      "tint": "#a7a5a2",
+      "normal": "qs_concrete_polished_n"
+    },
+    {
+      "id": "qs_concrete_asphalt",
+      "label": "Asphalt",
+      "category": "concrete",
+      "tint": "#474849",
+      "normal": "qs_concrete_asphalt_n"
+    },
+    {
+      "id": "qs_tile_subway_white",
+      "label": "White Subway",
+      "category": "tile",
+      "tint": "#dcd9d4",
+      "normal": "qs_tile_subway_white_n"
+    },
+    {
+      "id": "qs_tile_subway_green",
+      "label": "Green Subway",
+      "category": "tile",
+      "tint": "#5a7664",
+      "normal": "qs_tile_subway_green_n"
+    },
+    {
+      "id": "qs_tile_checker",
+      "label": "Checker Tile",
+      "category": "tile",
+      "tint": "#7d7d7b",
+      "normal": "qs_tile_checker_n"
+    },
+    {
+      "id": "qs_tile_terrazzo",
+      "label": "Terrazzo",
+      "category": "tile",
+      "tint": "#c3bab2",
+      "normal": "qs_tile_terrazzo_n"
+    },
+    {
+      "id": "qs_tile_hex_white",
+      "label": "White Hex Tile",
+      "category": "tile",
+      "tint": "#ddd9d2",
+      "normal": "qs_tile_hex_white_n"
+    },
+    {
+      "id": "qs_tile_penny",
+      "label": "Penny Round",
+      "category": "tile",
+      "tint": "#b3b4b1",
+      "normal": "qs_tile_penny_n"
+    },
+    {
+      "id": "qs_tile_quarry",
+      "label": "Quarry Tile",
+      "category": "tile",
+      "tint": "#9a5e42",
+      "normal": "qs_tile_quarry_n"
+    },
+    {
+      "id": "qs_tile_slate_floor",
+      "label": "Slate Floor Tile",
+      "category": "tile",
+      "tint": "#4b5052",
+      "normal": "qs_tile_slate_floor_n"
+    },
+    {
+      "id": "qs_tile_marble_floor",
+      "label": "Marble Floor Tile",
+      "category": "tile",
+      "tint": "#d6d2cc",
+      "normal": "qs_tile_marble_floor_n"
+    },
+    {
+      "id": "qs_tile_mosaic_blue",
+      "label": "Blue Mosaic",
+      "category": "tile",
+      "tint": "#4e7a8e",
+      "normal": "qs_tile_mosaic_blue_n"
+    },
+    {
+      "id": "qs_wood_walnut",
+      "label": "Walnut Plank",
+      "category": "wood",
+      "tint": "#5f4028",
+      "normal": "qs_wood_walnut_n"
+    },
+    {
+      "id": "qs_wood_pine",
+      "label": "Pine Plank",
+      "category": "wood",
+      "tint": "#d0b183",
+      "normal": "qs_wood_pine_n"
+    },
+    {
+      "id": "qs_wood_ash_grey",
+      "label": "Grey Ash",
+      "category": "wood",
+      "tint": "#847f77",
+      "normal": "qs_wood_ash_grey_n"
+    },
+    {
+      "id": "qs_wood_barn",
+      "label": "Weathered Barn",
+      "category": "wood",
+      "tint": "#726f65",
+      "normal": "qs_wood_barn_n"
+    },
+    {
+      "id": "qs_wood_white",
+      "label": "Painted Boards",
+      "category": "wood",
+      "tint": "#d4cdc2",
+      "normal": "qs_wood_white_n"
+    },
+    {
+      "id": "qs_wood_teak_deck",
+      "label": "Teak Deck",
+      "category": "wood",
+      "tint": "#92673c",
+      "normal": "qs_wood_teak_deck_n"
+    },
+    {
+      "id": "qs_wood_chevron",
+      "label": "Chevron Parquet",
+      "category": "wood",
+      "tint": "#90663c",
+      "normal": "qs_wood_chevron_n"
+    },
+    {
+      "id": "qs_wood_basket",
+      "label": "Basketweave Parquet",
+      "category": "wood",
+      "tint": "#866038",
+      "normal": "qs_wood_basket_n"
+    },
+    {
+      "id": "qs_plaster_white",
+      "label": "White Plaster",
+      "category": "plain",
+      "tint": "#d8d4ce",
+      "normal": "qs_plaster_white_n"
+    },
+    {
+      "id": "qs_plaster_cream",
+      "label": "Cream Plaster",
+      "category": "plain",
+      "tint": "#d7cab3",
+      "normal": "qs_plaster_cream_n"
+    },
+    {
+      "id": "qs_plaster_sage",
+      "label": "Sage Wall",
+      "category": "plain",
+      "tint": "#a4ae9e",
+      "normal": "qs_plaster_sage_n"
+    },
+    {
+      "id": "qs_plaster_blue",
+      "label": "Powder Blue Wall",
+      "category": "plain",
+      "tint": "#99acb9",
+      "normal": "qs_plaster_blue_n"
+    },
+    {
+      "id": "qs_plaster_charcoal",
+      "label": "Charcoal Wall",
+      "category": "plain",
+      "tint": "#404449",
+      "normal": "qs_plaster_charcoal_n"
+    },
+    {
+      "id": "qs_plaster_stucco",
+      "label": "Stucco",
+      "category": "plain",
+      "tint": "#c7beae",
+      "normal": "qs_plaster_stucco_n"
+    },
+    {
+      "id": "qs_plaster_venetian",
+      "label": "Venetian Plaster",
+      "category": "plain",
+      "tint": "#c6b9a6",
+      "normal": "qs_plaster_venetian_n"
+    },
+    {
+      "id": "qs_plaster_drywall",
+      "label": "Bare Drywall",
+      "category": "plain",
+      "tint": "#c9c3ba",
+      "normal": "qs_plaster_drywall_n"
+    },
+    {
+      "id": "qs_paint_red",
+      "label": "Deep Red Wall",
+      "category": "plain",
+      "tint": "#783234",
+      "normal": "qs_paint_red_n"
+    },
+    {
+      "id": "qs_paint_black",
+      "label": "Matte Black Wall",
+      "category": "plain",
+      "tint": "#222528",
+      "normal": "qs_paint_black_n"
+    },
+    {
+      "id": "qs_metal_brushed",
+      "label": "Brushed Steel",
+      "category": "metal",
+      "tint": "#919499",
+      "normal": "qs_metal_brushed_n"
+    },
+    {
+      "id": "qs_metal_dark",
+      "label": "Dark Steel",
+      "category": "metal",
+      "tint": "#494d51",
+      "normal": "qs_metal_dark_n"
+    },
+    {
+      "id": "qs_metal_galv",
+      "label": "Galvanised Sheet",
+      "category": "metal",
+      "tint": "#828688",
+      "normal": "qs_metal_galv_n"
+    },
+    {
+      "id": "qs_metal_corrugated",
+      "label": "Corrugated Sheet",
+      "category": "metal",
+      "tint": "#767b7f",
+      "normal": "qs_metal_corrugated_n"
+    },
+    {
+      "id": "qs_metal_plate",
+      "label": "Chequer Plate",
+      "category": "metal",
+      "tint": "#777a7c",
+      "normal": "qs_metal_plate_n"
+    },
+    {
+      "id": "qs_metal_riveted",
+      "label": "Riveted Panel",
+      "category": "metal",
+      "tint": "#626567",
+      "normal": "qs_metal_riveted_n"
+    },
+    {
+      "id": "qs_metal_mesh",
+      "label": "Perforated Mesh",
+      "category": "metal",
+      "tint": "#484b4b",
+      "normal": "qs_metal_mesh_n"
+    },
+    {
+      "id": "qs_metal_rust",
+      "label": "Rusted Steel",
+      "category": "metal",
+      "tint": "#715c4f",
+      "normal": "qs_metal_rust_n"
+    },
+    {
+      "id": "qs_metal_copper",
+      "label": "Copper Sheet",
+      "category": "metal",
+      "tint": "#9c6240",
+      "normal": "qs_metal_copper_n"
+    },
+    {
+      "id": "qs_metal_brass",
+      "label": "Brass Sheet",
+      "category": "metal",
+      "tint": "#a58946",
+      "normal": "qs_metal_brass_n"
+    },
+    {
+      "id": "qs_metal_paint_white",
+      "label": "Painted Steel",
+      "category": "metal",
+      "tint": "#c1beba",
+      "normal": "qs_metal_paint_white_n"
+    },
+    {
+      "id": "qs_metal_paint_blue",
+      "label": "Blue Steel Door",
+      "category": "metal",
+      "tint": "#37536d",
+      "normal": "qs_metal_paint_blue_n"
+    },
+    {
+      "id": "qs_glass_clear",
+      "label": "Clear Glass",
+      "category": "glass",
+      "tint": "#9fb7c7",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_clear_n"
+    },
+    {
+      "id": "qs_glass_tinted",
+      "label": "Tinted Glass",
+      "category": "glass",
+      "tint": "#4a5a63",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_tinted_n"
+    },
+    {
+      "id": "qs_glass_blue",
+      "label": "Blue Glass",
+      "category": "glass",
+      "tint": "#5e94ba",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_blue_n"
+    },
+    {
+      "id": "qs_glass_green",
+      "label": "Green Glass",
+      "category": "glass",
+      "tint": "#6f9e87",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_green_n"
+    },
+    {
+      "id": "qs_glass_frosted",
+      "label": "Frosted Glass",
+      "category": "glass",
+      "tint": "#d6d9dd",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_frosted_n"
+    },
+    {
+      "id": "qs_glass_reeded",
+      "label": "Reeded Glass",
+      "category": "glass",
+      "tint": "#b4c4cd",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_reeded_n"
+    },
+    {
+      "id": "qs_glass_wired",
+      "label": "Wired Glass",
+      "category": "glass",
+      "tint": "#8a9b98",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_wired_n"
+    },
+    {
+      "id": "qs_glass_dirty",
+      "label": "Dirty Glass",
+      "category": "glass",
+      "tint": "#868f8c",
+      "shader": "glass",
+      "alpha": true,
+      "normal": "qs_glass_dirty_n"
+    },
+    {
+      "id": "qs_fabric_carpet_grey",
+      "label": "Grey Carpet",
+      "category": "fabric",
+      "tint": "#686863",
+      "normal": "qs_fabric_carpet_grey_n"
+    },
+    {
+      "id": "qs_fabric_carpet_red",
+      "label": "Red Carpet",
+      "category": "fabric",
+      "tint": "#772928",
+      "normal": "qs_fabric_carpet_red_n"
+    },
+    {
+      "id": "qs_fabric_carpet_blue",
+      "label": "Blue Office Carpet",
+      "category": "fabric",
+      "tint": "#3a495e",
+      "normal": "qs_fabric_carpet_blue_n"
+    },
+    {
+      "id": "qs_fabric_rug",
+      "label": "Striped Rug",
+      "category": "fabric",
+      "tint": "#99724c",
+      "normal": "qs_fabric_rug_n"
+    },
+    {
+      "id": "qs_fabric_canvas",
+      "label": "Canvas",
+      "category": "fabric",
+      "tint": "#a4977e",
+      "normal": "qs_fabric_canvas_n"
+    },
+    {
+      "id": "qs_fabric_leather_brown",
+      "label": "Brown Leather",
+      "category": "fabric",
+      "tint": "#5e3b24",
+      "normal": "qs_fabric_leather_brown_n"
+    },
+    {
+      "id": "qs_fabric_leather_black",
+      "label": "Black Leather",
+      "category": "fabric",
+      "tint": "#292a27",
+      "normal": "qs_fabric_leather_black_n"
+    },
+    {
+      "id": "qs_fabric_felt",
+      "label": "Green Felt",
+      "category": "fabric",
+      "tint": "#2b5a3a",
+      "normal": "qs_fabric_felt_n"
+    },
+    {
+      "id": "qs_panel_slat",
+      "label": "Acoustic Slat Panel",
+      "category": "panel",
+      "tint": "#52402c",
+      "normal": "qs_panel_slat_n"
+    },
+    {
+      "id": "qs_panel_perf",
+      "label": "Perforated Board",
+      "category": "panel",
+      "tint": "#998665",
+      "normal": "qs_panel_perf_n"
+    },
+    {
+      "id": "qs_panel_wainscot",
+      "label": "Wainscot Panel",
+      "category": "panel",
+      "tint": "#cec8be",
+      "normal": "qs_panel_wainscot_n"
+    },
+    {
+      "id": "qs_panel_stripe",
+      "label": "Striped Wallpaper",
+      "category": "panel",
+      "tint": "#bcaf98",
+      "normal": "qs_panel_stripe_n"
+    },
+    {
+      "id": "qs_panel_trellis",
+      "label": "Trellis Wallpaper",
+      "category": "panel",
+      "tint": "#514a37",
+      "normal": "qs_panel_trellis_n"
+    },
+    {
+      "id": "qs_panel_dark_slat",
+      "label": "Dark Slat Panel",
+      "category": "panel",
+      "tint": "#2a2722",
+      "normal": "qs_panel_dark_slat_n"
+    }
+  ]
+}

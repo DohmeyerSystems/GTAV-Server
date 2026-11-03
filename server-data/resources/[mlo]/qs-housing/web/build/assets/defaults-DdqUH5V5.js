@@ -1,0 +1,1 @@
+var e={popoverContent:`bg-slate-800/90 backdrop-blur-sm border border-slate-700`},t={popoverContent:`bg-slate-800/90 backdrop-blur-sm border border-slate-700 scrollbar-show`};export{e as n,t};

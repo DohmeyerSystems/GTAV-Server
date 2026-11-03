@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./decorate-CReNDISB.js","./fetchNui-BhPiODdV.js","./jsx-runtime-B-hcVAMW.js","./react-dom-sF8Euvcq.js","./preload-helper-HclGiUj8.js","./es-HUN4OxJW.js","./create-proxy-Cwmrskgn.js","./shim-AO0XzoQ1.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper-HclGiUj8.js";import{r as t}from"./fetchNui-BhPiODdV.js";t()&&e(()=>import(`./decorate-CReNDISB.js`),__vite__mapDeps([0,1,2,3,4,5,6,7]),import.meta.url);

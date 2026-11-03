@@ -1,0 +1,3639 @@
+{
+    "version":  1,
+    "generatedAt":  "2026-08-19T00:51:28Z",
+    "source":  "CodeWalker.Core dump of the streamed ymap set (base game + DLC)",
+    "ymaps":  [
+                  {
+                      "name":  "plg_occl_00.ymap",
+                      "file":  "plg_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  1,
+                      "models":  1,
+                      "min":  [
+                                  3399.87,
+                                  -5088.5
+                              ],
+                      "max":  [
+                                  4508.25,
+                                  -4907.96
+                              ],
+                      "rpf":  "x64c.rpf\\levels\\gta5\\_prologue\\plg_occl.rpf\\plg_occl_00.ymap"
+                  },
+                  {
+                      "name":  "prologue_occl.ymap",
+                      "file":  "prologue_occl.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  22,
+                      "min":  [
+                                  2364.76,
+                                  -5498.49
+                              ],
+                      "max":  [
+                                  5907.4,
+                                  -4407.93
+                              ],
+                      "rpf":  "x64c.rpf\\levels\\gta5\\_prologue\\plg_occl.rpf\\prologue_occl.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_00.ymap",
+                      "file":  "dt1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  293,
+                      "models":  0,
+                      "min":  [
+                                  -471.5,
+                                  -1162.5
+                              ],
+                      "max":  [
+                                  674,
+                                  -378.75
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_01.ymap",
+                      "file":  "dt1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  8,
+                      "min":  [
+                                  -437.85,
+                                  -1441.38
+                              ],
+                      "max":  [
+                                  -138.55,
+                                  -469.5
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday27ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_02.ymap",
+                      "file":  "dt1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  26,
+                      "models":  9,
+                      "min":  [
+                                  -404.5,
+                                  -1270.57
+                              ],
+                      "max":  [
+                                  91,
+                                  -637.73
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday27ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_03.ymap",
+                      "file":  "dt1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  44,
+                      "models":  8,
+                      "min":  [
+                                  -393.75,
+                                  -840.5
+                              ],
+                      "max":  [
+                                  23.15,
+                                  -432.25
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday27ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_04.ymap",
+                      "file":  "dt1_occl_04.ymap.json",
+                      "active":  false,
+                      "boxes":  101,
+                      "models":  7,
+                      "min":  [
+                                  -217.5,
+                                  -1273.84
+                              ],
+                      "max":  [
+                                  414.18,
+                                  -663.05
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday27ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_04.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_05.ymap",
+                      "file":  "dt1_occl_05.ymap.json",
+                      "active":  false,
+                      "boxes":  33,
+                      "models":  10,
+                      "min":  [
+                                  316,
+                                  -2045.03
+                              ],
+                      "max":  [
+                                  1559.62,
+                                  -699.41
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday27ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_05.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_06.ymap",
+                      "file":  "dt1_occl_06.ymap.json",
+                      "active":  false,
+                      "boxes":  13,
+                      "models":  10,
+                      "min":  [
+                                  -153,
+                                  -861.25
+                              ],
+                      "max":  [
+                                  249.7,
+                                  -440.3
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday27ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_06.ymap"
+                  },
+                  {
+                      "name":  "dt1_occl_07.ymap",
+                      "file":  "dt1_occl_07.ymap.json",
+                      "active":  false,
+                      "boxes":  75,
+                      "models":  11,
+                      "min":  [
+                                  129.1,
+                                  -897
+                              ],
+                      "max":  [
+                                  1298.17,
+                                  590.88
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday27ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\dt1_occl_07.ymap"
+                  },
+                  {
+                      "name":  "woccl_city_00.ymap",
+                      "file":  "woccl_city_00.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  3,
+                      "min":  [
+                                  -1772.79,
+                                  -2180
+                              ],
+                      "max":  [
+                                  1260.06,
+                                  -135.74
+                              ],
+                      "rpf":  "x64i.rpf\\levels\\gta5\\_citye\\downtown_01\\woccl_city.rpf\\woccl_city_00.ymap"
+                  },
+                  {
+                      "name":  "hw1_occl_00.ymap",
+                      "file":  "hw1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  149,
+                      "models":  9,
+                      "min":  [
+                                  -171.34,
+                                  -484.2
+                              ],
+                      "max":  [
+                                  518.03,
+                                  449.02
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\hollywood_01\\hw1_occl.rpf\\hw1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hw1_occl_01.ymap",
+                      "file":  "hw1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  161,
+                      "models":  11,
+                      "min":  [
+                                  168.75,
+                                  -538.29
+                              ],
+                      "max":  [
+                                  1296.14,
+                                  588.76
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\hollywood_01\\hw1_occl.rpf\\hw1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "id1_occl_00.ymap",
+                      "file":  "id1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  71,
+                      "models":  6,
+                      "min":  [
+                                  634.48,
+                                  -2692.75
+                              ],
+                      "max":  [
+                                  1352.02,
+                                  -2246.16
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\id1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "id1_occl_01.ymap",
+                      "file":  "id1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  139,
+                      "models":  7,
+                      "min":  [
+                                  470.5,
+                                  -2416.5
+                              ],
+                      "max":  [
+                                  1391.45,
+                                  -1647.49
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\id1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "id1_occl_02.ymap",
+                      "file":  "id1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  54,
+                      "models":  6,
+                      "min":  [
+                                  553.46,
+                                  -2031
+                              ],
+                      "max":  [
+                                  1029.14,
+                                  -1388.24
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\id1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "id1_occl_03.ymap",
+                      "file":  "id1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  216,
+                      "models":  6,
+                      "min":  [
+                                  827.5,
+                                  -2037.5
+                              ],
+                      "max":  [
+                                  1448.53,
+                                  -1352.87
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\id1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "id2_occl_00.ymap",
+                      "file":  "id2_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  44,
+                      "models":  8,
+                      "min":  [
+                                  410.48,
+                                  -1752.31
+                              ],
+                      "max":  [
+                                  888.04,
+                                  -937.37
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\id2_occl_00.ymap"
+                  },
+                  {
+                      "name":  "id2_occl_01.ymap",
+                      "file":  "id2_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  48,
+                      "models":  12,
+                      "min":  [
+                                  787,
+                                  -1596.03
+                              ],
+                      "max":  [
+                                  1421.75,
+                                  -919
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\id2_occl_01.ymap"
+                  },
+                  {
+                      "name":  "id2_occl_02.ymap",
+                      "file":  "id2_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  55,
+                      "models":  8,
+                      "min":  [
+                                  488.5,
+                                  -1001.67
+                              ],
+                      "max":  [
+                                  995.65,
+                                  -307.37
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\id2_occl_02.ymap"
+                  },
+                  {
+                      "name":  "id2_occl_03.ymap",
+                      "file":  "id2_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  230,
+                      "models":  9,
+                      "min":  [
+                                  736.25,
+                                  -1018.25
+                              ],
+                      "max":  [
+                                  1432.66,
+                                  -154.75
+                              ],
+                      "rpf":  "x64j.rpf\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\id2_occl_03.ymap"
+                  },
+                  {
+                      "name":  "po1_occl_00.ymap",
+                      "file":  "po1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  24,
+                      "models":  7,
+                      "min":  [
+                                  -570.47,
+                                  -3348.5
+                              ],
+                      "max":  [
+                                  384.2,
+                                  -2382.81
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday1ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\po1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "po1_occl_01.ymap",
+                      "file":  "po1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  156,
+                      "models":  10,
+                      "min":  [
+                                  -610,
+                                  -2712.25
+                              ],
+                      "max":  [
+                                  343.8,
+                                  -2045.48
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday1ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\po1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "po1_occl_02.ymap",
+                      "file":  "po1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  529,
+                      "models":  6,
+                      "min":  [
+                                  228.25,
+                                  -3395.5
+                              ],
+                      "max":  [
+                                  1297.34,
+                                  -2419.89
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday1ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\po1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "po1_occl_03.ymap",
+                      "file":  "po1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  33,
+                      "models":  14,
+                      "min":  [
+                                  218.67,
+                                  -2824.71
+                              ],
+                      "max":  [
+                                  1087.97,
+                                  -2059.66
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday1ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\po1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "ship_occ_grp1.ymap",
+                      "file":  "ship_occ_grp1.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  3,
+                      "min":  [
+                                  -252.83,
+                                  -2380.72
+                              ],
+                      "max":  [
+                                  -76.92,
+                                  -2351.19
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday1ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\ship_occ_grp1.ymap"
+                  },
+                  {
+                      "name":  "ship_occ_grp2.ymap",
+                      "file":  "ship_occ_grp2.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  -252.83,
+                                  -2364.77
+                              ],
+                      "max":  [
+                                  -76.92,
+                                  -2325.37
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday1ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\ship_occ_grp2.ymap"
+                  },
+                  {
+                      "name":  "sc1_occl_00.ymap",
+                      "file":  "sc1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  130,
+                      "models":  10,
+                      "min":  [
+                                  -405.87,
+                                  -2239.4
+                              ],
+                      "max":  [
+                                  401.63,
+                                  -1405.39
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\sc1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "sc1_occl_01.ymap",
+                      "file":  "sc1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  201,
+                      "models":  10,
+                      "min":  [
+                                  210,
+                                  -2209.32
+                              ],
+                      "max":  [
+                                  634.57,
+                                  -1602.66
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\sc1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "sc1_occl_02.ymap",
+                      "file":  "sc1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  116,
+                      "models":  10,
+                      "min":  [
+                                  -476.72,
+                                  -1704.25
+                              ],
+                      "max":  [
+                                  319.89,
+                                  -1113
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\sc1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "sc1_occl_03.ymap",
+                      "file":  "sc1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  263,
+                      "models":  9,
+                      "min":  [
+                                  23.75,
+                                  -1703
+                              ],
+                      "max":  [
+                                  631.55,
+                                  -668.82
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\sc1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "ss1_occl_00.ymap",
+                      "file":  "ss1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  7,
+                      "models":  10,
+                      "min":  [
+                                  -591.27,
+                                  -531.75
+                              ],
+                      "max":  [
+                                  -65.73,
+                                  -26.6
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\ss1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "ss1_occl_01.ymap",
+                      "file":  "ss1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  29,
+                      "models":  12,
+                      "min":  [
+                                  -734.75,
+                                  -99.75
+                              ],
+                      "max":  [
+                                  -15.76,
+                                  192.15
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\ss1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "ss1_occl_02.ymap",
+                      "file":  "ss1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  67,
+                      "models":  11,
+                      "min":  [
+                                  -851,
+                                  40.5
+                              ],
+                      "max":  [
+                                  -271.23,
+                                  413.5
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\ss1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "ss1_occl_03.ymap",
+                      "file":  "ss1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  23,
+                      "models":  10,
+                      "min":  [
+                                  -378.98,
+                                  44.19
+                              ],
+                      "max":  [
+                                  50.48,
+                                  419.03
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\ss1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "ap1_occl_00.ymap",
+                      "file":  "ap1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  161,
+                      "models":  11,
+                      "min":  [
+                                  -2013.48,
+                                  -3645.45
+                              ],
+                      "max":  [
+                                  -537.12,
+                                  -2191.25
+                              ],
+                      "rpf":  "x64l.rpf\\levels\\gta5\\_cityw\\airport_01\\ap1_occl.rpf\\ap1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "ap1_occl_01.ymap",
+                      "file":  "ap1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  370,
+                      "models":  8,
+                      "min":  [
+                                  -1659.14,
+                                  -2790
+                              ],
+                      "max":  [
+                                  -511.03,
+                                  -1827.52
+                              ],
+                      "rpf":  "x64l.rpf\\levels\\gta5\\_cityw\\airport_01\\ap1_occl.rpf\\ap1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_00.ymap",
+                      "file":  "bh1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  32,
+                      "models":  10,
+                      "min":  [
+                                  -1814.86,
+                                  -511.98
+                              ],
+                      "max":  [
+                                  -1162.69,
+                                  79.5
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_01.ymap",
+                      "file":  "bh1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  98,
+                      "models":  8,
+                      "min":  [
+                                  -1900.54,
+                                  -48.75
+                              ],
+                      "max":  [
+                                  -1139.8,
+                                  407.18
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_02.ymap",
+                      "file":  "bh1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  151,
+                      "models":  8,
+                      "min":  [
+                                  -1374.25,
+                                  -674.62
+                              ],
+                      "max":  [
+                                  -528.12,
+                                  -3.24
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_03.ymap",
+                      "file":  "bh1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  191,
+                      "models":  14,
+                      "min":  [
+                                  -1382.25,
+                                  -292.5
+                              ],
+                      "max":  [
+                                  -776.29,
+                                  422.75
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_04.ymap",
+                      "file":  "bh1_occl_04.ymap.json",
+                      "active":  false,
+                      "boxes":  55,
+                      "models":  9,
+                      "min":  [
+                                  -1089,
+                                  -528
+                              ],
+                      "max":  [
+                                  -719.17,
+                                  0.62
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_04.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_05.ymap",
+                      "file":  "bh1_occl_05.ymap.json",
+                      "active":  false,
+                      "boxes":  77,
+                      "models":  12,
+                      "min":  [
+                                  -868,
+                                  -567.57
+                              ],
+                      "max":  [
+                                  -335.19,
+                                  45.87
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_05.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_06.ymap",
+                      "file":  "bh1_occl_06.ymap.json",
+                      "active":  false,
+                      "boxes":  37,
+                      "models":  11,
+                      "min":  [
+                                  -1023.76,
+                                  -78.25
+                              ],
+                      "max":  [
+                                  -711.72,
+                                  199.53
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_06.ymap"
+                  },
+                  {
+                      "name":  "bh1_occl_07.ymap",
+                      "file":  "bh1_occl_07.ymap.json",
+                      "active":  false,
+                      "boxes":  113,
+                      "models":  10,
+                      "min":  [
+                                  -1078.8,
+                                  117.5
+                              ],
+                      "max":  [
+                                  -742.72,
+                                  448.82
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\bh1_occl_07.ymap"
+                  },
+                  {
+                      "name":  "kt1_occl_00.ymap",
+                      "file":  "kt1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  42,
+                      "models":  9,
+                      "min":  [
+                                  -835.4,
+                                  -1629.6
+                              ],
+                      "max":  [
+                                  -317,
+                                  -876.46
+                              ],
+                      "rpf":  "x64l.rpf\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\kt1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "kt1_occl_01.ymap",
+                      "file":  "kt1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  55,
+                      "models":  9,
+                      "min":  [
+                                  -1108.81,
+                                  -1061.75
+                              ],
+                      "max":  [
+                                  -381,
+                                  -698.71
+                              ],
+                      "rpf":  "x64l.rpf\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\kt1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "kt1_occl_02.ymap",
+                      "file":  "kt1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  45,
+                      "models":  7,
+                      "min":  [
+                                  -1183.61,
+                                  -904.1
+                              ],
+                      "max":  [
+                                  -609.81,
+                                  -433.43
+                              ],
+                      "rpf":  "x64l.rpf\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\kt1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "kt1_occl_03.ymap",
+                      "file":  "kt1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  95,
+                      "models":  10,
+                      "min":  [
+                                  -738.5,
+                                  -914.5
+                              ],
+                      "max":  [
+                                  -31.5,
+                                  -437.5
+                              ],
+                      "rpf":  "x64l.rpf\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\kt1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "sp1_occl_00.ymap",
+                      "file":  "sp1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  26,
+                      "models":  12,
+                      "min":  [
+                                  -1062.74,
+                                  -2241.58
+                              ],
+                      "max":  [
+                                  -424.6,
+                                  -1338.88
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\sanpedro_01\\sp1_occl.rpf\\sp1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "sp1_occl_01.ymap",
+                      "file":  "sp1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  147,
+                      "models":  10,
+                      "min":  [
+                                  -630,
+                                  -2258.79
+                              ],
+                      "max":  [
+                                  115.12,
+                                  -1505.87
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\sanpedro_01\\sp1_occl.rpf\\sp1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "sm_occl_00.ymap",
+                      "file":  "sm_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  74,
+                      "models":  9,
+                      "min":  [
+                                  -2025.41,
+                                  -1275
+                              ],
+                      "max":  [
+                                  -1393.83,
+                                  -266.12
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\sm_occl_00.ymap"
+                  },
+                  {
+                      "name":  "sm_occl_01.ymap",
+                      "file":  "sm_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  35,
+                      "models":  12,
+                      "min":  [
+                                  -2215.44,
+                                  -560.63
+                              ],
+                      "max":  [
+                                  -1598.5,
+                                  -142.46
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\sm_occl_01.ymap"
+                  },
+                  {
+                      "name":  "sm_occl_02.ymap",
+                      "file":  "sm_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  58,
+                      "models":  8,
+                      "min":  [
+                                  -1660.25,
+                                  -1103.25
+                              ],
+                      "max":  [
+                                  -1111.75,
+                                  -562.35
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\sm_occl_02.ymap"
+                  },
+                  {
+                      "name":  "sm_occl_03.ymap",
+                      "file":  "sm_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  56,
+                      "models":  9,
+                      "min":  [
+                                  -1655.25,
+                                  -707.29
+                              ],
+                      "max":  [
+                                  -1060.71,
+                                  -179.81
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\sm_occl_03.ymap"
+                  },
+                  {
+                      "name":  "vb_occl_00.ymap",
+                      "file":  "vb_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  304,
+                      "models":  6,
+                      "min":  [
+                                  -2272.62,
+                                  -2152.35
+                              ],
+                      "max":  [
+                                  -624.75,
+                                  -400.47
+                              ],
+                      "rpf":  "x64m.rpf\\levels\\gta5\\_cityw\\venice_01\\vb_occl.rpf\\vb_occl_00.ymap"
+                  },
+                  {
+                      "name":  "vb_occl_01.ymap",
+                      "file":  "vb_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  603,
+                      "models":  2,
+                      "min":  [
+                                  -2008,
+                                  -1371
+                              ],
+                      "max":  [
+                                  -682.82,
+                                  -515.75
+                              ],
+                      "rpf":  "x64m.rpf\\levels\\gta5\\_cityw\\venice_01\\vb_occl.rpf\\vb_occl_01.ymap"
+                  },
+                  {
+                      "name":  "ch1_far_occl_00.ymap",
+                      "file":  "ch1_far_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  10,
+                      "min":  [
+                                  -3342.49,
+                                  -2802.33
+                              ],
+                      "max":  [
+                                  3192.28,
+                                  2546.4
+                              ],
+                      "rpf":  "x64n.rpf\\levels\\gta5\\_hills\\cityhills_01\\ch1_far_occl.rpf\\ch1_far_occl_00.ymap"
+                  },
+                  {
+                      "name":  "ch1_occl_00.ymap",
+                      "file":  "ch1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  18,
+                      "models":  7,
+                      "min":  [
+                                  -3206.15,
+                                  -368.23
+                              ],
+                      "max":  [
+                                  -1979.08,
+                                  1090.49
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\ch1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "ch1_occl_01.ymap",
+                      "file":  "ch1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  586,
+                      "models":  5,
+                      "min":  [
+                                  -2488.37,
+                                  -495.07
+                              ],
+                      "max":  [
+                                  -1542.75,
+                                  1155.8
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\ch1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "ch1_occl_02.ymap",
+                      "file":  "ch1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  50,
+                      "models":  9,
+                      "min":  [
+                                  -3429.25,
+                                  474.85
+                              ],
+                      "max":  [
+                                  -2637.37,
+                                  2361.55
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\ch1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "ch1_occl_03.ymap",
+                      "file":  "ch1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  213,
+                      "models":  8,
+                      "min":  [
+                                  -3036.75,
+                                  456.75
+                              ],
+                      "max":  [
+                                  -1072,
+                                  2763.05
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\ch1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_00.ymap",
+                      "file":  "ch2_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  190,
+                      "models":  5,
+                      "min":  [
+                                  -1615.61,
+                                  255.81
+                              ],
+                      "max":  [
+                                  -872.75,
+                                  872.38
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_00.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_01.ymap",
+                      "file":  "ch2_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  295,
+                      "models":  8,
+                      "min":  [
+                                  -924.25,
+                                  305.75
+                              ],
+                      "max":  [
+                                  -304.95,
+                                  884.73
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_01.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_02.ymap",
+                      "file":  "ch2_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  311,
+                      "models":  8,
+                      "min":  [
+                                  -1620.28,
+                                  574.75
+                              ],
+                      "max":  [
+                                  -187.44,
+                                  1274.02
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_02.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_03.ymap",
+                      "file":  "ch2_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  38,
+                      "models":  9,
+                      "min":  [
+                                  -1603.02,
+                                  789.5
+                              ],
+                      "max":  [
+                                  -173.61,
+                                  2203.52
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_03.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_04.ymap",
+                      "file":  "ch2_occl_04.ymap.json",
+                      "active":  false,
+                      "boxes":  437,
+                      "models":  6,
+                      "min":  [
+                                  -458.5,
+                                  308.5
+                              ],
+                      "max":  [
+                                  305.22,
+                                  972.79
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_04.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_05.ymap",
+                      "file":  "ch2_occl_05.ymap.json",
+                      "active":  false,
+                      "boxes":  177,
+                      "models":  9,
+                      "min":  [
+                                  -458,
+                                  522
+                              ],
+                      "max":  [
+                                  289.56,
+                                  1880.12
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_05.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_06.ymap",
+                      "file":  "ch2_occl_06.ymap.json",
+                      "active":  false,
+                      "boxes":  267,
+                      "models":  7,
+                      "min":  [
+                                  12.75,
+                                  335
+                              ],
+                      "max":  [
+                                  613.1,
+                                  1796.26
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_06.ymap"
+                  },
+                  {
+                      "name":  "ch2_occl_07.ymap",
+                      "file":  "ch2_occl_07.ymap.json",
+                      "active":  false,
+                      "boxes":  110,
+                      "models":  11,
+                      "min":  [
+                                  391.41,
+                                  193.01
+                              ],
+                      "max":  [
+                                  1686.37,
+                                  1794.17
+                              ],
+                      "rpf":  "x64o.rpf\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\ch2_occl_07.ymap"
+                  },
+                  {
+                      "name":  "ch3_occl_00.ymap",
+                      "file":  "ch3_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  53,
+                      "models":  8,
+                      "min":  [
+                                  1051.79,
+                                  -2804.44
+                              ],
+                      "max":  [
+                                  2746.13,
+                                  -1396.71
+                              ],
+                      "rpf":  "x64p.rpf\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\ch3_occl_00.ymap"
+                  },
+                  {
+                      "name":  "ch3_occl_01.ymap",
+                      "file":  "ch3_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  8,
+                      "models":  11,
+                      "min":  [
+                                  994.02,
+                                  -1477.19
+                              ],
+                      "max":  [
+                                  3184.4,
+                                  -76.35
+                              ],
+                      "rpf":  "x64p.rpf\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\ch3_occl_01.ymap"
+                  },
+                  {
+                      "name":  "ch3_occl_02.ymap",
+                      "file":  "ch3_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  55,
+                      "models":  9,
+                      "min":  [
+                                  809.71,
+                                  -521.75
+                              ],
+                      "max":  [
+                                  3056.94,
+                                  632.84
+                              ],
+                      "rpf":  "x64p.rpf\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\ch3_occl_02.ymap"
+                  },
+                  {
+                      "name":  "ch3_occl_03.ymap",
+                      "file":  "ch3_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  27,
+                      "models":  12,
+                      "min":  [
+                                  1002.5,
+                                  160.74
+                              ],
+                      "max":  [
+                                  3194.27,
+                                  2627.75
+                              ],
+                      "rpf":  "x64p.rpf\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\ch3_occl_03.ymap"
+                  },
+                  {
+                      "name":  "cs1_far_occl_00.ymap",
+                      "file":  "cs1_far_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  9,
+                      "min":  [
+                                  -3264.49,
+                                  1786.08
+                              ],
+                      "max":  [
+                                  1450,
+                                  7057.61
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_far_occl.rpf\\cs1_far_occl_00.ymap"
+                  },
+                  {
+                      "name":  "cs1_far_occl_01.ymap",
+                      "file":  "cs1_far_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  13,
+                      "min":  [
+                                  -1104.85,
+                                  1312.93
+                              ],
+                      "max":  [
+                                  4141.23,
+                                  6783.34
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_far_occl.rpf\\cs1_far_occl_01.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_00.ymap",
+                      "file":  "cs1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  8,
+                      "min":  [
+                                  -2032.28,
+                                  4331.04
+                              ],
+                      "max":  [
+                                  -1119.47,
+                                  5334.65
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_01.ymap",
+                      "file":  "cs1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  30,
+                      "models":  10,
+                      "min":  [
+                                  -1434.81,
+                                  4334.82
+                              ],
+                      "max":  [
+                                  -413.48,
+                                  5559.25
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_02.ymap",
+                      "file":  "cs1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  3,
+                      "models":  12,
+                      "min":  [
+                                  -746.51,
+                                  4380.1
+                              ],
+                      "max":  [
+                                  -387.64,
+                                  5330.45
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_03.ymap",
+                      "file":  "cs1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  24,
+                      "models":  9,
+                      "min":  [
+                                  -599,
+                                  5168
+                              ],
+                      "max":  [
+                                  -364.5,
+                                  5402.5
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_04.ymap",
+                      "file":  "cs1_occl_04.ymap.json",
+                      "active":  true,
+                      "boxes":  1,
+                      "models":  11,
+                      "min":  [
+                                  -1519.58,
+                                  5316.23
+                              ],
+                      "max":  [
+                                  -664.6,
+                                  6300.43
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_04.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_05.ymap",
+                      "file":  "cs1_occl_05.ymap.json",
+                      "active":  true,
+                      "boxes":  23,
+                      "models":  9,
+                      "min":  [
+                                  -775,
+                                  5322.24
+                              ],
+                      "max":  [
+                                  -521,
+                                  6094.88
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_05.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_06.ymap",
+                      "file":  "cs1_occl_06.ymap.json",
+                      "active":  true,
+                      "boxes":  38,
+                      "models":  11,
+                      "min":  [
+                                  -662.56,
+                                  5315.25
+                              ],
+                      "max":  [
+                                  -343.71,
+                                  5739.49
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_06.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_07.ymap",
+                      "file":  "cs1_occl_07.ymap.json",
+                      "active":  true,
+                      "boxes":  6,
+                      "models":  11,
+                      "min":  [
+                                  -690,
+                                  5671.9
+                              ],
+                      "max":  [
+                                  -45.71,
+                                  6480.01
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_07.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_08.ymap",
+                      "file":  "cs1_occl_08.ymap.json",
+                      "active":  true,
+                      "boxes":  7,
+                      "models":  10,
+                      "min":  [
+                                  -502.5,
+                                  4162.53
+                              ],
+                      "max":  [
+                                  564.16,
+                                  5447.64
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_08.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_09.ymap",
+                      "file":  "cs1_occl_09.ymap.json",
+                      "active":  true,
+                      "boxes":  31,
+                      "models":  11,
+                      "min":  [
+                                  -487.25,
+                                  5379.05
+                              ],
+                      "max":  [
+                                  557.62,
+                                  6348.91
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_09.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_10.ymap",
+                      "file":  "cs1_occl_10.ymap.json",
+                      "active":  true,
+                      "boxes":  95,
+                      "models":  8,
+                      "min":  [
+                                  -492,
+                                  6134.75
+                              ],
+                      "max":  [
+                                  474.43,
+                                  6671.65
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_10.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_11.ymap",
+                      "file":  "cs1_occl_11.ymap.json",
+                      "active":  true,
+                      "boxes":  43,
+                      "models":  9,
+                      "min":  [
+                                  -174.75,
+                                  6484
+                              ],
+                      "max":  [
+                                  320.02,
+                                  7188.35
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_11.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_12.ymap",
+                      "file":  "cs1_occl_12.ymap.json",
+                      "active":  true,
+                      "boxes":  2,
+                      "models":  8,
+                      "min":  [
+                                  432.75,
+                                  4153.49
+                              ],
+                      "max":  [
+                                  1059.13,
+                                  5364.55
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_12.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_13.ymap",
+                      "file":  "cs1_occl_13.ymap.json",
+                      "active":  true,
+                      "boxes":  10,
+                      "models":  8,
+                      "min":  [
+                                  953.1,
+                                  4200.07
+                              ],
+                      "max":  [
+                                  2654.06,
+                                  5446.71
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_13.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_14.ymap",
+                      "file":  "cs1_occl_14.ymap.json",
+                      "active":  true,
+                      "boxes":  7,
+                      "models":  10,
+                      "min":  [
+                                  215.5,
+                                  5253.26
+                              ],
+                      "max":  [
+                                  1559.53,
+                                  6986.14
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_14.ymap"
+                  },
+                  {
+                      "name":  "cs1_occl_15.ymap",
+                      "file":  "cs1_occl_15.ymap.json",
+                      "active":  true,
+                      "boxes":  9,
+                      "models":  10,
+                      "min":  [
+                                  1019.6,
+                                  5259.7
+                              ],
+                      "max":  [
+                                  2554.1,
+                                  6651.32
+                              ],
+                      "rpf":  "x64q.rpf\\levels\\gta5\\_hills\\country_01\\cs1_occl.rpf\\cs1_occl_15.ymap"
+                  },
+                  {
+                      "name":  "cs2_occl_00.ymap",
+                      "file":  "cs2_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  53,
+                      "models":  12,
+                      "min":  [
+                                  2272.57,
+                                  3290.48
+                              ],
+                      "max":  [
+                                  4008.25,
+                                  5146.27
+                              ],
+                      "rpf":  "x64r.rpf\\levels\\gta5\\_hills\\country_02\\cs2_occl.rpf\\cs2_occl_00.ymap"
+                  },
+                  {
+                      "name":  "cs2_occl_01.ymap",
+                      "file":  "cs2_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  12,
+                      "min":  [
+                                  3773.02,
+                                  3564.74
+                              ],
+                      "max":  [
+                                  4143.63,
+                                  4224.91
+                              ],
+                      "rpf":  "x64r.rpf\\levels\\gta5\\_hills\\country_02\\cs2_occl.rpf\\cs2_occl_01.ymap"
+                  },
+                  {
+                      "name":  "cs2_occl_02.ymap",
+                      "file":  "cs2_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  18,
+                      "models":  13,
+                      "min":  [
+                                  1615.88,
+                                  4475.74
+                              ],
+                      "max":  [
+                                  2953.25,
+                                  5247.26
+                              ],
+                      "rpf":  "x64r.rpf\\levels\\gta5\\_hills\\country_02\\cs2_occl.rpf\\cs2_occl_02.ymap"
+                  },
+                  {
+                      "name":  "cs2_occl_03.ymap",
+                      "file":  "cs2_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  18,
+                      "models":  18,
+                      "min":  [
+                                  1476.02,
+                                  4910.94
+                              ],
+                      "max":  [
+                                  3534.47,
+                                  6782.88
+                              ],
+                      "rpf":  "x64r.rpf\\levels\\gta5\\_hills\\country_02\\cs2_occl.rpf\\cs2_occl_03.ymap"
+                  },
+                  {
+                      "name":  "des_farmhs_end_occl.ymap",
+                      "file":  "des_farmhs_end_occl.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  2423.4,
+                                  4953.42
+                              ],
+                      "max":  [
+                                  2466.96,
+                                  4995.9
+                              ],
+                      "rpf":  "x64r.rpf\\levels\\gta5\\_hills\\country_02\\cs2_occl.rpf\\des_farmhs_end_occl.ymap"
+                  },
+                  {
+                      "name":  "des_farmhs_start_occl.ymap",
+                      "file":  "des_farmhs_start_occl.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  2,
+                      "min":  [
+                                  2423.4,
+                                  4953.42
+                              ],
+                      "max":  [
+                                  2461.78,
+                                  4995.99
+                              ],
+                      "rpf":  "x64r.rpf\\levels\\gta5\\_hills\\country_02\\cs2_occl.rpf\\des_farmhs_start_occl.ymap"
+                  },
+                  {
+                      "name":  "cs3_occl_00.ymap",
+                      "file":  "cs3_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  145,
+                      "models":  12,
+                      "min":  [
+                                  -3264.38,
+                                  2335.5
+                              ],
+                      "max":  [
+                                  -1184.66,
+                                  4655.19
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\cs3_occl_00.ymap"
+                  },
+                  {
+                      "name":  "cs3_occl_01.ymap",
+                      "file":  "cs3_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  6,
+                      "models":  12,
+                      "min":  [
+                                  -2464.14,
+                                  3663.83
+                              ],
+                      "max":  [
+                                  -1545.85,
+                                  4779.59
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\cs3_occl_01.ymap"
+                  },
+                  {
+                      "name":  "cs3_occl_02.ymap",
+                      "file":  "cs3_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  7,
+                      "models":  9,
+                      "min":  [
+                                  -1745.5,
+                                  2794
+                              ],
+                      "max":  [
+                                  -955.18,
+                                  4426.76
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\cs3_occl_02.ymap"
+                  },
+                  {
+                      "name":  "cs3_occl_03.ymap",
+                      "file":  "cs3_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  28,
+                      "models":  10,
+                      "min":  [
+                                  -1306.71,
+                                  2672
+                              ],
+                      "max":  [
+                                  223.26,
+                                  4480.22
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\cs3_occl_03.ymap"
+                  },
+                  {
+                      "name":  "occl_meth_grp1.ymap",
+                      "file":  "occl_meth_grp1.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  24.74,
+                                  3732.24
+                              ],
+                      "max":  [
+                                  39.28,
+                                  3745.93
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\occl_meth_grp1.ymap"
+                  },
+                  {
+                      "name":  "occl_trailera_grp1.ymap",
+                      "file":  "occl_trailera_grp1.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  41.44,
+                                  3740.98
+                              ],
+                      "max":  [
+                                  57.73,
+                                  3747.93
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\occl_trailera_grp1.ymap"
+                  },
+                  {
+                      "name":  "occl_trailerb_grp1.ymap",
+                      "file":  "occl_trailerb_grp1.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  101.54,
+                                  3725.53
+                              ],
+                      "max":  [
+                                  111.49,
+                                  3739.02
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\occl_trailerb_grp1.ymap"
+                  },
+                  {
+                      "name":  "occl_trailerc_grp1.ymap",
+                      "file":  "occl_trailerc_grp1.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  66.23,
+                                  3687.08
+                              ],
+                      "max":  [
+                                  77.5,
+                                  3700.95
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\occl_trailerc_grp1.ymap"
+                  },
+                  {
+                      "name":  "occl_trailerd_grp1.ymap",
+                      "file":  "occl_trailerd_grp1.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  35.87,
+                                  3696.96
+                              ],
+                      "max":  [
+                                  49.43,
+                                  3706.35
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\occl_trailerd_grp1.ymap"
+                  },
+                  {
+                      "name":  "occl_trailere_grp1.ymap",
+                      "file":  "occl_trailere_grp1.ymap.json",
+                      "active":  false,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  23.14,
+                                  3658.61
+                              ],
+                      "max":  [
+                                  35.64,
+                                  3676.52
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\patchday2ng\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\occl_trailere_grp1.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_00.ymap",
+                      "file":  "cs4_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  26,
+                      "models":  7,
+                      "min":  [
+                                  105.9,
+                                  2645.86
+                              ],
+                      "max":  [
+                                  846.22,
+                                  3657.38
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_00.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_01.ymap",
+                      "file":  "cs4_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  12,
+                      "models":  8,
+                      "min":  [
+                                  478.89,
+                                  2687.45
+                              ],
+                      "max":  [
+                                  1556.95,
+                                  3830.88
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_01.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_02.ymap",
+                      "file":  "cs4_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  3,
+                      "models":  8,
+                      "min":  [
+                                  1313.47,
+                                  2691.4
+                              ],
+                      "max":  [
+                                  2232.17,
+                                  3630.65
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_02.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_03.ymap",
+                      "file":  "cs4_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  108,
+                      "models":  8,
+                      "min":  [
+                                  1346.25,
+                                  3269.16
+                              ],
+                      "max":  [
+                                  2217.68,
+                                  3996.15
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_03.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_04.ymap",
+                      "file":  "cs4_occl_04.ymap.json",
+                      "active":  true,
+                      "boxes":  50,
+                      "models":  7,
+                      "min":  [
+                                  1957.16,
+                                  2969.25
+                              ],
+                      "max":  [
+                                  2844.56,
+                                  3594.65
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_04.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_05.ymap",
+                      "file":  "cs4_occl_05.ymap.json",
+                      "active":  true,
+                      "boxes":  7,
+                      "models":  8,
+                      "min":  [
+                                  2075.56,
+                                  3403.25
+                              ],
+                      "max":  [
+                                  2894.79,
+                                  3990.69
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_05.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_06.ymap",
+                      "file":  "cs4_occl_06.ymap.json",
+                      "active":  true,
+                      "boxes":  15,
+                      "models":  9,
+                      "min":  [
+                                  1954.75,
+                                  3759.2
+                              ],
+                      "max":  [
+                                  2756.3,
+                                  4400.64
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_06.ymap"
+                  },
+                  {
+                      "name":  "cs4_occl_07.ymap",
+                      "file":  "cs4_occl_07.ymap.json",
+                      "active":  true,
+                      "boxes":  5,
+                      "models":  9,
+                      "min":  [
+                                  2702.24,
+                                  3760.28
+                              ],
+                      "max":  [
+                                  2907.76,
+                                  4400.64
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_04\\cs4_occl.rpf\\cs4_occl_07.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_00.ymap",
+                      "file":  "cs5_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  8,
+                      "min":  [
+                                  2478.15,
+                                  1306.84
+                              ],
+                      "max":  [
+                                  2855.98,
+                                  1681.48
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_00.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_01.ymap",
+                      "file":  "cs5_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  11,
+                      "min":  [
+                                  2653.34,
+                                  1421.23
+                              ],
+                      "max":  [
+                                  2857.99,
+                                  1631.42
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_01.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_02.ymap",
+                      "file":  "cs5_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  13,
+                      "min":  [
+                                  2717.57,
+                                  1314.63
+                              ],
+                      "max":  [
+                                  2963.49,
+                                  1692.56
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_02.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_03.ymap",
+                      "file":  "cs5_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  9,
+                      "min":  [
+                                  2719.28,
+                                  1521.23
+                              ],
+                      "max":  [
+                                  2857.99,
+                                  1631.42
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_03.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_04.ymap",
+                      "file":  "cs5_occl_04.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  12,
+                      "min":  [
+                                  2529.98,
+                                  1562.29
+                              ],
+                      "max":  [
+                                  3245.66,
+                                  2270.67
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_04.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_05.ymap",
+                      "file":  "cs5_occl_05.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  9,
+                      "min":  [
+                                  2541.01,
+                                  2040.33
+                              ],
+                      "max":  [
+                                  3313.84,
+                                  2537.16
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_05.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_06.ymap",
+                      "file":  "cs5_occl_06.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  10,
+                      "min":  [
+                                  2348.94,
+                                  2350.41
+                              ],
+                      "max":  [
+                                  3144.48,
+                                  3344.42
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_06.ymap"
+                  },
+                  {
+                      "name":  "cs5_occl_07.ymap",
+                      "file":  "cs5_occl_07.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  10,
+                      "min":  [
+                                  2760.88,
+                                  2215.7
+                              ],
+                      "max":  [
+                                  3870.01,
+                                  3697.82
+                              ],
+                      "rpf":  "x64t.rpf\\levels\\gta5\\_hills\\country_05\\cs5_occl.rpf\\cs5_occl_07.ymap"
+                  },
+                  {
+                      "name":  "cs6_occl_00.ymap",
+                      "file":  "cs6_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  12,
+                      "models":  13,
+                      "min":  [
+                                  -1363.02,
+                                  1670.96
+                              ],
+                      "max":  [
+                                  322.84,
+                                  3115.66
+                              ],
+                      "rpf":  "x64u.rpf\\levels\\gta5\\_hills\\country_06\\cs6_occl.rpf\\cs6_occl_00.ymap"
+                  },
+                  {
+                      "name":  "cs6_occl_01.ymap",
+                      "file":  "cs6_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  43,
+                      "models":  6,
+                      "min":  [
+                                  77.06,
+                                  1661.06
+                              ],
+                      "max":  [
+                                  1206.41,
+                                  3100
+                              ],
+                      "rpf":  "x64u.rpf\\levels\\gta5\\_hills\\country_06\\cs6_occl.rpf\\cs6_occl_01.ymap"
+                  },
+                  {
+                      "name":  "cs6_occl_02.ymap",
+                      "file":  "cs6_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  149,
+                      "models":  7,
+                      "min":  [
+                                  734.79,
+                                  1127.25
+                              ],
+                      "max":  [
+                                  2093.98,
+                                  2758
+                              ],
+                      "rpf":  "x64u.rpf\\levels\\gta5\\_hills\\country_06\\cs6_occl.rpf\\cs6_occl_02.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_00.ymap",
+                      "file":  "apa_ch2_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  183,
+                      "models":  5,
+                      "min":  [
+                                  -1615.61,
+                                  255.81
+                              ],
+                      "max":  [
+                                  -872.75,
+                                  872.38
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_00.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_01.ymap",
+                      "file":  "apa_ch2_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  292,
+                      "models":  8,
+                      "min":  [
+                                  -924.25,
+                                  305.75
+                              ],
+                      "max":  [
+                                  -304.95,
+                                  884.73
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_01.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_02.ymap",
+                      "file":  "apa_ch2_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  308,
+                      "models":  8,
+                      "min":  [
+                                  -1620.28,
+                                  574.75
+                              ],
+                      "max":  [
+                                  -187.44,
+                                  1274.02
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_02.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_03.ymap",
+                      "file":  "apa_ch2_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  30,
+                      "models":  9,
+                      "min":  [
+                                  -1603.02,
+                                  793
+                              ],
+                      "max":  [
+                                  -173.61,
+                                  2203.52
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_03.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_04.ymap",
+                      "file":  "apa_ch2_occl_04.ymap.json",
+                      "active":  true,
+                      "boxes":  436,
+                      "models":  6,
+                      "min":  [
+                                  -458.5,
+                                  308.5
+                              ],
+                      "max":  [
+                                  305.22,
+                                  972.79
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_04.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_05.ymap",
+                      "file":  "apa_ch2_occl_05.ymap.json",
+                      "active":  true,
+                      "boxes":  177,
+                      "models":  9,
+                      "min":  [
+                                  -458,
+                                  522
+                              ],
+                      "max":  [
+                                  289.56,
+                                  1880.12
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_05.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_06.ymap",
+                      "file":  "apa_ch2_occl_06.ymap.json",
+                      "active":  true,
+                      "boxes":  262,
+                      "models":  7,
+                      "min":  [
+                                  12.75,
+                                  335
+                              ],
+                      "max":  [
+                                  613.1,
+                                  1796.26
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_06.ymap"
+                  },
+                  {
+                      "name":  "apa_ch2_occl_07.ymap",
+                      "file":  "apa_ch2_occl_07.ymap.json",
+                      "active":  true,
+                      "boxes":  110,
+                      "models":  11,
+                      "min":  [
+                                  391.41,
+                                  193.01
+                              ],
+                      "max":  [
+                                  1686.37,
+                                  1794.17
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_hills\\cityhills_02\\ch2_occl.rpf\\apa_ch2_occl_07.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_00.ymap",
+                      "file":  "hei_dt1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  1,
+                      "models":  10,
+                      "min":  [
+                                  -2045.13,
+                                  -2035.65
+                              ],
+                      "max":  [
+                                  -366.27,
+                                  -401
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_01.ymap",
+                      "file":  "hei_dt1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  8,
+                      "min":  [
+                                  -437.85,
+                                  -1441.38
+                              ],
+                      "max":  [
+                                  -138.55,
+                                  -469.5
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_02.ymap",
+                      "file":  "hei_dt1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  26,
+                      "models":  9,
+                      "min":  [
+                                  -404.5,
+                                  -1270.57
+                              ],
+                      "max":  [
+                                  91,
+                                  -637.73
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_03.ymap",
+                      "file":  "hei_dt1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  44,
+                      "models":  8,
+                      "min":  [
+                                  -393.75,
+                                  -840.5
+                              ],
+                      "max":  [
+                                  23.15,
+                                  -432.25
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_04.ymap",
+                      "file":  "hei_dt1_occl_04.ymap.json",
+                      "active":  true,
+                      "boxes":  101,
+                      "models":  7,
+                      "min":  [
+                                  -217.5,
+                                  -1273.84
+                              ],
+                      "max":  [
+                                  414.18,
+                                  -663.05
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_04.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_05.ymap",
+                      "file":  "hei_dt1_occl_05.ymap.json",
+                      "active":  true,
+                      "boxes":  33,
+                      "models":  10,
+                      "min":  [
+                                  316,
+                                  -2045.03
+                              ],
+                      "max":  [
+                                  1559.62,
+                                  -699.41
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_05.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_06.ymap",
+                      "file":  "hei_dt1_occl_06.ymap.json",
+                      "active":  true,
+                      "boxes":  13,
+                      "models":  10,
+                      "min":  [
+                                  -153,
+                                  -861.25
+                              ],
+                      "max":  [
+                                  249.7,
+                                  -440.3
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_06.ymap"
+                  },
+                  {
+                      "name":  "hei_dt1_occl_07.ymap",
+                      "file":  "hei_dt1_occl_07.ymap.json",
+                      "active":  true,
+                      "boxes":  75,
+                      "models":  11,
+                      "min":  [
+                                  129.1,
+                                  -897
+                              ],
+                      "max":  [
+                                  1298.17,
+                                  590.88
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\downtown_01\\dt1_occl.rpf\\hei_dt1_occl_07.ymap"
+                  },
+                  {
+                      "name":  "hei_hw1_occl_00.ymap",
+                      "file":  "hei_hw1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  149,
+                      "models":  9,
+                      "min":  [
+                                  -171.34,
+                                  -484.2
+                              ],
+                      "max":  [
+                                  518.03,
+                                  449.02
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_citye\\hollywood_01\\hw1_occl.rpf\\hei_hw1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_hw1_occl_01.ymap",
+                      "file":  "hei_hw1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  161,
+                      "models":  11,
+                      "min":  [
+                                  168.75,
+                                  -538.29
+                              ],
+                      "max":  [
+                                  1296.14,
+                                  588.76
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_citye\\hollywood_01\\hw1_occl.rpf\\hei_hw1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_00.ymap",
+                      "file":  "hei_bh1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  32,
+                      "models":  10,
+                      "min":  [
+                                  -1814.86,
+                                  -511.98
+                              ],
+                      "max":  [
+                                  -1162.69,
+                                  79.5
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_01.ymap",
+                      "file":  "hei_bh1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  98,
+                      "models":  8,
+                      "min":  [
+                                  -1900.54,
+                                  -48.75
+                              ],
+                      "max":  [
+                                  -1139.8,
+                                  407.18
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_02.ymap",
+                      "file":  "hei_bh1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  152,
+                      "models":  8,
+                      "min":  [
+                                  -1374.25,
+                                  -674.62
+                              ],
+                      "max":  [
+                                  -528.12,
+                                  -3.24
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_03.ymap",
+                      "file":  "hei_bh1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  193,
+                      "models":  14,
+                      "min":  [
+                                  -1382.25,
+                                  -292.5
+                              ],
+                      "max":  [
+                                  -776.29,
+                                  422.75
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_04.ymap",
+                      "file":  "hei_bh1_occl_04.ymap.json",
+                      "active":  true,
+                      "boxes":  56,
+                      "models":  9,
+                      "min":  [
+                                  -1089,
+                                  -528
+                              ],
+                      "max":  [
+                                  -719.17,
+                                  0.62
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_04.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_05.ymap",
+                      "file":  "hei_bh1_occl_05.ymap.json",
+                      "active":  true,
+                      "boxes":  78,
+                      "models":  12,
+                      "min":  [
+                                  -868,
+                                  -567.57
+                              ],
+                      "max":  [
+                                  -335.19,
+                                  45.87
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_05.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_06.ymap",
+                      "file":  "hei_bh1_occl_06.ymap.json",
+                      "active":  true,
+                      "boxes":  37,
+                      "models":  10,
+                      "min":  [
+                                  -1023.76,
+                                  -78.25
+                              ],
+                      "max":  [
+                                  -711.72,
+                                  189.75
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_06.ymap"
+                  },
+                  {
+                      "name":  "hei_bh1_occl_07.ymap",
+                      "file":  "hei_bh1_occl_07.ymap.json",
+                      "active":  true,
+                      "boxes":  113,
+                      "models":  11,
+                      "min":  [
+                                  -1078.8,
+                                  117.5
+                              ],
+                      "max":  [
+                                  -742.72,
+                                  448.82
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\beverly_01\\bh1_occl.rpf\\hei_bh1_occl_07.ymap"
+                  },
+                  {
+                      "name":  "hei_kt1_occl_00.ymap",
+                      "file":  "hei_kt1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  42,
+                      "models":  9,
+                      "min":  [
+                                  -835.4,
+                                  -1629.6
+                              ],
+                      "max":  [
+                                  -317,
+                                  -876.46
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\hei_kt1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_kt1_occl_01.ymap",
+                      "file":  "hei_kt1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  55,
+                      "models":  9,
+                      "min":  [
+                                  -1108.81,
+                                  -1061.75
+                              ],
+                      "max":  [
+                                  -381,
+                                  -698.71
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\hei_kt1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_kt1_occl_02.ymap",
+                      "file":  "hei_kt1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  45,
+                      "models":  7,
+                      "min":  [
+                                  -1183.61,
+                                  -904.1
+                              ],
+                      "max":  [
+                                  -609.81,
+                                  -433.43
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\hei_kt1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_kt1_occl_03.ymap",
+                      "file":  "hei_kt1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  95,
+                      "models":  10,
+                      "min":  [
+                                  -738.5,
+                                  -914.5
+                              ],
+                      "max":  [
+                                  -31.5,
+                                  -437.5
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_cityw\\koreatown_01\\kt1_occl.rpf\\hei_kt1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_sm_occl_00.ymap",
+                      "file":  "hei_sm_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  74,
+                      "models":  9,
+                      "min":  [
+                                  -2025.41,
+                                  -1275
+                              ],
+                      "max":  [
+                                  -1393.83,
+                                  -266.12
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\hei_sm_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_sm_occl_01.ymap",
+                      "file":  "hei_sm_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  35,
+                      "models":  12,
+                      "min":  [
+                                  -2215.44,
+                                  -560.63
+                              ],
+                      "max":  [
+                                  -1598.5,
+                                  -142.46
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\hei_sm_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_sm_occl_02.ymap",
+                      "file":  "hei_sm_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  58,
+                      "models":  8,
+                      "min":  [
+                                  -1660.25,
+                                  -1103.25
+                              ],
+                      "max":  [
+                                  -1111.75,
+                                  -562.35
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\hei_sm_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_sm_occl_03.ymap",
+                      "file":  "hei_sm_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  56,
+                      "models":  9,
+                      "min":  [
+                                  -1655.25,
+                                  -707.29
+                              ],
+                      "max":  [
+                                  -1060.71,
+                                  -179.81
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_cityw\\santamon_01\\sm_occl.rpf\\hei_sm_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_ch1_occl_00.ymap",
+                      "file":  "hei_ch1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  18,
+                      "models":  7,
+                      "min":  [
+                                  -3206.15,
+                                  -368.23
+                              ],
+                      "max":  [
+                                  -1979.08,
+                                  1090.49
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\hei_ch1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_ch1_occl_01.ymap",
+                      "file":  "hei_ch1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  586,
+                      "models":  6,
+                      "min":  [
+                                  -2488.37,
+                                  -495.07
+                              ],
+                      "max":  [
+                                  -1542.75,
+                                  1155.8
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\hei_ch1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_ch1_occl_02.ymap",
+                      "file":  "hei_ch1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  160,
+                      "models":  9,
+                      "min":  [
+                                  -3429.25,
+                                  474.85
+                              ],
+                      "max":  [
+                                  -2637.37,
+                                  2361.55
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\hei_ch1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_ch1_occl_03.ymap",
+                      "file":  "hei_ch1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  103,
+                      "models":  9,
+                      "min":  [
+                                  -2806.1,
+                                  456.75
+                              ],
+                      "max":  [
+                                  -1072,
+                                  2763.05
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_01\\ch1_occl.rpf\\hei_ch1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_ch3_occl_00.ymap",
+                      "file":  "hei_ch3_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  53,
+                      "models":  12,
+                      "min":  [
+                                  1051.79,
+                                  -2804.44
+                              ],
+                      "max":  [
+                                  3184.4,
+                                  -733.62
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\hei_ch3_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_ch3_occl_01.ymap",
+                      "file":  "hei_ch3_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  22,
+                      "models":  11,
+                      "min":  [
+                                  994.02,
+                                  -1149.92
+                              ],
+                      "max":  [
+                                  3184.4,
+                                  -76.35
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\hei_ch3_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_ch3_occl_02.ymap",
+                      "file":  "hei_ch3_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  27,
+                      "models":  13,
+                      "min":  [
+                                  809.71,
+                                  -335.25
+                              ],
+                      "max":  [
+                                  3056.94,
+                                  632.84
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\hei_ch3_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_ch3_occl_03.ymap",
+                      "file":  "hei_ch3_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  34,
+                      "models":  15,
+                      "min":  [
+                                  931.25,
+                                  23.4
+                              ],
+                      "max":  [
+                                  3194.27,
+                                  2627.75
+                              ],
+                      "rpf":  "update\\update.rpf\\dlc_patch\\mpheist\\x64\\levels\\gta5\\_hills\\cityhills_03\\ch3_occl.rpf\\hei_ch3_occl_03.ymap"
+                  },
+                  {
+                      "name":  "lr_sc1_occl_00.ymap",
+                      "file":  "lr_sc1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  126,
+                      "models":  10,
+                      "min":  [
+                                  -405.87,
+                                  -2239.4
+                              ],
+                      "max":  [
+                                  401.63,
+                                  -1405.39
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\lr_sc1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "lr_sc1_occl_01.ymap",
+                      "file":  "lr_sc1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  217,
+                      "models":  11,
+                      "min":  [
+                                  185.5,
+                                  -2209.32
+                              ],
+                      "max":  [
+                                  634.57,
+                                  -1587.69
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\lr_sc1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "lr_sc1_occl_02.ymap",
+                      "file":  "lr_sc1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  115,
+                      "models":  9,
+                      "min":  [
+                                  -476.72,
+                                  -1681.5
+                              ],
+                      "max":  [
+                                  319.89,
+                                  -1113
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\lr_sc1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "lr_sc1_occl_03.ymap",
+                      "file":  "lr_sc1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  253,
+                      "models":  9,
+                      "min":  [
+                                  23.75,
+                                  -1686
+                              ],
+                      "max":  [
+                                  631.55,
+                                  -668.82
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\lr_sc1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "apa_ss1_occl_00.ymap",
+                      "file":  "apa_ss1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  7,
+                      "models":  10,
+                      "min":  [
+                                  -591.27,
+                                  -531.75
+                              ],
+                      "max":  [
+                                  -65.73,
+                                  -26.6
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\apa_ss1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "apa_ss1_occl_01.ymap",
+                      "file":  "apa_ss1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  29,
+                      "models":  12,
+                      "min":  [
+                                  -734.75,
+                                  -99.75
+                              ],
+                      "max":  [
+                                  -15.76,
+                                  192.15
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\apa_ss1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "apa_ss1_occl_02.ymap",
+                      "file":  "apa_ss1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  67,
+                      "models":  11,
+                      "min":  [
+                                  -851,
+                                  40.5
+                              ],
+                      "max":  [
+                                  -271.23,
+                                  413.5
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\apa_ss1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "apa_ss1_occl_03.ymap",
+                      "file":  "apa_ss1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  23,
+                      "models":  10,
+                      "min":  [
+                                  -378.98,
+                                  44.19
+                              ],
+                      "max":  [
+                                  50.48,
+                                  419.03
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpapartment\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\apa_ss1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "bkr_id1_occl_00.ymap",
+                      "file":  "bkr_id1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  71,
+                      "models":  6,
+                      "min":  [
+                                  634.48,
+                                  -2692.75
+                              ],
+                      "max":  [
+                                  1352.02,
+                                  -2246.16
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpbiker\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\bkr_id1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "bkr_id1_occl_01.ymap",
+                      "file":  "bkr_id1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  126,
+                      "models":  7,
+                      "min":  [
+                                  470.5,
+                                  -2416.5
+                              ],
+                      "max":  [
+                                  1391.45,
+                                  -1647.49
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpbiker\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\bkr_id1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "bkr_id1_occl_02.ymap",
+                      "file":  "bkr_id1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  54,
+                      "models":  6,
+                      "min":  [
+                                  553.46,
+                                  -2031
+                              ],
+                      "max":  [
+                                  1029.14,
+                                  -1388.24
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpbiker\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\bkr_id1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "bkr_id1_occl_03.ymap",
+                      "file":  "bkr_id1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  216,
+                      "models":  6,
+                      "min":  [
+                                  827.5,
+                                  -2037.5
+                              ],
+                      "max":  [
+                                  1448.53,
+                                  -1352.87
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpbiker\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\bkr_id1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_id1_occl_00.ymap",
+                      "file":  "hei_id1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  71,
+                      "models":  6,
+                      "min":  [
+                                  634.48,
+                                  -2692.75
+                              ],
+                      "max":  [
+                                  1352.02,
+                                  -2246.16
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\hei_id1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_id1_occl_01.ymap",
+                      "file":  "hei_id1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  126,
+                      "models":  7,
+                      "min":  [
+                                  470.5,
+                                  -2416.5
+                              ],
+                      "max":  [
+                                  1391.45,
+                                  -1647.49
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\hei_id1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_id1_occl_02.ymap",
+                      "file":  "hei_id1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  54,
+                      "models":  6,
+                      "min":  [
+                                  553.46,
+                                  -2031
+                              ],
+                      "max":  [
+                                  1029.14,
+                                  -1388.24
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\hei_id1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_id1_occl_03.ymap",
+                      "file":  "hei_id1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  216,
+                      "models":  6,
+                      "min":  [
+                                  827.5,
+                                  -2037.5
+                              ],
+                      "max":  [
+                                  1448.53,
+                                  -1352.87
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\hei_id1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_id2_occl_00.ymap",
+                      "file":  "hei_id2_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  44,
+                      "models":  8,
+                      "min":  [
+                                  410.48,
+                                  -1752.31
+                              ],
+                      "max":  [
+                                  888.04,
+                                  -937.37
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\hei_id2_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_id2_occl_01.ymap",
+                      "file":  "hei_id2_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  48,
+                      "models":  12,
+                      "min":  [
+                                  787,
+                                  -1596.03
+                              ],
+                      "max":  [
+                                  1421.75,
+                                  -919
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\hei_id2_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_id2_occl_02.ymap",
+                      "file":  "hei_id2_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  55,
+                      "models":  8,
+                      "min":  [
+                                  488.5,
+                                  -1001.67
+                              ],
+                      "max":  [
+                                  995.65,
+                                  -307.37
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\hei_id2_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_id2_occl_03.ymap",
+                      "file":  "hei_id2_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  230,
+                      "models":  9,
+                      "min":  [
+                                  736.25,
+                                  -1018.25
+                              ],
+                      "max":  [
+                                  1432.66,
+                                  -154.75
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_02\\id2_occl.rpf\\hei_id2_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_po1_occl_00.ymap",
+                      "file":  "hei_po1_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  24,
+                      "models":  7,
+                      "min":  [
+                                  -570.47,
+                                  -3348.5
+                              ],
+                      "max":  [
+                                  384.2,
+                                  -2382.81
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\hei_po1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_po1_occl_01.ymap",
+                      "file":  "hei_po1_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  156,
+                      "models":  10,
+                      "min":  [
+                                  -610,
+                                  -2712.25
+                              ],
+                      "max":  [
+                                  343.8,
+                                  -2045.48
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\hei_po1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_po1_occl_02.ymap",
+                      "file":  "hei_po1_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  527,
+                      "models":  6,
+                      "min":  [
+                                  228.25,
+                                  -3395.5
+                              ],
+                      "max":  [
+                                  1297.34,
+                                  -2419.89
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\hei_po1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_po1_occl_03.ymap",
+                      "file":  "hei_po1_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  33,
+                      "models":  14,
+                      "min":  [
+                                  218.67,
+                                  -2824.71
+                              ],
+                      "max":  [
+                                  1087.97,
+                                  -2059.66
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\hei_po1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_ship_occ_grp1.ymap",
+                      "file":  "hei_ship_occ_grp1.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  3,
+                      "min":  [
+                                  -252.83,
+                                  -2380.72
+                              ],
+                      "max":  [
+                                  -76.92,
+                                  -2351.19
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\hei_ship_occ_grp1.ymap"
+                  },
+                  {
+                      "name":  "hei_ship_occ_grp2.ymap",
+                      "file":  "hei_ship_occ_grp2.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  -252.83,
+                                  -2364.77
+                              ],
+                      "max":  [
+                                  -76.92,
+                                  -2325.37
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\port_01\\po1_occl.rpf\\hei_ship_occ_grp2.ymap"
+                  },
+                  {
+                      "name":  "hei_sc1_occl_00.ymap",
+                      "file":  "hei_sc1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  130,
+                      "models":  10,
+                      "min":  [
+                                  -405.87,
+                                  -2239.4
+                              ],
+                      "max":  [
+                                  401.63,
+                                  -1405.39
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\hei_sc1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_sc1_occl_01.ymap",
+                      "file":  "hei_sc1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  201,
+                      "models":  10,
+                      "min":  [
+                                  210,
+                                  -2209.32
+                              ],
+                      "max":  [
+                                  634.57,
+                                  -1602.66
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\hei_sc1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_sc1_occl_02.ymap",
+                      "file":  "hei_sc1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  116,
+                      "models":  10,
+                      "min":  [
+                                  -476.72,
+                                  -1704.25
+                              ],
+                      "max":  [
+                                  319.89,
+                                  -1113
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\hei_sc1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_sc1_occl_03.ymap",
+                      "file":  "hei_sc1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  268,
+                      "models":  9,
+                      "min":  [
+                                  23.75,
+                                  -1703
+                              ],
+                      "max":  [
+                                  631.55,
+                                  -668.82
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\scentral_01\\sc1_occl.rpf\\hei_sc1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_ss1_occl_00.ymap",
+                      "file":  "hei_ss1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  7,
+                      "models":  10,
+                      "min":  [
+                                  -591.27,
+                                  -531.75
+                              ],
+                      "max":  [
+                                  -65.73,
+                                  -26.6
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\hei_ss1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_ss1_occl_01.ymap",
+                      "file":  "hei_ss1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  29,
+                      "models":  12,
+                      "min":  [
+                                  -734.75,
+                                  -99.75
+                              ],
+                      "max":  [
+                                  -15.76,
+                                  192.15
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\hei_ss1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_ss1_occl_02.ymap",
+                      "file":  "hei_ss1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  67,
+                      "models":  11,
+                      "min":  [
+                                  -851,
+                                  40.5
+                              ],
+                      "max":  [
+                                  -271.23,
+                                  413.5
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\hei_ss1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_ss1_occl_03.ymap",
+                      "file":  "hei_ss1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  23,
+                      "models":  10,
+                      "min":  [
+                                  -378.98,
+                                  44.19
+                              ],
+                      "max":  [
+                                  50.48,
+                                  419.03
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_citye\\sunset\\ss1_occl.rpf\\hei_ss1_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_cs3_occl_00.ymap",
+                      "file":  "hei_cs3_occl_00.ymap.json",
+                      "active":  true,
+                      "boxes":  139,
+                      "models":  15,
+                      "min":  [
+                                  -3264.38,
+                                  2335.5
+                              ],
+                      "max":  [
+                                  -1184.66,
+                                  3799.07
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_cs3_occl_00.ymap"
+                  },
+                  {
+                      "name":  "hei_cs3_occl_01.ymap",
+                      "file":  "hei_cs3_occl_01.ymap.json",
+                      "active":  true,
+                      "boxes":  11,
+                      "models":  12,
+                      "min":  [
+                                  -3221.22,
+                                  3469.95
+                              ],
+                      "max":  [
+                                  -1657.71,
+                                  4779.59
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_cs3_occl_01.ymap"
+                  },
+                  {
+                      "name":  "hei_cs3_occl_02.ymap",
+                      "file":  "hei_cs3_occl_02.ymap.json",
+                      "active":  true,
+                      "boxes":  8,
+                      "models":  9,
+                      "min":  [
+                                  -1752.75,
+                                  2794
+                              ],
+                      "max":  [
+                                  -1317.18,
+                                  4470.19
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_cs3_occl_02.ymap"
+                  },
+                  {
+                      "name":  "hei_cs3_occl_03.ymap",
+                      "file":  "hei_cs3_occl_03.ymap.json",
+                      "active":  true,
+                      "boxes":  27,
+                      "models":  11,
+                      "min":  [
+                                  -1381.7,
+                                  2672
+                              ],
+                      "max":  [
+                                  223.26,
+                                  4480.22
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_cs3_occl_03.ymap"
+                  },
+                  {
+                      "name":  "hei_occl_meth_grp1.ymap",
+                      "file":  "hei_occl_meth_grp1.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  24.74,
+                                  3732.24
+                              ],
+                      "max":  [
+                                  39.28,
+                                  3745.93
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_occl_meth_grp1.ymap"
+                  },
+                  {
+                      "name":  "hei_occl_trailera_grp1.ymap",
+                      "file":  "hei_occl_trailera_grp1.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  41.44,
+                                  3740.98
+                              ],
+                      "max":  [
+                                  57.73,
+                                  3747.93
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_occl_trailera_grp1.ymap"
+                  },
+                  {
+                      "name":  "hei_occl_trailerb_grp1.ymap",
+                      "file":  "hei_occl_trailerb_grp1.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  101.54,
+                                  3725.53
+                              ],
+                      "max":  [
+                                  111.49,
+                                  3739.02
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_occl_trailerb_grp1.ymap"
+                  },
+                  {
+                      "name":  "hei_occl_trailerc_grp1.ymap",
+                      "file":  "hei_occl_trailerc_grp1.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  66.23,
+                                  3687.08
+                              ],
+                      "max":  [
+                                  77.5,
+                                  3700.95
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_occl_trailerc_grp1.ymap"
+                  },
+                  {
+                      "name":  "hei_occl_trailerd_grp1.ymap",
+                      "file":  "hei_occl_trailerd_grp1.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  35.87,
+                                  3696.96
+                              ],
+                      "max":  [
+                                  49.43,
+                                  3706.35
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_occl_trailerd_grp1.ymap"
+                  },
+                  {
+                      "name":  "hei_occl_trailere_grp1.ymap",
+                      "file":  "hei_occl_trailere_grp1.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  1,
+                      "min":  [
+                                  23.14,
+                                  3658.61
+                              ],
+                      "max":  [
+                                  35.64,
+                                  3676.52
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist\\dlc.rpf\\x64\\levels\\gta5\\_hills\\country_03\\cs3_occl.rpf\\hei_occl_trailere_grp1.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_00.ymap",
+                      "file":  "h4_mph4_terrain_occ_00.ymap.json",
+                      "active":  true,
+                      "boxes":  0,
+                      "models":  13,
+                      "min":  [
+                                  3173.15,
+                                  -6676.92
+                              ],
+                      "max":  [
+                                  5141.03,
+                                  -5080.3
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_00.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_01.ymap",
+                      "file":  "h4_mph4_terrain_occ_01.ymap.json",
+                      "active":  true,
+                      "boxes":  128,
+                      "models":  30,
+                      "min":  [
+                                  4582.82,
+                                  -6173.93
+                              ],
+                      "max":  [
+                                  5147.38,
+                                  -5105.89
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_01.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_02.ymap",
+                      "file":  "h4_mph4_terrain_occ_02.ymap.json",
+                      "active":  true,
+                      "boxes":  16,
+                      "models":  15,
+                      "min":  [
+                                  3173.15,
+                                  -5165.23
+                              ],
+                      "max":  [
+                                  4677.7,
+                                  -3630
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_02.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_03.ymap",
+                      "file":  "h4_mph4_terrain_occ_03.ymap.json",
+                      "active":  true,
+                      "boxes":  19,
+                      "models":  16,
+                      "min":  [
+                                  4558.34,
+                                  -5246.25
+                              ],
+                      "max":  [
+                                  5152.95,
+                                  -4559.59
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_03.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_04.ymap",
+                      "file":  "h4_mph4_terrain_occ_04.ymap.json",
+                      "active":  true,
+                      "boxes":  11,
+                      "models":  10,
+                      "min":  [
+                                  4493.75,
+                                  -4888.73
+                              ],
+                      "max":  [
+                                  5167.08,
+                                  -3630
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_04.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_05.ymap",
+                      "file":  "h4_mph4_terrain_occ_05.ymap.json",
+                      "active":  true,
+                      "boxes":  42,
+                      "models":  23,
+                      "min":  [
+                                  5042.75,
+                                  -6676.92
+                              ],
+                      "max":  [
+                                  6224.38,
+                                  -5343.69
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_05.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_06.ymap",
+                      "file":  "h4_mph4_terrain_occ_06.ymap.json",
+                      "active":  true,
+                      "boxes":  17,
+                      "models":  21,
+                      "min":  [
+                                  5082.27,
+                                  -5659.06
+                              ],
+                      "max":  [
+                                  6224.38,
+                                  -4547.44
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_06.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_07.ymap",
+                      "file":  "h4_mph4_terrain_occ_07.ymap.json",
+                      "active":  true,
+                      "boxes":  29,
+                      "models":  16,
+                      "min":  [
+                                  5115.25,
+                                  -5148.25
+                              ],
+                      "max":  [
+                                  5451.25,
+                                  -4960.32
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_07.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_08.ymap",
+                      "file":  "h4_mph4_terrain_occ_08.ymap.json",
+                      "active":  true,
+                      "boxes":  28,
+                      "models":  11,
+                      "min":  [
+                                  5079.25,
+                                  -4966.79
+                              ],
+                      "max":  [
+                                  5196.5,
+                                  -4641
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_08.ymap"
+                  },
+                  {
+                      "name":  "h4_mph4_terrain_occ_09.ymap",
+                      "file":  "h4_mph4_terrain_occ_09.ymap.json",
+                      "active":  true,
+                      "boxes":  4,
+                      "models":  12,
+                      "min":  [
+                                  5048.4,
+                                  -4663.07
+                              ],
+                      "max":  [
+                                  6224.38,
+                                  -3630
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mpheist4\\dlc2.rpf\\x64\\levels\\gta5\\mph4_terrain\\mph4_terrain_occ.rpf\\h4_mph4_terrain_occ_09.ymap"
+                  },
+                  {
+                      "name":  "lr_id1_occl_00.ymap",
+                      "file":  "lr_id1_occl_00.ymap.json",
+                      "active":  false,
+                      "boxes":  71,
+                      "models":  6,
+                      "min":  [
+                                  634.48,
+                                  -2692.75
+                              ],
+                      "max":  [
+                                  1352.02,
+                                  -2246.16
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\lr_id1_occl_00.ymap"
+                  },
+                  {
+                      "name":  "lr_id1_occl_01.ymap",
+                      "file":  "lr_id1_occl_01.ymap.json",
+                      "active":  false,
+                      "boxes":  126,
+                      "models":  7,
+                      "min":  [
+                                  470.5,
+                                  -2416.5
+                              ],
+                      "max":  [
+                                  1391.45,
+                                  -1647.49
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\lr_id1_occl_01.ymap"
+                  },
+                  {
+                      "name":  "lr_id1_occl_02.ymap",
+                      "file":  "lr_id1_occl_02.ymap.json",
+                      "active":  false,
+                      "boxes":  54,
+                      "models":  6,
+                      "min":  [
+                                  553.46,
+                                  -2031
+                              ],
+                      "max":  [
+                                  1029.14,
+                                  -1388.24
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\lr_id1_occl_02.ymap"
+                  },
+                  {
+                      "name":  "lr_id1_occl_03.ymap",
+                      "file":  "lr_id1_occl_03.ymap.json",
+                      "active":  false,
+                      "boxes":  216,
+                      "models":  6,
+                      "min":  [
+                                  827.5,
+                                  -2037.5
+                              ],
+                      "max":  [
+                                  1448.53,
+                                  -1352.87
+                              ],
+                      "rpf":  "update\\x64\\dlcpacks\\mplowrider\\dlc.rpf\\x64\\levels\\gta5\\_citye\\indust_01\\id1_occl.rpf\\lr_id1_occl_03.ymap"
+                  }
+              ]
+}

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "comment": "Room setting packs. Each one is what a room of that kind normally wants: the timecycle it lights with, the CMloRoomDef flag bits, and an optional timecycle zone. Every timecycle named here exists in data/editor/timecycles.json, so the export validator stays quiet. flags is the raw bitmask: bit 2 = No Directional Light, bit 3 = No Exterior Lights, bit 5 = Reduce Cars, bit 6 = Reduce Peds, bit 8 = Dont Render Exterior.",
+  "presets": [
+    {
+      "id": "office",
+      "label": "Office",
+      "timecycle": "int_office_Lobby",
+      "flags": 108,
+      "exteriorVisibilityDepth": -1
+    },
+    {
+      "id": "garage",
+      "label": "Garage",
+      "timecycle": "INT_garage",
+      "flags": 12,
+      "exteriorVisibilityDepth": -1
+    },
+    {
+      "id": "warehouse",
+      "label": "Warehouse",
+      "timecycle": "DLC_mpChristmas3_Warehouse",
+      "flags": 108,
+      "exteriorVisibilityDepth": -1
+    },
+    {
+      "id": "shop",
+      "label": "Shop",
+      "timecycle": "INT_smshop",
+      "flags": 96,
+      "exteriorVisibilityDepth": 1
+    },
+    {
+      "id": "nightclub",
+      "label": "Nightclub",
+      "timecycle": "MP_casino_apartment_bar",
+      "flags": 364,
+      "exteriorVisibilityDepth": -1,
+      "tcm": {
+        "name": "MP_casino_apartment_barPARTY",
+        "percentage": 80,
+        "range": 4,
+        "startHour": 20,
+        "endHour": 6
+      }
+    },
+    {
+      "id": "basement",
+      "label": "Basement",
+      "timecycle": "DLC_mpSum2_Basement_Entity1",
+      "flags": 364,
+      "exteriorVisibilityDepth": -1
+    },
+    {
+      "id": "apartment",
+      "label": "Apartment",
+      "timecycle": "Mp_apart_mid",
+      "flags": 108,
+      "exteriorVisibilityDepth": -1
+    },
+    {
+      "id": "stairwell",
+      "label": "Stairwell",
+      "timecycle": "DLC_MpSecurity_office_Stairs",
+      "flags": 108,
+      "exteriorVisibilityDepth": -1
+    },
+    {
+      "id": "carpark",
+      "label": "Car park",
+      "timecycle": "carpark",
+      "flags": 12,
+      "exteriorVisibilityDepth": -1
+    },
+    {
+      "id": "lobby",
+      "label": "Lobby",
+      "timecycle": "int_office_LobbyHall",
+      "flags": 64,
+      "exteriorVisibilityDepth": 2
+    }
+  ]
+}

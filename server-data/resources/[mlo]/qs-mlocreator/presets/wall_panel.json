@@ -1,0 +1,24 @@
+{
+  "id": "wall_panel",
+  "label": "Wall panel 2x3",
+  "triangles": [
+    {
+      "p1": { "x": -1, "y": 0, "z": 0 },
+      "p2": { "x": 1, "y": 0, "z": 0 },
+      "p3": { "x": 1, "y": 0, "z": 3 },
+      "texture": "qs_plaster_grey",
+      "color": { "r": 200, "g": 195, "b": 185 },
+      "colMat": 0,
+      "colType": 0
+    },
+    {
+      "p1": { "x": -1, "y": 0, "z": 0 },
+      "p2": { "x": 1, "y": 0, "z": 3 },
+      "p3": { "x": -1, "y": 0, "z": 3 },
+      "texture": "qs_plaster_grey",
+      "color": { "r": 200, "g": 195, "b": 185 },
+      "colMat": 0,
+      "colType": 0
+    }
+  ]
+}

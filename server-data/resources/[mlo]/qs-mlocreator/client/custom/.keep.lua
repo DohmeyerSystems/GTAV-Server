@@ -1,0 +1,1 @@
+-- Client adapters (inventory/target/etc.) go here — see crime/shellcreator pattern

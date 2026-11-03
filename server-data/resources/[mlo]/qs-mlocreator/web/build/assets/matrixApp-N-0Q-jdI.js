@@ -1,0 +1,1 @@
+import{i as e}from"./react-CP3nOpvi.js";var t=e({open:!1,from:`game`}),n=e(null),r=null;function i(e,t){r={type:e,id:t}}function a(){let e=r;return r=null,e}export{a as i,n,i as r,t};

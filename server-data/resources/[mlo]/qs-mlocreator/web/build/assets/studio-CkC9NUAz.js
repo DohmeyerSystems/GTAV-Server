@@ -1,0 +1,1 @@
+import{i as e}from"./react-CP3nOpvi.js";import{a as t}from"./fetchNui-DPPuwCEq.js";var n=e({visible:t(),activeTool:null,maps:[],ingame:!1,cursor:!0,freeCam:!1,build:null}),r=e(null),i=e(!1);export{n,r,i as t};

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "presets": [
+    { "id": "floor_panel", "label": "Floor panel 2x2" },
+    { "id": "wall_panel", "label": "Wall panel 2x3" },
+    { "id": "door_frame", "label": "Door frame" },
+    { "id": "step_riser", "label": "Step riser" },
+    { "id": "cube_block", "label": "Cube block 1m" }
+  ]
+}

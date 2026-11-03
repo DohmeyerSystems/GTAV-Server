@@ -1,0 +1,1 @@
+-- Server adapters go here — see crime/shellcreator pattern

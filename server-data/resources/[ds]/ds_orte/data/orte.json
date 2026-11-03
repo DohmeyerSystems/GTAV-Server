@@ -1,8 +1,13 @@
 {
     "ds_interaktion:Config.Banks.3.coords": {
-        "x": 145.84,
-        "y": -1044.44,
+        "x": 145.87,
+        "y": -1044.57,
         "z": 29.37
+    },
+    "ds_interaktion:Config.Banks.5.coords": {
+        "x": -1213.03,
+        "y": -336.27,
+        "z": 37.78
     },
     "ds_vehicleshop:Config.Shop.blip.coords": {
         "x": -34.96,
@@ -45,10 +50,22 @@
         "y": -2156.93,
         "z": 28.93
     },
+    "ox_inventory:shops.Ammunation.6": {
+        "w": 154.23,
+        "x": 14.42,
+        "y": -1104.96,
+        "z": 29.11
+    },
     "ox_inventory:shops.General.1": {
         "w": 192.18,
         "x": 29.16,
         "y": -1340.44,
         "z": 29.5
+    },
+    "ox_inventory:shops.General.10": {
+        "w": 160.09,
+        "x": 379.23,
+        "y": 332.06,
+        "z": 103.57
     }
 }

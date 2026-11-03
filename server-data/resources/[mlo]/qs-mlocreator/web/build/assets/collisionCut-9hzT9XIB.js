@@ -1,0 +1,1 @@
+import{i as e}from"./react-CP3nOpvi.js";var t={visible:!1,surface:`startup`,project:null,cuts:[],selected:null,dirty:!1,busy:null,buildStep:null,info:null,diagnosis:null,build:null,marked:0,hover:null,points:null,cutView:`mark`,projects:[],status:null,tools:null},n=e(t);export{n,t};

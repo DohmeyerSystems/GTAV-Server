@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-hePW80VL.js";import{a as t}from"./react-vendor-BdBXHU1f.js";var n=e(t(),1);function r(e,t){let[r,i]=(0,n.useState)(()=>{try{let t=window.localStorage.getItem(e);if(t===`1`)return!0;if(t===`0`)return!1}catch{}return t});return[r,(0,n.useCallback)(t=>{i(t);try{window.localStorage.setItem(e,t?`1`:`0`)}catch{}},[e])]}export{r as t};

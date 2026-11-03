@@ -1,0 +1,1 @@
+.cut-studio-view canvas{touch-action:none;cursor:crosshair;display:block}.cut-studio-rect{z-index:4;pointer-events:none;background:#3b82f61f;border:1px solid #60a5facc;position:absolute}.cut-studio-dock{max-width:calc(100vw - 8rem)}

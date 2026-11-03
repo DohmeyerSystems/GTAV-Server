@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "comment": "Portal setting packs. flags is the raw CMloPortalDef bitmask: bit 0 = One Way, bit 1 = Link Interiors Together, bit 2 = Mirror, bit 3 = Disable Timecycle Modifier, bit 6 = Hide When Door Closed, bit 9 = Mirror Floor, bit 11 = Water Surface, bit 13 = Use Light Bleed.",
+  "presets": [
+    {
+      "id": "door",
+      "label": "Door",
+      "flags": 64
+    },
+    {
+      "id": "garage",
+      "label": "Garage door",
+      "flags": 64
+    },
+    {
+      "id": "open_doorway",
+      "label": "Open doorway",
+      "flags": 8192
+    },
+    {
+      "id": "shop_window",
+      "label": "Shop window (one way)",
+      "flags": 1
+    },
+    {
+      "id": "glass_partition",
+      "label": "Glass partition",
+      "flags": 8192
+    },
+    {
+      "id": "mirror",
+      "label": "Mirror",
+      "flags": 4
+    },
+    {
+      "id": "mirror_floor",
+      "label": "Mirror floor",
+      "flags": 516
+    },
+    {
+      "id": "interior_link",
+      "label": "Link to another interior",
+      "flags": 2
+    },
+    {
+      "id": "water",
+      "label": "Water surface",
+      "flags": 2048
+    }
+  ]
+}
