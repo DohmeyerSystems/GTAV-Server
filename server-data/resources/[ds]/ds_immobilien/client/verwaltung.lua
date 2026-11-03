@@ -222,6 +222,14 @@ verwaltungMenue = function(id, zurueck)
                 aufruf('ds_immo:server:hypothekTilgen', e.id)
             end }
     end
+    if e.rolle == 'Eigentümer' or e.rolle == 'Mieter' then
+        options[#options + 1] = { title = 'Schlüssel und Zugriff', description = 'Hausschlüssel nachmachen, Schloss tauschen, Zugriff für Job/Gang', icon = 'key', arrow = true,
+            onSelect = function() ImmoSchluesselMenue(e.id, 'ds_immo_verwaltung') end }
+    end
+    if o.tuerKaputt and e.rolle ~= 'Schlüssel' then
+        options[#options + 1] = { title = ('Tür reparieren (%s)'):format(money(Config.Polizei.reparatur)), description = 'Die Tür wurde aufgebrochen und lässt sich nicht abschließen', icon = 'hammer',
+            onSelect = function() aufruf('ds_immo:server:tuerReparieren', e.id) end }
+    end
     if e.rolle == 'Eigentümer' or e.rolle == 'Vermieter' or e.rolle == 'Mieter' then
         options[#options + 1] = { title = 'Ausbauten', description = 'Kameras, Bewegungsmelder, Wandtresor, Codeschlösser, Stellfläche, Klingelton', icon = 'screwdriver-wrench', arrow = true,
             onSelect = function() ImmoAusbauten(e.id, 'ds_immo_verwaltung') end }

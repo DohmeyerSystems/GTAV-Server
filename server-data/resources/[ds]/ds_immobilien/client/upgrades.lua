@@ -185,6 +185,8 @@ CreateThread(function()
                             local ok, msg = lib.callback.await('ds_immo:server:tresor', false, 'oeffnen', pin)
                             if not ok and msg then notify(msg, 'error') end
                         end },
+                    { name = 'ds_immo_tresor_bohren', icon = 'fa-solid fa-screwdriver', label = 'Aufbohren', distance = 2.0,
+                        canInteract = function() return Drin ~= nil and ImmoRolle(Drin.id) == nil end, onSelect = function() ImmoTresorBohren() end },
                     { name = 'ds_immo_tresor_code', icon = 'fa-solid fa-key', label = 'Code einstellen', distance = 2.0,
                         canInteract = function() return Drin ~= nil and ImmoRolle(Drin.id) ~= nil end, onSelect = tresorCode },
                 } })

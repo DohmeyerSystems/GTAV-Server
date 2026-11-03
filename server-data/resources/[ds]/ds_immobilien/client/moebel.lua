@@ -138,6 +138,7 @@ local function zielOptionen(immo, m)
         opts[#opts + 1] = { name = 'ds_immo_hinlegen', icon = 'fa-solid fa-bed', label = 'Hinlegen und ausruhen', distance = 2.0,
             canInteract = function() return Drin and Drin.id == immo end, onSelect = function() ImmoHinlegen(m) end }
     end
+    if ImmoMoebelExtras then ImmoMoebelExtras(opts, immo, m, k) end
     if k.kleiderschrank then
         opts[#opts + 1] = { name = 'ds_immo_outfit', icon = 'fa-solid fa-shirt', label = 'Umziehen (Outfits)', distance = 2.0,
             canInteract = function() return darf(immo) end, onSelect = function() TriggerEvent('illenium-appearance:client:openOutfitMenu') end }

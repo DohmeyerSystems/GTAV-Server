@@ -126,6 +126,10 @@ Config.Juwelier = {
         goldchain = { 250, 450 },
         rolex = { 900, 1400 },
         diamond = { 2500, 4000 },
+        -- gestohlene Einrichtung aus Wohnungen (ds_immobilien)
+        diebesgut_klein = { 40, 120 },
+        diebesgut_mittel = { 150, 400 },
+        diebesgut_gross = { 500, 1200 },
     },
     ankaufTagesMax = 40000,   -- je Charakter und Tag beim Hehler
 }

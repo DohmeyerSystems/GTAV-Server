@@ -17,6 +17,7 @@ Regeln:
 | `[qbx]/qbx_core/server/character.lua` | `createCharacter`-Callback und `deleteCharacter`-Event bei `useExternalCharacters` gesperrt | Sonst könnten Clients an `ds_multichar` (Prüfung, Einreise) vorbei Charaktere erstellen |
 | `[ox]/ox_inventory/data/shops.lua` | Medizinschrank (EMS): `firstaid` statt nicht existentem `medikit`, Target-Zone ergänzt; Polizei-Waffenkammer kostenlos, ohne Waffenschein, nach Rang | Früher für das Wiederbeleben (`ds_medical`); `firstaid` bleibt im Sortiment |
 | `[ox]/ox_inventory/data/items.lua` | Item `fahrzeugschluessel` ergänzt | Schlüssel als Item (`ds_vehiclekeys`) |
+| `[ox]/ox_inventory/data/items.lua` | Items `hausschluessel`, `rammbock`, `diebesgut_klein/_mittel/_gross` ergänzt | `ds_immobilien` (Schlüssel als Item, Durchsuchung, Möbel stehlen) |
 | `[qbx]/qbx_core/config/server.lua` | `giveVehicleKeys`/`setVehicleLock` → `ds_vehiclekeys`; Startgeld $500/$2.500; `properties` aus `characterDataTables` entfernt (Tabelle existiert nicht) | `qbx_vehiclekeys` ist nicht installiert (`/car` warf einen Fehler) |
 | `[qbx]/qbx_core/config/client.lua` | zusätzlich `hasKeys` → `ds_vehiclekeys` | QB-Bridge fragt Schlüssel ab |
 | `[qbx]/qbx_adminmenu/server/main.lua` | Fahrzeug-Spawn gibt temporären Schlüssel über `ds_vehiclekeys` | wie oben |

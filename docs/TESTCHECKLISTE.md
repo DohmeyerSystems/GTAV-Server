@@ -552,6 +552,13 @@ Vorbereitung: `restart ds_mdt`, `restart ds_medical`, `restart ds_police`, dann 
 - [ ] **IMA6** Stellfläche Stufe 1 → Möbel-Maximum +50 (Meldung beim Überschreiten nennt die neue Zahl).
 - [ ] **IMA7** Klingelton wählen → Besucher klingelt → gewählter Ton (Summer, Glocke, Piepen, Melodie; Ton prüfen, die Namen sind GTA-Sounds).
 - [ ] **IMA8** Bett → Hinlegen: Animation liegt auf dem Bett (Höhe prüfen), Stress sinkt alle 10 s, Rücktaste steht auf.
+- [ ] **IME1** (2 Personen) Einbruch per Dietrich → drinnen Target „Abbauen und mitnehmen“ an einem Möbel → Fortschritt, Item Diebesgut im Inventar, Möbel weg (auch beim Bewohner), Bewohner-Mail. Schrank mit Inhalt → „Erst ausräumen“.
+- [ ] **IME2** Hehler (ds_krimi) → „Schmuck und Diebesgut anbieten“ kauft Diebesgut gegen Schwarzgeld.
+- [ ] **IME3** Einbrecher mit Bohrer am Wandtresor → „Aufbohren“: Alarm/Dispatch sofort, nach 45 s + Test öffnet sich der Tresor.
+- [ ] **IME4** Polizist im Dienst mit Rammbock an fremder abgeschlossener Tür: ohne MDT-Fahndung nur mit Begründung; mit Fahndung gegen den Bewohner zeigt der Dialog den Befehl. Danach offen, Bewohner-Mail, Abschließen verweigert. Verwaltung → Tür reparieren → wieder zu.
+- [ ] **IME5** Polizist drinnen: Hinterzimmer-Möbel (z. B. Kokain-Deko) → „Beschlagnahmen“; normale Möbel bieten das nicht an.
+- [ ] **IME6** Hausschlüssel nachmachen → zweite Person bekommt das Item → kommt hinein, kann ab-/aufschließen. Schloss tauschen → Item passt nicht mehr.
+- [ ] **IME7** Zugriff für Job „police“ ab Rang 0 → Polizist ohne Schlüssel kann betreten; entfernen → nicht mehr.
 
 ## Bekannte offene Punkte aus früheren Runden
 

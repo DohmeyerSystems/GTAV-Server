@@ -234,6 +234,7 @@ function VermietungAngenommen(src, a, o)
     -- Mieter übernimmt Schloss und Zähler: bisherige Schlüssel ungültig, neue Zählerperiode
     I.schluessel[o.id] = {}
     MySQL.query.await('DELETE FROM ds_immo_schluessel WHERE immo_id = ?', { o.id })
+    if SchlossTauschen then SchlossTauschen(o) end
     local v = vs(o)
     v.strom, v.wasser, v.seit, v.internetAb, v.internetTage, v.licht = 0, 0, jetzt, nil, 0, false
     o.abgeschlossen = true
@@ -268,6 +269,7 @@ function VermietungBeenden(o, grund, ohneRaussetzen)
         end
     end
     o.vermietung = nil
+    if SchlossTauschen then SchlossTauschen(o) end
     I.schluessel[o.id] = {}
     MySQL.query.await('DELETE FROM ds_immo_schluessel WHERE immo_id = ?', { o.id })
     local v = vs(o)

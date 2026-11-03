@@ -450,6 +450,7 @@ tuerMenue = function(id)
             options[#options + 1] = { title = o.art == 'miete' and 'Kündigen' or 'Verkaufen', icon = 'handshake', arrow = true, onSelect = function() verkaufenMenue(id, info) end }
         end
     end
+    if ImmoTuerExtras then ImmoTuerExtras(id, info, options) end
     if info.makler then
         options[#options + 1] = { title = 'Makler: Objekt verwalten', description = ('#%d · %s'):format(o.id, typLabel(o.typ)), icon = 'briefcase', arrow = true, onSelect = function() maklerBearbeiten(id, info) end }
     end

@@ -816,4 +816,10 @@ return {
     ['narkosemittel'] = { label = 'Narkosemittel', weight = 60, close = true, description = 'Für Operationen an wachen Patienten (Arzt)' },
     ['ultraschallgeraet'] = { label = 'Ultraschallgerät (tragbar)', weight = 1800, stack = false, close = true, description = 'eFAST-Untersuchung am Einsatzort (Notarzt)' },
     ['trage'] = { label = 'Trage (zusammengeklappt)', weight = 18000, stack = false, close = true, client = { export = 'ds_medical.trage' }, description = 'Aufstellen und Patienten fahren' },
+    -- [ds_immobilien] Hausschlüssel (Metadaten: Objekt, Schlossversion), Rammbock der Polizei, gestohlene Möbel (Ankauf beim Hehler, ds_krimi)
+    ['hausschluessel'] = { label = 'Hausschlüssel', weight = 30, stack = false, close = true, description = 'Öffnet die Tür, deren Adresse am Anhänger steht – bis das Schloss getauscht wird' },
+    ['rammbock'] = { label = 'Rammbock', weight = 12000, stack = false, close = true, description = 'Türöffnung bei Durchsuchungen (Polizei)' },
+    ['diebesgut_klein'] = { label = 'Kleines Diebesgut', weight = 2000, stack = true, close = true, description = 'Abgebaute Einrichtung – kauft nur ein Hehler' },
+    ['diebesgut_mittel'] = { label = 'Diebesgut', weight = 8000, stack = true, close = true, description = 'Abgebaute Einrichtung – kauft nur ein Hehler' },
+    ['diebesgut_gross'] = { label = 'Großes Diebesgut', weight = 20000, stack = true, close = true, description = 'Wertvolle Einrichtung – kauft nur ein Hehler' },
 }

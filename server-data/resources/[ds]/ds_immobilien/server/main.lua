@@ -168,7 +168,7 @@ local function oeffentlich(o)
         garage = o.garage and true or false, stellplaetze = o.garage and stellplaetze(o) or nil, preis = o.preis, miete = o.miete, frei = o.besitzer == nil, art = o.art,
         abgeschlossen = o.abgeschlossen,
         tore = o.grundstueck and o.grundstueck.tore, entfernt = o.grundstueck and o.grundstueck.entfernt,
-        vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, upgrades = UpgradesOeffentlich and UpgradesOeffentlich(o) or nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
+        vermietet = o.vermietung ~= nil, schild = o.grundstueck and o.grundstueck.schild, upgrades = UpgradesOeffentlich and UpgradesOeffentlich(o) or nil, tuerKaputt = o.upgrades and o.upgrades.tuerKaputt or nil, licht = (o.versorgung or {}).licht ~= false, stromAus = VersorgungGesperrt and VersorgungGesperrt(o) or false,
     }
 end
 
@@ -187,7 +187,10 @@ local function istBewohner(src, o) local b = bewohnerCid(o) return b ~= nil and 
 ---Schlüssel: Bewohner und wem er einen gegeben hat. Vermietet: der Eigentümer hat keinen Zutritt (Hausrecht des Mieters).
 local function hatSchluessel(src, o)
     local cid = cidOf(src)
-    return cid ~= nil and (bewohnerCid(o) == cid or (schluessel[o.id] and schluessel[o.id][cid] ~= nil))
+    if cid == nil then return false end
+    if bewohnerCid(o) == cid or (schluessel[o.id] and schluessel[o.id][cid] ~= nil) then return true end
+    -- Hausschlüssel als Item, Zugriff für Job/Gang (server/einbruch.lua)
+    return SchluesselExtra ~= nil and SchluesselExtra(src, o) == true
 end
 local function tempZugang(src, id)
     local t = zugang[id] and zugang[id][src]
@@ -445,6 +448,7 @@ end)
 lib.callback.register('ds_immo:server:abschliessen', function(src, id)
     local o = objekte[tonumber(id) or 0]
     if not o or not hatSchluessel(src, o) then return false, 'Dafür brauchst du einen Schlüssel.' end
+    if o.tuerKaputt and not o.abgeschlossen then return false, 'Die Tür ist aufgebrochen – erst reparieren lassen (Verwaltung).' end
     o.abgeschlossen = not o.abgeschlossen
     speichern(o)
     senden(o)
@@ -479,7 +483,10 @@ end
 ---Objekt übergeben (Kauf/Miete)
 local function uebergeben(o, src, art, preis)
     o.besitzer, o.besitzerName, o.art = cidOf(src), charName(src), art
-    if not o.vermietung then o.abgeschlossen = true end
+    if not o.vermietung then
+        o.abgeschlossen = true
+        if SchlossTauschen then SchlossTauschen(o) end -- neuer Eigentümer: alte Hausschlüssel ungültig
+    end
     o.faellig = os.time() + Config.Kosten.intervallTage * 86400
     o.rueckstand = 0
     o.stil = nil -- neuer Besitzer wählt den Stil einmal kostenlos
@@ -1130,6 +1137,7 @@ local function alarmAusloesen(o, src, sicher)
     local besitzer = o.besitzer and exports.qbx_core:GetPlayerByCitizenId(o.besitzer)
     if besitzer and hatAlarm then notify(besitzer.PlayerData.source, ('ALARM: Einbruch in %s!'):format(o.name), 'error', 'Alarmanlage') end
 end
+AlarmAusloesenExtern = alarmAusloesen -- server/einbruch.lua (Tresor aufbohren)
 
 lib.callback.register('ds_immo:server:einbruch', function(src, erfolg)
     local e = einbruchStart[src]
@@ -1312,5 +1320,5 @@ ImmoIntern = {
     spielerInNaehe = spielerInNaehe, bankAbbuchen = bankAbbuchen, staatskasse = staatskasse, firmenkonto = firmenkonto,
     moebelZurueck = moebelZurueck, rausSetzen = rausSetzen, nebenkosten = nebenkosten, grundsteuer = grundsteuer, adresseVon = adresseVon,
     started = started, uebergeben = uebergeben, freigeben = freigeben,
-    moebel = moebel, KATALOG = KATALOG, stashId = stashId, tempZugang = tempZugang, darfBetreten = darfBetreten, firmenkontoBuchen = firmenkonto,
+    moebel = moebel, KATALOG = KATALOG, moebelGeaendert = moebelGeaendert, lagerLeer = lagerLeer, stashId = stashId, tempZugang = tempZugang, darfBetreten = darfBetreten, firmenkontoBuchen = firmenkonto,
 }

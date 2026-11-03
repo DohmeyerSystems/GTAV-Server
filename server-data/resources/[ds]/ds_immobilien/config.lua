@@ -205,6 +205,21 @@ Config.Einbruch = {
     nachbarChance = 0.4,       -- ohne Alarmanlage: Nachbar ruft die Polizei
 }
 
+-- Möbel stehlen (nach dem Einbruch), Tresor aufbohren, Polizei: Rammbock und Beschlagnahme, Tür reparieren
+Config.Diebstahl = {
+    dauerSek = 8,                  -- Abbauen je Möbelstück
+    groesse = { { bis = 500, item = 'diebesgut_klein' }, { bis = 2500, item = 'diebesgut_mittel' }, { bis = math.huge, item = 'diebesgut_gross' } }, -- nach Katalogpreis
+    nichtMitnehmbar = { bild = true }, -- Kategorien
+    bohrer = 'drill', bohrDauerSek = 45, bohrCheck = { 'medium', 'hard', 'hard' },
+}
+Config.Polizei = {
+    jobTyp = 'leo',                -- Qbox-Jobtyp der Polizei (im Dienst)
+    rammbock = 'rammbock',
+    reparatur = 750,               -- Schlüsseldienst/Tür nach dem Aufbrechen (ans Firmenkonto der Immobilienfirma)
+}
+-- Hausschlüssel als Item und Zugriff für Job/Gang
+Config.Schluessel = { item = 'hausschluessel', nachmachen = 50, schlossTauschen = 300, maxGruppen = 6 }
+
 -- Eingebaute Ausstattung der Innenräume (vom Team je Innenraum-Stil mit /ausstattung auf die vorhandenen Möbel gesetzt).
 -- Jeder Besitzer hat eigenen Inhalt; lager = Stauraum (Slots, Gewicht in g), outfits = Umziehen
 Config.Ausstattung = {
